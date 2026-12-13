@@ -9,7 +9,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const imp = (rel) => import(pathToFileURL(path.join(ROOT, "scripts", rel)).href);
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v);
-function mergeObject(a, b) { const out = structuredClone(a ?? {}); for (const [k, v] of Object.entries(b ?? {})) out[k] = isObj(v) && isObj(out[k]) ? mergeObject(out[k], v) : structuredClone(v); return out; }
+/** Como foundry.utils.mergeObject: cambia y devuelve el primero. */
+function mergeObject(a, b) { const out = a ?? {}; for (const [k, v] of Object.entries(b ?? {})) out[k] = isObj(v) && isObj(out[k]) ? mergeObject(out[k], v) : structuredClone(v); return out; }
 const setProperty = (o, k, v) => { const p = k.split("."); let t = o; for (const x of p.slice(0, -1)) t = (t[x] ??= {}); t[p.at(-1)] = v; };
 const getProperty = (o, k) => k.split(".").reduce((x, p) => x?.[p], o);
 
@@ -28,7 +29,7 @@ globalThis.game = {
   user: { id: "gm", isGM: true, isActiveGM: true }, users: { activeGM: null, filter: () => [] },
   i18n: { lang: "es", localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d ?? {})}`, has: () => true },
   modules: { get: () => null }, scenes: { get: () => null },
-  settings: { get: (m, k) => { const key = `${m}.${k}`; if (!settings.has(key)) throw new Error(`sin ajuste ${key}`); return structuredClone(settings.get(key)); },
+  settings: { get: (m, k) => { const key = `${m}.${k}`; if (!settings.has(key)) throw new Error(`sin ajuste ${key}`); return m === "dnd5e" ? settings.get(key) : structuredClone(settings.get(key)); },
     set: async (m, k, v) => { settings.set(`${m}.${k}`, structuredClone(v)); return v; } }
 };
 game.users.activeGM = game.user;
@@ -132,5 +133,54 @@ await D.applyDisease(dani, "fungal");
 assert.equal(diseaseDisadvantage(dani, "skill", { skill: "ste" }), true, "hongos: Sigilo");
 assert.equal(diseaseDisadvantage(dani, "attack"), false);
 assert.equal(diseaseDisadvantage(mkActor("sano"), "check", { ability: "dex" }), false);
+
+// Contagios. Reglas y perfiles: lo que hay por defecto (sin ajustes guardados).
+const { DEFAULT_RULES } = await imp("data/rules.mjs");
+settings.set("expedicion-chult.rules", structuredClone(DEFAULT_RULES));
+settings.set("expedicion-chult.preset", "custom");
+const party = ["p1", "p2", "p3"].map(mkActor);
+for (const a of party) a.type = "character";
+const kinds = (list) => list.map(x => `${x.actorId}:${x.kind}`).sort();
+
+// Paludismo al amanecer: sólo sin ungüento y donde hay mosquitos.
+assert.deepEqual(kinds(D.dawnMalaria([party[0]], "swamp")), ["p1:malaria"]);
+assert.deepEqual(D.dawnMalaria([party[0]], "jungle"), [], "selva sin agua cerca: no");
+caro.flags["expedicion-chult"] = { incubating: { malaria: 99 } };
+assert.deepEqual(D.dawnMalaria([caro], "river"), [], "quien ya lo incuba no vuelve a tirar");
+
+// Cena: disentería con agua cruda en pantano; pie de pantano el 2.º día mojado; hongos en ruinas.
+const wetDay = { plan: { means: "foot" }, inPlace: false, weather: { sky: "heavy" } };
+let r = await D.supperExposures({ state: wetDay, list: party, rawDrinkers: ["p2"], terrain: "swamp" });
+assert.deepEqual(kinds(r), ["p2:dysentery"], "primer día mojado: aún no hay pie de pantano");
+r = await D.supperExposures({ state: wetDay, list: party, rawDrinkers: [], terrain: "jungle" });
+assert.deepEqual(kinds(r), ["p1:bogRot", "p2:bogRot", "p3:bogRot"], "segundo día seguido mojado (lluvia fuerte)");
+r = await D.supperExposures({ state: { ...wetDay, weather: { sky: "clear" } }, list: party, rawDrinkers: ["p1"], terrain: "jungle" });
+assert.deepEqual(r, [], "día seco: se seca la cuenta y el agua de la selva no da disentería");
+r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
+assert.deepEqual(kinds(r), ["p1:fungal", "p2:fungal", "p3:fungal"], "acampar en ruinas");
+
+// Interruptor apagado: ni contagio ni botón.
+const rules = structuredClone(DEFAULT_RULES); rules.extras.diseaseFungal = false;
+settings.set("expedicion-chult.rules", rules);
+r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
+assert.deepEqual(r, [], "hongos apagados");
+assert.deepEqual(D.exposureButtons("Vegepigmeos", rules), []);
+assert.deepEqual(D.exposureButtons("Estirges", rules).map(b => b.data.kind).sort(), ["flyPox", "malaria"]);
+assert.deepEqual(D.exposureButtons("Bruma loca", rules).map(b => b.data.kind), ["mist"], "también la bruma azul del libro");
+
+// Botón «Exponer»: una vez por tarjeta y enfermedad.
+const posted = [];
+settings.set("expedicion-chult.meatgrinder", false);
+globalThis.ChatMessage = { create: async (d) => { posted.push(d); return d; }, getSpeaker: () => ({}) };
+settings.set("dnd5e.primaryParty", { actor: { system: { members: party.map(actor => ({ actor })) } } });
+game.actors = { get: (id) => party.find(a => a.id === id) };
+globalThis.ui = { notifications: { warn() {}, info() {} } };
+const msg = { flags: {}, setFlag: async (m, k, v) => { msg.flags[m] ??= {}; setProperty(msg.flags[m], k, v); } };
+await D.exposeFromCard(msg, "flyPox");
+const card1 = posted.length;
+assert.ok(card1 >= 1, "tarjeta de salvaciones");
+assert.ok(JSON.stringify(posted.at(-1)).includes("flyPox"));
+await D.exposeFromCard(msg, "flyPox");
+assert.equal(posted.length, card1, "segundo clic: nada");
 
 console.log("diseases.test.mjs: all assertions passed");

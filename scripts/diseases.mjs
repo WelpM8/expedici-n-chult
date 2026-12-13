@@ -11,7 +11,9 @@ import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
-import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, isFixedStage, stageChanges } from "./data/diseases.mjs";
+import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, exposuresFor, isFixedStage, stageChanges } from "./data/diseases.mjs";
+import { currentZone } from "./zones.mjs";
+import { getRules } from "./settings.mjs";
 
 /** Las tres del libro (efecto fijo) y las de la selva (por fases, `staged`). */
 export const DISEASES = Object.freeze({
@@ -175,6 +177,64 @@ async function onSaveResolved(actor, kind, success, result = {}) {
 }
 
 /* -------------------------------------------- */
+/*  Contagios de la selva                       */
+/* -------------------------------------------- */
+
+/** ¿Ya la tiene o la está incubando? */
+const hasOrIncubates = (actor, key) => !!effectOf(actor, key) || !!actor?.getFlag?.(MODULE_ID, `incubating.${key}`);
+
+/** Salvaciones de contagio para quien no la tiene ni la incuba y la necesita (interruptor, inmunes…). */
+export function exposureSaves(key, actors = members()) {
+  return actors.filter(a => !hasOrIncubates(a, key) && saveSpec(key, a)).map(a => ({ actorId: a.id, kind: key }));
+}
+
+const terrainNow = () => { try { return currentZone()?.terrain ?? null; } catch { return null; } };
+
+/**
+ * Contagios de la cena: disentería (agua sin hervir en pantano o río), pie de pantano (segundo día seguido mojado a
+ * pie: pantano, lluvia fuerte o tormenta) y podredumbre fúngica (acampar en ruinas). Lleva la cuenta de días mojados.
+ * @returns {Promise<{actorId: string, kind: string}[]>}
+ */
+export async function supperExposures({ state = getState(), list = members(), rawDrinkers = [], terrain = terrainNow() } = {}) {
+  const out = [];
+  const drinkers = list.filter(a => rawDrinkers.includes(a.id));
+  if (STAGNANT_TERRAIN.includes(terrain)) out.push(...exposureSaves("dysentery", drinkers));
+  const onFoot = (state.plan?.means ?? "foot") === "foot" && !state.inPlace;
+  const wet = onFoot && (terrain === "swamp" || ["heavy", "storm"].includes(state.weather?.sky));
+  const soaked = [];
+  for (const a of list) {
+    const days = wet ? (Number(a.getFlag?.(MODULE_ID, "wetDays")) || 0) + 1 : 0;
+    await a.setFlag?.(MODULE_ID, "wetDays", days);
+    if (days >= 2) soaked.push(a);
+  }
+  out.push(...exposureSaves("bogRot", soaked));
+  if (terrain === "ruins") out.push(...exposureSaves("fungal", list));
+  return out;
+}
+
+/** Al amanecer, sin ungüento y acampados donde hay mosquitos: salvación de paludismo. */
+export function dawnMalaria(unprotected, terrain = terrainNow()) {
+  return MOSQUITO_TERRAIN.includes(terrain) ? exposureSaves("malaria", unprotected) : [];
+}
+
+/** Botones «Exponer: …» de la tarjeta de un encuentro, según su nombre y los interruptores. */
+export function exposureButtons(name, rules = null) {
+  if (!rules) { try { rules = getRules(); } catch { rules = {}; } }
+  return exposuresFor(name)
+    .filter(k => !JUNGLE_DISEASES[k] || rules.extras?.[JUNGLE_DISEASES[k].toggle] !== false)
+    .map(k => ({ action: "exp-expose", label: loc("Disease.Expose", { disease: loc(`Save.${k}`) }), icon: "fa-solid fa-virus", gmOnly: true, data: { kind: k } }));
+}
+
+/** Botón «Exponer»: pide la salvación de contagio a todo el grupo (una vez por tarjeta y enfermedad). */
+export async function exposeFromCard(message, kind) {
+  if (!game.user?.isGM || !DISEASES[kind]) return null;
+  if (message?.flags?.[MODULE_ID]?.exposed?.[kind]) { ui.notifications?.warn?.(loc("Disease.AlreadyExposed")); return null; }
+  await message?.setFlag?.(MODULE_ID, `exposed.${kind}`, true);
+  const list = exposureSaves(kind);
+  return list.length ? requestSaves(list) : null;
+}
+
+/* -------------------------------------------- */
 /*  Alba                                        */
 /* -------------------------------------------- */
 
@@ -184,7 +244,11 @@ const blocked = new Map();
 async function dawnDiseases(s = getState()) {
   const list = members().filter(a => !needsProfile(a).diseaseImmune);
   const saves = [];
-  const expose = (actor) => { if (!diseasesOf(actor).includes("shivering") && saveSpec("shivering", actor)) saves.push({ actorId: actor.id, kind: "shivering" }); };
+  const unprotected = [];
+  const expose = (actor) => {
+    unprotected.push(actor);
+    if (!diseasesOf(actor).includes("shivering") && saveSpec("shivering", actor)) saves.push({ actorId: actor.id, kind: "shivering" });
+  };
   if (s.repel?.asked) {
     // El ungüento se puso al empezar el día: tira quien no lleva su efecto (el DM puede ponerlo o quitarlo a mano).
     for (const actor of list) if (!hasRepel(actor, "salve")) expose(actor);
@@ -198,6 +262,8 @@ async function dawnDiseases(s = getState()) {
     }
     if (used) await changeReserve({ repellent: -used });
   }
+  // Los mismos mosquitos, donde los hay, traen el paludismo.
+  saves.push(...dawnMalaria(unprotected));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);
@@ -227,4 +293,7 @@ export function initDiseases() {
   Hooks.on(`${MODULE_ID}.disease`, (actor, key) => applyDisease(actor, key));
   Hooks.on(`${MODULE_ID}.saveResolved`, onSaveResolved);
   Hooks.on(`${MODULE_ID}.longRest`, afterLongRest);
+  Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
+    if (action === "exp-expose") await exposeFromCard(message, button.dataset.kind);
+  });
 }

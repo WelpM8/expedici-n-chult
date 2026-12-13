@@ -7,6 +7,7 @@ import { CACHE_WORDS, DETECTION } from "./data/detection.mjs";
 import { secretRoll } from "./dice.mjs";
 import { card } from "./chat.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
+import { exposureButtons } from "./diseases.mjs";
 
 /** Resultado del d20 a partir del cual hay encuentro. */
 export function encounterTarget({ slot = "morning", omu = false, hadEncounter = false, rules, meatgrinder = false, noise = 0, stealth = false }) {
@@ -239,7 +240,8 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
       ...(d.uuid && !d.cache ? [{ action: "exp-enc-place", label: loc("Enc.Place"), icon: "fa-solid fa-chess-pawn", gmOnly: true, data: { uuid: d.uuid, feet: d.distance?.feet ?? "" } }] : []),
       { action: "exp-enc-play", label: loc("Enc.Play"), icon: "fa-solid fa-swords", gmOnly: true },
       { action: "exp-enc-avoid", label: loc("Enc.Avoided"), icon: "fa-solid fa-person-walking-arrow-right", gmOnly: true },
-      { action: "exp-enc-reroll", label: loc("Enc.Reroll"), icon: "fa-solid fa-rotate", gmOnly: true }
+      { action: "exp-enc-reroll", label: loc("Enc.Reroll"), icon: "fa-solid fa-rotate", gmOnly: true },
+      ...(d.cache ? [] : exposureButtons(d.name))
     ]
   });
 }

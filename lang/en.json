@@ -612,7 +612,9 @@
           "3": "Blinded; +1 exhaustion.",
           "4": "Permanently blinded: saves no longer lower it; only magic (lesser or greater restoration, heal…) cures it."
         }
-      }
+      },
+      "Expose": "Expose: {disease}",
+      "AlreadyExposed": "That save was already requested for this encounter."
     },
     "Cache": {
       "Title": "Cache",

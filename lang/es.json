@@ -612,7 +612,9 @@
           "3": "Cegado; +1 de agotamiento.",
           "4": "Cegado para siempre: ya no baja con salvaciones; sólo la magia (restablecimiento menor o mayor, sanar…) lo cura."
         }
-      }
+      },
+      "Expose": "Exponer: {disease}",
+      "AlreadyExposed": "Ya se pidió esa salvación para este encuentro."
     },
     "Cache": {
       "Title": "Alijo",

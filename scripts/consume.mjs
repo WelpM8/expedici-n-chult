@@ -15,6 +15,7 @@ import { getDay, members } from "./toa.mjs";
 import { rainGallons, weatherEffects } from "./weather.mjs";
 import { runNight } from "./day.mjs";
 import { campMagic } from "./provisions.mjs";
+import { supperExposures } from "./diseases.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -139,6 +140,8 @@ async function resolveCampImpl() {
     if (a.shortFood.includes(id)) saves.push({ actorId: id, kind: "malnutrition" });
     if (rawDrinkers.includes(id)) saves.push({ actorId: id, kind: "leeches" });
   }
+  // Enfermedades de la selva: agua estancada, pies mojados, ruinas.
+  saves.push(...await supperExposures({ state: s, list: list.filter(a => needs[a.id]), rawDrinkers }));
   // 7. Incienso para la noche.
   const incense = await burnIncense(s);
   // 8. Tarjeta de la cena y estado.
