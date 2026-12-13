@@ -17,6 +17,19 @@ export const EXPEDITION_POTIONS = Object.freeze({
 
 export const potionSpec = (key) => EXPEDITION_POTIONS[key] ?? null;
 
+/** Id fijo de la actividad «Beber» (16 caracteres, como pide Foundry). */
+export const DRINK_ACTIVITY_ID = "expPotionDrink01";
+
+/**
+ * ¿Es una poción de expedición? Las del módulo llevan su bandera; para las creadas a mano se exige además que sean un
+ * consumible de tipo poción (así no cuelan el «Paquete de explorador» ni un «Mapa del explorador»).
+ */
+export function isExpeditionPotion(item) {
+  if (!item) return false;
+  if (EXPEDITION_POTIONS[item.flags?.[MODULE_ID]?.potion]) return true;
+  return item.type === "consumable" && item.system?.type?.value === "potion" && !!potionKeyOf(item);
+}
+
 export function potionKeyOf(item) {
   const flagged = item?.flags?.[MODULE_ID]?.potion;
   if (flagged && EXPEDITION_POTIONS[flagged]) return flagged;
@@ -43,8 +56,20 @@ export function potionItemData(key, qty = 1) {
       quantity: qty,
       weight: { value: 0.5, units: "lb" },
       price: { value: spec.price, denomination: "gp" },
-      uses: { max: "1", spent: 0, autoDestroy: true },
-      description: { value: `<p>${desc}</p>` }
+      uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
+      description: { value: `<p>${desc}</p>` },
+      // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.
+      activities: {
+        [DRINK_ACTIVITY_ID]: {
+          _id: DRINK_ACTIVITY_ID, type: "utility", name: "", sort: 0,
+          activation: { type: "action", value: 1, condition: "", override: false },
+          consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
+          duration: { units: "inst", concentration: false, override: false },
+          range: { units: "self", override: false },
+          target: { template: { contiguous: false, units: "ft" }, affects: { choice: false, type: "self" }, override: false, prompt: false },
+          roll: { formula: "", name: "", prompt: false, visible: false }
+        }
+      }
     },
     flags: { [MODULE_ID]: { potion: key } }
   };

@@ -323,10 +323,14 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.13.0", "v1.12.1", "v1.12.0", "v1.11.0", "v1.10.0"]
+      ["v1.13.1", "v1.13.0", "v1.12.1", "v1.12.0", "v1.11.0"]
     )
     + T(["Versión", "Novedades principales"], [
-            [tag("1.13.0", "rare"), UL([
+      [tag("1.13.1", "rare"), UL([
+        `${B("Pociones desde la hoja:")} se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento (de noche o sin expedición), avisa y no se gasta.`,
+        `${B("Compendio de objetos:")} el paquete trae su base de datos, y el ${B("Paquete de explorador")} ya no se confunde con una poción.`
+      ])],
+      [tag("1.13.0"), UL([
         `${B("Generador de encuentros con filtro:")} nuevo botón en la cabecera del panel (disponible incluso antes de empezar el día) para filtrar por ${B("Batalla")}, ${B("Alijo")} o ${B("Social / Peligro")}, escoger un encuentro concreto o aleatorio, abrir alijos directos y lanzar encuentros de prueba o adicionales.`
       ])],
       [tag("1.12.1"), UL([

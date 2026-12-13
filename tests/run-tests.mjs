@@ -131,4 +131,11 @@ assert.equal(encounterCategory({ name: "Tiranosaurio" }), "battle");
 const manualCardHtml = encounterCard({ slot: "morning", manual: true, zone: "jungle", draw: { name: "Tiranosaurio", total: 99, modifier: 0, cache: false } }, {});
 assert.ok(manualCardHtml.includes("Generador manual") || manualCardHtml.includes("Manual generator"));
 
-console.log(`TESTS_OK (${esKeys.size} i18n keys, 9 potions, encounter-gen & all modules verified)`);
+// 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
+const { spawnSync } = await import("node:child_process");
+for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs"]) {
+  const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
+  assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
+}
+
+console.log(`TESTS_OK (${esKeys.size} i18n keys, 9 potions, encounter-gen, cache hook, pack lock & potions from the sheet verified)`);

@@ -9,7 +9,7 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 
 ## Instalar
 
-1. Descomprime `expedicion-chult-v1.12.0.zip` en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
+1. Descomprime `expedicion-chult-v1.13.1.zip` en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
 2. Actívalo en el mundo. La primera vez que entra el DM se crean cinco tablas en la carpeta «Expedición por Chult».
 3. Abre el compendio **Expedición por Chult · Manual y reglas** (se rellena solo cuando entra el DM): empieza por «Antes de empezar».
 4. En el panel, **Herramientas → Diagnóstico de la expedición** comprueba que todo está en su sitio y arregla lo que puede con un clic.
@@ -146,7 +146,8 @@ Ganchos (`Hooks.on`): `expedicion-chult.state`, `.newDay`, `.dayChanged`, `.stor
 
 ## Novedades
 
-- **Generador de encuentros con filtro (v1.13.0):** botón en la cabecera del panel de viaje (activo incluso antes de empezar el día) para filtrar por *Todos*, *Batalla*, *Alijo* o *Social / Peligro*, escoger un encuentro concreto o aleatorio y lanzar tarjetas de prueba o encuentros adicionales. clave (v1.9 – v1.12)
+- **Generador de encuentros con filtro (v1.13.0):** botón en la cabecera del panel de viaje (activo incluso antes de empezar el día) para filtrar por *Todos*, *Batalla*, *Alijo* o *Social / Peligro*, escoger un encuentro concreto o aleatorio y lanzar tarjetas de prueba o encuentros adicionales.
+- **Pociones desde la hoja (v1.13.1):** las pociones de expedición se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento, no se gastan.
 
 - **Marcha de hoy en vivo**: cabecera con el umbral de encuentros actual y la Percepción pasiva del mejor vigía; tiradas de recolección durante el viaje, rol único **Ayuda: …** con 4 modos de dado escalable (`total`, `profMod`, `legacy`, `fixed`), lanzamiento de *Potenciar característica* para anular desventaja y *Pasar sin rastro* (+2 al umbral).
 - **Pociones de expedición (8 h / turno)**: 9 pociones en 3 tiers (*Explorador*, *Vigía* y *Reconstituyente*) guardadas en **Objetos y pociones**, con aparición en alijos y botones rápidos de uso.

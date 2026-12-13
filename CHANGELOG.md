@@ -1,3 +1,18 @@
+# Cambios
+
+## 1.13.1
+
+- **Las pociones de expedición se beben también desde la hoja** (`scripts/data/potions.mjs`, `scripts/provisions.mjs`): traen una actividad «Usar» y, al usarla desde la hoja o un HUD, el módulo la bebe igual que los botones de Marcha y Campamento (efecto de 8 h, tarjeta y diario). Antes no tenían actividad y desde la hoja no hacían nada. Las que ya estén en los inventarios siguen funcionando con los botones; las nuevas (alijos, botín extra, alquimia, compendio) ya traen la actividad.
+- **Una poción ya no se pierde si no es momento**: se gastaba antes de comprobar la fase y, de noche o sin expedición, desaparecía sin efecto. Ahora primero se aplica y, sólo si sale bien, se gasta.
+- **El «Paquete de explorador» no cuenta como poción**: el reconocimiento por nombre sólo vale para consumibles de tipo poción (o con la marca del módulo), así que ni el paquete ni un «Mapa del explorador» aparecen entre las pociones.
+- **Compendio «Objetos y pociones»**: el paquete trae ya su base de datos (vacía; el DM responsable la llena al entrar). En la 1.13.0 estaba declarado sin su carpeta. El compendio del manual ya no lleva el archivo `LOCK` que deja Foundry abierto.
+- **Documentación**: CHANGELOG con la 1.13.0 y el título en su sitio; README (zip de instalación y una línea cortada en *Novedades*); historial del manual.
+- **Pruebas**: vuelven `tests/cache-hook.test.mjs` (aviso de alijos para Armas Ampliadas, ahora con el botín extra 1d10 y sus pociones) y `tests/pack-lock.test.mjs` (compendios sin pisarse con otros módulos), y se añade `tests/potions.test.mjs`. `node tests/run-tests.mjs` las ejecuta todas.
+
+## 1.13.0
+
+- **Generador de encuentros con filtro** (`scripts/apps/encounter-gen.mjs`): nuevo botón en la cabecera del panel de viaje (disponible incluso antes de empezar el día) para filtrar por *Todos*, *Batalla*, *Alijo* o *Social / Peligro*, escoger un encuentro concreto o aleatorio, abrir alijos directos y lanzar encuentros de prueba o adicionales.
+
 ## 1.12.1
 - **Integración ampliada con Heridas Graves (`scripts/camp.mjs`, `scripts/apps/camp-app.mjs`)**: al elegir *Atender heridos*, el campamento muestra cuántas heridas activas tiene el grupo y, al confirmar o abrir el botiquín, enfoca directamente la clínica en el primer compañero herido.
 
@@ -19,8 +34,6 @@
 - **Cartógrafo mejorado**: escala con pericia en Supervivencia y competencia con útiles de cartógrafo (`-1` extra), y otorga ventaja en orientación al volver a hexágonos ya visitados.
 - **Conjuros de viaje y campamento**: botones rápidos para **Pasar sin rastro** en Marcha (`+2` al umbral de encuentros) y **Pequeña choza de Leomund** / **Alarma** en Campamento.
 - **Pulido visual**: etiquetas de bonos activos en cada fila antes de tirar y aviso de comida fresca sobrante antes de cerrar el campamento.
-
-# Cambios
 
 ## 1.9.0
 

@@ -14,7 +14,7 @@
  * pausarla mientras dure la expedición (y devolverla luego) desde el panel.
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
-import { potionKeyOf, potionSpec } from "./data/potions.mjs";
+import { isExpeditionPotion, potionKeyOf, potionSpec } from "./data/potions.mjs";
 import { card, postCard } from "./chat.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules, getSetting, setSetting } from "./settings.mjs";
@@ -268,6 +268,20 @@ export function initProvisions() {
     return recordMagic(payload);
   });
   Hooks.on("dnd5e.postUseActivity", onPostUseActivity);
+  Hooks.on("dnd5e.preUseActivity", onPreUsePotion);
+}
+
+/**
+ * «Usar» una poción de expedición desde la hoja: en vez de la actividad normal de dnd5e (que sólo gastaría la unidad),
+ * se bebe como con los botones de Marcha y Campamento, con su efecto de 8 h. Fuera de momento avisa y no se gasta.
+ * @returns {false|undefined} false para cancelar el uso normal
+ */
+export function onPreUsePotion(activity) {
+  const item = activity?.item;
+  if (!isExpeditionPotion(item) || !item.actor) return undefined;
+  const scope = getState()?.phase === PHASE.CAMP ? "camp" : "march";
+  useExpeditionPotion(item.actor.id, item.id, scope).catch(err => ui.notifications?.warn?.(err.message));
+  return false;
 }
 
 const ENHANCE_DEF = {
@@ -310,6 +324,7 @@ export function potionItemsOf(actor, kinds = ["explorer", "watcher", "restorativ
   for (const item of actor?.items ?? []) {
     if (item.type !== "consumable" && item.type !== "loot") continue;
     if ((Number(item.system?.quantity) || 0) <= 0) continue;
+    if (!isExpeditionPotion(item)) continue;
     const key = potionKeyOf(item);
     const spec = key ? potionSpec(key) : null;
     if (!spec || !kinds.includes(spec.kind)) continue;
@@ -327,6 +342,8 @@ export async function useExpeditionPotion(actorId, itemId, scope = "march") {
   const key = potionKeyOf(item);
   const spec = key ? potionSpec(key) : null;
   if (!spec) throw new Error(loc("Errors.noItem"));
+  // Primero el efecto (el DM comprueba que sea momento); sólo si sale bien se gasta la poción.
+  await asGM("usePotion", { actorId, key, scope });
   const qty = Number(item.system?.quantity) || 1;
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
@@ -334,7 +351,6 @@ export async function useExpeditionPotion(actorId, itemId, scope = "march") {
     const cur = Number(actor.system?.attributes?.exhaustion) || 0;
     if (cur > 0) await actor.update({ "system.attributes.exhaustion": Math.max(0, cur - spec.exhaustion) });
   }
-  await asGM("usePotion", { actorId, key, scope });
   return { actorId, key, spec };
 }
 
