@@ -1032,7 +1032,7 @@
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
         "cook": "Sólo con la dote Chef o Ambrosía y sus útiles. Una hora de trabajo: tantas golosinas como su bonificador de competencia (acción adicional: PG temporales). Se estropean al amanecer. Al terminar el descanso largo salen otras solas, que duran hasta acampar.",
-        "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas)",
+        "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas). Sin la clínica de Heridas Graves, también el remedio de cada enfermedad del grupo (como una poción menor).",
         "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo.",
         "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase."
       },
@@ -1584,7 +1584,19 @@
         "Desc": "Agua de flor de saúco filtrada por paño de lino, en un frasco con cuentagotas de caña. Limpia los ojos de la ceguera del río."
       },
       "Given": "{giver} le da el remedio a {name}: +1d4 a su próxima salvación contra {disease}.",
-      "NoneLeft": "{name} no lleva remedios contra {disease}."
+      "NoneLeft": "{name} no lleva remedios contra {disease}.",
+      "shivering": {
+        "Name": "Tónico de jengibre",
+        "Desc": "Raíz de jengibre machacada con pimienta y ron de Puerto Nyanzaru, tomado bien caliente. Calienta desde dentro a quien tiembla."
+      },
+      "leeches": {
+        "Name": "Gárgaras de sal y vinagre",
+        "Desc": "Salmuera fuerte con vinagre de palma, para hacer gárgaras hasta que escueza. Las sanguijuelas de la garganta la odian."
+      },
+      "mist": {
+        "Name": "Infusión de loto azul",
+        "Desc": "Pétalos secos de loto azul de los lagos de Chult. Despeja la cabeza de la fiebre de la bruma."
+      }
     }
   }
 }

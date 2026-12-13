@@ -1,6 +1,7 @@
 /**
- * Remedios de la selva: uno por enfermedad, de herbolario. Dan +1d4 a la siguiente salvación de esa enfermedad.
- * Se fabrican en Heridas Graves (Suministros) con el kit de herbolario; sin HG el DM puede darlos a mano.
+ * Remedios de la selva: uno por enfermedad (las seis de la selva y las tres del libro), de herbolario. Dan +1d4 a la
+ * siguiente salvación de esa enfermedad. Con Heridas Graves 3.9+ se fabrican en su clínica (Suministros); sin él, con la
+ * actividad «Preparar pociones» del campamento. También están en el compendio y en algún alijo.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 
@@ -14,7 +15,11 @@ export const REMEDIES = Object.freeze({
   bogRot: { key: "dryingPowder", img: "icons/commodities/gems/gem-dust-blue.webp", type: "trinket", price: 5 },
   fungal: { key: "herbalVapour", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 10 },
   flyPox: { key: "pustuleSalve", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
-  blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 }
+  blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 },
+  // Las tres del libro.
+  shivering: { key: "gingerTonic", img: "icons/consumables/potions/potion-bottle-corked-orange.webp", type: "potion", price: 10 },
+  leeches: { key: "saltGargle", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 5 },
+  mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 }
 });
 
 /** Enfermedad que trata un objeto (por su bandera), o null. */

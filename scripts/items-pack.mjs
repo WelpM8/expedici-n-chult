@@ -1,6 +1,6 @@
 /**
  * Compendio «Expedición por Chult · Objetos y pociones»: las pociones de expedición (Explorador, Vigía y Reconstituyente)
- * y los remedios de la selva (uno por enfermedad).
+ * y los remedios (uno por enfermedad: las seis de la selva y las tres del libro).
  *
  * Igual que el compendio del manual, el módulo lo declara en module.json y el DJ responsable lo rellena al entrar.
  * Cada documento lleva una huella del contenido (`contentHash`) y un `_id` fijo para no romper enlaces ni macros.
@@ -32,7 +32,10 @@ const REMEDY_IDS = Object.freeze({
   bogRot: "expRemedyBogRot1",
   fungal: "expRemedyFungal1",
   flyPox: "expRemedyFlyPox1",
-  blinding: "expRemedyBlind01"
+  blinding: "expRemedyBlind01",
+  shivering: "expRemedyShiver1",
+  leeches: "expRemedyLeech01",
+  mist: "expRemedyMist001"
 });
 
 function hashString(str) {

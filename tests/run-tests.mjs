@@ -50,8 +50,8 @@ globalThis.game = {
   settings: { settings: new Map(), get: () => ({}), set: async () => {} },
   packs: new Map([
     ["expedicion-chult.manual", { getIndex: async () => new Map([["1", {}]]) }],
-    // 9 pociones + 6 remedios de la selva (1.15.1)
-    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 15 }, (_, i) => [String(i), {}])) }]
+    // 9 pociones + 9 remedios (1.16.0)
+    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 18 }, (_, i) => [String(i), {}])) }]
   ]),
   actors: { find: () => null, get: () => null, filter: () => [] },
   tables: { get: () => null }
@@ -140,7 +140,7 @@ assert.ok(manualCardHtml.includes("Generador manual") || manualCardHtml.includes
 
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");
-for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs"]) {
+for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs", "brew-remedies.test.mjs"]) {
   const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
 }

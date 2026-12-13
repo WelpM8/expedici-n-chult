@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.16.0
+
+- **Remedios para las enfermedades del libro**: tónico de jengibre (mal de los temblores), gárgaras de sal y vinagre (sanguijuelas de la garganta) e infusión de loto azul (fiebre de la bruma azul). Igual que los de la selva: +1d4 a la próxima salvación de esa enfermedad, se pueden dar a otro y la salvación los gasta. Ya son nueve: están en el compendio (18 objetos), en el *Botiquín del explorador* y en *Suministros* de Heridas Graves.
+- **Preparar remedios sin Heridas Graves**: si no está la clínica de Heridas Graves (3.9+), la actividad *Preparar pociones* ofrece además el remedio de cada enfermedad que tenga alguien del grupo. Cuenta como una poción menor: CD 12, ventaja con 1 hierba medicinal (que se gasta), y el remedio va al inventario apilado con los que ya haya. Con Heridas Graves no salen aquí: se fabrican en su clínica. Si el enfermo se cura antes de tirar, la elección vuelve a la poción por defecto.
+- Guía de actividades, manual y README al día. **Pruebas**: `tests/brew-remedies.test.mjs`.
+
 ## 1.15.1
 
 - **Remedios sin Heridas Graves**: los seis remedios de la selva están en el compendio *Objetos y pociones* (con `_id` fijo) y el resultado 15 de los alijos, *Botiquín del explorador*, trae uno al azar, anunciado por su nombre. Las tablas del mundo se rehacen solas (versión 3). El diagnóstico avisa si el compendio aún es el de antes, con sólo las pociones.

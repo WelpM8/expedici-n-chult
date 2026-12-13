@@ -1032,7 +1032,7 @@
         "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
         "rest": "Rests. No roll.",
         "cook": "Only with the Chef or Ambrosia feat and its tools. One hour of work: as many treats as their proficiency bonus (bonus action: temporary HP). They spoil at dawn. After the long rest another batch appears, lasting until camp.",
-        "brew": "1 minor potion (DC 12, adv. with 1 herb) or normal (DC 15 with tools and 2 herbs)",
+        "brew": "1 lesser potion (DC 12, advantage with 1 herb) or regular (DC 15 with tools and 2 herbs). Without the Grievous Wounds clinic, also the remedy for each disease in the party (like a lesser potion).",
         "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick.",
         "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage."
       },
@@ -1584,7 +1584,19 @@
         "Desc": "Elderflower water strained through linen, in a flask with a reed dropper. Clears the eyes of river blindness."
       },
       "Given": "{giver} gives {name} the remedy: +1d4 to the next save against {disease}.",
-      "NoneLeft": "{name} carries no remedies against {disease}."
+      "NoneLeft": "{name} carries no remedies against {disease}.",
+      "shivering": {
+        "Name": "Ginger tonic",
+        "Desc": "Crushed ginger root with pepper and Port Nyanzaru rum, drunk piping hot. Warms the shivering from the inside."
+      },
+      "leeches": {
+        "Name": "Salt and vinegar gargle",
+        "Desc": "Strong brine with palm vinegar, gargled until it stings. Throat leeches hate it."
+      },
+      "mist": {
+        "Name": "Blue lotus tea",
+        "Desc": "Dried blue lotus petals from the lakes of Chult. Clears the head of the mist fever."
+      }
     }
   }
 }

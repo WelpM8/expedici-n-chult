@@ -18,7 +18,8 @@ import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
-import { nurseDC, sickMembers } from "./diseases.mjs";
+import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
+import { diseasesOf, nurseDC, sickMembers } from "./diseases.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -159,9 +160,33 @@ export function hasAlchemyTool(actor) {
   if ((Number(actor.system?.tools?.herb?.value) || 0) >= 1 || (Number(actor.system?.tools?.alch?.value) || 0) >= 1) return true;
   return (actor.items ?? []).some(i => i.type === "tool" && /(herbal|herbol|alchem|alquim)/i.test(i.name ?? "") && (Number(i.system?.proficient) || 0) >= 1);
 }
+/** Prefijo de los remedios en «Preparar pociones» (`remedy:malaria`). */
+export const REMEDY_BREW = "remedy:";
+const remedyKeyOf = (key) => String(key ?? "").startsWith(REMEDY_BREW) ? key.slice(REMEDY_BREW.length) : null;
+
+/**
+ * Remedios que se pueden preparar hoy: el de cada enfermedad que tiene alguien del grupo. Sólo sin la clínica de
+ * Heridas Graves (3.9+), que es donde se fabrican si está.
+ */
+export function brewRemedyOptions(list = members()) {
+  if (hgCare()) return [];
+  const sick = new Set(list.flatMap(a => diseasesOf(a)));
+  return Object.keys(REMEDIES).filter(k => sick.has(k)).map(k => `${REMEDY_BREW}${k}`);
+}
+
 export function brewOptionsFor(actor, ctx = campContext()) {
   const canTier2 = ctx.rules?.extras?.campBrewTier2 !== false && hasAlchemyTool(actor) && herbQty(actor) >= 2;
-  return canTier2 ? [...BREW_OPTIONS, ...BREW_TIER2_OPTIONS] : [...BREW_OPTIONS];
+  return [...BREW_OPTIONS, ...brewRemedyOptions(), ...(canTier2 ? BREW_TIER2_OPTIONS : [])];
+}
+
+/** Nivel de lo que se prepara: las pociones normales (`_2`) son de nivel 2; las menores y los remedios, de nivel 1. */
+export const brewTierOf = (key) => String(key ?? "").endsWith("_2") ? 2 : 1;
+
+/** Nombre corto de lo que se prepara, para el selector y las tarjetas. */
+export function brewLabel(key, { full = false } = {}) {
+  const remedy = remedyKeyOf(key);
+  if (remedy) return loc(`Remedy.${remedy}.Name`);
+  return loc(`Potion.${key}.${full ? "Name" : "Short"}`);
 }
 export function brewTargetOf(actorId, state = getState(), actor = null, ctx = campContext(state)) {
   const t = state?.camp?.brewTarget?.[actorId];
@@ -179,7 +204,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const res = { key, actorId: actor.id, success: true, total: null, dc: null, food: 0, water: 0, raw: 0, cache: false, boil: false, herbs: 0 };
   const s = getState();
   const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
-  const brewTier = brewTarget?.endsWith("_2") ? 2 : 1;
+  const brewTier = brewTierOf(brewTarget);
   const info = activityDC(key, { ...ctx, brewTier });
   if (key === "camp" && !info) return { ...res, boil: true };
   if (key === "nurse" && hgCare()) return { ...res, hg: true };
@@ -419,9 +444,11 @@ export async function giveBrewedPotion(actor, potionKey, usedHerbs = 0) {
     else await herb.delete();
     left -= take;
   }
-  const existing = actor.items?.find?.(i => potionKeyOf(i) === potionKey);
+  // Remedio: apila con uno igual del inventario (los crea igual que el compendio o la clínica de HG).
+  const remedy = remedyKeyOf(potionKey);
+  const existing = actor.items?.find?.(i => (remedy ? remedyOf(i) === remedy : potionKeyOf(i) === potionKey));
   if (existing) return existing.update({ "system.quantity": (Number(existing.system?.quantity) || 0) + 1 });
-  const data = potionItemData(potionKey, 1);
+  const data = remedy ? remedyItemData(remedy, 1) : potionItemData(potionKey, 1);
   return data ? actor.createEmbeddedDocuments("Item", [data]) : null;
 }
 
@@ -497,7 +524,7 @@ export function initCamp() {
 export function gainsText(r) {
   return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
     r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
-    r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: loc(`Potion.${r.brewed}.Name`) }) : "",
+    r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
     r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
 }
 

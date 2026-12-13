@@ -273,13 +273,14 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
       `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
       `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ.`,
-      `${B("Remedios de la selva")} (uno por enfermedad, +1d4 a su próxima salvación): están en el compendio ${B("Objetos y pociones")} y el ${B("Botiquín del explorador")} de los alijos trae uno al azar. Con Heridas Graves, además, se fabrican en la clínica.`
+      `${B("Remedios")} (uno por enfermedad, +1d4 a su próxima salvación): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca), colirio de la selva (ceguera), tónico de jengibre (mal de los temblores), gárgaras de sal y vinagre (sanguijuelas de la garganta) e infusión de loto azul (fiebre de la bruma azul).`,
+      `${B("De dónde salen:")} el compendio ${B("Objetos y pociones")}, el ${B("Botiquín del explorador")} de los alijos (uno al azar) y la actividad ${B("Preparar pociones")}, que ofrece el remedio de cada enfermedad que haya en el grupo (CD 12, ventaja con 1 hierba, como una poción menor). Con la clínica de Heridas Graves (3.9 o posterior) se fabrican allí y no en el campamento.`
     ]))
     + CALLOUT("tip", "fa-solid fa-kit-medical", "Con Heridas Graves (3.9 o posterior)", UL([
       `La clínica tiene una pestaña ${B("Enfermedades")}: cada enfermo con su enfermedad, fase, CD y desde qué día. ${B("Cuidar enfermos")} ya no tira por el grupo: abre esa pestaña.`,
       `${B("Tratar")} es por paciente y por enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD de la enfermedad, con el kit, los Anteojos del sanitario y la inspiración.`,
       `Supera la CD: ${B("ventaja")} en su próxima salvación de esa enfermedad. Por 10 o más: además ${B("baja una fase")} en el acto (de la fase 1, se cura). Falla por 5 o más: se pierde la carga del kit.`,
-      `${B("Remedios de la selva")} (se fabrican en Suministros con el kit de herbolario): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca) y colirio de la selva (ceguera). Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
+      `${B("Remedios")}: se fabrican en Suministros con el kit de herbolario (los nueve) y no en «Preparar pociones». Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
       `${B("Dar un remedio a otro:")} márcalo como objetivo antes de usar el remedio, o usa ${B("Dar remedio")} en la clínica (dice cuántos lleva el sanador).`,
       `El historial del paciente en la clínica apunta contagios, cambios de fase, curas y tratamientos.`
     ]))
@@ -357,10 +358,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.15.1", "v1.15.0", "v1.14.1", "v1.14.0", "v1.13.1"]
+      ["v1.16.0", "v1.15.1", "v1.15.0", "v1.14.1", "v1.14.0"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.15.1", "rare"), UL([
+      [tag("1.16.0", "rare"), UL([
+        `${B("Remedios para todas las enfermedades:")} también para el mal de los temblores, las sanguijuelas y la fiebre de la bruma azul. Sin Heridas Graves se preparan en el campamento con ${B("Preparar pociones")}.`
+      ])],
+      [tag("1.15.1"), UL([
         `${B("Remedios más a mano:")} en el compendio de objetos y en el Botiquín del explorador de los alijos; se pueden dar a otro (objetivo o ${B("Dar remedio")} en la clínica). El HUD marca en verde la enfermedad tratada o con remedio.`
       ])],
       [tag("1.15.0"), UL([

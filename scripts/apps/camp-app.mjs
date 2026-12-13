@@ -9,7 +9,7 @@ import { needsFor } from "../supplies.mjs";
 import { incenseCampHTML, setIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, brewOptionsFor, brewTargetOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { sickMembers } from "../diseases.mjs";
@@ -91,7 +91,7 @@ export class CampApp extends ApplicationV2 {
         ? `<select data-choice="${actor.id}"><option value="">${esc(loc("Camp.Choose"))}</option>${actsFor(actor).map(k => `<option value="${k}"${k === key ? " selected" : ""}>${esc(activityLabel(actor, k))}</option>`).join("")}</select>`
         : `<span class="exp-activity">${key ? `<i class="${ACTIVITIES[key].icon}"></i> ${esc(activityLabel(actor, key))}` : `<span class="exp-muted">${esc(loc("Camp.NoChoice"))}</span>`}</span>`;
       const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
-      const brewTier = brewTarget?.endsWith("_2") ? 2 : 1;
+      const brewTier = brewTierOf(brewTarget);
       const dc = key ? activityDC(key, { ...ctx, brewTier }) : null;
       const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
       const restSpec = potionSpec(pots.restorative?.key);
@@ -102,7 +102,7 @@ export class CampApp extends ApplicationV2 {
       const dcLabel = dc ? `${loc(`Skill.${SKILL[ACTIVITIES[key].skill] ?? "sur"}`)} CD ${dc.dc}${why.length ? ` · ${loc("Why.Short", { why: why.join(", ") })}` : ""}` : (key ? loc("Camp.NoRoll") : "");
       const brewOpts = key === "brew" ? brewOptionsFor(actor, ctx) : [];
       const brewSel = key === "brew" && canEdit
-        ? ` <select data-brew="${actor.id}">${brewOpts.map(k => `<option value="${k}"${k === brewTarget ? " selected" : ""}>${esc(loc(`Potion.${k}.Short`))}</option>`).join("")}</select>`
+        ? ` <select data-brew="${actor.id}">${brewOpts.map(k => `<option value="${k}"${k === brewTarget ? " selected" : ""}>${esc(brewLabel(k))}</option>`).join("")}</select>`
         : "";
       const brewHerbs = key === "brew"
         ? (brewTier === 2

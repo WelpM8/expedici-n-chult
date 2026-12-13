@@ -123,13 +123,13 @@ assert.equal(provider.remedyStock(caro, "malaria"), 0, "el último se borra");
 assert.equal(provider.list(beto)[0].remedy, true);
 await assert.rejects(() => provider.giveRemedy(beto, "malaria", { healer: caro }), /Remedy.NoneLeft/);
 
-// 5. Compendio: las 9 pociones y los 6 remedios, con _id fijo de 16 caracteres.
+// 5. Compendio: las 9 pociones y los 9 remedios (desde la 1.16.0), con _id fijo de 16 caracteres.
 const docs = P.itemDocs();
-assert.equal(docs.length, 15);
+assert.equal(docs.length, 18);
 const remedyDocs = docs.filter(d => d.flags[MOD].remedy);
-assert.equal(remedyDocs.length, 6);
+assert.equal(remedyDocs.length, 9);
 for (const d of docs) assert.equal(d._id.length, 16, d._id);
-assert.equal(new Set(docs.map(d => d._id)).size, 15);
+assert.equal(new Set(docs.map(d => d._id)).size, 18);
 
 // 6. HUD: el tooltip dice si está tratada o lleva remedio.
 await ana.setFlag(MOD, "treated.dysentery", { by: "Caro", day: 10 });
@@ -143,7 +143,7 @@ const Tb = await imp("tables.mjs");
 const { CACHE_TABLE, TABLES_VERSION } = await imp("data/tables.mjs");
 assert.equal(Tb.pickRemedy({ key: "fungal" }), "fungal");
 assert.equal(Tb.pickRemedy({}, () => 0), "malaria");
-assert.equal(Tb.pickRemedy({}, () => 0.999), "blinding");
+assert.equal(Tb.pickRemedy({}, () => 0.999), "mist");
 const kit = CACHE_TABLE.results.find(x => x.range[0] === 15);
 assert.ok(kit.give.some(g => g.source === "remedy"));
 assert.ok(TABLES_VERSION >= 3, "las tablas del mundo se rehacen");

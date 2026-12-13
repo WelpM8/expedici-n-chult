@@ -70,7 +70,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "shiveringCure": case "leechesCure": case "mistCure": {
       const key = kind.slice(0, -4);
       const treated = !!actor.getFlag?.(MODULE_ID, `treated.${key}`);
-      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated, treated };
+      const remedy = !!actor.getFlag?.(MODULE_ID, `remedy.${key}`);
+      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated, treated, remedy };
     }
     default: return null;
   }
