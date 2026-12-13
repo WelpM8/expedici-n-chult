@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.17.2
+
+- **Generador de encuentros y tablas oficiales de ToA**: resuelto el formato `@embed[JournalEntry.toaAppBRandomEnc.JournalEntryPage....]` con `name` vacío que usan las tablas oficiales de *Tomb of Annihilation* (*Rivers*, *Beach*, *Mountains*, *Ruins*, *Wasteland* y *Jungle*). Ahora el Generador muestra el nombre real en lugar del `@embed` crudo y clasifica correctamente los **Alijos** (`yQOuZPU1fJFsHsU6`) y encuentros de exploración.
+- **Subtablas oficiales en tablas, tarjetas y manual**: añadidas **Exploradores muertos** y **Plantas raras** a las tablas propias de jungla (`1–100`), enlaces directos a las subtablas oficiales (`toaAppBExplorers`, `dmgRanEncDeadExp`, `toaStatueofUbtao`, `toaRarePlants000`, `dmgTreasureDrops`) en las tarjetas de encuentro, y sección *Subtablas de encuentros* incrustada en el manual.
+- **Tirada automática de subtablas en español (`scripts/data/subtables.mjs`)**: al salir *Exploradores*, *Exploradores muertos*, *Estatua de Ubtao* o *Plantas raras* (tanto en tablas del módulo como en las oficiales), la tarjeta del DM tira automáticamente la subtabla correspondiente en español (incluyendo *Botín / Treasure Drops* y cantidades) sin salir del chat.
+- **Alijos y reconstrucción de tablas (`TABLES_VERSION = 4`)**: añadidos *Torniquete* y *Férula* al alijo de kit de sanador, y las variantes *Superiores* de *Heridas Graves* al botín extra de Picadora de carne; los mundos existentes regeneran automáticamente sus tablas al actualizar.
+- **Compatibilidad Foundry v14**: eliminados los avisos de deprecación de `TableResult#documentCollection` y `TableResult#text` al listar tablas en el Generador de encuentros.
+
 ## 1.17.1
 
 - **Tarjeta de salvaciones**: la ventaja dice de dónde sale: «con ventaja (tratada en la clínica)» o «con ventaja (cuidados de anoche)».

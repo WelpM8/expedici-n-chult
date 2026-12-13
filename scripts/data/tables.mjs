@@ -5,7 +5,7 @@
  *
  * `page`: id de la página del ap. B (journal `toaAppBRandomEnc`) si se conoce; si no, `find` busca por nombre en inglés.
  */
-export const TABLES_VERSION = 3;
+export const TABLES_VERSION = 4;
 
 /** Ids fijos (16 caracteres) para poder incrustar las tablas en el journal de reglas. */
 export const TABLE_IDS = Object.freeze({ coastal: "expEncCoastal000", jungle: "expEncJungle0000", deep: "expEncDeep000000", cache: "expCacheTable000", loot: "expLootExtra0000" });
@@ -17,8 +17,9 @@ export const ENCOUNTER_TABLES = Object.freeze({
     name: "Encuentros: jungla costera",
     description: "Jungla a 1–3 hexágonos de la costa o de un lago. d100; +15 con amenaza menor.",
     results: [
-      e(1, 6, "Almiraj", "p00iA5cyvluJ6uJo", "Una liebre con un cuerno los observa desde la maleza y huye al menor ruido."),
-      e(7, 12, "Exploradores", null, "Otro grupo de aventureros, cansado y con prisa por volver a Puerto Nyanzaru.", { find: "explorer" }),
+      e(1, 5, "Almiraj", "p00iA5cyvluJ6uJo", "Una liebre con un cuerno los observa desde la maleza y huye al menor ruido."),
+      e(6, 7, "Plantas raras", "uK4SZtMPjJiX1Gch", "Un rodal de flora exótica de Chult entre las raíces."),
+      e(8, 12, "Exploradores", null, "Otro grupo de aventureros, cansado y con prisa por volver a Puerto Nyanzaru.", { find: "explorer" }),
       e(13, 17, "Puesto del Enclave Esmeralda", "qZB5LogHGOr5MCiX", "Exploradores del Enclave vigilan desde un campamento escondido."),
       e(18, 22, "Chwinga", "Lpishpigkf8xj8Yi", "Un espíritu diminuto juguetea con ellos; quizá deje un regalo."),
       e(23, 28, "Babuinos", "R63BxIRK2nBFntWc", "Una tropa ruidosa exige comida a gritos."),
@@ -47,8 +48,10 @@ export const ENCOUNTER_TABLES = Object.freeze({
     results: [
       e(1, 4, "Almiraj", "p00iA5cyvluJ6uJo", "Una liebre con un cuerno cruza el claro."),
       e(5, 8, "Chwinga", "Lpishpigkf8xj8Yi", "Un espíritu diminuto les sigue unos pasos."),
-      e(9, 13, "Exploradores", null, "Supervivientes de otra expedición, sin agua y sin guía.", { find: "explorer" }),
-      e(14, 18, "Estatua de Ubtao", "YvrekFuRALETGLha", "Una estatua cubierta de musgo guarda un secreto."),
+      e(9, 11, "Exploradores", null, "Supervivientes de otra expedición, sin agua y sin guía.", { find: "explorer" }),
+      e(12, 13, "Exploradores muertos", null, "Restos de una expedición anterior; quizá quede algo útil entre sus pertenencias."),
+      e(14, 16, "Estatua de Ubtao", "YvrekFuRALETGLha", "Una estatua cubierta de musgo guarda un secreto."),
+      e(17, 18, "Plantas raras", "uK4SZtMPjJiX1Gch", "Un claro húmedo con plantas raras de Chult."),
       e(19, 23, "Alijo abandonado", "yQOuZPU1fJFsHsU6", "Un escondrijo bajo una losa, señalado con una marca antigua.", { cache: true }),
       e(24, 28, "Simios", "sl7IlZ50V7k70Wsc", "Una familia de simios se enfada si no retroceden despacio."),
       e(29, 33, "Grungs", "z2kmxxMriOSuFToQ", "Ranas venenosas vigilan su territorio."),
@@ -76,9 +79,11 @@ export const ENCOUNTER_TABLES = Object.freeze({
     description: "Jungla a 7 o más hexágonos de la costa (o jungla con amenaza mayor). d100; +15 / +30 por amenaza.",
     results: [
       e(1, 3, "Chwinga", "Lpishpigkf8xj8Yi", "Un espíritu diminuto, lo único amable en días."),
-      e(4, 7, "Estatua de Ubtao", "YvrekFuRALETGLha", "Una estatua vieja medio tragada por la jungla."),
+      e(4, 5, "Estatua de Ubtao", "YvrekFuRALETGLha", "Una estatua vieja medio tragada por la jungla."),
+      e(6, 7, "Plantas raras", "uK4SZtMPjJiX1Gch", "Flora rara y peligrosa brotando entre ruinas cubiertas de musgo."),
       e(8, 11, "Alijo abandonado", "yQOuZPU1fJFsHsU6", "Restos de una expedición que no volvió.", { cache: true }),
-      e(12, 15, "Enanos albinos", "kcNFt99uaTAlXhsn", "Enanos de piel blanca observan desde las raíces."),
+      e(12, 13, "Enanos albinos", "kcNFt99uaTAlXhsn", "Enanos de piel blanca observan desde las raíces."),
+      e(14, 15, "Exploradores muertos", null, "Cadáveres de exploradores devorados por la selva."),
       e(16, 19, "Simios", "sl7IlZ50V7k70Wsc", "Gritos y ramas rotas: simios defendiendo su árbol."),
       e(20, 24, "Jaculis", "LthcZFEutG3QtnYI", "Serpientes que se lanzan desde lo alto."),
       e(25, 29, "Serpiente venenosa gigante", "4extT2huH6sVDz0e", "Una sombra larga se desliza bajo las hojas."),
@@ -119,7 +124,7 @@ export const CACHE_TABLE = Object.freeze({
     r(7, 7, "Repelente", "Frascos de ungüento repelente de insectos (20 aplicaciones cada uno).", [{ kind: "reserve", repellent: "1d4+1" }]),
     r(8, 8, "Recolector de lluvia", "Un recolector plegado y en buen estado.", [{ kind: "reserve", catchers: 1 }, { kind: "reserve", food: "1d4" }]),
     r(9, 9, "Cuerda y antorchas", "Material de exploración.", [{ kind: "item", source: "srd", name: "Rope, Hempen (50 feet)", label: "Cuerda de cáñamo (50 pies)" }, { kind: "item", source: "srd", name: "Torch", label: "Antorcha", qty: "1d4+1" }]),
-    r(10, 10, "Kit de sanador", "Vendas, ungüentos y tablillas.", [{ kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }]),
+    r(10, 10, "Kit de sanador", "Vendas, torniquete, férula y tablillas.", [{ kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }, { kind: "item", source: "hg", key: "tourniquet", label: "Torniquete" }, { kind: "item", source: "hg", key: "splint", label: "Férula" }]),
     r(11, 11, "Pociones de curación", "Frascos rojos bien tapados.", [{ kind: "item", source: "srd", name: "Potion of Healing", label: "Poción de curación", qty: "1d2" }]),
     r(12, 12, "Ungüento para quemaduras", "Un tarro de pasta herbal.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras", qty: "1d2" }]),
     r(13, 13, "Antitoxina", "Viales con etiqueta de un herbolario de Puerto Nyanzaru.", [{ kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina", qty: "1d2" }]),
@@ -142,10 +147,10 @@ export const LOOT_EXTRA = Object.freeze({
     r(1, 1, "Monedas", "Un puñado de monedas.", [{ kind: "coins", gp: "2d10" }]),
     r(2, 2, "Más raciones", "Raciones de reserva.", [{ kind: "reserve", food: "1d4+1" }]),
     r(3, 3, "Poción de curación", "Un frasco rojo.", [{ kind: "item", source: "srd", name: "Potion of Healing", label: "Poción de curación" }]),
-    r(4, 4, "Ungüento potente", "Pasta herbal concentrada.", [{ kind: "item", source: "hg", key: "burnSalvePotent", label: "Ungüento potente para quemaduras" }]),
-    r(5, 5, "Sales potentes", "Sales que despiertan a cualquiera.", [{ kind: "item", source: "hg", key: "smellingSaltsPotent", label: "Sales aromáticas potentes" }]),
+    r(4, 4, "Ungüento superior", "Pasta herbal de máxima pureza.", [{ kind: "item", source: "hg", key: "burnSalveSuperior", label: "Ungüento superior para quemaduras" }]),
+    r(5, 5, "Sales superiores", "Sales aromáticas capaces de reanimar al borde de la muerte.", [{ kind: "item", source: "hg", key: "smellingSaltsSuperior", label: "Sales aromáticas superiores" }]),
     r(6, 6, "Gema", "Una gema tallada (50 po).", [{ kind: "item", source: "basic", label: "Gema tallada (50 po)", price: 50 }]),
-    r(7, 7, "Kit de sanador refinado", "Un kit de calidad.", [{ kind: "item", source: "hg", key: "healersKitRefined", label: "Kit de sanador refinado" }]),
+    r(7, 7, "Kit refinado y antitoxina", "Un kit de calidad y un vial de antitoxina superior.", [{ kind: "item", source: "hg", key: "healersKitRefined", label: "Kit de sanador refinado" }, { kind: "item", source: "hg", key: "antitoxinSuperior", label: "Antitoxina superior" }]),
     r(8, 8, "Poción de curación superior", "Un frasco dorado.", [{ kind: "item", source: "srd", name: "Potion of Superior Healing", label: "Poción de curación superior" }]),
     r(9, 9, "Poción de expedición", "Un frasco sellado de explorador o vigía.", [{ kind: "item", source: "chult", key: "explorer_2", label: "Poción del explorador" }, { kind: "item", source: "chult", key: "watcher_2", label: "Poción del vigía" }]),
     r(10, 10, "Poción reconstituyente", "Un tónico ámbar para aguantar la noche.", [{ kind: "item", source: "chult", key: "restorative_2", label: "Poción reconstituyente" }])

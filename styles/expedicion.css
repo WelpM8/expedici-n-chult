@@ -422,3 +422,8 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 .exp-care-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
 .exp-care-table th, .exp-care-table td { padding: 3px 6px; border-bottom: 1px solid rgb(0 0 0 / 12%); text-align: left; }
 .exp-care-table .exp-center, .exp-care-table th:nth-child(n+4) { text-align: center; }
+
+.exp-subtable-result { margin: 6px 0; padding: 6px 8px; border-left: 3px solid var(--exp-accent, #8b5a2b); background: rgba(139, 90, 43, 0.08); border-radius: 4px; font-size: 0.92em; }
+.exp-subtable-result p { margin: 2px 0; }
+.exp-subtable-treasure { margin-top: 4px !important; }
+.exp-subtables { font-size: 0.88em; opacity: 0.9; margin-top: 4px; }

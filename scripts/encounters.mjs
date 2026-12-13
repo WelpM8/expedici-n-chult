@@ -8,6 +8,7 @@ import { secretRoll } from "./dice.mjs";
 import { card } from "./chat.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { exposureButtons } from "./diseases.mjs";
+import { DEAD_EXPLORERS_TABLE, EXPLORER_SITUATION_TABLE, RARE_PLANTS_TABLE, STATUE_OF_UBTAO_TABLE, TREASURE_DROPS_TABLE } from "./data/subtables.mjs";
 
 /** Resultado del d20 a partir del cual hay encuentro. */
 export function encounterTarget({ slot = "morning", omu = false, hadEncounter = false, rules, meatgrinder = false, noise = 0, stealth = false }) {
@@ -36,11 +37,59 @@ export function tableFor(zone, threat, rules, newTables) {
 /** Tablas nuevas activas (o null). */
 export const activeNewTables = () => getSetting("useNewTables") ? (getSetting("tables") ?? null) : null;
 
-/** Nombre, enlace e imagen de un resultado (v12 y v13). */
+const TOA_CACHE_PAGE_ID = "yQOuZPU1fJFsHsU6";
+const TOA_EXPLORATION_PAGE_IDS = new Set([
+  "p00iA5cyvluJ6uJo", "Lpishpigkf8xj8Yi", "qZB5LogHGOr5MCiX", "EueyssZ14vfzWoI0",
+  "cctGdu5DbVzE5Vbr", "NOZzGpneqLKGC6ce", "kcNFt99uaTAlXhsn", "YvrekFuRALETGLha", "fZbc352jSgQJqkSK", "uK4SZtMPjJiX1Gch"
+]);
+const TOA_PAGE_NAMES = Object.freeze({
+  "yQOuZPU1fJFsHsU6": "Alijo abandonado", "p00iA5cyvluJ6uJo": "Almiraj", "Lpishpigkf8xj8Yi": "Chwinga",
+  "qZB5LogHGOr5MCiX": "Puesto del Enclave Esmeralda", "EueyssZ14vfzWoI0": "Aldani", "cctGdu5DbVzE5Vbr": "Cazador tabaxi",
+  "NOZzGpneqLKGC6ce": "Aarakocra", "kcNFt99uaTAlXhsn": "Enanos albinos", "YvrekFuRALETGLha": "Estatua de Ubtao",
+  "fZbc352jSgQJqkSK": "Bruma mágica", "R63BxIRK2nBFntWc": "Babuinos", "I1pk8CtlNcGl0EHw": "Cocodrilos",
+  "ncslqEvLGnaa8NTR": "Hombres lagarto", "z2kmxxMriOSuFToQ": "Grungs", "OtoJI2FPcljr4ZwP": "Serpiente constrictora",
+  "Bk0Ogx4dgFRrluA4": "Jabalíes gigantes", "h8LPP5SczqaYDrw7": "Escorpiones gigantes", "sel6djRdSZ2JWfbu": "Arañas gigantes",
+  "JKvV92kE2bs7YvVV": "Trasgos batiri", "NK6864xzewpEOj94": "Velocirraptores", "6B3D5AUPVUAOJ0NW": "Necrófagos",
+  "chw9vy8b5gpJLuL4": "Yuan-ti", "6kO9Ky5LEsXn1fRs": "Tigre", "sl7IlZ50V7k70Wsc": "Simios",
+  "LthcZFEutG3QtnYI": "Jaculis", "4extT2huH6sVDz0e": "Serpiente venenosa gigante", "u5Mz7RuyOYdKPO6S": "Girallones",
+  "SC2qvQBIWpIVFaUs": "Enredaderas asesinas", "FYgR5ic3WWcghkE6": "Montículo andante", "89ApCbtfbGW5KQLS": "Kamadans",
+  "ICzRmHEG6xeUgknz": "Caníbales", "IYHnSuMsA3R1vCo3": "Eblis", "f7KoXG9EETkOFjWP": "Alosaurios",
+  "yqjqgNxgPi00CQrl": "Tiranosaurio", "uK4SZtMPjJiX1Gch": "Plantas raras"
+});
+
+function extractEmbedUuid(raw) {
+  const m = String(raw ?? "").match(/@(?:embed|UUID)\[([^\]\s]+)/i);
+  return m ? m[1] : null;
+}
+
+function stripHtml(raw) {
+  return String(raw ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+}
+
+/** Nombre, enlace e imagen de un resultado (v12, v13 y tablas oficiales con @embed). */
 export function resultInfo(r) {
   if (!r) return null;
-  const uuid = r.documentUuid ?? (r.documentCollection && r.documentId ? `${r.documentCollection}.${r.documentId}` : null);
-  return { name: r.name || r.text || r.description || "—", uuid, img: r.img ?? null, description: r.description ?? "" };
+  const rawDesc = r.description !== undefined ? (r.description ?? "") : (r.text ?? "");
+  const embedUuid = extractEmbedUuid(rawDesc);
+  let uuid = (r.documentUuid !== undefined
+    ? r.documentUuid
+    : (r.documentCollection && r.documentId ? `${r.documentCollection}.${r.documentId}` : null)) ?? embedUuid;
+  let name = String(r.name ?? "").trim();
+  if (!name) {
+    if (rawDesc.includes("dmgRanEncDeadExp")) {
+      name = "Exploradores muertos";
+      uuid = "Compendium.dnd-tomb-annihilation.tables.RollTable.dmgRanEncDeadExp";
+    } else if (rawDesc.includes("toaAppBExplorers")) {
+      name = "Exploradores";
+      uuid = "Compendium.dnd-tomb-annihilation.tables.RollTable.toaAppBExplorers";
+    } else if (embedUuid) {
+      const resolved = globalThis.fromUuidSync?.(embedUuid)?.name;
+      const pageId = embedUuid.split(".").pop();
+      name = resolved || TOA_PAGE_NAMES[pageId] || "";
+    }
+  }
+  if (!name) name = stripHtml(rawDesc) || "—";
+  return { name, uuid, img: r.img ?? null, description: r.description ?? "" };
 }
 
 const isCache = (name) => CACHE_WORDS.some(w => String(name).toLowerCase().includes(w));
@@ -48,14 +97,26 @@ const isCache = (name) => CACHE_WORDS.some(w => String(name).toLowerCase().inclu
 const EXPLORATION_WORDS = Object.freeze([
   "almiraj", "chwinga", "explorador", "explorer", "scout", "enclave esmeralda", "emerald enclave",
   "aldani", "tabaxi", "aarakocra", "enano albino", "enanos albinos", "albino dwar",
-  "estatua de ubtao", "statue of ubtao", "bruma mágica", "bruma magica", "mad monkey mist", "mist"
+  "estatua de ubtao", "statue of ubtao", "bruma mágica", "bruma magica", "mad monkey mist", "mist",
+  "dead explorers", "exploradores muertos", "plantas raras", "rare plant"
 ]);
 
 /** Clasifica un resultado de tabla en "cache", "exploration" o "battle". */
 export function encounterCategory(entry) {
   if (!entry) return "battle";
-  const name = typeof entry === "string" ? entry : (entry.name || entry.text || "");
-  if (entry?.flags?.[MODULE_ID]?.cache || isCache(name)) return "cache";
+  if (typeof entry === "string") {
+    if (entry.includes(TOA_CACHE_PAGE_ID) || isCache(entry)) return "cache";
+    const low = entry.toLowerCase();
+    if (EXPLORATION_WORDS.some(w => low.includes(w))) return "exploration";
+    return "battle";
+  }
+  const info = resultInfo(entry);
+  const entryDesc = entry.description !== undefined ? (entry.description ?? "") : (entry.text ?? "");
+  const name = info?.name || entry.name || (entry.description !== undefined ? "" : (entry.text ?? "")) || "";
+  const raw = `${entryDesc} ${info?.uuid ?? ""}`;
+  if (entry?.flags?.[MODULE_ID]?.cache || raw.includes(TOA_CACHE_PAGE_ID) || isCache(name)) return "cache";
+  const pageId = info?.uuid?.split?.(".")?.pop?.();
+  if (pageId && TOA_EXPLORATION_PAGE_IDS.has(pageId)) return "exploration";
   const low = String(name).toLowerCase();
   if (EXPLORATION_WORDS.some(w => low.includes(w))) return "exploration";
   return "battle";
@@ -98,6 +159,62 @@ export async function checkEncounter(slot, { zone, threat = null, omu = false, h
   return out;
 }
 
+function pickRow(tbl, total) {
+  return tbl.results.find(r => total >= r.range[0] && total <= r.range[1]) ?? tbl.results[0];
+}
+
+async function rollSimple(formula) {
+  if (globalThis.Roll) {
+    const r = await new Roll(formula).evaluate();
+    return Number(r.total) || 1;
+  }
+  const m = String(formula).match(/(\d+)d(\d+)/i);
+  if (!m) return 1;
+  let sum = 0;
+  for (let i = 0; i < Number(m[1]); i++) sum += Math.floor(Math.random() * Number(m[2])) + 1;
+  return sum;
+}
+
+/** Tira automáticamente la subtabla oficial si el encuentro es Exploradores, Exploradores muertos, Estatua de Ubtao o Plantas raras. */
+export async function rollSubtable(name, uuid = "") {
+  const low = `${name ?? ""} ${uuid ?? ""}`.toLowerCase();
+  const isDeadExp = low.includes("exploradores muertos") || low.includes("dead explorers") || low.includes("dmgranencdeadexp");
+  const isExp = !isDeadExp && (low.includes("exploradores") || low.includes("explorer") || low.includes("toaappbexplorers"));
+  const isStatue = low.includes("estatua de ubtao") || low.includes("statue of ubtao") || low.includes("yvrekfuraletglha");
+  const isPlants = low.includes("plantas raras") || low.includes("rare plant") || low.includes("uk4sztmpjjix1gch");
+
+  if (!isDeadExp && !isExp && !isStatue && !isPlants) return null;
+
+  const rollTreasure = async () => {
+    const tRoll = await rollSimple(TREASURE_DROPS_TABLE.formula);
+    const tRow = pickRow(TREASURE_DROPS_TABLE, tRoll);
+    const tQty = tRow.qty ? await rollSimple(tRow.qty) : null;
+    return { roll: tRoll, text: tRow.text, qty: tQty, empty: !!tRow.empty };
+  };
+
+  if (isExp) {
+    const r = await rollSimple(EXPLORER_SITUATION_TABLE.formula);
+    const hit = pickRow(EXPLORER_SITUATION_TABLE, r);
+    return { kind: "explorers", title: EXPLORER_SITUATION_TABLE.title, roll: r, text: hit.text };
+  }
+  if (isDeadExp) {
+    const r = await rollSimple(DEAD_EXPLORERS_TABLE.formula);
+    const hit = pickRow(DEAD_EXPLORERS_TABLE, r);
+    const treasure = await rollTreasure();
+    return { kind: "deadExplorers", title: DEAD_EXPLORERS_TABLE.title, roll: r, text: hit.text, treasure };
+  }
+  if (isStatue) {
+    const r = await rollSimple(STATUE_OF_UBTAO_TABLE.formula);
+    const hit = pickRow(STATUE_OF_UBTAO_TABLE, r);
+    const treasure = hit.treasure ? await rollTreasure() : null;
+    return { kind: "statue", title: STATUE_OF_UBTAO_TABLE.title, roll: r, text: hit.text, treasure };
+  }
+  const r = await rollSimple(RARE_PLANTS_TABLE.formula);
+  const hit = pickRow(RARE_PLANTS_TABLE, r);
+  const qty = hit.qty ? await rollSimple(hit.qty) : null;
+  return { kind: "plants", title: RARE_PLANTS_TABLE.title, roll: r, text: hit.text, qty };
+}
+
 /** Tira en la tabla que toque (o filtra por categoría/resultado concreto). */
 export async function drawEncounter(zone, threat, { category = "all", resultId = null } = {}) {
   const spec = tableFor(zone, threat, getRules(), activeNewTables());
@@ -112,8 +229,10 @@ export async function drawEncounter(zone, threat, { category = "all", resultId =
       const cat = encounterCategory(picked);
       const cache = cat === "cache";
       const distance = cache ? null : await rollDistance(zone);
+      const subtable = cache ? null : await rollSubtable(info.name, info.uuid);
       return {
         ...info,
+        subtable,
         total: picked.range?.[0] ?? null,
         raw: picked.range?.[0] ?? null,
         modifier: 0,
@@ -163,8 +282,10 @@ export async function drawEncounter(zone, threat, { category = "all", resultId =
       const cat = encounterCategory(picked);
       const cache = cat === "cache";
       const distance = cache ? null : await rollDistance(zone);
+      const subtable = cache ? null : await rollSubtable(info.name, info.uuid);
       return {
         ...info,
+        subtable,
         total: picked.range?.[0] ?? null,
         raw: picked.range?.[0] ?? null,
         modifier: 0,
@@ -186,13 +307,43 @@ export async function drawEncounter(zone, threat, { category = "all", resultId =
   const cat = encounterCategory(results[0] ?? info);
   const cache = cat === "cache" || isCache(info.name);
   const distance = cache ? null : await rollDistance(zone);
-  return { ...info, total, raw, modifier: spec.modifier, table: table.name, tableUuid: table.uuid, cache, category: cat, detect: detectionFor(info.name), distance };
+  const subtable = cache ? null : await rollSubtable(info.name, info.uuid);
+  return { ...info, subtable, total, raw, modifier: spec.modifier, table: table.name, tableUuid: table.uuid, cache, category: cat, detect: detectionFor(info.name), distance };
 }
 
 /** Datos de detección por palabras clave. */
 export function detectionFor(name) {
   const n = String(name ?? "").toLowerCase();
   return DETECTION.find(d => d.keys.some(k => n.includes(k))) ?? null;
+}
+
+function formatSubtableBlock(sub) {
+  if (!sub) return "";
+  const qtyPrefix = sub.qty ? `<strong>${sub.qty}×</strong> ` : "";
+  let html = `<div class="exp-subtable-result"><p><strong><i class="fa-solid fa-dice-d20"></i> ${esc(sub.title)} (${sub.roll}):</strong> ${qtyPrefix}${sub.text}</p>`;
+  if (sub.treasure) {
+    const tr = sub.treasure;
+    const tQty = tr.qty ? `<strong>${tr.qty}×</strong> ` : "";
+    const tBody = tr.empty && sub.kind === "statue"
+      ? esc(loc("Enc.StatueBoneFallback"))
+      : `${tQty}${tr.text}`;
+    html += `<p class="exp-subtable-treasure"><strong><i class="fa-solid fa-gem"></i> ${esc(loc("Enc.TreasureRoll"))} (${tr.roll}):</strong> ${tBody}</p>`;
+  }
+  return `${html}</div>`;
+}
+
+const SUBTABLES = [
+  { keys: ["exploradores muertos", "dead explorers"], tables: [["Compendium.dnd-tomb-annihilation.tables.RollTable.dmgRanEncDeadExp", "Exploradores muertos (1d20)"], ["Compendium.dnd-tomb-annihilation.tables.RollTable.dmgTreasureDrops", "Botín (1d100)"]] },
+  { keys: ["exploradores", "explorer", "band of explorers"], tables: [["Compendium.dnd-tomb-annihilation.tables.RollTable.toaAppBExplorers", "Situación del grupo (1d6)"]] },
+  { keys: ["estatua de ubtao", "statue of ubtao"], tables: [["Compendium.dnd-tomb-annihilation.tables.RollTable.toaStatueofUbtao", "Estatua de Ubtao (1d4)"], ["Compendium.dnd-tomb-annihilation.tables.RollTable.dmgTreasureDrops", "Botín (1d100)"]] },
+  { keys: ["plantas raras", "rare plant"], tables: [["Compendium.dnd-tomb-annihilation.tables.RollTable.toaRarePlants000", "Plantas raras (1d6)"]] }
+];
+function subtableLinks(name) {
+  const low = String(name ?? "").toLowerCase();
+  const hit = SUBTABLES.find(s => s.keys.some(k => low.includes(k)));
+  if (!hit) return "";
+  const links = hit.tables.map(([uuid, label]) => `<a class="content-link" draggable="true" data-link data-uuid="${esc(uuid)}"><i class="fa-solid fa-table-list"></i> ${esc(label)}</a>`).join(" · ");
+  return `<p class="exp-subtables"><i class="fa-solid fa-dice"></i> ${esc(loc("Enc.Subtables"))}: ${links}</p>`;
 }
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -230,6 +381,8 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
   if (night && alarm) body += `<p class="exp-good"><i class="fa-solid fa-bell"></i> ${esc(loc("Enc.AlarmNote"))}</p>`;
   if (night && tinyHut) body += `<p class="exp-good"><i class="fa-solid fa-igloo"></i> ${esc(loc("Enc.TinyHutNote"))}</p>`;
   if (d.cache) body += `<p class="exp-good"><i class="fa-solid fa-box-open"></i> ${loc("Enc.CacheFound")}</p>`;
+  if (d.subtable) body += formatSubtableBlock(d.subtable);
+  body += subtableLinks(d.name);
   if (d.distance && night) body += `<p class="exp-hint">${esc(loc("Enc.DistanceNight"))}</p>`;
   return card({
     icon: night ? "fa-solid fa-moon" : "fa-solid fa-paw", kind: "encounter", tone: "danger",

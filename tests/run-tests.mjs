@@ -128,15 +128,85 @@ assert.equal(ws.total, 2);
 assert.equal(ws.firstPatient?.id, "a2");
 
 // 9. Encounter generator & category classifier
-const { encounterCategory, encounterCard } = await import("../scripts/encounters.mjs");
+const { encounterCategory, encounterCard, resultInfo } = await import("../scripts/encounters.mjs");
 await import("../scripts/apps/encounter-gen.mjs");
 assert.equal(encounterCategory({ name: "Alijo abandonado" }), "cache");
 assert.equal(encounterCategory({ name: "Abandoned Cache" }), "cache");
 assert.equal(encounterCategory({ name: "Chwinga" }), "exploration");
 assert.equal(encounterCategory({ name: "Estatua de Ubtao" }), "exploration");
 assert.equal(encounterCategory({ name: "Tiranosaurio" }), "battle");
+const toaCacheRow = { name: "", description: "<p>@embed[JournalEntry.toaAppBRandomEnc.JournalEntryPage.yQOuZPU1fJFsHsU6 caption=false cite=false]</p>", documentUuid: null };
+assert.equal(encounterCategory(toaCacheRow), "cache");
+assert.equal(resultInfo(toaCacheRow).name, "Alijo abandonado");
+assert.equal(resultInfo(toaCacheRow).uuid, "JournalEntry.toaAppBRandomEnc.JournalEntryPage.yQOuZPU1fJFsHsU6");
+const toaChwingaRow = { name: "", description: "<p>@embed[JournalEntry.toaAppBRandomEnc.JournalEntryPage.Lpishpigkf8xj8Yi caption=false cite=false]</p>", documentUuid: null };
+assert.equal(encounterCategory(toaChwingaRow), "exploration");
+assert.equal(resultInfo(toaChwingaRow).name, "Chwinga");
 const manualCardHtml = encounterCard({ slot: "morning", manual: true, zone: "jungle", draw: { name: "Tiranosaurio", total: 99, modifier: 0, cache: false } }, {});
 assert.ok(manualCardHtml.includes("Generador manual") || manualCardHtml.includes("Manual generator"));
+
+const statueCard = encounterCard({ slot: "morning", manual: true, zone: "jungle", draw: { name: "Estatua de Ubtao", total: 14, modifier: 0, cache: false } }, {});
+assert.ok(statueCard.includes("toaStatueofUbtao"));
+assert.ok(statueCard.includes("dmgTreasureDrops"));
+const deadExpCard = encounterCard({ slot: "afternoon", manual: true, zone: "jungle", draw: { name: "Exploradores muertos", total: 12, modifier: 0, cache: false } }, {});
+assert.ok(deadExpCard.includes("dmgRanEncDeadExp"));
+const { ENCOUNTER_TABLES } = await import("../scripts/data/tables.mjs");
+for (const [k, tbl] of Object.entries(ENCOUNTER_TABLES)) {
+  const covered = new Set();
+  for (const row of tbl.results) {
+    for (let n = row.range[0]; n <= row.range[1]; n++) {
+      assert.ok(!covered.has(n), `Overlap ${n} in ${k}`);
+      covered.add(n);
+    }
+  }
+  assert.equal(covered.size, 100, `Table ${k} must cover 1-100`);
+}
+
+const { rollSubtable } = await import("../scripts/encounters.mjs");
+const subTables = await import("../scripts/data/subtables.mjs");
+for (const [label, tbl, maxVal] of [
+  ["EXPLORER_SITUATION", subTables.EXPLORER_SITUATION_TABLE, 6],
+  ["DEAD_EXPLORERS", subTables.DEAD_EXPLORERS_TABLE, 20],
+  ["STATUE_OF_UBTAO", subTables.STATUE_OF_UBTAO_TABLE, 4],
+  ["RARE_PLANTS", subTables.RARE_PLANTS_TABLE, 6],
+  ["TREASURE_DROPS", subTables.TREASURE_DROPS_TABLE, 100]
+]) {
+  const seen = new Set();
+  for (const r of tbl.results) {
+    for (let n = r.range[0]; n <= r.range[1]; n++) {
+      assert.ok(!seen.has(n), `Overlap ${n} in ${label}`);
+      seen.add(n);
+    }
+  }
+  assert.equal(seen.size, maxVal, `${label} must cover 1-${maxVal}`);
+}
+const subExp = await rollSubtable("Exploradores");
+assert.equal(subExp.kind, "explorers");
+const subDead = await rollSubtable("Exploradores muertos");
+assert.equal(subDead.kind, "deadExplorers");
+assert.ok(subDead.treasure);
+const subStatue = await rollSubtable("Estatua de Ubtao");
+assert.equal(subStatue.kind, "statue");
+const subPlants = await rollSubtable("Plantas raras");
+assert.equal(subPlants.kind, "plants");
+assert.ok(subPlants.qty >= 1);
+const cardWithSub = encounterCard({ slot: "morning", manual: true, zone: "jungle", draw: { name: "Exploradores muertos", total: 12, modifier: 0, cache: false, subtable: subDead } }, {});
+assert.ok(cardWithSub.includes("exp-subtable-result"));
+const toaDeadRow = { name: "", description: "<p>Chult is strewn with the corpses... @UUID[Compendium.dnd-tomb-annihilation.tables.RollTable.dmgRanEncDeadExp]{Dead Explorers}</p>" };
+assert.equal(resultInfo(toaDeadRow).name, "Exploradores muertos");
+assert.equal(encounterCategory(toaDeadRow), "exploration");
+
+const v14Doc = {
+  name: "",
+  description: "<p>@embed[JournalEntry.toaAppBRandomEnc.JournalEntryPage.yQOuZPU1fJFsHsU6 caption=false cite=false]</p>",
+  documentUuid: null,
+  get documentCollection() { throw new Error("documentCollection accessed!"); },
+  get text() { throw new Error("text accessed!"); }
+};
+assert.equal(encounterCategory(v14Doc), "cache");
+assert.equal(resultInfo(v14Doc).name, "Alijo abandonado");
+
+
 
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");

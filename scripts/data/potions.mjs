@@ -8,9 +8,9 @@ export const EXPEDITION_POTIONS = Object.freeze({
   explorer_2: { key: "explorer_2", kind: "explorer", tier: 2, rarity: "uncommon", die: "1d6", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp" },
   explorer_3: { key: "explorer_3", kind: "explorer", tier: 3, rarity: "rare", die: "1d8", noDis: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-green.webp" },
   watcher_1: { key: "watcher_1", kind: "watcher", tier: 1, rarity: "common", passive: 2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-blue.webp" },
-  watcher_2: { key: "watcher_2", kind: "watcher", tier: 2, rarity: "uncommon", passive: 3, noPenalty: true, price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-blue.webp" },
+  watcher_2: { key: "watcher_2", kind: "watcher", tier: 2, rarity: "uncommon", passive: 3, noPenalty: true, price: 75, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
   watcher_3: { key: "watcher_3", kind: "watcher", tier: 3, rarity: "rare", passive: 5, noPenalty: true, noSurprise: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
-  restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/consumables/potions/potion-bottle-corked-orange.webp" },
+  restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/svg/potion.svg" },
   restorative_2: { key: "restorative_2", kind: "restorative", tier: 2, rarity: "uncommon", clearTired: true, die: "1d4", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-orange.webp" },
   restorative_3: { key: "restorative_3", kind: "restorative", tier: 3, rarity: "rare", clearTired: true, die: "1d6", exhaustion: 1, price: 250, img: "icons/consumables/potions/potion-flask-corked-orange.webp" }
 });

@@ -212,7 +212,10 @@
       "AlarmNote": "Alarma: el campamento queda avisado automáticamente.",
       "TinyHutNote": "Pequeña choza de Leomund: refugio protegido del clima y de intrusos.",
       "ManualCheck": "Generador manual",
-      "CacheFallbackName": "Alijo abandonado"
+      "CacheFallbackName": "Alijo abandonado",
+      "Subtables": "Subtablas",
+      "TreasureRoll": "Botín",
+      "StatueBoneFallback": "Nada de valor (encuentran joyería de hueso sin valor)."
     },
     "Log": {
       "dawn": "Amanece el día {day} en {zone}.",

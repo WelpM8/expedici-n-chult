@@ -359,9 +359,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.17.1", "v1.17.0", "v1.16.0", "v1.15.1", "v1.15.0"]
+      ["v1.17.2", "v1.17.1", "v1.17.0", "v1.16.0", "v1.15.1"]
     )
     + T(["Versión", "Novedades principales"], [
+      [tag("1.17.2", "rare"), UL([
+        `${B("Tablas oficiales y subtablas:")} el generador resuelve los <code>@embed</code> de las tablas de <em>Tomb of Annihilation</em> (detectando alijos y exploración en ríos, costa, montañas, ruinas y páramo), y la tarjeta del DM tira automáticamente en español las subtablas de <em>Exploradores</em>, <em>Exploradores muertos</em>, <em>Estatua de Ubtao</em>, <em>Plantas raras</em> y <em>Botín</em>.`,
+        `${B("Alijos y Heridas Graves:")} añadidos torniquete, férula y variantes superiores en Picadora de carne (<code>TABLES_VERSION = 4</code>).`
+      ])],
       [tag("1.17.1", "rare"), UL([
         `${B("Detalles:")} la tarjeta de la mañana dice de dónde sale la ventaja, el diario apunta el tratamiento perdido por no descansar y los remedios van en su propio grupo en ${B("Preparar pociones")}.`
       ])],

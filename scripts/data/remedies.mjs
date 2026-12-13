@@ -11,13 +11,13 @@ export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
 /** Por enfermedad: clave del remedio, icono, tipo de consumible y precio (po). */
 export const REMEDIES = Object.freeze({
   malaria: { key: "bitterBark", img: "icons/commodities/wood/kindling-stick-brown.webp", type: "potion", price: 10 },
-  dysentery: { key: "rehydrationSalts", img: "icons/consumables/potions/potion-bottle-corked-labeled-blue.webp", type: "potion", price: 5 },
-  bogRot: { key: "dryingPowder", img: "icons/commodities/gems/gem-dust-blue.webp", type: "trinket", price: 5 },
+  dysentery: { key: "rehydrationSalts", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 5 },
+  bogRot: { key: "dryingPowder", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 5 },
   fungal: { key: "herbalVapour", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 10 },
   flyPox: { key: "pustuleSalve", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
   blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 },
   // Las tres del libro.
-  shivering: { key: "gingerTonic", img: "icons/consumables/potions/potion-bottle-corked-orange.webp", type: "potion", price: 10 },
+  shivering: { key: "gingerTonic", img: "icons/svg/potion.svg", type: "potion", price: 10 },
   leeches: { key: "saltGargle", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 5 },
   mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 }
 });

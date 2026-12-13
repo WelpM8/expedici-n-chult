@@ -212,7 +212,10 @@
       "AlarmNote": "Alarm: the camp is automatically alerted.",
       "TinyHutNote": "Leomund's Tiny Hut: sheltered from weather and external creatures.",
       "ManualCheck": "Manual generator",
-      "CacheFallbackName": "Abandoned Cache"
+      "CacheFallbackName": "Abandoned Cache",
+      "Subtables": "Subtables",
+      "TreasureRoll": "Treasure",
+      "StatueBoneFallback": "No treasure (worthless bone jewelry)."
     },
     "Log": {
       "dawn": "Day {day} dawns in {zone}.",
