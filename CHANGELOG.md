@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.17.3
+
+- **Iconos**: nuevos iconos para la poción del Vigía (normal), la Reconstituyente (menor), las sales de rehidratación, los polvos secantes y el tónico de jengibre.
+
 ## 1.17.2
 
 - **Generador de encuentros y tablas oficiales de ToA**: resuelto el formato `@embed[JournalEntry.toaAppBRandomEnc.JournalEntryPage....]` con `name` vacío que usan las tablas oficiales de *Tomb of Annihilation* (*Rivers*, *Beach*, *Mountains*, *Ruins*, *Wasteland* y *Jungle*). Ahora el Generador muestra el nombre real en lugar del `@embed` crudo y clasifica correctamente los **Alijos** (`yQOuZPU1fJFsHsU6`) y encuentros de exploración.
