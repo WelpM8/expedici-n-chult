@@ -1,3 +1,4 @@
 .gitattributes export-ignore
 packs/*/LOCK export-ignore
 docs/superpowers export-ignore
+.github export-ignore

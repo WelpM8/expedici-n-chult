@@ -1,0 +1,62 @@
+# Publica una release al subir una etiqueta de versión (v1.2.3):
+#  1. comprueba que la etiqueta coincide con la versión de module.json,
+#  2. pasa las pruebas del módulo,
+#  3. empaqueta el módulo (git archive, respetando .gitattributes) en <id>-v<versión>.zip,
+#  4. crea la release con las notas de esa versión sacadas del CHANGELOG.md.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Comprobar la versión
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          ID=$(node -p "require('./module.json').id")
+          MV=$(node -p "require('./module.json').version")
+          if [ "$V" != "$MV" ]; then
+            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de module.json ($MV)"
+            exit 1
+          fi
+          echo "ID=$ID" >> "$GITHUB_ENV"
+          echo "V=$V" >> "$GITHUB_ENV"
+
+      - name: Pruebas
+        run: |
+          if [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.test ? 0 : 1)"; then
+            npm test
+          elif [ -f tests/run-tests.mjs ]; then
+            node tests/run-tests.mjs
+          else
+            echo "Sin pruebas"
+          fi
+
+      - name: Notas de la versión
+        run: |
+          awk -v v="$V" '/^## /{ if (f) exit; if ($2 == v) { f = 1; next } } f' CHANGELOG.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "::error::CHANGELOG.md no tiene una sección «## $V»"
+            exit 1
+          fi
+
+      - name: Empaquetar
+        run: git archive --format=zip --prefix="$ID/" -o "$ID-v$V.zip" HEAD
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: v${{ env.V }}
+          body_path: notes.md
+          files: ${{ env.ID }}-v${{ env.V }}.zip
