@@ -1,5 +1,13 @@
 # Cambios
 
+## 1.15.1
+
+- **Remedios sin Heridas Graves**: los seis remedios de la selva están en el compendio *Objetos y pociones* (con `_id` fijo) y el resultado 15 de los alijos, *Botiquín del explorador*, trae uno al azar, anunciado por su nombre. Las tablas del mundo se rehacen solas (versión 3). El diagnóstico avisa si el compendio aún es el de antes, con sólo las pociones.
+- **Dar un remedio a otro**: al usarlo desde la hoja con un único objetivo del grupo marcado, se lo da a él (la tarjeta dice quién se lo da a quién). Con Heridas Graves 3.9.1, botón **Dar remedio (n)** en la pestaña *Enfermedades*. La bandera la pone el DM, así que el paciente puede ser de otro jugador; el objeto sólo se gasta si se aplica.
+- **HUD**: la enfermedad tratada en la clínica o con remedio tomado sale en verde, y el tooltip dice «tratada: ventaja» o «remedio: +1d4».
+- **Diagnóstico**: la fila de Heridas Graves dice si las enfermedades van a su clínica o si hace falta actualizarlo a la 3.9.
+- **Pruebas**: `tests/disease-care-polish.test.mjs`; el diagnóstico de `run-tests.mjs` espera 15 objetos.
+
 ## 1.15.0
 
 - **Enfermedades en la clínica de Heridas Graves** (`scripts/disease-care.mjs`, `scripts/hg-bridge.mjs` nuevos): con Heridas Graves 3.9 o posterior, Expedición se registra como proveedor de afecciones. Sigue llevando el contagio, las fases, las CD y las salvaciones; la clínica hace de médico. Ningún módulo depende del otro: sin HG (o con una versión anterior) todo funciona como en la 1.14.

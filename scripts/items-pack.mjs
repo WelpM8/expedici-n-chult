@@ -1,11 +1,13 @@
 /**
- * Compendio «Expedición por Chult · Objetos y pociones»: las pociones de expedición (Explorador, Vigía y Reconstituyente).
+ * Compendio «Expedición por Chult · Objetos y pociones»: las pociones de expedición (Explorador, Vigía y Reconstituyente)
+ * y los remedios de la selva (uno por enfermedad).
  *
  * Igual que el compendio del manual, el módulo lo declara en module.json y el DJ responsable lo rellena al entrar.
  * Cada documento lleva una huella del contenido (`contentHash`) y un `_id` fijo para no romper enlaces ni macros.
  */
 import { MODULE_ID } from "./constants.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
+import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
 
@@ -22,6 +24,15 @@ const POTION_IDS = Object.freeze({
   restorative_1: "expPotRestor0001",
   restorative_2: "expPotRestor0002",
   restorative_3: "expPotRestor0003"
+});
+
+const REMEDY_IDS = Object.freeze({
+  malaria: "expRemedyMalari1",
+  dysentery: "expRemedyDysent1",
+  bogRot: "expRemedyBogRot1",
+  fungal: "expRemedyFungal1",
+  flyPox: "expRemedyFlyPox1",
+  blinding: "expRemedyBlind01"
 });
 
 function hashString(str) {
@@ -42,6 +53,14 @@ export function potionDocs() {
   });
 }
 
+/** Los 6 remedios de la selva para el compendio. */
+export function remedyDocs() {
+  return Object.keys(REMEDIES).map(key => ({ ...remedyItemData(key, 1), _id: REMEDY_IDS[key], ownership: { default: 2 } }));
+}
+
+/** Todo lo que va en el compendio de objetos. */
+export const itemDocs = () => [...potionDocs(), ...remedyDocs()];
+
 let running = null;
 
 /**
@@ -53,7 +72,7 @@ export async function syncItemsPack({ force = false } = {}) {
   if (!pack) return "missing";
   if (running) return running;
   running = (async () => {
-    const docs = potionDocs();
+    const docs = itemDocs();
     const version = game.modules?.get?.(MODULE_ID)?.version ?? "0";
     const hash = `${version}:${hashString(JSON.stringify(docs)).toString(36)}`;
     const index = await pack.getIndex({ fields: [HASH_PATH] });

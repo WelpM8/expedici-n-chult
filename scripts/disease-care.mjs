@@ -79,7 +79,9 @@ function provider() {
     label: loc("Title"),
     list: (actor) => afflictionsFor(actor),
     treat: (patient, key, { result, healerId, healerName }) => asGM("hgTreat", { actorId: patient.id, key, result, healerId, healerName }),
-    remedies: () => Object.keys(REMEDIES).map(disease => ({ key: REMEDIES[disease].key, data: remedyItemData(disease) }))
+    remedies: () => Object.keys(REMEDIES).map(disease => ({ key: REMEDIES[disease].key, data: remedyItemData(disease) })),
+    remedyStock: (healer, key) => remedyStock(healer, key),
+    giveRemedy: (patient, key, options) => giveFromClinic(patient, key, options)
   };
 }
 
@@ -94,27 +96,71 @@ export function registerWithHG() {
 /*  Remedios                                    */
 /* -------------------------------------------- */
 
+/** Unidades de remedio contra una enfermedad que lleva un personaje. */
+export const remedyStock = (actor, key) => (actor?.items ?? []).filter(i => remedyOf(i) === key)
+  .reduce((n, i) => n + Math.max(0, Number(i.system?.quantity ?? 1) || 0), 0);
+
+/** El primer remedio contra esa enfermedad del inventario (o null). */
+const remedyItemOf = (actor, key) => (actor?.items ?? []).find(i => remedyOf(i) === key && (Number(i.system?.quantity ?? 1) || 0) > 0) ?? null;
+
+/** A quién va un remedio usado desde la hoja: al único objetivo marcado, si es otro personaje; si no, a quien lo lleva. */
+export function remedyTarget(item) {
+  const targets = [...(game.user?.targets ?? [])];
+  const target = targets.length === 1 ? targets[0]?.actor : null;
+  return target && target.id !== item?.actor?.id && game.actors?.get?.(target.id) ? target : item?.actor ?? null;
+}
+
 /**
- * Tomar un remedio (cliente del dueño): +1d4 a la próxima salvación de esa enfermedad. Sólo si la tiene y no lleva ya
- * uno; si no, avisa y no se gasta.
+ * Da un remedio (cliente de quien lo lleva) a un paciente, que puede ser él mismo: +1d4 a la próxima salvación de esa
+ * enfermedad. Sólo si el paciente la tiene y no lleva ya uno; si no, avisa y no se gasta. La bandera la pone el DM
+ * (el paciente puede ser de otro jugador); el objeto se gasta después, para no perderlo si algo falla.
  */
-export async function takeRemedy(item) {
-  const actor = item?.actor;
+export async function applyRemedy(item, patient) {
+  const giver = item?.actor;
   const key = remedyOf(item);
-  if (!actor || !key) return null;
-  if (actor.isOwner === false) throw new Error(loc("Errors.notOwner"));
-  if (!diseasesOf(actor).includes(key)) throw new Error(loc("Remedy.NotSick", { name: actor.name, disease: loc(`Save.${key}`) }));
-  if (actor.getFlag?.(MODULE_ID, `remedy.${key}`)) throw new Error(loc("Remedy.Already", { name: actor.name, disease: loc(`Save.${key}`) }));
-  await actor.setFlag(MODULE_ID, `remedy.${key}`, true);
+  if (!giver || !key || !patient) return null;
+  if (giver.isOwner === false) throw new Error(loc("Errors.notOwner"));
+  checkRemedy(patient, key);
+  await asGM("remedyApply", { actorId: patient.id, key, giverId: giver.id });
   const qty = Number(item.system?.quantity) || 1;
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
+  const self = giver.id === patient.id;
+  const data = { name: patient.name, giver: giver.name, disease: loc(`Save.${key}`) };
   await postCard(card({
     icon: "fa-solid fa-prescription-bottle-medical", kind: "remedy", tone: "good",
     title: item.name,
-    body: `<p>${esc(loc("Remedy.Taken", { name: actor.name, disease: loc(`Save.${key}`) }))}</p>`
-  }), { speaker: { alias: actor.name } });
+    body: `<p>${esc(loc(self ? "Remedy.Taken" : "Remedy.Given", data))}</p>`
+  }), { speaker: { alias: giver.name } });
   return key;
+}
+
+/** Tomar (o dar al objetivo marcado) un remedio desde la hoja. */
+export const takeRemedy = (item) => applyRemedy(item, remedyTarget(item));
+
+/** Se puede dar ese remedio a ese paciente? (lanza el aviso si no). */
+function checkRemedy(patient, key) {
+  const data = { name: patient.name, disease: loc(`Save.${key}`) };
+  if (!diseasesOf(patient).includes(key)) throw new Error(loc("Remedy.NotSick", data));
+  if (patient.getFlag?.(MODULE_ID, `remedy.${key}`)) throw new Error(loc("Remedy.Already", data));
+}
+
+/** Lado del DM: pone el remedio al paciente (lo pide quien lleva al que lo da). */
+async function onRemedyRequest({ actorId, key, giverId }, from) {
+  const patient = game.actors.get(actorId);
+  const user = game.users?.get?.(from);
+  if (user && !user.isGM && !game.actors.get(giverId)?.testUserPermission?.(user, "OWNER")) throw new Error(loc("Errors.notOwner"));
+  if (!patient || !REMEDIES[key]) throw new Error(loc("Errors.notOwner"));
+  checkRemedy(patient, key);
+  await patient.setFlag(MODULE_ID, `remedy.${key}`, true);
+  return true;
+}
+
+/** Desde la clínica de HG: el sanador da al paciente uno de sus remedios contra esa enfermedad. */
+async function giveFromClinic(patient, key, { healer } = {}) {
+  const item = remedyItemOf(healer, key);
+  if (!item) throw new Error(loc("Remedy.NoneLeft", { name: healer?.name ?? "—", disease: loc(`Save.${key}`) }));
+  return applyRemedy(item, patient);
 }
 
 /** «Usar» un remedio desde la hoja (o un HUD): se intercepta en vez de la actividad de dnd5e. */
@@ -127,6 +173,7 @@ export function onPreUseRemedy(activity) {
 
 export function initDiseaseCare() {
   register("hgTreat", onTreatRequest);
+  register("remedyApply", onRemedyRequest);
   Hooks.on("dnd5e.preUseActivity", onPreUseRemedy);
   Hooks.once("ready", () => {
     try { registerWithHG(); } catch (err) { console.warn(`${MODULE_ID} | Heridas Graves`, err); }

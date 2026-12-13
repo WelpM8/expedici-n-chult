@@ -414,4 +414,6 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 
 /* 1.14.1: lo que incuba (sólo lo ve el DM) */
 .exp-hud-sick .exp-hud-incubating { opacity: 0.6; }
+/* Tratada en la clínica o con remedio para la próxima salvación. */
+.exp-hud-sick .exp-hud-cared { color: #8fe3a5; }
 .exp-cure-list { flex-wrap: wrap; }

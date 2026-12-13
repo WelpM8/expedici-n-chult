@@ -272,13 +272,15 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("tip", "fa-solid fa-user-nurse", "Cuidados y curas", UL([
       `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
       `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
-      `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ.`
+      `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ.`,
+      `${B("Remedios de la selva")} (uno por enfermedad, +1d4 a su próxima salvación): están en el compendio ${B("Objetos y pociones")} y el ${B("Botiquín del explorador")} de los alijos trae uno al azar. Con Heridas Graves, además, se fabrican en la clínica.`
     ]))
     + CALLOUT("tip", "fa-solid fa-kit-medical", "Con Heridas Graves (3.9 o posterior)", UL([
       `La clínica tiene una pestaña ${B("Enfermedades")}: cada enfermo con su enfermedad, fase, CD y desde qué día. ${B("Cuidar enfermos")} ya no tira por el grupo: abre esa pestaña.`,
       `${B("Tratar")} es por paciente y por enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD de la enfermedad, con el kit, los Anteojos del sanitario y la inspiración.`,
       `Supera la CD: ${B("ventaja")} en su próxima salvación de esa enfermedad. Por 10 o más: además ${B("baja una fase")} en el acto (de la fase 1, se cura). Falla por 5 o más: se pierde la carga del kit.`,
       `${B("Remedios de la selva")} (se fabrican en Suministros con el kit de herbolario): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca) y colirio de la selva (ceguera). Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
+      `${B("Dar un remedio a otro:")} márcalo como objetivo antes de usar el remedio, o usa ${B("Dar remedio")} en la clínica (dice cuántos lleva el sanador).`,
       `El historial del paciente en la clínica apunta contagios, cambios de fase, curas y tratamientos.`
     ]))
   )],
@@ -355,10 +357,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.15.0", "v1.14.1", "v1.14.0", "v1.13.1", "v1.13.0"]
+      ["v1.15.1", "v1.15.0", "v1.14.1", "v1.14.0", "v1.13.1"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.15.0", "rare"), UL([
+      [tag("1.15.1", "rare"), UL([
+        `${B("Remedios más a mano:")} en el compendio de objetos y en el Botiquín del explorador de los alijos; se pueden dar a otro (objetivo o ${B("Dar remedio")} en la clínica). El HUD marca en verde la enfermedad tratada o con remedio.`
+      ])],
+      [tag("1.15.0"), UL([
         `${B("Enfermedades en la clínica de Heridas Graves:")} pestaña Enfermedades, tratar a cada enfermo con Medicina (ventaja en su salvación; por 10 o más, baja una fase), remedios de la selva con +1d4 y el historial del paciente.`
       ])],
       [tag("1.14.1"), UL([

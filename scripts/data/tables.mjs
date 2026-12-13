@@ -5,7 +5,7 @@
  *
  * `page`: id de la página del ap. B (journal `toaAppBRandomEnc`) si se conoce; si no, `find` busca por nombre en inglés.
  */
-export const TABLES_VERSION = 2;
+export const TABLES_VERSION = 3;
 
 /** Ids fijos (16 caracteres) para poder incrustar las tablas en el journal de reglas. */
 export const TABLE_IDS = Object.freeze({ coastal: "expEncCoastal000", jungle: "expEncJungle0000", deep: "expEncDeep000000", cache: "expCacheTable000", loot: "expLootExtra0000" });
@@ -124,7 +124,7 @@ export const CACHE_TABLE = Object.freeze({
     r(12, 12, "Ungüento para quemaduras", "Un tarro de pasta herbal.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras", qty: "1d2" }]),
     r(13, 13, "Antitoxina", "Viales con etiqueta de un herbolario de Puerto Nyanzaru.", [{ kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina", qty: "1d2" }]),
     r(14, 14, "Sales y vial de vigía", "Una bolsita estimulante y un vial azul de guardia.", [{ kind: "item", source: "hg", key: "smellingSalts", label: "Sales aromáticas", qty: "1d2" }, { kind: "item", source: "chult", key: "watcher_1", label: "Poción del vigía (menor)" }]),
-    r(15, 15, "Botiquín del explorador", "Un hatillo médico completo.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras" }, { kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina" }, { kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }]),
+    r(15, 15, "Botiquín del explorador", "Un hatillo médico completo, con un remedio de la selva.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras" }, { kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina" }, { kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }, { kind: "item", source: "remedy", label: "Remedio de la selva" }]),
     r(16, 16, "Kit de sanador refinado", "Un kit de calidad, poco usado.", [{ kind: "item", source: "hg", key: "healersKitRefined", label: "Kit de sanador refinado" }]),
     r(17, 17, "Material potente", "Preparados de un herbolario experto y un vial reconstituyente.", [{ kind: "item", source: "hg", key: "antitoxinPotent", label: "Antitoxina potente" }, { kind: "item", source: "hg", key: "burnSalvePotent", label: "Ungüento potente para quemaduras" }, { kind: "item", source: "chult", key: "restorative_1", label: "Poción reconstituyente (menor)" }]),
     r(18, 18, "Poción de curación mayor", "Un frasco grande, casi intacto.", [{ kind: "item", source: "srd", name: "Potion of Greater Healing", label: "Poción de curación mayor" }]),

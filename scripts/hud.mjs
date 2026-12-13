@@ -62,13 +62,21 @@ function phaseLine(s) {
   return `${day} · ${what}`;
 }
 
+export { memberChip as memberChipHTML };
+
 function memberChip(actor) {
   const exh = Number(actor.system?.attributes?.exhaustion) || 0;
   const wounds = woundsOf(actor);
   const sick = diseasesOf(actor);
   const tips = [actor.name];
   if (exh) tips.push(loc("Hud.Exhaustion", { n: exh }));
-  for (const k of sick) tips.push(sickLabel(actor, k));
+  // Tratada en la clínica (ventaja) o con remedio (+1d4) para su próxima salvación.
+  const cared = [];
+  for (const k of sick) {
+    const extra = [actor.getFlag?.(MODULE_ID, `treated.${k}`) ? loc("Hud.Treated") : "", actor.getFlag?.(MODULE_ID, `remedy.${k}`) ? loc("Hud.Remedy") : ""].filter(Boolean);
+    if (extra.length) cared.push(k);
+    tips.push(extra.length ? `${sickLabel(actor, k)} (${extra.join(", ")})` : sickLabel(actor, k));
+  }
   // Sólo el DM ve lo que incuba (el jugador aún no tiene síntomas).
   const incub = game.user?.isGM ? incubatingOf(actor) : [];
   for (const x of incub) tips.push(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }));
@@ -78,7 +86,7 @@ function memberChip(actor) {
     + `<img src="${esc(img)}" alt="${esc(actor.name)}">`
     + (exh ? `<span class="exp-hud-exh">${exh}</span>` : "")
     + (wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet"></i>${wounds}</span>` : "")
-    + (sick.length || incub.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}${incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`).join("")}</span>` : "")
+    + (sick.length || incub.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}${cared.includes(k) ? " exp-hud-cared" : ""}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}${incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`).join("")}</span>` : "")
     + `</div>`;
 }
 

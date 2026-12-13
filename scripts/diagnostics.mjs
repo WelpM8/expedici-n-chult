@@ -13,7 +13,9 @@ import { ensureTables } from "./tables.mjs";
 import { syncManual } from "./manual.mjs";
 import { ITEMS_PACK, syncItemsPack } from "./items-pack.mjs";
 import { EXPEDITION_POTIONS } from "./data/potions.mjs";
+import { REMEDIES } from "./data/remedies.mjs";
 import { calendarOn } from "./days.mjs";
+import { hgCare } from "./hg-bridge.mjs";
 
 /** Puerto Nyanzaru en la rejilla de Chult (donde se coloca el token si falta). */
 const PORT_NYANZARU = Object.freeze({ i: 45, j: 63 });
@@ -37,7 +39,7 @@ async function itemsReady() {
   const pack = game.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
   if (!pack) return null;
   const index = await pack.getIndex?.().catch(() => null);
-  return !!index && (index.size ?? index.length ?? 0) >= Object.keys(EXPEDITION_POTIONS).length;
+  return !!index && (index.size ?? index.length ?? 0) >= Object.keys(EXPEDITION_POTIONS).length + Object.keys(REMEDIES).length;
 }
 
 /** Ejecuta todas las comprobaciones. */
@@ -74,7 +76,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   out.push(row("lock", stuck ? "warn" : "ok", { s: Math.round(age / 1000) }, stuck ? "unlock" : null));
   out.push(row("dsn", "info", { on: game.dice3d ? loc("Diag.yes") : loc("Diag.no") }));
   out.push(row("ih", "info", { on: active("inspiracion-heroica") ? loc("Diag.yes") : loc("Diag.no") }));
-  out.push(row("hg", "info", { on: active("heridas-graves") ? loc("Diag.yes") : loc("Diag.no") }));
+  // Con la 3.9 o posterior, además, las enfermedades se tratan en su clínica.
+  out.push(row("hg", "info", { on: !active("heridas-graves") ? loc("Diag.no") : hgCare() ? loc("Diag.hgCare") : loc("Diag.hgOld") }));
   out.push(row("calendar", "info", { on: calendarOn() ? loc("Diag.yes") : loc("Diag.no") }));
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));
   return out;

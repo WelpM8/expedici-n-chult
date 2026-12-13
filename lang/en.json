@@ -786,7 +786,9 @@
       "Encounter": "Encounter {n}+",
       "GMHint": "DM only: today's DCs in this zone and the d20 an encounter needs.",
       "Less": "less than a day",
-      "Incubating": "Incubating {disease} (symptoms on day {day})"
+      "Incubating": "Incubating {disease} (symptoms on day {day})",
+      "Treated": "treated: advantage",
+      "Remedy": "remedy: +1d4"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition"
@@ -1218,7 +1220,9 @@
         "label": "Items and potions compendium",
         "ok": "All 9 expedition potions are in their compendium.",
         "warn": "Potions are missing from the items compendium (Fix repopulates it)."
-      }
+      },
+      "hgCare": "yes, with diseases in its clinic",
+      "hgOld": "yes, but without the disease clinic (needs 3.9 or later)"
     },
     "Route": {
       "Label": "Destination",
@@ -1551,7 +1555,7 @@
       "GmOnly": "GM-only (test mode)"
     },
     "Remedy": {
-      "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease.",
+      "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease. To give it to someone else, target them before using it (or give it from the Grievous Wounds clinic).",
       "NotSick": "{name} does not have {disease}: the remedy is not used up.",
       "Already": "{name} has already taken a remedy against {disease}; it works on the next save.",
       "Taken": "{name} takes the remedy: +1d4 to the next save against {disease}.",
@@ -1578,7 +1582,9 @@
       "blinding": {
         "Name": "Jungle eye drops",
         "Desc": "Elderflower water strained through linen, in a flask with a reed dropper. Clears the eyes of river blindness."
-      }
+      },
+      "Given": "{giver} gives {name} the remedy: +1d4 to the next save against {disease}.",
+      "NoneLeft": "{name} carries no remedies against {disease}."
     }
   }
 }

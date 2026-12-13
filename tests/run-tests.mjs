@@ -50,7 +50,8 @@ globalThis.game = {
   settings: { settings: new Map(), get: () => ({}), set: async () => {} },
   packs: new Map([
     ["expedicion-chult.manual", { getIndex: async () => new Map([["1", {}]]) }],
-    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 9 }, (_, i) => [String(i), {}])) }]
+    // 9 pociones + 6 remedios de la selva (1.15.1)
+    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 15 }, (_, i) => [String(i), {}])) }]
   ]),
   actors: { find: () => null, get: () => null, filter: () => [] },
   tables: { get: () => null }
@@ -110,6 +111,12 @@ await import("../scripts/apps/march-app.mjs");
 const { runDiagnostics } = await import("../scripts/diagnostics.mjs");
 const diagRows = await runDiagnostics();
 assert.equal(diagRows.find(r => r.id === "objetos").status, "ok");
+// Un compendio de antes (sólo las 9 pociones) avisa para rehacerlo.
+const objetosPack = game.packs.get("expedicion-chult.objetos");
+const fullIndex = objetosPack.getIndex;
+objetosPack.getIndex = async () => new Map(Array.from({ length: 9 }, (_, i) => [String(i), {}]));
+assert.equal((await runDiagnostics()).find(r => r.id === "objetos").status, "warn");
+objetosPack.getIndex = fullIndex;
 
 
 // 8. Heridas Graves partyWoundSummary integration
@@ -133,7 +140,7 @@ assert.ok(manualCardHtml.includes("Generador manual") || manualCardHtml.includes
 
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");
-for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs"]) {
+for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs"]) {
   const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
 }

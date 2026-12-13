@@ -5,6 +5,7 @@ import { SALVE_PER_VIAL } from "./repellent.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { CACHE_TABLE, ENCOUNTER_TABLES, LOOT_EXTRA, TABLE_IDS, TABLES_VERSION } from "./data/tables.mjs";
 import { potionItemData } from "./data/potions.mjs";
+import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
 import { card, postCard } from "./chat.mjs";
 import { waitDice } from "./dice.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
@@ -110,8 +111,19 @@ async function packItem(packId, test) {
   return docs.find(test)?.toObject() ?? null;
 }
 
+/** Remedio de la selva de un alijo: el que diga la tabla o uno al azar. */
+export function pickRemedy(g, rand = Math.random) {
+  if (REMEDIES[g?.key]) return g.key;
+  const keys = Object.keys(REMEDIES);
+  return keys[Math.min(keys.length - 1, Math.floor(rand() * keys.length))];
+}
+
 async function itemData(g, qty) {
   let data = null;
+  if (g.source === "remedy") {
+    const key = pickRemedy(g);
+    data = (await packItem(`${MODULE_ID}.objetos`, d => d.flags?.[MODULE_ID]?.remedy === key)) ?? remedyItemData(key, qty);
+  }
   if (g.source === "srd") data = await packItem("dnd5e.items", g.name);
   else if (g.source === "toa") data = await packItem("dnd-tomb-annihilation.items", g.name);
   else if (g.source === "hg") data = await packItem("heridas-graves.objetos", d => d.flags?.["heridas-graves"]?.item === g.key);
@@ -142,8 +154,10 @@ export async function distributeCache(c, { toActorId } = {}) {
       if (g.source === "hg" && !hgActive()) { out.skipped.push(label); continue; }
       const qty = await rollPublic(g.qty ?? 1);
       if (!actor) { out.skipped.push(label); continue; }
-      await actor.createEmbeddedDocuments("Item", [await itemData(g, qty)]);
-      out.items.push({ name: label, qty });
+      const data = await itemData(g, qty);
+      await actor.createEmbeddedDocuments("Item", [data]);
+      // Los remedios al azar se anuncian por su nombre («Corteza amarga»), no por la etiqueta genérica.
+      out.items.push({ name: g.source === "remedy" ? data.name : label, qty });
     }
   }
   if (Object.keys(out.reserve).length) await changeReserve(out.reserve);
