@@ -1,0 +1,69 @@
+/**
+ * Ajustes del módulo y lectura de las reglas (preajuste + personalización del DM).
+ */
+import { MODULE_ID } from "./constants.mjs";
+import { DEFAULT_RULES, OFFICIAL_PATCH } from "./data/rules.mjs";
+
+const { mergeObject, deepClone } = foundry.utils;
+
+/** Tarjetas que ven todos (el resto solo el DM). */
+export const PUBLIC_CARDS_DEFAULT = Object.freeze({ weather: true, endTravel: true, camp: true, dawn: true, navigation: false, encounter: false });
+
+export function registerSettings() {
+  const reg = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "world", config: false, ...cfg });
+  const opts = (key, choices) => Object.fromEntries(choices.map(c => [c, `EXP.Settings.${key}.${c}`]));
+
+  reg("preset", { name: "EXP.Settings.preset.Name", hint: "EXP.Settings.preset.Hint", config: true, type: String,
+    choices: opts("preset", ["journal", "official"]), default: "journal" });
+  reg("meatgrinder", { name: "EXP.Settings.meatgrinder.Name", hint: "EXP.Settings.meatgrinder.Hint", config: true, type: Boolean, default: false });
+  reg("mode", { name: "EXP.Settings.mode.Name", hint: "EXP.Settings.mode.Hint", config: true, type: String,
+    choices: opts("mode", ["auto", "step"]), default: "auto" });
+  reg("navRoll", { name: "EXP.Settings.navRoll.Name", hint: "EXP.Settings.navRoll.Hint", config: true, type: String,
+    choices: opts("navRoll", ["gm", "player"]), default: "gm" });
+  reg("useNewTables", { name: "EXP.Settings.useNewTables.Name", hint: "EXP.Settings.useNewTables.Hint", config: true, type: Boolean, default: true });
+  reg("featsAuto", { name: "EXP.Settings.featsAuto.Name", hint: "EXP.Settings.featsAuto.Hint", config: true, type: Boolean, default: true });
+  reg("incenseRest", { name: "EXP.Settings.incenseRest.Name", hint: "EXP.Settings.incenseRest.Hint", config: true, type: Boolean, default: true });
+  reg("longRest", { name: "EXP.Settings.longRest.Name", hint: "EXP.Settings.longRest.Hint", config: true, type: String,
+    choices: opts("longRest", ["ask", "always", "never"]), default: "ask" });
+  reg("hudPlayers", { name: "EXP.Settings.hudPlayers.Name", hint: "EXP.Settings.hudPlayers.Hint", config: true, type: String,
+    choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
+  reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
+  reg("trail", { name: "EXP.Settings.trail.Name", hint: "EXP.Settings.trail.Hint", config: true, type: String,
+    choices: opts("trail", ["none", "gm", "all"]), default: "gm" });
+  reg("dsnTheme", { name: "EXP.Settings.dsnTheme.Name", hint: "EXP.Settings.dsnTheme.Hint", config: true, type: Boolean, default: true });
+  reg("replaceTracker", { name: "EXP.Settings.replaceTracker.Name", hint: "EXP.Settings.replaceTracker.Hint", config: true, type: Boolean, default: true });
+  reg("publicCards", { type: Object, default: { ...PUBLIC_CARDS_DEFAULT } });
+  reg("rules", { type: Object, default: {} });
+  reg("state", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.state`) });
+  reg("guides", { type: Array, default: [] });
+  reg("tables", { type: Object, default: null });
+  reg("rrBackup", { type: Object, default: null });
+  reg("snapshot", { type: Object, default: null });
+  game.settings.register(MODULE_ID, "welcomed", { scope: "client", config: false, type: Boolean, default: false });
+}
+
+/** Lee un ajuste propio. */
+export const getSetting = (key) => game.settings.get(MODULE_ID, key);
+export const setSetting = (key, value) => game.settings.set(MODULE_ID, key, value);
+
+/** Reglas efectivas: por defecto ← preajuste ← personalización del DM. */
+export function getRules() {
+  const rules = deepClone(DEFAULT_RULES);
+  if (getSetting("preset") === "official") mergeObject(rules, deepClone(OFFICIAL_PATCH));
+  mergeObject(rules, deepClone(getSetting("rules") ?? {}));
+  return rules;
+}
+
+/** Guarda cambios del DM sobre las reglas (se fusionan con lo ya guardado). */
+export async function saveRules(patch) {
+  const custom = mergeObject(deepClone(getSetting("rules") ?? {}), deepClone(patch));
+  return setSetting("rules", custom);
+}
+
+/** Borra la personalización (vuelve al preajuste). */
+export const resetRules = () => setSetting("rules", {});
+
+export const isMeatgrinder = () => !!getSetting("meatgrinder");
+
+/** ¿Es pública esta tarjeta? */
+export const isPublic = (kind) => ({ ...PUBLIC_CARDS_DEFAULT, ...(getSetting("publicCards") ?? {}) })[kind] ?? false;

@@ -1,0 +1,51 @@
+/**
+ * Pociones de expedición (8 horas / jornada o turno completo) con 3 niveles de rareza.
+ */
+import { MODULE_ID, loc } from "../constants.mjs";
+
+export const EXPEDITION_POTIONS = Object.freeze({
+  explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/consumables/potions/potion-bottle-corked-green.webp" },
+  explorer_2: { key: "explorer_2", kind: "explorer", tier: 2, rarity: "uncommon", die: "1d6", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp" },
+  explorer_3: { key: "explorer_3", kind: "explorer", tier: 3, rarity: "rare", die: "1d8", noDis: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-green.webp" },
+  watcher_1: { key: "watcher_1", kind: "watcher", tier: 1, rarity: "common", passive: 2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-blue.webp" },
+  watcher_2: { key: "watcher_2", kind: "watcher", tier: 2, rarity: "uncommon", passive: 3, noPenalty: true, price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-blue.webp" },
+  watcher_3: { key: "watcher_3", kind: "watcher", tier: 3, rarity: "rare", passive: 5, noPenalty: true, noSurprise: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
+  restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/consumables/potions/potion-bottle-corked-orange.webp" },
+  restorative_2: { key: "restorative_2", kind: "restorative", tier: 2, rarity: "uncommon", clearTired: true, die: "1d4", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-orange.webp" },
+  restorative_3: { key: "restorative_3", kind: "restorative", tier: 3, rarity: "rare", clearTired: true, die: "1d6", exhaustion: 1, price: 250, img: "icons/consumables/potions/potion-flask-corked-orange.webp" }
+});
+
+export const potionSpec = (key) => EXPEDITION_POTIONS[key] ?? null;
+
+export function potionKeyOf(item) {
+  const flagged = item?.flags?.[MODULE_ID]?.potion;
+  if (flagged && EXPEDITION_POTIONS[flagged]) return flagged;
+  const name = String(item?.name ?? "").toLowerCase();
+  if (!name) return null;
+  if (/explorer|explorador/.test(name)) return /superior|rare|rara/.test(name) ? "explorer_3" : /menor|lesser|common|com[uú]n/.test(name) ? "explorer_1" : "explorer_2";
+  if (/watcher|vig[ií]a/.test(name)) return /superior|rare|rara/.test(name) ? "watcher_3" : /menor|lesser|common|com[uú]n/.test(name) ? "watcher_1" : "watcher_2";
+  if (/restorative|reconstituyente/.test(name)) return /superior|rare|rara/.test(name) ? "restorative_3" : /menor|lesser|common|com[uú]n/.test(name) ? "restorative_1" : "restorative_2";
+  return null;
+}
+
+export function potionItemData(key, qty = 1) {
+  const spec = potionSpec(key);
+  if (!spec) return null;
+  const name = loc(`Potion.${key}.Name`);
+  const desc = loc(`Potion.${key}.Desc`);
+  return {
+    name,
+    type: "consumable",
+    img: spec.img,
+    system: {
+      type: { value: "potion" },
+      rarity: spec.rarity,
+      quantity: qty,
+      weight: { value: 0.5, units: "lb" },
+      price: { value: spec.price, denomination: "gp" },
+      uses: { max: "1", spent: 0, autoDestroy: true },
+      description: { value: `<p>${desc}</p>` }
+    },
+    flags: { [MODULE_ID]: { potion: key } }
+  };
+}

@@ -1,0 +1,1453 @@
+{
+  "EXP": {
+    "Title": "Expedición por Chult",
+    "Settings": {
+      "preset": {
+        "Name": "Reglas",
+        "Hint": "Reglas del journal (con los añadidos de la expedición) o solo las oficiales de ToA y los libros.",
+        "journal": "Reglas del journal",
+        "official": "Solo reglas oficiales"
+      },
+      "meatgrinder": {
+        "Name": "Picadora de carne",
+        "Hint": "La jungla es más dura (+2 a las CD del viaje y a las salvaciones de agua, comida y calor; encuentros con 15) pero lo que se encuentra vale más (alijos mejores, más caza y pesca)."
+      },
+      "mode": {
+        "Name": "Modo del día",
+        "Hint": "Automático: «Empezar el día» encadena amanecer y viaje y solo se detiene cuando hay que decidir algo. Paso a paso: un botón por paso.",
+        "auto": "Automático",
+        "step": "Paso a paso"
+      },
+      "navRoll": {
+        "Name": "Tirada de orientación",
+        "Hint": "Quién tira la orientación. El journal dice que el DM, en secreto.",
+        "gm": "El DM, en secreto",
+        "player": "El jugador del orientador"
+      },
+      "useNewTables": {
+        "Name": "Tablas de jungla nuevas",
+        "Hint": "Usar nuestras tablas de jungla costera, jungla y jungla profunda en lugar de las de ToA."
+      },
+      "longRest": {
+        "Name": "Descanso largo al amanecer",
+        "Hint": "Si el módulo hace el descanso largo del grupo al amanecer.",
+        "ask": "Preguntar",
+        "always": "Siempre",
+        "never": "Nunca"
+      },
+      "replaceTracker": {
+        "Name": "Sustituir el Rastreador de Aventuras",
+        "Hint": "El botón del rastreador del panel de Chult y del calendario abre la Expedición."
+      },
+      "dsnTheme": {
+        "Name": "Dados temáticos (Dice So Nice)",
+        "Hint": "Las tiradas de la expedición ruedan con sus colores: azul el clima, verde la jungla, rojo los encuentros, naranja la hoguera y dorado los alijos. Los dados del clima los ve rodar toda la mesa si su tarjeta es pública."
+      },
+      "hudPlayers": {
+        "Name": "HUD de Chult para los jugadores",
+        "Hint": "Qué ven los jugadores en el panel de Chult. Completo: zona, clima, día, reserva y el estado del grupo. Básico: solo zona y clima. Nada: lo de la aventura tal cual. Las CD solo las ve el DM.",
+        "full": "Completo",
+        "basic": "Básico (zona y clima)",
+        "none": "Nada"
+      },
+      "trail": {
+        "Name": "Rastro del viaje en el mapa",
+        "Hint": "Dibuja en el mapa de Chult el camino de cada día.",
+        "none": "No dibujar",
+        "gm": "Dibujarlo sólo para el DJ",
+        "all": "Dibujarlo para todos"
+      },
+      "incenseRest": {
+        "Name": "Regla de la casa: sin incienso no hay descanso largo",
+        "Hint": "Hace falta encender un bloque de incienso repelente al acampar para poder hacer el descanso largo (y las salvaciones de enfermedad que van con él)."
+      },
+      "featsAuto": {
+        "Name": "Dotes y rasgos del campamento",
+        "Hint": "Chef, Ambrosía y Mantenimiento de constructo: golosinas, comida del descanso corto y mantenimiento con sus fases de desgaste. Apágalo para llevarlo a mano."
+      }
+    },
+    "Zone": {
+      "coast": "Costa",
+      "lake": "Lago",
+      "river": "Río",
+      "grassland": "Pradera",
+      "hill": "Colina",
+      "coastalJungle": "Jungla costera",
+      "jungle": "Jungla",
+      "deepJungle": "Jungla profunda",
+      "swamp": "Pantano",
+      "mountain": "Montaña",
+      "wasteland": "Páramo",
+      "ruins": "Ruinas",
+      "ocean": "Mar",
+      "unknown": "Zona desconocida"
+    },
+    "DC": {
+      "Base": {
+        "explore": "Explorar los alrededores",
+        "boil": "Mantener el fuego bajo la lluvia",
+        "brew": "Alquimia de campamento"
+      },
+      "Mod": {
+        "slow": "Ritmo lento",
+        "fast": "Ritmo rápido",
+        "fog": "Niebla matinal",
+        "cartographer": "Cartógrafo",
+        "rainWater": "Agua de lluvia",
+        "heatWater": "Calor sin lluvia",
+        "scorching": "Calor abrasador",
+        "meatgrinder": "Picadora de carne"
+      }
+    },
+    "Weather": {
+      "Sky": {
+        "clear": "Sin lluvia",
+        "light": "Lluvia ligera",
+        "heavy": "Lluvia intensa",
+        "storm": "Tormenta tropical"
+      },
+      "Temp": {
+        "humid": "Calor húmedo",
+        "hot": "Muy caluroso",
+        "scorching": "Calor abrasador"
+      },
+      "Fog": "Niebla matinal",
+      "Read": {
+        "clear": "El cielo amanece limpio entre las copas. El calor húmedo se pega a la piel antes de que el sol termine de salir.",
+        "light": "Una llovizna tibia gotea de hoja en hoja. Todo brilla, todo resbala, y el aire huele a tierra mojada.",
+        "heavy": "La lluvia cae a cortinas. Más allá de cincuenta pasos la jungla es solo un muro gris que ruge.",
+        "storm": "El cielo se vuelve verde oscuro en minutos. El viento arranca hojas del tamaño de un escudo y un relámpago parte un árbol cercano.",
+        "hot": "No corre ni una brizna de aire. El sudor no se seca y cada paso pesa el doble.",
+        "scorching": "El calor es brutal: el aire tiembla sobre el sendero, los insectos callan y hasta los pájaros buscan sombra.",
+        "fog": "Una niebla blanca y espesa se arrastra entre los troncos; hasta media mañana apenas se ve a quien camina delante."
+      },
+      "Effect": {
+        "ranged": "Armas a distancia: alcance a la mitad.",
+        "obscured": "Visibilidad de 50 yardas; ligeramente oscurecido; las llamas al descubierto se apagan.",
+        "storm": "Tormenta: refugiarse o seguir. A pie, 1 nivel de cansancio y prueba de Constitución CD 10 o otro; no se puede ir por río; orientación con desventaja.",
+        "water": "Cada personaje necesita {n} galones de agua hoy.",
+        "heat": "Quien no beba lo suyo hace además la salvación de calor extremo.",
+        "fog": "Mañana ligeramente oscurecida: −5 a la Percepción pasiva de los vigías y +2 a la CD de orientación."
+      }
+    },
+    "Dir": {
+      "N": "Norte",
+      "NE": "Noreste",
+      "SE": "Sureste",
+      "S": "Sur",
+      "SW": "Suroeste",
+      "NW": "Noroeste"
+    },
+    "Nav": {
+      "Flavor": "Orientación (Supervivencia CD {dc})"
+    },
+    "Errors": {
+      "noNavigator": "Elige quién se orienta antes de empezar el día.",
+      "gmOnly": "Solo el DM puede hacer esto.",
+      "busy": "Espera: la expedición todavía está con el paso anterior.",
+      "timeout": "No llegó respuesta a tiempo.",
+      "noGM": "No hay ningún DM conectado.",
+      "dayRunning": "El día ya empezó.",
+      "noParty": "No hay grupo principal o su token no está en el mapa de Chult.",
+      "notTraveling": "Ahora no se está viajando.",
+      "noHexesLeft": "No quedan hexágonos por recorrer hoy.",
+      "noStorm": "No hay tormenta que decidir.",
+      "decideStorm": "Primero decide qué hacer con la tormenta.",
+      "encounterPending": "Hay un encuentro pendiente: júgalo o márcalo como evitado.",
+      "notStarted": "El día no ha empezado.",
+      "notCamp": "El campamento no está abierto.",
+      "notOwner": "Ese personaje no es tuyo.",
+      "noChoice": "Primero elige una actividad.",
+      "alreadyRolled": "Ya está tirado.",
+      "notAvailable": "Esa actividad no se puede hacer hoy.",
+      "notNight": "Primero hay que resolver el campamento.",
+      "navTimeout": "La tirada de orientación no ha vuelto (¿un aviso de otro módulo sin contestar?). Repite la orientación o fíjala a mano.",
+      "dawnStep": "Amanecer, {step}: {error}",
+      "noUndo": "No hay ningún hexágono que deshacer hoy.",
+      "noMarch": "Ese personaje no hizo hoy ninguna actividad de día que se tire.",
+      "alreadyMoved": "Ya se han movido hoy: usa «Llegada» o «Final del viaje».",
+      "notParticipating": "Ese personaje no participa en las actividades (se cambia en «El grupo» del panel).",
+      "roleTaken": "Eso ya lo hace {name}: elige otra cosa.",
+      "roleUnavailable": "Eso no se puede hacer hoy (ritmo rápido o regla apagada).",
+      "noActor": "No encuentro ese personaje.",
+      "noBerrySpell": "Para «Bayas del bien» hace falta tener el conjuro preparado y un espacio (o forma) de lanzarlo.",
+      "noCook": "Para cocinar hace falta la dote Chef (con útiles de cocinero) o Ambrosía (con su herramienta) en el inventario.",
+      "assistNoLeader": "No hay nadie haciendo esa actividad hoy.",
+      "notDayOrCamp": "Sólo se puede tirar durante la marcha o en el campamento.",
+      "noSlot": "No queda ningún espacio de conjuro o uso disponible para lanzarlo.",
+      "noItem": "No encuentro esa poción en el inventario."
+    },
+    "Enc": {
+      "NoTable": "No se encuentra la tabla de encuentros",
+      "Check": "Tirada",
+      "CheckValue": "{roll} (hace falta {target})",
+      "Result": "Encuentro",
+      "Mod": "+{n} por amenaza",
+      "Spots": "lo detecta",
+      "Surprised": "queda sorprendido",
+      "PassiveDC": "Percepción pasiva para detectarlo: {dc}.",
+      "WatchDC": "Guardia: Percepción {dc} (la jungla de noche da desventaja si lo indica).",
+      "Note": {
+        "stealth": "Tira su Sigilo: sorprende a quien tenga Percepción pasiva menor.",
+        "stealthPack": "Sigilo con ventaja por la manada contra la Percepción pasiva de cada uno."
+      },
+      "CacheFound": "¡Es un alijo! Se tira la tabla de alijos al resolverlo.",
+      "Slot": {
+        "morning": "Encuentro de la mañana",
+        "afternoon": "Encuentro de la tarde",
+        "night": "Encuentro nocturno"
+      },
+      "Play": "Jugarlo",
+      "Avoided": "Evitado",
+      "Reroll": "Repetir",
+      "Shift": "Ocurre en el {n}.º turno de guardia ({names}).",
+      "NoWatch": "nadie de guardia",
+      "Distance": "Distancia",
+      "DistanceValue": "{feet} pies ({formula})",
+      "DistanceNight": "De noche sólo se ve hasta donde llega la luz (o la visión en la oscuridad): si no hay luz, se acercan mucho más.",
+      "Place": "Colocar criaturas",
+      "NoWatchers": "Nadie vigila hoy (grupo ocupado en otras tareas).",
+      "StealthNote": "Pasar sin rastro: +2 al umbral de encuentro y sigilo de marcha activo.",
+      "AlarmNote": "Alarma: el campamento queda avisado automáticamente.",
+      "TinyHutNote": "Pequeña choza de Leomund: refugio protegido del clima y de intrusos.",
+      "ManualCheck": "Generador manual",
+      "CacheFallbackName": "Alijo abandonado"
+    },
+    "Log": {
+      "dawn": "Amanece el día {day} en {zone}.",
+      "weather": "Clima: {weather}.",
+      "weatherManual": "Clima fijado a mano: {weather}.",
+      "navOk": "Orientación: {total} contra CD {dc}. Saben dónde están.",
+      "navLost": "Orientación: {total} contra CD {dc}. Perdidos.",
+      "distance": "Hexágonos para hoy: {n}",
+      "inPlace": "Día en el sitio: no se viaja.",
+      "shelter": "Se refugian de la tormenta.",
+      "stormGo": "Siguen pese a la tormenta.",
+      "move": "Avanzan hacia el {dir} ({zone}).",
+      "moveLost": "Querían ir al {intended}; fueron al {actual} ({zone}).",
+      "blocked": {
+        "ocean": "No pueden seguir hacia el {dir}: es mar abierto.",
+        "notWater": "Las canoas no pueden seguir hacia el {dir}: no hay río ni lago.",
+        "noParty": "No se encuentra el token del grupo."
+      },
+      "encounter": "{slot}: {name}.",
+      "noEncounter": "{slot}: sin encuentro ({roll}, hacía falta {target}).",
+      "avoided": "Encuentro evitado.",
+      "played": "Encuentro en juego.",
+      "arrive": "Llegan a su destino.",
+      "end": "Final del viaje del día.",
+      "lostManual": "Marcados como perdidos a mano.",
+      "foundManual": "Ya no están perdidos (a mano).",
+      "exhaustion": "{name}: cansancio {n} ({source}).",
+      "saveOk": "{name} supera {kind} ({total}).",
+      "saveFail": "{name} falla {kind} ({total}).",
+      "camp": "Cena: {water} gal de agua y {food} lb de comida; lluvia +{rain} gal.",
+      "night": "Cae la noche.",
+      "newDay": "Amanece el día {day}.",
+      "disease": "{name} enferma: {disease}.",
+      "cured": "{name} se cura: {disease}.",
+      "cache": "Alijo «{name}» repartido ({to}).",
+      "undoStep": "Hexágono deshecho: el grupo vuelve a {key}.",
+      "encounterManual": "Encuentro manual ({slot}): {name}."
+    },
+    "Card": {
+      "Weather": {
+        "Title": "Clima del día {day}"
+      },
+      "Nav": {
+        "Title": "Orientación",
+        "Navigator": "Orientador",
+        "DC": "CD",
+        "Result": "Resultado",
+        "State": "Estado",
+        "Disadvantage": "con desventaja",
+        "Ok": "Saben dónde están",
+        "Found": "Vuelven a saber dónde están",
+        "Lost": "Perdidos (no se lo digas)",
+        "Help": "Ayuda",
+        "Potion": "Poción"
+      },
+      "End": {
+        "Title": "Final del viaje del día",
+        "Day": "Día",
+        "Travelled": "Recorrido",
+        "InPlace": "Día en el sitio",
+        "Hexes": "{n} hexágono(s)",
+        "Zone": "Zona",
+        "Weather": "Clima",
+        "Encounters": "Encuentros",
+        "None": "ninguno",
+        "Read": "El sol se hunde tras las copas y la jungla cambia de voz. Toca buscar un claro, montar el campamento y repartir lo que queda.",
+        "ReadLost": "Cae la tarde y nada a su alrededor se parece a lo que esperaban. Aun así, hay que acampar antes de que oscurezca.",
+        "Hint": "Abre el campamento y elige qué hace tu personaje antes de dormir.",
+        "OpenCamp": "Abrir el campamento"
+      }
+    },
+    "Panel": {
+      "Day": "Día",
+      "Meatgrinder": "Picadora de carne",
+      "Lost": "Perdidos",
+      "Omu": "En Omu",
+      "Override": "fijado a mano",
+      "NoToA": "La aventura Tomb of Annihilation no está activa.",
+      "NoParty": "No hay grupo principal. Haz clic derecho en el actor del grupo y elige «Establecer como grupo principal».",
+      "NoToken": "El token del grupo principal no está en el mapa de Chult.",
+      "NoWeather": "El clima se tira al empezar el día.",
+      "EditWeather": "Fijar el clima a mano",
+      "Plan": "Plan del día",
+      "Pace": "Ritmo",
+      "Means": "Medio",
+      "Navigator": "Orientador",
+      "ChooseNavigator": "Elige quién se orienta…",
+      "Guide": "guía",
+      "DropGuide": "Arrastra aquí un PNJ guía para que pueda orientar.",
+      "InOmu": "Estamos en Omu (encuentros con 18)",
+      "Hexes": "hexágonos",
+      "NavResult": "Orientación {total} / CD {dc}",
+      "RerollNav": "Repetir la orientación",
+      "ToggleLost": "Marcar o quitar «perdidos»",
+      "Storm": "Tormenta",
+      "Shelter": "Refugiarse",
+      "PressOn": "Seguir",
+      "Continue": "Continuar",
+      "NextStep": "Siguiente paso",
+      "StartDay": "Empezar el día",
+      "InPlace": "Día en el sitio",
+      "Step": "Avanzar",
+      "Arrive": "Llegamos",
+      "EndTravel": "Final del viaje",
+      "ResolveCamp": "Resolver campamento",
+      "Dawn": "Amanecer",
+      "DawnStep": {
+        "weather": "clima",
+        "navigation": "orientación",
+        "distance": "distancia"
+      },
+      "FinishDawn": "Terminar el amanecer",
+      "Stale": {
+        "Title": "Acción sin terminar",
+        "Body": "La acción anterior lleva {s} s sin terminar (suele ser un dado 3D que no acaba o una tirada que nadie ha contestado). ¿La suelto y sigo?"
+      },
+      "NoMarchFast": "Con ritmo rápido no se puede recoger nada en la marcha: quien tenga forrajear, cazar, buscar agua, alijos o hierbas no tirará hoy.",
+      "StayToday": "Quedarse hoy",
+      "NavPreview": "Orientación estimada: CD {dc}",
+      "NavPreviewCarto": "Cartógrafo {n}",
+      "NavPreviewRevisit": "Ventaja (hexágono visitado)",
+      "NavPreviewStorm": "Desventaja (tormenta)"
+    },
+    "Phase": {
+      "dawn": "Amanecer",
+      "travel": "Viaje",
+      "camp": "Campamento",
+      "night": "Noche",
+      "rest": "Alba"
+    },
+    "Threat": {
+      "none": "sin amenaza",
+      "lesser": "amenaza menor",
+      "greater": "amenaza mayor"
+    },
+    "Role": {
+      "watch": "Vigila",
+      "navigate": "Orienta",
+      "forage": "Forrajea",
+      "map": "Cartografía",
+      "none": "Nada",
+      "help": "Ayuda al orientador",
+      "hunt": "Caza al paso",
+      "findWater": "Busca agua",
+      "explore": "Busca alijos",
+      "herbs": "Recoge hierbas",
+      "assist": "Ayuda: {what}"
+    },
+    "Pace": {
+      "slow": "Lento",
+      "normal": "Normal",
+      "fast": "Rápido"
+    },
+    "Means": {
+      "foot": "A pie",
+      "canoe": "En canoa"
+    },
+    "DirShort": {
+      "N": "N",
+      "NE": "NE",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SO",
+      "NW": "NO"
+    },
+    "Reserve": {
+      "Title": "Reserva del grupo",
+      "water": "Agua",
+      "raw": "Sin hervir",
+      "food": "Comida",
+      "repellent": "Ungüento",
+      "catchers": "Recolectores",
+      "canoes": "Canoas",
+      "Load": "Cargar desde los inventarios",
+      "Loaded": "Cargado a la reserva: {food} lb de comida, {water} gal de agua, {repellent} aplicaciones de ungüento y {incense} bloques de incienso.",
+      "Hint": {
+        "water": "Galones de agua potable (de lluvia, hervida o purificada). Mayús + clic: de 5 en 5.",
+        "raw": "Galones de agua de río o charca sin hervir: beberla expone a las sanguijuelas.",
+        "food": "Libras de comida (1 ración = 1 día de comida).",
+        "repellent": "Aplicaciones de ungüento repelente (un frasco son 20). Se pone al empezar el día: protege 24 horas del mal de los temblores.",
+        "catchers": "Recolectores de lluvia: 2 galones por pulgada de lluvia, hasta 8 cada uno.",
+        "canoes": "Canoas del grupo.",
+        "incense": "Bloques de incienso repelente. Se enciende uno al acampar: arde 8 horas y protege todo el campamento.",
+        "feed": "Libras de pienso para los animales del grupo (bestias). Comen pienso según su tamaño; si falta, comen comida normal, el doble."
+      },
+      "incense": "Incienso",
+      "feed": "Pienso"
+    },
+    "Camp": {
+      "Title": "Campamento",
+      "Heading": "Campamento · día {day}",
+      "Choose": "Elige qué hace…",
+      "NoChoice": "Sin elegir",
+      "NoRoll": "Sin tirada",
+      "Disadvantage": "con desventaja",
+      "Roll": "Tirar",
+      "Clinic": "Abrir la clínica de Heridas Graves",
+      "NoWatch": "Sin guardia",
+      "Shift": "{n}.º turno",
+      "Gains": "Hoy: +{food} lb de comida · +{water} gal de agua · +{raw} gal sin hervir",
+      "CacheFound": "¡Alijo encontrado!",
+      "RollAbsent": "Tirar por los ausentes",
+      "Closed": "El campamento se abre al final del viaje del día.",
+      "Resolved": "El campamento ya está resuelto.",
+      "Food": "{n} lb de comida",
+      "Water": "{n} gal de agua",
+      "Raw": "{n} gal sin hervir",
+      "Herbs": "{n} hierbas",
+      "Cache": "¡alijo!",
+      "Boiled": "agua hervida",
+      "NotBoiled": "el fuego no aguanta: no se hierve",
+      "Done": "hecho",
+      "Failed": "falló",
+      "Flavor": "{activity} (CD {dc})",
+      "HerbItem": "Hierbas medicinales de Chult",
+      "HerbHint": "Recolectadas en el campamento. Sirven de material para fabricar con el kit de herbolario de Heridas Graves: cada una vale 1 po de material.",
+      "Confirm": "Hecho",
+      "March": "{name} · {what} ({how})",
+      "Out": "No participa",
+      "OutHint": "No hace actividades ni guardias (se cambia en «El grupo: necesidades y protecciones» del panel). Sí come y bebe.",
+      "MarchWhat": {
+        "forage": "Forrajeo en marcha",
+        "hunt": "Caza al paso",
+        "findWater": "Buscar agua de día",
+        "explore": "Buscar alijos de día",
+        "herbs": "Hierbas de día"
+      },
+      "MarchHow": {
+        "dis": "con desventaja",
+        "free": "hoy se quedan: sin desventaja",
+        "freeShort": "sin desventaja (se quedan)"
+      },
+      "MarchSummary": "Ya conseguido en la marcha: {food} lb de comida · {water} gal potables · {raw} gal sin hervir",
+      "FreshWarn": "Comida fresca: sobran {surplus} lb de las {total} lb conseguidas hoy y se estropearán al cerrar el campamento si no se consumen.",
+      "Brewed": "1× {name}",
+      "BrewHerbs": "Con hierbas (ventaja)",
+      "BrewHerbsHint": "Usa 1 hierba medicinal del inventario para tirar con ventaja (se gasta si tiene éxito).",
+      "BrewTier2": "Útil + 2 hierbas",
+      "BrewTier2Hint": "Requiere competencia con útiles de herbolario o alquimista y gasta 2 hierbas medicinales al tener éxito.",
+      "WatchEmptyWarn": "Faltan vigías en el turno {shifts} antes de resolver el campamento.",
+      "WoundsOne": "1 herida en el grupo",
+      "WoundsMany": "{n} heridas en el grupo",
+      "WoundsNone": "Sin heridas activas",
+      "WoundsHint": "Al confirmar o pulsar el botiquín, la clínica se abrirá en el primer compañero herido."
+    },
+    "Activity": {
+      "hunt": "Cazar",
+      "fish": "Pescar",
+      "forage": "Forrajear",
+      "findWater": "Buscar agua",
+      "camp": "Montar campamento (hervir agua)",
+      "explore": "Explorar los alrededores",
+      "herbs": "Recolectar hierbas",
+      "tend": "Atender heridos",
+      "rest": "Descansar",
+      "goodberry": "Bayas del bien",
+      "cook": "Cocinar golosinas",
+      "cookAmbrosia": "Preparar ambrosía dichosa",
+      "brew": "Destilar poción menor"
+    },
+    "Skill": {
+      "sur": "Supervivencia",
+      "prcInv": "Percepción o Investigación",
+      "med": "Medicina",
+      "natSur": "Naturaleza o Supervivencia",
+      "natMed": "Nat./Med."
+    },
+    "Save": {
+      "Title": "Salvaciones del día",
+      "Subtitle": "Cada jugador pulsa la suya; el DM puede tirar todas.",
+      "dehydration": "Deshidratación",
+      "malnutrition": "Desnutrición",
+      "heat": "Calor extremo",
+      "storm": "Tormenta tropical",
+      "leeches": "Sanguijuelas de la garganta",
+      "shivering": "Mal de los temblores",
+      "mist": "Fiebre de la bruma azul",
+      "Save": "Salvación de Constitución CD {dc}",
+      "Check": "Prueba de Constitución CD {dc}",
+      "Advantage": "con ventaja",
+      "Disadvantage": "con desventaja",
+      "AutoFail": "falla sola (5 días sin comer)",
+      "AutoPass": "la supera sola (resistencia al fuego)",
+      "PlusExhaustion": "+1 cansancio",
+      "Sick": "enfermo",
+      "RollAll": "Tirar todas",
+      "Flavor": "{kind} (CD {dc})",
+      "shiveringCure": "Mal de los temblores (repetición)",
+      "leechesCure": "Sanguijuelas (repetición)",
+      "mistCure": "Bruma azul (repetición)",
+      "Better": "mejora",
+      "StillSick": "sigue enfermo"
+    },
+    "Consume": {
+      "Title": "Cena en el campamento",
+      "ShortTitle": "No llega para todos",
+      "ShortHint": "En la reserva hay {water} gal de agua potable, {raw} sin hervir y {food} lb de comida. Marca quién come y bebe completo (por orden) y quién se arriesga con agua sin hervir si le falta.",
+      "Needs": "Necesita",
+      "Full": "Completo",
+      "Raw": "Sin hervir",
+      "Share": "Repartir",
+      "Gains": "Conseguido hoy",
+      "Rain": "Lluvia recogida",
+      "Left": "Queda en la reserva",
+      "LeftValue": "{water} gal de agua · {raw} sin hervir · {food} lb de comida",
+      "Thirsty": "Con sed",
+      "Hungry": "Con hambre",
+      "RawDrinkers": "Bebieron sin hervir",
+      "AllFed": "Todos comen y beben lo que necesitan.",
+      "FreshSpoiledLabel": "Comida fresca que se estropea",
+      "FreshSpoiled": "{n} lb (lo cazado y recogido no se guarda)"
+    },
+    "Diary": {
+      "Title": "Diario de la expedición",
+      "PageName": "Día {day} — {zone}",
+      "Intro": "Lo que pasó el día {day} de la expedición.",
+      "Route": "Ruta",
+      "Weather": "Clima",
+      "Navigation": "Orientación",
+      "Encounters": "Encuentros",
+      "NoEncounter": "sin encuentro ({roll}, hacía falta {target})",
+      "Camp": "Campamento",
+      "Supper": "Cena",
+      "Night": "Guardias",
+      "Health": "Salud y cansancio"
+    },
+    "Dawn": {
+      "Title": "Amanece el día {day}",
+      "Read": "La jungla despierta entre chillidos y vapor. Recogen el campamento con la ropa todavía húmeda; el camino espera.",
+      "Diary": "El día {day} quedó escrito en el Diario de la expedición.",
+      "RestTitle": "Descanso largo",
+      "RestAsk": "¿Hacer el descanso largo de todo el grupo ahora?",
+      "NoIncense": "Sin incienso no hubo descanso largo: no se recupera nada ni se repiten las salvaciones de enfermedad.",
+      "NoIncenseLog": "Sin incienso esta noche: no hay descanso largo."
+    },
+    "Disease": {
+      "shivering": "Mal de los temblores: visión borrosa y temblores. Recupera solo la mitad de PG al gastar Dados de Golpe, no recupera PG en un descanso largo y tiene desventaja en las pruebas de característica y las tiradas de ataque. Al final de cada descanso largo repite la salvación de Constitución CD 11; si la supera, se cura.",
+      "leeches": "Sanguijuelas de la garganta: garganta inflamada y dificultad para respirar. Su nivel de cansancio no se quita mientras dure. Al final de cada descanso largo repite la salvación de Constitución CD 12: si falla, +1 nivel; si la supera, −1 nivel, y se cura al bajar de 1.",
+      "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura."
+    },
+    "Cache": {
+      "Title": "Alijo",
+      "Found": "¡Han encontrado un alijo!",
+      "FoundHint": "Ábrelo para tirar en la tabla de alijos y repartirlo.",
+      "Open": "Abrir el alijo",
+      "WhoTitle": "¿Quién se lo queda?",
+      "Who": "Los objetos y las monedas van a este personaje; la comida, el agua y el repelente, a la reserva del grupo.",
+      "Give": "Repartir",
+      "Coins": "{n} po",
+      "Skipped": "{name} (necesita Heridas Graves)",
+      "Roll": "Tirada",
+      "Extra": "Botín extra",
+      "To": "Para"
+    },
+    "Rules": {
+      "Title": "Reglas de la expedición",
+      "Open": "Abrir las reglas",
+      "MenuHint": "CD por zona, clima, agua y comida, encuentros, salvaciones, añadidos y picadora de carne.",
+      "Hint": "Cambia lo que quieras: se guarda solo lo distinto del preajuste. Lo que no es de ToA ni de los libros está marcado en el journal como «(añadido, no oficial)».",
+      "Meatgrinder": "Picadora de carne",
+      "Journal": "Reglas del journal",
+      "Official": "Solo reglas oficiales",
+      "Save": {
+        "dehydration": "Deshidratación",
+        "dehydrationFast": "Deshidratación (ritmo rápido)",
+        "malnutrition": "Desnutrición",
+        "heat": "Calor extremo",
+        "leeches": "Sanguijuelas",
+        "storm": "Tormenta (prueba)",
+        "shivering": "Mal de los temblores",
+        "mist": "Bruma azul",
+        "boil": "Hervir bajo la lluvia",
+        "explore": "Explorar los alrededores"
+      },
+      "Saved": "Reglas guardadas.",
+      "Zones": "CD por zona",
+      "Col": {
+        "nav": "Orientación",
+        "forage": "Forrajeo",
+        "hunt": "Caza / pesca",
+        "water": "Buscar agua"
+      },
+      "Mods": "Modificadores a la CD",
+      "Mod": {
+        "slow": "Ritmo lento",
+        "fast": "Ritmo rápido",
+        "fog": "Niebla matinal",
+        "cartographer": "Cartógrafo",
+        "rainWater": "Agua con lluvia",
+        "heatWater": "Agua con calor",
+        "scorchingForage": "Forrajeo con calor abrasador"
+      },
+      "Weather": "Clima, agua y comida",
+      "Storm": "Tormenta con lluvia intensa (≤ en d100)",
+      "FogMin": "Niebla con (d20 ≥)",
+      "Water": "Agua con {temp} (gal)",
+      "Food": "Comida (lb, Mediano)",
+      "PerInch": "Recolector: gal por pulgada",
+      "CatcherMax": "Recolector: máximo (gal)",
+      "Encounters": "Encuentros",
+      "Target": "Hay encuentro con (d20 ≥)",
+      "Omu": "En Omu con",
+      "Repeat": "Si ya hubo uno hoy",
+      "AntiSaturation": "No saturar: tras un encuentro, los siguientes piden más",
+      "ExploreCache": "Explorar: alijo con (d20 ≥)",
+      "HunterNoise": "Ruido por cazador (noche)",
+      "Saves": "CD de las salvaciones",
+      "Extras": "Reglas añadidas",
+      "Extra": {
+        "temperature": "Temperatura (muy caluroso, calor abrasador)",
+        "fog": "Niebla matinal",
+        "hunting": "Cazar",
+        "fishing": "Pescar",
+        "findWater": "Buscar agua",
+        "explore": "Explorar los alrededores",
+        "hunterNoise": "Los cazadores atraen encuentros",
+        "cartographer": "El cartógrafo ayuda a orientarse",
+        "boilCheck": "Hervir bajo la lluvia pide tirada",
+        "heatSave": "Salvación de calor extremo",
+        "herbs": "Recolectar hierbas (Heridas Graves)",
+        "stormForage": "Tormenta: forrajear y cazar con desventaja",
+        "campInspiration": "Un 20 natural en el campamento da inspiración",
+        "magicItems": "Jarras mágicas del grupo (agua infinita, alquímica) en la cena",
+        "navHelp": "Ayuda al orientador (+1d6, + competencia en Supervivencia)",
+        "marchForage": "Forrajear en marcha (con desventaja)",
+        "freshFood": "La comida cazada, pescada o forrajeada no se guarda",
+        "altGoodberry": "Bayas del bien (alternativa): hay que buscar bayas frescas; se lanza desde la actividad",
+        "marchAssist": "Ayuda en actividades de día",
+        "marchAssistTires": "Ayudar en recolección cansa para la noche",
+        "enhanceAbility": "Potenciar característica en marcha",
+        "expeditionPotions": "Pociones de expedición (Explorador, Vigía, Reconstituyente)",
+        "travelSpells": "Conjuros de viaje y campamento (Pasar sin rastro, Choza de Leomund, Alarma)",
+        "campBrew": "Destilar poción menor en el campamento (CD 12)",
+        "navPreview": "Vista previa de la CD de orientación en el panel",
+        "campBrewTier2": "Alquimia avanzada en campamento (tier 2, CD 15 con útiles y 2 hierbas)"
+      },
+      "Mg": {
+        "dc": "+ a las CD del viaje",
+        "saves": "+ a las salvaciones de agua, comida y calor",
+        "target": "Encuentro con (d20 ≥)",
+        "omu": "En Omu con",
+        "exploreCache": "Explorar: alijo con (d20 ≥)"
+      },
+      "ToaMeatgrinderOn": "La aventura tiene su propia «Picadora de carne» (salvaciones de muerte a 15). ¿Activarla también?",
+      "ToaMeatgrinderOff": "¿Apagar también la «Picadora de carne» de la aventura (salvaciones de muerte a 15)?",
+      "SaveButton": "Guardar",
+      "AssistMode": "Dado de ayuda en marcha",
+      "AssistModes": {
+        "total": "Bono total (+2→1d4, +4→1d6, +6→1d8, +8→1d10)",
+        "profMod": "Sólo competentes (mod +2→1d4 … +5→1d10)",
+        "legacy": "Clásico (1d6, o 1d6 + BC si competente)",
+        "fixed": "Fijo (1d6)"
+      }
+    },
+    "Hud": {
+      "Zone": "Zona",
+      "Temp": "Temperatura",
+      "Day": "Día {day}",
+      "Travel": "Viaje · {moved}/{allowed} hexágonos",
+      "InPlace": "Día sin viajar",
+      "Ready": "Preparando el día",
+      "Water": "Agua {n} gal",
+      "Food": "Comida {n} lb",
+      "Days": "{n} días",
+      "Day1": "1 día",
+      "RawHint": "Galones sin hervir",
+      "Exhaustion": "Cansancio {n}",
+      "Wounds": "{n} heridas graves",
+      "Unknown": "desconocida",
+      "Nav": "Orientación",
+      "Forage": "Forrajeo",
+      "Hunt": "Caza",
+      "WaterDC": "Agua",
+      "Encounter": "Encuentro {n}+",
+      "GMHint": "Solo lo ve el DM: las CD de hoy en esta zona y el d20 que pide un encuentro.",
+      "Less": "menos de 1 día"
+    },
+    "Keybindings": {
+      "Open": "Abrir la Expedición por Chult"
+    },
+    "Compat": {
+      "InspiredTitle": "¡Una gesta en la jungla!",
+      "Inspired": "{name} saca un 20 natural al {activity} y gana inspiración."
+    },
+    "Dice": {
+      "Category": "Expedición por Chult",
+      "chult-clima": "Chult: clima",
+      "chult-jungla": "Chult: jungla",
+      "chult-peligro": "Chult: peligro",
+      "chult-hoguera": "Chult: hoguera",
+      "chult-tesoro": "Chult: tesoro"
+    },
+    "Needs": {
+      "Title": "El grupo: necesidades y protecciones",
+      "Hint": "Leído de cada hoja (tipo de criatura, inmunidades, rasgos y objetos). Clic en un icono para corregirlo; otro clic lo devuelve a automático.",
+      "NoNeeds": "No come ni bebe",
+      "Manual": "fijado por el DJ",
+      "Auto": "automático",
+      "Detected": "detectado: {what}",
+      "Click": "clic para cambiar",
+      "food": {
+        "yes": "Come",
+        "no": "No come"
+      },
+      "water": {
+        "yes": "Bebe",
+        "no": "No bebe"
+      },
+      "diseaseImmune": {
+        "yes": "Inmune a las enfermedades",
+        "no": "Puede enfermar"
+      },
+      "exhaustionImmune": {
+        "yes": "Inmune al cansancio",
+        "no": "Puede cansarse"
+      },
+      "heatAdapted": {
+        "yes": "Aguanta el calor (supera solo la salvación)",
+        "no": "Sufre el calor"
+      },
+      "acts": {
+        "yes": "Hace actividades (marcha, campamento y guardias)",
+        "no": "No participa: sin actividades ni guardias"
+      }
+    },
+    "Magic": {
+      "Title": "Magia de supervivencia",
+      "Heading": "Magia y objetos",
+      "Hint": "Conjuros y objetos del grupo que dan agua o comida. Lánzalos aquí (gasta el espacio) o desde la hoja como siempre: cuentan igual.",
+      "Cast": "{name} lanza {spell} (nivel {level}): {what}.",
+      "Days": "comida para {n} días",
+      "Purify": "el agua sin hervir queda potable",
+      "Decanter": "jarra de agua infinita de {name}",
+      "Jug": "Jarra alquímica de {name}: +8 gal",
+      "Supper": "Magia y objetos",
+      "SpoiledLabel": "Comida mágica sobrante",
+      "Spoiled": "{n} lb se estropean (duran 24 horas)",
+      "Today": "Hoy",
+      "None": "Nadie del grupo tiene conjuros ni objetos de agua o comida.",
+      "Level": "Nivel {level}",
+      "Pact": "Pacto (nivel {level})",
+      "Ritual": "Como ritual",
+      "AtWill": "A voluntad",
+      "Innate": "Innato",
+      "Left": "quedan {n}",
+      "Always": "siempre activo",
+      "NoSpell": "Ese personaje no tiene ese conjuro preparado.",
+      "NoSlot": "No le quedan espacios de ese nivel.",
+      "Source": {
+        "createWater": "Crear o destruir agua",
+        "createFoodWater": "Crear comida y agua",
+        "goodberry": "Bayas del bien",
+        "purify": "Purificar comida y bebida",
+        "decanter": "Jarra de agua infinita",
+        "alchemyJug": "Jarra alquímica"
+      },
+      "Effect": {
+        "createWater": "+10 gal por nivel",
+        "createFoodWater": "+30 gal y comida para 15 días (se estropea)",
+        "goodberry": "10 bayas: 10 días de comida (se estropean)",
+        "purify": "el agua sin hervir queda potable",
+        "decanter": "nadie pasa sed",
+        "alchemyJug": "+8 gal cada día"
+      },
+      "RR": {
+        "Title": "Rest Recovery también gasta comida y agua",
+        "Body": "Su descanso largo gastaría raciones y agua de los inventarios además de la cena de la expedición (y podría dar cansancio dos veces). Mientras dure el viaje, mejor que la comida y el agua las lleve la expedición.",
+        "Pause": "Pausar su comida y agua",
+        "PausedNote": "Comida y agua de Rest Recovery en pausa: las lleva la expedición.",
+        "Restore": "Devolverla",
+        "Paused": "Comida y agua de Rest Recovery en pausa mientras dure la expedición.",
+        "Restored": "Comida y agua de Rest Recovery como estaban."
+      },
+      "CastButton": "Lanzar",
+      "NotPrepared": "No preparado: prepáralo en la hoja",
+      "NotPreparedHint": "El personaje conoce el conjuro, pero no lo tiene preparado. Prepáralo en su hoja y vuelve a abrir el campamento.",
+      "NotPreparedError": "Ese conjuro no lo tiene preparado: prepáralo en la hoja.",
+      "ActiveBy": "Activo ({name})",
+      "TravelCastTitle": "Conjuro de expedición",
+      "TravelCast": "{name} lanza {spell}.",
+      "TravelSource": {
+        "passWithoutTrace": "Pasar sin rastro",
+        "tinyHut": "Pequeña choza de Leomund",
+        "alarm": "Alarma"
+      },
+      "TravelEffect": {
+        "passWithoutTrace": "Sube +2 el umbral para evitar encuentros diurnos.",
+        "tinyHut": "Protege el campamento de salvaciones por calor y del clima nocturno.",
+        "alarm": "Avisa automáticamente en los encuentros nocturnos."
+      },
+      "TravelActive": {
+        "passWithoutTrace": "Pasar sin rastro activo ({name}): +2 al umbral de encuentros diurnos."
+      }
+    },
+    "Transfer": {
+      "Title": "Cargar desde los inventarios",
+      "Hint": "Esto es lo que llevan los miembros del grupo y en qué se convierte en la reserva. Desmarca lo que quieras que se quede en su inventario.",
+      "Who": "Quién",
+      "Item": "Objeto",
+      "Gives": "Da",
+      "Rule": {
+        "Title": "Conversión",
+        "ration": "1 ración = 1 día ({n} lb)",
+        "food": "comida: sus libras",
+        "drink": "bebida: 8 lb = 1 galón",
+        "container": "{n} gal cada uno; se queda vacío",
+        "repellent": "1 frasco = {n} aplicaciones (o las que le queden)",
+        "count": "sólo se cuenta (se queda)",
+        "incense": "1 bloque = 1 noche",
+        "feed": "sus libras (10 por unidad si no pesa)"
+      },
+      "Totals": "En total: {food} lb de comida, {water} gal de agua, {repellent} de repelente, {catchers} recolectores, {canoes} canoas.",
+      "Load": "Cargar lo marcado",
+      "Cancel": "Cancelar",
+      "Nothing": "No hay nada que cargar en los inventarios del grupo.",
+      "BackTitle": "Devolver a los inventarios",
+      "BackHint": "Reparte la reserva: raciones a partes iguales entre quienes comen y agua en los odres y jarras que se vaciaron al cargarla.",
+      "BackFood": "{name}: {n} raciones",
+      "BackWater": "{name}: llena {item} ({n} gal)",
+      "BackLeft": "Se quedan en la reserva: {food} lb de comida y {water} gal de agua (no hay recipientes para más).",
+      "NothingBack": "No hay nada que devolver (o no hay recipientes vacíos para el agua).",
+      "Returned": "Devuelto a los inventarios: {food} lb de comida y {water} gal de agua.",
+      "RationName": "Raciones (1 día)",
+      "RationHint": "Comida seca para un día: carne curada, fruta seca, galletas y frutos secos."
+    },
+    "Days": {
+      "Title": "Día corregido",
+      "Edit": "Corregir el día",
+      "Apply": "Aplicar",
+      "Calendar": "Mover también la fecha del calendario",
+      "Hint": "Es el contador de la Maldición de la Muerte de la aventura: quien la tenga pierde 1 punto de golpe máximo por día.",
+      "Body": "El día de la expedición pasa del {from} al {to}.",
+      "Cursed": "{name}: Maldición de la Muerte a {n} puntos de golpe máximos",
+      "NoCurse": "Nadie del mundo tiene la Maldición de la Muerte (o está apagada en la aventura).",
+      "Log": "Día corregido a mano: {from} → {to}."
+    },
+    "Tools": {
+      "Title": "Herramientas",
+      "CancelDay": "Cancelar el día de hoy",
+      "Clear": "Borrar el historial…",
+      "Restore": "Deshacer (copia del {when})",
+      "RestoreTitle": "Volver a la copia de seguridad",
+      "RestoreHint": "Vuelve el estado del día, la reserva, las marcas de hambre, las enfermedades, el día y la posición del grupo a como estaban antes del último borrado o cancelación. El diario y las tarjetas borradas no vuelven.",
+      "Clean": "Quitar del grupo {n} miembros que ya no existen",
+      "CancelHint": "El grupo vuelve a su hexágono de salida, «perdidos» queda como estaba y el día empieza otra vez desde el amanecer. El día de la aventura no cambia. Se guarda una copia para deshacerlo.",
+      "ClearHint": "Marca lo que quieres borrar (por ejemplo, después de probar el módulo).",
+      "SnapshotNote": "Antes de borrar se guarda una copia del estado, la reserva, las marcas, las enfermedades y la posición del grupo (se puede deshacer). El diario y las tarjetas del chat no se pueden recuperar.",
+      "ClearGo": "Borrar lo marcado",
+      "Part": {
+        "log": "Registro del día",
+        "diary": "Diario de la expedición",
+        "cards": "Tarjetas del chat",
+        "day": "Día en curso",
+        "reserve": "Reserva",
+        "marks": "Hambre y desnutrición",
+        "diseases": "Enfermedades",
+        "trail": "Rastro en el mapa"
+      },
+      "PartHint": {
+        "log": "las líneas del panel",
+        "diary": "el journal con una página por día, y las cifras del resumen",
+        "cards": "sólo las de la expedición; el resto del chat se queda",
+        "day": "vuelve al amanecer y conserva el plan (no mueve el grupo)",
+        "reserve": "agua, comida, repelente… a cero",
+        "marks": "días sin comer y desnutrición de cada uno",
+        "diseases": "temblores, sanguijuelas y fiebre de la niebla (el cansancio se queda)",
+        "trail": "los caminos dibujados en el mapa de Chult"
+      },
+      "Cleared": "Historial borrado: {parts}.",
+      "Restored": "Vuelta a la copia de seguridad.",
+      "Cancelled": "Día cancelado: el grupo vuelve a su hexágono de salida.",
+      "NothingToCancel": "No hay ningún día en curso.",
+      "NoSnapshot": "No hay copia de seguridad.",
+      "Cleaned": "Quitados del grupo {n} miembros que ya no existían.",
+      "UndoStep": "Deshacer el último hexágono"
+    },
+    "Guide": {
+      "setup": "Falta el grupo o su token en el Mapa de Chult: abre Herramientas → Diagnóstico para ver qué falta.",
+      "navigator": "Elige el orientador en «Plan del día» (o arrastra un guía al panel) y pulsa «Empezar el día».",
+      "start": "Revisa el plan (ritmo, medio, orientador, destino) y pulsa «Empezar el día»: el clima, la orientación y la distancia salen solos.",
+      "finishDawn": "El amanecer se cortó a medias: pulsa «Terminar el amanecer» para acabarlo de una vez.",
+      "nextStep": "Modo paso a paso: pulsa «Siguiente paso» para el siguiente tramo del amanecer.",
+      "storm": "Tormenta tropical: elige «Refugiarse» (día en el sitio) o «Seguir» (con desventaja y sin canoa).",
+      "encounter": "Hay un encuentro (mira la tarjeta del chat): «Colocar criaturas» las pone, ocultas, en la escena del combate. Júgalo o evítalo, y luego pulsa «Continuar».",
+      "travel": "Viaje: quedan {n} hexágonos hoy. Pulsa una flecha de la brújula (o «Avanzar por la ruta» si hay destino).",
+      "endTravel": "Ya no quedan hexágonos: pulsa «Final del viaje» para acampar y abrir el campamento a los jugadores.",
+      "camp": "Los jugadores eligen y tiran sus actividades y turnos de guardia. Cuando estén, pulsa «Resolver campamento» (tú tiras por los ausentes).",
+      "night": "Noche: mira el encuentro nocturno si lo hay y pulsa «Amanecer» para el día siguiente.",
+      "campPlayer": "Elige qué hace tu personaje esta tarde y pulsa «Tirar»; luego elige su turno de guardia. Si tiene magia de agua o comida, puedes lanzarla abajo.",
+      "campGM": "Cada jugador elige y tira lo suyo. Tú puedes tirar por los ausentes; cuando estén todos, «Resolver campamento».",
+      "travelOne": "Viaje: queda 1 hexágono hoy. Pulsa una flecha de la brújula (o «Avanzar por la ruta» si hay destino).",
+      "Title": "¿Qué hace cada actividad?",
+      "Col": {
+        "what": "Actividad",
+        "roll": "Tirada de hoy",
+        "gets": "Qué consigue"
+      },
+      "Dis": "con desventaja (sin ella si os quedáis el día)",
+      "NoDis": "sin desventaja (hoy os quedáis)",
+      "Storm": "con desventaja por la tormenta",
+      "Day": {
+        "navigate": "Tira para no perderse. Lo eliges en el panel del DM.",
+        "help": "Suma 1d6 a la tirada de orientación (1d6 + competencia si es competente en Supervivencia). Sólo cuenta el que más suma.",
+        "map": "−{n} a la CD de orientación de hoy; si es competente en Supervivencia, resta además su bonificador de competencia.",
+        "watch": "Vigila mientras caminan: su Percepción pasiva cuenta para ver venir los encuentros.",
+        "none": "Camina sin más. No cansa."
+      },
+      "Act": {
+        "hunt": "2d6 + Sab lb de comida{bonus}.",
+        "fish": "1d6 + Sab lb de comida{bonus}. Con aparejos de pesca, con ventaja.",
+        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir.",
+        "findWater": "2d6 + Sab galones de agua (potable si llueve; si no, sin hervir).",
+        "camp": "Hierve el agua sin hervir para que se pueda beber.",
+        "explore": "Si lo consigue, 1d20 ≥ {cache}: encuentra un alijo (con ventaja si es competente en la habilidad con la que buscó).",
+        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves).",
+        "goodberry": "Sólo con el conjuro preparado y un espacio. Si encuentra bayas frescas, lanza el conjuro: 10 bayas (un día de comida cada una; se pasan en 24 horas). Si falla, no gasta nada. Con un 1 natural, lanza el conjuro sobre «bayas» malas: el DM sabrá qué son.",
+        "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
+        "rest": "Descansa. Sin tirada.",
+        "cook": "Sólo con la dote Chef o Ambrosía y sus útiles. Una hora de trabajo: tantas golosinas como su bonificador de competencia (acción adicional: PG temporales). Se estropean al amanecer. Al terminar el descanso largo salen otras solas, que duran hasta acampar.",
+        "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas)"
+      },
+      "Note": {
+        "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
+        "tired": "Quien recoge algo de día (forrajear, cazar, agua, alijos o hierbas) tira de noche con desventaja: va cansado. Orientar, ayudar, cartografiar, vigilar o nada no cansan.",
+        "watch": "La guardia no cansa: quien hace guardia también puede hacer una actividad.",
+        "fresh": "Lo cazado, pescado o forrajeado no se guarda: sólo sirve para la cena de hoy.",
+        "fast": "A paso rápido no se puede recoger nada mientras se camina.",
+        "noMarch": "Las actividades de recoger de día están apagadas en las reglas.",
+        "maint": "Mantenimiento del constructo: se elige en su línea, no ocupa la actividad de nadie (es una hora durante el descanso largo) y cuesta 5 po de su bolsa. Sin él, al amanecer no recupera Dados de Golpe ni agotamiento y sube una fase de desgaste."
+      }
+    },
+    "Tip": {
+      "help": "Abre el manual en la página de lo que toca ahora.",
+      "startDay": "Tira el clima, la orientación (en secreto) y los hexágonos del día.",
+      "inPlace": "Día sin viajar (tormenta, descanso, explorar un sitio): sin orientación ni movimiento.",
+      "continueDay": "Sigue el día (termina el amanecer o continúa tras un encuentro).",
+      "nextStep": "Hace el siguiente paso del amanecer.",
+      "shelter": "Os refugiáis: el día pasa en el sitio.",
+      "go": "Seguís bajo la tormenta: orientación con desventaja y, en canoa, a pie.",
+      "arrive": "Llegáis a vuestro destino a mitad del día: termina el viaje de hoy.",
+      "endTravel": "Termina el viaje del día: últimos encuentros, tarjeta para todos y campamento.",
+      "resolveCamp": "Suma lo conseguido, reparte agua y comida, pide las salvaciones y tira el encuentro nocturno.",
+      "dawn": "Repelente, enfermedades, descanso largo, día +1 y página del diario.",
+      "reserveMinus": "Quitar 1 (Mayús: 5).",
+      "reservePlus": "Añadir 1 (Mayús: 5).",
+      "load": "Abre la lista de lo que lleva cada uno y en qué se convierte; se carga lo marcado.",
+      "rrPause": "Apaga la comida y el agua de Rest Recovery mientras dure la expedición (se guarda cómo estaban).",
+      "rrRestore": "Vuelve a poner la comida y el agua de Rest Recovery como estaban.",
+      "dayMinus": "Un día menos.",
+      "dayPlus": "Un día más.",
+      "applyDay": "Cambia el día y la Maldición de la Muerte de quien la tenga.",
+      "removeGuide": "Quitar este guía del panel.",
+      "cancelDay": "Deshace el día en curso: el grupo vuelve a su hexágono de salida y se empieza otra vez.",
+      "clearHistory": "Borra por partes el registro, el diario, las tarjetas… (se guarda una copia).",
+      "restoreSnapshot": "Vuelve a como estaba todo antes del último borrado o cancelación.",
+      "cleanParty": "Quita del grupo a los miembros cuyos actores ya no existen.",
+      "roll": "Tira la actividad de este personaje.",
+      "rollAbsent": "Tira las actividades de quien no está conectado.",
+      "castMagic": "Lanza el conjuro con el nivel elegido: gasta el espacio y lo apunta para la cena.",
+      "card": {
+        "exp-enc-play": "Lo jugáis: el día sigue parado hasta que pulses «Continuar» en el panel.",
+        "exp-enc-avoid": "Lo evitáis o no pasa a más: el día sigue.",
+        "exp-enc-reroll": "Otra tirada en la tabla de encuentros.",
+        "exp-open-cache": "Tira el alijo y reparte lo que hay.",
+        "exp-open-camp": "Abre tu ventana de campamento.",
+        "exp-save": "Tira esta salvación.",
+        "exp-save-all": "Tira todas las salvaciones pendientes (las de quien no está conectado).",
+        "exp-enc-place": "Pone en la escena que tengas abierta las criaturas del encuentro, ocultas, para revelarlas cuando aparezcan.",
+        "exp-ambrosia-divine": "Gasta un uso de Canalizar Divinidad: +2 × nivel de clérigo a cada comensal y cura sus enfermedades."
+      },
+      "undoStep": "El token vuelve al hexágono anterior; las tiradas ya hechas se quedan.",
+      "diagnostics": "Comprueba que todo está en su sitio y arregla lo que se pueda.",
+      "pickDestination": "Elige el destino con un clic en el mapa de Chult.",
+      "clearDestination": "Quitar el destino.",
+      "advanceRoute": "El grupo sigue la ruta solo, hexágono a hexágono: se para con un encuentro, al llegar o cuando se acaban los hexágonos de hoy.",
+      "summary": "Manda al DJ una tarjeta con los totales del viaje y pone al día la página «Resumen de la expedición» del diario.",
+      "rollMarch": "La actividad que hizo de día: con desventaja si viajaron, sin ella si se quedaron. Por la noche puede hacer cualquier otra, pero irá cansado (con desventaja).",
+      "stayToday": "Visto el clima, el grupo no sale: el día pasa a ser un día en el sitio (sin orientación ni movimiento). Si la orientación ya había fallado, no cuenta.",
+      "openMarch": "Abre a todos la ventana «Marcha de hoy» para que cada jugador elija qué hace en la marcha.",
+      "rollMarchAbsent": "Tira las actividades de día pendientes de personajes sin jugador conectado.",
+      "castEnhance": "Lanza Potenciar característica sobre el compañero elegido.",
+      "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)"
+    },
+    "Help": {
+      "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
+      "Welcome": {
+        "1": "Elige ritmo, medio y orientador en «Plan del día» (y, si quieres, un destino).",
+        "2": "«Empezar el día» tira el clima, la orientación y la distancia; mueve al grupo con la brújula.",
+        "3": "«Final del viaje» abre el campamento a los jugadores; «Resolver campamento» reparte agua y comida.",
+        "4": "«Amanecer» pasa al día siguiente. La línea bajo la cabecera dice siempre qué toca.",
+        "Title": "Bienvenido a la Expedición por Chult",
+        "Intro": "Este panel lleva el día de viaje entero. Lo esencial:",
+        "Outro": "Todo está explicado en el compendio «Expedición por Chult · Manual y reglas» (botón ? del panel).",
+        "Manual": "Abrir el manual",
+        "Ok": "Entendido"
+      }
+    },
+    "Diag": {
+      "Title": "Diagnóstico de la expedición",
+      "Open": "Abrir el diagnóstico",
+      "MenuHint": "Comprueba que todo lo que necesita la expedición está en su sitio y arregla lo que se puede con un clic.",
+      "SummaryOk": "Todo listo para viajar.",
+      "SummaryWarn": "Se puede viajar, pero hay {n} cosas que mirar.",
+      "SummaryBad": "Faltan {n} cosas para poder viajar.",
+      "FixButton": "Arreglar",
+      "Recheck": "Volver a comprobar",
+      "RecheckHint": "Vuelve a mirarlo todo.",
+      "yes": "sí",
+      "no": "no",
+      "toa": {
+        "label": "Tomb of Annihilation",
+        "ok": "El módulo de la aventura está activo con su mapa de hexágonos.",
+        "error": "Activa el módulo oficial «Tomb of Annihilation»: el mapa y los hexágonos salen de ahí."
+      },
+      "scene": {
+        "label": "Mapa de Chult",
+        "ok": "La escena del mapa de Chult está en el mundo.",
+        "error": "No está la escena «Mapa de Chult»: impórtala desde la aventura."
+      },
+      "party": {
+        "label": "Grupo principal",
+        "ok": "Grupo principal: {name}.",
+        "error": "No hay grupo principal de dnd5e. Márcalo en el actor Grupo (o pulsa Arreglar si ya hay uno)."
+      },
+      "members": {
+        "label": "Miembros",
+        "ok": "{n} miembros en el grupo.",
+        "error": "El grupo no tiene miembros: arrastra a los personajes a su hoja."
+      },
+      "token": {
+        "label": "Token del grupo",
+        "ok": "El token del grupo está en el mapa de Chult.",
+        "error": "El token del grupo no está en el mapa de Chult (Arreglar lo pone en Puerto Nyanzaru)."
+      },
+      "missing": {
+        "label": "Miembros que no existen",
+        "ok": "Todos los miembros existen.",
+        "warn": "El grupo apunta a {n} actores que ya no existen (causa avisos en la consola)."
+      },
+      "navigator": {
+        "label": "Orientador",
+        "ok": "Orienta {name}.",
+        "warn": "Nadie se orienta: elígelo en «Plan del día» antes de empezar."
+      },
+      "reserve": {
+        "label": "Reserva para hoy",
+        "ok": "Hay {water} gal de agua y {food} lb de comida (hoy hacen falta {needWater} y {needFood}).",
+        "warn": "Sólo hay {water} gal de agua y {food} lb de comida; hoy hacen falta {needWater} y {needFood}."
+      },
+      "tables": {
+        "label": "Tablas de la expedición",
+        "ok": "Las tablas de encuentros y alijos están en el mundo.",
+        "warn": "Faltan las tablas de encuentros o alijos (Arreglar las crea)."
+      },
+      "manual": {
+        "label": "Compendio del manual",
+        "ok": "El manual y las reglas están en su compendio.",
+        "warn": "El compendio del manual está vacío (Arreglar lo rellena)."
+      },
+      "rr": {
+        "label": "Rest Recovery",
+        "ok": "Sin conflicto con la comida y el agua.",
+        "warn": "Rest Recovery gastaría comida y agua en el descanso largo (Arreglar la pausa)."
+      },
+      "lock": {
+        "label": "Acción en curso",
+        "ok": "No hay ninguna acción atascada.",
+        "warn": "Hay una acción sin terminar desde hace {s} s (Arreglar la suelta)."
+      },
+      "dsn": {
+        "label": "Dice So Nice",
+        "info": "Activo: {on}."
+      },
+      "ih": {
+        "label": "Inspiración Heroica",
+        "info": "Activo: {on}."
+      },
+      "hg": {
+        "label": "Heridas Graves",
+        "info": "Activo: {on}."
+      },
+      "calendar": {
+        "label": "Calendario de dnd5e",
+        "info": "Activo: {on}."
+      },
+      "mode": {
+        "label": "Modo",
+        "info": "{mode} · orientación: {nav}."
+      },
+      "Fix": {
+        "cleanParty": "Quita del grupo a los miembros que ya no existen.",
+        "tables": "Crea las tablas de la expedición.",
+        "manual": "Rellena el compendio del manual.",
+        "rrPause": "Pausa la comida y el agua de Rest Recovery.",
+        "unlock": "Suelta la acción atascada.",
+        "setParty": "Marca el actor Grupo como grupo principal.",
+        "placeToken": "Pone el token del grupo en Puerto Nyanzaru.",
+        "objetos": "Rellena el compendio de objetos y pociones."
+      },
+      "SummaryWarnOne": "Se puede viajar, pero hay 1 cosa que mirar.",
+      "SummaryBadOne": "Falta 1 cosa para poder viajar.",
+      "objetos": {
+        "label": "Compendio de objetos y pociones",
+        "ok": "Las 9 pociones de expedición están en su compendio.",
+        "warn": "Faltan pociones en el compendio de objetos (Arreglar lo rellena)."
+      }
+    },
+    "Route": {
+      "Label": "Destino",
+      "Choose": "Lugar del mapa…",
+      "None": "Sin destino: el grupo va adonde marques en la brújula.",
+      "Dest": "Destino: {label}",
+      "Hexes": "{n} hexágonos",
+      "Days": "≈ {n} días",
+      "Next": "siguiente: {dir}",
+      "NoPath": "no hay camino (¿al otro lado del mar?)",
+      "Suggested": "camino al destino",
+      "Advance": "Avanzar por la ruta",
+      "Blocked": "No hay camino hasta el destino.",
+      "ArrivedTitle": "Llegada",
+      "Arrived": "El grupo llega a su destino: {label}.",
+      "ArrivedHint": "Si llegan a mitad del día, pulsa «Llegada» en el panel para terminar el viaje de hoy.",
+      "PlaceTitle": "Un lugar en este hexágono",
+      "PlaceHint": "Sólo lo ve el DJ: decide si lo encuentran.",
+      "LogSet": "Destino: {label} ({key}).",
+      "LogClear": "Sin destino.",
+      "OpenMap": "Abre la escena «Mapa de Chult» para elegir el destino en el mapa.",
+      "ClickMap": "Haz clic en el hexágono de destino.",
+      "HexesOne": "1 hexágono",
+      "DaysOne": "≈ 1 día"
+    },
+    "Creatures": {
+      "Title": "Colocar criaturas",
+      "Folder": "Expedición: criaturas",
+      "Distance": "Aparecen a {feet} pies.",
+      "Hidden": "Ocultas (las revelas cuando las vean)",
+      "Place": "Colocar",
+      "Rolled": "tirado: {formula}",
+      "Where": "Se colocarán en «{scene}», alrededor del centro.",
+      "NoScene": "Abre primero la escena donde será el encuentro.",
+      "ChultMap": "Estás en el mapa de Chult: abre antes la escena donde será el encuentro.",
+      "None": "La página de este encuentro no enlaza a ninguna criatura.",
+      "Missing": "No encuentro el actor de {name} ni en el mundo ni en los compendios.",
+      "Placed": "{n} tokens colocados en «{scene}».",
+      "PlacedHidden": "{n} tokens ocultos en «{scene}»: revélalos cuando aparezcan.",
+      "Cancel": "Cancelar"
+    },
+    "Summary": {
+      "Title": "Resumen de la expedición",
+      "PageName": "Resumen de la expedición",
+      "Range": "Días {first}–{last}",
+      "Intro": "Del día {first} al día {last} en Chult. Se actualiza solo cada amanecer.",
+      "Empty": "Todavía no ha terminado ningún día de viaje: el resumen se rellena cada amanecer.",
+      "Totals": "Totales",
+      "ByDay": "Día a día",
+      "Legend": "Comida en libras, agua y lluvia en galones; magia: agua / comida. ⚠ = se perdieron.",
+      "Days": "Días de viaje",
+      "Hexes": "Hexágonos",
+      "Encounters": "Encuentros",
+      "Food": "Comida",
+      "Water": "Agua",
+      "Rain": "Lluvia recogida",
+      "Magic": "Magia",
+      "Exhaustion": "Agotamiento",
+      "Diseases": "Enfermedades",
+      "Caches": "Alijos",
+      "Lost": "Días perdidos",
+      "Lb": "{n} lb",
+      "Gal": "{n} gal",
+      "Col": {
+        "Day": "Día",
+        "Zone": "Zona",
+        "Hexes": "Hex.",
+        "Encounters": "Encuentros",
+        "Food": "Comida",
+        "Water": "Agua",
+        "Rain": "Lluvia",
+        "Magic": "Magia",
+        "Exhaustion": "Agot.",
+        "Diseases": "Enf.",
+        "Caches": "Alijos",
+        "Weather": "Clima"
+      }
+    },
+    "Repel": {
+      "salve": {
+        "Title": "Ungüento repelente",
+        "Intro": "¿Quién se pone ungüento hoy? Una aplicación protege 24 horas de los insectos y del mal de los temblores.",
+        "Left": "Quedan {n} aplicaciones de ungüento en la reserva.",
+        "LeftOne": "Queda 1 aplicación de ungüento en la reserva.",
+        "Short": "No alcanza para todos: a {n} les faltaría. Quien no se lo ponga tirará contra el mal de los temblores al amanecer.",
+        "Apply": "Ponérselo y empezar el día",
+        "NotYet": "Todavía no",
+        "Already": "ya lo lleva",
+        "TooMany": "Sólo quedaban {n} aplicaciones: se lo ponen los primeros marcados.",
+        "Cancelled": "El día no ha empezado.",
+        "Log": "Se ponen ungüento repelente: {names}.",
+        "LogMissing": "Sin ungüento: {names}.",
+        "LogNone": "Hoy nadie se pone ungüento repelente.",
+        "Effect": "Ungüento repelente",
+        "EffectHint": "Protege 24 horas de los insectos normales y del mal de los temblores (no de insectos gigantes ni enjambres). La Expedición lo quita al amanecer."
+      },
+      "incense": {
+        "Effect": "Incienso repelente",
+        "EffectHint": "Un bloque de incienso arde 8 horas y aleja a los insectos normales a 20 pies a la redonda. La Expedición lo quita al amanecer.",
+        "Light": "Encender un bloque de incienso esta noche (quedan {n})",
+        "Hint": "Un bloque arde 8 horas y protege todo el campamento (20 pies a la redonda).",
+        "NoneLeftRest": "No quedan bloques de incienso: esta noche no habrá descanso largo.",
+        "NoneLeft": "No quedan bloques de incienso.",
+        "OffRest": "Sin incienso esta noche no habrá descanso largo.",
+        "StatusOn": "Incienso: se enciende un bloque esta noche.",
+        "StatusOffRest": "Incienso: esta noche no se enciende ninguno (no habrá descanso largo).",
+        "StatusOff": "Incienso: esta noche no se enciende ninguno.",
+        "Row": "Incienso",
+        "Lit": "Encendido (quedan {n})",
+        "NoRest": "Sin incienso: esta noche no hay descanso largo",
+        "Unlit": "Sin incienso esta noche",
+        "Log": "Encienden un bloque de incienso repelente (quedan {n}).",
+        "LogNone": "No quedan bloques de incienso: noche sin incienso.",
+        "LogOff": "Esta noche no encienden incienso."
+      }
+    },
+    "March": {
+      "Title": "Marcha de hoy",
+      "Heading": "Marcha de hoy · día {day}",
+      "Open": "Marcha de hoy",
+      "GuidePlayer": "Elige qué hace tu personaje mientras caminan. Lo que lleva un nombre entre paréntesis ya lo hace otro.",
+      "GuideGM": "Cada jugador elige lo suyo; tú, por los PNJ y los ausentes. «Empezar el día» cierra las elecciones (quien no elija, vigila).",
+      "Locked": "El día ya ha empezado: esto es lo que hace cada uno hoy.",
+      "NavHint": "Lo elige el DJ en el panel.",
+      "HelpHint": "Suma {formula} a la orientación (sólo cuenta el que más suma)",
+      "WatchHint": "Percepción pasiva {n} para ver venir los encuentros",
+      "MapHint": "{n} a la CD de orientación de hoy (con competencia en Supervivencia, baja más)",
+      "Footer": "Vigilar y Nada pueden hacerlo varios; lo demás, una persona. Lo que se recoge de día se tira al acampar; esa noche, quien recogió irá cansado (con desventaja).",
+      "NoLeader": "sin nadie",
+      "AssistNoLeader": "Elige una actividad que haga otro compañero",
+      "AssistTooLow": "Bono insuficiente para aportar dado de ayuda",
+      "AssistHint": "Ayuda a {name}: +{formula} (cansa para la noche)",
+      "GuideRollGM": "La marcha está en curso: los jugadores tiran su tarea aquí y tú puedes tirar por los ausentes.",
+      "GuideRollPlayer": "La marcha está en curso: tira aquí tu tarea de recolección para saber qué consigues antes de acampar.",
+      "EnhanceTitle": "Potenciar característica (anula desventaja)",
+      "EnhanceEffect": "Gasta un espacio (nv 2+) para anular la desventaja de marcha de un compañero hoy.",
+      "EnhanceNoTargets": "Sin tareas de recolección activas",
+      "EnhanceActiveTip": "Potenciado por {name}: anula desventaja de marcha",
+      "EnhanceCast": "{caster} lanza Potenciar característica sobre {target} (anula la desventaja de marcha).",
+      "Status": "Umbral de encuentro: {target}+ · {watch}",
+      "StatusWatch": "Mejor vigía: Perc. pasiva {n}",
+      "StatusNoWatch": "Sin vigías asignados",
+      "StatusNoSurprise": "Sin sorpresa"
+    },
+    "Why": {
+      "storm": "tormenta",
+      "march": "en marcha",
+      "sheet": "la hoja (cansancio u otra condición)",
+      "Label": "Desventaja: {why}",
+      "Short": "con desventaja: {why}",
+      "tired": "cansado (trabajó de día)"
+    },
+    "Feed": {
+      "Row": "Pienso",
+      "Used": "{n} lb (quedan {left})",
+      "ShortRow": "Sin pienso bastante",
+      "Short": "{names} come comida normal (×2)",
+      "Loaded": "Pienso: {n} lb.",
+      "ShortMany": "{names} comen comida normal (×2)"
+    },
+    "ActCard": {
+      "Roll": "Tirada",
+      "DC": "CD {dc}",
+      "Result": "Resultado",
+      "Fail": "Fallo: no lo consigue",
+      "Cache": "Alijo",
+      "CacheYes": "¡Encuentra un alijo! (1d20: {d})",
+      "CacheNo": "Nada esta vez (1d20: {d})",
+      "CacheAdv": "con ventaja por su competencia",
+      "Why": "Desventaja",
+      "Help": "Ayuda",
+      "Enhance": "Potenciar característica",
+      "EnhanceCancel": "Anula la desventaja",
+      "EnhanceAdv": "Con ventaja",
+      "Potion": "Poción",
+      "Herbs": "Hierbas",
+      "HerbsUsed": "1 hierba medicinal usada (ventaja)",
+      "HerbsUsedN": "{n} hierbas medicinales usadas"
+    },
+    "Berry": {
+      "Got": "{n} bayas del bien",
+      "Bad": "Pifia: lanza el conjuro sobre unas «bayas» de aspecto dudoso",
+      "ViaActivity": "Se lanza con la actividad «Bayas del bien»",
+      "SecretTitle": "Bayas malas (sólo para el DM)",
+      "Secret": {
+        "poison": "{name} lanzó Bayas del bien sobre bayas venenosas. No alimentan. Quien coma una: salvación de Constitución CD 11 o queda envenenado 1 hora.",
+        "monkey": "{name} lanzó Bayas del bien sobre fruta del mono danzarín. No alimentan. Quien coma una: salvación de Constitución CD 14 o baila sin poder evitarlo durante 1 minuto (como Baile irresistible de Otto)."
+      },
+      "SecretHint": "Los jugadores sólo saben que fue un 1 natural. Tú decides cuándo se descubre.",
+      "Log": "{name} lanzó Bayas del bien sobre «bayas» dudosas."
+    },
+    "Treat": {
+      "NameChef": "Golosina de {name}",
+      "NameAmbrosia": "Ambrosía dichosa de {name}",
+      "DescChef": "Golosina que cocinó {cook} (dote Chef). Con una acción adicional, quien la coma gana {hp} PG temporales.",
+      "DescAmbrosia": "Ambrosía dichosa que preparó {cook}. Con una acción adicional, quien la tome gana {hp} PG temporales y es inmune a la condición de Asustado mientras los conserve.",
+      "FearName": "Ambrosía dichosa: sin miedo",
+      "FearHint": "Inmune a Asustado mientras conserve los PG temporales de la ambrosía.",
+      "Spoils": {
+        "dawn": "Se estropea al amanecer.",
+        "camp": "Dura hasta acampar (unas 8 horas)."
+      },
+      "Title": "En la cocina",
+      "CardNight": "{name} cocina {what}.",
+      "CardDawn": "Al terminar el descanso largo, {name} cocina {what}; duran hasta acampar.",
+      "WhatChef": "{n} golosinas",
+      "WhatAmbrosia": "{n} raciones de ambrosía dichosa",
+      "EffectChef": "Acción adicional: +{hp} PG temporales.",
+      "EffectAmbrosia": "Acción adicional: +{hp} PG temporales e inmune a Asustado mientras le duren."
+    },
+    "Meal": {
+      "TitleChef": "Comida del descanso corto",
+      "TitleAmbrosia": "Ambrosía reconstituyente",
+      "Subtitle": "Cocina {name} · hasta {max} comensales",
+      "Gain": "+{hp} PG ({formula})",
+      "NoDice": "Come (no gastó Dados de Golpe)",
+      "HintChef": "Quien gasta al menos un Dado de Golpe en el descanso corto recupera 1d8 PG más.",
+      "HintAmbrosia": "Quien gasta al menos un Dado de Golpe en el descanso corto recupera 1d8 + {mod} PG más. Con Canalizar Divinidad, todos los que comen recuperan además el doble del nivel de clérigo y se curan de sus enfermedades.",
+      "Divine": "Canalizar Divinidad",
+      "DivineDone": "+{hp} PG a cada comensal; cura: {cured}",
+      "NoneCured": "nadie estaba enfermo",
+      "DivineButton": "Canalizar Divinidad",
+      "DivineAlready": "Ya se gastó Canalizar Divinidad en esta ambrosía.",
+      "NoDivine": "El clérigo no tiene Canalizar Divinidad.",
+      "NoUses": "No le quedan usos de Canalizar Divinidad.",
+      "NoCard": "No se encuentra la tarjeta de la comida.",
+      "DivineLog": "{name} gasta Canalizar Divinidad en la ambrosía (+{hp} PG y cura enfermedades)."
+    },
+    "Maint": {
+      "Title": "Mantenimiento",
+      "Line": "Mantenimiento de {name} (1 hora en el descanso, 5 po de su bolsa):",
+      "Nobody": "Nadie",
+      "Self": "Él mismo",
+      "Warn": "Sin mantenimiento esta noche: al amanecer pasa a la fase {n}",
+      "Poor": "No le llegan las 5 po",
+      "Current": "Desgaste: fase {n}",
+      "Done": "{by} hace el mantenimiento de {name} (1 hora, 5 po de su bolsa).",
+      "Reset": "Con eso se acaba el desgaste.",
+      "Missed": "{name} sin mantenimiento ({why}): fase {n}. {what}",
+      "WhyNobody": "nadie se lo hizo",
+      "WhyMoney": "no le llegan las 5 po",
+      "NoRecovery": "Este descanso largo no recupera Dados de Golpe ni agotamiento.",
+      "DeathTitle": "Mantenimiento: fase 6 (sólo para el DM)",
+      "Death": "{name} llega a la fase 6 sin mantenimiento: según su rasgo, muere (su cuerpo se desmorona y el apagado de Constructo Vivo no le salva). El módulo no lo mata: tú decides.",
+      "EffectName": "Desgaste (fase {n})",
+      "Stage": {
+        "1": "CA −1.",
+        "2": "CA −2 y velocidad caminando −5 pies.",
+        "3": "CA −3, velocidad caminando −10 pies y desventaja en las pruebas de Fuerza y Destreza.",
+        "4": "CA −4, velocidad caminando −15 pies y desventaja en las pruebas y salvaciones de Fuerza y Destreza.",
+        "5": "CA −5, velocidad caminando −20 pies, desventaja en las pruebas y salvaciones de Fuerza y Destreza y en las tiradas de ataque, y no puede realizar reacciones.",
+        "6": "Muere: su cuerpo se desmorona. Mientras el DM decide, sigue con lo de la fase 5 (CA −5, velocidad −20 pies, desventajas y sin reacciones)."
+      },
+      "NotConstruct": "Ese personaje no necesita mantenimiento.",
+      "NotAble": "{name} no es competente con herramientas de herrero, carpintero u hojalatero, o no las lleva nadie."
+    },
+    "Potion": {
+      "Heading": "Pociones de expedición (8 h / turno)",
+      "Drink": "Beber",
+      "Active": "Activa",
+      "UsedTitle": "Poción bebida",
+      "UsedCard": "{name} bebe {potion}.",
+      "explorer_1": {
+        "Name": "Poción del explorador (menor)",
+        "Short": "Explorador +1d4",
+        "Desc": "Durante 8 horas de marcha, añade +1d4 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+      },
+      "explorer_2": {
+        "Name": "Poción del explorador",
+        "Short": "Explorador +1d6",
+        "Desc": "Durante 8 horas de marcha, añade +1d6 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+      },
+      "explorer_3": {
+        "Name": "Poción del explorador (superior)",
+        "Short": "Explorador +1d8",
+        "Desc": "Durante 8 horas, añade +1d8 a tus tiradas de exploración y anula la desventaja de marcha (incluye supervivencia en campamento)."
+      },
+      "watcher_1": {
+        "Name": "Poción del vigía (menor)",
+        "Short": "Vigía +2",
+        "Desc": "Durante 8 horas (marcha o guardia nocturna), suma +2 a tu Percepción pasiva."
+      },
+      "watcher_2": {
+        "Name": "Poción del vigía",
+        "Short": "Vigía +3",
+        "Desc": "Durante 8 horas, suma +3 a tu Percepción pasiva y anula la penalización de -5 por niebla, noche o ritmo rápido."
+      },
+      "watcher_3": {
+        "Name": "Poción del vigía (superior)",
+        "Short": "Vigía +5",
+        "Desc": "Durante 8 horas, suma +5 a tu Percepción pasiva y evita que el grupo sea sorprendido en tu turno."
+      },
+      "restorative_1": {
+        "Name": "Poción reconstituyente (menor)",
+        "Short": "Sin cansancio",
+        "Desc": "Elimina el cansancio del día para hacer tu actividad de campamento sin desventaja."
+      },
+      "restorative_2": {
+        "Name": "Poción reconstituyente",
+        "Short": "Sin cansancio +1d4",
+        "Desc": "Elimina el cansancio del día y añade +1d4 a tu actividad de campamento."
+      },
+      "restorative_3": {
+        "Name": "Poción reconstituyente (superior)",
+        "Short": "Sin cansancio +1d6",
+        "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de agotamiento."
+      }
+    },
+    "Badge": {
+      "Enhance": "Potenciada"
+    },
+    "EncGen": {
+      "Title": "Generador de encuentros",
+      "Zone": "Zona",
+      "Threat": "Nivel de amenaza",
+      "Slot": "Franja del día",
+      "Filter": "Filtro",
+      "FilterAll": "Todos",
+      "FilterBattle": "Batalla",
+      "FilterCache": "Alijo",
+      "FilterExploration": "Social / Peligro",
+      "Entry": "Encuentro",
+      "RandomEntry": "Aleatorio (según el filtro)",
+      "NoEntries": "No hay encuentros de este tipo en esta tabla (puedes abrir un alijo directo).",
+      "PauseTrip": "Pausar el viaje como encuentro del día",
+      "PauseHintIdle": "El día aún no ha empezado: se lanzará solo como tarjeta de prueba.",
+      "Launch": "Lanzar encuentro",
+      "OpenCache": "Abrir alijo",
+      "Launched": "Encuentro lanzado al chat: {name}",
+      "GmOnly": "Solo visible para el DM (prueba)"
+    }
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "id": "expedicion-chult",
+  "title": "Expedición por Chult",
+  "description": "El día de viaje por Chult con un botón por fase: clima con temperatura y niebla, orientación secreta, brújula de hexágonos, zonas con su CD (jungla costera, jungla, jungla profunda…), encuentros con quién los detecta, «Final del viaje del día», campamento para los jugadores (cazar, pescar, forrajear, buscar agua, explorar), reserva de agua y comida, salvaciones que aplican el cansancio solo al fallar, enfermedades, día +1 y diario automático. Modo picadora de carne. Magia y objetos de agua y comida, necesidades de cada miembro (constructos, inmunidades), editor de días con la Maldición de la Muerte, herramientas de historial y compendio con el manual y las reglas. Usa el mapa y los ajustes de Tomb of Annihilation sin tocarlos.",
+  "version": "1.13.0",
+  "authors": [
+    {
+      "name": "Tu mesa"
+    }
+  ],
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "relationships": {
+    "systems": [
+      {
+        "id": "dnd5e",
+        "type": "system",
+        "compatibility": {
+          "minimum": "5.3.3",
+          "verified": "6.1.1"
+        }
+      }
+    ],
+    "requires": [
+      {
+        "id": "dnd-tomb-annihilation",
+        "type": "module",
+        "reason": "El mapa de Chult, sus hexágonos, el token del grupo y el contador de días salen de la aventura oficial."
+      }
+    ],
+    "recommends": [
+      {
+        "id": "inspiracion-heroica",
+        "type": "module",
+        "reason": "Las tiradas de campamento y salvaciones de los jugadores ofrecen repetir con inspiración o con suerte (Afortunado va dentro)."
+      },
+      {
+        "id": "heridas-graves",
+        "type": "module",
+        "reason": "Actividades «Recolectar hierbas» y «Atender heridos», y sus objetos en los alijos."
+      }
+    ]
+  },
+  "esmodules": [
+    "scripts/main.mjs"
+  ],
+  "styles": [
+    "styles/expedicion.css"
+  ],
+  "packs": [
+    {
+      "name": "manual",
+      "label": "Expedición por Chult · Manual y reglas",
+      "path": "packs/manual",
+      "type": "JournalEntry",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    },
+    {
+      "name": "objetos",
+      "label": "Expedición por Chult · Objetos y pociones",
+      "path": "packs/objetos",
+      "type": "Item",
+      "system": "dnd5e",
+      "ownership": {
+        "PLAYER": "OBSERVER",
+        "ASSISTANT": "OWNER"
+      },
+      "flags": {}
+    }
+  ],
+  "packFolders": [
+    {
+      "name": "Expedición por Chult",
+      "sorting": "m",
+      "packs": [
+        "manual",
+        "objetos"
+      ]
+    }
+  ],
+  "languages": [
+    {
+      "lang": "es",
+      "name": "Español",
+      "path": "lang/es.json"
+    },
+    {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    }
+  ],
+  "socket": true
+}

@@ -1,0 +1,1453 @@
+{
+  "EXP": {
+    "Title": "Chult Expedition",
+    "Settings": {
+      "preset": {
+        "Name": "Rules",
+        "Hint": "Journal rules (with the expedition additions) or only the official ToA and book rules.",
+        "journal": "Journal rules",
+        "official": "Official rules only"
+      },
+      "meatgrinder": {
+        "Name": "Meat grinder",
+        "Hint": "The jungle is harsher (+2 to travel DCs and to water, food and heat saves; encounters on 15) but finds are worth more (better caches, more game and fish)."
+      },
+      "mode": {
+        "Name": "Day mode",
+        "Hint": "Automatic: «Start the day» chains dawn and travel and only stops when a decision is needed. Step by step: one button per step.",
+        "auto": "Automatic",
+        "step": "Step by step"
+      },
+      "navRoll": {
+        "Name": "Navigation roll",
+        "Hint": "Who rolls navigation. The journal says the DM, in secret.",
+        "gm": "The DM, in secret",
+        "player": "The navigator's player"
+      },
+      "useNewTables": {
+        "Name": "New jungle tables",
+        "Hint": "Use our coastal jungle, jungle and deep jungle tables instead of ToA's."
+      },
+      "longRest": {
+        "Name": "Long rest at dawn",
+        "Hint": "Whether the module performs the party's long rest at dawn.",
+        "ask": "Ask",
+        "always": "Always",
+        "never": "Never"
+      },
+      "replaceTracker": {
+        "Name": "Replace the Adventure Tracker",
+        "Hint": "The tracker button on the Chult panel and the calendar opens the Expedition."
+      },
+      "dsnTheme": {
+        "Name": "Themed dice (Dice So Nice)",
+        "Hint": "Expedition rolls use their own colors: blue for weather, green for the jungle, red for encounters, orange for the campfire and gold for caches. Everyone sees the weather dice roll if the weather card is public."
+      },
+      "hudPlayers": {
+        "Name": "Chult HUD for players",
+        "Hint": "What players see in the Chult panel. Full: zone, weather, day, supplies and party status. Basic: zone and weather only. None: the adventure's panel as is. DCs are DM only.",
+        "full": "Full",
+        "basic": "Basic (zone and weather)",
+        "none": "None"
+      },
+      "trail": {
+        "Name": "Travel trail on the map",
+        "Hint": "Draws each day's path on the Chult map.",
+        "none": "Don't draw",
+        "gm": "Draw it for the GM only",
+        "all": "Draw it for everyone"
+      },
+      "incenseRest": {
+        "Name": "House rule: no incense, no long rest",
+        "Hint": "A block of repellent incense must be lit when making camp to take the long rest (and the disease saves that come with it)."
+      },
+      "featsAuto": {
+        "Name": "Camp feats and traits",
+        "Hint": "Chef, Ambrosia and construct Maintenance: treats, short rest food and maintenance with its wear stages. Turn off to handle them by hand."
+      }
+    },
+    "Zone": {
+      "coast": "Coast",
+      "lake": "Lake",
+      "river": "River",
+      "grassland": "Grassland",
+      "hill": "Hill",
+      "coastalJungle": "Coastal jungle",
+      "jungle": "Jungle",
+      "deepJungle": "Deep jungle",
+      "swamp": "Swamp",
+      "mountain": "Mountain",
+      "wasteland": "Wasteland",
+      "ruins": "Ruins",
+      "ocean": "Sea",
+      "unknown": "Unknown zone"
+    },
+    "DC": {
+      "Base": {
+        "explore": "Explore the surroundings",
+        "boil": "Keep the fire going in the rain",
+        "brew": "Camp alchemy"
+      },
+      "Mod": {
+        "slow": "Slow pace",
+        "fast": "Fast pace",
+        "fog": "Morning fog",
+        "cartographer": "Cartographer",
+        "rainWater": "Rainwater",
+        "heatWater": "Heat without rain",
+        "scorching": "Scorching heat",
+        "meatgrinder": "Meat grinder"
+      }
+    },
+    "Weather": {
+      "Sky": {
+        "clear": "No rain",
+        "light": "Light rain",
+        "heavy": "Heavy rain",
+        "storm": "Tropical storm"
+      },
+      "Temp": {
+        "humid": "Humid heat",
+        "hot": "Very hot",
+        "scorching": "Scorching heat"
+      },
+      "Fog": "Morning fog",
+      "Read": {
+        "clear": "The sky dawns clear between the canopies. The humid heat clings to the skin before the sun is fully up.",
+        "light": "A warm drizzle drips from leaf to leaf. Everything glistens, everything is slippery, and the air smells of wet earth.",
+        "heavy": "The rain falls in sheets. Beyond fifty paces the jungle is only a roaring grey wall.",
+        "storm": "The sky turns dark green within minutes. The wind tears off shield-sized leaves and lightning splits a nearby tree.",
+        "hot": "Not a breath of air stirs. Sweat never dries and every step weighs double.",
+        "scorching": "The heat is brutal: the air shimmers over the trail, insects fall silent and even the birds seek shade.",
+        "fog": "A thick white fog crawls between the trunks; until mid-morning you can barely see whoever walks ahead."
+      },
+      "Effect": {
+        "ranged": "Ranged weapons: range halved.",
+        "obscured": "Visibility 50 yards; lightly obscured; open flames go out.",
+        "storm": "Storm: shelter or press on. On foot, 1 level of exhaustion and a DC 10 Constitution check or another; no river travel; navigation at disadvantage.",
+        "water": "Each character needs {n} gallons of water today.",
+        "heat": "Whoever does not drink their share also makes the extreme heat save.",
+        "fog": "Morning lightly obscured: −5 to lookouts' passive Perception and +2 to the navigation DC."
+      }
+    },
+    "Dir": {
+      "N": "North",
+      "NE": "Northeast",
+      "SE": "Southeast",
+      "S": "South",
+      "SW": "Southwest",
+      "NW": "Northwest"
+    },
+    "Nav": {
+      "Flavor": "Navigation (Survival DC {dc})"
+    },
+    "Errors": {
+      "noNavigator": "Choose who navigates before starting the day.",
+      "gmOnly": "Only the DM can do this.",
+      "busy": "Wait: the expedition is still on the previous step.",
+      "timeout": "No answer in time.",
+      "noGM": "No DM is connected.",
+      "dayRunning": "The day has already started.",
+      "noParty": "There is no primary party or its token is not on the Chult map.",
+      "notTraveling": "The party is not travelling now.",
+      "noHexesLeft": "No hexes left to travel today.",
+      "noStorm": "There is no storm to decide.",
+      "decideStorm": "First decide what to do about the storm.",
+      "encounterPending": "An encounter is pending: play it or mark it avoided.",
+      "notStarted": "The day has not started.",
+      "notCamp": "The camp is not open.",
+      "notOwner": "That character is not yours.",
+      "noChoice": "Choose an activity first.",
+      "alreadyRolled": "Already rolled.",
+      "notAvailable": "That activity is not available today.",
+      "notNight": "Resolve the camp first.",
+      "navTimeout": "The navigation roll never came back (another module's prompt left unanswered?). Reroll navigation or set it by hand.",
+      "dawnStep": "Dawn, {step}: {error}",
+      "noUndo": "There's no hex to undo today.",
+      "noMarch": "That character didn't do a day activity that needs a roll today.",
+      "alreadyMoved": "They've already moved today: use «Arrive» or «End of travel».",
+      "notParticipating": "That character doesn't take part in activities (change it in the panel's «The party»).",
+      "roleTaken": "{name} is already doing that: pick something else.",
+      "roleUnavailable": "That can't be done today (fast pace or rule turned off).",
+      "noActor": "I can't find that character.",
+      "noBerrySpell": "Goodberry needs the spell prepared and a slot (or another way) to cast it.",
+      "noCook": "Cooking needs the Chef feat (with cook's utensils) or Ambrosia (with its tool) in the inventory.",
+      "assistNoLeader": "Nobody is doing that activity today.",
+      "notDayOrCamp": "Can only be rolled during the march or at camp.",
+      "noSlot": "No spell slot or use left to cast it.",
+      "noItem": "That potion isn't in the inventory."
+    },
+    "Enc": {
+      "NoTable": "Encounter table not found",
+      "Check": "Roll",
+      "CheckValue": "{roll} (needs {target})",
+      "Result": "Encounter",
+      "Mod": "+{n} for threat",
+      "Spots": "spots it",
+      "Surprised": "is surprised",
+      "PassiveDC": "Passive Perception to spot it: {dc}.",
+      "WatchDC": "Watch: Perception {dc} (the jungle at night gives disadvantage where noted).",
+      "Note": {
+        "stealth": "Roll its Stealth: it surprises anyone with lower passive Perception.",
+        "stealthPack": "Stealth with advantage for the pack against each passive Perception."
+      },
+      "CacheFound": "It's a cache! The cache table is rolled when it is resolved.",
+      "Slot": {
+        "morning": "Morning encounter",
+        "afternoon": "Afternoon encounter",
+        "night": "Night encounter"
+      },
+      "Play": "Play it",
+      "Avoided": "Avoided",
+      "Reroll": "Reroll",
+      "Shift": "It happens during watch {n} ({names}).",
+      "NoWatch": "nobody on watch",
+      "Distance": "Distance",
+      "DistanceValue": "{feet} ft ({formula})",
+      "DistanceNight": "At night they only see as far as the light reaches (or darkvision): without light, they get much closer.",
+      "Place": "Place creatures",
+      "NoWatchers": "Nobody is keeping watch today (party busy with other tasks).",
+      "StealthNote": "Pass without Trace: +2 encounter threshold and march stealth active.",
+      "AlarmNote": "Alarm: the camp is automatically alerted.",
+      "TinyHutNote": "Leomund's Tiny Hut: sheltered from weather and external creatures.",
+      "ManualCheck": "Manual generator",
+      "CacheFallbackName": "Abandoned Cache"
+    },
+    "Log": {
+      "dawn": "Day {day} dawns in {zone}.",
+      "weather": "Weather: {weather}.",
+      "weatherManual": "Weather set by hand: {weather}.",
+      "navOk": "Navigation: {total} vs DC {dc}. They know where they are.",
+      "navLost": "Navigation: {total} vs DC {dc}. Lost.",
+      "distance": "Hexes for today: {n}",
+      "inPlace": "Day in place: no travel.",
+      "shelter": "They shelter from the storm.",
+      "stormGo": "They press on despite the storm.",
+      "move": "They move {dir} ({zone}).",
+      "moveLost": "They meant to go {intended}; they went {actual} ({zone}).",
+      "blocked": {
+        "ocean": "They cannot go {dir}: open sea.",
+        "notWater": "The canoes cannot go {dir}: no river or lake.",
+        "noParty": "The party token was not found."
+      },
+      "encounter": "{slot}: {name}.",
+      "noEncounter": "{slot}: no encounter ({roll}, needed {target}).",
+      "avoided": "Encounter avoided.",
+      "played": "Encounter in play.",
+      "arrive": "They reach their destination.",
+      "end": "End of the day's travel.",
+      "lostManual": "Marked lost by hand.",
+      "foundManual": "No longer lost (by hand).",
+      "exhaustion": "{name}: exhaustion {n} ({source}).",
+      "saveOk": "{name} passes {kind} ({total}).",
+      "saveFail": "{name} fails {kind} ({total}).",
+      "camp": "Supper: {water} gal of water and {food} lb of food; rain +{rain} gal.",
+      "night": "Night falls.",
+      "newDay": "Day {day} dawns.",
+      "disease": "{name} falls ill: {disease}.",
+      "cured": "{name} is cured: {disease}.",
+      "cache": "Cache «{name}» shared out ({to}).",
+      "undoStep": "Hex undone: the party goes back to {key}.",
+      "encounterManual": "Manual encounter ({slot}): {name}."
+    },
+    "Card": {
+      "Weather": {
+        "Title": "Weather for day {day}"
+      },
+      "Nav": {
+        "Title": "Navigation",
+        "Navigator": "Navigator",
+        "DC": "DC",
+        "Result": "Result",
+        "State": "State",
+        "Disadvantage": "with disadvantage",
+        "Ok": "They know where they are",
+        "Found": "They know where they are again",
+        "Lost": "Lost (don't tell them)",
+        "Help": "Help",
+        "Potion": "Potion"
+      },
+      "End": {
+        "Title": "End of the day's travel",
+        "Day": "Day",
+        "Travelled": "Travelled",
+        "InPlace": "Day in place",
+        "Hexes": "{n} hex(es)",
+        "Zone": "Zone",
+        "Weather": "Weather",
+        "Encounters": "Encounters",
+        "None": "none",
+        "Read": "The sun sinks behind the canopy and the jungle changes its voice. Time to find a clearing, make camp and share out what is left.",
+        "ReadLost": "Evening falls and nothing around looks like what they expected. Still, they must camp before dark.",
+        "Hint": "Open the camp and choose what your character does before sleeping.",
+        "OpenCamp": "Open the camp"
+      }
+    },
+    "Panel": {
+      "Day": "Day",
+      "Meatgrinder": "Meat grinder",
+      "Lost": "Lost",
+      "Omu": "In Omu",
+      "Override": "set by hand",
+      "NoToA": "The Tomb of Annihilation adventure is not active.",
+      "NoParty": "There is no primary party. Right-click the group actor and choose «Set as Primary Party».",
+      "NoToken": "The primary party token is not on the Chult map.",
+      "NoWeather": "The weather is rolled when the day starts.",
+      "EditWeather": "Set the weather by hand",
+      "Plan": "Plan for the day",
+      "Pace": "Pace",
+      "Means": "Means",
+      "Navigator": "Navigator",
+      "ChooseNavigator": "Choose who navigates…",
+      "Guide": "guide",
+      "DropGuide": "Drop an NPC guide here so they can navigate.",
+      "InOmu": "We are in Omu (encounters on 18)",
+      "Hexes": "hexes",
+      "NavResult": "Navigation {total} / DC {dc}",
+      "RerollNav": "Reroll navigation",
+      "ToggleLost": "Mark or clear «lost»",
+      "Storm": "Storm",
+      "Shelter": "Take shelter",
+      "PressOn": "Press on",
+      "Continue": "Continue",
+      "NextStep": "Next step",
+      "StartDay": "Start the day",
+      "InPlace": "Day in place",
+      "Step": "Move",
+      "Arrive": "We've arrived",
+      "EndTravel": "End of travel",
+      "ResolveCamp": "Resolve camp",
+      "Dawn": "Dawn",
+      "DawnStep": {
+        "weather": "weather",
+        "navigation": "navigation",
+        "distance": "distance"
+      },
+      "FinishDawn": "Finish the dawn",
+      "Stale": {
+        "Title": "Unfinished action",
+        "Body": "The previous action has been running for {s} s (usually a 3D die that never stops or a roll nobody answered). Release it and go on?"
+      },
+      "NoMarchFast": "At a fast pace nothing can be gathered on the march: whoever forages, hunts, looks for water, caches or herbs won't roll today.",
+      "StayToday": "Stay today",
+      "NavPreview": "Estimated navigation: DC {dc}",
+      "NavPreviewCarto": "Cartographer {n}",
+      "NavPreviewRevisit": "Advantage (visited hex)",
+      "NavPreviewStorm": "Disadvantage (storm)"
+    },
+    "Phase": {
+      "dawn": "Dawn",
+      "travel": "Travel",
+      "camp": "Camp",
+      "night": "Night",
+      "rest": "Daybreak"
+    },
+    "Threat": {
+      "none": "no threat",
+      "lesser": "lesser threat",
+      "greater": "greater threat"
+    },
+    "Role": {
+      "watch": "Keeps watch",
+      "navigate": "Navigates",
+      "forage": "Forages",
+      "map": "Maps",
+      "none": "Nothing",
+      "help": "Helps the navigator",
+      "hunt": "Hunts along the way",
+      "findWater": "Looks for water",
+      "explore": "Searches for caches",
+      "herbs": "Gathers herbs",
+      "assist": "Assist: {what}"
+    },
+    "Pace": {
+      "slow": "Slow",
+      "normal": "Normal",
+      "fast": "Fast"
+    },
+    "Means": {
+      "foot": "On foot",
+      "canoe": "By canoe"
+    },
+    "DirShort": {
+      "N": "N",
+      "NE": "NE",
+      "SE": "SE",
+      "S": "S",
+      "SW": "SW",
+      "NW": "NW"
+    },
+    "Reserve": {
+      "Title": "Party supplies",
+      "water": "Water",
+      "raw": "Unboiled",
+      "food": "Food",
+      "repellent": "Salve",
+      "catchers": "Catchers",
+      "canoes": "Canoes",
+      "Load": "Load from inventories",
+      "Loaded": "Loaded into the supplies: {food} lb of food, {water} gal of water, {repellent} applications of salve and {incense} blocks of incense.",
+      "Hint": {
+        "water": "Gallons of drinking water (rain, boiled or purified). Shift + click: by 5.",
+        "raw": "Gallons of unboiled river or pond water: drinking it risks throat leeches.",
+        "food": "Pounds of food (1 ration = 1 day of food).",
+        "repellent": "Applications of insect repellent salve (a vial holds 20). Applied when the day starts: protects for 24 hours against shivering sickness.",
+        "catchers": "Rain catchers: 2 gallons per inch of rain, up to 8 each.",
+        "canoes": "The party's canoes.",
+        "incense": "Blocks of insect repellent incense. One is lit when making camp: it burns 8 hours and protects the whole camp.",
+        "feed": "Pounds of feed for the party's animals (beasts). They eat feed by size; without it they eat normal food, twice as much."
+      },
+      "incense": "Incense",
+      "feed": "Feed"
+    },
+    "Camp": {
+      "Title": "Camp",
+      "Heading": "Camp · day {day}",
+      "Choose": "Choose what they do…",
+      "NoChoice": "Not chosen",
+      "NoRoll": "No roll",
+      "Disadvantage": "with disadvantage",
+      "Roll": "Roll",
+      "Clinic": "Open the Heridas Graves clinic",
+      "NoWatch": "No watch",
+      "Shift": "Watch {n}",
+      "Gains": "Today: +{food} lb of food · +{water} gal of water · +{raw} gal unboiled",
+      "CacheFound": "Cache found!",
+      "RollAbsent": "Roll for absent players",
+      "Closed": "The camp opens at the end of the day's travel.",
+      "Resolved": "The camp is already resolved.",
+      "Food": "{n} lb of food",
+      "Water": "{n} gal of water",
+      "Raw": "{n} gal unboiled",
+      "Herbs": "{n} herbs",
+      "Cache": "cache!",
+      "Boiled": "water boiled",
+      "NotBoiled": "the fire won't hold: no boiling",
+      "Done": "done",
+      "Failed": "failed",
+      "Flavor": "{activity} (DC {dc})",
+      "HerbItem": "Chultan medicinal herbs",
+      "HerbHint": "Gathered at camp. Material for crafting with the Heridas Graves herbalism kit: each is worth 1 gp of material.",
+      "Confirm": "Done",
+      "March": "{name} · {what} ({how})",
+      "Out": "Doesn't take part",
+      "OutHint": "No activities or watches (change it in the panel's «The party: needs and protections»). Still eats and drinks.",
+      "MarchWhat": {
+        "forage": "Foraging on the march",
+        "hunt": "Hunting along the way",
+        "findWater": "Finding water by day",
+        "explore": "Searching for caches by day",
+        "herbs": "Herbs by day"
+      },
+      "MarchHow": {
+        "dis": "with disadvantage",
+        "free": "staying today: no disadvantage",
+        "freeShort": "no disadvantage (staying)"
+      },
+      "MarchSummary": "Already gathered on the march: {food} lb food · {water} gal clean · {raw} gal raw",
+      "FreshWarn": "Fresh food: {surplus} lb of today's {total} lb will spoil when camp ends unless used.",
+      "Brewed": "1× {name}",
+      "BrewHerbs": "With herbs (advantage)",
+      "BrewHerbsHint": "Uses 1 medicinal herb from inventory to roll with advantage (consumed on success).",
+      "BrewTier2": "Tool + 2 herbs",
+      "BrewTier2Hint": "Requires proficiency with herbalism kit or alchemist's supplies and spends 2 medicinal herbs on success.",
+      "WatchEmptyWarn": "No watchers assigned to watch shift {shifts} before resolving camp.",
+      "WoundsOne": "1 wound in party",
+      "WoundsMany": "{n} wounds in party",
+      "WoundsNone": "No active wounds",
+      "WoundsHint": "Confirming or clicking the clinic icon opens directly on the first wounded party member."
+    },
+    "Activity": {
+      "hunt": "Hunt",
+      "fish": "Fish",
+      "forage": "Forage",
+      "findWater": "Find water",
+      "camp": "Make camp (boil water)",
+      "explore": "Explore the surroundings",
+      "herbs": "Gather herbs",
+      "tend": "Tend the wounded",
+      "rest": "Rest",
+      "goodberry": "Goodberry",
+      "cook": "Cook treats",
+      "cookAmbrosia": "Prepare blissful ambrosia",
+      "brew": "Brew minor potion"
+    },
+    "Skill": {
+      "sur": "Survival",
+      "prcInv": "Perception or Investigation",
+      "med": "Medicine",
+      "natSur": "Nature or Survival",
+      "natMed": "Nat./Med."
+    },
+    "Save": {
+      "Title": "Saves of the day",
+      "Subtitle": "Each player clicks theirs; the DM can roll them all.",
+      "dehydration": "Dehydration",
+      "malnutrition": "Malnutrition",
+      "heat": "Extreme heat",
+      "storm": "Tropical storm",
+      "leeches": "Throat leeches",
+      "shivering": "Shivering sickness",
+      "mist": "Mad monkey fever",
+      "Save": "Constitution save DC {dc}",
+      "Check": "Constitution check DC {dc}",
+      "Advantage": "with advantage",
+      "Disadvantage": "with disadvantage",
+      "AutoFail": "fails automatically (5 days unfed)",
+      "AutoPass": "succeeds automatically (fire resistance)",
+      "PlusExhaustion": "+1 exhaustion",
+      "Sick": "sick",
+      "RollAll": "Roll all",
+      "Flavor": "{kind} (DC {dc})",
+      "shiveringCure": "Shivering sickness (repeat)",
+      "leechesCure": "Throat leeches (repeat)",
+      "mistCure": "Mad monkey fever (repeat)",
+      "Better": "improves",
+      "StillSick": "still sick"
+    },
+    "Consume": {
+      "Title": "Supper at camp",
+      "ShortTitle": "Not enough for everyone",
+      "ShortHint": "The supplies hold {water} gal of drinking water, {raw} unboiled and {food} lb of food. Tick who eats and drinks in full (in order) and who risks unboiled water if short.",
+      "Needs": "Needs",
+      "Full": "Full",
+      "Raw": "Unboiled",
+      "Share": "Share out",
+      "Gains": "Gathered today",
+      "Rain": "Rain collected",
+      "Left": "Left in supplies",
+      "LeftValue": "{water} gal of water · {raw} unboiled · {food} lb of food",
+      "Thirsty": "Thirsty",
+      "Hungry": "Hungry",
+      "RawDrinkers": "Drank unboiled",
+      "AllFed": "Everyone eats and drinks what they need.",
+      "FreshSpoiledLabel": "Fresh food that spoils",
+      "FreshSpoiled": "{n} lb (hunted and gathered food doesn't keep)"
+    },
+    "Diary": {
+      "Title": "Expedition diary",
+      "PageName": "Day {day} — {zone}",
+      "Intro": "What happened on day {day} of the expedition.",
+      "Route": "Route",
+      "Weather": "Weather",
+      "Navigation": "Navigation",
+      "Encounters": "Encounters",
+      "NoEncounter": "no encounter ({roll}, needed {target})",
+      "Camp": "Camp",
+      "Supper": "Supper",
+      "Night": "Watches",
+      "Health": "Health and exhaustion"
+    },
+    "Dawn": {
+      "Title": "Day {day} dawns",
+      "Read": "The jungle wakes amid shrieks and steam. They break camp in still-damp clothes; the trail awaits.",
+      "Diary": "Day {day} is now written in the Expedition diary.",
+      "RestTitle": "Long rest",
+      "RestAsk": "Take the whole party's long rest now?",
+      "NoIncense": "Without incense there was no long rest: nothing is recovered and disease saves aren't repeated.",
+      "NoIncenseLog": "No incense tonight: no long rest."
+    },
+    "Disease": {
+      "shivering": "Shivering sickness: blurred vision and shivering. Regains only half the hit points from Hit Dice, regains none on a long rest and has disadvantage on ability checks and attack rolls. Repeats the DC 11 Constitution save at the end of each long rest; on a success it is cured.",
+      "leeches": "Throat leeches: swollen throat and trouble breathing. Its exhaustion level cannot be removed while it lasts. Repeats the DC 12 Constitution save at the end of each long rest: on a failure +1 level, on a success −1 level, cured when it drops below 1.",
+      "mist": "Mad monkey fever: hallucinations of blue monkeys. Repeats the DC 13 Constitution save every 24 hours; on a success it is cured."
+    },
+    "Cache": {
+      "Title": "Cache",
+      "Found": "They found a cache!",
+      "FoundHint": "Open it to roll on the cache table and share it out.",
+      "Open": "Open the cache",
+      "WhoTitle": "Who keeps it?",
+      "Who": "Items and coins go to this character; food, water and repellent go to the party supplies.",
+      "Give": "Share out",
+      "Coins": "{n} gp",
+      "Skipped": "{name} (needs Heridas Graves)",
+      "Roll": "Roll",
+      "Extra": "Extra loot",
+      "To": "For"
+    },
+    "Rules": {
+      "Title": "Expedition rules",
+      "Open": "Open the rules",
+      "MenuHint": "DCs by zone, weather, water and food, encounters, saves, additions and meat grinder.",
+      "Hint": "Change whatever you like: only what differs from the preset is saved. Anything not from ToA or the books is marked in the journal as «(added, unofficial)».",
+      "Meatgrinder": "Meat grinder",
+      "Journal": "Journal rules",
+      "Official": "Official rules only",
+      "Save": {
+        "dehydration": "Dehydration",
+        "dehydrationFast": "Dehydration (fast pace)",
+        "malnutrition": "Malnutrition",
+        "heat": "Extreme heat",
+        "leeches": "Throat leeches",
+        "storm": "Storm (check)",
+        "shivering": "Shivering sickness",
+        "mist": "Mad monkey fever",
+        "boil": "Boiling in the rain",
+        "explore": "Explore the surroundings"
+      },
+      "Saved": "Rules saved.",
+      "Zones": "DCs by zone",
+      "Col": {
+        "nav": "Navigation",
+        "forage": "Foraging",
+        "hunt": "Hunting / fishing",
+        "water": "Finding water"
+      },
+      "Mods": "DC modifiers",
+      "Mod": {
+        "slow": "Slow pace",
+        "fast": "Fast pace",
+        "fog": "Morning fog",
+        "cartographer": "Cartographer",
+        "rainWater": "Water in rain",
+        "heatWater": "Water in heat",
+        "scorchingForage": "Foraging in scorching heat"
+      },
+      "Weather": "Weather, water and food",
+      "Storm": "Storm with heavy rain (≤ on d100)",
+      "FogMin": "Fog on (d20 ≥)",
+      "Water": "Water in {temp} (gal)",
+      "Food": "Food (lb, Medium)",
+      "PerInch": "Catcher: gal per inch",
+      "CatcherMax": "Catcher: maximum (gal)",
+      "Encounters": "Encounters",
+      "Target": "Encounter on (d20 ≥)",
+      "Omu": "In Omu on",
+      "Repeat": "If one already happened today",
+      "AntiSaturation": "Don't flood: after an encounter, the next ones need more",
+      "ExploreCache": "Explore: cache on (d20 ≥)",
+      "HunterNoise": "Noise per hunter (night)",
+      "Saves": "Save DCs",
+      "Extras": "Added rules",
+      "Extra": {
+        "temperature": "Temperature (very hot, scorching)",
+        "fog": "Morning fog",
+        "hunting": "Hunting",
+        "fishing": "Fishing",
+        "findWater": "Finding water",
+        "explore": "Exploring the surroundings",
+        "hunterNoise": "Hunters attract encounters",
+        "cartographer": "The cartographer helps navigation",
+        "boilCheck": "Boiling in the rain needs a roll",
+        "heatSave": "Extreme heat save",
+        "herbs": "Gathering herbs (Heridas Graves)",
+        "stormForage": "Storm: foraging and hunting at disadvantage",
+        "campInspiration": "A natural 20 at camp grants inspiration",
+        "magicItems": "The party's magic jugs (endless water, alchemy) at supper",
+        "navHelp": "Helping the navigator (+1d6, + Survival proficiency)",
+        "marchForage": "Foraging on the march (with disadvantage)",
+        "freshFood": "Hunted, fished or foraged food doesn't keep",
+        "altGoodberry": "Goodberry (Alternate): fresh berries must be found; cast through the activity",
+        "marchAssist": "Daytime activity assist",
+        "marchAssistTires": "Assisting gathering tires for camp",
+        "enhanceAbility": "Enhance Ability on the march",
+        "expeditionPotions": "Expedition potions (Explorer, Watcher, Restorative)",
+        "travelSpells": "Travel & camp spells (Pass without Trace, Tiny Hut, Alarm)",
+        "campBrew": "Brew minor potion at camp (DC 12)",
+        "navPreview": "Navigation DC preview in the expedition panel",
+        "campBrewTier2": "Advanced camp alchemy (tier 2, DC 15 with tools and 2 herbs)"
+      },
+      "Mg": {
+        "dc": "+ to travel DCs",
+        "saves": "+ to water, food and heat saves",
+        "target": "Encounter on (d20 ≥)",
+        "omu": "In Omu on",
+        "exploreCache": "Explore: cache on (d20 ≥)"
+      },
+      "ToaMeatgrinderOn": "The adventure has its own «Meatgrinder Mode» (death saves on 15). Turn it on too?",
+      "ToaMeatgrinderOff": "Also turn off the adventure's «Meatgrinder Mode» (death saves on 15)?",
+      "SaveButton": "Save",
+      "AssistMode": "Daytime assist die",
+      "AssistModes": {
+        "total": "Total bonus (+2→1d4, +4→1d6, +6→1d8, +8→1d10)",
+        "profMod": "Proficient only (mod +2→1d4 … +5→1d10)",
+        "legacy": "Legacy (1d6, or 1d6 + PB if proficient)",
+        "fixed": "Fixed (1d6)"
+      }
+    },
+    "Hud": {
+      "Zone": "Zone",
+      "Temp": "Temperature",
+      "Day": "Day {day}",
+      "Travel": "Travel · {moved}/{allowed} hexes",
+      "InPlace": "Day in place",
+      "Ready": "Getting ready",
+      "Water": "Water {n} gal",
+      "Food": "Food {n} lb",
+      "Days": "{n} days",
+      "Day1": "1 day",
+      "RawHint": "Unboiled gallons",
+      "Exhaustion": "Exhaustion {n}",
+      "Wounds": "{n} grievous wounds",
+      "Unknown": "unknown",
+      "Nav": "Navigation",
+      "Forage": "Forage",
+      "Hunt": "Hunt",
+      "WaterDC": "Water",
+      "Encounter": "Encounter {n}+",
+      "GMHint": "DM only: today's DCs in this zone and the d20 an encounter needs.",
+      "Less": "less than a day"
+    },
+    "Keybindings": {
+      "Open": "Open the Chult Expedition"
+    },
+    "Compat": {
+      "InspiredTitle": "A feat in the jungle!",
+      "Inspired": "{name} rolls a natural 20 ({activity}) and gains inspiration."
+    },
+    "Dice": {
+      "Category": "Chult Expedition",
+      "chult-clima": "Chult: weather",
+      "chult-jungla": "Chult: jungle",
+      "chult-peligro": "Chult: danger",
+      "chult-hoguera": "Chult: campfire",
+      "chult-tesoro": "Chult: treasure"
+    },
+    "Needs": {
+      "Title": "The party: needs and protections",
+      "Hint": "Read from each sheet (creature type, immunities, traits and items). Click an icon to correct it; click again to return it to automatic.",
+      "NoNeeds": "Doesn't eat or drink",
+      "Manual": "set by the GM",
+      "Auto": "automatic",
+      "Detected": "detected: {what}",
+      "Click": "click to change",
+      "food": {
+        "yes": "Eats",
+        "no": "Doesn't eat"
+      },
+      "water": {
+        "yes": "Drinks",
+        "no": "Doesn't drink"
+      },
+      "diseaseImmune": {
+        "yes": "Immune to disease",
+        "no": "Can get sick"
+      },
+      "exhaustionImmune": {
+        "yes": "Immune to exhaustion",
+        "no": "Can tire"
+      },
+      "heatAdapted": {
+        "yes": "Adapted to heat (passes the save)",
+        "no": "Suffers the heat"
+      },
+      "acts": {
+        "yes": "Takes part (march, camp and watches)",
+        "no": "Doesn't take part: no activities or watches"
+      }
+    },
+    "Magic": {
+      "Title": "Survival magic",
+      "Heading": "Magic and items",
+      "Hint": "The party's spells and items that give water or food. Cast them here (spends the slot) or from the sheet as usual: both count.",
+      "Cast": "{name} casts {spell} (level {level}): {what}.",
+      "Days": "food for {n} days",
+      "Purify": "the unboiled water becomes drinkable",
+      "Decanter": "{name}'s decanter of endless water",
+      "Jug": "{name}'s alchemy jug: +8 gal",
+      "Supper": "Magic and items",
+      "SpoiledLabel": "Leftover magic food",
+      "Spoiled": "{n} lb spoil (they last 24 hours)",
+      "Today": "Today",
+      "None": "Nobody in the party has water or food spells or items.",
+      "Level": "Level {level}",
+      "Pact": "Pact (level {level})",
+      "Ritual": "As a ritual",
+      "AtWill": "At will",
+      "Innate": "Innate",
+      "Left": "{n} left",
+      "Always": "always on",
+      "NoSpell": "That character doesn't have that spell ready.",
+      "NoSlot": "No slots of that level left.",
+      "Source": {
+        "createWater": "Create or Destroy Water",
+        "createFoodWater": "Create Food and Water",
+        "goodberry": "Goodberry",
+        "purify": "Purify Food and Drink",
+        "decanter": "Decanter of Endless Water",
+        "alchemyJug": "Alchemy Jug"
+      },
+      "Effect": {
+        "createWater": "+10 gal per level",
+        "createFoodWater": "+30 gal and food for 15 days (spoils)",
+        "goodberry": "10 berries: 10 days of food (spoil)",
+        "purify": "unboiled water becomes drinkable",
+        "decanter": "nobody goes thirsty",
+        "alchemyJug": "+8 gal every day"
+      },
+      "RR": {
+        "Title": "Rest Recovery also spends food and water",
+        "Body": "Its long rest would spend rations and water from the inventories on top of the expedition's supper (and could give exhaustion twice). While travelling, let the expedition handle food and water.",
+        "Pause": "Pause its food and water",
+        "PausedNote": "Rest Recovery's food and water paused: the expedition handles them.",
+        "Restore": "Restore it",
+        "Paused": "Rest Recovery's food and water paused while the expedition lasts.",
+        "Restored": "Rest Recovery's food and water as they were."
+      },
+      "CastButton": "Cast",
+      "NotPrepared": "Not prepared: prepare it on the sheet",
+      "NotPreparedHint": "The character knows the spell but hasn't prepared it. Prepare it on their sheet and reopen the camp.",
+      "NotPreparedError": "That spell isn't prepared: prepare it on the sheet.",
+      "ActiveBy": "Active ({name})",
+      "TravelCastTitle": "Expedition spell",
+      "TravelCast": "{name} casts {spell}.",
+      "TravelSource": {
+        "passWithoutTrace": "Pass without Trace",
+        "tinyHut": "Leomund's Tiny Hut",
+        "alarm": "Alarm"
+      },
+      "TravelEffect": {
+        "passWithoutTrace": "Raises the daytime encounter threshold by +2.",
+        "tinyHut": "Protects camp from heat saves and harsh night weather.",
+        "alarm": "Automatically alerts the camp on night encounters."
+      },
+      "TravelActive": {
+        "passWithoutTrace": "Pass without Trace active ({name}): +2 daytime encounter threshold."
+      }
+    },
+    "Transfer": {
+      "Title": "Load from inventories",
+      "Hint": "This is what the party members carry and what it becomes in the reserve. Untick whatever should stay in their inventory.",
+      "Who": "Who",
+      "Item": "Item",
+      "Gives": "Gives",
+      "Rule": {
+        "Title": "Conversion",
+        "ration": "1 ration = 1 day ({n} lb)",
+        "food": "food: its pounds",
+        "drink": "drink: 8 lb = 1 gallon",
+        "container": "{n} gal each; left empty",
+        "repellent": "1 vial = {n} applications (or what's left)",
+        "count": "only counted (stays)",
+        "incense": "1 block = 1 night",
+        "feed": "its pounds (10 per unit if weightless)"
+      },
+      "Totals": "In total: {food} lb of food, {water} gal of water, {repellent} repellent, {catchers} rain catchers, {canoes} canoes.",
+      "Load": "Load the ticked ones",
+      "Cancel": "Cancel",
+      "Nothing": "Nothing to load from the party's inventories.",
+      "BackTitle": "Return to inventories",
+      "BackHint": "Shares out the reserve: rations evenly among those who eat, and water into the waterskins and jugs emptied when it was loaded.",
+      "BackFood": "{name}: {n} rations",
+      "BackWater": "{name}: fills {item} ({n} gal)",
+      "BackLeft": "Stays in the reserve: {food} lb of food and {water} gal of water (no containers for more).",
+      "NothingBack": "Nothing to return (or no empty containers for the water).",
+      "Returned": "Returned to inventories: {food} lb of food and {water} gal of water.",
+      "RationName": "Rations (1 day)",
+      "RationHint": "Dry food for a day: jerky, dried fruit, hardtack and nuts."
+    },
+    "Days": {
+      "Title": "Day corrected",
+      "Edit": "Correct the day",
+      "Apply": "Apply",
+      "Calendar": "Also move the calendar date",
+      "Hint": "It's the adventure's Death Curse counter: anyone cursed loses 1 maximum hit point per day.",
+      "Body": "The expedition day goes from {from} to {to}.",
+      "Cursed": "{name}: Death Curse at {n} maximum hit points",
+      "NoCurse": "Nobody in the world has the Death Curse (or it is off in the adventure).",
+      "Log": "Day corrected by hand: {from} → {to}."
+    },
+    "Tools": {
+      "Title": "Tools",
+      "CancelDay": "Cancel today",
+      "Clear": "Clear history…",
+      "Restore": "Undo (copy from {when})",
+      "RestoreTitle": "Back to the backup",
+      "RestoreHint": "Returns the day state, the reserve, hunger marks, diseases, the day and the party's position to how they were before the last clear or cancel. Deleted diary pages and chat cards don't come back.",
+      "Clean": "Remove {n} party members that no longer exist",
+      "CancelHint": "The party goes back to its starting hex, «lost» is restored and the day starts again from dawn. The adventure day doesn't change. A backup is kept to undo it.",
+      "ClearHint": "Tick what you want to clear (for example after testing the module).",
+      "SnapshotNote": "Before clearing, a backup of the state, reserve, marks, diseases and party position is kept (it can be undone). Diary pages and chat cards can't be recovered.",
+      "ClearGo": "Clear the ticked ones",
+      "Part": {
+        "log": "Day log",
+        "diary": "Expedition diary",
+        "cards": "Chat cards",
+        "day": "Current day",
+        "reserve": "Reserve",
+        "marks": "Hunger and malnutrition",
+        "diseases": "Diseases",
+        "trail": "Trail on the map"
+      },
+      "PartHint": {
+        "log": "the panel's lines",
+        "diary": "the journal with one page per day, and the summary figures",
+        "cards": "only the expedition's; the rest of the chat stays",
+        "day": "back to dawn, keeps the plan (doesn't move the party)",
+        "reserve": "water, food, repellent… to zero",
+        "marks": "each one's days without food and malnutrition",
+        "diseases": "shivering, leeches and mist fever (exhaustion stays)",
+        "trail": "the paths drawn on the Chult map"
+      },
+      "Cleared": "History cleared: {parts}.",
+      "Restored": "Back to the backup.",
+      "Cancelled": "Day cancelled: the party is back at its starting hex.",
+      "NothingToCancel": "No day in progress.",
+      "NoSnapshot": "No backup.",
+      "Cleaned": "Removed {n} party members that no longer existed.",
+      "UndoStep": "Undo the last hex"
+    },
+    "Guide": {
+      "setup": "The party or its token on the Chult Map is missing: open Tools → Diagnostics to see what's missing.",
+      "navigator": "Choose who navigates in «Day plan» (or drag a guide onto the panel) and press «Start the day».",
+      "start": "Check the plan (pace, means, navigator, destination) and press «Start the day»: weather, navigation and distance are rolled for you.",
+      "finishDawn": "The dawn was cut short: press «Finish the dawn» to complete it in one go.",
+      "nextStep": "Step-by-step mode: press «Next step» for the next part of the dawn.",
+      "storm": "Tropical storm: choose «Shelter» (day in place) or «Press on» (disadvantage, no canoe).",
+      "encounter": "There's an encounter (see the chat card): «Place creatures» puts them, hidden, on the battle scene. Play it or avoid it, then press «Continue».",
+      "travel": "Travel: {n} hexes left today. Press a compass arrow (or «Advance along the route» if there's a destination).",
+      "endTravel": "No hexes left: press «End of travel» to camp and open the camp to the players.",
+      "camp": "Players choose and roll their activities and watch shifts. When they're done, press «Resolve camp» (you roll for absent ones).",
+      "night": "Night: check the night encounter if any and press «Dawn» for the next day.",
+      "campPlayer": "Choose what your character does this evening and press «Roll»; then choose a watch shift. If they have water or food magic, cast it below.",
+      "campGM": "Each player chooses and rolls their own. You can roll for absent players; when everyone's done, «Resolve camp».",
+      "travelOne": "Travel: 1 hex left today. Press a compass arrow (or «Advance along the route» if there's a destination).",
+      "Title": "What does each activity do?",
+      "Col": {
+        "what": "Activity",
+        "roll": "Today's roll",
+        "gets": "What it gets"
+      },
+      "Dis": "with disadvantage (none if you stay the day)",
+      "NoDis": "no disadvantage (you stay today)",
+      "Storm": "with disadvantage for the storm",
+      "Day": {
+        "navigate": "Rolls to avoid getting lost. Chosen in the DM's panel.",
+        "help": "Adds 1d6 to the navigation roll (1d6 + proficiency if proficient in Survival). Only the best helper counts.",
+        "map": "−{n} to today's navigation DC; if proficient in Survival, also minus their proficiency bonus.",
+        "watch": "Keeps watch while walking: their passive Perception counts to spot encounters.",
+        "none": "Just walks. Not tiring."
+      },
+      "Act": {
+        "hunt": "2d6 + Wis lb of food{bonus}.",
+        "fish": "1d6 + Wis lb of food{bonus}. With fishing tackle, at advantage.",
+        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water.",
+        "findWater": "2d6 + Wis gallons of water (drinkable if it rains; otherwise unboiled).",
+        "camp": "Boils the unboiled water so it can be drunk.",
+        "explore": "On a success, 1d20 ≥ {cache}: finds a cache (at advantage if proficient in the skill used).",
+        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit).",
+        "goodberry": "Only with the spell prepared and a slot. If fresh berries are found, the spell is cast: 10 berries (a day of food each; they wither in 24 hours). On a failure nothing is spent. On a natural 1 the spell is cast on bad \"berries\": the DM will know what they are.",
+        "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
+        "rest": "Rests. No roll.",
+        "cook": "Only with the Chef or Ambrosia feat and its tools. One hour of work: as many treats as their proficiency bonus (bonus action: temporary HP). They spoil at dawn. After the long rest another batch appears, lasting until camp.",
+        "brew": "1 minor potion (DC 12, adv. with 1 herb) or normal (DC 15 with tools and 2 herbs)"
+      },
+      "Note": {
+        "unique": "One person per day activity: once chosen it disappears for the others.",
+        "tired": "Whoever gathers something by day (forage, hunt, water, caches or herbs) rolls at night with disadvantage: they're tired. Navigating, helping, mapping, watching or nothing aren't tiring.",
+        "watch": "Keeping watch isn't tiring: a watcher can also do an activity.",
+        "fresh": "Hunted, fished or foraged food doesn't keep: it only serves for tonight's supper.",
+        "fast": "At a fast pace nothing can be gathered while walking.",
+        "noMarch": "Day gathering activities are turned off in the rules.",
+        "maint": "Construct maintenance: chosen on its line, it doesn't take anyone's activity (an hour during the long rest) and costs 5 gp from its purse. Without it, at dawn it recovers no Hit Dice or exhaustion and goes up one wear stage."
+      }
+    },
+    "Tip": {
+      "help": "Opens the manual at the page for what's happening now.",
+      "startDay": "Rolls the weather, navigation (secretly) and the day's hexes.",
+      "inPlace": "A day without travel (storm, rest, exploring a site): no navigation or movement.",
+      "continueDay": "Goes on with the day (finishes the dawn or continues after an encounter).",
+      "nextStep": "Does the next dawn step.",
+      "shelter": "You take shelter: the day passes in place.",
+      "go": "You press on through the storm: navigation with disadvantage and, by canoe, on foot.",
+      "arrive": "You reach your destination mid-day: today's travel ends.",
+      "endTravel": "Ends the day's travel: last encounters, a card for everyone and the camp.",
+      "resolveCamp": "Adds what was gathered, shares out water and food, asks for saves and rolls the night encounter.",
+      "dawn": "Repellent, diseases, long rest, day +1 and a diary page.",
+      "reserveMinus": "Remove 1 (Shift: 5).",
+      "reservePlus": "Add 1 (Shift: 5).",
+      "load": "Opens the list of what each one carries and what it becomes; the ticked items are loaded.",
+      "rrPause": "Turns off Rest Recovery's food and water while the expedition lasts (their values are kept).",
+      "rrRestore": "Puts Rest Recovery's food and water back as they were.",
+      "dayMinus": "One day less.",
+      "dayPlus": "One day more.",
+      "applyDay": "Changes the day and the Death Curse of anyone cursed.",
+      "removeGuide": "Remove this guide from the panel.",
+      "cancelDay": "Undoes the current day: the party returns to its starting hex and starts again.",
+      "clearHistory": "Clears the log, diary, cards… part by part (a backup is kept).",
+      "restoreSnapshot": "Returns everything to how it was before the last clear or cancel.",
+      "cleanParty": "Removes party members whose actors no longer exist.",
+      "roll": "Rolls this character's activity.",
+      "rollAbsent": "Rolls the activities of those not connected.",
+      "castMagic": "Casts the spell at the chosen level: spends the slot and records it for supper.",
+      "card": {
+        "exp-enc-play": "You play it: the day stays paused until you press «Continue» on the panel.",
+        "exp-enc-avoid": "You avoid it or it goes no further: the day goes on.",
+        "exp-enc-reroll": "Another roll on the encounter table.",
+        "exp-open-cache": "Rolls the cache and shares out what's in it.",
+        "exp-open-camp": "Opens your camp window.",
+        "exp-save": "Roll this save.",
+        "exp-save-all": "Rolls all pending saves (those of players not connected).",
+        "exp-enc-place": "Puts the encounter's creatures, hidden, on the scene you have open, so you can reveal them when they appear.",
+        "exp-ambrosia-divine": "Spend a Channel Divinity use: +2 × cleric level to each diner and cure their diseases."
+      },
+      "undoStep": "The token goes back to the previous hex; rolls already made stay.",
+      "diagnostics": "Checks everything is in place and fixes what it can.",
+      "pickDestination": "Pick the destination with a click on the Chult map.",
+      "clearDestination": "Remove the destination.",
+      "advanceRoute": "The party follows the route on its own, hex by hex: it stops at an encounter, on arrival or when today's hexes run out.",
+      "summary": "Sends the GM a card with the journey's totals and updates the diary's «Expedition summary» page.",
+      "rollMarch": "The activity they did by day: with disadvantage if they travelled, without if they stayed. At night they can do anything, but tired (with disadvantage).",
+      "stayToday": "Having seen the weather, the party doesn't set out: the day becomes a day in place (no navigation or movement). A failed navigation roll doesn't count.",
+      "openMarch": "Opens «Today's march» for everyone so each player chooses what they do on the march.",
+      "rollMarchAbsent": "Roll pending daytime activities for characters without an online player.",
+      "castEnhance": "Cast Enhance Ability on the chosen companion.",
+      "encounterGen": "Filtered encounter generator (testing or extra encounters)"
+    },
+    "Help": {
+      "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
+      "Welcome": {
+        "1": "Choose pace, means and navigator in «Day plan» (and a destination if you like).",
+        "2": "«Start the day» rolls weather, navigation and distance; move the party with the compass.",
+        "3": "«End of travel» opens the camp to the players; «Resolve camp» shares out water and food.",
+        "4": "«Dawn» moves to the next day. The line under the header always says what's next.",
+        "Title": "Welcome to the Chult Expedition",
+        "Intro": "This panel runs the whole travel day. The essentials:",
+        "Outro": "Everything is explained in the «Chult Expedition · Manual and rules» compendium (the ? button on the panel).",
+        "Manual": "Open the manual",
+        "Ok": "Got it"
+      }
+    },
+    "Diag": {
+      "Title": "Expedition diagnostics",
+      "Open": "Open diagnostics",
+      "MenuHint": "Checks that everything the expedition needs is in place and fixes what it can with one click.",
+      "SummaryOk": "Ready to travel.",
+      "SummaryWarn": "You can travel, but {n} things need a look.",
+      "SummaryBad": "{n} things are missing before you can travel.",
+      "FixButton": "Fix",
+      "Recheck": "Check again",
+      "RecheckHint": "Checks everything again.",
+      "yes": "yes",
+      "no": "no",
+      "toa": {
+        "label": "Tomb of Annihilation",
+        "ok": "The adventure module is active with its hex map.",
+        "error": "Activate the official «Tomb of Annihilation» module: the map and hexes come from it."
+      },
+      "scene": {
+        "label": "Chult Map",
+        "ok": "The Chult map scene is in the world.",
+        "error": "The «Chult Map» scene is missing: import it from the adventure."
+      },
+      "party": {
+        "label": "Primary party",
+        "ok": "Primary party: {name}.",
+        "error": "There's no dnd5e primary party. Mark it on the Group actor (or press Fix if there is one)."
+      },
+      "members": {
+        "label": "Members",
+        "ok": "{n} members in the party.",
+        "error": "The party has no members: drag the characters onto its sheet."
+      },
+      "token": {
+        "label": "Party token",
+        "ok": "The party token is on the Chult map.",
+        "error": "The party token isn't on the Chult map (Fix puts it in Port Nyanzaru)."
+      },
+      "missing": {
+        "label": "Members that don't exist",
+        "ok": "Every member exists.",
+        "warn": "The party points to {n} actors that no longer exist (causes console warnings)."
+      },
+      "navigator": {
+        "label": "Navigator",
+        "ok": "{name} navigates.",
+        "warn": "Nobody navigates: choose someone in «Day plan» before starting."
+      },
+      "reserve": {
+        "label": "Reserve for today",
+        "ok": "There are {water} gal of water and {food} lb of food (today needs {needWater} and {needFood}).",
+        "warn": "Only {water} gal of water and {food} lb of food; today needs {needWater} and {needFood}."
+      },
+      "tables": {
+        "label": "Expedition tables",
+        "ok": "The encounter and cache tables are in the world.",
+        "warn": "Encounter or cache tables are missing (Fix creates them)."
+      },
+      "manual": {
+        "label": "Manual compendium",
+        "ok": "The manual and rules are in their compendium.",
+        "warn": "The manual compendium is empty (Fix fills it)."
+      },
+      "rr": {
+        "label": "Rest Recovery",
+        "ok": "No food and water conflict.",
+        "warn": "Rest Recovery would spend food and water on the long rest (Fix pauses it)."
+      },
+      "lock": {
+        "label": "Action in progress",
+        "ok": "No stuck action.",
+        "warn": "An action has been running for {s} s (Fix releases it)."
+      },
+      "dsn": {
+        "label": "Dice So Nice",
+        "info": "Active: {on}."
+      },
+      "ih": {
+        "label": "Heroic Inspiration",
+        "info": "Active: {on}."
+      },
+      "hg": {
+        "label": "Grievous Wounds",
+        "info": "Active: {on}."
+      },
+      "calendar": {
+        "label": "dnd5e calendar",
+        "info": "Active: {on}."
+      },
+      "mode": {
+        "label": "Mode",
+        "info": "{mode} · navigation: {nav}."
+      },
+      "Fix": {
+        "cleanParty": "Removes party members that no longer exist.",
+        "tables": "Creates the expedition tables.",
+        "manual": "Fills the manual compendium.",
+        "rrPause": "Pauses Rest Recovery's food and water.",
+        "unlock": "Releases the stuck action.",
+        "setParty": "Marks the Group actor as the primary party.",
+        "placeToken": "Puts the party token in Port Nyanzaru.",
+        "objetos": "Repopulate the items and potions compendium."
+      },
+      "SummaryWarnOne": "You can travel, but 1 thing needs a look.",
+      "SummaryBadOne": "1 thing is missing before you can travel.",
+      "objetos": {
+        "label": "Items and potions compendium",
+        "ok": "All 9 expedition potions are in their compendium.",
+        "warn": "Potions are missing from the items compendium (Fix repopulates it)."
+      }
+    },
+    "Route": {
+      "Label": "Destination",
+      "Choose": "Map place…",
+      "None": "No destination: the party goes wherever you press on the compass.",
+      "Dest": "Destination: {label}",
+      "Hexes": "{n} hexes",
+      "Days": "≈ {n} days",
+      "Next": "next: {dir}",
+      "NoPath": "no path (across the sea?)",
+      "Suggested": "way to the destination",
+      "Advance": "Advance along the route",
+      "Blocked": "There's no path to the destination.",
+      "ArrivedTitle": "Arrival",
+      "Arrived": "The party reaches its destination: {label}.",
+      "ArrivedHint": "If they arrive mid-day, press «Arrive» on the panel to end today's travel.",
+      "PlaceTitle": "A place in this hex",
+      "PlaceHint": "Only the GM sees this: decide whether they find it.",
+      "LogSet": "Destination: {label} ({key}).",
+      "LogClear": "No destination.",
+      "OpenMap": "Open the «Chult Map» scene to pick the destination on the map.",
+      "ClickMap": "Click the destination hex.",
+      "HexesOne": "1 hex",
+      "DaysOne": "≈ 1 day"
+    },
+    "Creatures": {
+      "Title": "Place creatures",
+      "Folder": "Expedition: creatures",
+      "Distance": "They appear {feet} ft away.",
+      "Hidden": "Hidden (reveal them when they're seen)",
+      "Place": "Place",
+      "Rolled": "rolled: {formula}",
+      "Where": "They'll be placed on «{scene}», around the centre.",
+      "NoScene": "Open the scene where the encounter happens first.",
+      "ChultMap": "You're on the Chult map: open the scene where the encounter happens first.",
+      "None": "This encounter's page doesn't link any creature.",
+      "Missing": "I can't find {name}'s actor in the world or the compendiums.",
+      "Placed": "{n} tokens placed on «{scene}».",
+      "PlacedHidden": "{n} hidden tokens on «{scene}»: reveal them when they appear.",
+      "Cancel": "Cancel"
+    },
+    "Summary": {
+      "Title": "Expedition summary",
+      "PageName": "Expedition summary",
+      "Range": "Days {first}–{last}",
+      "Intro": "From day {first} to day {last} in Chult. Updated on its own every dawn.",
+      "Empty": "No travel day has ended yet: the summary fills in every dawn.",
+      "Totals": "Totals",
+      "ByDay": "Day by day",
+      "Legend": "Food in pounds, water and rain in gallons; magic: water / food. ⚠ = they got lost.",
+      "Days": "Travel days",
+      "Hexes": "Hexes",
+      "Encounters": "Encounters",
+      "Food": "Food",
+      "Water": "Water",
+      "Rain": "Rain collected",
+      "Magic": "Magic",
+      "Exhaustion": "Exhaustion",
+      "Diseases": "Diseases",
+      "Caches": "Caches",
+      "Lost": "Days lost",
+      "Lb": "{n} lb",
+      "Gal": "{n} gal",
+      "Col": {
+        "Day": "Day",
+        "Zone": "Zone",
+        "Hexes": "Hexes",
+        "Encounters": "Encounters",
+        "Food": "Food",
+        "Water": "Water",
+        "Rain": "Rain",
+        "Magic": "Magic",
+        "Exhaustion": "Exh.",
+        "Diseases": "Dis.",
+        "Caches": "Caches",
+        "Weather": "Weather"
+      }
+    },
+    "Repel": {
+      "salve": {
+        "Title": "Repellent salve",
+        "Intro": "Who puts on salve today? One application protects for 24 hours against insects and shivering sickness.",
+        "Left": "{n} applications of salve left in the supplies.",
+        "LeftOne": "1 application of salve left in the supplies.",
+        "Short": "Not enough for everyone: {n} would go without. Whoever doesn't put it on rolls against shivering sickness at dawn.",
+        "Apply": "Put it on and start the day",
+        "NotYet": "Not yet",
+        "Already": "already on",
+        "TooMany": "Only {n} applications were left: the first ones ticked put it on.",
+        "Cancelled": "The day hasn't started.",
+        "Log": "Put on repellent salve: {names}.",
+        "LogMissing": "No salve: {names}.",
+        "LogNone": "Nobody puts on repellent salve today.",
+        "Effect": "Repellent salve",
+        "EffectHint": "Protects for 24 hours against normal insects and shivering sickness (not giant insects or swarms). The Expedition removes it at dawn."
+      },
+      "incense": {
+        "Effect": "Repellent incense",
+        "EffectHint": "A block of incense burns for 8 hours and keeps normal insects 20 feet away. The Expedition removes it at dawn.",
+        "Light": "Light a block of incense tonight ({n} left)",
+        "Hint": "A block burns 8 hours and protects the whole camp (20-foot radius).",
+        "NoneLeftRest": "No incense blocks left: there will be no long rest tonight.",
+        "NoneLeft": "No incense blocks left.",
+        "OffRest": "Without incense there will be no long rest tonight.",
+        "StatusOn": "Incense: a block is lit tonight.",
+        "StatusOffRest": "Incense: none is lit tonight (no long rest).",
+        "StatusOff": "Incense: none is lit tonight.",
+        "Row": "Incense",
+        "Lit": "Lit ({n} left)",
+        "NoRest": "No incense: no long rest tonight",
+        "Unlit": "No incense tonight",
+        "Log": "They light a block of repellent incense ({n} left).",
+        "LogNone": "No incense blocks left: a night without incense.",
+        "LogOff": "They don't light incense tonight."
+      }
+    },
+    "March": {
+      "Title": "Today's march",
+      "Heading": "Today's march · day {day}",
+      "Open": "Today's march",
+      "GuidePlayer": "Choose what your character does while walking. Anything with a name in brackets is already taken.",
+      "GuideGM": "Each player chooses their own; you choose for NPCs and absent players. «Start the day» closes the choices (whoever doesn't choose keeps watch).",
+      "Locked": "The day has started: this is what everyone is doing today.",
+      "NavHint": "The GM chooses it in the panel.",
+      "HelpHint": "Adds {formula} to navigation (only the best helper counts)",
+      "WatchHint": "Passive Perception {n} to spot encounters",
+      "MapHint": "{n} to today's navigation DC (more with Survival proficiency)",
+      "Footer": "Several can keep watch or do nothing; everything else is one person each. What's gathered by day is rolled at camp; that night, whoever gathered is tired (disadvantage).",
+      "NoLeader": "nobody",
+      "AssistNoLeader": "Pick an activity another party member is doing",
+      "AssistTooLow": "Bonus too low to grant an assist die",
+      "AssistHint": "Assisting {name}: +{formula} (tires for camp)",
+      "GuideRollGM": "March is underway: players roll their gathering task here, and you can roll for absent ones.",
+      "GuideRollPlayer": "March is underway: roll your gathering task here to see what you find before camping.",
+      "EnhanceTitle": "Enhance Ability (cancels disadvantage)",
+      "EnhanceEffect": "Spend a 2nd+ level slot to cancel a companion's march disadvantage today.",
+      "EnhanceNoTargets": "No active gathering tasks",
+      "EnhanceActiveTip": "Enhanced by {name}: cancels march disadvantage",
+      "EnhanceCast": "{caster} casts Enhance Ability on {target} (cancels march disadvantage).",
+      "Status": "Encounter threshold: {target}+ · {watch}",
+      "StatusWatch": "Best watcher: Passive Perc. {n}",
+      "StatusNoWatch": "No watchers assigned",
+      "StatusNoSurprise": "No surprise"
+    },
+    "Why": {
+      "storm": "storm",
+      "march": "on the march",
+      "sheet": "the sheet (exhaustion or another condition)",
+      "Label": "Disadvantage: {why}",
+      "Short": "with disadvantage: {why}",
+      "tired": "tired (worked by day)"
+    },
+    "Feed": {
+      "Row": "Feed",
+      "Used": "{n} lb ({left} left)",
+      "ShortRow": "Not enough feed",
+      "Short": "{names} eats normal food (×2)",
+      "Loaded": "Feed: {n} lb.",
+      "ShortMany": "{names} eat normal food (×2)"
+    },
+    "ActCard": {
+      "Roll": "Roll",
+      "DC": "DC {dc}",
+      "Result": "Result",
+      "Fail": "Failure: no luck",
+      "Cache": "Cache",
+      "CacheYes": "Finds a cache! (1d20: {d})",
+      "CacheNo": "Nothing this time (1d20: {d})",
+      "CacheAdv": "with advantage for proficiency",
+      "Why": "Disadvantage",
+      "Help": "Assist",
+      "Enhance": "Enhance Ability",
+      "EnhanceCancel": "Cancels disadvantage",
+      "EnhanceAdv": "With advantage",
+      "Potion": "Potion",
+      "Herbs": "Herbs",
+      "HerbsUsed": "1 medicinal herb used (advantage)",
+      "HerbsUsedN": "{n} medicinal herbs used"
+    },
+    "Berry": {
+      "Got": "{n} goodberries",
+      "Bad": "Fumble: casts the spell on some dubious-looking \"berries\"",
+      "ViaActivity": "Cast through the Goodberry activity",
+      "SecretTitle": "Bad berries (DM only)",
+      "Secret": {
+        "poison": "{name} cast Goodberry on poisonous berries. They don't nourish. Whoever eats one: DC 11 Constitution save or poisoned for 1 hour.",
+        "monkey": "{name} cast Goodberry on dancing monkey fruit. They don't nourish. Whoever eats one: DC 14 Constitution save or dances uncontrollably for 1 minute (as Otto's irresistible dance)."
+      },
+      "SecretHint": "The players only know it was a natural 1. You decide when it's discovered.",
+      "Log": "{name} cast Goodberry on dubious \"berries\"."
+    },
+    "Treat": {
+      "NameChef": "{name}'s treat",
+      "NameAmbrosia": "{name}'s blissful ambrosia",
+      "DescChef": "A treat cooked by {cook} (Chef feat). As a bonus action, whoever eats it gains {hp} temporary HP.",
+      "DescAmbrosia": "Blissful ambrosia prepared by {cook}. As a bonus action, whoever takes it gains {hp} temporary HP and is immune to the frightened condition while they last.",
+      "FearName": "Blissful ambrosia: fearless",
+      "FearHint": "Immune to frightened while the ambrosia's temporary HP last.",
+      "Spoils": {
+        "dawn": "Spoils at dawn.",
+        "camp": "Lasts until camp (about 8 hours)."
+      },
+      "Title": "In the kitchen",
+      "CardNight": "{name} cooks {what}.",
+      "CardDawn": "After the long rest, {name} cooks {what}; they last until camp.",
+      "WhatChef": "{n} treats",
+      "WhatAmbrosia": "{n} servings of blissful ambrosia",
+      "EffectChef": "Bonus action: +{hp} temporary HP.",
+      "EffectAmbrosia": "Bonus action: +{hp} temporary HP and immune to frightened while they last."
+    },
+    "Meal": {
+      "TitleChef": "Short rest meal",
+      "TitleAmbrosia": "Restorative ambrosia",
+      "Subtitle": "Cooked by {name} · up to {max} diners",
+      "Gain": "+{hp} HP ({formula})",
+      "NoDice": "Eats (spent no Hit Dice)",
+      "HintChef": "Whoever spends at least one Hit Die in the short rest regains an extra 1d8 HP.",
+      "HintAmbrosia": "Whoever spends at least one Hit Die in the short rest regains an extra 1d8 + {mod} HP. With Channel Divinity, everyone who eats also regains twice the cleric level and is cured of their diseases.",
+      "Divine": "Channel Divinity",
+      "DivineDone": "+{hp} HP to each diner; cured: {cured}",
+      "NoneCured": "nobody was sick",
+      "DivineButton": "Channel Divinity",
+      "DivineAlready": "Channel Divinity was already spent on this ambrosia.",
+      "NoDivine": "The cleric has no Channel Divinity.",
+      "NoUses": "No Channel Divinity uses left.",
+      "NoCard": "The meal card can't be found.",
+      "DivineLog": "{name} spends Channel Divinity on the ambrosia (+{hp} HP and cures diseases)."
+    },
+    "Maint": {
+      "Title": "Maintenance",
+      "Line": "{name}'s maintenance (1 hour during the rest, 5 gp from their purse):",
+      "Nobody": "Nobody",
+      "Self": "Themself",
+      "Warn": "No maintenance tonight: at dawn it reaches stage {n}",
+      "Poor": "Not enough for 5 gp",
+      "Current": "Wear: stage {n}",
+      "Done": "{by} performs {name}'s maintenance (1 hour, 5 gp from their purse).",
+      "Reset": "That ends the wear.",
+      "Missed": "{name} without maintenance ({why}): stage {n}. {what}",
+      "WhyNobody": "nobody did it",
+      "WhyMoney": "not enough for 5 gp",
+      "NoRecovery": "This long rest recovers no Hit Dice or exhaustion.",
+      "DeathTitle": "Maintenance: stage 6 (DM only)",
+      "Death": "{name} reaches stage 6 without maintenance: per their trait, they die (their body crumbles and Living Construct shutdown doesn't save them). The module doesn't kill them: your call.",
+      "EffectName": "Wear (stage {n})",
+      "Stage": {
+        "1": "AC −1.",
+        "2": "AC −2 and walking speed −5 feet.",
+        "3": "AC −3, walking speed −10 feet and disadvantage on Strength and Dexterity checks.",
+        "4": "AC −4, walking speed −15 feet and disadvantage on Strength and Dexterity checks and saves.",
+        "5": "AC −5, walking speed −20 feet, disadvantage on Strength and Dexterity checks and saves and on attack rolls, and no reactions.",
+        "6": "Dies: their body crumbles. While the DM decides, stage 5 still applies (AC −5, speed −20 feet, disadvantages and no reactions)."
+      },
+      "NotConstruct": "That character doesn't need maintenance.",
+      "NotAble": "{name} isn't proficient with smith's, carpenter's or tinker's tools, or nobody carries them."
+    },
+    "Potion": {
+      "Heading": "Expedition potions (8h / shift)",
+      "Drink": "Drink",
+      "Active": "Active",
+      "UsedTitle": "Potion drunk",
+      "UsedCard": "{name} drinks {potion}.",
+      "explorer_1": {
+        "Name": "Lesser Explorer's Potion",
+        "Short": "Explorer +1d4",
+        "Desc": "For 8 hours of travel, add +1d4 to navigation, foraging, hunting, water, cache, or herb rolls."
+      },
+      "explorer_2": {
+        "Name": "Explorer's Potion",
+        "Short": "Explorer +1d6",
+        "Desc": "For 8 hours of travel, add +1d6 to navigation, foraging, hunting, water, cache, or herb rolls."
+      },
+      "explorer_3": {
+        "Name": "Greater Explorer's Potion",
+        "Short": "Explorer +1d8",
+        "Desc": "For 8 hours, add +1d8 to exploration rolls and negate march disadvantage (includes camp survival)."
+      },
+      "watcher_1": {
+        "Name": "Lesser Watcher's Potion",
+        "Short": "Watcher +2",
+        "Desc": "For 8 hours (march or night watch), gain +2 to passive Perception."
+      },
+      "watcher_2": {
+        "Name": "Watcher's Potion",
+        "Short": "Watcher +3",
+        "Desc": "For 8 hours, gain +3 to passive Perception and negate the -5 penalty from fog, night, or fast pace."
+      },
+      "watcher_3": {
+        "Name": "Greater Watcher's Potion",
+        "Short": "Watcher +5",
+        "Desc": "For 8 hours, gain +5 to passive Perception and prevent the party from being surprised on your watch."
+      },
+      "restorative_1": {
+        "Name": "Lesser Restorative Potion",
+        "Short": "No fatigue",
+        "Desc": "Clears daytime fatigue so you can perform your camp activity without disadvantage."
+      },
+      "restorative_2": {
+        "Name": "Restorative Potion",
+        "Short": "No fatigue +1d4",
+        "Desc": "Clears daytime fatigue and adds +1d4 to your camp activity."
+      },
+      "restorative_3": {
+        "Name": "Greater Restorative Potion",
+        "Short": "No fatigue +1d6",
+        "Desc": "Clears daytime fatigue, adds +1d6 at camp, and reduces 1 level of exhaustion."
+      }
+    },
+    "Badge": {
+      "Enhance": "Enhanced"
+    },
+    "EncGen": {
+      "Title": "Encounter Generator",
+      "Zone": "Zone",
+      "Threat": "Threat level",
+      "Slot": "Time of day",
+      "Filter": "Filter",
+      "FilterAll": "All",
+      "FilterBattle": "Battle",
+      "FilterCache": "Cache",
+      "FilterExploration": "Social / Hazard",
+      "Entry": "Encounter",
+      "RandomEntry": "Random (matching filter)",
+      "NoEntries": "No encounters of this type in this table (you can still open a cache directly).",
+      "PauseTrip": "Pause travel as a day encounter",
+      "PauseHintIdle": "The day hasn't started yet: it will post as a test card without blocking.",
+      "Launch": "Roll encounter",
+      "OpenCache": "Open cache",
+      "Launched": "Encounter posted to chat: {name}",
+      "GmOnly": "GM-only (test mode)"
+    }
+  }
+}

@@ -1,0 +1,189 @@
+/**
+ * Salvaciones de la expedición (deshidratación, desnutrición, calor extremo, enfermedades, tormenta) y el cansancio.
+ * El cansancio solo se aplica al fallar, y lo aplica el DM una sola vez por salvación.
+ */
+import { MODULE_ID, loc } from "./constants.mjs";
+import { card, postCard } from "./chat.mjs";
+import { getRules, isMeatgrinder } from "./settings.mjs";
+import { asGM, isAuthority, register } from "./socket.mjs";
+import { managedMessage } from "./compat.mjs";
+import { getState, log } from "./state.mjs";
+import { needsProfile } from "./needs.mjs";
+import { members } from "./toa.mjs";
+
+/** Salvaciones que dan cansancio al fallar. */
+export const EXHAUSTION_KINDS = Object.freeze(["dehydration", "malnutrition", "heat", "storm"]);
+/** Salvaciones que contagian una enfermedad al fallar. */
+export const DISEASE_KINDS = Object.freeze({ leeches: "leeches", shivering: "shivering", mist: "mist" });
+
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+const traitHas = (actor, trait, v) => {
+  const set = actor?.system?.traits?.[trait]?.value;
+  return set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false;
+};
+const heavyArmor = (actor) => ["medium", "heavy"].includes(actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value)
+  || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
+const naturalArmor = (actor) => actor?.system?.attributes?.ac?.calc === "natural";
+
+/** Contexto de las salvaciones de hoy. */
+export const saveContext = () => ({ pace: getState().plan.pace, rules: getRules(), meatgrinder: isMeatgrinder() });
+
+/**
+ * Cómo es una salvación para un actor, o null si no la necesita.
+ * @returns {{kind: string, ability: "con", dc: number, advantage: boolean, disadvantage: boolean, auto: "pass"|"fail"|null, check: boolean}|null}
+ */
+export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), meatgrinder = false } = {}) {
+  if (!actor) return null;
+  const S = rules.saves, mg = meatgrinder ? rules.meatgrinder.saves : 0;
+  const p = needsProfile(actor);
+  if (EXHAUSTION_KINDS.includes(kind) && p.exhaustionImmune) return null;
+  if (kind in DISEASE_KINDS && p.diseaseImmune) return null;
+  const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
+  const sick = kind in DISEASE_KINDS && p.diseaseAdvantage;
+  switch (kind) {
+    case "dehydration":
+      if (!p.water || traitHas(actor, "ci", "dehydration")) return null;
+      return { ...spec, dc: (pace === "fast" ? S.dehydrationFast : S.dehydration) + mg, disadvantage: heavyArmor(actor) };
+    case "malnutrition":
+      if (!p.food) return null;
+      return { ...spec, dc: S.malnutrition + mg, auto: (Number(actor.getFlag?.(MODULE_ID, "daysUnfed")) || 0) >= 5 ? "fail" : null };
+    case "heat":
+      if (!p.water) return null;
+      return { ...spec, dc: S.heat + mg, disadvantage: heavyArmor(actor), auto: p.heatAdapted ? "pass" : null };
+    case "storm": return { ...spec, dc: S.storm, check: true };
+    case "leeches": return { ...spec, dc: S.leeches, advantage: sick };
+    case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick };
+    case "mist": return { ...spec, dc: S.mist, advantage: sick };
+    case "shiveringCure": return { ...spec, dc: S.shivering };
+    case "leechesCure": return { ...spec, dc: S.leeches };
+    case "mistCure": return { ...spec, dc: S.mist };
+    default: return null;
+  }
+}
+
+/** Suma niveles de cansancio (tope 6). Solo el DM. */
+export async function addExhaustion(actor, n = 1, source = "") {
+  if (!actor || !isAuthority()) return null;
+  const cur = Number(actor.system?.attributes?.exhaustion) || 0;
+  const next = Math.min(6, Math.max(0, cur + n));
+  if (next === cur) return cur;
+  await actor.update({ "system.attributes.exhaustion": next });
+  await log("exhaustion", loc("Log.exhaustion", { name: actor.name, n: next, source: source ? loc(`Save.${source}`) : "" }));
+  return next;
+}
+
+/* -------------------------------------------- */
+/*  Tarjeta de salvaciones                      */
+/* -------------------------------------------- */
+
+function specLabel(spec) {
+  const what = spec.check ? loc("Save.Check", { dc: spec.dc }) : loc("Save.Save", { dc: spec.dc });
+  const extra = [spec.advantage ? loc("Save.Advantage") : "", spec.disadvantage ? loc("Save.Disadvantage") : "",
+    spec.auto === "fail" ? loc("Save.AutoFail") : "", spec.auto === "pass" ? loc("Save.AutoPass") : ""].filter(Boolean).join(", ");
+  return extra ? `${what} · ${extra}` : what;
+}
+
+function savesHTML(saves) {
+  const rows = saves.map((x, i) => {
+    const actor = game.actors.get(x.actorId);
+    const outcome = x.kind.endsWith("Cure") ? loc(x.success ? "Save.Better" : "Save.StillSick") : x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
+    const status = x.done
+      ? `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}${outcome ? ` · ${esc(outcome)}` : ""}</span>`
+      : `<button type="button" class="exp-btn exp-mini" data-action="exp-save" data-index="${i}" data-actor="${x.actorId}" data-kind="${x.kind}" data-tooltip="${esc(loc("Tip.card.exp-save"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
+    return `<li class="exp-save-row"><span class="exp-name">${esc(actor?.name ?? "—")}</span><span class="exp-save-kind"><strong>${esc(loc(`Save.${x.kind}`))}</strong><small>${esc(x.label)}</small></span>${status}</li>`;
+  }).join("");
+  const pending = saves.some(x => !x.done);
+  return card({ icon: "fa-solid fa-heart-pulse", kind: "saves", tone: "danger", title: loc("Save.Title"), subtitle: loc("Save.Subtitle"),
+    body: `<ul class="exp-saves">${rows}</ul>`,
+    buttons: pending ? [{ action: "exp-save-all", label: loc("Save.RollAll"), icon: "fa-solid fa-dice", gmOnly: true }] : [] });
+}
+
+/**
+ * Publica la tarjeta con las salvaciones pendientes. Omite a quien no la necesita.
+ * @param {{actorId: string, kind: string}[]} list
+ */
+export async function requestSaves(list, ctx = saveContext()) {
+  const saves = [];
+  for (const { actorId, kind } of list) {
+    const spec = saveSpec(kind, game.actors.get(actorId), { ...saveContext(), ...ctx });
+    if (!spec) continue;
+    saves.push({ actorId, kind, label: specLabel(spec), done: false, success: null, total: null });
+  }
+  if (!saves.length) return null;
+  return postCard(savesHTML(saves), { flags: { kind: "saves", saves } });
+}
+
+/** Tira una salvación (en el cliente del dueño) y manda el resultado al DM. */
+export async function rollSave(actorId, kind, { messageId = null, index = null } = {}) {
+  const actor = game.actors.get(actorId);
+  const spec = saveSpec(kind, actor, saveContext());
+  if (!spec) return null;
+  let success, total = null;
+  if (spec.auto) success = spec.auto === "pass";
+  else {
+    const fn = spec.check ? "rollAbilityCheck" : "rollSavingThrow";
+    const rolls = await actor[fn](
+      { ability: "con", target: spec.dc, advantage: spec.advantage || undefined, disadvantage: spec.disadvantage || undefined },
+      { configure: false },
+      managedMessage({ data: { flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) } })
+    );
+    total = rolls?.[0]?.total ?? 0;
+    success = total >= spec.dc;
+  }
+  const result = { actorId, kind, success, total, dc: spec.dc, messageId, index };
+  await asGM("saveResult", result);
+  return result;
+}
+
+/** Lado del DM: aplica el resultado una sola vez. */
+async function onSaveResult({ actorId, kind, success, total, messageId, index }, from) {
+  const actor = game.actors.get(actorId);
+  const user = game.users.get(from);
+  if (!actor || !(user?.isGM || actor.testUserPermission(user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
+  const message = messageId ? game.messages.get(messageId) : null;
+  if (message) {
+    const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
+    const i = index ?? saves.findIndex(x => x.actorId === actorId && x.kind === kind && !x.done);
+    if (i < 0 || saves[i]?.done) return false;
+    Object.assign(saves[i], { done: true, success, total });
+    await message.update({ content: savesHTML(saves), [`flags.${MODULE_ID}.saves`]: saves });
+  }
+  await log("save", loc(success ? "Log.saveOk" : "Log.saveFail", { name: actor.name, kind: loc(`Save.${kind}`), total: total ?? "—" }));
+  if (!success && EXHAUSTION_KINDS.includes(kind)) await addExhaustion(actor, 1, kind);
+  if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
+  Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success);
+  return true;
+}
+
+/** Tirar todas las pendientes de una tarjeta (DM). */
+async function rollAll(message) {
+  const saves = message.flags?.[MODULE_ID]?.saves ?? [];
+  for (const [i, x] of saves.entries()) if (!x.done) await rollSave(x.actorId, x.kind, { messageId: message.id, index: i });
+}
+
+/** Tormenta: quien sigue a pie gana 1 nivel y hace la prueba de Constitución CD 10. */
+export async function onStormGo() {
+  if (!isAuthority()) return;
+  const list = [];
+  for (const actor of members()) {
+    if (!saveSpec("storm", actor)) continue;
+    await addExhaustion(actor, 1, "storm");
+    list.push({ actorId: actor.id, kind: "storm" });
+  }
+  return requestSaves(list);
+}
+
+export function initSaves() {
+  register("saveResult", onSaveResult);
+  Hooks.on(`${MODULE_ID}.stormGo`, onStormGo);
+  Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
+    if (action === "exp-save") await rollSave(button.dataset.actor, button.dataset.kind, { messageId: message.id, index: Number(button.dataset.index) });
+    else if (action === "exp-save-all" && game.user.isGM) await rollAll(message);
+  });
+  Hooks.on("renderChatMessageHTML", (message, html) => {
+    const root = html instanceof HTMLElement ? html : html?.[0];
+    for (const b of root?.querySelectorAll?.('.exp-card [data-action="exp-save"]') ?? []) {
+      if (!game.actors.get(b.dataset.actor)?.isOwner) b.remove();
+    }
+  });
+}

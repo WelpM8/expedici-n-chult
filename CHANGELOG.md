@@ -1,0 +1,152 @@
+## 1.12.1
+- **Integración ampliada con Heridas Graves (`scripts/camp.mjs`, `scripts/apps/camp-app.mjs`)**: al elegir *Atender heridos*, el campamento muestra cuántas heridas activas tiene el grupo y, al confirmar o abrir el botiquín, enfoca directamente la clínica en el primer compañero herido.
+
+## 1.12.0
+- **Aviso de guardias vacías en Campamento**: si queda algún turno de guardia sin vigías antes de resolver la noche, la ventana muestra una advertencia clara.
+- **Estado de vigilancia y sigilo en Marcha de hoy**: nueva barra en la cabecera con el umbral de encuentros actual (16/18 o +2 con *Pasar sin rastro*) y la Percepción pasiva efectiva del mejor vigía.
+- **Alquimia avanzada modular (`campBrewTier2`, activada por defecto)**: quienes tengan competencia con *Útiles de herbolario* o *Suministros de alquimista* y al menos 2 hierbas medicinales pueden destilar pociones de **tier 2 (Normal)** a CD 15.
+- **Documentación y pruebas**: `README.md` actualizado a v1.12.0, página de historial en el manual interno puesta al día y nueva suite de pruebas automáticas en `tests/run-tests.mjs`.
+
+## 1.11.0
+- **Manuales y diario de reglas renovados**: actualización visual unificada (`.exp-man-hero`, `.exp-man-table`, `.exp-man-callout`) en las 22 páginas de `journal/reglas-de-viaje-chult-v3.json` y en el compendio `expedicion-chult.manual`, incluyendo página de *Historial de actualizaciones* dentro del propio manual.
+- **Vista previa de orientación modular (`navPreview`, activada por defecto)**: el panel del DM muestra bajo el orientador la CD estimada, la reducción del cartógrafo, el aviso de tormenta y la ventaja por hexágono revisitado (desactivable en *Reglas de la expedición* y apagada en el preajuste oficial).
+- **Alquimia de campamento modular (`campBrew`, activada por defecto)**: nueva actividad *Destilar poción menor* (Naturaleza o Medicina CD 12, con ventaja usando 1 hierba medicinal) para preparar una poción menor de Explorador, Vigía o Reconstituyente.
+- **Diagnóstico del compendio de objetos (`objetos`)**: la ventana de diagnóstico comprueba que `expedicion-chult.objetos` contenga las 9 pociones de expedición y permite repararlo con un clic (`syncItemsPack`).
+- **Correcciones y pulido**: corregida la importación de `needsFor` en la ventana del campamento, añadido el bono de *Poción del explorador* al resultado y tarjeta de orientación, y añadidos estilos CSS específicos para la vista previa, chips de campamento y selector de alquimia.
+
+## 1.10.0
+- **Pociones de expedición (8 h / turno)**: nuevas pociones del **Explorador**, **Vigía** y **Reconstituyente** en 3 tiers (Común, Poco común y Rara), con aparición en alijos y botín extra y botones rápidos en Marcha y Campamento.
+- **Cartógrafo mejorado**: escala con pericia en Supervivencia y competencia con útiles de cartógrafo (`-1` extra), y otorga ventaja en orientación al volver a hexágonos ya visitados.
+- **Conjuros de viaje y campamento**: botones rápidos para **Pasar sin rastro** en Marcha (`+2` al umbral de encuentros) y **Pequeña choza de Leomund** / **Alarma** en Campamento.
+- **Pulido visual**: etiquetas de bonos activos en cada fila antes de tirar y aviso de comida fresca sobrante antes de cerrar el campamento.
+
+# Cambios
+
+## 1.9.0
+
+- **Tiradas durante la marcha (`scripts/apps/march-app.mjs`, `scripts/camp.mjs`, `scripts/apps/panel.mjs`)**: al empezar el día (`PHASE.TRAVEL`), la ventana *Marcha de hoy* (accesible también desde el panel de viaje) muestra el botón **Tirar** y el resultado directamente en el momento, además del botón **Tirar por los ausentes** para el DM. *Campamento* muestra un resumen previo de lo ya conseguido durante el día y conserva la línea de marcha sólo como respaldo si alguien olvidó tirar.
+- **Ayuda modular en actividades de día (`scripts/day.mjs`, `scripts/data/rules.mjs`, `scripts/apps/rules-app.mjs`)**: nuevo rol único **Ayuda: …** para apoyar a quien forrajea, caza, busca agua, alijos o hierbas, con selector modular de dado escalable en *Reglas de la expedición* (`total`: `+2→1d4…+8→1d10`; `profMod`: sólo competentes por modificador; `legacy`: `1d6` o `1d6 + BC`; `fixed`: `1d6`), sin vigilar y con cansancio nocturno configurable.
+- **Potenciar característica y vigías (`scripts/provisions.mjs`, `scripts/march.mjs`, `scripts/encounters.mjs`)**: quienes tengan *Potenciar característica* (*Enhance Ability*) preparado pueden lanzarlo desde *Marcha de hoy* (gastando un espacio de nivel 2+) para anular la desventaja de marcha de un compañero; y las tarjetas de encuentro de día avisan si nadie eligió *Vigila*.
+
+## 1.8.2
+
+- **El manual se pone al día sin pisarse con otros módulos** (`scripts/pack-lock.mjs` nuevo): al cargar, varios módulos abren y cierran sus compendios a la vez reescribiendo el mismo ajuste del mundo, y uno podía volver a bloquear el compendio de otro a mitad del trabajo. Ahora esas escrituras van en una cola común y, si otro módulo lo bloquea igualmente, se abre otra vez y se reintenta.
+- Prueba: `node tests/pack-lock.test.mjs`.
+
+## 1.8.1
+
+- **Aviso al abrir un alijo** (`expedicion-chult.cacheOpened`): al terminar «Abrir alijo» —del campamento o del encuentro «Alijo abandonado»— y después de la tarjeta del resultado, el cliente del DM avisa a otros módulos con la tirada, la picadora, quién se quedó el alijo, la zona, el terreno y el día. Las tablas y el reparto no cambian.
+- **Armas y Armaduras Ampliadas** (1.59.0 o posterior) lo usa para añadir hallazgos de su arsenal a los alijos. README y manual al día.
+- Primera prueba automática del módulo: `node tests/cache-hook.test.mjs`.
+
+## 1.8.0
+
+- **Dotes y rasgos del campamento** (se reconocen en la hoja por su nombre; ajuste para apagarlo):
+  - **Chef** y **Ambrosía**: actividad de noche «Cocinar golosinas» / «Preparar ambrosía dichosa» (una hora, sin tirada) y otra tanda sola al terminar el descanso largo. Las golosinas van al inventario como consumibles (acción adicional, PG temporales; la ambrosía da además inmunidad a Asustado, que se va con los PG) y se estropean solas: las de la noche al amanecer, las del alba al acampar.
+  - **Comida del descanso corto**: al descansar corto desde la hoja, tarjeta con los comensales: +1d8 PG (Ambrosía: +1d8 + Sab/Car) a quien gastó Dados de Golpe, hasta 4 + BC. La Ambrosía tiene el botón **Canalizar Divinidad**: +2 × nivel de clérigo a cada comensal y cura sus enfermedades del módulo.
+  - **Mantenimiento** del constructo: línea propia en el campamento (no ocupa la actividad) con quién lo hace (competente con herramientas de herrero, carpintero u hojalatero). Al amanecer, con descanso largo, paga 5 po de su bolsa; sin mantenimiento no recupera Dados de Golpe ni agotamiento y sube una fase de **desgaste** con su efecto (CA, velocidad, desventajas). En la fase 6, aviso sólo al DM.
+- Guía de actividades y manual (página nueva «Dotes y rasgos del campamento»).
+
+## 1.7.0
+
+- **Cansancio de noche**: quien recoge algo de día (forrajear, cazar, agua, alijos, hierbas) hace su actividad del campamento **con desventaja**. Orientar, ayudar, cartografiar, vigilar o nada no cansan. Ya **se puede repetir** de noche la actividad del día (cansado).
+- **Cartógrafo de hoy**: «Cartografía» baja la CD de orientación **del mismo día** en 2, y además en su bonificador de competencia si es competente en Supervivencia (antes ayudaba al día siguiente). La tarjeta de orientación lo dice.
+- **Tarjetas de actividad**: cada tirada de actividad, de día y de noche, saca una tarjeta en el chat para todos con la tirada contra la CD, lo conseguido (o el alijo) y el motivo de la desventaja.
+- **Bayas del bien (alternativa)**, actividad del campamento para quien tenga el conjuro preparado y un espacio: Naturaleza o Supervivencia contra la CD de forrajear para encontrar bayas frescas. Éxito: lanza el conjuro (su espacio más bajo) y salen 10 bayas. Fallo: no gasta nada. **1 natural**: lanza el conjuro sobre «bayas» malas que no alimentan, y el DM recibe en secreto qué son (1d2): venenosas (CON CD 11 o envenenado 1 hora) o fruta del mono danzarín (CON CD 14 o baila 1 minuto). Es regla añadida: se apaga en Reglas de la expedición.
+- **Explorar los alrededores**: con competencia en la habilidad con la que buscó, el 1d20 del alijo va con ventaja.
+- **¿Qué hace cada actividad?**: desplegable en las ventanas de la marcha y del campamento con la tirada, la CD de hoy, lo que se consigue y las notas (cansancio, una persona por actividad, comida fresca), para los jugadores.
+- Manual al día.
+
+## 1.6.0
+
+- **Ventana «Marcha de hoy»**: como la del campamento, pero de día. Se abre a todos en cada amanecer (y con el botón del panel); cada jugador elige qué hace su personaje mientras caminan, el DM por los PNJ y los ausentes. «Empezar el día» cierra las elecciones; quien no elija, vigila.
+- **Actividades de la marcha nuevas**: Caza al paso, Busca agua, Busca alijos y Recoge hierbas (Heridas Graves), además de forrajear. Vigilar y Nada pueden hacerlo varios; lo demás, **una persona cada una** (sale ocupado para los demás con su nombre). Las de recoger se tiran al acampar, **con desventaja si viajaron y sin ella si se quedaron**, y no se pueden repetir esa noche. Con ritmo rápido no hay.
+- **Quién participa** («Hace actividades» en «El grupo»): por defecto las bestias del grupo (monturas, dinosaurios) no tienen roles, actividades ni guardias; un clic lo cambia para cualquiera.
+- **Pienso** en la reserva: los animales comen pienso según su tamaño; si falta, comen comida normal, el doble. Al cargar desde los inventarios se reconoce «pienso», «forraje», «feed» y «fodder».
+- **Motivo de la desventaja**: las tiradas del campamento y sus resultados dicen por qué van con desventaja (tormenta, en marcha o la hoja: cansancio u otra condición).
+
+## 1.5.0
+
+- **Plan del día con sentido.** Los roles de la marcha son Vigila, **Ayuda al orientador**, **Forrajea**, Cartografía y Nada («Rastrea», que no hacía nada, desaparece).
+  - **Ayuda al orientador**: suma 1d6 a la orientación, más su bonificador de competencia si es competente en Supervivencia. Si ayudan varios, sólo cuenta el que más suma. La tarjeta de orientación lo dice.
+  - **Forrajeo en marcha**: quien tenga «Forrajea» tira además en el campamento Supervivencia **con desventaja** (no a ritmo rápido ni el día en el sitio) y gana lo mismo que forrajear; luego puede hacer otra actividad, pero no volver a forrajear. El DM la tira por los ausentes.
+- **Quedarse hoy**: visto el clima, y hasta dar el primer paso, el panel ofrece quedarse; el día pasa a ser un día en el sitio y, si la orientación ya había fallado, no cuenta.
+- **Comida fresca**: lo cazado, pescado o forrajeado se come esa noche (antes que la reserva) y lo que sobra se estropea; el agua sí se guarda. La cena lo dice.
+- **Magia del campamento**: los conjuros de agua y comida que el personaje conoce pero no tiene preparados salen con el aviso «No preparado: prepáralo en la hoja», y se reconocen más nombres de Crear o destruir agua.
+- Las tres reglas nuevas son reglas añadidas: se apagan en Reglas de la expedición (el preajuste oficial las apaga).
+
+## 1.4.0
+
+- **Ungüento e incienso repelente**, por separado (regla de la casa):
+  - La reserva tiene **Ungüento** (aplicaciones) e **Incienso** (bloques). Al cargar desde los inventarios, un frasco de ungüento son **20 aplicaciones** (o las que le queden si el objeto lleva usos) y cada bloque de incienso, 1. Los alijos de repelente dan frascos de 20.
+  - **Al empezar el día**, la ventana «Ungüento repelente» pregunta quién se lo pone (en automático se lo ponen los que alcance). Gasta 1 aplicación por personaje y pone el efecto «Ungüento repelente».
+  - **Al acampar**, el DM marca «Encender un bloque de incienso esta noche». Un bloque cubre todo el campamento y pone el efecto «Incienso repelente»; la cena lo dice.
+  - **Al amanecer**, tira contra el mal de los temblores quien no lleve el ungüento. **Sin incienso no hay descanso largo** (ni las salvaciones de curación que van con él); la tarjeta del alba lo avisa. Se puede apagar en los ajustes.
+  - Los efectos no salen en el token y se quitan solos al amanecer.
+- Manual (página nueva «Ungüento e incienso repelente») y reglas de viaje al día.
+
+## 1.3.1
+
+- El panel, el campamento y el diagnóstico ya no pasan del alto de la pantalla: si no cabe todo, sale la barra para subir y bajar.
+- La bienvenida de la primera vez sale encima del panel, no detrás.
+
+## 1.3.0
+
+- **Más claro de usar.** Una línea de guía bajo la cabecera del panel dice siempre qué toca ahora; el **?** abre la página del manual de ese momento; todos los botones (también los de las tarjetas del chat y el campamento) explican lo que hacen al pasar el ratón. La primera vez, una bienvenida para el DM.
+- **Diagnóstico de la expedición** (Herramientas y ajustes del módulo): comprueba la aventura, el mapa, el grupo principal y su token, los miembros, el orientador, la reserva de hoy, las tablas, el compendio, Rest Recovery y si hay una acción atascada, y arregla con un clic lo que se puede (poner el token en Puerto Nyanzaru, marcar el grupo principal, crear tablas, rellenar el compendio, pausar Rest Recovery, soltar la acción).
+- **Destino y ruta**: elige un lugar del mapa o un hexágono; el panel dice cuántos hexágonos y días faltan y resalta la flecha del camino (por tierra, sin cruzar el mar; en canoa, por el agua). **Avanzar por la ruta** mueve solo y se para con un encuentro, al llegar o al acabarse los hexágonos. Tarjeta de llegada.
+- **Lugares del mapa**: al entrar en un hexágono con una nota del mapa, el DM recibe su tarjeta con el enlace.
+- **Rastro** del camino de cada día dibujado en el mapa de Chult (sólo el DM, todos o nadie).
+- **Deshacer el último hexágono.**
+- **Encuentros**: distancia según el terreno (tabla de la DMG) en la tarjeta, y **Colocar criaturas**: lee los actores que enlaza la página del apéndice B, tira cuántas, y las pone ocultas alrededor del centro de la escena del combate (usa el actor del mundo o lo importa una vez a «Expedición: criaturas»).
+- **Textos para leer** nuevos al amanecer, al final de la marcha, perdidos y en la cena, según la zona (jungla, jungla profunda, ríos y lagos, costa, pantano, montaña, terreno abierto, ruinas); el mismo todo el día y nunca dos días seguidos. En español y en inglés.
+- **Resumen de la expedición**: cifras de cada día (hexágonos, encuentros, comida, agua, lluvia, magia, cansancio, enfermedades, alijos, días perdidos), tarjeta para el DM y una página en el diario que se pone al día cada amanecer.
+- Crear o destruir agua lanzado para **destruir** ya no suma agua.
+- La orientación secreta tiene en cuenta también las ventajas y desventajas de Midi-QOL en la hoja.
+
+## 1.2.0
+
+- **El día automático ya no se queda parado.** Si el amanecer se corta (un error, una recarga, un dado 3D que no termina), el botón pasa a «Terminar el amanecer» y lo acaba entero; antes iba de paso en paso. La orientación secreta la tira el DM sin pasar por la tirada de dnd5e: nada en el chat y ningún aviso de otros módulos que la detenga (con la Supervivencia del orientador, sus bonos con dados y sus desventajas). Las animaciones de dados tienen un máximo de 10 s, la tirada del jugador de 90 s, y una acción atascada se puede soltar desde el panel.
+- **Editor de días**: clic en el día del panel para retroceder o avanzar; la Maldición de la Muerte de cada personaje queda en −1 por día. Con calendario, puede mover también la fecha.
+- **El grupo: necesidades y protecciones**, leídas de cada hoja: constructos y no muertos (también por raza), forjados, autognomos, renacidos, anillo de sustento, amuleto de salud, Salud divina, Pureza de cuerpo, inmunidad al cansancio y resistencia al fuego. Comer y beber van por separado. El DM lo corrige con un clic.
+- **Magia y objetos de supervivencia**: Crear o destruir agua (10 gal por nivel), Crear comida y agua, Bayas del bien, Purificar comida y bebida, jarra de agua infinita y jarra alquímica; desde la ventana del campamento o desde la hoja. La comida mágica se come primero y lo que sobra se estropea.
+- **Rest Recovery**: aviso y pausa de su comida y agua mientras dura la expedición (se devuelve igual).
+- **Inventarios**: «Cargar desde los inventarios» enseña cada objeto con su conversión y se carga lo marcado (raciones = días, comida y bebida de dnd5e 6.1 por peso, odres, jarras y barriles de agua). Nuevo «Devolver a los inventarios».
+- **Herramientas**: cancelar el día de hoy, borrar el historial por partes, deshacer con una copia de seguridad y quitar del grupo a los miembros que ya no existen.
+- **Compendio «Manual y reglas»** con el manual del módulo y el journal de reglas v3.
+- Foundry 14: modos de mensaje nuevos sin avisos de obsoleto.
+
+## 1.1.1
+
+- Sin iconos junto al token: se quita el botón de la expedición del HUD del token del grupo (el panel se abre desde el panel de Chult, el calendario, la macro o el atajo).
+- La macro «Open Adventure Tracker» de la aventura también abre la Expedición cuando está activado «Sustituir el Rastreador de Aventuras».
+
+## 1.1.0
+
+- HUD de Chult: zona, clima completo, día y fase, reserva con los días que da, y el grupo con su cansancio, enfermedades y heridas graves. Las CD de la zona y el objetivo de encuentro, solo para el DM. Ajuste para lo que ven los jugadores.
+- Perdidos: los jugadores ya no ven el terreno ni la amenaza del hexágono real en el panel de la aventura.
+- Dice So Nice: dados temáticos por tipo de tirada y los del clima a la vista de toda la mesa cuando su tarjeta es pública.
+- Inspiración Heroica: las tiradas de la expedición ya no ofrecen «repetir desde el chat» (el resultado ya estaba aplicado y se gastaba la inspiración para nada).
+- Gestas: un 20 natural en el campamento da inspiración (regla añadida que se apaga).
+- Mal de los temblores: desventaja real también sin Midi-QOL (y con Automated Conditions 5e).
+- Corregido: explorar por un personaje ausente que encontraba un alijo no lo anunciaba al DM.
+- Journal de reglas: secciones «El HUD de Chult» y «Con otros módulos».
+
+## 1.0.0
+
+Primera versión completa.
+
+- Panel del DM con un botón por fase: Empezar el día → brújula → Final del viaje → Resolver campamento → Amanecer, con corrección manual de todo.
+- Clima con temperatura (húmedo, muy caluroso, calor abrasador) y niebla matinal; tarjeta con el texto para leer y sus efectos.
+- Zonas con su CD: jungla costera, jungla y jungla profunda según la distancia a la costa, y el resto de terrenos de la aventura.
+- Orientación secreta, grupo perdido con el d6 secreto, canoas, ritmo rápido y lento, cartógrafo.
+- Encuentros de mañana, tarde y noche con quién los detecta, el turno de guardia, ruido de los cazadores y anti-saturación; tablas nuevas de jungla costera, jungla y jungla profunda.
+- Ventana de campamento para los jugadores: cazar, pescar, forrajear, buscar agua, montar campamento, explorar, hierbas y atender heridos (con Heridas Graves).
+- Reserva de agua y comida del grupo, recolectores de lluvia, hervir el agua, reparto y salvaciones que aplican el cansancio solo al fallar.
+- Mal de los temblores, sanguijuelas de la garganta y fiebre de la bruma azul como efectos en la ficha (con Midi-QOL, desventajas reales).
+- Alijos con objetos de Heridas Graves, de la aventura y del SRD.
+- Modo picadora de carne.
+- Diario de la expedición automático.
+- Ventana «Reglas de la expedición» con el preajuste «Solo reglas oficiales».
+- Journal de reglas v2 (22 páginas).
+- Corregido: el encuentro nocturno se tira dentro de «Resolver campamento» (antes salía de un gancho y podía llegar después de la tarjeta de la cena o perderse si el DM recargaba).

@@ -1,0 +1,61 @@
+/**
+ * Sección del panel «El grupo»: qué necesita cada miembro (comida, agua) y qué le protege (enfermedades,
+ * cansancio, calor), con lo detectado en su hoja. Un clic cambia lo detectado; otro lo devuelve a automático.
+ */
+import { MODULE_ID, loc } from "../constants.mjs";
+import { NEED_KEYS, needsProfile, setNeedOverride } from "../needs.mjs";
+import { members } from "../toa.mjs";
+import { PANEL_SECTIONS } from "./panel.mjs";
+import { pauseRestRecovery, restRecoveryClash, restoreRestRecovery } from "../provisions.mjs";
+import { getSetting } from "../settings.mjs";
+
+const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+const ICONS = { food: "fa-drumstick-bite", water: "fa-droplet", diseaseImmune: "fa-shield-virus", exhaustionImmune: "fa-bed", heatAdapted: "fa-temperature-high", acts: "fa-person-hiking" };
+
+function chip(actor, key, p) {
+  const value = !!p[key];
+  const why = (p.sources?.[key] ?? []).filter(Boolean);
+  const state = loc(`Needs.${key}.${value ? "yes" : "no"}`);
+  const tip = [state, p.overridden[key] ? loc("Needs.Manual") : why.length ? loc("Needs.Detected", { what: why.join(", ") }) : loc("Needs.Auto"), loc("Needs.Click")].join(" · ");
+  return `<button type="button" class="exp-need ${value ? "on" : "off"}${p.overridden[key] ? " manual" : ""}" data-action="panelAction" data-key="need"`
+    + ` data-need-actor="${actor.id}" data-need="${key}" data-tooltip="${esc(tip)}" aria-label="${esc(state)}"><i class="fa-solid ${ICONS[key]}"></i></button>`;
+}
+
+export function needsSection() {
+  const list = members();
+  if (!list.length) return "";
+  const rows = list.map(a => {
+    const p = needsProfile(a);
+    const note = !p.food && !p.water ? `<small>${esc(loc("Needs.NoNeeds"))}</small>` : "";
+    return `<li class="exp-needs-row"><span class="exp-name">${esc(a.name)}${note}</span><span class="exp-needs-chips">${NEED_KEYS.map(k => chip(a, k, p)).join("")}</span></li>`;
+  }).join("");
+  const special = list.some(a => { const p = needsProfile(a); return !p.food || !p.water || p.diseaseImmune || p.exhaustionImmune || p.heatAdapted; });
+  return `<details class="exp-plan exp-needs"${special ? " open" : ""}><summary>${esc(loc("Needs.Title"))}</summary>`
+    + `<p class="exp-hint">${esc(loc("Needs.Hint"))}</p><ul class="exp-needs-list">${rows}</ul></details>`;
+}
+
+/** Aviso de Rest Recovery (si gasta comida y agua) o nota de que está en pausa. */
+export function restRecoverySection() {
+  if (restRecoveryClash()) return `<div class="exp-warn exp-rr"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>${esc(loc("Magic.RR.Title"))}</strong>`
+    + `<p>${esc(loc("Magic.RR.Body"))}</p><button type="button" class="exp-btn exp-mini" data-action="panelAction" data-key="rrPause" data-tooltip="${esc(loc("Tip.rrPause"))}"><i class="fa-solid fa-pause"></i> ${esc(loc("Magic.RR.Pause"))}</button></div></div>`;
+  if (getSetting("rrBackup")) return `<p class="exp-hint exp-rr"><i class="fa-solid fa-circle-pause"></i> ${esc(loc("Magic.RR.PausedNote"))} `
+    + `<button type="button" class="exp-link" data-action="panelAction" data-key="rrRestore" data-tooltip="${esc(loc("Tip.rrRestore"))}">${esc(loc("Magic.RR.Restore"))}</button></p>`;
+  return "";
+}
+
+export function registerNeedsSection() {
+  if (!PANEL_SECTIONS.includes(restRecoverySection)) PANEL_SECTIONS.push(restRecoverySection);
+  if (!PANEL_SECTIONS.includes(needsSection)) PANEL_SECTIONS.push(needsSection);
+  Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
+    if (key === "rrPause") await pauseRestRecovery();
+    else if (key === "rrRestore") await restoreRestRecovery();
+  });
+  Hooks.on(`${MODULE_ID}.panelAction`, async (key, target) => {
+    if (key !== "need") return;
+    const actor = game.actors.get(target.dataset.needActor);
+    const need = target.dataset.need;
+    if (!actor || !NEED_KEYS.includes(need)) return;
+    const p = needsProfile(actor);
+    await setNeedOverride(actor, need, p.overridden[need] ? null : !p[need]);
+  });
+}

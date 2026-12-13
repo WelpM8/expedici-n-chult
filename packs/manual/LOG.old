@@ -1,0 +1,8 @@
+2026/12/12-10:51:35.712 52c4 Recovering log #150
+2026/12/12-10:51:35.721 52c4 Delete type=0 #150
+2026/12/12-10:51:35.721 52c4 Delete type=3 #148
+2026/12/12-11:14:28.940 479c Level-0 table #155: started
+2026/12/12-11:14:28.940 479c Level-0 table #155: 0 bytes OK
+2026/12/12-11:14:28.944 479c Delete type=0 #153
+2026/12/12-11:14:28.945 479c Manual compaction at level-0 from '!journal!expManual0000000' @ 72057594037927935 : 1 .. '!journal.pages!expRules00000000.zyw8GOuLfafi1Jrp' @ 0 : 0; will stop at (end)
+2026/12/12-11:14:28.945 479c Manual compaction at level-1 from '!journal!expManual0000000' @ 72057594037927935 : 1 .. '!journal.pages!expRules00000000.zyw8GOuLfafi1Jrp' @ 0 : 0; will stop at (end)

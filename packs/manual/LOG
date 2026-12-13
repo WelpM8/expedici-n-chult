@@ -1,0 +1,8 @@
+2026/12/12-14:02:51.038 26a4 Recovering log #154
+2026/12/12-14:02:51.049 26a4 Delete type=0 #154
+2026/12/12-14:02:51.049 26a4 Delete type=3 #152
+2026/12/12-15:33:45.356 23cc Level-0 table #159: started
+2026/12/12-15:33:45.357 23cc Level-0 table #159: 0 bytes OK
+2026/12/12-15:33:45.361 23cc Delete type=0 #157
+2026/12/12-15:33:45.369 23cc Manual compaction at level-0 from '!journal!expManual0000000' @ 72057594037927935 : 1 .. '!journal.pages!expRules00000000.zyw8GOuLfafi1Jrp' @ 0 : 0; will stop at (end)
+2026/12/12-15:33:45.369 23cc Manual compaction at level-1 from '!journal!expManual0000000' @ 72057594037927935 : 1 .. '!journal.pages!expRules00000000.zyw8GOuLfafi1Jrp' @ 0 : 0; will stop at (end)

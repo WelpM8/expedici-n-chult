@@ -1,0 +1,56 @@
+/**
+ * CD de las tiradas del viaje según la zona, el ritmo, el clima, el cartógrafo y la picadora de carne.
+ */
+import { RAINY, WATER_ZONES, loc } from "./constants.mjs";
+
+const BASE = {
+  nav: (z) => z.nav,
+  forage: (z) => z.forage,
+  hunt: (z) => z.hunt,
+  water: (z) => z.water
+};
+
+/**
+ * @param {"nav"|"forage"|"hunt"|"fish"|"water"|"explore"|"boil"} kind
+ * @param {{zone: string, pace?: string, weather?: object, cartographer?: boolean, rules: object, meatgrinder?: boolean}} ctx
+ * @returns {{dc: number, advantage: boolean, disadvantage: boolean, parts: {label: string, value: number}[]}|null}
+ */
+export function computeDC(kind, { zone, pace = "normal", weather = {}, cartographer = false, rules, meatgrinder = false, brewTier = 1 } = {}) {
+  const z = rules.zones[zone];
+  const extras = rules.extras ?? {};
+  const rainy = RAINY.includes(weather.sky);
+  const storm = weather.sky === "storm";
+  let base;
+  if (kind === "fish") base = WATER_ZONES.includes(zone) ? z?.hunt : null;
+  else if (kind === "explore") base = rules.saves.explore;
+  else if (kind === "boil") base = (weather.sky === "heavy" || storm) && extras.boilCheck ? rules.saves.boil : null;
+  else if (kind === "brew") base = extras.campBrew !== false ? (brewTier === 2 ? 15 : 12) : null;
+  else base = z ? BASE[kind]?.(z) : null;
+  if (base == null) return null;
+
+  const parts = [{ label: kind === "explore" || kind === "boil" || kind === "brew" ? loc(`DC.Base.${kind}`) : loc(`Zone.${zone}`), value: base }];
+  const add = (key, value) => { if (value) parts.push({ label: loc(`DC.Mod.${key}`), value }); };
+  let disadvantage = false;
+
+  if (kind === "nav") {
+    if (pace === "slow") add("slow", rules.mods.slow);
+    if (pace === "fast") add("fast", rules.mods.fast);
+    if (weather.fog && extras.fog) add("fog", rules.mods.fog);
+    // El cartógrafo: un número (lo que baja hoy, con su competencia) o, como antes, `true` = el modificador de las reglas.
+    if (cartographer && extras.cartographer) add("cartographer", typeof cartographer === "number" ? cartographer : rules.mods.cartographer);
+    if (storm) disadvantage = true;
+  }
+  if (kind === "water") {
+    if (rainy) add("rainWater", rules.mods.rainWater);
+    else if (["hot", "scorching"].includes(weather.temp) && extras.temperature) add("heatWater", rules.mods.heatWater);
+  }
+  if (kind === "forage") {
+    if (weather.temp === "scorching" && extras.temperature) add("scorching", rules.mods.scorchingForage);
+    if (storm && extras.stormForage) disadvantage = true;
+  }
+  if ((kind === "hunt" || kind === "fish") && storm && extras.stormForage) disadvantage = true;
+  if (meatgrinder) add("meatgrinder", rules.meatgrinder.dc);
+
+  const dc = Math.max(0, parts.reduce((s, p) => s + p.value, 0));
+  return { dc, advantage: false, disadvantage, parts };
+}
