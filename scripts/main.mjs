@@ -19,6 +19,7 @@ import { register } from "./socket.mjs";
 import { initSaves, requestSaves, rollSave } from "./saves.mjs";
 import { resolveCamp } from "./consume.mjs";
 import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
+import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
 import { RulesApp, openRules } from "./apps/rules-app.mjs";
 import { initHud, replaceTrackerMacro } from "./hud.mjs";
@@ -97,6 +98,7 @@ Hooks.once("init", () => {
   registerManual();
   registerItemsPack();
   initDiseases();
+  initDiseaseCare();
   initFeats();
   initRepellent(); // después de las enfermedades: quita los efectos cuando ya se han hecho las salvaciones
   initHud();

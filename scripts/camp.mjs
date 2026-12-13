@@ -17,6 +17,7 @@ import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
+import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { nurseDC, sickMembers } from "./diseases.mjs";
 
 /**
@@ -58,6 +59,12 @@ export function partyWoundSummary(list = members()) {
 }
 export const hgActive = () => !!game.modules.get("heridas-graves")?.active;
 
+/** Abre la pestaña Enfermedades de la clínica de HG con el primer enfermo del grupo. */
+export function openSickClinic(healer) {
+  const patient = sickMembers()[0] ?? null;
+  return openHGClinic({ healer, ...(patient ? { patient } : {}), tab: "afflictions" });
+}
+
 /** Contexto del campamento de hoy. */
 export function campContext(s = getState()) {
   return {
@@ -85,6 +92,8 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
 export function activityDC(key, ctx) {
   const a = ACTIVITIES[key];
   if (a?.dc === "nurse") {
+    // Con Heridas Graves no hay tirada de grupo: se trata a cada enfermo en la clínica.
+    if (hgCare()) return null;
     const dc = nurseDC(ctx?.rules ?? getRules());
     return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.nurse"), value: dc }] } : null;
   }
@@ -173,6 +182,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const brewTier = brewTarget?.endsWith("_2") ? 2 : 1;
   const info = activityDC(key, { ...ctx, brewTier });
   if (key === "camp" && !info) return { ...res, boil: true };
+  if (key === "nurse" && hgCare()) return { ...res, hg: true };
   if (!a.skill || !info) return res;
   if (a.requires === "goodberry" && !berryReady(actor)) throw new Error(loc("Errors.noBerrySpell"));
   const skill = skillFor(actor, a);
@@ -335,8 +345,9 @@ export async function rollMine(actorId) {
   if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
   if (key === "tend") {
     const { firstPatient } = partyWoundSummary();
-    game.modules.get("heridas-graves")?.api?.openClinic?.(firstPatient ? { healer: actor, patient: firstPatient, tab: "wounds" } : { healer: actor });
+    openHGClinic(firstPatient ? { healer: actor, patient: firstPatient, tab: "wounds" } : { healer: actor });
   }
+  if (key === "nurse" && result.hg) openSickClinic(actor);
   return result;
 }
 
@@ -487,7 +498,7 @@ export function gainsText(r) {
   return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
     r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: loc(`Potion.${r.brewed}.Name`) }) : "",
-    r.key === "nurse" ? loc(r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
+    r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
 }
 
 /** Tarjeta para todos con el resultado de una tirada de actividad (de día o de noche). */

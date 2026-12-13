@@ -274,6 +274,13 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
       `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ.`
     ]))
+    + CALLOUT("tip", "fa-solid fa-kit-medical", "Con Heridas Graves (3.9 o posterior)", UL([
+      `La clínica tiene una pestaña ${B("Enfermedades")}: cada enfermo con su enfermedad, fase, CD y desde qué día. ${B("Cuidar enfermos")} ya no tira por el grupo: abre esa pestaña.`,
+      `${B("Tratar")} es por paciente y por enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD de la enfermedad, con el kit, los Anteojos del sanitario y la inspiración.`,
+      `Supera la CD: ${B("ventaja")} en su próxima salvación de esa enfermedad. Por 10 o más: además ${B("baja una fase")} en el acto (de la fase 1, se cura). Falla por 5 o más: se pierde la carga del kit.`,
+      `${B("Remedios de la selva")} (se fabrican en Suministros con el kit de herbolario): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca) y colirio de la selva (ceguera). Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
+      `El historial del paciente en la clínica apunta contagios, cambios de fase, curas y tratamientos.`
+    ]))
   )],
 
   ["days", "Días y Maldición de la Muerte", PAGE(
@@ -348,10 +355,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.14.1", "v1.14.0", "v1.13.1", "v1.13.0", "v1.12.1"]
+      ["v1.15.0", "v1.14.1", "v1.14.0", "v1.13.1", "v1.13.0"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.14.1", "rare"), UL([
+      [tag("1.15.0", "rare"), UL([
+        `${B("Enfermedades en la clínica de Heridas Graves:")} pestaña Enfermedades, tratar a cada enfermo con Medicina (ventaja en su salvación; por 10 o más, baja una fase), remedios de la selva con +1d4 y el historial del paciente.`
+      ])],
+      [tag("1.14.1"), UL([
         `${B("Enfermedades más completas:")} actividad ${B("Cuidar enfermos")}, curas con magia desde una tarjeta del DJ, sin PG en el descanso largo cuando toca, la tarjeta de la mañana con la fase a la que pasa cada uno, el botón ${B("Exponer")} que se marca al usarlo y el paludismo en incubación visible para el DJ.`
       ])],
       [tag("1.14.0"), UL([

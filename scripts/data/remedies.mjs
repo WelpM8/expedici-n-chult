@@ -1,0 +1,57 @@
+/**
+ * Remedios de la selva: uno por enfermedad, de herbolario. Dan +1d4 a la siguiente salvación de esa enfermedad.
+ * Se fabrican en Heridas Graves (Suministros) con el kit de herbolario; sin HG el DM puede darlos a mano.
+ */
+import { MODULE_ID, loc } from "../constants.mjs";
+
+/** Id fijo de la actividad «Tomar» (16 caracteres, como pide Foundry). */
+export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
+
+/** Por enfermedad: clave del remedio, icono, tipo de consumible y precio (po). */
+export const REMEDIES = Object.freeze({
+  malaria: { key: "bitterBark", img: "icons/commodities/wood/kindling-stick-brown.webp", type: "potion", price: 10 },
+  dysentery: { key: "rehydrationSalts", img: "icons/consumables/potions/potion-bottle-corked-labeled-blue.webp", type: "potion", price: 5 },
+  bogRot: { key: "dryingPowder", img: "icons/commodities/gems/gem-dust-blue.webp", type: "trinket", price: 5 },
+  fungal: { key: "herbalVapour", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 10 },
+  flyPox: { key: "pustuleSalve", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
+  blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 }
+});
+
+/** Enfermedad que trata un objeto (por su bandera), o null. */
+export const remedyOf = (item) => {
+  const key = item?.flags?.[MODULE_ID]?.remedy;
+  return key && REMEDIES[key] ? key : null;
+};
+
+/** Datos de objeto del remedio de una enfermedad. */
+export function remedyItemData(disease, qty = 1) {
+  const r = REMEDIES[disease];
+  if (!r) return null;
+  return {
+    name: loc(`Remedy.${disease}.Name`),
+    type: "consumable",
+    img: r.img,
+    system: {
+      type: { value: r.type },
+      rarity: "common",
+      quantity: qty,
+      weight: { value: 0.25, units: "lb" },
+      price: { value: r.price, denomination: "gp" },
+      uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
+      description: { value: `<p>${loc(`Remedy.${disease}.Desc`)}</p><p><em>${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}</em></p>` },
+      // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.
+      activities: {
+        [REMEDY_ACTIVITY_ID]: {
+          _id: REMEDY_ACTIVITY_ID, type: "utility", name: "", sort: 0,
+          activation: { type: "minute", value: 1, condition: "", override: false },
+          consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: { mode: "", formula: "" } }], scaling: { allowed: false, max: "" }, spellSlot: true },
+          duration: { units: "inst", concentration: false, override: false },
+          range: { units: "self", override: false },
+          target: { template: { contiguous: false, units: "ft" }, affects: { choice: false, type: "self" }, override: false, prompt: false },
+          roll: { formula: "", name: "", prompt: false, visible: false }
+        }
+      }
+    },
+    flags: { [MODULE_ID]: { remedy: disease } }
+  };
+}

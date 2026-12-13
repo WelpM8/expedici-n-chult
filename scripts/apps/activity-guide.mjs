@@ -5,6 +5,7 @@
 import { loc } from "../constants.mjs";
 import { ACTIVITIES, activityDC, availableActivities, campContext, canDo, marchAvailable } from "../camp.mjs";
 import { members } from "../toa.mjs";
+import { hgCare } from "../hg-bridge.mjs";
 import { needsMaintenance } from "../feats.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -26,7 +27,7 @@ export function activityGuideHTML(where, ctx = campContext()) {
     else if (dc.disadvantage) parts.push(loc("Guide.Storm"));
     return parts.join(" · ");
   };
-  const what = (key) => loc(`Guide.Act.${key}`, { cache, bonus: ctx.meatgrinder ? ` + ${rules.meatgrinder.huntBonus}` : "" });
+  const what = (key) => loc(`Guide.Act.${key === "nurse" && hgCare() ? "nurseHG" : key}`, { cache, bonus: ctx.meatgrinder ? ` + ${rules.meatgrinder.huntBonus}` : "" });
   const row = (icon, name, r, w) => `<tr><th><i class="${icon}"></i> ${esc(name)}</th><td>${esc(r)}</td><td>${esc(w)}</td></tr>`;
   const rows = [], notes = [];
   if (where === "march") {

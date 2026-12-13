@@ -44,8 +44,12 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   if (jungle) {
     if (jungle === kind && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
     const dc = Number(S[jungle]) || 12;
-    const nursed = jungle !== kind && !!actor.getFlag?.(MODULE_ID, "nursed");
-    return { kind, ability: "con", dc, advantage: (jungle === kind && !!p.diseaseAdvantage) || nursed, disadvantage: false, auto: null, check: false, nursed };
+    const cure = jungle !== kind;
+    const nursed = cure && !!actor.getFlag?.(MODULE_ID, "nursed");
+    // Tratada en la clínica de Heridas Graves (ventaja) y remedio de la selva (+1d4), sólo en la salvación de cada mañana.
+    const treated = cure && !!actor.getFlag?.(MODULE_ID, `treated.${jungle}`);
+    const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
+    return { kind, ability: "con", dc, advantage: (!cure && !!p.diseaseAdvantage) || nursed || treated, disadvantage: false, auto: null, check: false, nursed, treated, remedy };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   const sick = kind in DISEASE_KINDS && p.diseaseAdvantage;
@@ -63,9 +67,11 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "leeches": return { ...spec, dc: S.leeches, advantage: sick };
     case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick };
     case "mist": return { ...spec, dc: S.mist, advantage: sick };
-    case "shiveringCure": return { ...spec, dc: S.shivering, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
-    case "leechesCure": return { ...spec, dc: S.leeches, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
-    case "mistCure": return { ...spec, dc: S.mist, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
+    case "shiveringCure": case "leechesCure": case "mistCure": {
+      const key = kind.slice(0, -4);
+      const treated = !!actor.getFlag?.(MODULE_ID, `treated.${key}`);
+      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated, treated };
+    }
     default: return null;
   }
 }
@@ -88,7 +94,8 @@ export async function addExhaustion(actor, n = 1, source = "") {
 function specLabel(spec) {
   const what = spec.check ? loc("Save.Check", { dc: spec.dc }) : loc("Save.Save", { dc: spec.dc });
   const extra = [spec.advantage ? loc("Save.Advantage") : "", spec.disadvantage ? loc("Save.Disadvantage") : "",
-    spec.auto === "fail" ? loc("Save.AutoFail") : "", spec.auto === "pass" ? loc("Save.AutoPass") : ""].filter(Boolean).join(", ");
+    spec.auto === "fail" ? loc("Save.AutoFail") : "", spec.auto === "pass" ? loc("Save.AutoPass") : "",
+    spec.remedy ? loc("Save.Remedy") : ""].filter(Boolean).join(", ");
   return extra ? `${what} · ${extra}` : what;
 }
 
@@ -150,8 +157,11 @@ export async function rollSave(actorId, kind, { messageId = null, index = null }
   if (spec.auto) success = spec.auto === "pass";
   else {
     const fn = spec.check ? "rollAbilityCheck" : "rollSavingThrow";
+    const config = { ability: "con", target: spec.dc, advantage: spec.advantage || undefined, disadvantage: spec.disadvantage || undefined };
+    // Remedio de la selva: +1d4 (dnd5e lo suma como parte extra de la tirada).
+    if (spec.remedy) config.rolls = [{ parts: ["1d4"] }];
     const rolls = await actor[fn](
-      { ability: "con", target: spec.dc, advantage: spec.advantage || undefined, disadvantage: spec.disadvantage || undefined },
+      config,
       { configure: false },
       managedMessage({ data: { flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) } })
     );

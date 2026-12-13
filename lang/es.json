@@ -253,7 +253,8 @@
       "diseaseWorse": "{name} empeora: {disease} (fase {n}).",
       "diseaseBetter": "{name} mejora: {disease} (fase {n}).",
       "diseaseOnset": "{name} empieza a tener síntomas: {disease}.",
-      "diseaseRelapse": "{name} recae: {disease}."
+      "diseaseRelapse": "{name} recae: {disease}.",
+      "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación)."
     },
     "Card": {
       "Weather": {
@@ -462,7 +463,12 @@
       "WoundsNone": "Sin heridas activas",
       "WoundsHint": "Al confirmar o pulsar el botiquín, la clínica se abrirá en el primer compañero herido.",
       "Nursed": "los enfermos tirarán mañana con ventaja",
-      "NotNursed": "los cuidados no bastan esta noche"
+      "NotNursed": "los cuidados no bastan esta noche",
+      "NursedHG": "cada enfermo se trata en la clínica",
+      "SickHint": "Enfermos del grupo: trátalos uno a uno en la clínica de Heridas Graves (Medicina contra la CD de cada enfermedad).",
+      "SickOne": "1 enfermo",
+      "SickMany": "{n} enfermos",
+      "Sickroom": "Abrir la clínica (Enfermedades)"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -523,7 +529,8 @@
       "bogRotCure": "Pie de pantano (repetición)",
       "fungalCure": "Podredumbre fúngica (repetición)",
       "flyPoxCure": "Viruela de mosca (repetición)",
-      "blindingCure": "Ceguera de la jungla (repetición)"
+      "blindingCure": "Ceguera de la jungla (repetición)",
+      "Remedy": "+1d4 del remedio"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -1024,7 +1031,8 @@
         "rest": "Descansa. Sin tirada.",
         "cook": "Sólo con la dote Chef o Ambrosía y sus útiles. Una hora de trabajo: tantas golosinas como su bonificador de competencia (acción adicional: PG temporales). Se estropean al amanecer. Al terminar el descanso largo salen otras solas, que duran hasta acampar.",
         "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas)",
-        "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo."
+        "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo.",
+        "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
@@ -1541,6 +1549,36 @@
       "OpenCache": "Abrir alijo",
       "Launched": "Encuentro lanzado al chat: {name}",
       "GmOnly": "Solo visible para el DM (prueba)"
+    },
+    "Remedy": {
+      "Rule": "Tómalo antes de la salvación de la mañana: +1d4 a la próxima salvación contra {disease}. Sólo uno a la vez por enfermedad.",
+      "NotSick": "{name} no tiene {disease}: el remedio no se gasta.",
+      "Already": "{name} ya ha tomado un remedio contra {disease}; hará efecto en la próxima salvación.",
+      "Taken": "{name} toma el remedio: +1d4 a su próxima salvación contra {disease}.",
+      "malaria": {
+        "Name": "Corteza amarga",
+        "Desc": "Tiras de corteza de quino hervidas hasta dar una infusión que deja la boca como cuero. Baja la fiebre del paludismo."
+      },
+      "dysentery": {
+        "Name": "Sales de rehidratación",
+        "Desc": "Sal, miel y ceniza de palma en un saquito de tela, para disolver en agua hervida. Repone lo que se lleva la disentería."
+      },
+      "bogRot": {
+        "Name": "Polvos secantes",
+        "Desc": "Arcilla blanca y musgo tostado, molidos finos. Se espolvorean en los pies y entre los dedos para cortar la podredumbre."
+      },
+      "fungal": {
+        "Name": "Inhalación de hierbas",
+        "Desc": "Hojas resinosas y flores de eucalipto para echar en agua hirviendo y respirar el vapor bajo una manta. Afloja los hongos del pecho."
+      },
+      "flyPox": {
+        "Name": "Ungüento de pústulas",
+        "Desc": "Grasa de pecarí con savia de aloe y azufre. Seca las pústulas de la viruela de la mosca y calma el picor."
+      },
+      "blinding": {
+        "Name": "Colirio de la selva",
+        "Desc": "Agua de flor de saúco filtrada por paño de lino, en un frasco con cuentagotas de caña. Limpia los ojos de la ceguera del río."
+      }
     }
   }
 }

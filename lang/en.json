@@ -253,7 +253,8 @@
       "diseaseWorse": "{name} gets worse: {disease} (stage {n}).",
       "diseaseBetter": "{name} improves: {disease} (stage {n}).",
       "diseaseOnset": "{name} starts showing symptoms: {disease}.",
-      "diseaseRelapse": "{name} relapses: {disease}."
+      "diseaseRelapse": "{name} relapses: {disease}.",
+      "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save)."
     },
     "Card": {
       "Weather": {
@@ -462,7 +463,12 @@
       "WoundsNone": "No active wounds",
       "WoundsHint": "Confirming or clicking the clinic icon opens directly on the first wounded party member.",
       "Nursed": "the sick will roll with advantage tomorrow",
-      "NotNursed": "the care is not enough tonight"
+      "NotNursed": "the care is not enough tonight",
+      "NursedHG": "each patient is treated in the clinic",
+      "SickHint": "Sick party members: treat them one by one in the Grievous Wounds clinic (Medicine against each disease DC).",
+      "SickOne": "1 sick",
+      "SickMany": "{n} sick",
+      "Sickroom": "Open the clinic (Diseases)"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -523,7 +529,8 @@
       "bogRotCure": "Swamp foot (repeat)",
       "fungalCure": "Fungal rot (repeat)",
       "flyPoxCure": "Fly pox (repeat)",
-      "blindingCure": "Jungle blindness (repeat)"
+      "blindingCure": "Jungle blindness (repeat)",
+      "Remedy": "+1d4 from the remedy"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -1024,7 +1031,8 @@
         "rest": "Rests. No roll.",
         "cook": "Only with the Chef or Ambrosia feat and its tools. One hour of work: as many treats as their proficiency bonus (bonus action: temporary HP). They spoil at dawn. After the long rest another batch appears, lasting until camp.",
         "brew": "1 minor potion (DC 12, adv. with 1 herb) or normal (DC 15 with tools and 2 herbs)",
-        "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick."
+        "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick.",
+        "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
@@ -1541,6 +1549,36 @@
       "OpenCache": "Open cache",
       "Launched": "Encounter posted to chat: {name}",
       "GmOnly": "GM-only (test mode)"
+    },
+    "Remedy": {
+      "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease.",
+      "NotSick": "{name} does not have {disease}: the remedy is not used up.",
+      "Already": "{name} has already taken a remedy against {disease}; it works on the next save.",
+      "Taken": "{name} takes the remedy: +1d4 to the next save against {disease}.",
+      "malaria": {
+        "Name": "Bitter bark",
+        "Desc": "Strips of cinchona bark boiled into a tea that leaves the mouth like leather. Brings down the malaria fever."
+      },
+      "dysentery": {
+        "Name": "Rehydration salts",
+        "Desc": "Salt, honey and palm ash in a cloth pouch, to dissolve in boiled water. Replaces what dysentery takes away."
+      },
+      "bogRot": {
+        "Name": "Drying powder",
+        "Desc": "White clay and toasted moss, finely ground. Dusted on the feet and between the toes to stop the rot."
+      },
+      "fungal": {
+        "Name": "Herbal vapour",
+        "Desc": "Resinous leaves and eucalyptus flowers to drop in boiling water and breathe under a blanket. Loosens the fungus in the chest."
+      },
+      "flyPox": {
+        "Name": "Pustule salve",
+        "Desc": "Peccary fat with aloe sap and sulphur. Dries the fly pox pustules and soothes the itch."
+      },
+      "blinding": {
+        "Name": "Jungle eye drops",
+        "Desc": "Elderflower water strained through linen, in a flask with a reed dropper. Clears the eyes of river blindness."
+      }
     }
   }
 }

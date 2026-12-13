@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.15.0
+
+- **Enfermedades en la clínica de Heridas Graves** (`scripts/disease-care.mjs`, `scripts/hg-bridge.mjs` nuevos): con Heridas Graves 3.9 o posterior, Expedición se registra como proveedor de afecciones. Sigue llevando el contagio, las fases, las CD y las salvaciones; la clínica hace de médico. Ningún módulo depende del otro: sin HG (o con una versión anterior) todo funciona como en la 1.14.
+  - **Pestaña Enfermedades**: cada enfermo con su enfermedad, fase, CD y desde qué día.
+  - **Tratar** por paciente y enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD, con el kit, los Anteojos del sanitario y la inspiración. Supera: ventaja en la próxima salvación de esa enfermedad (`treated.<enfermedad>`). Por 10 o más: además baja una fase en el acto (de la 1, se cura; las fases fijas y las enfermedades del libro se quedan en ventaja). Falla por 5 o más: se pierde la carga del kit.
+  - **Cuidar enfermos** con HG: no hay tirada de grupo; abre la pestaña Enfermedades con el primer enfermo. La fila del campamento muestra cuántos enfermos hay y un botón para abrir la clínica.
+  - **Historial del paciente** en HG: contagios, aparición del paludismo, recaídas, cambios de fase y curas.
+- **Remedios de la selva** (`scripts/data/remedies.mjs`): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca) y colirio de la selva (ceguera). Se fabrican en *Suministros* de HG con el kit de herbolario. «Usar» desde la hoja da **+1d4** a la próxima salvación de esa enfermedad (`remedy.<enfermedad>`); sin la enfermedad, o con uno ya tomado, avisa y no se gasta.
+- La tarjeta de salvaciones de la mañana dice «+1d4 del remedio» y la ventaja del tratamiento. La salvación gasta tratamiento y remedio; curarse también.
+- Manual (Enfermedades e Historial), README y guía de actividades al día. **Pruebas**: `tests/disease-hg.test.mjs`.
+
 ## 1.14.1
 
 - **Cuidar enfermos** (actividad del campamento, `nurseSick`): sólo aparece si alguien del grupo está enfermo. Medicina contra la CD de la enfermedad más grave del grupo; si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad con ventaja (también las del libro). Texto en la guía de actividades y en la tarjeta del resultado.

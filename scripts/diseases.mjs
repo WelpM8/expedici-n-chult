@@ -15,6 +15,7 @@ import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, MOSQUITO_TERRAIN, STA
 import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
 import { getRules } from "./settings.mjs";
+import { hgLog } from "./hg-bridge.mjs";
 
 /** Las tres del libro (efecto fijo) y las de la selva (por fases, `staged`). */
 export const DISEASES = Object.freeze({
@@ -74,7 +75,11 @@ export async function setDiseaseStage(actor, key, stage, { exhaustion = true } =
   if (ef) await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: ef.id, ...data }]);
   else await actor.createEmbeddedDocuments("ActiveEffect", [data]);
   if (target > from && exhaustion) await exhaustionForRise(actor, key, from, target);
-  if (ef) await log("disease", loc(target > from ? "Log.diseaseWorse" : "Log.diseaseBetter", { name: actor.name, disease: loc(`Save.${key}`), n: target }));
+  if (ef) {
+    const text = loc(target > from ? "Log.diseaseWorse" : "Log.diseaseBetter", { name: actor.name, disease: loc(`Save.${key}`), n: target });
+    await log("disease", text);
+    await hgLog(actor, text, target > from ? "bad" : "good");
+  }
   return target;
 }
 
@@ -186,7 +191,8 @@ export function nurseDC(rules = getRules(), list = members()) {
 
 /** Al amanecer: si alguien cuidó a los enfermos con éxito anoche, sus salvaciones de esta mañana van con ventaja. */
 export async function markNursed(state = getState(), list = members()) {
-  const ok = Object.values(state?.camp?.results ?? {}).some(r => r?.key === "nurse" && r.success);
+  // Con Heridas Graves no hay tirada de grupo («hg»): cada enfermo se trata en la clínica.
+  const ok = Object.values(state?.camp?.results ?? {}).some(r => r?.key === "nurse" && r.success && !r.hg);
   for (const a of list) {
     if (ok && diseasesOf(a).length) await a.setFlag?.(MODULE_ID, "nursed", true);
     else if (a.getFlag?.(MODULE_ID, "nursed")) await a.unsetFlag?.(MODULE_ID, "nursed");
@@ -201,12 +207,12 @@ export async function diseaseOnsets(list = members(), day = getDay()) {
       const due = Number(actor.getFlag?.(MODULE_ID, `incubating.${key}`));
       if (due && day >= due) {
         await actor.unsetFlag?.(MODULE_ID, `incubating.${key}`);
-        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false }); await log("disease", loc("Log.diseaseOnset", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
+        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false, quiet: true }); await note(actor, loc("Log.diseaseOnset", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
       }
       const back = def.relapse ? Number(actor.getFlag?.(MODULE_ID, `relapse.${key}`)) : 0;
       if (back > 0 && day >= back) {
         await actor.setFlag?.(MODULE_ID, `relapse.${key}`, -1);
-        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false, quiet: true }); await log("disease", loc("Log.diseaseRelapse", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
+        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false, quiet: true }); await note(actor, loc("Log.diseaseRelapse", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
       }
     }
   }
@@ -229,7 +235,7 @@ export async function applyDisease(actor, key, { exhaustion = true, quiet = fals
       return "incubating";
     }
     await setDiseaseStage(actor, key, stage, { exhaustion });
-    if (!quiet) await log("disease", loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
+    if (!quiet) await note(actor, loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
     return effectOf(actor, key);
   }
   const changes = [];
@@ -244,7 +250,7 @@ export async function applyDisease(actor, key, { exhaustion = true, quiet = fals
     description: `<p>${loc(`Disease.${key}`)}</p>`,
     flags: { [MODULE_ID]: { disease: key, since: getDay() } }
   }]);
-  if (!quiet) await log("disease", loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
+  if (!quiet) await note(actor, loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
   if (key === "leeches" && exhaustion) await addExhaustion(actor, 1, "leeches");
   return ef;
 }
@@ -260,14 +266,29 @@ export async function cureDisease(actor, key) {
     const days = (await new Roll(relapse.after).evaluate()).total;
     await actor.setFlag?.(MODULE_ID, `relapse.${key}`, getDay() + days);
   }
-  await log("disease", loc("Log.cured", { name: actor.name, disease: loc(`Save.${key}`) }));
+  await clearCare(actor, key);
+  await note(actor, loc("Log.cured", { name: actor.name, disease: loc(`Save.${key}`) }), {}, "good");
   return true;
 }
 
+/** Diario de la expedición y, si está Heridas Graves, historial del paciente. */
+async function note(actor, text, extra = {}, tone = "bad") {
+  await log("disease", text, extra);
+  await hgLog(actor, text, tone);
+}
+
+/** La salvación (o la cura) gasta la ventaja del tratamiento de la clínica y el remedio de esa enfermedad. */
+export async function clearCare(actor, key) {
+  for (const flag of [`treated.${key}`, `remedy.${key}`]) {
+    if (actor?.getFlag?.(MODULE_ID, flag)) await actor.unsetFlag(MODULE_ID, flag);
+  }
+}
+
 /** Resultado de una salvación de enfermedad (lo llama el DM). */
-async function onSaveResolved(actor, kind, success, result = {}) {
+export async function resolveDiseaseSave(actor, kind, success, result = {}) {
   if (!isAuthority()) return;
   const staged = kind.endsWith("Cure") ? kind.slice(0, -4) : null;
+  if (staged && DISEASES[staged]) await clearCare(actor, staged);
   if (staged && DISEASES[staged]?.staged) return advanceDisease(actor, staged, { success, total: result.total ?? null, dc: result.dc ?? null });
   if (kind === "shiveringCure" && success) return cureDisease(actor, "shivering");
   if (kind === "mistCure" && success) return cureDisease(actor, "mist");
@@ -401,7 +422,7 @@ async function afterLongRest() {
 export function initDiseases() {
   if (!DAWN_STEPS_EXTRA.includes(dawnDiseases)) DAWN_STEPS_EXTRA.push(dawnDiseases);
   Hooks.on(`${MODULE_ID}.disease`, (actor, key) => applyDisease(actor, key));
-  Hooks.on(`${MODULE_ID}.saveResolved`, onSaveResolved);
+  Hooks.on(`${MODULE_ID}.saveResolved`, resolveDiseaseSave);
   Hooks.on(`${MODULE_ID}.longRest`, afterLongRest);
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
     if (action === "exp-expose") await exposeFromCard(message, button.dataset.kind);

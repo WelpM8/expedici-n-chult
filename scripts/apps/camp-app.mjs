@@ -9,8 +9,10 @@ import { needsFor } from "../supplies.mjs";
 import { incenseCampHTML, setIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, brewOptionsFor, brewTargetOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, brewOptionsFor, brewTargetOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
+import { hgCare } from "../hg-bridge.mjs";
+import { sickMembers } from "../diseases.mjs";
 import { getState } from "../state.mjs";
 import { SOURCES, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
@@ -40,6 +42,7 @@ export class CampApp extends ApplicationV2 {
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),
       clinic: run((ev, t) => {
         const healer = game.actors.get(t.dataset.actor);
+        if (t.dataset.tab === "afflictions") return openSickClinic(healer);
         const { firstPatient } = partyWoundSummary();
         return game.modules.get("heridas-graves")?.api?.openClinic?.(firstPatient ? { healer, patient: firstPatient, tab: "wounds" } : { healer });
       }),
@@ -114,17 +117,23 @@ export class CampApp extends ApplicationV2 {
               : `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${esc(loc("Camp.WoundsNone"))}</span>`;
           })()
         : "";
+      const sickN = key === "nurse" && hgCare() ? sickMembers().length : 0;
+      const sickChip = sickN
+        ? `<span class="exp-result exp-bad" data-tooltip="${esc(loc("Camp.SickHint"))}"><i class="fa-solid fa-virus"></i> ${esc(loc(sickN === 1 ? "Camp.SickOne" : "Camp.SickMany", { n: sickN }))}</span>`
+        : "";
       const potChips = [
         restSpec ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${restSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${restSpec.key}.Short`))}</span>` : "",
         watchSpec ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${watchSpec.key}.Desc`))}"><i class="fa-solid fa-eye"></i> ${esc(loc(`Potion.${watchSpec.key}.Short`))}</span>` : "",
         expSpec?.tier >= 3 ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${expSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${expSpec.key}.Short`))}</span>` : "",
         brewHerbs,
-        tendChip
+        tendChip,
+        sickChip
       ].filter(Boolean).join(" ");
       let tail = "";
       if (result) tail = this.#resultChip(result);
       else if (open && key && actor.isOwner && (!gm || !actor.hasPlayerOwner)) tail = `<button type="button" class="exp-btn" data-action="roll" data-actor="${actor.id}" data-tooltip="${esc(loc("Tip.roll"))}"><i class="fa-solid ${dc ? "fa-dice-d20" : "fa-check"}"></i> ${esc(loc(dc ? "Camp.Roll" : "Camp.Confirm"))}</button>`;
       if (key === "tend" && actor.isOwner) tail += `<button type="button" class="exp-icon" data-action="clinic" data-actor="${actor.id}" data-tooltip="${esc(loc("Camp.Clinic"))}"><i class="fa-solid fa-kit-medical"></i></button>`;
+      if (key === "nurse" && hgCare() && actor.isOwner) tail += `<button type="button" class="exp-icon" data-action="clinic" data-tab="afflictions" data-actor="${actor.id}" data-tooltip="${esc(loc("Camp.Sickroom"))}"><i class="fa-solid fa-user-nurse"></i></button>`;
       const watch = canEdit || (open && (gm || actor.isOwner))
         ? `<select data-watch="${actor.id}" class="exp-watch">${["", "0", "1", "2"].map(v => `<option value="${v}"${String(shift) === v || (v === "" && shift < 0) ? " selected" : ""}>${esc(v === "" ? loc("Camp.NoWatch") : loc("Camp.Shift", { n: Number(v) + 1 }))}</option>`).join("")}</select>`
         : (shift >= 0 ? `<span class="exp-muted">${esc(loc("Camp.Shift", { n: shift + 1 }))}</span>` : "");
