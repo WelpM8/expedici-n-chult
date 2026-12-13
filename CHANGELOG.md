@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.14.0
+
+- **Enfermedades de la selva** (`scripts/data/diseases.mjs` nuevo, `scripts/diseases.mjs`): seis más, inspiradas en Pathfinder 2e y adaptadas a 5e con textos propios — **paludismo** (CD 12), **disentería** (11), **pie de pantano** (10), **podredumbre fúngica** (13), **viruela de mosca** (11) y **ceguera de la jungla** (12).
+  - **Por fases**: quien falla el contagio entra en la fase 1; cada mañana con descanso largo repite la salvación (supera: −1 fase, −2 si por 5 o más; falla: +1, +2 si por 5 o más). Fase 0: curado. Tope 4, sin muerte. Al entrar en algunas fases, +1 de agotamiento; desde la fase 3 el descanso no lo quita.
+  - **Paludismo**: incuba 1d4+2 días sin síntomas (aviso sólo al DM) y quien llega a la fase 3 recae una vez 2d6 días después de curarse. **Ceguera**: en la fase 4 ya no baja con salvaciones.
+  - **Contagios del viaje**: paludismo al amanecer sin ungüento en pantano, río, lago o costa; disentería por agua sin hervir en pantano o río; pie de pantano el segundo día seguido mojado a pie; podredumbre fúngica al acampar en ruinas; y en la tarjeta del DM de los encuentros que contagian (estirges, insectos gigantes, hongos, cocodrilos y ranas gigantes, zombis… y la bruma loca), el botón **Exponer: …** pide la salvación a todo el grupo, una vez por encuentro.
+  - **Efectos**: las desventajas van como flags de Midi-QOL; sin Midi las pone el módulo (`scripts/compat.mjs`, ahora para todas las enfermedades: pruebas, habilidades, salvaciones y ataques). Velocidad con cambios del efecto y cegado como estado.
+  - **Reglas de la expedición**: un interruptor por enfermedad (el preajuste oficial las apaga) y su CD editable.
+  - HUD con icono y fase, herramientas del DM que guardan la fase, manual (tabla nueva en *Salvaciones y enfermedades*) y README.
+- **Pruebas**: `tests/diseases.test.mjs` (fases, incubación, recaída, ceguera fija, contagios, interruptores, botón de encuentro, desventajas sin Midi).
+
 ## 1.13.1
 
 - **Las pociones de expedición se beben también desde la hoja** (`scripts/data/potions.mjs`, `scripts/provisions.mjs`): traen una actividad «Usar» y, al usarla desde la hoja o un HUD, el módulo la bebe igual que los botones de Marcha y Campamento (efecto de 8 h, tarjeta y diario). Antes no tenían actividad y desde la hoja no hacían nada. Las que ya estén en los inventarios siguen funcionando con los botones; las nuevas (alijos, botín extra, alquimia, compendio) ya traen la actividad.

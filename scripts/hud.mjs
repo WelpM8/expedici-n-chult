@@ -12,7 +12,8 @@
 import { cartographerMod } from "./day.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { computeDC } from "./dcs.mjs";
-import { diseasesOf } from "./diseases.mjs";
+import { diseaseStage, diseasesOf } from "./diseases.mjs";
+import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { getState } from "./state.mjs";
@@ -23,7 +24,8 @@ import { HG, active } from "./compat.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
-const DISEASE_ICONS = Object.freeze({ shivering: "fa-snowflake", leeches: "fa-worm", mist: "fa-smog" });
+const DISEASE_ICONS = Object.freeze({ shivering: "fa-snowflake", leeches: "fa-worm", mist: "fa-smog", ...Object.fromEntries(Object.entries(JUNGLE_DISEASES).map(([k, d]) => [k, d.icon])) });
+const sickLabel = (actor, k) => JUNGLE_DISEASES[k] ? `${loc(`Save.${k}`)} (${loc("Disease.Stage", { n: diseaseStage(actor, k) })})` : loc(`Save.${k}`);
 
 /** Qué parte del HUD ve este usuario: "full", "basic" o "none". */
 export function hudLevel() {
@@ -66,14 +68,14 @@ function memberChip(actor) {
   const sick = diseasesOf(actor);
   const tips = [actor.name];
   if (exh) tips.push(loc("Hud.Exhaustion", { n: exh }));
-  for (const k of sick) tips.push(loc(`Save.${k}`));
+  for (const k of sick) tips.push(sickLabel(actor, k));
   if (wounds) tips.push(loc("Hud.Wounds", { n: wounds }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   return `<div class="exp-hud-member${exh >= 4 ? " exp-hud-danger" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}">`
     + `<img src="${esc(img)}" alt="${esc(actor.name)}">`
     + (exh ? `<span class="exp-hud-exh">${exh}</span>` : "")
     + (wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet"></i>${wounds}</span>` : "")
-    + (sick.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}" title="${esc(loc(`Save.${k}`))}"></i>`).join("")}</span>` : "")
+    + (sick.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}</span>` : "")
     + `</div>`;
 }
 

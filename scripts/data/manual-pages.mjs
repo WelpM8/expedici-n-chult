@@ -252,6 +252,21 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Agua sin hervir:")} beberla sin hervir ni purificar expone a parásitos / sanguijuelas.`,
       `${B("Enfermedades de Chult:")} mal de los temblores, bruma loca y sanguijuelas de garganta con seguimiento automático de días y curación.`
     ])
+    + H2("fa-solid fa-virus", "Enfermedades de la selva (por fases)")
+    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de agotamiento, y desde la fase 3 el descanso no quita el agotamiento. Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
+    + T(["Enfermedad", "CD", "Contagio", "Fases"], [
+      [B("Paludismo"), "12", "Al amanecer, sin ungüento repelente, acampados en pantano, río, lago o costa; estirges y mosquitos.", "1 desventaja en pruebas de característica · 2 +1 agotamiento · 3 no recupera PG en el descanso largo, +1 · 4 +1. Incuba 1d4+2 días sin síntomas (sólo el DJ lo sabe). Quien llega a la fase 3 puede recaer una vez, 2d6 días después de curarse."],
+      [B("Disentería"), "11", "Beber agua sin hervir en pantano o río.", "1 desventaja en salvaciones de Constitución · 2 velocidad −10 pies, +1 agotamiento · 3 +1 · 4 +1."],
+      [B("Pie de pantano"), "10", "Segundo día seguido mojado a pie (pantano, lluvia fuerte o tormenta).", "1 velocidad −5 pies · 2 velocidad −10 pies · 3 +1 agotamiento · 4 +1."],
+      [B("Podredumbre fúngica"), "13", "Acampar en ruinas; encuentros con hongos (vegepigmeos, micónidos, almizcle amarillo…).", "1 desventaja en Sigilo · 2 desventaja en salvaciones de Constitución, +1 agotamiento · 3 +1 · 4 +1."],
+      [B("Viruela de mosca"), "11", "Encuentros con estirges e insectos gigantes.", "1 desventaja en pruebas y salvaciones de Fuerza · 3 +1 agotamiento · 4 +1."],
+      [B("Ceguera de la jungla"), "12", "Encuentros con cocodrilos, ranas y sapos gigantes, hombres rana o zombis.", "1 desventaja en Percepción · 2 +1 agotamiento · 3 cegado, +1 · 4 cegado para siempre: ya no baja con salvaciones, sólo con magia."]
+    ])
+    + CALLOUT("tip", "fa-solid fa-hand-holding-medical", "En la mesa", UL([
+      `En la tarjeta del DJ de un encuentro que contagia aparece ${B("Exponer: …")}: pide la salvación a todo el grupo (una vez por encuentro). La bruma loca trae también ${B("Exponer: Fiebre de la bruma azul")}.`,
+      `La fase sale en el efecto del personaje y en el HUD de la expedición. Con Midi-QOL las desventajas las pone Midi; sin él, el módulo.`,
+      `Curan lo de siempre: ${B("restablecimiento menor")} (o mayor), ${B("Canalizar Divinidad")} de la Ambrosía o las herramientas del DJ.`
+    ]))
   )],
 
   ["days", "Días y Maldición de la Muerte", PAGE(
@@ -326,10 +341,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.13.1", "v1.13.0", "v1.12.1", "v1.12.0", "v1.11.0"]
+      ["v1.14.0", "v1.13.1", "v1.13.0", "v1.12.1", "v1.12.0"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.13.1", "rare"), UL([
+      [tag("1.14.0", "rare"), UL([
+        `${B("Enfermedades de la selva:")} paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases (inspiradas en Pathfinder 2e), con incubación y recaída del paludismo, contagios del propio viaje y botón ${B("Exponer")} en los encuentros.`
+      ])],
+      [tag("1.13.1"), UL([
         `${B("Pociones desde la hoja:")} se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento (de noche o sin expedición), avisa y no se gasta.`,
         `${B("Duración por turno:")} lo bebido en marcha dura hasta acampar y lo bebido en el campamento cubre campamento y guardia (antes duraba hasta el amanecer y una Poción del vigía de día valía también para la guardia).`,
         `${B("Poción del vigía normal y superior:")} anulan también el −5 de la noche en la guardia, como dice su descripción.`,
