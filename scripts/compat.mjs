@@ -12,6 +12,7 @@
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { log } from "./state.mjs";
+import { JUNGLE_DISEASES, stageEffects } from "./data/diseases.mjs";
 
 export const IH = "inspiracion-heroica";
 export const MIDI = "midi-qol";
@@ -79,10 +80,33 @@ export async function awardInspiration(actor, { reason = "", activity = "" } = {
 }
 
 /* -------------------------------------------- */
-/*  Mal de los temblores sin Midi-QOL           */
+/*  Enfermedades sin Midi-QOL                   */
 /* -------------------------------------------- */
 
-const shivering = (actor) => !!actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.disease === "shivering" && !e.disabled);
+const SKILL_ABILITY = { acr: "dex", ani: "wis", arc: "int", ath: "str", dec: "cha", his: "int", ins: "wis", itm: "cha", inv: "int", med: "wis", nat: "int", prc: "wis", prf: "cha", per: "cha", rel: "int", slt: "dex", ste: "dex", sur: "wis" };
+
+/** Efectos de enfermedad activos del actor: el mal de los temblores y las fases de las de la selva. */
+function diseaseEffects(actor) {
+  const out = new Set();
+  for (const e of actor?.effects ?? []) {
+    const f = e.flags?.[MODULE_ID];
+    if (!f?.disease || e.disabled) continue;
+    if (f.disease === "shivering") { out.add("checkDis"); out.add("attackDis"); continue; }
+    if (JUNGLE_DISEASES[f.disease]) for (const x of stageEffects(f.disease, Number(f.stage) || 1)) out.add(x);
+  }
+  return out;
+}
+
+/** ¿Desventaja por enfermedad en esta tirada? `type`: check, skill, save o attack. */
+export function diseaseDisadvantage(actor, type, { ability = null, skill = null } = {}) {
+  const fx = diseaseEffects(actor);
+  if (!fx.size) return false;
+  const abl = ability ?? (skill ? SKILL_ABILITY[skill] : null);
+  if (type === "attack") return fx.has("attackDis");
+  if (type === "save") return !!abl && fx.has(`saveDis:${abl}`);
+  if (fx.has("checkDis") || (abl && fx.has(`checkDis:${abl}`))) return true;
+  return type === "skill" && !!skill && fx.has(`skillDis:${skill}`);
+}
 
 function actorOfRoll(config) {
   const s = config?.subject;
@@ -90,18 +114,22 @@ function actorOfRoll(config) {
   return s?.actor ?? s?.item?.actor ?? s?.parent?.actor ?? null;
 }
 
-/** Gancho `dnd5e.preRollAbilityCheck` / `dnd5e.preRollAttack`: añade la desventaja del mal de los temblores. */
-export function onPreRollShivering(config) {
+/** Gancho `dnd5e.preRoll…`: con Midi-QOL lo hacen sus flags (van en el efecto); sin Midi, se pone aquí. */
+const disadvantageHook = (type) => (config) => {
   try {
     if (active(MIDI)) return;
-    const actor = actorOfRoll(config);
-    if (!shivering(actor)) return;
+    if (!diseaseDisadvantage(actorOfRoll(config), type, { ability: config?.ability ?? null, skill: config?.skill ?? null })) return;
     config.disadvantage = true;
     for (const r of config.rolls ?? []) r.options = { ...(r.options ?? {}), disadvantage: true };
-  } catch (err) { console.warn(`${MODULE_ID} | mal de los temblores`, err); }
-}
+  } catch (err) { console.warn(`${MODULE_ID} | enfermedad`, err); }
+};
+
+/** Prueba de característica o ataque (nombre de antes, para quien lo use). */
+export const onPreRollShivering = (config) => disadvantageHook(config?.attackMode || config?.subject?.item ? "attack" : "check")(config);
 
 export function initCompat() {
-  Hooks.on("dnd5e.preRollAbilityCheck", onPreRollShivering);
-  Hooks.on("dnd5e.preRollAttack", onPreRollShivering);
+  Hooks.on("dnd5e.preRollAbilityCheck", disadvantageHook("check"));
+  Hooks.on("dnd5e.preRollSkill", disadvantageHook("skill"));
+  Hooks.on("dnd5e.preRollSavingThrow", disadvantageHook("save"));
+  Hooks.on("dnd5e.preRollAttack", disadvantageHook("attack"));
 }

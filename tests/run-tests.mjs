@@ -133,7 +133,7 @@ assert.ok(manualCardHtml.includes("Generador manual") || manualCardHtml.includes
 
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");
-for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs"]) {
+for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs"]) {
   const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
 }

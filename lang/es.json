@@ -248,7 +248,11 @@
       "cured": "{name} se cura: {disease}.",
       "cache": "Alijo «{name}» repartido ({to}).",
       "undoStep": "Hexágono deshecho: el grupo vuelve a {key}.",
-      "encounterManual": "Encuentro manual ({slot}): {name}."
+      "encounterManual": "Encuentro manual ({slot}): {name}.",
+      "diseaseWorse": "{name} empeora: {disease} (fase {n}).",
+      "diseaseBetter": "{name} mejora: {disease} (fase {n}).",
+      "diseaseOnset": "{name} empieza a tener síntomas: {disease}.",
+      "diseaseRelapse": "{name} recae: {disease}."
     },
     "Card": {
       "Weather": {
@@ -503,7 +507,19 @@
       "leechesCure": "Sanguijuelas (repetición)",
       "mistCure": "Bruma azul (repetición)",
       "Better": "mejora",
-      "StillSick": "sigue enfermo"
+      "StillSick": "sigue enfermo",
+      "malaria": "Paludismo",
+      "dysentery": "Disentería",
+      "bogRot": "Pie de pantano",
+      "fungal": "Podredumbre fúngica",
+      "flyPox": "Viruela de mosca",
+      "blinding": "Ceguera de la jungla",
+      "malariaCure": "Paludismo (repetición)",
+      "dysenteryCure": "Disentería (repetición)",
+      "bogRotCure": "Pie de pantano (repetición)",
+      "fungalCure": "Podredumbre fúngica (repetición)",
+      "flyPoxCure": "Viruela de mosca (repetición)",
+      "blindingCure": "Ceguera de la jungla (repetición)"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -550,7 +566,53 @@
     "Disease": {
       "shivering": "Mal de los temblores: visión borrosa y temblores. Recupera solo la mitad de PG al gastar Dados de Golpe, no recupera PG en un descanso largo y tiene desventaja en las pruebas de característica y las tiradas de ataque. Al final de cada descanso largo repite la salvación de Constitución CD 11; si la supera, se cura.",
       "leeches": "Sanguijuelas de la garganta: garganta inflamada y dificultad para respirar. Su nivel de cansancio no se quita mientras dure. Al final de cada descanso largo repite la salvación de Constitución CD 12: si falla, +1 nivel; si la supera, −1 nivel, y se cura al bajar de 1.",
-      "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura."
+      "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura.",
+      "malaria": "Paludismo: fiebres que van y vienen, escalofríos y sudores. Lo transmiten los mosquitos de pantanos, ríos y costas; incuba unos días sin síntomas, y quien llega a la fase 3 puede recaer una vez días después de curarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "dysentery": "Disentería: retortijones y diarrea por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "bogRot": "Pie de pantano: pies llagados por pasar días con ellos mojados. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "fungal": "Podredumbre fúngica: esporas que arraigan en los pulmones; tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "flyPox": "Viruela de mosca: pústulas por picaduras de insectos gigantes; los músculos se debilitan. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "blinding": "Ceguera de la jungla: ojos inflamados por agua sucia o mordeduras; en la última fase la ceguera ya no se va sin magia. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "Stage": "Fase {n}",
+      "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (sólo lo sabes tú).",
+      "Stages": {
+        "malaria": {
+          "1": "Desventaja en las pruebas de característica.",
+          "2": "Igual, y +1 de agotamiento.",
+          "3": "Además no recupera PG en el descanso largo; +1 de agotamiento. Si se cura, puede recaer.",
+          "4": "Postrado por la fiebre: +1 de agotamiento."
+        },
+        "dysentery": {
+          "1": "Desventaja en las salvaciones de Constitución.",
+          "2": "Velocidad −10 pies; +1 de agotamiento.",
+          "3": "+1 de agotamiento.",
+          "4": "+1 de agotamiento."
+        },
+        "bogRot": {
+          "1": "Velocidad −5 pies.",
+          "2": "Velocidad −10 pies.",
+          "3": "+1 de agotamiento.",
+          "4": "+1 de agotamiento."
+        },
+        "fungal": {
+          "1": "Desventaja en Sigilo (la tos).",
+          "2": "Desventaja en las salvaciones de Constitución; +1 de agotamiento.",
+          "3": "+1 de agotamiento.",
+          "4": "+1 de agotamiento."
+        },
+        "flyPox": {
+          "1": "Desventaja en las pruebas y salvaciones de Fuerza.",
+          "2": "Las pústulas se extienden.",
+          "3": "+1 de agotamiento.",
+          "4": "+1 de agotamiento."
+        },
+        "blinding": {
+          "1": "Desventaja en Percepción.",
+          "2": "+1 de agotamiento.",
+          "3": "Cegado; +1 de agotamiento.",
+          "4": "Cegado para siempre: ya no baja con salvaciones; sólo la magia (restablecimiento menor o mayor, sanar…) lo cura."
+        }
+      }
     },
     "Cache": {
       "Title": "Alijo",
@@ -584,7 +646,13 @@
         "shivering": "Mal de los temblores",
         "mist": "Bruma azul",
         "boil": "Hervir bajo la lluvia",
-        "explore": "Explorar los alrededores"
+        "explore": "Explorar los alrededores",
+        "malaria": "Paludismo",
+        "dysentery": "Disentería",
+        "bogRot": "Pie de pantano",
+        "fungal": "Podredumbre fúngica",
+        "flyPox": "Viruela de mosca",
+        "blinding": "Ceguera de la jungla"
       },
       "Saved": "Reglas guardadas.",
       "Zones": "CD por zona",
@@ -646,7 +714,13 @@
         "travelSpells": "Conjuros de viaje y campamento (Pasar sin rastro, Choza de Leomund, Alarma)",
         "campBrew": "Destilar poción menor en el campamento (CD 12)",
         "navPreview": "Vista previa de la CD de orientación en el panel",
-        "campBrewTier2": "Alquimia avanzada en campamento (tier 2, CD 15 con útiles y 2 hierbas)"
+        "campBrewTier2": "Alquimia avanzada en campamento (tier 2, CD 15 con útiles y 2 hierbas)",
+        "diseaseMalaria": "Enfermedad: paludismo (mosquitos)",
+        "diseaseDysentery": "Enfermedad: disentería (agua estancada)",
+        "diseaseBogRot": "Enfermedad: pie de pantano (días mojados)",
+        "diseaseFungal": "Enfermedad: podredumbre fúngica (ruinas y hongos)",
+        "diseaseFlyPox": "Enfermedad: viruela de mosca (insectos gigantes)",
+        "diseaseBlinding": "Enfermedad: ceguera de la jungla (agua sucia y mordeduras)"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",

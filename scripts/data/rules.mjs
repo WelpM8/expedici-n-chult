@@ -44,14 +44,16 @@ export const DEFAULT_RULES = Object.freeze({
   marchAssistMode: "total",
   saves: {
     dehydration: 15, dehydrationFast: 20, malnutrition: 10, heat: 10, leeches: 12, storm: 10,
-    shivering: 11, mist: 13, boil: 12, explore: 15
+    shivering: 11, mist: 13, boil: 12, explore: 15,
+    malaria: 12, dysentery: 11, bogRot: 10, fungal: 13, flyPox: 11, blinding: 12
   },
   meatgrinder: { dc: 2, saves: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },
   /** Reglas añadidas que el preajuste oficial apaga. */
   extras: {
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
-    campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true
+    campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
+    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true
   }
 });
 

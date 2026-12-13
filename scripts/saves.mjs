@@ -10,11 +10,12 @@ import { managedMessage } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { members } from "./toa.mjs";
+import { JUNGLE_DISEASES, JUNGLE_KEYS } from "./data/diseases.mjs";
 
 /** Salvaciones que dan cansancio al fallar. */
 export const EXHAUSTION_KINDS = Object.freeze(["dehydration", "malnutrition", "heat", "storm"]);
 /** Salvaciones que contagian una enfermedad al fallar. */
-export const DISEASE_KINDS = Object.freeze({ leeches: "leeches", shivering: "shivering", mist: "mist" });
+export const DISEASE_KINDS = Object.freeze({ leeches: "leeches", shivering: "shivering", mist: "mist", ...Object.fromEntries(JUNGLE_KEYS.map(k => [k, k])) });
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const traitHas = (actor, trait, v) => {
@@ -38,6 +39,13 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   const p = needsProfile(actor);
   if (EXHAUSTION_KINDS.includes(kind) && p.exhaustionImmune) return null;
   if (kind in DISEASE_KINDS && p.diseaseImmune) return null;
+  // Enfermedades de la selva: contagio (con su interruptor) y salvación de cada mañana (`<clave>Cure`, siempre).
+  const jungle = JUNGLE_DISEASES[kind] ? kind : kind.endsWith("Cure") && JUNGLE_DISEASES[kind.slice(0, -4)] ? kind.slice(0, -4) : null;
+  if (jungle) {
+    if (jungle === kind && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
+    const dc = Number(S[jungle]) || 12;
+    return { kind, ability: "con", dc, advantage: jungle === kind && !!p.diseaseAdvantage, disadvantage: false, auto: null, check: false };
+  }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   const sick = kind in DISEASE_KINDS && p.diseaseAdvantage;
   switch (kind) {
@@ -151,7 +159,7 @@ async function onSaveResult({ actorId, kind, success, total, messageId, index },
   await log("save", loc(success ? "Log.saveOk" : "Log.saveFail", { name: actor.name, kind: loc(`Save.${kind}`), total: total ?? "—" }));
   if (!success && EXHAUSTION_KINDS.includes(kind)) await addExhaustion(actor, 1, kind);
   if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
-  Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success);
+  Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: saveSpec(kind, actor, saveContext())?.dc ?? null });
   return true;
 }
 

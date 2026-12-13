@@ -11,11 +11,14 @@ import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
+import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, isFixedStage, stageChanges } from "./data/diseases.mjs";
 
+/** Las tres del libro (efecto fijo) y las de la selva (por fases, `staged`). */
 export const DISEASES = Object.freeze({
   shivering: { cure: "shiveringCure", img: "icons/magic/water/snowflake-ice-blue.webp" },
   leeches: { cure: "leechesCure", img: "icons/creatures/invertebrates/worm-red.webp" },
-  mist: { cure: "mistCure", img: "icons/magic/air/fog-gas-smoke-blue.webp" }
+  mist: { cure: "mistCure", img: "icons/magic/air/fog-gas-smoke-blue.webp" },
+  ...Object.fromEntries(Object.entries(JUNGLE_DISEASES).map(([k, d]) => [k, { cure: `${k}Cure`, img: d.img, staged: true }]))
 });
 
 const effectOf = (actor, key) => actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.disease === key) ?? null;
@@ -23,9 +26,107 @@ const effectOf = (actor, key) => actor?.effects?.find?.(e => e.flags?.[MODULE_ID
 /** Enfermedades que tiene un actor. */
 export const diseasesOf = (actor) => Object.keys(DISEASES).filter(k => effectOf(actor, k));
 
-/** Contagia una enfermedad (una sola vez). Las sanguijuelas dan 1 nivel de cansancio. */
-export async function applyDisease(actor, key, { exhaustion = true, quiet = false } = {}) {
+/** Fase de una enfermedad de la selva (0 si no la tiene; las del libro, 1). */
+export function diseaseStage(actor, key) {
+  const ef = effectOf(actor, key);
+  if (!ef) return 0;
+  return DISEASES[key]?.staged ? Number(ef.flags?.[MODULE_ID]?.stage) || 1 : 1;
+}
+
+/** ¿Alguna enfermedad suya impide que el descanso quite el agotamiento? */
+export const locksExhaustion = (actor) => diseasesOf(actor).some(k => k === "leeches" || (DISEASES[k].staged && diseaseStage(actor, k) >= LOCK_EXHAUSTION_FROM));
+
+const stageName = (key, stage) => `${loc(`Save.${key}`)} (${loc("Disease.Stage", { n: stage })})`;
+
+/** Datos del efecto de una enfermedad de la selva en una fase. */
+function stagedEffectData(key, stage, flags = {}) {
+  const { changes, statuses } = stageChanges(key, stage, CONST.ACTIVE_EFFECT_MODES);
+  return {
+    name: stageName(key, stage), img: DISEASES[key].img, changes, statuses,
+    description: `<p>${loc(`Disease.${key}`)}</p><p><strong>${loc("Disease.Stage", { n: stage })}:</strong> ${loc(`Disease.Stages.${key}.${stage}`)}</p>`,
+    flags: { [MODULE_ID]: { disease: key, stage, maxStage: Math.max(stage, Number(flags.maxStage) || 0), since: flags.since ?? getDay() } }
+  };
+}
+
+/** +1 de agotamiento por cada fase con `exhaustion` en la que se entra al subir. */
+async function exhaustionForRise(actor, key, from, to) {
+  let n = 0;
+  for (let s = from + 1; s <= to; s++) if (JUNGLE_DISEASES[key].stages[s - 1]?.exhaustion) n++;
+  if (n) await addExhaustion(actor, n, key);
+}
+
+/**
+ * Pone una enfermedad de la selva en una fase (0 = curada). Al subir, da el agotamiento de las fases nuevas.
+ * @returns {Promise<number>} la fase final
+ */
+export async function setDiseaseStage(actor, key, stage, { exhaustion = true } = {}) {
+  if (!actor || !DISEASES[key]?.staged || !isAuthority()) return 0;
+  const target = Math.max(0, Math.min(MAX_STAGE, Math.round(stage)));
+  const ef = effectOf(actor, key);
+  const from = ef ? diseaseStage(actor, key) : 0;
+  if (target === from) return from;
+  if (target === 0) { await cureDisease(actor, key); return 0; }
+  const flags = ef?.flags?.[MODULE_ID] ?? {};
+  const data = stagedEffectData(key, target, flags);
+  if (ef) await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: ef.id, ...data }]);
+  else await actor.createEmbeddedDocuments("ActiveEffect", [data]);
+  if (target > from && exhaustion) await exhaustionForRise(actor, key, from, target);
+  if (ef) await log("disease", loc(target > from ? "Log.diseaseWorse" : "Log.diseaseBetter", { name: actor.name, disease: loc(`Save.${key}`), n: target }));
+  return target;
+}
+
+/**
+ * Resultado de la salvación de una enfermedad de la selva: supera → baja 1 (por 5 o más, 2); falla → sube 1 (por 5 o
+ * más, 2). Una fase `fixed` no baja.
+ */
+export async function advanceDisease(actor, key, { success, total = null, dc = null } = {}) {
+  const cur = diseaseStage(actor, key);
+  if (!cur) return 0;
+  const margin = total != null && dc != null ? Math.abs(Number(total) - Number(dc)) : 0;
+  const step = margin >= 5 ? 2 : 1;
+  if (success && isFixedStage(key, cur)) return cur;
+  return setDiseaseStage(actor, key, success ? cur - step : cur + step);
+}
+
+/** Al amanecer: paludismo que termina de incubar y recaídas que tocan. */
+export async function diseaseOnsets(list = members(), day = getDay()) {
+  if (!isAuthority()) return;
+  for (const actor of list) {
+    for (const [key, def] of Object.entries(JUNGLE_DISEASES)) {
+      const due = Number(actor.getFlag?.(MODULE_ID, `incubating.${key}`));
+      if (due && day >= due) {
+        await actor.unsetFlag?.(MODULE_ID, `incubating.${key}`);
+        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false }); await log("disease", loc("Log.diseaseOnset", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
+      }
+      const back = def.relapse ? Number(actor.getFlag?.(MODULE_ID, `relapse.${key}`)) : 0;
+      if (back > 0 && day >= back) {
+        await actor.setFlag?.(MODULE_ID, `relapse.${key}`, -1);
+        if (!effectOf(actor, key)) { await applyDisease(actor, key, { incubate: false, quiet: true }); await log("disease", loc("Log.diseaseRelapse", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true }); }
+      }
+    }
+  }
+}
+
+/**
+ * Contagia una enfermedad (una sola vez). Las sanguijuelas dan 1 nivel de cansancio. Las de la selva empiezan en la
+ * fase `stage` (1); el paludismo antes incuba unos días sin síntomas (devuelve "incubating").
+ */
+export async function applyDisease(actor, key, { exhaustion = true, quiet = false, stage = 1, incubate = true } = {}) {
   if (!actor || !DISEASES[key] || !isAuthority() || effectOf(actor, key)) return null;
+  if (DISEASES[key].staged) {
+    const def = JUNGLE_DISEASES[key];
+    if (incubate && def.incubation && stage === 1) {
+      if (actor.getFlag?.(MODULE_ID, `incubating.${key}`)) return "incubating";
+      const days = (await new Roll(def.incubation).evaluate()).total;
+      await actor.setFlag(MODULE_ID, `incubating.${key}`, getDay() + days);
+      // Sólo el DM lo sabe: el jugador no ve nada hasta que aparecen los síntomas.
+      await ChatMessage.create({ content: `<p><i class="fa-solid fa-mosquito"></i> ${loc("Disease.IncubatingGM", { name: actor.name, disease: loc(`Save.${key}`), days })}</p>`, whisper: game.users?.filter?.(u => u.isGM).map(u => u.id) ?? [] });
+      return "incubating";
+    }
+    await setDiseaseStage(actor, key, stage, { exhaustion });
+    if (!quiet) await log("disease", loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
+    return effectOf(actor, key);
+  }
   const changes = [];
   // Las flags de Midi-QOL van siempre (sin Midi no hacen nada); sin Midi, la desventaja la pone compat.mjs.
   if (key === "shivering") {
@@ -43,18 +144,26 @@ export async function applyDisease(actor, key, { exhaustion = true, quiet = fals
   return ef;
 }
 
-/** Cura una enfermedad. */
+/** Cura una enfermedad. El paludismo que llegó a la fase 3 deja programada una recaída (una vez). */
 export async function cureDisease(actor, key) {
   const ef = effectOf(actor, key);
   if (!ef || !isAuthority()) return false;
+  const relapse = JUNGLE_DISEASES[key]?.relapse;
+  const reached = Number(ef.flags?.[MODULE_ID]?.maxStage) || 0;
   await actor.deleteEmbeddedDocuments("ActiveEffect", [ef.id]);
+  if (relapse && reached >= relapse.fromStage && !actor.getFlag?.(MODULE_ID, `relapse.${key}`)) {
+    const days = (await new Roll(relapse.after).evaluate()).total;
+    await actor.setFlag?.(MODULE_ID, `relapse.${key}`, getDay() + days);
+  }
   await log("disease", loc("Log.cured", { name: actor.name, disease: loc(`Save.${key}`) }));
   return true;
 }
 
 /** Resultado de una salvación de enfermedad (lo llama el DM). */
-async function onSaveResolved(actor, kind, success) {
+async function onSaveResolved(actor, kind, success, result = {}) {
   if (!isAuthority()) return;
+  const staged = kind.endsWith("Cure") ? kind.slice(0, -4) : null;
+  if (staged && DISEASES[staged]?.staged) return advanceDisease(actor, staged, { success, total: result.total ?? null, dc: result.dc ?? null });
   if (kind === "shiveringCure" && success) return cureDisease(actor, "shivering");
   if (kind === "mistCure" && success) return cureDisease(actor, "mist");
   if (kind === "leechesCure") {
@@ -92,10 +201,13 @@ async function dawnDiseases(s = getState()) {
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);
-  // El descanso no quita el cansancio de las sanguijuelas ni el de quien hoy no comió lo bastante.
+  // Paludismo que termina de incubar y recaídas (con o sin descanso).
+  await diseaseOnsets(members());
+  // El descanso no quita el cansancio de las sanguijuelas, de las de la selva desde la fase 3, ni el de quien hoy no
+  // comió lo bastante.
   blocked.clear();
   for (const actor of members()) {
-    if (diseasesOf(actor).includes("leeches") || actor.getFlag?.(MODULE_ID, "malnourished")) {
+    if (locksExhaustion(actor) || actor.getFlag?.(MODULE_ID, "malnourished")) {
       blocked.set(actor.id, Number(actor.system?.attributes?.exhaustion) || 0);
     }
   }

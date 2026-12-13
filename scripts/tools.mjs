@@ -9,7 +9,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { defaultState, getState, log, replaceState, updateState } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
-import { applyDisease, cureDisease, diseasesOf } from "./diseases.mjs";
+import { applyDisease, cureDisease, diseaseStage, diseasesOf } from "./diseases.mjs";
 import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTravelFlags, travelFlags } from "./toa.mjs";
 import { syncDeathCurse } from "./days.mjs";
 import { clearTrails } from "./route.mjs";
@@ -35,7 +35,7 @@ export async function snapshot(reason = "") {
     at: Date.now(), reason, day: getDay(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
     hex: off ? hexKey(off) : null,
     marks: Object.fromEntries(members().map(a => [a.id, Object.fromEntries(MARK_FLAGS.map(k => [k, a.getFlag(MODULE_ID, k) ?? null]))])),
-    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key })))
+    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key) })))
   };
   await setSetting("snapshot", snap);
   return snap;
@@ -52,10 +52,10 @@ export async function restoreSnapshot() {
     const a = game.actors.get(id);
     if (a) await a.update(Object.fromEntries(Object.entries(marks).map(([k, v]) => [`flags.${MODULE_ID}.${k}`, v])));
   }
-  for (const { actorId, key } of snap.diseases ?? []) {
+  for (const { actorId, key, stage } of snap.diseases ?? []) {
     const a = game.actors.get(actorId);
-    // Sin volver a dar el cansancio de las sanguijuelas: ya está en la hoja.
-    if (a && !diseasesOf(a).includes(key)) await applyDisease(a, key, { exhaustion: false, quiet: true });
+    // Sin volver a dar el cansancio (ya está en la hoja) ni a incubar: tal como estaba, en su fase.
+    if (a && !diseasesOf(a).includes(key)) await applyDisease(a, key, { exhaustion: false, quiet: true, stage: stage || 1, incubate: false });
   }
   await setTravelFlags({ lost: !!snap.lost });
   if (snap.hex) await moveTokenTo(keyToOffset(snap.hex));

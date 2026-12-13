@@ -248,7 +248,11 @@
       "cured": "{name} is cured: {disease}.",
       "cache": "Cache «{name}» shared out ({to}).",
       "undoStep": "Hex undone: the party goes back to {key}.",
-      "encounterManual": "Manual encounter ({slot}): {name}."
+      "encounterManual": "Manual encounter ({slot}): {name}.",
+      "diseaseWorse": "{name} gets worse: {disease} (stage {n}).",
+      "diseaseBetter": "{name} improves: {disease} (stage {n}).",
+      "diseaseOnset": "{name} starts showing symptoms: {disease}.",
+      "diseaseRelapse": "{name} relapses: {disease}."
     },
     "Card": {
       "Weather": {
@@ -503,7 +507,19 @@
       "leechesCure": "Throat leeches (repeat)",
       "mistCure": "Mad monkey fever (repeat)",
       "Better": "improves",
-      "StillSick": "still sick"
+      "StillSick": "still sick",
+      "malaria": "Malaria",
+      "dysentery": "Dysentery",
+      "bogRot": "Swamp foot",
+      "fungal": "Fungal rot",
+      "flyPox": "Fly pox",
+      "blinding": "Jungle blindness",
+      "malariaCure": "Malaria (repeat)",
+      "dysenteryCure": "Dysentery (repeat)",
+      "bogRotCure": "Swamp foot (repeat)",
+      "fungalCure": "Fungal rot (repeat)",
+      "flyPoxCure": "Fly pox (repeat)",
+      "blindingCure": "Jungle blindness (repeat)"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -550,7 +566,53 @@
     "Disease": {
       "shivering": "Shivering sickness: blurred vision and shivering. Regains only half the hit points from Hit Dice, regains none on a long rest and has disadvantage on ability checks and attack rolls. Repeats the DC 11 Constitution save at the end of each long rest; on a success it is cured.",
       "leeches": "Throat leeches: swollen throat and trouble breathing. Its exhaustion level cannot be removed while it lasts. Repeats the DC 12 Constitution save at the end of each long rest: on a failure +1 level, on a success −1 level, cured when it drops below 1.",
-      "mist": "Mad monkey fever: hallucinations of blue monkeys. Repeats the DC 13 Constitution save every 24 hours; on a success it is cured."
+      "mist": "Mad monkey fever: hallucinations of blue monkeys. Repeats the DC 13 Constitution save every 24 hours; on a success it is cured.",
+      "malaria": "Malaria: fevers that come and go, chills and sweats. Spread by mosquitoes in swamps, rivers and coasts; it incubates a few days without symptoms, and anyone who reaches stage 3 may relapse once some days after being cured. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "dysentery": "Dysentery: cramps and diarrhea from drinking unboiled stagnant water. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "bogRot": "Swamp foot: sores from spending days with wet feet. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "fungal": "Fungal rot: spores take root in the lungs; dry cough and shortness of breath. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "flyPox": "Fly pox: pustules from giant insect bites; the muscles weaken. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "blinding": "Jungle blindness: inflamed eyes from dirty water or bites; at the last stage the blindness no longer goes away without magic. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "Stage": "Stage {n}",
+      "IncubatingGM": "{name} has contracted {disease}: it incubates for {days} days without symptoms (only you know).",
+      "Stages": {
+        "malaria": {
+          "1": "Disadvantage on ability checks.",
+          "2": "As above, and +1 exhaustion.",
+          "3": "Also regains no HP on a long rest; +1 exhaustion. Once cured, may relapse.",
+          "4": "Bedridden with fever: +1 exhaustion."
+        },
+        "dysentery": {
+          "1": "Disadvantage on Constitution saving throws.",
+          "2": "Speed −10 feet; +1 exhaustion.",
+          "3": "+1 exhaustion.",
+          "4": "+1 exhaustion."
+        },
+        "bogRot": {
+          "1": "Speed −5 feet.",
+          "2": "Speed −10 feet.",
+          "3": "+1 exhaustion.",
+          "4": "+1 exhaustion."
+        },
+        "fungal": {
+          "1": "Disadvantage on Stealth (the cough).",
+          "2": "Disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "+1 exhaustion.",
+          "4": "+1 exhaustion."
+        },
+        "flyPox": {
+          "1": "Disadvantage on Strength checks and saving throws.",
+          "2": "The pustules spread.",
+          "3": "+1 exhaustion.",
+          "4": "+1 exhaustion."
+        },
+        "blinding": {
+          "1": "Disadvantage on Perception.",
+          "2": "+1 exhaustion.",
+          "3": "Blinded; +1 exhaustion.",
+          "4": "Permanently blinded: saves no longer lower it; only magic (lesser or greater restoration, heal…) cures it."
+        }
+      }
     },
     "Cache": {
       "Title": "Cache",
@@ -584,7 +646,13 @@
         "shivering": "Shivering sickness",
         "mist": "Mad monkey fever",
         "boil": "Boiling in the rain",
-        "explore": "Explore the surroundings"
+        "explore": "Explore the surroundings",
+        "malaria": "Malaria",
+        "dysentery": "Dysentery",
+        "bogRot": "Swamp foot",
+        "fungal": "Fungal rot",
+        "flyPox": "Fly pox",
+        "blinding": "Jungle blindness"
       },
       "Saved": "Rules saved.",
       "Zones": "DCs by zone",
@@ -646,7 +714,13 @@
         "travelSpells": "Travel & camp spells (Pass without Trace, Tiny Hut, Alarm)",
         "campBrew": "Brew minor potion at camp (DC 12)",
         "navPreview": "Navigation DC preview in the expedition panel",
-        "campBrewTier2": "Advanced camp alchemy (tier 2, DC 15 with tools and 2 herbs)"
+        "campBrewTier2": "Advanced camp alchemy (tier 2, DC 15 with tools and 2 herbs)",
+        "diseaseMalaria": "Disease: malaria (mosquitoes)",
+        "diseaseDysentery": "Disease: dysentery (stagnant water)",
+        "diseaseBogRot": "Disease: swamp foot (wet days)",
+        "diseaseFungal": "Disease: fungal rot (ruins and fungi)",
+        "diseaseFlyPox": "Disease: fly pox (giant insects)",
+        "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)"
       },
       "Mg": {
         "dc": "+ to travel DCs",
