@@ -359,9 +359,15 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.17.2", "v1.17.1", "v1.17.0", "v1.16.0", "v1.15.1"]
+      ["v1.17.4", "v1.17.3", "v1.17.2", "v1.17.1", "v1.17.0"]
     )
     + T(["Versión", "Novedades principales"], [
+      [tag("1.17.4", "rare"), UL([
+        `${B("Historial al día:")} este manual y el README del módulo nombran la versión actual (el README seguía pidiendo descomprimir la 1.14.1).`
+      ])],
+      [tag("1.17.3", "rare"), UL([
+        `${B("Iconos nuevos:")} poción del Vigía (normal), Reconstituyente (menor), sales de rehidratación, polvos secantes y tónico de jengibre.`
+      ])],
       [tag("1.17.2", "rare"), UL([
         `${B("Tablas oficiales y subtablas:")} el generador resuelve los <code>@embed</code> de las tablas de <em>Tomb of Annihilation</em> (detectando alijos y exploración en ríos, costa, montañas, ruinas y páramo), y la tarjeta del DM tira automáticamente en español las subtablas de <em>Exploradores</em>, <em>Exploradores muertos</em>, <em>Estatua de Ubtao</em>, <em>Plantas raras</em> y <em>Botín</em>.`,
         `${B("Alijos y Heridas Graves:")} añadidos torniquete, férula y variantes superiores en Picadora de carne (<code>TABLES_VERSION = 4</code>).`

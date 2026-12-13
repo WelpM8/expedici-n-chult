@@ -1,5 +1,10 @@
 # Cambios
 
+## 1.17.4
+
+- **README**: el paso de instalación ya no nombra un zip viejo (`expedicion-chult-v1.14.1.zip`); dice el zip de la versión más reciente.
+- **Manual → Historial de actualizaciones**: añadidas la 1.17.3 (iconos nuevos) y esta 1.17.4.
+
 ## 1.17.3
 
 - **Iconos**: nuevos iconos para la poción del Vigía (normal), la Reconstituyente (menor), las sales de rehidratación, los polvos secantes y el tónico de jengibre.

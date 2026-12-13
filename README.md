@@ -9,7 +9,7 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 
 ## Instalar
 
-1. Descomprime `expedicion-chult-v1.14.1.zip` en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
+1. Descomprime el zip del módulo (`expedicion-chult-vX.Y.Z.zip`, la versión más reciente) en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
 2. Actívalo en el mundo. La primera vez que entra el DM se crean cinco tablas en la carpeta «Expedición por Chult».
 3. Abre el compendio **Expedición por Chult · Manual y reglas** (se rellena solo cuando entra el DM): empieza por «Antes de empezar».
 4. En el panel, **Herramientas → Diagnóstico de la expedición** comprueba que todo está en su sitio y arregla lo que puede con un clic.
