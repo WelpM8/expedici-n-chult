@@ -9,7 +9,7 @@ import { needsFor } from "../supplies.mjs";
 import { incenseCampHTML, setIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { sickMembers } from "../diseases.mjs";
@@ -20,6 +20,16 @@ import { weatherLabel } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+
+/** Opciones de «Preparar pociones»: pociones y, si los hay, remedios en su propio grupo. */
+function brewSelectOptions(keys, selected) {
+  const opt = (k) => `<option value="${k}"${k === selected ? " selected" : ""}>${esc(brewLabel(k))}</option>`;
+  const potions = keys.filter(k => !k.startsWith(REMEDY_BREW));
+  const remedies = keys.filter(k => k.startsWith(REMEDY_BREW));
+  if (!remedies.length) return potions.map(opt).join("");
+  return `<optgroup label="${esc(loc("Camp.BrewPotions"))}">${potions.map(opt).join("")}</optgroup>`
+    + `<optgroup label="${esc(loc("Camp.BrewRemedies"))}">${remedies.map(opt).join("")}</optgroup>`;
+}
 const SKILL = { sur: "sur", best: "prcInv", med: "med", natmed: "natMed" };
 
 const run = (fn) => async function (event, target) {
@@ -102,7 +112,7 @@ export class CampApp extends ApplicationV2 {
       const dcLabel = dc ? `${loc(`Skill.${SKILL[ACTIVITIES[key].skill] ?? "sur"}`)} CD ${dc.dc}${why.length ? ` · ${loc("Why.Short", { why: why.join(", ") })}` : ""}` : (key ? loc("Camp.NoRoll") : "");
       const brewOpts = key === "brew" ? brewOptionsFor(actor, ctx) : [];
       const brewSel = key === "brew" && canEdit
-        ? ` <select data-brew="${actor.id}">${brewOpts.map(k => `<option value="${k}"${k === brewTarget ? " selected" : ""}>${esc(brewLabel(k))}</option>`).join("")}</select>`
+        ? ` <select data-brew="${actor.id}">${brewSelectOptions(brewOpts, brewTarget)}</select>`
         : "";
       const brewHerbs = key === "brew"
         ? (brewTier === 2

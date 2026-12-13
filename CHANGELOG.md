@@ -1,5 +1,12 @@
 # Cambios
 
+## 1.17.1
+
+- **Tarjeta de salvaciones**: la ventaja dice de dónde sale: «con ventaja (tratada en la clínica)» o «con ventaja (cuidados de anoche)».
+- **Tratamiento perdido**: si al amanecer se pierde un tratamiento que aún valía porque no hubo descanso largo, el diario dice quién lo pierde y de qué enfermedad.
+- **Preparar pociones**: con remedios disponibles, el selector los separa en su grupo, *Remedios para el grupo*, debajo de las pociones.
+- Comprobado en la documentación de dnd5e que el +1d4 del remedio entra en la salvación como parte extra de la tirada, igual que el bonificador del kit en Heridas Graves.
+
 ## 1.17.0
 
 - **El tratamiento de la clínica caduca**: vale para la salvación de la mañana siguiente (el día en que se trata y el siguiente). Al amanecer sin descanso largo, como no hay salvación, se pierde; con descanso se queda para esa salvación, que lo gasta. Un tratamiento de hace más de un día ya no da ventaja aunque siga la bandera. El remedio no caduca: espera a la próxima salvación. Heridas Graves vuelve a ofrecer «Tratar» cuando caduca.

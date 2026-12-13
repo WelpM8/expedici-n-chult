@@ -255,7 +255,8 @@
       "diseaseOnset": "{name} starts showing symptoms: {disease}.",
       "diseaseRelapse": "{name} relapses: {disease}.",
       "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save).",
-      "careEdited": "The GM corrects the care of {n} disease(s)."
+      "careEdited": "The GM corrects the care of {n} disease(s).",
+      "treatmentLost": "{name} loses the {disease} treatment: there was no long rest, so no save this morning."
     },
     "Card": {
       "Weather": {
@@ -469,7 +470,9 @@
       "SickHint": "Sick party members: treat them one by one in the Grievous Wounds clinic (Medicine against each disease DC).",
       "SickOne": "1 sick",
       "SickMany": "{n} sick",
-      "Sickroom": "Open the clinic (Diseases)"
+      "Sickroom": "Open the clinic (Diseases)",
+      "BrewPotions": "Potions",
+      "BrewRemedies": "Remedies for the party"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -531,7 +534,9 @@
       "fungalCure": "Fungal rot (repeat)",
       "flyPoxCure": "Fly pox (repeat)",
       "blindingCure": "Jungle blindness (repeat)",
-      "Remedy": "+1d4 from the remedy"
+      "Remedy": "+1d4 from the remedy",
+      "AdvantageTreated": "with advantage (treated in the clinic)",
+      "AdvantageNursed": "with advantage (last night's care)"
     },
     "Consume": {
       "Title": "Supper at camp",

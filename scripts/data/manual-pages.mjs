@@ -359,10 +359,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.17.0", "v1.16.0", "v1.15.1", "v1.15.0", "v1.14.1"]
+      ["v1.17.1", "v1.17.0", "v1.16.0", "v1.15.1", "v1.15.0"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.17.0", "rare"), UL([
+      [tag("1.17.1", "rare"), UL([
+        `${B("Detalles:")} la tarjeta de la mañana dice de dónde sale la ventaja, el diario apunta el tratamiento perdido por no descansar y los remedios van en su propio grupo en ${B("Preparar pociones")}.`
+      ])],
+      [tag("1.17.0"), UL([
         `${B("Cuidados más claros:")} el tratamiento de la clínica caduca al amanecer si no hay descanso largo, y el DJ tiene ${B("Cuidados de los enfermos")} en Herramientas para corregir fase, tratamiento y remedio.`
       ])],
       [tag("1.16.0"), UL([

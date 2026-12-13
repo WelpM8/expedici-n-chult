@@ -255,7 +255,8 @@
       "diseaseOnset": "{name} empieza a tener síntomas: {disease}.",
       "diseaseRelapse": "{name} recae: {disease}.",
       "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación).",
-      "careEdited": "El DJ corrige los cuidados de {n} enfermedad(es)."
+      "careEdited": "El DJ corrige los cuidados de {n} enfermedad(es).",
+      "treatmentLost": "{name} pierde el tratamiento de {disease}: no hubo descanso largo, así que no hay salvación esta mañana."
     },
     "Card": {
       "Weather": {
@@ -469,7 +470,9 @@
       "SickHint": "Enfermos del grupo: trátalos uno a uno en la clínica de Heridas Graves (Medicina contra la CD de cada enfermedad).",
       "SickOne": "1 enfermo",
       "SickMany": "{n} enfermos",
-      "Sickroom": "Abrir la clínica (Enfermedades)"
+      "Sickroom": "Abrir la clínica (Enfermedades)",
+      "BrewPotions": "Pociones",
+      "BrewRemedies": "Remedios para el grupo"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -531,7 +534,9 @@
       "fungalCure": "Podredumbre fúngica (repetición)",
       "flyPoxCure": "Viruela de mosca (repetición)",
       "blindingCure": "Ceguera de la jungla (repetición)",
-      "Remedy": "+1d4 del remedio"
+      "Remedy": "+1d4 del remedio",
+      "AdvantageTreated": "con ventaja (tratada en la clínica)",
+      "AdvantageNursed": "con ventaja (cuidados de anoche)"
     },
     "Consume": {
       "Title": "Cena en el campamento",

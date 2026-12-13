@@ -133,4 +133,19 @@ game.user.isGM = false;
 await assert.rejects(() => T.applyCare([]), /gmOnly/);
 game.user.isGM = true;
 
+// 4. La tarjeta de la mañana dice de dónde sale la ventaja.
+assert.ok(S.specLabel({ dc: 11, advantage: true, treated: true }).includes("Save.AdvantageTreated"));
+assert.ok(S.specLabel({ dc: 11, advantage: true, nursed: true }).includes("Save.AdvantageNursed"));
+assert.ok(S.specLabel({ dc: 11, advantage: true }).includes("Save.Advantage"));
+assert.ok(!S.specLabel({ dc: 11, advantage: true }).includes("Treated"));
+
+// 5. Al perderse un tratamiento por no descansar, queda en el diario quién lo pierde.
+await D.applyDisease(caro, "flyPox");
+setDay(20);
+await C.treatDisease(caro, "flyPox", { result: "advantage", healerName: "Ana" });
+const lost = await D.expireTreatments({ rested: false });
+assert.deepEqual(lost, [{ name: "caro", key: "flyPox" }]);
+const st = JSON.parse(JSON.stringify(settings.get("expedicion-chult.state")));
+assert.ok(st.log.some(e => String(e.text).includes("Log.treatmentLost")));
+
 console.log("care-tools OK");

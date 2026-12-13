@@ -103,9 +103,11 @@ export async function addExhaustion(actor, n = 1, source = "") {
 /*  Tarjeta de salvaciones                      */
 /* -------------------------------------------- */
 
-function specLabel(spec) {
+/** Texto de la fila de una salvación: CD y lo que la cambia (la ventaja dice de dónde sale). */
+export function specLabel(spec) {
   const what = spec.check ? loc("Save.Check", { dc: spec.dc }) : loc("Save.Save", { dc: spec.dc });
-  const extra = [spec.advantage ? loc("Save.Advantage") : "", spec.disadvantage ? loc("Save.Disadvantage") : "",
+  const adv = !spec.advantage ? "" : spec.treated ? loc("Save.AdvantageTreated") : spec.nursed ? loc("Save.AdvantageNursed") : loc("Save.Advantage");
+  const extra = [adv, spec.disadvantage ? loc("Save.Disadvantage") : "",
     spec.auto === "fail" ? loc("Save.AutoFail") : "", spec.auto === "pass" ? loc("Save.AutoPass") : "",
     spec.remedy ? loc("Save.Remedy") : ""].filter(Boolean).join(", ");
   return extra ? `${what} · ${extra}` : what;

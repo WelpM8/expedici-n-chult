@@ -278,12 +278,21 @@ export async function cureDisease(actor, key) {
  * descanso se queda para esa salvación. Los caducados (de hace más de un día) se borran siempre. El remedio no caduca.
  */
 export async function expireTreatments({ rested = true, list = members(), day = getDay() } = {}) {
-  if (!isAuthority()) return;
+  if (!isAuthority()) return [];
+  const lost = [];
   for (const actor of list) {
     for (const key of Object.keys(actor.getFlag?.(MODULE_ID, "treated") ?? {})) {
-      if (!rested || !isTreated(actor, key, day)) await actor.unsetFlag(MODULE_ID, `treated.${key}`);
+      const valid = isTreated(actor, key, day);
+      if (rested && valid) continue;
+      await actor.unsetFlag(MODULE_ID, `treated.${key}`);
+      // Sólo se cuenta como «perdido» el que aún valía y sigue enfermo (los caducados ya no daban nada).
+      if (valid && diseasesOf(actor).includes(key)) {
+        lost.push({ name: actor.name, key });
+        await log("disease", loc("Log.treatmentLost", { name: actor.name, disease: loc(`Save.${key}`) }));
+      }
     }
   }
+  return lost;
 }
 
 /** Diario de la expedición y, si está Heridas Graves, historial del paciente. */
