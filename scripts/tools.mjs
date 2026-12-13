@@ -9,7 +9,8 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { defaultState, getState, log, replaceState, updateState } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
-import { applyDisease, cureDisease, diseaseStage, diseasesOf } from "./diseases.mjs";
+import { DISEASES, applyDisease, cureDisease, diseaseStage, diseasesOf, isTreated, setDiseaseStage } from "./diseases.mjs";
+import { isAuthority } from "./socket.mjs";
 import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTravelFlags, travelFlags } from "./toa.mjs";
 import { syncDeathCurse } from "./days.mjs";
 import { clearTrails } from "./route.mjs";
@@ -146,4 +147,50 @@ export async function cleanParty() {
   await party().update({ "system.members": keep });
   await log("tools", loc("Tools.Cleaned", { n: removed }));
   return removed;
+}
+
+/* -------------------------------------------- */
+/*  Cuidados de los enfermos (corregir a mano)  */
+/* -------------------------------------------- */
+
+/** Una fila por enfermedad de cada miembro del grupo: fase, si está tratada y si lleva remedio. */
+export function careRows(list = members()) {
+  return list.flatMap(actor => diseasesOf(actor).map(key => ({
+    actorId: actor.id, name: actor.name, key, label: loc(`Save.${key}`),
+    staged: !!DISEASES[key]?.staged, stage: diseaseStage(actor, key),
+    treated: isTreated(actor, key), remedy: !!actor.getFlag?.(MODULE_ID, `remedy.${key}`)
+  })));
+}
+
+/**
+ * Aplica lo que el DM marca en la herramienta de cuidados. La fase se corrige sin dar agotamiento (fase 0 = curada).
+ * @param {{actorId: string, key: string, treated: boolean, remedy: boolean, stage?: number}[]} changes
+ * @returns {Promise<number>} filas que cambiaron
+ */
+export async function applyCare(changes = []) {
+  if (!isAuthority()) throw new Error(loc("Errors.gmOnly"));
+  let changed = 0;
+  for (const c of changes) {
+    const actor = game.actors.get(c.actorId);
+    if (!actor || !diseasesOf(actor).includes(c.key)) continue;
+    let touched = false;
+    if (!!c.treated !== isTreated(actor, c.key)) {
+      if (c.treated) await actor.setFlag(MODULE_ID, `treated.${c.key}`, { by: loc("Tools.Care.ByGM"), day: getDay() });
+      else await actor.unsetFlag(MODULE_ID, `treated.${c.key}`);
+      touched = true;
+    }
+    if (!!c.remedy !== !!actor.getFlag?.(MODULE_ID, `remedy.${c.key}`)) {
+      if (c.remedy) await actor.setFlag(MODULE_ID, `remedy.${c.key}`, true);
+      else await actor.unsetFlag(MODULE_ID, `remedy.${c.key}`);
+      touched = true;
+    }
+    const stage = Number(c.stage);
+    if (DISEASES[c.key]?.staged && Number.isFinite(stage) && stage !== diseaseStage(actor, c.key)) {
+      await setDiseaseStage(actor, c.key, stage, { exhaustion: false });
+      touched = true;
+    }
+    if (touched) changed++;
+  }
+  if (changed) await log("disease", loc("Log.careEdited", { n: changed }));
+  return changed;
 }

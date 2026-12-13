@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.17.0
+
+- **El tratamiento de la clínica caduca**: vale para la salvación de la mañana siguiente (el día en que se trata y el siguiente). Al amanecer sin descanso largo, como no hay salvación, se pierde; con descanso se queda para esa salvación, que lo gasta. Un tratamiento de hace más de un día ya no da ventaja aunque siga la bandera. El remedio no caduca: espera a la próxima salvación. Heridas Graves vuelve a ofrecer «Tratar» cuando caduca.
+- **Herramientas → Cuidados de los enfermos** (DM, sólo si alguien está enfermo): una tabla con cada enfermedad del grupo para corregir a mano la fase (sin dar agotamiento; «Curada» la quita), si está tratada y si lleva remedio. Queda en el diario.
+- **Pruebas**: `tests/care-tools.test.mjs`.
+
 ## 1.16.0
 
 - **Remedios para las enfermedades del libro**: tónico de jengibre (mal de los temblores), gárgaras de sal y vinagre (sanguijuelas de la garganta) e infusión de loto azul (fiebre de la bruma azul). Igual que los de la selva: +1d4 a la próxima salvación de esa enfermedad, se pueden dar a otro y la salvación los gasta. Ya son nueve: están en el compendio (18 objetos), en el *Botiquín del explorador* y en *Suministros* de Heridas Graves.

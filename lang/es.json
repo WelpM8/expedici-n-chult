@@ -254,7 +254,8 @@
       "diseaseBetter": "{name} mejora: {disease} (fase {n}).",
       "diseaseOnset": "{name} empieza a tener síntomas: {disease}.",
       "diseaseRelapse": "{name} recae: {disease}.",
-      "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación)."
+      "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación).",
+      "careEdited": "El DJ corrige los cuidados de {n} enfermedad(es)."
     },
     "Card": {
       "Weather": {
@@ -987,7 +988,21 @@
       "NothingToCancel": "No hay ningún día en curso.",
       "NoSnapshot": "No hay copia de seguridad.",
       "Cleaned": "Quitados del grupo {n} miembros que ya no existían.",
-      "UndoStep": "Deshacer el último hexágono"
+      "UndoStep": "Deshacer el último hexágono",
+      "Care": {
+        "Title": "Cuidados de los enfermos",
+        "Hint": "Corrige a mano la fase de cada enfermedad, si está tratada (ventaja en la próxima salvación) y si lleva remedio (+1d4). Cambiar la fase no da agotamiento; «Curada» la quita.",
+        "Who": "Personaje",
+        "Disease": "Enfermedad",
+        "Stage": "Fase",
+        "Treated": "Tratada",
+        "Remedy": "Remedio",
+        "Cured": "Curada",
+        "Save": "Guardar",
+        "Nobody": "Nadie del grupo está enfermo.",
+        "Done": "Cuidados corregidos: {n}.",
+        "ByGM": "el DJ"
+      }
     },
     "Guide": {
       "setup": "Falta el grupo o su token en el Mapa de Chult: abre Herramientas → Diagnóstico para ver qué falta.",
@@ -1096,7 +1111,8 @@
       "openMarch": "Abre a todos la ventana «Marcha de hoy» para que cada jugador elija qué hace en la marcha.",
       "rollMarchAbsent": "Tira las actividades de día pendientes de personajes sin jugador conectado.",
       "castEnhance": "Lanza Potenciar característica sobre el compañero elegido.",
-      "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)"
+      "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)",
+      "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",

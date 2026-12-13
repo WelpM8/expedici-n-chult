@@ -12,7 +12,7 @@
 import { cartographerMod } from "./day.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { computeDC } from "./dcs.mjs";
-import { diseaseStage, diseasesOf, incubatingOf } from "./diseases.mjs";
+import { diseaseStage, diseasesOf, incubatingOf, isTreated } from "./diseases.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
@@ -73,7 +73,7 @@ function memberChip(actor) {
   // Tratada en la clínica (ventaja) o con remedio (+1d4) para su próxima salvación.
   const cared = [];
   for (const k of sick) {
-    const extra = [actor.getFlag?.(MODULE_ID, `treated.${k}`) ? loc("Hud.Treated") : "", actor.getFlag?.(MODULE_ID, `remedy.${k}`) ? loc("Hud.Remedy") : ""].filter(Boolean);
+    const extra = [isTreated(actor, k) ? loc("Hud.Treated") : "", actor.getFlag?.(MODULE_ID, `remedy.${k}`) ? loc("Hud.Remedy") : ""].filter(Boolean);
     if (extra.length) cared.push(k);
     tips.push(extra.length ? `${sickLabel(actor, k)} (${extra.join(", ")})` : sickLabel(actor, k));
   }

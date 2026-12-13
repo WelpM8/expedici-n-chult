@@ -5,7 +5,9 @@
 import { canLongRest, hasRepel } from "./repellent.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { DAWN_STEPS_EXTRA } from "./day.mjs";
-import { addExhaustion, requestSaves, saveSpec } from "./saves.mjs";
+import { addExhaustion, isTreated, requestSaves, saveSpec } from "./saves.mjs";
+
+export { isTreated };
 import { isAuthority } from "./socket.mjs";
 import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
@@ -271,6 +273,19 @@ export async function cureDisease(actor, key) {
   return true;
 }
 
+/**
+ * Al amanecer: sin descanso largo no hay salvación de la mañana, así que el tratamiento de la clínica se pierde; con
+ * descanso se queda para esa salvación. Los caducados (de hace más de un día) se borran siempre. El remedio no caduca.
+ */
+export async function expireTreatments({ rested = true, list = members(), day = getDay() } = {}) {
+  if (!isAuthority()) return;
+  for (const actor of list) {
+    for (const key of Object.keys(actor.getFlag?.(MODULE_ID, "treated") ?? {})) {
+      if (!rested || !isTreated(actor, key, day)) await actor.unsetFlag(MODULE_ID, `treated.${key}`);
+    }
+  }
+}
+
 /** Diario de la expedición y, si está Heridas Graves, historial del paciente. */
 async function note(actor, text, extra = {}, tone = "bad") {
   await log("disease", text, extra);
@@ -391,8 +406,9 @@ async function dawnDiseases(s = getState()) {
     }
     if (used) await changeReserve({ repellent: -used });
   }
-  // Quien fue cuidado anoche tira con ventaja esta mañana.
+  // Quien fue cuidado anoche tira con ventaja esta mañana; el tratamiento de la clínica, sólo si hay descanso.
   await markNursed(s);
+  await expireTreatments({ rested: canLongRest(s) });
   // Los mismos mosquitos, donde los hay, traen el paludismo.
   saves.push(...dawnMalaria(unprotected));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).

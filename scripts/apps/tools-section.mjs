@@ -1,9 +1,11 @@
 /**
- * Herramientas al pie del panel: cancelar el día, borrar el historial, deshacer con la copia y limpiar el grupo.
+ * Herramientas al pie del panel: cancelar el día, borrar el historial, deshacer con la copia, limpiar el grupo y
+ * corregir los cuidados de los enfermos.
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { getState } from "../state.mjs";
-import { CLEAR_PARTS, cancelDay, cleanParty, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
+import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
+import { MAX_STAGE } from "../data/diseases.mjs";
 import { PANEL_SECTIONS } from "./panel.mjs";
 import { openDiagnostics } from "./diagnostics-app.mjs";
 import { undoStep } from "../day.mjs";
@@ -27,7 +29,8 @@ export function toolsSection() {
     btn("cancelDay", "fa-solid fa-rotate-left", loc("Tools.CancelDay"), busyDay ? "" : " disabled"),
     btn("clearHistory", "fa-solid fa-eraser", loc("Tools.Clear")),
     snap ? btn("restoreSnapshot", "fa-solid fa-clock-rotate-left", loc("Tools.Restore", { when: new Date(snap.at).toLocaleString(game.i18n.lang) })) : "",
-    missing ? btn("cleanParty", "fa-solid fa-user-xmark", loc("Tools.Clean", { n: missing })) : ""
+    missing ? btn("cleanParty", "fa-solid fa-user-xmark", loc("Tools.Clean", { n: missing })) : "",
+    careRows().length ? btn("careTools", "fa-solid fa-user-nurse", loc("Tools.Care.Title")) : ""
   ].filter(Boolean).join("");
   return `<details class="exp-plan exp-tools"><summary><i class="fa-solid fa-toolbox"></i> ${esc(loc("Tools.Title"))}</summary><div class="exp-actions exp-tools-row">${parts}</div></details>`;
 }
@@ -47,6 +50,36 @@ async function clearDialog() {
   return clearHistory(picked);
 }
 
+/** Cuidados de los enfermos: tratada, remedio y fase de cada enfermedad, para corregir a mano. */
+async function careDialog() {
+  const rows = careRows();
+  if (!rows.length) return ui.notifications.info(loc("Tools.Care.Nobody"));
+  const stageSel = (r, i) => r.staged
+    ? `<select name="stage-${i}">${Array.from({ length: MAX_STAGE + 1 }, (_, n) => `<option value="${n}"${n === r.stage ? " selected" : ""}>${esc(n ? loc("Disease.Stage", { n }) : loc("Tools.Care.Cured"))}</option>`).join("")}</select>`
+    : `<span class="exp-muted">—</span>`;
+  const body = rows.map((r, i) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.label)}</td><td>${stageSel(r, i)}</td>`
+    + `<td class="exp-center"><input type="checkbox" name="treated-${i}"${r.treated ? " checked" : ""}></td>`
+    + `<td class="exp-center"><input type="checkbox" name="remedy-${i}"${r.remedy ? " checked" : ""}></td></tr>`).join("");
+  const picked = await D().wait({
+    window: { title: loc("Tools.Care.Title"), icon: "fa-solid fa-user-nurse" }, position: { width: 620 }, rejectClose: false,
+    content: `<p>${esc(loc("Tools.Care.Hint"))}</p><table class="exp-care-table"><thead><tr><th>${esc(loc("Tools.Care.Who"))}</th><th>${esc(loc("Tools.Care.Disease"))}</th><th>${esc(loc("Tools.Care.Stage"))}</th>`
+      + `<th>${esc(loc("Tools.Care.Treated"))}</th><th>${esc(loc("Tools.Care.Remedy"))}</th></tr></thead><tbody>${body}</tbody></table>`,
+    buttons: [
+      { action: "save", label: loc("Tools.Care.Save"), icon: "fa-solid fa-check", default: true,
+        callback: (ev, button) => rows.map((r, i) => {
+          const f = button.form.elements;
+          return { actorId: r.actorId, key: r.key, treated: !!f[`treated-${i}`]?.checked, remedy: !!f[`remedy-${i}`]?.checked,
+            ...(r.staged ? { stage: Number(f[`stage-${i}`]?.value) } : {}) };
+        }) },
+      { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark" }
+    ]
+  });
+  if (!Array.isArray(picked)) return null;
+  const n = await applyCare(picked);
+  ui.notifications.info(loc("Tools.Care.Done", { n }));
+  return n;
+}
+
 const confirm = (title, body) => D().confirm({ window: { title }, content: `<p>${esc(body)}</p>`, rejectClose: false });
 
 export function registerToolsSection() {
@@ -57,6 +90,7 @@ export function registerToolsSection() {
       else if (key === "cancelDay") { if (await confirm(loc("Tools.CancelDay"), loc("Tools.CancelHint"))) await cancelDay(); }
       else if (key === "restoreSnapshot") { if (await confirm(loc("Tools.RestoreTitle"), loc("Tools.RestoreHint"))) await restoreSnapshot(); }
       else if (key === "cleanParty") await cleanParty();
+      else if (key === "careTools") await careDialog();
       else if (key === "diagnostics") openDiagnostics();
       else if (key === "summary") await postSummary();
       else if (key === "undoStep") await undoStep();

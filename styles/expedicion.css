@@ -417,3 +417,8 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 /* Tratada en la clínica o con remedio para la próxima salvación. */
 .exp-hud-sick .exp-hud-cared { color: #8fe3a5; }
 .exp-cure-list { flex-wrap: wrap; }
+
+/* Herramienta del DJ: cuidados de los enfermos. */
+.exp-care-table { width: 100%; border-collapse: collapse; margin: 6px 0; }
+.exp-care-table th, .exp-care-table td { padding: 3px 6px; border-bottom: 1px solid rgb(0 0 0 / 12%); text-align: left; }
+.exp-care-table .exp-center, .exp-care-table th:nth-child(n+4) { text-align: center; }

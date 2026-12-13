@@ -9,7 +9,7 @@ import { asGM, isAuthority, register } from "./socket.mjs";
 import { managedMessage } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
-import { members } from "./toa.mjs";
+import { getDay, members } from "./toa.mjs";
 import { JUNGLE_DISEASES, JUNGLE_KEYS, nextStage } from "./data/diseases.mjs";
 
 /** Salvaciones que dan cansancio al fallar. */
@@ -25,6 +25,17 @@ const traitHas = (actor, trait, v) => {
 const heavyArmor = (actor) => ["medium", "heavy"].includes(actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value)
   || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
 const naturalArmor = (actor) => actor?.system?.attributes?.ac?.calc === "natural";
+
+/**
+ * ¿Tiene esa enfermedad tratada en la clínica? El tratamiento vale para la salvación de la mañana siguiente: el día
+ * en que se trató y el siguiente. Después caduca (y al amanecer sin descanso largo se borra).
+ */
+export function isTreated(actor, key, day = getDay()) {
+  const t = actor?.getFlag?.(MODULE_ID, `treated.${key}`);
+  if (!t) return false;
+  const since = Number(t.day);
+  return !Number.isFinite(since) || day - since <= 1;
+}
 
 /** Contexto de las salvaciones de hoy. */
 export const saveContext = () => ({ pace: getState().plan.pace, rules: getRules(), meatgrinder: isMeatgrinder() });
@@ -47,7 +58,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     const cure = jungle !== kind;
     const nursed = cure && !!actor.getFlag?.(MODULE_ID, "nursed");
     // Tratada en la clínica de Heridas Graves (ventaja) y remedio de la selva (+1d4), sólo en la salvación de cada mañana.
-    const treated = cure && !!actor.getFlag?.(MODULE_ID, `treated.${jungle}`);
+    const treated = cure && isTreated(actor, jungle);
     const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
     return { kind, ability: "con", dc, advantage: (!cure && !!p.diseaseAdvantage) || nursed || treated, disadvantage: false, auto: null, check: false, nursed, treated, remedy };
   }
@@ -69,7 +80,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "mist": return { ...spec, dc: S.mist, advantage: sick };
     case "shiveringCure": case "leechesCure": case "mistCure": {
       const key = kind.slice(0, -4);
-      const treated = !!actor.getFlag?.(MODULE_ID, `treated.${key}`);
+      const treated = isTreated(actor, key);
       const remedy = !!actor.getFlag?.(MODULE_ID, `remedy.${key}`);
       return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated, treated, remedy };
     }

@@ -254,7 +254,8 @@
       "diseaseBetter": "{name} improves: {disease} (stage {n}).",
       "diseaseOnset": "{name} starts showing symptoms: {disease}.",
       "diseaseRelapse": "{name} relapses: {disease}.",
-      "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save)."
+      "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save).",
+      "careEdited": "The GM corrects the care of {n} disease(s)."
     },
     "Card": {
       "Weather": {
@@ -987,7 +988,21 @@
       "NothingToCancel": "No day in progress.",
       "NoSnapshot": "No backup.",
       "Cleaned": "Removed {n} party members that no longer existed.",
-      "UndoStep": "Undo the last hex"
+      "UndoStep": "Undo the last hex",
+      "Care": {
+        "Title": "Care of the sick",
+        "Hint": "Fix by hand each disease stage, whether it is treated (advantage on the next save) and whether a remedy was taken (+1d4). Changing the stage gives no exhaustion; «Cured» removes it.",
+        "Who": "Character",
+        "Disease": "Disease",
+        "Stage": "Stage",
+        "Treated": "Treated",
+        "Remedy": "Remedy",
+        "Cured": "Cured",
+        "Save": "Save",
+        "Nobody": "Nobody in the party is sick.",
+        "Done": "Care corrected: {n}.",
+        "ByGM": "the GM"
+      }
     },
     "Guide": {
       "setup": "The party or its token on the Chult Map is missing: open Tools → Diagnostics to see what's missing.",
@@ -1096,7 +1111,8 @@
       "openMarch": "Opens «Today's march» for everyone so each player chooses what they do on the march.",
       "rollMarchAbsent": "Roll pending daytime activities for characters without an online player.",
       "castEnhance": "Cast Enhance Ability on the chosen companion.",
-      "encounterGen": "Filtered encounter generator (testing or extra encounters)"
+      "encounterGen": "Filtered encounter generator (testing or extra encounters)",
+      "careTools": "Fix by hand the stage, treatment and remedy of each patient."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",

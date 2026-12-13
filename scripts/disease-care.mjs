@@ -8,7 +8,7 @@ import { card, postCard } from "./chat.mjs";
 import { DISEASES, diseaseStage, diseasesOf, setDiseaseStage } from "./diseases.mjs";
 import { MAX_STAGE, isFixedStage } from "./data/diseases.mjs";
 import { REMEDIES, REMEDY_ACTIVITY_ID, remedyItemData, remedyOf } from "./data/remedies.mjs";
-import { saveContext, saveSpec } from "./saves.mjs";
+import { isTreated, saveContext, saveSpec } from "./saves.mjs";
 import { asGM, register } from "./socket.mjs";
 import { log } from "./state.mjs";
 import { getDay } from "./toa.mjs";
@@ -34,7 +34,7 @@ export function afflictionsFor(actor) {
       dc,
       since: Number(effectOf(actor, key)?.flags?.[MODULE_ID]?.since) || null,
       summary: esc(staged ? loc(`Disease.Stages.${key}.${stage}`) : loc(`Disease.${key}`)),
-      treated: !!actor.getFlag?.(MODULE_ID, `treated.${key}`),
+      treated: isTreated(actor, key),
       remedy: !!actor.getFlag?.(MODULE_ID, `remedy.${key}`)
     };
   });
