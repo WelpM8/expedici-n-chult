@@ -1,7 +1,7 @@
 /**
  * Pociones de expedición (8 horas / jornada o turno completo) con 3 niveles de rareza.
  */
-import { MODULE_ID, loc } from "../constants.mjs";
+import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 
 export const EXPEDITION_POTIONS = Object.freeze({
   explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/consumables/potions/potion-bottle-corked-green.webp" },
@@ -16,6 +16,20 @@ export const EXPEDITION_POTIONS = Object.freeze({
 });
 
 export const potionSpec = (key) => EXPEDITION_POTIONS[key] ?? null;
+
+/** Fases de cada turno: la marcha (antes de salir y de viaje) y el campamento (campamento y guardia). */
+const TURN_OF_PHASE = { [PHASE.IDLE]: "march", [PHASE.TRAVEL]: "march", [PHASE.CAMP]: "camp", [PHASE.NIGHT]: "camp" };
+
+/**
+ * Pociones activas de un personaje ahora mismo: { explorer?, watcher?, restorative? }. Duran su turno (8 h): lo bebido
+ * en marcha vale durante la marcha y lo bebido en el campamento, durante el campamento y la guardia. El día nuevo las
+ * borra todas. Las guardadas sin turno (versiones anteriores) valen siempre.
+ */
+export function activePotions(state, actorId) {
+  const all = state?.camp?.potions?.[actorId] ?? {};
+  const turn = TURN_OF_PHASE[state?.phase];
+  return Object.fromEntries(Object.entries(all).filter(([, p]) => p && (!p.scope || !turn || p.scope === turn)));
+}
 
 /** Id fijo de la actividad «Beber» (16 caracteres, como pide Foundry). */
 export const DRINK_ACTIVITY_ID = "expPotionDrink01";

@@ -8,7 +8,7 @@ import { participates } from "../needs.mjs";
 import { needsFor } from "../supplies.mjs";
 import { incenseCampHTML, setIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { potionSpec } from "../data/potions.mjs";
+import { activePotions, potionSpec } from "../data/potions.mjs";
 import { ACTIVITIES, activityDC, availableActivities, brewOptionsFor, brewTargetOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { getState } from "../state.mjs";
@@ -90,7 +90,7 @@ export class CampApp extends ApplicationV2 {
       const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
       const brewTier = brewTarget?.endsWith("_2") ? 2 : 1;
       const dc = key ? activityDC(key, { ...ctx, brewTier }) : null;
-      const pots = ctx.rules?.extras?.expeditionPotions !== false ? (s.camp?.potions?.[actor.id] ?? {}) : {};
+      const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
       const restSpec = potionSpec(pots.restorative?.key);
       const watchSpec = potionSpec(pots.watcher?.key);
       const expSpec = potionSpec(pots.explorer?.key);
@@ -165,7 +165,7 @@ export class CampApp extends ApplicationV2 {
     for (const actor of members()) {
       if (!gm && !actor.isOwner) continue;
       for (const p of potionItemsOf(actor, ["watcher", "restorative"])) {
-        const active = s.camp?.potions?.[actor.id]?.[p.spec.kind];
+        const active = activePotions(s, actor.id)[p.spec.kind];
         const qty = Number(p.item.system?.quantity) || 1;
         let tail;
         if (active) tail = `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${esc(loc("Potion.Active"))}</span>`;

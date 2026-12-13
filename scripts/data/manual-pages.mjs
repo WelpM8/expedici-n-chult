@@ -141,7 +141,10 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + CALLOUT("tip", "fa-solid fa-box-open", "Cómo se obtienen y usan", UL([
       `Pueden salir al abrir un ${B("Alijo abandonado")} o en el ${B("Botín extra")} de la picadora de carne, o arrastrarse desde el compendio ${B("Expedición por Chult · Objetos y pociones")}.`,
-      "Si un personaje lleva una en su inventario, aparece el botón «Beber» en la ventana de Marcha o Campamento, gasta 1 frasco y activa su chip visual.",
+      "Si un personaje lleva una en su inventario, aparece el botón «Beber» en la ventana de Marcha o Campamento, gasta 1 frasco y activa su chip visual. También se puede usar desde la hoja o un HUD: hace lo mismo.",
+      `${B("Cuánto dura:")} su turno. Lo que se bebe en la marcha vale hasta acampar; lo que se bebe en el campamento, durante el campamento y la guardia. Al amanecer se acaban todas. Una ${B("Poción del vigía")} bebida de día no cubre la guardia de la noche.`,
+      `${B("Dados de las tiradas:")} el dado de la poción (1d4, 1d6 u 1d8 según rareza) se tira y se suma aparte en cada tirada de actividad, y sale en su tarjeta.`,
+      `${B("Fuera de momento")} (de noche, ya en la guardia, o sin expedición en marcha) no se puede beber y el frasco no se gasta.`,
       `${B("Alquimia de campamento (modular):")} cualquier personaje puede elegir ${B("Destilar poción menor")} en el campamento (Naturaleza o Medicina CD 12; ventaja gastando 1 hierba medicinal) para preparar una poción menor de Explorador, Vigía o Reconstituyente.`
     ]))
   )],
@@ -328,6 +331,8 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Versión", "Novedades principales"], [
       [tag("1.13.1", "rare"), UL([
         `${B("Pociones desde la hoja:")} se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento (de noche o sin expedición), avisa y no se gasta.`,
+        `${B("Duración por turno:")} lo bebido en marcha dura hasta acampar y lo bebido en el campamento cubre campamento y guardia (antes duraba hasta el amanecer y una Poción del vigía de día valía también para la guardia).`,
+        `${B("Poción del vigía normal y superior:")} anulan también el −5 de la noche en la guardia, como dice su descripción.`,
         `${B("Compendio de objetos:")} el paquete trae su base de datos, y el ${B("Paquete de explorador")} ya no se confunde con una poción.`
       ])],
       [tag("1.13.0"), UL([

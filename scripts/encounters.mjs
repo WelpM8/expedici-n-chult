@@ -218,7 +218,8 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
     const basePenalty = (fast ? 5 : 0) + (fogMorning && check.slot === "morning" ? 5 : 0);
     const lines = watchers.map(w => {
       const p = w.passive - (w.noPenalty ? 0 : basePenalty);
-      const ok = w.noSurprise ? true : (night && det?.night?.disadvantage ? p - 5 >= dc : p >= dc);
+      // La Poción del vigía normal o superior anula también el −5 de la noche.
+      const ok = w.noSurprise ? true : (night && det?.night?.disadvantage && !w.noPenalty ? p - 5 >= dc : p >= dc);
       return `<li class="${ok ? "exp-good" : "exp-bad"}">${esc(w.name)} (${p}) ${ok ? loc("Enc.Spots") : loc("Enc.Surprised")}</li>`;
     });
     body += `<p>${loc(night ? "Enc.WatchDC" : "Enc.PassiveDC", { dc })}</p><ul class="exp-list">${lines.join("")}</ul>`;

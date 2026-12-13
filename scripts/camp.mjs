@@ -7,7 +7,7 @@ import { cookOf, cookTreats, featsOn } from "./feats.mjs";
 import { card, postCard } from "./chat.mjs";
 import { participates } from "./needs.mjs";
 import { MODULE_ID, PHASE, RAINY, WATER_ZONES, loc } from "./constants.mjs";
-import { potionItemData, potionKeyOf, potionSpec } from "./data/potions.mjs";
+import { activePotions, potionItemData, potionKeyOf, potionSpec } from "./data/potions.mjs";
 import { computeDC } from "./dcs.mjs";
 import { waitDice } from "./dice.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
@@ -169,7 +169,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   if (a.requires === "goodberry" && !berryReady(actor)) throw new Error(loc("Errors.noBerrySpell"));
   const skill = skillFor(actor, a);
   const enhanced = !!ctx.march && ctx.rules?.extras?.enhanceAbility !== false && !!s.camp?.enhance?.[actor.id];
-  const pots = ctx.rules?.extras?.expeditionPotions !== false ? (s.camp?.potions?.[actor.id] ?? {}) : {};
+  const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
   const expPot = potionSpec(pots.explorer?.key);
   const restPot = potionSpec(pots.restorative?.key);
   const potNoDis = !!ctx.march && !!expPot?.noDis;

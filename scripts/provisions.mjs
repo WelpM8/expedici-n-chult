@@ -279,7 +279,7 @@ export function initProvisions() {
 export function onPreUsePotion(activity) {
   const item = activity?.item;
   if (!isExpeditionPotion(item) || !item.actor) return undefined;
-  const scope = getState()?.phase === PHASE.CAMP ? "camp" : "march";
+  const scope = [PHASE.CAMP, PHASE.NIGHT].includes(getState()?.phase) ? "camp" : "march";
   useExpeditionPotion(item.actor.id, item.id, scope).catch(err => ui.notifications?.warn?.(err.message));
   return false;
 }

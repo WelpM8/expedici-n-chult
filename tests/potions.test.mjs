@@ -83,4 +83,26 @@ assert.ok(chats.length >= 1, "tarjeta de poción");
 assert.equal(onPreUsePotion({ item: pack }), undefined);
 assert.equal(onPreUsePotion({ item: null }), undefined);
 
+// Duración (manual: «toda la jornada de marcha o el turno completo de campamento»): lo bebido en marcha no sigue de
+// noche, y lo bebido en el campamento cubre el campamento y la guardia.
+const { activePotions } = await imp("data/potions.mjs");
+const st = (phase, potions) => ({ phase, camp: { potions: { ana: potions } } });
+const watchMarch = { watcher: { key: "watcher_2", tier: 2, scope: "march" } };
+assert.equal(activePotions(st(PHASE.TRAVEL, watchMarch), "ana").watcher?.key, "watcher_2", "en marcha, activa");
+assert.equal(activePotions(st(PHASE.IDLE, watchMarch), "ana").watcher?.key, "watcher_2");
+assert.equal(activePotions(st(PHASE.CAMP, watchMarch), "ana").watcher, undefined, "en el campamento ya no");
+assert.equal(activePotions(st(PHASE.NIGHT, watchMarch), "ana").watcher, undefined, "ni en la guardia");
+const campPots = { restorative: { key: "restorative_2", tier: 2, scope: "camp" }, watcher: { key: "watcher_1", tier: 1, scope: "camp" } };
+assert.equal(activePotions(st(PHASE.CAMP, campPots), "ana").restorative?.key, "restorative_2");
+assert.equal(activePotions(st(PHASE.NIGHT, campPots), "ana").watcher?.key, "watcher_1", "la del campamento cubre la guardia");
+assert.equal(activePotions(st(PHASE.TRAVEL, { explorer: { key: "explorer_1" } }), "ana").explorer?.key, "explorer_1", "sin turno guardado (versiones anteriores): vale");
+assert.deepEqual(activePotions(st(PHASE.TRAVEL, {}), "nadie"), {});
+
+// Poción del vigía normal: anula el −5 de noche (manual), no sólo niebla y ritmo rápido.
+const { encounterCard } = await imp("encounters.mjs");
+const night = { slot: "night", draw: { name: "Algo", detect: { dc: 15, night: { dc: 14, disadvantage: true } } } };
+const html = encounterCard(night, { watchers: [{ name: "Ana", passive: 16, noPenalty: true }, { name: "Beto", passive: 16, noPenalty: false }] });
+assert.match(html, /exp-good">Ana \(16\)/, "Ana, con la poción, ve venir el encuentro de noche");
+assert.match(html, /exp-bad">Beto/, "Beto, sin ella, sigue con el −5");
+
 console.log("potions.test.mjs: all assertions passed");

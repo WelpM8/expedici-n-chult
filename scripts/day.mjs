@@ -12,7 +12,7 @@ import { getRules, getSetting, isPublic } from "./settings.mjs";
 import { emit } from "./socket.mjs";
 import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
 import { getDay, hexKey, members, moveTokenTo, partyToken, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
-import { potionSpec } from "./data/potions.mjs";
+import { activePotions, potionSpec } from "./data/potions.mjs";
 import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
@@ -203,7 +203,7 @@ export function navHelper(plan, rules = getRules()) {
 
 /** Vigías con su Percepción pasiva. */
 function watcherEntry(a, state = getState()) {
-  const spec = potionSpec(state?.camp?.potions?.[a.id]?.watcher?.key);
+  const spec = potionSpec(activePotions(state, a.id).watcher?.key);
   const base = Number(a.system?.skills?.prc?.passive) || 10;
   return {
     id: a.id,
@@ -308,7 +308,7 @@ async function navigate(s) {
   const before = travelFlags().lost;
   const curHex = hexKey(partyToken());
   const revisitAdv = !!(curHex && (s.visitedHexes ?? []).includes(curHex) && getRules().extras?.cartographer !== false);
-  const expPot = potionSpec(s.camp?.potions?.[navigator.id]?.explorer?.key);
+  const expPot = potionSpec(activePotions(s, navigator.id).explorer?.key);
   const r = await rollNavigation({
     navigator, zone: s.startZone, pace: s.plan.pace, weather: s.weather ?? {},
     cartographer: cartographerMod(s.plan), secret: getSetting("navRoll") !== "player", help: navHelper(s.plan),

@@ -7,7 +7,7 @@
 import { activityGuideHTML } from "./activity-guide.mjs";
 import { MARCH_KEYS, campContext, gainsText, marchActivities, rollMarch, rollMarchAbsent } from "../camp.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { potionSpec } from "../data/potions.mjs";
+import { activePotions, potionSpec } from "../data/potions.mjs";
 import { assistTargetOf, describeRole, isAssistRole, marchHelperFor, roleOf, roleOptionsHTML, watchers } from "../day.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { chooseRole } from "../march.mjs";
@@ -73,7 +73,7 @@ export class MarchApp extends ApplicationV2 {
     if (helper?.formula) {
       chips.push(`<span class="exp-result exp-good"><i class="fa-solid fa-hands-helping"></i> +${esc(helper.formula)} ${esc(helper.actor.name)}</span>`);
     }
-    const pots = ctx.rules?.extras?.expeditionPotions !== false ? (s.camp?.potions?.[actor.id] ?? {}) : {};
+    const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
     const expSpec = potionSpec(pots.explorer?.key);
     if (expSpec) {
       chips.push(`<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${expSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${expSpec.key}.Short`))}</span>`);
@@ -91,7 +91,7 @@ export class MarchApp extends ApplicationV2 {
     for (const actor of members()) {
       if (!gm && !actor.isOwner) continue;
       for (const p of potionItemsOf(actor, ["explorer", "watcher"])) {
-        const active = s.camp?.potions?.[actor.id]?.[p.spec.kind];
+        const active = activePotions(s, actor.id)[p.spec.kind];
         const qty = Number(p.item.system?.quantity) || 1;
         let tail;
         if (active) tail = `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${esc(loc("Potion.Active"))}</span>`;
