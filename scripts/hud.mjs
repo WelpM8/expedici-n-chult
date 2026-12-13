@@ -12,7 +12,7 @@
 import { cartographerMod } from "./day.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { computeDC } from "./dcs.mjs";
-import { diseaseStage, diseasesOf } from "./diseases.mjs";
+import { diseaseStage, diseasesOf, incubatingOf } from "./diseases.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
@@ -69,13 +69,16 @@ function memberChip(actor) {
   const tips = [actor.name];
   if (exh) tips.push(loc("Hud.Exhaustion", { n: exh }));
   for (const k of sick) tips.push(sickLabel(actor, k));
+  // Sólo el DM ve lo que incuba (el jugador aún no tiene síntomas).
+  const incub = game.user?.isGM ? incubatingOf(actor) : [];
+  for (const x of incub) tips.push(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }));
   if (wounds) tips.push(loc("Hud.Wounds", { n: wounds }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   return `<div class="exp-hud-member${exh >= 4 ? " exp-hud-danger" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}">`
     + `<img src="${esc(img)}" alt="${esc(actor.name)}">`
     + (exh ? `<span class="exp-hud-exh">${exh}</span>` : "")
     + (wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet"></i>${wounds}</span>` : "")
-    + (sick.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}</span>` : "")
+    + (sick.length || incub.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}${incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`).join("")}</span>` : "")
     + `</div>`;
 }
 

@@ -86,7 +86,8 @@
       "Base": {
         "explore": "Explorar los alrededores",
         "boil": "Mantener el fuego bajo la lluvia",
-        "brew": "Alquimia de campamento"
+        "brew": "Alquimia de campamento",
+        "nurse": "Enfermedad más grave del grupo"
       },
       "Mod": {
         "slow": "Ritmo lento",
@@ -459,7 +460,9 @@
       "WoundsOne": "1 herida en el grupo",
       "WoundsMany": "{n} heridas en el grupo",
       "WoundsNone": "Sin heridas activas",
-      "WoundsHint": "Al confirmar o pulsar el botiquín, la clínica se abrirá en el primer compañero herido."
+      "WoundsHint": "Al confirmar o pulsar el botiquín, la clínica se abrirá en el primer compañero herido.",
+      "Nursed": "los enfermos tirarán mañana con ventaja",
+      "NotNursed": "los cuidados no bastan esta noche"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -474,7 +477,8 @@
       "goodberry": "Bayas del bien",
       "cook": "Cocinar golosinas",
       "cookAmbrosia": "Preparar ambrosía dichosa",
-      "brew": "Destilar poción menor"
+      "brew": "Destilar poción menor",
+      "nurse": "Cuidar enfermos"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -614,7 +618,17 @@
         }
       },
       "Expose": "Exponer: {disease}",
-      "AlreadyExposed": "Ya se pidió esa salvación para este encuentro."
+      "AlreadyExposed": "Ya se pidió esa salvación para este encuentro.",
+      "StageChange": "Fase {from} → {to}",
+      "Cured": "Curado",
+      "Exposed": "Salvación pedida: {disease}",
+      "NoHealTitle": "Sin recuperar PG",
+      "NoHeal": "{name} está demasiado enfermo para recuperarse: el descanso largo no le devuelve los {n} PG.",
+      "CureTitle": "Curar una enfermedad",
+      "CureIntro": "{caster} usa {spell}. Elige qué cura:",
+      "CureButton": "{disease} ({name})",
+      "CuredBy": "{name} queda curado.",
+      "All": "todas sus enfermedades"
     },
     "Cache": {
       "Title": "Alijo",
@@ -722,7 +736,8 @@
         "diseaseBogRot": "Enfermedad: pie de pantano (días mojados)",
         "diseaseFungal": "Enfermedad: podredumbre fúngica (ruinas y hongos)",
         "diseaseFlyPox": "Enfermedad: viruela de mosca (insectos gigantes)",
-        "diseaseBlinding": "Enfermedad: ceguera de la jungla (agua sucia y mordeduras)"
+        "diseaseBlinding": "Enfermedad: ceguera de la jungla (agua sucia y mordeduras)",
+        "nurseSick": "Actividad «Cuidar enfermos» (ventaja en las salvaciones de enfermedad de la mañana)"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -763,7 +778,8 @@
       "WaterDC": "Agua",
       "Encounter": "Encuentro {n}+",
       "GMHint": "Solo lo ve el DM: las CD de hoy en esta zona y el d20 que pide un encuentro.",
-      "Less": "menos de 1 día"
+      "Less": "menos de 1 día",
+      "Incubating": "Incuba {disease} (síntomas el día {day})"
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult"
@@ -1007,7 +1023,8 @@
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
         "cook": "Sólo con la dote Chef o Ambrosía y sus útiles. Una hora de trabajo: tantas golosinas como su bonificador de competencia (acción adicional: PG temporales). Se estropean al amanecer. Al terminar el descanso largo salen otras solas, que duran hasta acampar.",
-        "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas)"
+        "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas)",
+        "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",

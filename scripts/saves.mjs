@@ -10,7 +10,7 @@ import { managedMessage } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { members } from "./toa.mjs";
-import { JUNGLE_DISEASES, JUNGLE_KEYS } from "./data/diseases.mjs";
+import { JUNGLE_DISEASES, JUNGLE_KEYS, nextStage } from "./data/diseases.mjs";
 
 /** Salvaciones que dan cansancio al fallar. */
 export const EXHAUSTION_KINDS = Object.freeze(["dehydration", "malnutrition", "heat", "storm"]);
@@ -44,7 +44,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   if (jungle) {
     if (jungle === kind && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
     const dc = Number(S[jungle]) || 12;
-    return { kind, ability: "con", dc, advantage: jungle === kind && !!p.diseaseAdvantage, disadvantage: false, auto: null, check: false };
+    const nursed = jungle !== kind && !!actor.getFlag?.(MODULE_ID, "nursed");
+    return { kind, ability: "con", dc, advantage: (jungle === kind && !!p.diseaseAdvantage) || nursed, disadvantage: false, auto: null, check: false, nursed };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   const sick = kind in DISEASE_KINDS && p.diseaseAdvantage;
@@ -62,9 +63,9 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "leeches": return { ...spec, dc: S.leeches, advantage: sick };
     case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick };
     case "mist": return { ...spec, dc: S.mist, advantage: sick };
-    case "shiveringCure": return { ...spec, dc: S.shivering };
-    case "leechesCure": return { ...spec, dc: S.leeches };
-    case "mistCure": return { ...spec, dc: S.mist };
+    case "shiveringCure": return { ...spec, dc: S.shivering, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
+    case "leechesCure": return { ...spec, dc: S.leeches, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
+    case "mistCure": return { ...spec, dc: S.mist, advantage: !!actor.getFlag?.(MODULE_ID, "nursed") };
     default: return null;
   }
 }
@@ -91,10 +92,29 @@ function specLabel(spec) {
   return extra ? `${what} · ${extra}` : what;
 }
 
+/** Fase actual de una enfermedad de la selva, leída del efecto. */
+const stageOf = (actor, key) => Number(actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.disease === key)?.flags?.[MODULE_ID]?.stage) || 0;
+
+/**
+ * Lo que pasa tras una salvación, en texto. Las de la selva dicen la fase a la que pasan («Fase 2 → 1» o «Curado»).
+ * @param {{kind: string, success: boolean, total?: number, dc?: number, stageFrom?: number, stageTo?: number}} x
+ */
+export function saveOutcome(x, actor = game.actors?.get?.(x.actorId)) {
+  const key = x.kind.endsWith("Cure") ? x.kind.slice(0, -4) : null;
+  if (key && JUNGLE_DISEASES[key]) {
+    const from = x.stageFrom ?? stageOf(actor, key);
+    const to = x.stageTo ?? nextStage(key, from, x);
+    if (!from) return loc(x.success ? "Save.Better" : "Save.StillSick");
+    return to === 0 ? loc("Disease.Cured") : loc("Disease.StageChange", { from, to });
+  }
+  if (x.kind.endsWith("Cure")) return loc(x.success ? "Save.Better" : "Save.StillSick");
+  return x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
+}
+
 function savesHTML(saves) {
   const rows = saves.map((x, i) => {
     const actor = game.actors.get(x.actorId);
-    const outcome = x.kind.endsWith("Cure") ? loc(x.success ? "Save.Better" : "Save.StillSick") : x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
+    const outcome = x.done ? (x.outcome ?? saveOutcome(x, actor)) : "";
     const status = x.done
       ? `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}${outcome ? ` · ${esc(outcome)}` : ""}</span>`
       : `<button type="button" class="exp-btn exp-mini" data-action="exp-save" data-index="${i}" data-actor="${x.actorId}" data-kind="${x.kind}" data-tooltip="${esc(loc("Tip.card.exp-save"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
@@ -153,7 +173,10 @@ async function onSaveResult({ actorId, kind, success, total, messageId, index },
     const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
     const i = index ?? saves.findIndex(x => x.actorId === actorId && x.kind === kind && !x.done);
     if (i < 0 || saves[i]?.done) return false;
-    Object.assign(saves[i], { done: true, success, total });
+    // La fase a la que pasa se calcula ya (antes de aplicarla) para que la tarjeta la diga.
+    const dc = saveSpec(kind, actor, saveContext())?.dc ?? null;
+    Object.assign(saves[i], { done: true, success, total, dc });
+    saves[i].outcome = saveOutcome(saves[i], actor);
     await message.update({ content: savesHTML(saves), [`flags.${MODULE_ID}.saves`]: saves });
   }
   await log("save", loc(success ? "Log.saveOk" : "Log.saveFail", { name: actor.name, kind: loc(`Save.${kind}`), total: total ?? "—" }));

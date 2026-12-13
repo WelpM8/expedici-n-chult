@@ -17,6 +17,7 @@ import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
+import { nurseDC, sickMembers } from "./diseases.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -35,6 +36,8 @@ export const ACTIVITIES = Object.freeze({
   // Dotes Chef o Ambrosía: una hora cocinando golosinas (sin tirada).
   cook: { icon: "fa-solid fa-utensils", skill: null, dc: null, requires: "cook", feat: true },
   tend: { icon: "fa-solid fa-kit-medical", skill: null, dc: null, hg: true },
+  // Cuidar enfermos: Medicina contra la CD más alta de las enfermedades del grupo; éxito → ventaja en sus salvaciones de mañana.
+  nurse: { icon: "fa-solid fa-user-nurse", skill: "med", dc: "nurse", extra: "nurseSick", sick: true },
   rest: { icon: "fa-solid fa-bed", skill: null, dc: null }
 });
 
@@ -71,6 +74,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.extra && extras[a.extra] === false) return false;
     if (a.hg && !hgActive()) return false;
     if (a.feat && !featsOn()) return false;
+    if (a.sick && !sickMembers().length) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
     if (key === "forage" && pace === "fast" && travelled) return false;
     return true;
@@ -80,6 +84,10 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
 /** CD de una actividad hoy (null si no lleva tirada). */
 export function activityDC(key, ctx) {
   const a = ACTIVITIES[key];
+  if (a?.dc === "nurse") {
+    const dc = nurseDC(ctx?.rules ?? getRules());
+    return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.nurse"), value: dc }] } : null;
+  }
   return a?.dc ? computeDC(a.dc, ctx) : null;
 }
 
@@ -478,7 +486,8 @@ export function initCamp() {
 export function gainsText(r) {
   return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
     r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
-    r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: loc(`Potion.${r.brewed}.Name`) }) : ""].filter(Boolean).join(", ");
+    r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: loc(`Potion.${r.brewed}.Name`) }) : "",
+    r.key === "nurse" ? loc(r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
 }
 
 /** Tarjeta para todos con el resultado de una tirada de actividad (de día o de noche). */

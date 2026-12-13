@@ -11,7 +11,8 @@ import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
-import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, exposuresFor, isFixedStage, stageChanges } from "./data/diseases.mjs";
+import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, cureSourceOf, exposuresFor, nextStage, stageChanges, stageEffects } from "./data/diseases.mjs";
+import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
 import { getRules } from "./settings.mjs";
 
@@ -84,10 +85,112 @@ export async function setDiseaseStage(actor, key, stage, { exhaustion = true } =
 export async function advanceDisease(actor, key, { success, total = null, dc = null } = {}) {
   const cur = diseaseStage(actor, key);
   if (!cur) return 0;
-  const margin = total != null && dc != null ? Math.abs(Number(total) - Number(dc)) : 0;
-  const step = margin >= 5 ? 2 : 1;
-  if (success && isFixedStage(key, cur)) return cur;
-  return setDiseaseStage(actor, key, success ? cur - step : cur + step);
+  const to = nextStage(key, cur, { success, total, dc });
+  return to === cur ? cur : setDiseaseStage(actor, key, to);
+}
+
+/** Paludismo (u otra) que incuba sin síntomas: [{ key, day }] (para el DM). */
+export function incubatingOf(actor) {
+  return Object.entries(actor?.getFlag?.(MODULE_ID, "incubating") ?? {}).filter(([, d]) => Number(d) > 0).map(([key, day]) => ({ key, day: Number(day) }));
+}
+
+/* -------------------------------------------- */
+/*  Descanso: sin PG                            */
+/* -------------------------------------------- */
+
+/** ¿Alguna enfermedad le impide recuperar PG en el descanso largo? (mal de los temblores; paludismo desde la fase 3) */
+export const preventsHealing = (actor) => diseasesOf(actor).some(k => k === "shivering" || (DISEASES[k].staged && stageEffects(k, diseaseStage(actor, k)).includes("noHeal")));
+
+const hpBefore = new Map();
+const isLong = (result, config) => (result?.type ?? config?.type) === "long" || !!result?.longRest || !!config?.longRest;
+
+/** Gancho `dnd5e.preRestCompleted`: guarda los PG de quien no debe recuperarlos. */
+export function onPreRest(actor, result, config) {
+  if (actor && isLong(result, config) && preventsHealing(actor)) hpBefore.set(actor.id, Number(actor.system?.attributes?.hp?.value) || 0);
+}
+
+/** Gancho `dnd5e.restCompleted`: deshace los PG ganados (funciona con o sin Rest Recovery). */
+export async function onRestDone(actor, result, config) {
+  if (!actor || !hpBefore.has(actor.id)) return;
+  const before = hpBefore.get(actor.id);
+  hpBefore.delete(actor.id);
+  if (!isLong(result, config)) return;
+  const now = Number(actor.system?.attributes?.hp?.value) || 0;
+  if (now <= before) return;
+  await actor.update({ "system.attributes.hp.value": before });
+  await postCard(card({ icon: "fa-solid fa-heart-crack", kind: "diseaseRest", tone: "bad", title: loc("Disease.NoHealTitle"),
+    body: `<p>${foundry.utils.escapeHTML(loc("Disease.NoHeal", { name: actor.name, n: now - before }))}</p>` }));
+}
+
+/* -------------------------------------------- */
+/*  Curar con magia                             */
+/* -------------------------------------------- */
+
+const cureButtonsHTML = (entries) => entries.map(({ actorId, name, kind, label }) =>
+  `<button type="button" class="exp-btn" data-action="exp-cure" data-actor="${actorId}" data-kind="${kind}" data-gm-only><i class="fa-solid fa-hand-holding-medical"></i> ${foundry.utils.escapeHTML(loc("Disease.CureButton", { disease: label, name }))}</button>`).join("");
+
+/**
+ * Gancho `dnd5e.postUseActivity`: al lanzar restablecimiento menor, sanar, imposición de manos, etc., tarjeta para el DM
+ * con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos).
+ */
+export async function onCureSpell(activity) {
+  const item = activity?.item ?? activity?.parent?.parent ?? null;
+  const src = cureSourceOf(item);
+  if (!src) return null;
+  const caster = activity?.actor ?? item?.actor ?? null;
+  const targets = [...(game.user?.targets ?? [])].map(t => t.actor).filter(Boolean);
+  const pool = (targets.length ? targets : members()).filter(a => diseasesOf(a).length);
+  if (!pool.length) return null;
+  const entries = [];
+  for (const a of pool) {
+    if (src.mode === "all") entries.push({ actorId: a.id, name: a.name, kind: "all", label: loc("Disease.All") });
+    else for (const k of diseasesOf(a)) entries.push({ actorId: a.id, name: a.name, kind: k, label: loc(`Save.${k}`) });
+  }
+  const body = `<p>${foundry.utils.escapeHTML(loc("Disease.CureIntro", { caster: caster?.name ?? "—", spell: item?.name ?? "" }))}</p><div class="exp-buttons exp-cure-list">${cureButtonsHTML(entries)}</div>`;
+  return postCard(card({ icon: "fa-solid fa-hand-holding-medical", kind: "diseaseCure", tone: "good", title: loc("Disease.CureTitle"), body }),
+    { gmOnly: true, flags: { kind: "diseaseCure", cure: { mode: src.mode, entries } } });
+}
+
+/** Botón «Curar …» de esa tarjeta (DM). `kind` = "all" cura todas las de ese personaje. */
+export async function cureFromCard(message, actorId, kind) {
+  if (!isAuthority()) return false;
+  const actor = game.actors?.get?.(actorId);
+  if (!actor) return false;
+  const keys = kind === "all" ? diseasesOf(actor) : [kind];
+  let any = false;
+  for (const k of keys) any = (await cureDisease(actor, k)) || any;
+  if (actor.getFlag?.(MODULE_ID, "incubating")) { await actor.unsetFlag?.(MODULE_ID, "incubating"); any = true; }
+  const flags = message?.flags?.[MODULE_ID]?.cure;
+  if (flags) {
+    // «Uno a elegir»: con usar uno, se acaba la tarjeta; «todas»: se quita sólo el de ese personaje.
+    const left = flags.mode === "one" ? [] : flags.entries.filter(e => e.actorId !== actorId);
+    const done = `<p class="exp-good"><i class="fa-solid fa-check"></i> ${foundry.utils.escapeHTML(loc("Disease.CuredBy", { name: actor.name }))}</p>`;
+    const content = String(message.content ?? "").replace(/<div class="exp-buttons exp-cure-list">[\s\S]*?<\/div>/, `${done}<div class="exp-buttons exp-cure-list">${cureButtonsHTML(left)}</div>`);
+    await message.update({ content, [`flags.${MODULE_ID}.cure.entries`]: left });
+  }
+  return any;
+}
+
+/* -------------------------------------------- */
+/*  Cuidar enfermos                             */
+/* -------------------------------------------- */
+
+/** Personajes del grupo con alguna enfermedad. */
+export const sickMembers = (list = members()) => list.filter(a => diseasesOf(a).length);
+
+/** CD de «Cuidar enfermos»: la más alta de las enfermedades del grupo (null si nadie está enfermo). */
+export function nurseDC(rules = getRules(), list = members()) {
+  const dcs = sickMembers(list).flatMap(a => diseasesOf(a).map(k => Number(rules.saves?.[k]) || 0));
+  return dcs.length ? Math.max(...dcs) : null;
+}
+
+/** Al amanecer: si alguien cuidó a los enfermos con éxito anoche, sus salvaciones de esta mañana van con ventaja. */
+export async function markNursed(state = getState(), list = members()) {
+  const ok = Object.values(state?.camp?.results ?? {}).some(r => r?.key === "nurse" && r.success);
+  for (const a of list) {
+    if (ok && diseasesOf(a).length) await a.setFlag?.(MODULE_ID, "nursed", true);
+    else if (a.getFlag?.(MODULE_ID, "nursed")) await a.unsetFlag?.(MODULE_ID, "nursed");
+  }
 }
 
 /** Al amanecer: paludismo que termina de incubar y recaídas que tocan. */
@@ -230,6 +333,11 @@ export async function exposeFromCard(message, kind) {
   if (!game.user?.isGM || !DISEASES[kind]) return null;
   if (message?.flags?.[MODULE_ID]?.exposed?.[kind]) { ui.notifications?.warn?.(loc("Disease.AlreadyExposed")); return null; }
   await message?.setFlag?.(MODULE_ID, `exposed.${kind}`, true);
+  if (message?.content) {
+    const done = `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${foundry.utils.escapeHTML(loc("Disease.Exposed", { disease: loc(`Save.${kind}`) }))}</span>`;
+    const re = new RegExp(`<button[^>]*data-action="exp-expose"[^>]*data-kind="${kind}"[^>]*>[\\s\\S]*?<\\/button>`);
+    await message.update?.({ content: String(message.content).replace(re, done) });
+  }
   const list = exposureSaves(kind);
   return list.length ? requestSaves(list) : null;
 }
@@ -262,6 +370,8 @@ async function dawnDiseases(s = getState()) {
     }
     if (used) await changeReserve({ repellent: -used });
   }
+  // Quien fue cuidado anoche tira con ventaja esta mañana.
+  await markNursed(s);
   // Los mismos mosquitos, donde los hay, traen el paludismo.
   saves.push(...dawnMalaria(unprotected));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
@@ -295,5 +405,9 @@ export function initDiseases() {
   Hooks.on(`${MODULE_ID}.longRest`, afterLongRest);
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
     if (action === "exp-expose") await exposeFromCard(message, button.dataset.kind);
+    else if (action === "exp-cure" && game.user.isGM) await cureFromCard(message, button.dataset.actor, button.dataset.kind);
   });
+  Hooks.on("dnd5e.preRestCompleted", (actor, result, config) => { try { onPreRest(actor, result, config); } catch (err) { console.warn(`${MODULE_ID} | descanso`, err); } });
+  Hooks.on("dnd5e.restCompleted", (actor, result, config) => { onRestDone(actor, result, config).catch(err => console.warn(`${MODULE_ID} | descanso`, err)); });
+  Hooks.on("dnd5e.postUseActivity", (activity) => { onCureSpell(activity).catch(err => console.warn(`${MODULE_ID} | curar enfermedad`, err)); });
 }

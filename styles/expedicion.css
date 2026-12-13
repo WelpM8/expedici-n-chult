@@ -411,3 +411,7 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 .exp-pill-count { opacity: 0.78; font-weight: 500; font-size: 11px; }
 .exp-encgen-select { display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; color: var(--exp-muted); }
 .exp-encgen-select select { width: 100%; }
+
+/* 1.14.1: lo que incuba (sólo lo ve el DM) */
+.exp-hud-sick .exp-hud-incubating { opacity: 0.6; }
+.exp-cure-list { flex-wrap: wrap; }

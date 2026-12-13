@@ -89,6 +89,31 @@ export function stageEffects(key, stage) {
 /** ¿Esa fase ya no baja con salvaciones? */
 export const isFixedStage = (key, stage) => !!JUNGLE_DISEASES[key]?.stages?.[stage - 1]?.fixed;
 
+/**
+ * Fase tras la salvación de la mañana: supera → −1 (−2 si por 5 o más); falla → +1 (+2 si por 5 o más). Tope 4; una
+ * fase fija no baja.
+ */
+export function nextStage(key, cur, { success, total = null, dc = null } = {}) {
+  if (!cur) return 0;
+  const margin = total != null && dc != null ? Math.abs(Number(total) - Number(dc)) : 0;
+  const step = margin >= 5 ? 2 : 1;
+  if (success && isFixedStage(key, cur)) return cur;
+  return Math.max(0, Math.min(MAX_STAGE, success ? cur - step : cur + step));
+}
+
+/** Conjuros y rasgos que curan enfermedades: «one» = una a elegir, «all» = todas. */
+export const CURE_SOURCES = Object.freeze([
+  { ids: ["lesser-restoration"], re: /lesser restoration|restablecimiento menor|restauraci[oó]n menor/i, mode: "one" },
+  { ids: ["heal"], re: /^(heal|sanar|curar)$/i, mode: "all" },
+  { ids: ["lay-on-hands"], re: /lay on hands|imposici[oó]n de manos/i, mode: "one" },
+  { ids: ["panacea", "remove-disease"], re: /panacea|remove disease|curar enfermedad/i, mode: "all" }
+]);
+export function cureSourceOf(item) {
+  if (!item) return null;
+  const id = item.system?.identifier ?? "";
+  return CURE_SOURCES.find(s => s.ids.includes(id) || s.re.test(String(item.name ?? "").trim())) ?? null;
+}
+
 /** Cambios de ActiveEffect (Midi-QOL y movimiento) y estados para una fase. */
 export function stageChanges(key, stage, modes = { OVERRIDE: 5, ADD: 2 }) {
   const changes = [], statuses = [];

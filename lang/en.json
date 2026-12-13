@@ -86,7 +86,8 @@
       "Base": {
         "explore": "Explore the surroundings",
         "boil": "Keep the fire going in the rain",
-        "brew": "Camp alchemy"
+        "brew": "Camp alchemy",
+        "nurse": "Party's worst disease"
       },
       "Mod": {
         "slow": "Slow pace",
@@ -459,7 +460,9 @@
       "WoundsOne": "1 wound in party",
       "WoundsMany": "{n} wounds in party",
       "WoundsNone": "No active wounds",
-      "WoundsHint": "Confirming or clicking the clinic icon opens directly on the first wounded party member."
+      "WoundsHint": "Confirming or clicking the clinic icon opens directly on the first wounded party member.",
+      "Nursed": "the sick will roll with advantage tomorrow",
+      "NotNursed": "the care is not enough tonight"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -474,7 +477,8 @@
       "goodberry": "Goodberry",
       "cook": "Cook treats",
       "cookAmbrosia": "Prepare blissful ambrosia",
-      "brew": "Brew minor potion"
+      "brew": "Brew minor potion",
+      "nurse": "Nurse the sick"
     },
     "Skill": {
       "sur": "Survival",
@@ -614,7 +618,17 @@
         }
       },
       "Expose": "Expose: {disease}",
-      "AlreadyExposed": "That save was already requested for this encounter."
+      "AlreadyExposed": "That save was already requested for this encounter.",
+      "StageChange": "Stage {from} → {to}",
+      "Cured": "Cured",
+      "Exposed": "Save requested: {disease}",
+      "NoHealTitle": "No hit points regained",
+      "NoHeal": "{name} is too sick to recover: the long rest does not restore their {n} HP.",
+      "CureTitle": "Cure a disease",
+      "CureIntro": "{caster} uses {spell}. Choose what it cures:",
+      "CureButton": "{disease} ({name})",
+      "CuredBy": "{name} is cured.",
+      "All": "all their diseases"
     },
     "Cache": {
       "Title": "Cache",
@@ -722,7 +736,8 @@
         "diseaseBogRot": "Disease: swamp foot (wet days)",
         "diseaseFungal": "Disease: fungal rot (ruins and fungi)",
         "diseaseFlyPox": "Disease: fly pox (giant insects)",
-        "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)"
+        "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)",
+        "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -763,7 +778,8 @@
       "WaterDC": "Water",
       "Encounter": "Encounter {n}+",
       "GMHint": "DM only: today's DCs in this zone and the d20 an encounter needs.",
-      "Less": "less than a day"
+      "Less": "less than a day",
+      "Incubating": "Incubating {disease} (symptoms on day {day})"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition"
@@ -1007,7 +1023,8 @@
         "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
         "rest": "Rests. No roll.",
         "cook": "Only with the Chef or Ambrosia feat and its tools. One hour of work: as many treats as their proficiency bonus (bonus action: temporary HP). They spoil at dawn. After the long rest another batch appears, lasting until camp.",
-        "brew": "1 minor potion (DC 12, adv. with 1 herb) or normal (DC 15 with tools and 2 herbs)"
+        "brew": "1 minor potion (DC 12, adv. with 1 herb) or normal (DC 15 with tools and 2 herbs)",
+        "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",

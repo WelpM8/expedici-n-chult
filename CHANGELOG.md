@@ -1,5 +1,15 @@
 # Cambios
 
+## 1.14.1
+
+- **Cuidar enfermos** (actividad del campamento, `nurseSick`): sólo aparece si alguien del grupo está enfermo. Medicina contra la CD de la enfermedad más grave del grupo; si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad con ventaja (también las del libro). Texto en la guía de actividades y en la tarjeta del resultado.
+- **Curar con magia** (`onCureSpell`): al lanzar restablecimiento menor, imposición de manos, sanar o curar enfermedad (por identificador o nombre, en español o inglés), el DM recibe una tarjeta con un botón por enfermedad de los objetivos —o del grupo si no hay objetivos—. Restablecimiento menor e imposición de manos curan una (la tarjeta se cierra al usarla); sanar, todas las de un personaje. También quitan el paludismo que aún incuba.
+- **Sin PG en el descanso largo**: el mal de los temblores (regla del libro, que hasta ahora había que aplicar a mano) y el paludismo desde la fase 3 deshacen los PG que daría el descanso largo, con aviso en el chat. Se mira antes y después del descanso, así que funciona también con Rest Recovery.
+- **Tarjeta de salvaciones**: en las de la selva dice a qué fase pasa cada uno (*Fase 2 → 1*, *Curado*) en vez de «mejora / sigue enfermo».
+- **Botón «Exponer»**: al usarlo se sustituye por *Salvación pedida: …*.
+- **HUD del DM**: reloj de arena en quien incuba paludismo, con el día en que aparecerán los síntomas (el jugador no lo ve).
+- Manual (cuidados y curas) y README al día. **Pruebas**: `tests/diseases-care.test.mjs`.
+
 ## 1.14.0
 
 - **Enfermedades de la selva** (`scripts/data/diseases.mjs` nuevo, `scripts/diseases.mjs`): seis más, inspiradas en Pathfinder 2e y adaptadas a 5e con textos propios — **paludismo** (CD 12), **disentería** (11), **pie de pantano** (10), **podredumbre fúngica** (13), **viruela de mosca** (11) y **ceguera de la jungla** (12).

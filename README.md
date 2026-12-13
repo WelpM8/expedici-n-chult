@@ -9,7 +9,7 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 
 ## Instalar
 
-1. Descomprime `expedicion-chult-v1.14.0.zip` en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
+1. Descomprime `expedicion-chult-v1.14.1.zip` en `Data/modules/` (tiene que quedar `Data/modules/expedicion-chult/module.json`).
 2. Actívalo en el mundo. La primera vez que entra el DM se crean cinco tablas en la carpeta «Expedición por Chult».
 3. Abre el compendio **Expedición por Chult · Manual y reglas** (se rellena solo cuando entra el DM): empieza por «Antes de empezar».
 4. En el panel, **Herramientas → Diagnóstico de la expedición** comprueba que todo está en su sitio y arregla lo que puede con un clic.
@@ -147,7 +147,7 @@ Ganchos (`Hooks.on`): `expedicion-chult.state`, `.newDay`, `.dayChanged`, `.stor
 ## Novedades
 
 - **Generador de encuentros con filtro (v1.13.0):** botón en la cabecera del panel de viaje (activo incluso antes de empezar el día) para filtrar por *Todos*, *Batalla*, *Alijo* o *Social / Peligro*, escoger un encuentro concreto o aleatorio y lanzar tarjetas de prueba o encuentros adicionales.
-- **Enfermedades de la selva (v1.14.0):** paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases que suben o bajan con cada salvación (idea de Pathfinder 2e), con incubación y recaída del paludismo; se contagian por mosquitos, agua estancada, pies mojados, ruinas y encuentros (botón *Exponer*). Cada una tiene su interruptor y su CD en *Reglas de la expedición*.
+- **Enfermedades de la selva (v1.14.0):** paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases que suben o bajan con cada salvación (idea de Pathfinder 2e), con incubación y recaída del paludismo; se contagian por mosquitos, agua estancada, pies mojados, ruinas y encuentros (botón *Exponer*). Cada una tiene su interruptor y su CD en *Reglas de la expedición*. Desde la 1.14.1: actividad *Cuidar enfermos* (ventaja en las salvaciones de la mañana), curas con magia desde una tarjeta del DM, sin PG en el descanso largo cuando toca y la fase a la que pasa cada uno en la tarjeta de salvaciones.
 - **Pociones desde la hoja (v1.13.1):** las pociones de expedición se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento, no se gastan.
 
 - **Marcha de hoy en vivo**: cabecera con el umbral de encuentros actual y la Percepción pasiva del mejor vigía; tiradas de recolección durante el viaje, rol único **Ayuda: …** con 4 modos de dado escalable (`total`, `profMod`, `legacy`, `fixed`), lanzamiento de *Potenciar característica* para anular desventaja y *Pasar sin rastro* (+2 al umbral).

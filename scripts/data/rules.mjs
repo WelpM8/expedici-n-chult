@@ -53,7 +53,7 @@ export const DEFAULT_RULES = Object.freeze({
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
-    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true
+    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, nurseSick: true
   }
 });
 

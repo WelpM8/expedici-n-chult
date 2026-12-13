@@ -263,9 +263,16 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Ceguera de la jungla"), "12", "Encuentros con cocodrilos, ranas y sapos gigantes, hombres rana o zombis.", "1 desventaja en Percepción · 2 +1 agotamiento · 3 cegado, +1 · 4 cegado para siempre: ya no baja con salvaciones, sólo con magia."]
     ])
     + CALLOUT("tip", "fa-solid fa-hand-holding-medical", "En la mesa", UL([
-      `En la tarjeta del DJ de un encuentro que contagia aparece ${B("Exponer: …")}: pide la salvación a todo el grupo (una vez por encuentro). La bruma loca trae también ${B("Exponer: Fiebre de la bruma azul")}.`,
-      `La fase sale en el efecto del personaje y en el HUD de la expedición. Con Midi-QOL las desventajas las pone Midi; sin él, el módulo.`,
-      `Curan lo de siempre: ${B("restablecimiento menor")} (o mayor), ${B("Canalizar Divinidad")} de la Ambrosía o las herramientas del DJ.`
+      `En la tarjeta del DJ de un encuentro que contagia aparece ${B("Exponer: …")}: pide la salvación a todo el grupo una vez y queda marcado ${B("Salvación pedida")}. La bruma loca trae también ${B("Exponer: Fiebre de la bruma azul")}.`,
+      `La tarjeta de salvaciones de la mañana dice a qué fase pasa cada enfermo (${B("Fase 2 → 1")}, ${B("Curado")}).`,
+      `La fase sale en el efecto del personaje y en el HUD de la expedición. El DJ ve además un reloj de arena en quien ${B("incuba")} paludismo, con el día en que aparecerán los síntomas.`,
+      `Con Midi-QOL las desventajas las pone Midi; sin él, el módulo (pruebas, habilidades, salvaciones y ataques).`,
+      `${B("Sin PG en el descanso largo:")} el mal de los temblores y el paludismo desde la fase 3 deshacen los PG que daría el descanso largo, con aviso en el chat (funciona también con Rest Recovery).`
+    ]))
+    + CALLOUT("tip", "fa-solid fa-user-nurse", "Cuidados y curas", UL([
+      `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
+      `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
+      `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ.`
     ]))
   )],
 
@@ -341,10 +348,13 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.14.0", "v1.13.1", "v1.13.0", "v1.12.1", "v1.12.0"]
+      ["v1.14.1", "v1.14.0", "v1.13.1", "v1.13.0", "v1.12.1"]
     )
     + T(["Versión", "Novedades principales"], [
-      [tag("1.14.0", "rare"), UL([
+      [tag("1.14.1", "rare"), UL([
+        `${B("Enfermedades más completas:")} actividad ${B("Cuidar enfermos")}, curas con magia desde una tarjeta del DJ, sin PG en el descanso largo cuando toca, la tarjeta de la mañana con la fase a la que pasa cada uno, el botón ${B("Exponer")} que se marca al usarlo y el paludismo en incubación visible para el DJ.`
+      ])],
+      [tag("1.14.0"), UL([
         `${B("Enfermedades de la selva:")} paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases (inspiradas en Pathfinder 2e), con incubación y recaída del paludismo, contagios del propio viaje y botón ${B("Exponer")} en los encuentros.`
       ])],
       [tag("1.13.1"), UL([
