@@ -1,11 +1,13 @@
-# Publica una release al subir una etiqueta de versión (v1.2.3):
-#  1. comprueba que la etiqueta coincide con la versión de module.json,
-#  2. pasa las pruebas del módulo,
-#  3. empaqueta el módulo (git archive, respetando .gitattributes) en <id>-v<versión>.zip,
-#  4. crea la release con las notas de esa versión sacadas del CHANGELOG.md.
+# Publica una release del módulo.
+#  - A mano: pestaña Actions → «Release» → «Run workflow» (rama main). Usa la versión de module.json
+#    y crea la etiqueta v<versión>.
+#  - O al crear tú una etiqueta v<versión> (por ejemplo desde «Releases → Draft a new release»).
+# Pasos: comprueba la versión, pasa las pruebas, empaqueta el módulo (git archive, respetando .gitattributes)
+# en <id>-v<versión>.zip y crea la release con las notas de esa versión sacadas del CHANGELOG.md.
 name: Release
 
 on:
+  workflow_dispatch:
   push:
     tags: ["v*"]
 
@@ -15,6 +17,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
 
@@ -24,12 +28,20 @@ jobs:
 
       - name: Comprobar la versión
         run: |
-          V="${GITHUB_REF_NAME#v}"
           ID=$(node -p "require('./module.json').id")
           MV=$(node -p "require('./module.json').version")
-          if [ "$V" != "$MV" ]; then
-            echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de module.json ($MV)"
-            exit 1
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            V="${GITHUB_REF_NAME#v}"
+            if [ "$V" != "$MV" ]; then
+              echo "::error::La etiqueta $GITHUB_REF_NAME no coincide con la versión de module.json ($MV)"
+              exit 1
+            fi
+          else
+            V="$MV"
+            if gh release view "v$V" >/dev/null 2>&1; then
+              echo "::error::Ya existe la release v$V. Sube la versión en module.json (y su entrada en CHANGELOG.md) antes de publicar otra."
+              exit 1
+            fi
           fi
           echo "ID=$ID" >> "$GITHUB_ENV"
           echo "V=$V" >> "$GITHUB_ENV"
@@ -57,6 +69,8 @@ jobs:
 
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: v${{ env.V }}
+          target_commitish: ${{ github.sha }}
           name: v${{ env.V }}
           body_path: notes.md
           files: ${{ env.ID }}-v${{ env.V }}.zip
