@@ -48,6 +48,19 @@ export const AF = "afortunado";
 
 /** ¿Está activo el módulo? */
 export const active = (id) => !!game.modules?.get?.(id)?.active;
+
+/**
+ * Herbolario compartido: con Armería y Botica Ampliadas activa (trae el Herbolario completo de Hamund, Medica Plantarum,
+ * la flora de Amethyst Dragon y la botica), los botones de Expedición abren ese en vez de un segundo herbolario. El
+ * ajuste del mundo «Usar el Herbolario de Armería y Botica» lo apaga. Devuelve su API o null.
+ */
+export function sharedHerbalism() {
+  if (!active(AA)) return null;
+  let on = true;
+  try { on = game.settings.get(MODULE_ID, "sharedHerbalism") !== false; } catch { on = true; }
+  const api = globalThis.HerbolarioAlquimia;
+  return on && typeof api?.openHerbalism === "function" ? api : null;
+}
 const apiOf = (id) => (active(id) ? game.modules.get(id).api ?? null : null);
 
 /**

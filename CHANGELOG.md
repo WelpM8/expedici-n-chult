@@ -1,3 +1,8 @@
+## 1.39.0 — Un solo Herbolario con Armería y Botica
+
+- `compat.mjs` `sharedHerbalism()`: con `armas-ampliadas` activo y `globalThis.HerbolarioAlquimia.openHerbalism` disponible, y el ajuste del mundo `sharedHerbalism` (nuevo, por defecto activado), `openHerbalism()` de `apps/hamund-app.mjs` abre el Herbolario y Botica de Armería y Botica (con el actor del HUD); así funcionan igual Herramientas, campamento y HUD. Sin Armería, o con el ajuste apagado, el propio. Prueba `tests/shared-herbalism.test.mjs`.
+- `lang`: `EXP.Hamund.EmptyCatalog` y `EXP.Hamund.Biome.barovia` iguales a los de Armería y Botica (que también define `EXP.*`): con los dos activos, el último en cargar pisaba al otro.
+
 ## 1.38.5 — Repaso: descripciones vacías y pulido
 
 - **Descripciones vacías** (`data/amethyst-dragon-expedition.mjs`): `ad_expItemData` llamaba a `expCard` con argumentos sueltos (espera un objeto) y las 23 piezas de Amethyst Dragon salían con la tarjeta vacía. Ahora con rareza, nombre en inglés, texto y fuente. Prueba `tests/ad-descriptions.test.mjs`.

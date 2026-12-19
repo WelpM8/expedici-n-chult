@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.39.0": [
+    "<strong>Un solo Herbolario:</strong> con Armería y Botica Ampliadas activa, los botones del Herbolario de Expedición (Herramientas, campamento y el icono de hierba del HUD) abren su <em>Herbolario y Botica</em>, que ya incluye Hamund, Medica Plantarum y la flora de Amethyst Dragon; ya no hay dos ventanas distintas. Nuevo ajuste del mundo <em>Usar el Herbolario de Armería y Botica</em> (activado) para volver al propio.",
+    "<strong>Textos compartidos:</strong> los textos del herbolario que también trae Armería y Botica son ahora idénticos en los dos módulos, así no cambian según cuál cargue último."
+  ],
   "1.38.5": [
     "<strong>Descripciones:</strong> los objetos de <em>Amethyst Dragon</em> de Expedición (comidas, ropa de clima, carreta de jabalíes…) salían con la tarjeta vacía; ahora muestran su texto, rareza y fuente.",
     "<strong>Pulido:</strong> el historial de cambios recupera las versiones 1.24 a 1.38.4, el corredor de pruebas incluye las de arranque, día de prueba y descripciones, y el código queda limpio de importaciones sin usar."

@@ -69,6 +69,10 @@
         "Name": "Auto-send saves via Flash Token Bar",
         "Hint": "If Flash Token Bar 5e is active, automatically requests expedition saves when the card is posted (without clicking the button)."
       },
+      "sharedHerbalism": {
+        "Name": "Use Armería y Botica's Herbalism",
+        "Hint": "With Armería y Botica Ampliadas active, the Expedition's herbalism buttons (tools, camp, HUD) open its Herbalism & Apothecary, which already includes Hamund, Medica Plantarum and the Amethyst Dragon flora. Turn it off to use the Expedition's own herbalism."
+      },
       "hamundMeatgrinder": {
         "Name": "Meatgrinder (Herbalism)",
         "Hint": "Adds +2 to Hamund's Herbalism & Herbal Medicine DCs (toxicity, addictions, poisons, targeted picking), independently or synced with Chult.",
@@ -1812,7 +1816,7 @@
         "grassland": "Grassland",
         "mountain": "Mountain",
         "swamp": "Swamp",
-        "barovia": "Barovia"
+        "barovia": "Barovia (Curse of Strahd)"
       },
       "Common": "Common",
       "Rare": "Rare",
@@ -1909,7 +1913,7 @@
         "FilterAll": "All formulas",
         "FilterKnown": "In my notebook"
       },
-      "EmptyCatalog": "The herbalism catalog is empty."
+      "EmptyCatalog": "No matching entries found for that filter."
     }
   }
 }

@@ -69,6 +69,10 @@
         "Name": "Flash Token Bar automático en salvaciones",
         "Hint": "Si Flash Token Bar 5e está activo, envía automáticamente las salvaciones de expedición al aparecer la tarjeta (sin pulsar el botón)."
       },
+      "sharedHerbalism": {
+        "Name": "Usar el Herbolario de Armería y Botica",
+        "Hint": "Con Armería y Botica Ampliadas activa, los botones del Herbolario de Expedición (herramientas, campamento, HUD) abren su Herbolario y Botica, que ya incluye Hamund, Medica Plantarum y la flora de Amethyst Dragon. Desactívalo para usar el herbolario propio de Expedición."
+      },
       "hamundMeatgrinder": {
         "Name": "Picadora de carne (Herbolario)",
         "Hint": "Aplica +2 a las CDs del Herbolario de Hamund y Herbal Medicine (toxicidad, adicciones, venenos y recolección dirigida) de forma independiente o sincronizada con Chult.",
@@ -1812,7 +1816,7 @@
         "grassland": "Pradera",
         "mountain": "Montaña",
         "swamp": "Pantano",
-        "barovia": "Barovia"
+        "barovia": "Barovia (Curse of Strahd)"
       },
       "Common": "Común",
       "Rare": "Rara",
@@ -1909,7 +1913,7 @@
         "FilterAll": "Todas las fórmulas",
         "FilterKnown": "En mi cuaderno"
       },
-      "EmptyCatalog": "El catálogo de herbolario está vacío."
+      "EmptyCatalog": "No se encontraron resultados con ese filtro."
     }
   }
 }

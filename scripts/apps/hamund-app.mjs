@@ -4,7 +4,7 @@
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { card, postCard } from "../chat.mjs";
-import { managedMessage } from "../compat.mjs";
+import { managedMessage, sharedHerbalism } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
 import {
   HAMUND_HERBS,
@@ -681,6 +681,9 @@ export class HamundApp extends ApplicationV2 {
 
 let app = null;
 export function openHerbalism(actorId = null) {
+  // Con Armería y Botica Ampliadas activa, un solo herbolario: el suyo (más completo).
+  const shared = sharedHerbalism();
+  if (shared) return shared.openHerbalism(actorId);
   app ??= new HamundApp();
   if (actorId) app.actorId = actorId;
   return app.render({ force: true });
