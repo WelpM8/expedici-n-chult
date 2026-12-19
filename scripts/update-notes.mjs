@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.38.5": [
+    "<strong>Descripciones:</strong> los objetos de <em>Amethyst Dragon</em> de Expedición (comidas, ropa de clima, carreta de jabalíes…) salían con la tarjeta vacía; ahora muestran su texto, rareza y fuente.",
+    "<strong>Pulido:</strong> el historial de cambios recupera las versiones 1.24 a 1.38.4, el corredor de pruebas incluye las de arranque, día de prueba y descripciones, y el código queda limpio de importaciones sin usar."
+  ],
   "1.38.4": [
     "<strong>Redacción precisa de ayuda única:</strong> aclarado en la guía de actividades (ES/EN) y en <code>day.mjs</code> que <strong>sólo una persona puede tomar el rol de ayudar al orientador</strong> (ya estaba bloqueado como rol único en <code>UNIQUE_ROLES</code> y <code>takenBy()</code>, igual que cada <code>assist:&lt;actividad&gt;</code>)."
   ],

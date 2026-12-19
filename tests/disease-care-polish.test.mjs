@@ -64,12 +64,12 @@ const withHG = (on) => { game.modules.get = (id) => (on && id === "heridas-grave
 
 const D = await imp("diseases.mjs");
 const C = await imp("disease-care.mjs");
-const S = await imp("saves.mjs");
+const _S = await imp("saves.mjs");
 const P = await imp("items-pack.mjs");
 const H = await imp("hud.mjs");
 C.initDiseaseCare();
 const MOD = "expedicion-chult";
-const rules = structuredClone(DEFAULT_RULES);
+const _rules = structuredClone(DEFAULT_RULES);
 
 function mkItem(owner, id, remedy, qty = 1) {
   const it = { id, name: `Remedio ${remedy}`, actor: owner, flags: { [MOD]: { remedy } }, system: { quantity: qty } };

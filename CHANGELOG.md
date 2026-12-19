@@ -1,3 +1,83 @@
+## 1.38.5 — Repaso: descripciones vacías y pulido
+
+- **Descripciones vacías** (`data/amethyst-dragon-expedition.mjs`): `ad_expItemData` llamaba a `expCard` con argumentos sueltos (espera un objeto) y las 23 piezas de Amethyst Dragon salían con la tarjeta vacía. Ahora con rareza, nombre en inglés, texto y fuente. Prueba `tests/ad-descriptions.test.mjs`.
+- **Pruebas**: `run-tests.mjs` importa `process` (lint) y ejecuta también `boot-main`, `test-day` y `ad-descriptions`, que existían pero no se lanzaban.
+- **Lint limpio**: fuera importaciones y variables sin usar (`hamund-app`, `rules-app`, `camp`, `diagnostics`, `main`, `supplies`, `medica-plantarum`, `hamund-herbs`).
+- **CHANGELOG** con las entradas 1.24–1.38.4 (sacadas de las novedades del juego).
+
+## 1.38.4
+- **Redacción precisa de ayuda única:** aclarado en la guía de actividades (ES/EN) y en `day.mjs` que **sólo una persona puede tomar el rol de ayudar al orientador** (ya estaba bloqueado como rol único en `UNIQUE_ROLES` y `takenBy()`, igual que cada `assist:&lt;actividad&gt;`).
+
+## 1.38.3
+- **Ayuda al orientador unificada con el dado escalable:** `navHelper()` y `roleHint()` en `day.mjs` ahora usan `rules.marchAssistMode` (por defecto `total`: `+2→1d4`, `+4→1d6`, `+6→1d8`, `+8→1d10` según Supervivencia) en lugar del antiguo `1d6 + BC` fijo. La guía *¿Qué hace cada actividad?* refleja dinámicamente el modo activo en las reglas.
+
+## 1.38.2
+- **Compatibilidad Midi-QOL en el herbolario local:** añadida la clave `flags.midi-qol.advantage.concentration` en *Menta de Mordenkainen* (`mordenkainensMint`) junto con las de `dnd5e` y `ac5e`, dejando el respaldo local y la suite de pruebas completamente en verde.
+
+## 1.38.1
+- **Pulido general y corrección crítica:** importación faltante de `changeReserve` en `camp-app.mjs` (evita error al gastar yesqueros desde la reserva), indicador de **yesqueros** y **eventos/rachas climáticas** en el HUD junto con CDs de Refugio/Fuego para el DJ, *Día de prueba* alineado con `weatherEffects()` y Picadora de carne, clave `EXP.Hamund.EmptyCatalog` restaurada y pruebas obsoletas actualizadas (473 documentos en `objetos`).
+
+## 1.38.0
+- **Yesqueros (`tinderbox`) añadidos a la Reserva del grupo:** ahora forman parte de `RESERVE_KEYS` en `supplies.mjs` y de *Cargar desde los inventarios* en `inventory.mjs`. Al pulsar *Refugio y fuego*, consume primero de la reserva del grupo (y si no quedan, del inventario personal).
+
+## 1.37.0
+- **Uso real de Yesqueros (`Tinderbox`) en el campamento:** bajo lluvia intensa, tormenta o monzón, *Refugio y fuego* busca yesqueros en el grupo. Sin yesquero la CD del fuego sube **+3**; con **1** yesquero se usa la CD normal; quemar hasta **2** extra baja **-2 CD** cada uno (hasta **-4**) y se descuentan automáticamente del inventario.
+
+## 1.36.0
+- **Actividad `shelter`, ayuda escalada en campamento y Flash Token 5e:** registrado *Refugio y fuego* dentro de `ACTIVITIES` (ocupa la acción nocturna del jugador y es compatible con *Flash Token 5e*). Añadidos `campHelpDie()` (dado escalado `1d4`–`1d10` según modificador), `assignCampAssist()` (el ayudante cede su acción de campamento), reparto de agotamiento a todo el grupo en `runShelterAndFireCheck()` y soporte opcional de `useFlash`.
+
+## 1.35.0
+- **Botón «Refugio y fuego» en el Campamento (escalado con Picadora de carne):** bajo lluvia intensa, tormenta o monzón aparece el botón directo en el HUD de campamento. Éxito en refugio da **-3 CD** al fuego; fallo de 1–4 pide salvación de CON (*escalofríos*, +1 agotamiento si falla); **fallo por 5 o más** aplica **+2 niveles de agotamiento** directos. En Picadora de carne todas las CDs suben **+2**.
+
+## 1.34.0
+- **Rachas climáticas, refugio y checklist DJ:** añadidos `computeWeatherStreak()` (inundación tras 3+ días de lluvia, sequía tras 3+ días calurosos despejados), `shelterDC()` (Supervivencia CD 13/15 para levantar refugio y bajar -3 la CD del fuego), `formatWeatherBrief()` en el *Día de prueba* y exposición completa en `ExpedicionChult.weather`.
+
+## 1.33.0
+- **Clima enriquecido y dinámico:** nuevos fenómenos raros (*monzón*, *enjambre de insectos*, *ceniza volcánica*, *bochorno opresivo* y *noche estrellada*), cambios de clima a mitad del día (mañana → tarde/noche) y función de pronóstico de mañana (`forecastWeather`, Supervivencia/Naturaleza CD 13).
+- **Tiradas y decisiones prácticas del clima:** aviso de **fuego de campamento difícil de encender** (CD 13 lluvia intensa, CD 15 tormenta/monzón), pregunta explícita para **quitarse armadura media/pesada** en calor/bochorno, sinergia con el **Herbolario** (-2 CD tras lluvia, +2 CD en calor abrasador) y regla clara de **barro/terreno difícil**.
+
+## 1.32.0
+- **Día de prueba ampliado (actividades, alijos, hierbas y puentes):** ahora `runTestDay()` también simula las actividades de viaje (Caza, Buscar agua, Explorar alijos), tira un alijo real de `CACHE_TABLE` (+ `LOOT_EXTRA` en Picadora de carne), comprueba la entrega de hierbas y si llegan sin identificar desde *Armas Ampliadas*, y muestra el estado de los puentes (`AA`, `Herbolario`, `HG`).
+
+## 1.31.0
+- **Día de prueba mejorado (dados reales, skills y encuentros):** ahora `runTestDay()` usa dados reales de Foundry (`Roll`) cuando está disponible, muestra exactamente qué pruebas/salvaciones pide el día (Supervivencia, Percepción, CON por calor) y resuelve un nombre real de encuentro de Chult al dispararse.
+
+## 1.30.0
+- **Nuevo «Día de prueba» (dry-run, solo DM):** botón en las acciones del panel y método `ExpedicionChult.runTestDay()` para simular clima, orientación, encuentros en las tres franjas y forrajeo (con vista previa de hierba de *Armería y Botica Ampliadas* o respaldo local) sin modificar el día, la reserva, los PG ni el hexágono.
+
+## 1.29.0
+- **Rediseño visual del HUD:** nueva paleta de selva profunda y latón envejecido en `styles/expedicion.css`, números tabulares y mejor contraste en cabecera, fases, brújula, acciones y registro.
+
+## 1.28.0
+- **Delegación limpia al herbolario unificado:** actualizado el manifiesto y pruebas (247 hierbas de Hamund) para delegar catálogo y panel a *Armería y Botica Ampliadas* cuando está activo.
+
+## 1.25.0
+- **Guía de actividades y forrajeo corregidos:** añadida la clave faltante `EXP.Guide.Act.forageFeed` en español e inglés (ya no aparece el texto crudo en la tabla de Marcha).
+- **Explicación completa de *Forrajear* y *Recolectar hierbas*:** la guía ahora detalla que *Forrajear* también obtiene hierbas de bioma (16–20: 1 común; 21+: 1 común + 1 rara), hierbas de *Medicina Herbal*, 35 % de ingrediente de *Medica Plantarum* y `1d6 + Sab` lb medicinales con Boticario/Códice; *Recolectar hierbas* aclara que es específicamente para el kit de *Heridas Graves*.
+- **Localización `CD/DC` en inglés:** `activity-guide.mjs`, `day.mjs` y `camp-app.mjs` ahora muestran `DC` en inglés y `CD` en español.
+
+## 1.24.4
+- **Hotfix crítico en el Herbolario (`hamund-app.mjs`):** restaurada la importación faltante de `herbStatus` desde `hamund.mjs`, que causaba `ReferenceError: herbStatus is not defined` al abrir la pestaña de hierbas del actor.
+
+## 1.24.3
+- **Manual actualizado (página «En Foundry: Expedición por Chult»):** añadida la sección *Herbolario ampliado (v1.24+ · 247 hierbas y 9 biomas)* con Barovia (91 plantas), tablas aleatorias automáticas, actividades nativas v14, protección multiusuario y puente con *Armas Ampliadas* y *Heridas Graves*.
+
+## 1.24.2
+- **Pulidora de localización y comentarios:** actualizada la etiqueta inglesa de ajustes (`168 → 247 biome herbs`) y los comentarios internos de `items-pack.mjs` para reflejar las 247 hierbas y los 9 biomas (incluido Barovia).
+
+## 1.24.1
+- **Pulidora de multiusuario y textos:** añadida comprobación `actor.isOwner` en los ganchos `dnd5e.postUseActivity`, `deleteActiveEffect` y `dnd5e.restCompleted` para evitar tiradas o avisos duplicados entre DJ y jugadores, y actualizada la etiqueta de ajustes de `168 → 247 hierbas`.
+
+## 1.24.0
+- **Sincronización completa con *Herbolario y Alquimia* (168 → 247 hierbas, 9 biomas):** incorporadas las expansiones *Plants and Fungi of the Realms* (+30), *The Barovian Plant Companion* (+24) y *A Botanical Guide to Barovia* (+25), sumando el bioma **Barovia** (91 plantas: 42 comunes y 49 raras) al HUD de herbolario.
+- **Automatización, iconos v14 y tablas aleatorias:** añadidos `CHECK_HERBS` (*Musgo del bufón* y *Orquídea fantasma*), actividades secundarias (*Polvo yesca azul* y *Klob*), `HEAL_HERBS`, efectos activos v14 actualizados, iconos SVG oficiales del núcleo, reparto uniforme en tablas ampliadas de `rollBiomeHerb()` y `rollHerbRandomEffect()` (*Polen marchito* 1d6, *Apuesta del sastre* 1d8, *Nenúfar tonto* 1d6 y *Seta círculo feérico* 1d4).
+
+## 1.23.4
+- **Flash Token Bar y cancelación segura en salvaciones:** `rollSave()` ahora devuelve `null` si se cancela el diálogo (sin aplicar cansancio/enfermedad falso), `requestWithFlash()` fuerza `skipRollDialog: false` y el botón *Tirar todas* prioriza automáticamente *Flash Token Bar* cuando está activo.
+
+## 1.23.3
+- **Diálogos nativos en todas las tiradas:** cambiados los 7 puntos con `{ configure: false }` (`hamund-app.mjs`, `hamund.mjs`, `saves.mjs`, `camp.mjs` y `navigation.mjs`) a `{ configure: true }` para elegir ventaja, desventaja y bonificadores.
+
 ## 1.23.2
 - **Pulido integral de descripciones (`371/371`):** corregido `[object Object]` en `r.substitutes` de 3 pociones de *Medica Plantarum* (`mpClimbing`, `mpAnimalFriendship`, `mpInvisibility`), migrados los 6 extras de `hamund-extras.mjs` al formato `.exp-item-desc` con iconos SVG nativos.
 

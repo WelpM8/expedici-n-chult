@@ -1,12 +1,12 @@
 /**
  * Expedición por Chult — el día de viaje por Chult con un botón por fase.
  */
-import { MarchApp, openMarch, refreshMarch } from "./apps/march-app.mjs";
+import { openMarch, refreshMarch } from "./apps/march-app.mjs";
 import { initMarch } from "./march.mjs";
 import { initRepellent } from "./repellent.mjs";
 import { initFeats } from "./feats.mjs";
 import { MODULE_ID, VERSION, loc } from "./constants.mjs";
-import { getRules, isMeatgrinder, isHamundMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
+import { getRules, isMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import * as Day from "./day.mjs";

@@ -317,17 +317,9 @@ export function mpIngredientItemData(ingId, qty = 1) {
   const biomesText = Object.entries(spec.biomes ?? {})
     .map(([b, r]) => `${BIOME_ES[b] ?? b} (${RARITY_ES[r] ?? r})`)
     .join(", ");
-  const dmgLine = spec.dmg.length
-    ? `<p><strong>Afinidad elemental:</strong> ${spec.dmg.map(d => DMG_ES[d] ?? d).join(", ")}</p>`
-    : "";
   const usedIn = MP_RECIPES
     .filter(r => (r.ingredients ?? []).some(req => req.id === ingId))
     .map(r => r.name);
-  const useLine = usedIn.length
-    ? `<p><strong>Se usa en:</strong> ${usedIn.join(", ")}.</p>`
-    : spec.dmg.length
-      ? `<p><strong>Uso alquímico:</strong> Reactivo elemental de <em>Medica Plantarum</em> (sustituto en fórmulas de afinidad ${spec.dmg.map(d => DMG_ES[d] ?? d).join(", ")}).</p>`
-      : `<p><strong>Uso alquímico:</strong> Espécimen botánico de <em>Medica Plantarum</em>; úsalo con <em>Suministros de alquimista</em> como ingrediente de reserva o según el criterio del DJ.</p>`;
   return {
     name: `${spec.name} (${spec.en})`,
     type: "loot",

@@ -2,7 +2,7 @@
  * Ventana «Reglas de la expedición»: CD por zona, clima, agua, encuentros, salvaciones, añadidos y picadora de carne.
  * Guarda solo lo que cambia respecto al preajuste.
  */
-import { MODULE_ID, ZONES, loc } from "../constants.mjs";
+import { ZONES, loc } from "../constants.mjs";
 import { DEFAULT_RULES, OFFICIAL_PATCH } from "../data/rules.mjs";
 import { getRules, getSetting, setSetting } from "../settings.mjs";
 import { setToaMeatgrinder, toaMeatgrinder } from "../toa.mjs";

@@ -568,7 +568,6 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
   const effHtml = full?.effect ? `<p><strong>Efecto:</strong> ${full.effect}</p>` : `<p>${h.summary}</p>`;
   const noteHtml = full?.note ? `<blockquote><p><em>${full.note}</em></p></blockquote>` : "";
   const biomeLabel = BIOME_ES[h.env] ?? h.env;
-  const rarityLabel = h.rarity === "rare" ? "Rara" : "Común";
 
   const saveSpec = SAVE_HERBS[h.id];
   const healSpec = HEAL_HERBS[h.id];

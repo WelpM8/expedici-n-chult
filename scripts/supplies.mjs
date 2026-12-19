@@ -8,7 +8,7 @@ import { PANEL_SECTIONS } from "./apps/panel.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
-import { members, party } from "./toa.mjs";
+import { party } from "./toa.mjs";
 import { weatherEffects } from "./weather.mjs";
 import { needsProfile } from "./needs.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
@@ -62,7 +62,6 @@ export function needsFor(actor, weather, rules = getRules()) {
   if (!p.food && !p.water) return null;
   const size = actor.system?.traits?.size ?? "med";
   const mult = rules.sizes[size] ?? 1;
-  const type = actor.system?.details?.type?.value;
   let need;
   if (isAnimal(actor)) need = { water: mult, food: rules.food * mult };
   else {

@@ -2,7 +2,7 @@
  * Amethyst Dragon — Comidas, Supervivencia Climática, Raciones y Carreta para Expedición por Chult
  * Total: 23 ítems (conviven con todas las plantas de Hamund, Herbal Medicine y Medica Plantarum).
  */
-import { expCard } from "./item-card.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
 
 const makeId = (seed) => {
   let h1 = 0xdeadbeef ^ seed.length, h2 = 0x41c6ce57 ^ seed.length;
@@ -300,7 +300,13 @@ export function ad_expItemData(entry, moduleId) {
   meta.push(`<strong>Origen:</strong> The Amethyst Dragon's Hoard of Everything`);
   const body = `<p>${entry.desc}</p><p>${meta.join(" · ")}</p>`;
   const sys = {
-    description: { value: expCard(entry.name, body, "amethyst") },
+    // expCard recibe un objeto; con argumentos sueltos la tarjeta salía vacía.
+    description: { value: expCard({
+      pills: [rarityPill(entry.rarity === "veryRare" ? "veryRare" : (entry.rarity || "common"))],
+      lead: entry.en ?? "",
+      body,
+      source: "The Amethyst Dragon's Hoard of Everything"
+    }) },
     source: { custom: "The Amethyst Dragon's Hoard of Everything" },
     price: { value: Number(entry.cost) || 0, denomination: "gp" },
     weight: { value: Number(entry.weight) || 0, units: "lb" },

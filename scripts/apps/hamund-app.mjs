@@ -6,7 +6,6 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { card, postCard } from "../chat.mjs";
 import { managedMessage } from "../compat.mjs";
 import { HAMUND_DESCRIPTIONS } from "../data/hamund-descriptions.mjs";
-import { herbIconFor } from "../data/hamund-herbs.mjs";
 import {
   HAMUND_HERBS,
   HERBS_BY_ID,
@@ -39,7 +38,6 @@ import {
   MP_BIOMES,
   MP_ING_BY_ID,
   MP_INGREDIENTS,
-  MP_REC_BY_ID,
   MP_RECIPES,
   giveMpIngredient,
   mpCraftPotion,

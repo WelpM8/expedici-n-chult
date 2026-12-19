@@ -12,7 +12,7 @@ import { computeDC } from "./dcs.mjs";
 import { waitDice } from "./dice.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
-import { getState, log, updateState } from "./state.mjs";
+import { getState, updateState } from "./state.mjs";
 import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";

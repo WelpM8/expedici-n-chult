@@ -53,13 +53,13 @@ settings.set("expedicion-chult.rules", structuredClone(DEFAULT_RULES));
 
 // Heridas Graves de mentira: sólo lo que usa el puente (registro de proveedores e historial).
 const hgLogged = [];
-let provider = null;
+let _provider = null;
 const hgModule = { active: true, api: { afflictions: {
-  register: (p) => { provider = p; return p.id; },
+  register: (p) => { _provider = p; return p.id; },
   log: async (actor, text, opts) => { hgLogged.push({ actor: actor.id, text, tone: opts?.tone }); }
 }, openClinic: (o) => { hgOpened.push(o); } } };
 const hgOpened = [];
-const withHG = (on) => { game.modules.get = (id) => (on && id === "heridas-graves" ? hgModule : null); };
+const _withHG = (on) => { game.modules.get = (id) => (on && id === "heridas-graves" ? hgModule : null); };
 
 
 

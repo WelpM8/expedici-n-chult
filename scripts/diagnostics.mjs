@@ -13,8 +13,6 @@ import { pauseRestRecovery, restRecoveryClash } from "./provisions.mjs";
 import { ensureTables } from "./tables.mjs";
 import { syncManual } from "./manual.mjs";
 import { ITEMS_PACK, itemDocs, syncItemsPack } from "./items-pack.mjs";
-import { EXPEDITION_POTIONS } from "./data/potions.mjs";
-import { REMEDIES } from "./data/remedies.mjs";
 import { calendarOn } from "./days.mjs";
 import { hgCare } from "./hg-bridge.mjs";
 
