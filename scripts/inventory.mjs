@@ -35,15 +35,46 @@ const INCENSE = /(incienso|incense|bloques?|blocks?)/i;
 const FEED = /\b(pienso|forraje|feed|fodder)\b/i;
 const CATCHER = /(recolector(es)? de lluvia|rain catchers?)/i;
 const CANOE = /\b(canoas?|canoes?)\b/i;
+const TINDERBOX = /(yesqueros?|tinderbox(es)?)/i;
+const NON_WATER_BARREL = /\b(p[oó]lvora|gunpowder|aceite|oil|cerveza|beer|ale|vino|wine|salaz[oó]n|pickled|pitch|brea|tar)\b/i;
 /** Recipientes de agua y lo que caben. */
 export const CONTAINERS = Object.freeze([
   { re: /\b(odres?|waterskins?|cantimploras?|canteens?)\b/i, ids: ["waterskin"], gallons: 0.5 },
   { re: /\b(jarras?|c[aá]ntaros?|jugs?|pitchers?)\b.*\b(agua|water)\b/i, ids: [], gallons: 1 },
-  { re: /\b(barril(es)?|toneles?|barrels?|casks?)\b.*\b(agua|water)\b/i, ids: [], gallons: 40 }
+  { re: /\b(barril(es)?|toneles?|barrels?|casks?)\b/i, ids: ["barrel"], gallons: 40 }
 ]);
 
 const isMagicWater = (item) => Object.values(SOURCES).some(s => s.kind === "item" && (s.ids.includes(item.system?.identifier ?? "") || s.re.test(item.name ?? "")));
-const containerOf = (item) => (isMagicWater(item) ? null : CONTAINERS.find(c => c.ids.includes(item.system?.identifier ?? "") || c.re.test(item.name ?? "")) ?? null);
+export function containerOf(item) {
+  if (!item || isMagicWater(item)) return null;
+  const name = item.name ?? "", id = item.system?.identifier ?? "";
+  if (NON_WATER_BARREL.test(name) && !/\b(agua|water)\b/i.test(name)) return null;
+  return CONTAINERS.find(c => c.ids.includes(id) || c.re.test(name)) ?? null;
+}
+
+/** Recipientes de agua detectados en los inventarios del grupo. */
+export function partyContainers() {
+  const list = [];
+  for (const actor of members()) {
+    for (const item of actor.items ?? []) {
+      const box = containerOf(item);
+      if (!box) continue;
+      const qty = qtyOf(item);
+      if (!qty) continue;
+      list.push({
+        actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name,
+        qty, gallons: box.gallons, totalGallons: r2(qty * box.gallons),
+        emptied: !!item.getFlag?.(MODULE_ID, "emptied")
+      });
+    }
+  }
+  return list;
+}
+
+/** Capacidad total de agua en galones según los recipientes del grupo. */
+export function waterCapacity() {
+  return r2(partyContainers().reduce((sum, c) => sum + c.totalGallons, 0));
+}
 const isRation = (item) => item.system?.identifier === "rations" || RATION.test(item.name ?? "");
 
 /**
@@ -60,6 +91,7 @@ export function scanInventories() {
       const base = { actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, qty: q };
       if (CATCHER.test(item.name ?? "")) { rows.push({ ...base, kind: "catchers", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
       if (CANOE.test(item.name ?? "")) { rows.push({ ...base, kind: "canoes", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
+      if (TINDERBOX.test(item.name ?? "")) { rows.push({ ...base, kind: "tinderbox", amount: q, unit: "", action: "move", rule: loc("Transfer.Rule.tinderbox") }); continue; }
       if (FEED.test(item.name ?? "")) { rows.push({ ...base, kind: "feed", amount: r2(q * (weightOf(item) || 10)), unit: "lb", action: "move", rule: loc("Transfer.Rule.feed") }); continue; }
       if (isRation(item)) { rows.push({ ...base, kind: "food", amount: r2(q * rules.food), unit: "lb", action: "move", rule: loc("Transfer.Rule.ration", { n: rules.food }) }); continue; }
       if (REPELLENT.test(item.name ?? "")) {
@@ -84,8 +116,11 @@ export function scanInventories() {
 }
 
 function totalsOf(rows) {
-  const t = { food: 0, water: 0, feed: 0, repellent: 0, incense: 0, catchers: 0, canoes: 0 };
-  for (const r of rows) t[r.kind] = r2(t[r.kind] + r.amount);
+  const t = { food: 0, water: 0, raw: 0, feed: 0, repellent: 0, incense: 0, catchers: 0, canoes: 0, tinderbox: 0 };
+  for (const r of rows) {
+    const k = r.kind === "water" && r.waterKind === "raw" ? "raw" : r.kind;
+    t[k] = r2((t[k] ?? 0) + r.amount);
+  }
   return t;
 }
 
@@ -101,9 +136,10 @@ export async function applyTransfer(rows) {
   }
   const totals = totalsOf(done);
   const r = getReserve();
-  await setReserve({ ...r, food: r.food + totals.food, water: r.water + totals.water, repellent: r.repellent + totals.repellent,
-    incense: r.incense + totals.incense, feed: r.feed + totals.feed, catchers: Math.max(r.catchers, totals.catchers), canoes: Math.max(r.canoes, totals.canoes) });
+  await setReserve({ ...r, food: r.food + totals.food, water: r.water + totals.water, raw: r.raw + totals.raw, repellent: r.repellent + totals.repellent,
+    incense: r.incense + totals.incense, feed: r.feed + totals.feed, catchers: Math.max(r.catchers, totals.catchers), canoes: Math.max(r.canoes, totals.canoes), tinderbox: (r.tinderbox ?? 0) + totals.tinderbox });
   await log("reserve", loc("Reserve.Loaded", { food: totals.food, water: totals.water, repellent: totals.repellent, incense: totals.incense })
+    + (totals.raw ? ` ${loc("Reserve.LoadedRaw", { n: totals.raw })}` : "")
     + (totals.feed ? ` ${loc("Feed.Loaded", { n: totals.feed })}` : ""));
   return { rows: done, totals };
 }
@@ -127,11 +163,13 @@ export function planReturn() {
   const water = [];
   for (const actor of members()) {
     for (const item of actor.items ?? []) {
+      if (left <= 1e-9) break;
       const box = containerOf(item);
       if (!box || !item.getFlag?.(MODULE_ID, "emptied")) continue;
-      const gallons = r2(qtyOf(item) * box.gallons);
-      if (gallons > left + 1e-9) continue;
-      water.push({ actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, gallons });
+      const maxGal = r2(qtyOf(item) * box.gallons);
+      const gallons = r2(Math.min(maxGal, left));
+      if (gallons <= 1e-9) continue;
+      water.push({ actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, gallons, partial: gallons < maxGal - 1e-9 });
       left = r2(left - gallons);
     }
   }
@@ -172,23 +210,33 @@ const unitText = (row) => (row.unit ? `${row.amount} ${row.unit}` : String(row.a
 export async function transferDialog() {
   const scan = scanInventories();
   if (!scan.rows.length) { ui.notifications.info(loc("Transfer.Nothing")); return null; }
-  const rows = scan.rows.map((r, i) => `<tr><td><input type="checkbox" name="row" value="${i}" checked></td><td>${esc(r.actorName)}</td>`
-    + `<td>${esc(r.itemName)} ×${r.qty}</td><td><i class="${KIND_ICONS[r.kind]}"></i> ${esc(unitText(r))}</td><td class="exp-muted">${esc(r.rule)}</td></tr>`).join("");
+  const rows = scan.rows.map((r, i) => {
+    const waterChoice = r.action === "empty"
+      ? ` <select name="waterKind-${i}" class="exp-transfer-water"><option value="water">${esc(loc("Transfer.WaterClean"))}</option><option value="raw">${esc(loc("Transfer.WaterDirty"))}</option></select>`
+      : "";
+    return `<tr><td><input type="checkbox" name="row" value="${i}" checked></td><td>${esc(r.actorName)}</td>`
+      + `<td>${esc(r.itemName)} ×${r.qty}</td><td><i class="${KIND_ICONS[r.kind]}"></i> ${esc(unitText(r))}${waterChoice}</td><td class="exp-muted">${esc(r.rule)}</td></tr>`;
+  }).join("");
   const t = scan.totals;
   const content = `<p>${esc(loc("Transfer.Hint"))}</p><table class="exp-transfer"><thead><tr><th></th><th>${esc(loc("Transfer.Who"))}</th><th>${esc(loc("Transfer.Item"))}</th>`
     + `<th>${esc(loc("Transfer.Gives"))}</th><th>${esc(loc("Transfer.Rule.Title"))}</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="exp-hint">${esc(loc("Transfer.Totals", t))}</p>`;
   const picked = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing" }, position: { width: 620 }, content, rejectClose: false,
+    window: { title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing" }, position: { width: 660 }, content, rejectClose: false,
     buttons: [
       { action: "load", label: loc("Transfer.Load"), icon: "fa-solid fa-check", default: true,
-        callback: (ev, button) => [...button.form.querySelectorAll("input[name=row]:checked")].map(x => Number(x.value)) },
+        callback: (ev, button) => [...button.form.querySelectorAll("input[name=row]:checked")].map(x => {
+          const idx = Number(x.value);
+          const sel = button.form.querySelector(`select[name="waterKind-${idx}"]`);
+          return { idx, waterKind: sel?.value || "water" };
+        }) },
       { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark" }
     ]
   });
   if (!Array.isArray(picked) || !picked.length) return null;
-  const done = await applyTransfer(picked.map(i => scan.rows[i]));
-  await postCard(card({ icon: "fa-solid fa-boxes-packing", kind: "reserve", title: loc("Transfer.Title"), body: `<p>${esc(loc("Transfer.Totals", done.totals))}</p>` }), { gmOnly: true, flags: { kind: "reserve" } });
+  const done = await applyTransfer(picked.map(p => ({ ...scan.rows[p.idx], waterKind: p.waterKind })));
+  const rawNote = done.totals.raw ? `<p>${esc(loc("Reserve.LoadedRaw", { n: done.totals.raw }))}</p>` : "";
+  await postCard(card({ icon: "fa-solid fa-boxes-packing", kind: "reserve", title: loc("Transfer.Title"), body: `<p>${esc(loc("Transfer.Totals", done.totals))}</p>${rawNote}` }), { gmOnly: true, flags: { kind: "reserve" } });
   return done;
 }
 
@@ -197,7 +245,7 @@ export async function returnDialog() {
   const plan = planReturn();
   if (!plan.food.length && !plan.water.length) { ui.notifications.info(loc("Transfer.NothingBack")); return null; }
   const lines = [...plan.food.map(x => `<li>${esc(loc("Transfer.BackFood", { name: x.actorName, n: x.rations }))}</li>`),
-    ...plan.water.map(x => `<li>${esc(loc("Transfer.BackWater", { name: x.actorName, item: x.itemName, n: x.gallons }))}</li>`)].join("");
+    ...plan.water.map(x => `<li>${esc(loc("Transfer.BackWater", { name: x.actorName, item: x.itemName, n: x.gallons }))}${x.partial ? ` <small class="exp-muted">(${esc(loc("Transfer.BackPartial"))})</small>` : ""}</li>`)].join("");
   const ok = await foundry.applications.api.DialogV2.confirm({
     window: { title: loc("Transfer.BackTitle"), icon: "fa-solid fa-people-carry-box" },
     content: `<p>${esc(loc("Transfer.BackHint"))}</p><ul>${lines}</ul><p class="exp-hint">${esc(loc("Transfer.BackLeft", { food: plan.leftFood, water: plan.leftWater }))}</p>`,
@@ -206,4 +254,4 @@ export async function returnDialog() {
   return ok ? applyReturn(plan) : null;
 }
 
-const KIND_ICONS = { food: "fa-solid fa-drumstick-bite", water: "fa-solid fa-droplet", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", feed: "fa-solid fa-wheat-awn", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat" };
+const KIND_ICONS = { food: "fa-solid fa-drumstick-bite", water: "fa-solid fa-droplet", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", feed: "fa-solid fa-wheat-awn", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat", tinderbox: "fa-solid fa-fire-burner" };

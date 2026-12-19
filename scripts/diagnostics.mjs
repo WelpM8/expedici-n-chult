@@ -3,6 +3,7 @@
  * Cada comprobación: { id, status: "ok" | "info" | "warn" | "error", label, detail, fix }.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
+import { AA, FTB } from "./compat.mjs";
 import { getSetting } from "./settings.mjs";
 import { STALE_MS, forceUnlock, getState, isBusy, lockAge } from "./state.mjs";
 import { getReserve, needsFor } from "./supplies.mjs";
@@ -11,7 +12,7 @@ import { cleanParty, missingMembers } from "./tools.mjs";
 import { pauseRestRecovery, restRecoveryClash } from "./provisions.mjs";
 import { ensureTables } from "./tables.mjs";
 import { syncManual } from "./manual.mjs";
-import { ITEMS_PACK, syncItemsPack } from "./items-pack.mjs";
+import { ITEMS_PACK, itemDocs, syncItemsPack } from "./items-pack.mjs";
 import { EXPEDITION_POTIONS } from "./data/potions.mjs";
 import { REMEDIES } from "./data/remedies.mjs";
 import { calendarOn } from "./days.mjs";
@@ -39,7 +40,7 @@ async function itemsReady() {
   const pack = game.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
   if (!pack) return null;
   const index = await pack.getIndex?.().catch(() => null);
-  return !!index && (index.size ?? index.length ?? 0) >= Object.keys(EXPEDITION_POTIONS).length + Object.keys(REMEDIES).length;
+  return !!index && (index.size ?? index.length ?? 0) >= itemDocs().length;
 }
 
 /** Ejecuta todas las comprobaciones. */
@@ -78,6 +79,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   out.push(row("ih", "info", { on: active("inspiracion-heroica") ? loc("Diag.yes") : loc("Diag.no") }));
   // Con la 3.9 o posterior, además, las enfermedades se tratan en su clínica.
   out.push(row("hg", "info", { on: !active("heridas-graves") ? loc("Diag.no") : hgCare() ? loc("Diag.hgCare") : loc("Diag.hgOld") }));
+  out.push(row("aa", "info", { on: active(AA) ? loc("Diag.aaOn") : loc("Diag.no") }));
+  out.push(row("ftb", "info", { on: active(FTB) ? loc("Diag.ftbOn") : loc("Diag.no") }));
   out.push(row("calendar", "info", { on: calendarOn() ? loc("Diag.yes") : loc("Diag.no") }));
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));
   return out;

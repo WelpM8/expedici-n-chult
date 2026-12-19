@@ -125,7 +125,44 @@ async function spend(actor, item, opt) {
  * @param {boolean} [options.quiet] Sin tarjeta de magia (la actividad «Bayas del bien» saca la suya).
  * @param {boolean} [options.bad]   Lanzado sobre «bayas» malas (1 natural en la actividad): no alimentan.
  */
-export async function castProvision(actorId, key, { level = null, via = null, quiet = false, bad = false } = {}) {
+/** Si hay barriles o recipientes en el grupo, pregunta si «Crear agua» se sirve ahora o llena un recipiente. */
+export async function askCreateWaterTarget(actorId, gallons) {
+  const { partyContainers } = await import("./inventory.mjs");
+  const containers = partyContainers().sort((a, b) => (a.actorId === actorId ? -1 : 0) - (b.actorId === actorId ? -1 : 0));
+  if (!containers.length) return { mode: "serve", containerName: null };
+  const opts = containers.map((c, i) => `<option value="${i}">${esc(`${c.itemName} (${c.actorName}) — ${c.gallons} gal`)}</option>`).join("");
+  const content = `<form class="exp-fill-form"><p>${esc(loc("Magic.CreateWaterAsk", { n: gallons }))}</p>`
+    + `<label class="exp-check"><input type="radio" name="mode" value="serve" checked> ${esc(loc("Magic.CreateWaterServe"))}</label>`
+    + `<label class="exp-check"><input type="radio" name="mode" value="container"> ${esc(loc("Magic.CreateWaterBarrel"))}</label>`
+    + `<div class="form-group"><label>${esc(loc("Camp.FillWaterSource"))}</label><select name="container">${opts}</select></div></form>`;
+  const res = await foundry.applications.api.DialogV2.wait({
+    window: { title: loc("Magic.Source.createWater"), icon: "fa-solid fa-faucet-drip" },
+    position: { width: 420 },
+    content,
+    rejectClose: false,
+    render: (ev, dialog) => {
+      const el = dialog.element;
+      const sel = el?.querySelector("select[name=container]");
+      const rad = el?.querySelector("input[name=mode][value=container]");
+      sel?.addEventListener("change", () => { if (rad) rad.checked = true; });
+    },
+    buttons: [
+      {
+        action: "ok", label: loc("Magic.CastButton"), icon: "fa-solid fa-check", default: true,
+        callback: (ev, button) => {
+          const mode = button.form.querySelector("input[name=mode]:checked")?.value || "serve";
+          const idx = Number(button.form.querySelector("select[name=container]")?.value);
+          const c = containers[idx];
+          return { mode, containerName: mode === "container" && c ? c.itemName : null };
+        }
+      },
+      { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", callback: () => false }
+    ]
+  });
+  return res === undefined ? false : res;
+}
+
+export async function castProvision(actorId, key, { level = null, via = null, quiet = false, bad = false, storedInContainer = null } = {}) {
   const actor = game.actors.get(actorId);
   if (!actor?.isOwner) throw new Error(loc("Errors.notOwner"));
   const found = sourcesOf(actor).filter(s => s.key === key && s.src.kind === "spell");
@@ -134,7 +171,7 @@ export async function castProvision(actorId, key, { level = null, via = null, qu
   const opt = source.options.find(o => (level === null || o.level === Number(level)) && (via === null || o.via === via));
   if (!opt) throw new Error(loc("Magic.NoSlot"));
   await spend(actor, source.item, opt);
-  return asGM("campMagic", { actorId, key, level: opt.level, itemId: source.item.id, via: opt.via, quiet, bad });
+  return asGM("campMagic", { actorId, key, level: opt.level, itemId: source.item.id, via: opt.via, quiet, bad, storedInContainer });
 }
 
 /** Lo que pasa cuando alguien lanza uno de estos conjuros desde su hoja (gancho de dnd5e). */
@@ -149,12 +186,19 @@ export function onPostUseActivity(activity, usageConfig) {
     if (key === "createWater" && /(destroy|destruir)/i.test(activity?.name ?? "")) return;
     if (game.user.id !== (usageConfig?.userId ?? game.user.id) || !actor.isOwner) return;
     const level = (Number(item.system?.level) || SOURCES[key].level) + (Number(usageConfig?.scaling) || 0);
+    if (key === "createWater") {
+      askCreateWaterTarget(actor.id, SOURCES.createWater.water(level)).then((choice) => {
+        if (choice === false) return null;
+        return asGM("campMagic", { actorId: actor.id, key, level, itemId: item.id, via: "sheet", storedInContainer: choice?.containerName ?? null });
+      }).catch(err => console.warn(`${MODULE_ID} | magia`, err));
+      return;
+    }
     asGM("campMagic", { actorId: actor.id, key, level, itemId: item.id, via: "sheet" }).catch(err => console.warn(`${MODULE_ID} | magia`, err));
   } catch (err) { console.warn(`${MODULE_ID} | magia`, err); }
 }
 
 /** Lado del DM: apunta un lanzamiento (para la cena de hoy) y lo anuncia. */
-async function recordMagic({ actorId, key, level, itemId, via, quiet = false, bad = false }) {
+async function recordMagic({ actorId, key, level, itemId, via, quiet = false, bad = false, storedInContainer = null }) {
   const actor = game.actors.get(actorId);
   if (!actor || !SOURCES[key]) return null;
   const y = yieldOf(key, level);
@@ -170,12 +214,22 @@ async function recordMagic({ actorId, key, level, itemId, via, quiet = false, ba
     await log("magic", loc("Berry.Log", { name: actor.name }));
     return { ...entry, bad: true };
   }
+  if (storedInContainer && key === "createWater" && y.water > 0) {
+    entry.storedInContainer = storedInContainer;
+    await changeReserve({ water: y.water });
+  }
   if (s.phase === PHASE.NIGHT && s.camp.resolved) {
     // Ya se ha cenado: el agua va a la reserva; la comida, también (se comerá mañana).
-    await changeReserve({ water: y.water, food: y.food * (getRules().food ?? 1) });
+    if (!entry.storedInContainer) await changeReserve({ water: y.water, food: y.food * (getRules().food ?? 1) });
+    else if (y.food) await changeReserve({ food: y.food * (getRules().food ?? 1) });
   } else await updateState({ camp: { magic: [...(s.camp.magic ?? []), entry] } });
   const name = loc(`Magic.Source.${key}`);
-  const what = [y.water ? loc("Camp.Water", { n: y.water }) : "", y.food ? loc("Magic.Days", { n: y.food }) : "", y.purify ? loc("Magic.Purify") : ""].filter(Boolean).join(" · ");
+  const what = [
+    y.water ? loc("Camp.Water", { n: y.water }) : "",
+    entry.storedInContainer ? loc("Magic.InContainer", { item: entry.storedInContainer }) : "",
+    y.food ? loc("Magic.Days", { n: y.food }) : "",
+    y.purify ? loc("Magic.Purify") : ""
+  ].filter(Boolean).join(" · ");
   const text = loc("Magic.Cast", { name: actor.name, spell: name, level, what });
   await log("magic", text);
   if (!quiet) await postCard(card({ icon: SOURCES[key].icon, kind: "magic", tone: "good", title: loc("Magic.Title"), body: `<p>${esc(text)}</p>` }), { flags: { kind: "magic" } });
@@ -194,7 +248,7 @@ export function campMagic(state = getState(), rules) {
   const out = { water: 0, perishableFood: 0, food: 0, purify: false, decanter: null, jugs: 0, lines: [] };
   const perDay = rules?.food ?? 1;
   for (const m of state.camp?.magic ?? []) {
-    out.water += Number(m.water) || 0;
+    if (!m.storedInContainer) out.water += Number(m.water) || 0;
     const lb = (Number(m.food) || 0) * perDay;
     if (m.perishable) out.perishableFood += lb; else out.food += lb;
     if (m.purify) out.purify = true;

@@ -5,7 +5,7 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 - **Foundry VTT** 13–14 · **dnd5e** 5.3.3–6.1.1 (reglas de 2014)
 - **Requiere** el módulo oficial *Tomb of Annihilation* (`dnd-tomb-annihilation`).
 - **Recomendados**: Heridas Graves e Inspiración Heroica (con la suerte de Afortunado dentro). Compatible con Midi-QOL, DAE, AC5e, Dice So Nice, Tidy 5e y Rest Recovery.
-- **Manuales y objetos**: incluye los compendios **Expedición por Chult · Manual y reglas** y **Expedición por Chult · Objetos y pociones** (9 pociones de expedición en 3 rarezas).
+- **Manuales y objetos**: incluye los compendios **Expedición por Chult · Manual y reglas** y **Expedición por Chult · Objetos y pociones** (9 pociones de expedición, 9 remedios de la selva y las 168 hierbas + dotes, conjuros y trasfondo de *Hamund's Herbalism Handbook*).
 
 ## Instalar
 
@@ -146,6 +146,12 @@ Ganchos (`Hooks.on`): `expedicion-chult.state`, `.newDay`, `.dayChanged`, `.stor
 
 ## Novedades
 
+- **Clima táctico, Flash Token Bar ampliado, reglas portables y HUD (v1.17.1–v1.19.0):**
+  - **Reglas portables, brújula y HUD (v1.19.0):** botones *Exportar* / *Importar* JSON y casillas editables para los nuevos modificadores climáticos en *Reglas*, botón rápido para deshacer el último hexágono en la brújula y avisos en el HUD para armadura en calor y pólvora mojada.
+  - **Efectos de clima ampliados:** armadura pesada en calor y armadura media/pesada en calor extremo (+2 CD y salvación obligatoria aunque beban agua), cielo despejado (`−2` orientación), lluvia ligera (`−2` cazar), lluvia intensa (`+2` orientación), niebla (`+2` cazar) y pólvora mojada automática con **Armas Ampliadas**.
+  - **Flash Token Bar 5e:** botón *Pedir con Flash* en Salvaciones, Campamento, Marcha y Orientación (modo jugador), más ajuste opcional para envío automático en salvaciones.
+  - **PNJ y monturas:** PNJ humanoides exentos por defecto (editable por el DM); bestias con necesidad de pienso y nueva actividad *Buscar pienso*.
+  - **HUD, Campamento y Encuentros:** píldoras compactas con avisos en tiempo real, resumen *Necesidades de hoy*, preservación de desplazamiento en todas las ventanas, auto-asignación de guardias en un clic y botón de botín de *Armas Ampliadas* en alijos.
 - **Generador de encuentros con filtro (v1.13.0):** botón en la cabecera del panel de viaje (activo incluso antes de empezar el día) para filtrar por *Todos*, *Batalla*, *Alijo* o *Social / Peligro*, escoger un encuentro concreto o aleatorio y lanzar tarjetas de prueba o encuentros adicionales.
 - **Enfermedades de la selva (v1.14.0):** paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases que suben o bajan con cada salvación (idea de Pathfinder 2e), con incubación y recaída del paludismo; se contagian por mosquitos, agua estancada, pies mojados, ruinas y encuentros (botón *Exponer*). Cada una tiene su interruptor y su CD en *Reglas de la expedición*. Desde la 1.14.1: actividad *Cuidar enfermos* (ventaja en las salvaciones de la mañana), curas con magia desde una tarjeta del DM, sin PG en el descanso largo cuando toca y la fase a la que pasa cada uno en la tarjeta de salvaciones.
 - **Enfermedades con Heridas Graves (v1.15.0):** si está Heridas Graves 3.9 o posterior, Expedición sigue llevando contagios, fases y salvaciones, y la clínica de HG hace de médico. Pestaña *Enfermedades* con cada enfermo (fase, CD, desde qué día); *Tratar* por paciente y enfermedad, una vez hasta su próxima salvación: Medicina contra la CD con kit, Anteojos del sanitario e inspiración. Supera: ventaja en su próxima salvación; por 10 o más, baja además una fase; falla por 5 o más, se pierde la carga del kit. *Cuidar enfermos* abre esa pestaña en vez de tirar por el grupo. Seis **remedios de la selva** (uno por enfermedad) se fabrican en *Suministros* con el kit de herbolario y, tomados desde la hoja, dan +1d4 a la próxima salvación de su enfermedad. Contagios, fases, curas y tratamientos quedan en el historial del paciente. Sin Heridas Graves todo sigue como antes.
@@ -164,3 +170,11 @@ Ganchos (`Hooks.on`): `expedicion-chult.state`, `.newDay`, `.dayChanged`, `.stor
 ```bash
 node tests/run-tests.mjs
 ```
+
+## Herbolario de Hamund (expansión integrada)
+
+Desde **Herramientas → Herbolario de Hamund**, el botón en **Campamento**, la insignia verde del **HUD de Chult** o `ExpedicionChult.openHerbalism()`, el módulo integra:
+
+- **168 hierbas + 6 extras + Medicina Herbal (34 objetos, Códice y Boticario):** descripciones completas por bioma (8 entornos), 2 dotes, 3 conjuros y trasfondo *Herbolario*, iconos botánicos y 17 hierbas tácticas con actividades de salvación/daño.
+- **Automatización y compatibilidad:** 50 hierbas aplican automáticamente su `ActiveEffect` nativo de Foundry v14 (`type: "base"`) tanto desde la ventana como desde la hoja (`dnd5e.postUseActivity`), con flags para **Midi-QOL** (incluyendo `OverTime`), **Automated Conditions 5e (AC5e)** y **Nik's**, más ganchos `preRoll`/`postBuild` (concentración incluida) cuando Midi no está activo.
+- **Pestaña Boticario, forrajeo, toxicidad, tinturas y tienda:** forrajeo automático en marcha y campamento (`16–20`: 1 común; `21+`: 1 común + 1 rara), recolección dirigida (`CD 25`), regla opcional de toxicidad (`CON CD 10 + 5 × hierbas usadas`), destilado de tinturas (propio o con **Mona** en 1 día por `+20 %`, solo DM), tienda ambulante de **Harry Holderhek** (con descuento del `20 %`, solo DM), aparición en alijos/botín y puente `ExpedicionChult.hamund.herbStatus(actor)` para *Heridas Graves*.

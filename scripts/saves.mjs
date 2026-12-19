@@ -4,9 +4,9 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { getRules, isMeatgrinder } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
-import { managedMessage } from "./compat.mjs";
+import { flashAPI, managedMessage } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
@@ -22,7 +22,9 @@ const traitHas = (actor, trait, v) => {
   const set = actor?.system?.traits?.[trait]?.value;
   return set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false;
 };
-const heavyArmor = (actor) => ["medium", "heavy"].includes(actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value)
+export const heavyArmor = (actor) => ["medium", "heavy"].includes(actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value)
+  || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
+export const isHeavyArmorOnly = (actor) => actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value === "heavy"
   || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
 const naturalArmor = (actor) => actor?.system?.attributes?.ac?.calc === "natural";
 
@@ -48,6 +50,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   if (!actor) return null;
   const S = rules.saves, mg = meatgrinder ? rules.meatgrinder.saves : 0;
   const p = needsProfile(actor);
+  const antiplague = (actor.effects ?? []).some(e => !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect === "hmAntiplague");
   if (EXHAUSTION_KINDS.includes(kind) && p.exhaustionImmune) return null;
   if (kind in DISEASE_KINDS && p.diseaseImmune) return null;
   // Enfermedades de la selva: contagio (con su interruptor) y salvación de cada mañana (`<clave>Cure`, siempre).
@@ -60,10 +63,10 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     // Tratada en la clínica de Heridas Graves (ventaja) y remedio de la selva (+1d4), sólo en la salvación de cada mañana.
     const treated = cure && isTreated(actor, jungle);
     const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
-    return { kind, ability: "con", dc, advantage: (!cure && !!p.diseaseAdvantage) || nursed || treated, disadvantage: false, auto: null, check: false, nursed, treated, remedy };
+    return { kind, ability: "con", dc, advantage: (!cure && !!p.diseaseAdvantage) || nursed || treated || antiplague, disadvantage: false, auto: null, check: false, nursed, treated, remedy };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
-  const sick = kind in DISEASE_KINDS && p.diseaseAdvantage;
+  const sick = kind in DISEASE_KINDS && (p.diseaseAdvantage || antiplague);
   switch (kind) {
     case "dehydration":
       if (!p.water || traitHas(actor, "ci", "dehydration")) return null;
@@ -71,9 +74,12 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "malnutrition":
       if (!p.food) return null;
       return { ...spec, dc: S.malnutrition + mg, auto: (Number(actor.getFlag?.(MODULE_ID, "daysUnfed")) || 0) >= 5 ? "fail" : null };
-    case "heat":
+    case "heat": {
       if (!p.water) return null;
-      return { ...spec, dc: S.heat + mg, disadvantage: heavyArmor(actor), auto: p.heatAdapted ? "pass" : null };
+      const armor = heavyArmor(actor);
+      const armorDC = armor && rules.extras?.weatherEffects !== false ? 2 : 0;
+      return { ...spec, dc: S.heat + mg + armorDC, disadvantage: armor, auto: p.heatAdapted ? "pass" : null };
+    }
     case "storm": return { ...spec, dc: S.storm, check: true };
     case "leeches": return { ...spec, dc: S.leeches, advantage: sick };
     case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick };
@@ -82,7 +88,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
       const key = kind.slice(0, -4);
       const treated = isTreated(actor, key);
       const remedy = !!actor.getFlag?.(MODULE_ID, `remedy.${key}`);
-      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated, treated, remedy };
+      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated || antiplague, treated, remedy };
     }
     default: return null;
   }
@@ -144,7 +150,10 @@ function savesHTML(saves) {
   const pending = saves.some(x => !x.done);
   return card({ icon: "fa-solid fa-heart-pulse", kind: "saves", tone: "danger", title: loc("Save.Title"), subtitle: loc("Save.Subtitle"),
     body: `<ul class="exp-saves">${rows}</ul>`,
-    buttons: pending ? [{ action: "exp-save-all", label: loc("Save.RollAll"), icon: "fa-solid fa-dice", gmOnly: true }] : [] });
+    buttons: pending ? [
+      { action: "exp-save-all", label: loc("Save.RollAll"), icon: "fa-solid fa-dice", gmOnly: true },
+      ...(flashAPI() ? [{ action: "exp-save-flash", label: loc("Save.RollFlash"), icon: "fa-solid fa-bolt", gmOnly: true }] : [])
+    ] : [] });
 }
 
 /**
@@ -159,7 +168,11 @@ export async function requestSaves(list, ctx = saveContext()) {
     saves.push({ actorId, kind, label: specLabel(spec), done: false, success: null, total: null });
   }
   if (!saves.length) return null;
-  return postCard(savesHTML(saves), { flags: { kind: "saves", saves } });
+  const msg = await postCard(savesHTML(saves), { flags: { kind: "saves", saves } });
+  if (msg && game.user?.isGM && flashAPI()?.requestRoll && getSetting("flashAuto")) {
+    await requestWithFlash(msg);
+  }
+  return msg;
 }
 
 /** Tira una salvación (en el cliente del dueño) y manda el resultado al DM. */
@@ -176,10 +189,12 @@ export async function rollSave(actorId, kind, { messageId = null, index = null }
     if (spec.remedy) config.rolls = [{ parts: ["1d4"] }];
     const rolls = await actor[fn](
       config,
-      { configure: false },
+      { configure: true },
       managedMessage({ data: { flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) } })
     );
-    total = rolls?.[0]?.total ?? 0;
+    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+    if (!roll || roll.total == null) return null; // diálogo cancelado
+    total = Number(roll.total);
     success = total >= spec.dc;
   }
   const result = { actorId, kind, success, total, dc: spec.dc, messageId, index };
@@ -210,8 +225,52 @@ async function onSaveResult({ actorId, kind, success, total, messageId, index },
   return true;
 }
 
+/** Pide las salvaciones pendientes de la tarjeta a través de Flash Token Bar 5e. */
+async function requestWithFlash(message) {
+  const api = flashAPI();
+  if (!api?.requestRoll) return rollAll(message);
+  const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
+  const ctx = saveContext();
+  const groups = new Map();
+  const flashGroups = { ...(message.flags?.[MODULE_ID]?.flashGroups ?? {}) };
+
+  for (const [i, x] of saves.entries()) {
+    if (x.done) continue;
+    const actor = game.actors.get(x.actorId);
+    const spec = saveSpec(x.kind, actor, ctx);
+    if (!spec) continue;
+    if (spec.auto) {
+      await onSaveResult({ actorId: x.actorId, kind: x.kind, success: spec.auto === "pass", total: null, messageId: message.id, index: i }, game.user.id);
+      continue;
+    }
+    const gKey = `${x.kind}|${spec.dc}|${spec.advantage ? 1 : 0}|${spec.disadvantage ? 1 : 0}|${spec.remedy ? 1 : 0}|${spec.check ? 1 : 0}`;
+    if (!groups.has(gKey)) groups.set(gKey, { kind: x.kind, spec, items: [] });
+    groups.get(gKey).items.push({ actorId: x.actorId, index: i });
+  }
+  if (!groups.size) return;
+
+  for (const g of groups.values()) {
+    const groupRollId = foundry.utils.randomID();
+    flashGroups[groupRollId] = { kind: g.kind, dc: g.spec.dc, items: g.items };
+    await api.requestRoll({
+      requestType: g.spec.check ? "ability" : "savingthrow",
+      rollKey: "con",
+      actorIds: g.items.map(it => it.actorId),
+      dc: g.spec.dc,
+      advantage: g.spec.advantage || undefined,
+      disadvantage: g.spec.disadvantage || undefined,
+      situationalBonus: g.spec.remedy ? "1d4" : undefined,
+      skipRollDialog: false,
+      groupRollId,
+      sendAsRequest: true
+    });
+  }
+  await message.update({ [`flags.${MODULE_ID}.flashGroups`]: flashGroups });
+}
+
 /** Tirar todas las pendientes de una tarjeta (DM). */
 async function rollAll(message) {
+  if (flashAPI()?.requestRoll) return requestWithFlash(message);
   const saves = message.flags?.[MODULE_ID]?.saves ?? [];
   for (const [i, x] of saves.entries()) if (!x.done) await rollSave(x.actorId, x.kind, { messageId: message.id, index: i });
 }
@@ -234,6 +293,19 @@ export function initSaves() {
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
     if (action === "exp-save") await rollSave(button.dataset.actor, button.dataset.kind, { messageId: message.id, index: Number(button.dataset.index) });
     else if (action === "exp-save-all" && game.user.isGM) await rollAll(message);
+    else if (action === "exp-save-flash" && game.user.isGM) await requestWithFlash(message);
+  });
+  Hooks.on("flash-rolls-5e.rollComplete", async (data) => {
+    if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return;
+    const msgs = [...(game.messages ?? [])].reverse().slice(0, 25);
+    const msg = msgs.find(m => m.flags?.[MODULE_ID]?.flashGroups?.[data.groupRollId]);
+    if (!msg) return;
+    const grp = msg.flags[MODULE_ID].flashGroups[data.groupRollId];
+    const item = grp.items?.find(it => it.actorId === data.actorId);
+    if (!item) return;
+    const total = Number(data.total);
+    const success = Number.isFinite(total) ? total >= grp.dc : !!data.success;
+    await onSaveResult({ actorId: data.actorId, kind: grp.kind, success, total: Number.isFinite(total) ? total : null, messageId: msg.id, index: item.index }, game.user.id);
   });
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];

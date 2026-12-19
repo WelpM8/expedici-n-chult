@@ -4,7 +4,7 @@
 import { loc } from "./constants.mjs";
 import { computeDC } from "./dcs.mjs";
 import { rollD20Formula, secretRoll } from "./dice.mjs";
-import { managedMessage, messageMode } from "./compat.mjs";
+import { flashAPI, managedMessage, messageMode } from "./compat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hexData, hexKey, moveTokenTo, neighbor, partyOffset, setTravelFlags } from "./toa.mjs";
 import { zoneOfHex } from "./zones.mjs";
@@ -37,7 +37,7 @@ export async function secretSkillRoll(actor, skill, { advantage = false, disadva
   const hasAdv = advantage || sheetMode > 0 || midi("advantage"), hasDis = disadvantage || sheetMode < 0 || sheetDis || midi("disadvantage");
   const adv = hasAdv && !hasDis, dis = hasDis && !hasAdv;
   const parts = [rollD20Formula({ advantage: adv, disadvantage: dis }), String(Number(sk.total) || 0)];
-  for (const f of [sk.bonuses?.check, actor?.system?.bonuses?.abilities?.check, actor?.system?.bonuses?.abilities?.skill]) {
+  for (const f of [sk.roll?.bonus, actor?.system?.rolls?.ability?.check?.bonus, actor?.system?.rolls?.ability?.skill?.bonus]) {
     const b = diceBonus(f); if (b) parts.push(b);
   }
   const roll = await secretRoll(parts.join(" + "), { theme, data: actor?.getRollData?.() ?? {} });
@@ -60,18 +60,47 @@ export async function rollNavigation({ navigator, zone, pace = "normal", weather
     const r = await secretSkillRoll(navigator, "sur", { advantage: !!info.advantage, disadvantage: !!info.disadvantage });
     ({ roll, total } = r); disadvantage = r.disadvantage;
   } else {
-    const flavor = loc("Nav.Flavor", { dc: info.dc });
-    let timer;
-    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout); });
-    try {
-      const rolls = await Promise.race([navigator.rollSkill(
-        { skill: "sur", target: info.dc, advantage: info.advantage || undefined, disadvantage: info.disadvantage || undefined },
-        { configure: false },
-        managedMessage({ rollMode: messageMode("public"), data: { flavor } })
-      ), late]);
-      roll = rolls?.[0] ?? null;
-    } finally { clearTimeout(timer); }
-    total = roll?.total ?? 0;
+    const api = flashAPI();
+    if (api?.requestRoll) {
+      const groupRollId = foundry.utils.randomID();
+      let timer, hookId;
+      try {
+        const res = await new Promise((resolve, reject) => {
+          timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout);
+          hookId = Hooks.on("flash-rolls-5e.rollComplete", (data) => {
+            if (data?.groupRollId === groupRollId && data?.actorId === navigator.id) resolve(data);
+          });
+          Promise.resolve(api.requestRoll({
+            requestType: "skill",
+            rollKey: "sur",
+            actorIds: [navigator.id],
+            dc: info.dc,
+            advantage: info.advantage || undefined,
+            disadvantage: info.disadvantage || undefined,
+            groupRollId,
+            sendAsRequest: true
+          })).catch(reject);
+        });
+        roll = res?.roll ?? null;
+        total = Number(res?.total) || 0;
+      } finally {
+        clearTimeout(timer);
+        if (hookId != null) Hooks.off("flash-rolls-5e.rollComplete", hookId);
+      }
+    } else {
+      const flavor = loc("Nav.Flavor", { dc: info.dc });
+      let timer;
+      const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout); });
+      try {
+        const rolls = await Promise.race([navigator.rollSkill(
+          { skill: "sur", target: info.dc, advantage: info.advantage || undefined, disadvantage: info.disadvantage || undefined },
+          { configure: true },
+          managedMessage({ rollMode: messageMode("public"), data: { flavor } })
+        ), late]);
+        roll = rolls?.[0] ?? null;
+      } finally { clearTimeout(timer); }
+      total = roll?.total ?? 0;
+    }
   }
   // Quien ayuda al orientador suma su dado (a la vista si la orientación es a la vista).
   let helped = null;

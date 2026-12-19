@@ -115,15 +115,20 @@ export function cureSourceOf(item) {
 }
 
 /** Cambios de ActiveEffect (Midi-QOL y movimiento) y estados para una fase. */
-export function stageChanges(key, stage, modes = { OVERRIDE: 5, ADD: 2 }) {
+const AE_V13 = { override: 5, add: 2 };
+const makeChange = (key, kind, value, modes = null) => ((Number(globalThis.game?.release?.generation) || 14) >= 14 && !modes)
+  ? { key, type: kind, value: String(value), priority: null }
+  : { key, mode: (kind === "override" ? modes?.OVERRIDE : modes?.ADD) ?? AE_V13[kind] ?? 2, value: String(value), priority: null };
+
+export function stageChanges(key, stage, modes = null) {
   const changes = [], statuses = [];
-  const midi = (path) => changes.push({ key: `flags.midi-qol.disadvantage.${path}`, mode: modes.OVERRIDE, value: "1" });
+  const midi = (path) => changes.push(makeChange(`flags.midi-qol.disadvantage.${path}`, "override", "1", modes));
   for (const e of stageEffects(key, stage)) {
     const [type, arg] = e.split(":");
     if (type === "checkDis") midi(arg ? `ability.check.${arg}` : "ability.check.all");
     else if (type === "saveDis") midi(`ability.save.${arg}`);
     else if (type === "skillDis") midi(`skill.${arg}`);
-    else if (type === "speed") changes.push({ key: "system.attributes.movement.walk", mode: modes.ADD, value: String(Number(arg) || 0) });
+    else if (type === "speed") changes.push(makeChange("system.attributes.movement.speeds.walk", "add", Number(arg) || 0, modes));
     else if (type === "blinded") statuses.push("blinded");
   }
   return { changes, statuses };

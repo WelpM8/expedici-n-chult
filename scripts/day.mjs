@@ -17,6 +17,7 @@ import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
 import { effectLines, rollWeather, weatherLabel, weatherReadAloud } from "./weather.mjs";
+import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
@@ -37,8 +38,8 @@ export function roleOf(actor, plan) {
 }
 
 /** Roles de la marcha. Vigilar y Nada pueden tenerlos varios; los demás, una persona cada uno. */
-export const ROLES = Object.freeze(["watch", "help", "map", "forage", "hunt", "findWater", "explore", "herbs", "none"]);
-export const UNIQUE_ROLES = Object.freeze(["help", "map", "forage", "hunt", "findWater", "explore", "herbs"]);
+export const ROLES = Object.freeze(["watch", "help", "map", "forage", "forageFeed", "hunt", "findWater", "explore", "herbs", "none"]);
+export const UNIQUE_ROLES = Object.freeze(["help", "map", "forage", "forageFeed", "hunt", "findWater", "explore", "herbs"]);
 export const isAssistRole = (r) => String(r ?? "").startsWith("assist:");
 export const assistTargetOf = (r) => (isAssistRole(r) ? String(r).slice(7) : null);
 
@@ -128,7 +129,7 @@ export function describeRole(actor, role, state = getState()) {
     const skill = ACTIVITIES[role]?.skill === "best" ? "prcInv" : (ACTIVITIES[role]?.skill ?? "sur");
     const helper = marchHelperFor(role, state.plan, ctx.rules);
     const helpTxt = helper ? ` · +${helper.formula} (${helper.actor.name})` : "";
-    return dc ? `${loc(`Skill.${skill}`)} CD ${dc.dc} · ${loc(ctx.travelled ? "Camp.MarchHow.dis" : "Camp.MarchHow.freeShort")}${helpTxt}` : "";
+    return dc ? `${loc(`Skill.${skill}`)} ${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc} · ${loc(ctx.travelled ? "Camp.MarchHow.dis" : "Camp.MarchHow.freeShort")}${helpTxt}` : "";
   }
   if (isAssistRole(role)) {
     const t = assistTargetOf(role);
@@ -139,8 +140,8 @@ export function describeRole(actor, role, state = getState()) {
     return loc("March.AssistHint", { name: leader.name, formula: info.formula });
   }
   if (role === "help") {
-    const prof = Number(actor.system?.skills?.sur?.value) >= 1 ? Number(actor.system?.attributes?.prof) || 0 : 0;
-    return loc("March.HelpHint", { formula: prof ? `1d6 + ${prof}` : "1d6" });
+    const info = navHelpFormula(actor, getRules());
+    return loc("March.HelpHint", { formula: info.formula || "—" });
   }
   if (role === "watch") return loc("March.WatchHint", { n: Number(actor.system?.skills?.prc?.passive) || 10 });
   if (role === "map") {
@@ -186,19 +187,47 @@ export async function setRole(actorId, role) {
   return role;
 }
 
+/** Fórmula de ayuda al orientador (Supervivencia), alineada con `rules.marchAssistMode`. */
+export function navHelpFormula(actor, rules = getRules()) {
+  const sk = actor?.system?.skills?.sur ?? {};
+  const total = Number(sk.total) || 0;
+  const mod = Number(actor?.system?.abilities?.[sk.ability ?? "wis"]?.mod) || 0;
+  const isProf = Number(sk.value) >= 1;
+  const prof = isProf ? (Number(actor?.system?.attributes?.prof) || 0) : 0;
+  const mode = rules?.marchAssistMode ?? "total";
+  let formula = "";
+  let score = 0;
+  if (mode === "fixed") { formula = "1d6"; score = 6; }
+  else if (mode === "legacy") { formula = prof ? `1d6 + ${prof}` : "1d6"; score = 6 + prof * 2; }
+  else if (mode === "profMod") {
+    if (isProf) {
+      if (mod >= 5) { formula = "1d10"; score = 10; }
+      else if (mod >= 4) { formula = "1d8"; score = 8; }
+      else if (mod >= 3) { formula = "1d6"; score = 6; }
+      else if (mod >= 2) { formula = "1d4"; score = 4; }
+    }
+  } else {
+    if (total >= 8) { formula = "1d10"; score = 10; }
+    else if (total >= 6) { formula = "1d8"; score = 8; }
+    else if (total >= 4) { formula = "1d6"; score = 6; }
+    else if (total >= 2) { formula = "1d4"; score = 4; }
+  }
+  return { formula, prof, total, mod, isProf, score };
+}
+
 /**
- * Quién ayuda al orientador (regla añadida «navHelp»): sólo cuenta el que más suma. Suma 1d6, más su bonificador de
- * competencia si es competente en Supervivencia. Con empate, el primero del grupo.
+ * Quién ayuda al orientador (regla añadida «navHelp»): rol único (sólo una persona puede tomarlo).
+ * Usa el mismo modo escalable (`rules.marchAssistMode`) que las ayudas de marcha y campamento.
  * @returns {{actor: Actor, prof: number, formula: string}|null}
  */
 export function navHelper(plan, rules = getRules()) {
   if (rules.extras?.navHelp === false) return null;
   const helpers = members().filter(a => roleOf(a, plan) === "help");
   if (!helpers.length) return null;
-  const bonus = (a) => (Number(a.system?.skills?.sur?.value) >= 1 ? Number(a.system?.attributes?.prof) || 0 : 0);
-  const best = helpers.reduce((b, a) => (bonus(a) > bonus(b) ? a : b));
-  const prof = bonus(best);
-  return { actor: best, prof, formula: prof ? `1d6 + ${prof}` : "1d6" };
+  const scored = helpers.map(a => ({ actor: a, ...navHelpFormula(a, rules) })).filter(x => x.formula);
+  if (!scored.length) return null;
+  const best = scored.reduce((b, x) => (x.score > b.score ? x : b));
+  return { actor: best.actor, prof: best.prof, formula: best.formula };
 }
 
 /** Vigías con su Percepción pasiva. */
@@ -279,10 +308,15 @@ async function advance(all) {
 async function runDawnStep(step) {
   const s = getState();
   if (step === "weather") {
-    const w = await rollWeather({ zone: s.startZone, rules: getRules() });
+    const rules = getRules();
+    const w = await rollWeather({ zone: s.startZone, rules });
     await setSky(w.sky);
     await postWeatherCard(w);
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
+    if ((w.sky === "heavy" || w.sky === "storm") && rules.extras?.aaWetPowder !== false) {
+      const wetN = await wetBlackpowderParty(members());
+      if (wetN > 0) await log("weather", loc("Log.aaWet", { n: wetN }));
+    }
     await updateState({ weather: w, dawnStep: 1, stopped: w.sky === "storm" && !s.inPlace ? "storm" : null });
     return;
   }
@@ -403,7 +437,7 @@ async function undoStepImpl() {
 }
 
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */
-export async function runCheck(slot, { noise = 0 } = {}) {
+export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
   const s = getState();
   const zone = currentZone();
   const stealth = slot !== "night" && !!s.camp?.marchStealth;

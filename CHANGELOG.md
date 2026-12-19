@@ -1,7 +1,266 @@
+## 1.23.2
+- **Pulido integral de descripciones (`371/371`):** corregido `[object Object]` en `r.substitutes` de 3 pociones de *Medica Plantarum* (`mpClimbing`, `mpAnimalFriendship`, `mpInvisibility`), migrados los 6 extras de `hamund-extras.mjs` al formato `.exp-item-desc` con iconos SVG nativos.
+
+## 1.23.1
+- **Fichas de herramientas al estándar de Xanathar (`items-pack.mjs`, `item-card.mjs`, `expedicion.css`):** añadido `expTable()` y `.exp-item-table`; ampliados *Suministros de alquimista* y *Útiles de herbolario* con componentes exactos, sinergias de habilidades, fabricación en descanso largo y tabla completa de Actividades y CD.
+
+## 1.23.0
+- **Descripciones con diseño profesional unificado (`item-card.mjs` + `expedicion.css`):** rediseñadas las 371 descripciones del compendio con el mismo lenguaje visual que *Armas y Armaduras Ampliadas* (insignias de tipo/rareza/bioma/usos/CD, encabezados, listas, cajas de regla y advertencia, y pie de libro fuente).
+
+## 1.22.11
+- **Descripciones completas de herramientas (`items-pack.mjs`):** ampliados *Útiles de herbolario* y *Suministros de alquimista* con contenido, usos oficiales de 5e e integración con *Hamund*, *Medicina Herbal* y *Medica Plantarum*.
+
+## 1.22.10
+- **Descripciones completas en *Medica Plantarum*:** ampliadas las 41 pociones (uso, CD de salvación, tipo de receta, *Suministros de alquimista* y sustitutos) y los 99 ingredientes (guía de recolección por bioma con *Naturaleza*).
+
+## 1.22.9
+- **Descripciones de uso en *Medica Plantarum*:** los 99 ingredientes muestran ahora las pociones en las que se utilizan (`Se usa en: ...`) o su rol como reactivo/sustituto elemental.
+
+## 1.22.8
+- **Carpetas de *Medica Plantarum* en el compendio `objetos`:** corregida la lectura de `ing.biomes` (objeto en lugar de array) y alineadas las 4 claves/etiquetas de carpeta (`alpine`, `freshwater`, `marine`, `urban`) para que las 22 carpetas contengan sus objetos reales.
+
+## 1.22.7
+- **Compatibilidad Foundry v14 (`hamund.mjs`):** migrados los efectos de adicción (`hmFlayleaf`, `hmPoppyTears`) a `aeChange()` (`type` nativo v14 en lugar de `mode` numérico).
+
+## 1.22.6
+- **Corrección crítica de arranque (`scripts/main.mjs`):** corregido el `ReferenceError: medicaPlantarum is not defined` (y la importación de `loc` para avisos de toxicidad), que impedía ejecutar `init`/`ready`, registrar el API `ExpedicionChult`, sustituir el *Adventure Tracker*, sincronizar las 371 entradas del compendio `objetos` y mostrar *Toxicidad y Herbolario* en *Heridas Graves*.
+
+## 1.22.5
+- Añadido registro de confirmación en consola al sincronizar el compendio de objetos (`371` documentos en `22` carpetas).
+
+## 1.22.4
+- Puente de catálogo para Armas y Armaduras Ampliadas (`chultCatalog` y `buildCatalogItem`): expone las 360 hierbas, ingredientes, remedios y pociones de Chult para el Generador de Botín y las Tiendas/Mercaderes.
+- Compendio `objetos` ampliado a 371 documentos organizados en 22 carpetas por bioma y categoría (incluyendo *Medica Plantarum* y herramientas `type: "tool"`) y manual actualizado.
+
+## 1.22.3
+
+- **Iconos sin 404 en `hamund-herbs.mjs`:** sustituidos los `.webp` ausentes en Foundry v14 por iconos SVG base (`oak.svg`, `ice-aura.svg`, `sun.svg`, `acid.svg`).
+- **Deformulación y filtro rápido en *Medica Plantarum*:** añadidos `mpDeformulate()` / `hasAlchemistSupplies()` y selector de filtro (*Todas / En mi cuaderno / Estándar*) en `HamundApp`.
+
+## 1.22.2
+
+- **Compatibilidad total (Foundry v14 + dnd5e 6.1.1 + Midi-QOL + AC5e + Nik's + Inspiración Heroica):**
+  - Migrados los `ActiveEffect`s de *Medica Plantarum* a `aeChange()` (`type` nativo v14) y rutas `system.attributes.movement.speeds.*`.
+  - Añadidas ventajas de Midi-QOL / Automated Conditions 5e (*Estudio académico*, *Trepar*, *Rastreador*), resistencia a los 13 tipos de daño en *Invulnerabilidad*, expiración automática 1d6 en *Gato de la suerte* y `managedMessage()` en el forrajeo por Naturaleza.
+
+## 1.22.1
+
+- **Actividades y efectos automáticos en `Medica Plantarum`:** las 41 pociones ahora incluyen `system.activities` (curación, salvaciones con escalado de *Picadora de carne*, utilidad) y `effects` (`ActiveEffect`s de Foundry v14), además de descripciones completas con biomas, afinidad elemental, tiempo de copia y fórmula.
+
+## 1.22.0
+
+- **Integración de *Medica Plantarum (v1.0)* en el Herbolario y Campamento:**
+  - **10 biomas botánicos y ~95 ingredientes reales** (`scripts/data/medica-plantarum.mjs`) con rarezas, afinidades de daño elemental y regla opcional *«Ya lo he visto»*.
+  - **40 fórmulas de pociones** (34 básicas + 6 homebrew: *Resurrección*, *Comunión*, *Gato de la suerte*, *Quitar maldición*, *Luminiscente*, *Rastreador* y *Descanso pleno*) con soporte de sustituciones (*Kudzu*, *Retama negra*, *Piedra viva*) y etiquetas elementales.
+  - **Cuaderno de Herbolario y Forrajeo por Naturaleza:** comienza con las 5 recetas estándar, permite descifrar recetas complejas (`d100 < 4×N`, `-10%` en *Picadora de carne*) y escala los umbrales de forrajeo `+2` (`7–12 / 13–19 / 20+`) con `hamundMeatgrinder`.
+
+## 1.21.6
+
+- **Pulido de `HamundApp`:** corregida la llamada `isHamundMeatgrinder()` en `_doPick()`, CD dinámica (`15` / `17`) en el aviso de veneno y visualización del coste en `lb` al activar el pago con *Hierbas medicinales*.
+
+## 1.21.5
+
+- **Interruptor propio de *Picadora de carne* para Herbolario (`hamundMeatgrinder`):** selector independiente (`auto` / `on` / `off`) en Ajustes del módulo y accesible directamente desde la cabecera de la ventana del Herbolario.
+- **Corrección de pestañas en `HamundApp`:** cambiado `data-action="tab"` a `data-action="switchTab"` para evitar el error `You must pass both the tab and tab group identifier` en Foundry v14.
+- **Iconos y contraste de ventana:** sustituidos los iconos por insignias FontAwesome en `HamundApp` e iconos SVG base en `herbal-medicine.mjs` (cero 404), fondo oscuro opaco en `.exp-hamund-app` y título dinámico `CD 25` / `CD 27` en recolección dirigida.
+
+## 1.21.4
+
+- **CD exacta de veneno en `herbStatus(actor)`:** registra `hamundPoisonBaseDC` al fallar salvaciones contra *Troll Styptic*, *Hobgoblin Draught* o toxicidad herbal, exponiendo `poisonBaseDC` y `poisonDC` (con escalado de *Picadora de carne* `+2`) para el *Botiquín de antídotos* en *Heridas Graves*.
+
+## 1.21.3
+- **Picadora de carne en Herbolario y Medicina Herbal (`scripts/hamund.mjs`, `scripts/apps/hamund-app.mjs`):**
+  - El modo `meatgrinder` suma `+2` a `toxicityDC()`, a la recolección dirigida (CD 27) y a las salvaciones de adicción/envenenamiento de *Herbal Medicine*, e informa `meatgrinder: true/false` en `herbStatus(actor)`.
+
+## 1.21.2
+- **Forrajeo lógico de especies silvestres (`scripts/data/herbal-medicine.mjs`, `scripts/hamund.mjs`, `scripts/apps/hamund-app.mjs`, `scripts/camp.mjs`):**
+  - Las **9 plantas/hongos silvestres** de *Herbal Medicine* (*Ajo*, *Salvia nocturna*, *Té de meditación*, *Corteza de sanguijuela*, *Hoja de desollador*, *Raíz melosa*, *Liquen de camuflaje*, *Té nocturno* y *Mordedura invernal*) pueden hallarse al forrajear en su bioma con `18+` (35 % de probabilidad), tanto en el Herbolario como en *Marcha de hoy* y *Campamento*.
+  - Los **25 preparados alquímicos/boticarios** restantes se mantienen exclusivamente como fabricaciones en la pestaña **Boticario**.
+
+## 1.21.1
+- **Toxicidad y efectos secundarios de Medicina Herbal (`scripts/hamund.mjs`, `scripts/data/herbal-medicine.mjs`, `scripts/data/hamund-effects.mjs`, `scripts/main.mjs`):**
+  - Las 12 sustancias ingeridas/fumadas de *Herbal Medicine* comparten el contador de toxicidad diaria de Hamund (`CD 10 + 5 × dosis`) cuando la regla está activa.
+  - Automatización completa de adicción (*Hoja de desollador* CON CD 11, *Lágrimas de amapola* CON CD 17) con recuperación en descanso largo, envenenamiento (*Estíptico de trol* y *Brebaje hobgoblin* CON CD 15) y `+1` agotamiento automático al caducar (*Allnight*, *Hoja de desollador*, *Lágrimas de amapola*).
+  - `herbStatus(actor)` expone también `addictions` para el HUD y *Heridas Graves*.
+
+## 1.21.0
+- **Integración de *Herbal Medicine* (`scripts/data/herbal-medicine.mjs`, `scripts/hamund.mjs`, `scripts/apps/hamund-app.mjs`, `scripts/data/hamund-effects.mjs`, `scripts/items-pack.mjs`, `scripts/saves.mjs`):**
+  - Añadidos el **Códice de Medicina Herbal**, la dote **Boticario**, **Hierbas medicinales (5 po/lb)** y los **34 objetos herbales consumibles** en español con actividades dnd5e (229 documentos en el compendio).
+  - Nueva pestaña **Boticario** en el *Herbolario de Hamund*: fabricación con oro o hierbas medicinales, **lotes dobles (×2)** con *Boticario*, **−50 %** con el *Códice* (≤ 50 po), **CD de Boticario (`8 + BC + INT`)** aplicada automáticamente y creación de **cataplasmas** (1 lb).
+  - **17 Active Effects automáticos** compatibles con Foundry v14, Midi-QOL (`OverTime` de *Estíptico de trol*), AC5e y Nik's, además de ventaja en salvaciones de enfermedad con *Antiplaga* y recolección de `1d6 + SAB` lb de hierbas medicinales al forrajear con *Boticario*.
+
+## 1.20.7
+- **Notas de actualización (`scripts/update-notes.mjs`):** completadas las notas susurradas al DJ para `1.20.1`–`1.20.7` con comprobación automática en `tests/hamund.test.mjs` y documentación actualizada en `README.md`.
+
+## 1.20.6
+- **API de toxicidad:** añadido `ExpedicionChult.hamund.herbStatus(actor)` para el puente con *Heridas Graves* y documentado `ExpedicionChult.openHerbalism()` en la página de macros.
+
+## 1.20.5
+- **Campamento y HUD de Chult:** botón de acceso directo a *Herbolario de Hamund* en Campamento e insignia verde de hierba activa en el retrato del HUD con clic directo.
+- **Permisos y sincronización:** *Mercader Harry*, *Mona* y *Dar (+)* restringidos al DM; los jugadores gestionan sus propios personajes y al caducar/eliminarse un `ActiveEffect` se limpia `hamundActive`.
+
+## 1.20.4
+- **Toxicidad desde la hoja:** usar una hierba directamente desde la ficha (`dnd5e.postUseActivity`) también evalúa toxicidad y actualiza el contador.
+- **Compendio y UI:** cargas máximas correctas al arrastrar hierbas desde el compendio, iconos en todas las pestañas y botón rápido para limpiar la hierba activa.
+
+## 1.20.3
+- **Active Effects automáticos de Hamund:** más de 35 hierbas con efectos directos sobre la ficha crean automáticamente su `ActiveEffect` (Foundry v14 `type: "base"`) al usarse desde el Herbolario o desde la hoja.
+- **Compatibilidad Midi-QOL, AC5e y Nik's:** flags `midi-qol` (incluyendo `OverTime` de *Arbusto adormecedor*), flags `dnd5e` y ganchos `preRoll`/`postBuild` (incluyendo concentración).
+
+## 1.20.2
+- **Diagnóstico completo:** la comprobación del compendio de objetos verifica ahora los 192 documentos (pociones, remedios y Hamund).
+- **Apilado automático:** las hierbas sin cargas aleatorias se apilan en el inventario en lugar de duplicar filas.
+- **Actividades dnd5e:** añadidas salvaciones y daño a las hierbas tácticas restantes.
+
+## 1.20.1
+- **Textos completos de Hamund:** descripciones íntegras en español para las 168 hierbas, las 2 dotes, los 3 conjuros y el trasfondo *Herbolario* (con tablas de rasgos).
+- **Iconos y actividades dnd5e:** iconos botánicos diferenciados y actividades con salvación/daño donde corresponde.
+- **Mercader Harry:** nueva pestaña para comprar a Harry Holderhek (con descuento opcional del 20 % al mencionar a Hamund) y lectura completa desplegable en la ventana.
+
+## 1.20.0
+
+- **Expansión *Hamund's Herbalism Handbook* (`scripts/data/hamund-herbs.mjs`, `scripts/data/hamund-extras.mjs`, `scripts/hamund.mjs`, `scripts/apps/hamund-app.mjs`)**:
+  - Añadidas las **168 hierbas** de los 8 biomas (6 comunes `1d6` y 15 raras `2d8` por bioma), mapeadas automáticamente a las zonas de Chult.
+  - **Forrajeo y recolección**: al forrajear en Marcha o Campamento (`16–20` → 1 común; `21+` → 1 común + 1 rara) se entregan las hierbas automáticamente; nueva ventana **Herbolario de Hamund** con búsqueda dirigida (*Picking*, CD 25), uso con regla opcional de **Toxicidad** (`CD 10 + 5 × hierbas`), destilación de **Tinturas** (normal o 1 día con Mona) y catálogo A–Z.
+  - **Alijos y botín (`scripts/data/tables.mjs`, `scripts/tables.mjs`, `TABLES_VERSION = 5`)**: añadida la obtención aleatoria de hierbas de Hamund por bioma en varios rangos de `CACHE_TABLE` y `LOOT_EXTRA`.
+  - **Compendio (`scripts/items-pack.mjs`)**: añadidas las 168 hierbas, 2 dotes (*Maestría en tinturas*, *Generosidad de la naturaleza*), 3 conjuros (*Cornucopia*, *Hipodérmica herbal de Hamund*, *Infusión herbal*) y el trasfondo *Herbolario*.
+
+## 1.19.3
+
+- **Aviso de actualizaciones (`scripts/update-notes.mjs`, `scripts/data/manual-pages.mjs`)**:
+  - Añadido aviso susurrado al DJ en el chat al actualizar de versión (`UPDATE_NOTES` / `notifyUpdate`) y actualizado el *Historial de actualizaciones* del Manual hasta la `v1.19.3`.
+
+## 1.19.2
+
+- **Actualización del Manual (`scripts/data/manual-pages.mjs`)**: documentada la sincronización del modo *Picadora de carne* con *Heridas Graves* y *Armas Ampliadas*, el uso de *Hierbas medicinales* en la Clínica y el acceso directo de heridas en *Necesidades*.
+
 # Cambios
+
+## 1.19.1
+
+- **Sinergia ampliada con Heridas Graves (`camp.mjs`, `camp-app.mjs`, `needs-section.mjs`, `styles/expedicion.css`)**:
+  - El indicador de *Atender heridos* en el Campamento muestra ahora en el tooltip el desglose exacto por personaje (*«Nombre (n)»*).
+  - La sección *El grupo* del panel principal se despliega automáticamente si hay heridas graves activas y añade junto a cada miembro afectado una insignia roja con el conteo y la lista de heridas que abre la Clínica directamente sobre ese paciente.
+
+## 1.19.0
+
+- **Reglas editables y portables (`rules-app.mjs`, `lang/*.json`)**:
+  - Añadidas las etiquetas de los nuevos modificadores climáticos (`clearNav`, `heavyNav`, `lightHunt`, `fogHunt`) en *Reglas de la expedición*.
+  - Botones **Exportar** e **Importar** en JSON para guardar o trasladar reglas personalizadas entre mundos.
+- **Deshacer paso en la brújula (`panel.mjs`)**:
+  - Botón rápido de deshacer último hexágono directamente en el contador de la brújula durante el viaje.
+- **Avisos climáticos en el HUD (`hud.mjs`, `styles/expedicion.css`)**:
+  - Indicadores visuales sobre los retratos del grupo cuando un personaje sufre penalización por armadura en calor o tiene armas de pólvora mojadas de *Armas Ampliadas*.
+
+## 1.18.0
+
+- **Más efectos tácticos de clima y armadura en calor (`weather.mjs`, `dcs.mjs`, `saves.mjs`, `consume.mjs`, `rules.mjs`)**:
+  - En **calor extremo**, quienes lleven armadura media o pesada sufren **+2 a la CD** de la salvación de calor y deben hacer la salvación al final del día aunque hayan bebido agua.
+  - En **calor** normal, quienes lleven **armadura pesada** hacen también salvación de calor al final del día.
+  - **Cielo despejado** (sin niebla): `−2` a la CD de orientación; **lluvia ligera**: `−2` a la CD de cazar; **lluvia intensa**: `+2` a la CD de orientación; **niebla matinal**: `+2` a la CD de cazar.
+  - Todos estos efectos se controlan con la nueva regla `weatherEffects` (apagada automáticamente en «Solo reglas oficiales»).
+- **Sinergia de lluvia con Armas Ampliadas (`compat.mjs`, `day.mjs`, `weather.mjs`)**:
+  - En días de **lluvia intensa** o **tormenta**, el módulo moja automáticamente las armas de pólvora (`aaBlackpowder`) no impermeabilizadas del grupo mediante `ArmasAmpliadas.setWet()` (controlado por `extras.aaWetPowder`).
+- **Flash Token Bar 5e ampliado (`navigation.mjs`, `settings.mjs`, `saves.mjs`)**:
+  - Soporte para **Orientación** cuando `navRoll` está en modo jugador: usa `FlashAPI.requestRoll` para Supervivencia si *Flash Token Bar 5e* está activo.
+  - Nuevo ajuste **Flash Token Bar automático en salvaciones** (`flashAuto`) para enviar las peticiones automáticamente al crearse la tarjeta.
+- **Comodidad en Campamento (`camp.mjs`, `camp-app.mjs`)**:
+  - Botón **Auto-asignar** en la sección de noche para repartir equilibradamente los 3 turnos de guardia en un clic.
+  - El bloque *Necesidades de hoy* se oculta automáticamente si todo el grupo tiene necesidad `0` y no se usa incienso.
+- **Documentación y pruebas (`README.md`, `manual-pages.mjs`, `tests/run-tests.mjs`)**:
+  - Actualizada la sección *Novedades* del `README.md` y el manual interno; añadidas pruebas unitarias para los nuevos efectos de clima, pólvora mojada y `flash-rolls-5e.rollComplete`.
+
+## 1.17.16
+
+- **Pulido de Flash Token Bar y verificación (`camp.mjs`, `tests/run-tests.mjs`)**:
+  - Evita peticiones duplicadas en `FLASH_PENDING` por personaje, impide registrar dos veces una misma actividad si ya se tiró manualmente y avisa si no hay tiradas pendientes que pedir.
+  - Añadidas comprobaciones de `AA`, `FTB` y `flashAPI()` en la suite de pruebas.
+
+## 1.17.15
+
+- **Flash Token Bar 5e también en Campamento y Marcha (`camp.mjs`, `camp-app.mjs`, `march-app.mjs`)**:
+  - Añadido el botón **Pedir con Flash** tanto en **Campamento** como en **Marcha de hoy** cuando `flash-rolls-5e` está activo.
+  - Envía cada prueba de habilidad pendiente con su CD, ventaja/desventaja y al completarse calcula automáticamente la comida, pienso, agua, hierbas, pociones o alijos conseguidos, publicando la tarjeta de actividad.
+
+## 1.17.14
+
+- **Compatibilidad con Flash Token Bar 5e (`compat.mjs`, `saves.mjs`, `diagnostics.mjs`)**:
+  - Cuando `flash-rolls-5e` está activo, las tarjetas de salvaciones pendientes muestran el botón **Pedir con Flash** para enviar las tiradas de Constitución (salvación o prueba, con CD, ventaja/desventaja y `+1d4` de remedio) directamente a los jugadores mediante Flash Token Bar.
+  - Al completarse cada tirada en Flash Token Bar (`flash-rolls-5e.rollComplete`), la tarjeta de salvaciones de Expedición se actualiza sola y aplica cansancio o enfermedades automáticamente.
+  - Añadida comprobación de `flash-rolls-5e` en **Diagnóstico**.
+
+## 1.17.13
+
+- **Pulido general y verificación completa (`rules-app.mjs`, `diagnostics-app.mjs`)**:
+  - Preservado el desplazamiento (`scrollTop`) también en las ventanas de **Reglas** y **Diagnóstico**.
+  - Auditoría completa de los `69` archivos `.mjs` (sintaxis, APIs nativas de Foundry v14 / dnd5e 6.1 y `1365` claves i18n sin faltantes).
+
+## 1.17.12
+
+- **Integración con Armas y Armaduras Ampliadas (`compat.mjs`, `diagnostics.mjs`, `encounters.mjs`, `day.mjs`)**:
+  - Diagnóstico detecta `armas-ampliadas` y su integración con los alijos de Chult.
+  - Las tarjetas de encuentro con tesoro (`Alijo`, `Exploradores muertos`, `Estatua de Ubtao` con botín) muestran el botón rápido **Botín (Armas Ampliadas)** para abrir el generador de botín directamente.
+- **Encuentros más claros (`encounters.mjs`, `encounter-gen.mjs`)**:
+  - La tarjeta de encuentro muestra la categoría (`Batalla`, `Alijo`, `Exploración`) y el nivel de amenaza en el subtítulo, y oculta enlaces redundantes cuando la subtabla ya se tiró automáticamente.
+  - El generador de encuentros preserva el desplazamiento (`scrollTop`) e indica el modificador al `d100` según la amenaza.
+
+## 1.17.11
+
+- **Ventanas de Campamento y Marcha sin salto de scroll (`camp-app.mjs`, `march-app.mjs`, `panel.mjs`)**:
+  - Preservada la posición de desplazamiento (`scrollTop`) al re-renderizar en `_replaceHTML`, evitando que la ventana suba arriba del todo cada vez que un jugador elige una actividad, guardia o rol de marcha.
+- **Organización visual del Campamento y la Marcha (`camp-app.mjs`, `march-app.mjs`, `styles/expedicion.css`)**:
+  - Agrupado el Campamento en bloques claros con títulos y cabeceras de columnas (**Actividades y guardias**, **Vigilancia e incienso** y **Balance y cierre**) y añadida cabecera de columnas en **Marcha de hoy**.
+
+## 1.17.10
+
+- **Resumen de necesidades del día en Campamento (`camp-app.mjs`, `styles/expedicion.css`)**:
+  - Nueva barra superior **Necesidades de hoy** que muestra cuánta agua, comida y pienso (si hay animales) necesita el grupo hoy frente a lo disponible (reserva + ganado en marcha/campamento + magia), además del stock de ungüento repelente (y cuántos lo necesitan al día) e incienso.
+  - Corregido el detector de agua a hervir en Campamento (`camp` en lugar de `boil`) para que muestre correctamente el aviso verde cuando alguien elige *Montar campamento (hervir agua)*.
+
+## 1.17.9
+
+- **HUD de expedición pulido (`hud.mjs`, `styles/expedicion.css`)**:
+  - Suministros presentados en cápsulas compactas con números tabulares y estados visuales claros (normal, bajo, agotado).
+  - Corregido el aviso de repelente para mostrarse también cuando tanto el ungüento como el incienso llegan a `0`, y añadido el indicador de pienso (`feed`) siempre que el grupo tenga animales.
+  - Clic en cualquier retrato del HUD para abrir directamente su hoja de personaje (si tienes permiso), barra diferenciada para las CD secretas del DM y nota en tooltip para PNJ preparados.
+
+## 1.17.8
+
+- **PNJ exentos por defecto (`needs.mjs`, `hud.mjs`)**:
+  - Los PNJ (no bestias) vienen preparados por defecto: no consumen comida, agua ni ungüento repelente, y son inmunes a enfermedades, cansancio y calor. Si el DJ quiere activarles cualquier necesidad o vulnerabilidad, puede hacerlo en cualquier momento desde los iconos de **El grupo: necesidades y protecciones**.
+  - Las bestias PNJ mantienen su necesidad de agua y comida (pienso), pero no participan en actividades ni gastan ungüento repelente ni sufren enfermedades, cansancio o calor humanos.
+  - Corregido el contador de días de repelente en el HUD para excluir miembros con `diseaseImmune`.
+- **Nueva actividad «Buscar pienso» en marcha y campamento (`camp.mjs`, `day.mjs`, `consume.mjs`, `camp-app.mjs`)**:
+  - Disponible tanto como rol único de la **marcha del día** (con soporte para ayudante) como actividad de **campamento**: tirada de Supervivencia contra la CD de forrajeo de la zona que suma `2d6 + mod. SAB` libras de `feed` (pienso) directo a la reserva del grupo.
+
+## 1.17.7
+
+- **Compatibilidad total con Foundry v14, DnD5e 6.1, Midi-QOL, AC5e y Nik's DnD5e Tweaks (`compat.mjs`, `diseases.mjs`, `data/diseases.mjs`, `feats.mjs`)**:
+  - `aeChange()` centraliza la creación de cambios de `ActiveEffect` con `type` nativo en Foundry v14+ (eliminando advertencias de `#mode` también en enfermedades y el mal de los temblores).
+  - `stageChanges()` usa `system.attributes.movement.speeds.walk` (ruta de DnD5e 6.x) en lugar de `movement.walk`.
+  - `initCompat()` añade `dnd5e.preRollAttackV2` y los hooks `dnd5e.postBuild*RollConfig` para que la desventaja por enfermedad se conserve en los diálogos de **AC5e** y **Nik's DnD5e Tweaks** cuando no hay Midi-QOL.
+
+## 1.17.6
+
+- **Efectos activos nativos de Foundry v14 (`feats.mjs`)**: `cookTreats()` (ambrosía inmune a asustado) y `wearChanges()` (desgaste de constructos) usan ahora `type` en lugar de `mode` numérico en Foundry v14+, eliminando advertencias de obsolescencia.
+- **Sincronización de versión (`constants.mjs`)**: `VERSION` alineada con `module.json` (`1.17.6`) y verificada automáticamente en `tests/run-tests.mjs` junto con las comprobaciones de `runCheck`, `secretSkillRoll` y `wearChanges`.
+
+## 1.17.5
+
+- **Error `gmOnly is not defined` en encuentros del día (`day.mjs`)**: `runCheck(slot, { noise = 0, gmOnly = false })` declara ahora `gmOnly` en sus parámetros, evitando el error al publicar tarjetas de encuentro durante la jornada de viaje.
+- **Compatibilidad nativa con DnD5e 6.x (`navigation.mjs`)**: `secretSkillRoll()` lee `skills.sur.roll.bonus`, `rolls.ability.check.bonus` y `rolls.ability.skill.bonus` en lugar de las rutas obsoletas `bonuses.check` y `bonuses.abilities.*`, eliminando las advertencias de obsolescencia al tirar orientación.
 
 ## 1.17.4
 
+- **Alertas en HUD y campamento**:
+  - Aviso temprano en el HUD cuando el repelente/incienso o el pienso para bestias baja de 2 días.
+  - Recordatorio en la ventana de **Campamento** si hay algún miembro enfermo sin tratamiento ni remedio aplicado antes de resolver la noche (con acceso directo a *Enfermería*).
+- **Barriles y agua limpia/sucia en campamento e inventario**:
+  - Al lanzar **Crear o destruir agua** (desde campamento o desde la hoja), si hay barriles o recipientes en el grupo permite elegir entre servir el agua ahora o guardarla en un barril/recipiente.
+  - Devolución parcial de agua a barriles en *Devolver a los inventarios*, aviso de desbordamiento respecto a la capacidad en la tarjeta de la cena y aviso de miembros pendientes antes de resolver campamento.
+  - Reconocimiento de barriles genéricos (`Barril`, `Barrel`, `Tonel`, `Cask` o `identifier: "barrel"`) de 40 galones (excluyendo barriles de pólvora, aceite, cerveza o vino).
+  - En *Cargar desde los inventarios*, cada recipiente de agua permite elegir si trae **Agua limpia** o **Agua sucia** (sin hervir).
+  - En la ventana de **Campamento**, se muestra la reserva actual de agua potable y sin hervir junto con la capacidad total de recipientes del grupo, un aviso automático cuando *Purificar comida y bebida* o hervir la limpiará al resolver, y el botón **«Llenar barril»** para que jugadores o DM añadan agua limpia o sucia a la reserva.
 - **README**: el paso de instalación ya no nombra un zip viejo (`expedicion-chult-v1.14.1.zip`); dice el zip de la versión más reciente.
 - **Manual → Historial de actualizaciones**: añadidas la 1.17.3 (iconos nuevos) y esta 1.17.4.
 

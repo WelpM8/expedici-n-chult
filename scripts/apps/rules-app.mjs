@@ -32,7 +32,9 @@ export class RulesApp extends ApplicationV2 {
     form: { handler: RulesApp.#onSubmit, closeOnSubmit: false, submitOnChange: false },
     actions: {
       journal: async function () { await RulesApp.journal(); this.render(); },
-      official: async function () { await RulesApp.official(); this.render(); }
+      official: async function () { await RulesApp.official(); this.render(); },
+      exportRules: function () { RulesApp.exportRules(); },
+      importRules: async function () { if (await RulesApp.importRules()) this.render(); }
     }
   };
 
@@ -85,7 +87,9 @@ export class RulesApp extends ApplicationV2 {
     out.push(`<div class="exp-rules-top"><label class="exp-check"><input type="checkbox" data-meatgrinder${getSetting("meatgrinder") ? " checked" : ""}> <strong>${esc(loc("Rules.Meatgrinder"))}</strong></label>`
       + `<span class="exp-muted">${esc(loc(`EXP.Settings.preset.${getSetting("preset")}`.replace("EXP.", "")))}</span>`
       + `<button type="button" class="exp-btn" data-action="journal"><i class="fa-solid fa-book"></i> ${esc(loc("Rules.Journal"))}</button>`
-      + `<button type="button" class="exp-btn" data-action="official"><i class="fa-solid fa-scroll"></i> ${esc(loc("Rules.Official"))}</button></div>`);
+      + `<button type="button" class="exp-btn" data-action="official"><i class="fa-solid fa-scroll"></i> ${esc(loc("Rules.Official"))}</button>`
+      + `<button type="button" class="exp-btn" data-action="exportRules"><i class="fa-solid fa-file-export"></i> ${esc(loc("Rules.Export"))}</button>`
+      + `<button type="button" class="exp-btn" data-action="importRules"><i class="fa-solid fa-file-import"></i> ${esc(loc("Rules.Import"))}</button></div>`);
     // Zonas
     const zoneRows = ZONES.filter(z => z !== "ocean").map(z => `<tr><th>${esc(loc(`Zone.${z}`))}</th>`
       + ["nav", "forage", "hunt", "water"].map(k => `<td>${num(`zones.${z}.${k}`, r.zones[z][k], { max: 40 })}</td>`).join("") + `</tr>`).join("");
@@ -128,12 +132,61 @@ export class RulesApp extends ApplicationV2 {
     return `<div class="exp-rules">${out.join("")}</div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) { const top = content.scrollTop; content.innerHTML = result; content.scrollTop = top; requestAnimationFrame(() => { content.scrollTop = top; }); }
 
   _onRender() {
     this.element?.querySelector("[data-meatgrinder]")?.addEventListener("change", async (ev) => { await this.toggleMeatgrinder(ev.currentTarget.checked); this.render(); });
   }
 }
+
+RulesApp.exportRules = function () {
+  const payload = {
+    preset: getSetting("preset"),
+    meatgrinder: getSetting("meatgrinder"),
+    rules: getSetting("rules") ?? {}
+  };
+  foundry.utils.saveDataToFile(JSON.stringify(payload, null, 2), "application/json", "expedicion-chult-rules.json");
+  ui.notifications?.info(loc("Rules.ExportOk"));
+};
+
+RulesApp.importRules = async function () {
+  const content = `<p>${esc(loc("Rules.ImportHint"))}</p>`
+    + `<input type="file" accept=".json,application/json" style="margin-bottom:6px">`
+    + `<textarea name="json" rows="8" style="width:100%;font-family:monospace"></textarea>`;
+  let raw = null;
+  try {
+    raw = await foundry.applications.api.DialogV2.prompt({
+      window: { title: loc("Rules.ImportTitle") },
+      content,
+      render: (ev, dialog) => {
+        const root = dialog.element ?? dialog;
+        const file = root.querySelector?.('input[type="file"]');
+        const area = root.querySelector?.('textarea[name="json"]');
+        file?.addEventListener("change", async () => {
+          const f = file.files?.[0];
+          if (f && area) area.value = await f.text();
+        });
+      },
+      ok: {
+        label: loc("Rules.Import"),
+        callback: (ev, btn, dialog) => dialog.element?.querySelector?.('textarea[name="json"]')?.value ?? ""
+      }
+    });
+  } catch { return false; }
+  if (!raw || !String(raw).trim()) return false;
+  try {
+    const data = JSON.parse(String(raw));
+    if (!data || typeof data !== "object") throw new Error("bad");
+    if (data.preset === "journal" || data.preset === "official") await setSetting("preset", data.preset);
+    if (typeof data.meatgrinder === "boolean") await setSetting("meatgrinder", data.meatgrinder);
+    if (data.rules && typeof data.rules === "object") await setSetting("rules", data.rules);
+    ui.notifications?.info(loc("Rules.ImportOk"));
+    return true;
+  } catch {
+    ui.notifications?.error(loc("Rules.ImportBad"));
+    return false;
+  }
+};
 
 export function openRules() {
   if (!game.user.isGM) return ui.notifications.warn(loc("Errors.gmOnly"));

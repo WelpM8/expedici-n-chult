@@ -22,7 +22,7 @@ export const DEFAULT_RULES = Object.freeze({
     ocean: z(null, null, null, null, null)
   },
   /** Modificadores a la CD (negativo = más fácil). */
-  mods: { slow: -5, fast: 5, fog: 2, cartographer: -2, rainWater: -5, heatWater: 5, scorchingForage: 2 },
+  mods: { slow: -5, fast: 5, fog: 2, cartographer: -2, rainWater: -5, heatWater: 5, scorchingForage: 2, clearNav: -2, heavyNav: 2, lightHunt: -2, fogHunt: 2 },
   weather: {
     sky: { clear: [1, 3], light: [4, 12], heavy: [13, 20] },
     storm: 25,
@@ -53,7 +53,8 @@ export const DEFAULT_RULES = Object.freeze({
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
-    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, nurseSick: true
+    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, nurseSick: true,
+    weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true
   }
 });
 

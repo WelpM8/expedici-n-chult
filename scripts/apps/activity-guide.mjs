@@ -22,7 +22,7 @@ export function activityGuideHTML(where, ctx = campContext()) {
   const roll = (key, march = false) => {
     const a = ACTIVITIES[key], dc = activityDC(key, ctx);
     if (!a?.skill || !dc) return "—";
-    const parts = [loc(`Skill.${SKILL[a.skill] ?? a.skill}`), `CD ${dc.dc}`];
+    const parts = [loc(`Skill.${SKILL[a.skill] ?? a.skill}`), `${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc}`];
     if (march) parts.push(loc(ctx.travelled ? "Guide.Dis" : "Guide.NoDis"));
     else if (dc.disadvantage) parts.push(loc("Guide.Storm"));
     return parts.join(" · ");
@@ -32,7 +32,10 @@ export function activityGuideHTML(where, ctx = campContext()) {
   const rows = [], notes = [];
   if (where === "march") {
     rows.push(row("fa-solid fa-compass", loc("Role.navigate"), loc("Skill.sur"), loc("Guide.Day.navigate")));
-    if (extras.navHelp !== false) rows.push(row("fa-solid fa-handshake-angle", loc("Role.help"), "—", loc("Guide.Day.help")));
+    if (extras.navHelp !== false) {
+      const mode = rules.marchAssistMode ?? "total";
+      rows.push(row("fa-solid fa-handshake-angle", loc("Role.help"), "—", loc(`Guide.Day.helpModes.${mode}`)));
+    }
     if (extras.cartographer !== false) rows.push(row("fa-solid fa-map", loc("Role.map"), "—", loc("Guide.Day.map", { n: Math.abs(Number(rules.mods?.cartographer) || 0) })));
     rows.push(row("fa-solid fa-eye", loc("Role.watch"), "—", loc("Guide.Day.watch")));
     const acts = marchAvailable(ctx);

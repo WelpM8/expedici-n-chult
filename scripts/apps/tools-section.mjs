@@ -8,6 +8,7 @@ import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearHistory, 
 import { MAX_STAGE } from "../data/diseases.mjs";
 import { PANEL_SECTIONS } from "./panel.mjs";
 import { openDiagnostics } from "./diagnostics-app.mjs";
+import { openHerbalism } from "./hamund-app.mjs";
 import { undoStep } from "../day.mjs";
 import { postSummary } from "../summary.mjs";
 
@@ -23,6 +24,7 @@ export function toolsSection() {
   const btn = (key, icon, label, extra = "") => `<button type="button" class="exp-btn exp-mini" data-action="panelAction" data-key="${key}" data-tooltip="${esc(loc(`Tip.${key}`))}"${extra}><i class="${icon}"></i> ${esc(label)}</button>`;
   const travel = s.phase === PHASE.TRAVEL && (s.hexes?.moved ?? 0) > 0;
   const parts = [
+    btn("herbalism", "fa-solid fa-seedling", loc("Hamund.Title")),
     btn("diagnostics", "fa-solid fa-stethoscope", loc("Diag.Title")),
     btn("summary", "fa-solid fa-scroll", loc("Summary.Title")),
     btn("undoStep", "fa-solid fa-arrow-rotate-left", loc("Tools.UndoStep"), travel ? "" : " disabled"),
@@ -91,6 +93,7 @@ export function registerToolsSection() {
       else if (key === "restoreSnapshot") { if (await confirm(loc("Tools.RestoreTitle"), loc("Tools.RestoreHint"))) await restoreSnapshot(); }
       else if (key === "cleanParty") await cleanParty();
       else if (key === "careTools") await careDialog();
+      else if (key === "herbalism") openHerbalism();
       else if (key === "diagnostics") openDiagnostics();
       else if (key === "summary") await postSummary();
       else if (key === "undoStep") await undoStep();

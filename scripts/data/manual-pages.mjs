@@ -320,9 +320,9 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-puzzle-piece", "Compatibilidad", "Integración nativa con los módulos recomendados.")
     + T(["Módulo", "Cómo encaja"], [
       [B("Tomb of Annihilation"), "Obligatorio: aporta el mapa de Chult, zonas, hexágonos, token del grupo y contador de días."],
-      [B("Heridas Graves"), "Aporta los objetos médicos en alijos, las hierbas medicinales (descuentan 1 po al fabricar en su clínica) y la actividad de atender heridos con recuento de heridas activas."],
+      [B("Heridas Graves"), "Aporta objetos médicos en alijos, hierbas medicinales (1 hierba = 1 po al reponer kits en su clínica), recuento de heridas por personaje con acceso directo en Necesidades y sincronización automática del modo Picadora de carne."],
       [B("Inspiración Heroica"), "Permite gastar inspiración o suerte al repetir tiradas de campamento y salvaciones."],
-      [B("Armas Ampliadas"), "Compatible con los ganchos de apertura de alijos (`expedicion-chult.cacheOpened`)."],
+      [B("Armas Ampliadas"), "Compatible con los ganchos de apertura de alijos (<code>expedicion-chult.cacheOpened</code>), botín de encuentros y sincronización automática del modo Picadora de carne."],
       [B("Rest Recovery"), "Aviso automático para pausar su consumo de agua/comida mientras dure la expedición."],
       [B("Midi-QOL / Dice So Nice / Calendario dnd5e"), "Respeta desventajas de ficha, usa dados temáticos y avanza el calendario al amanecer."]
     ])
@@ -332,7 +332,7 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-sliders", "Ajustes y reglas modulares", "Todo es configurable por campaña desde Ajustes del módulo → Reglas de la expedición.")
     + T(["Ajuste / Regla", "Opciones y efecto"], [
       [B("Preajuste de reglas"), "Reglas del módulo (recomendado) o «Solo reglas oficiales»."],
-      [B("Modo picadora de carne"), "Sube CDs y umbral de encuentros, pero da mejor tirada y botín extra en alijos."],
+      [B("Modo picadora de carne"), "Sube CDs y umbral de encuentros, pero da mejor tirada y botín extra en alijos; Heridas Graves y Armas Ampliadas pueden sincronizarse automáticamente con él en modo <em>Auto</em>."],
       [B("Ayuda en marcha y modo de dado"), "Activa la ayuda en tareas diurnas y elige entre Bono total (+2→1d4…+8→1d10), Sólo competentes, Legado (1d6+comp.) o 1d6 fijo."],
       [B("Reglas modulares"), "Interruptores independientes para ayuda en marcha, cansancio al ayudar, Potenciar característica, Pociones 8h, Alquimia de campamento, Vista previa de CD y Conjuros de viaje."],
       [B("Modo del día y orientación"), "Automático o paso a paso; orientación secreta o pública por el jugador."],
@@ -354,14 +354,191 @@ export const MANUAL_PAGES = Object.freeze([
     ])
   )],
 
+  ["hamund", "Herbolario de Hamund", PAGE(
+    HERO(
+      "fa-solid fa-seedling",
+      "Herbolario de Hamund (Expansión)",
+      "168 hierbas mágicas en 8 biomas, forrajeo por terreno, recolección dirigida, toxicidad, tinturas y botín en alijos.",
+      ["168 hierbas", "8 biomas", "Tinturas", "Alijos y botín"]
+    )
+    + H2("fa-solid fa-leaf", "Cómo se consiguen")
+    + T(["Método", "Mecánica", "Resultado"], [
+      [B("Forrajear (Marcha / Campamento)"), "Tirada habitual de Supervivencia (<code>forage</code>) con <code>hamundHerbs</code> activo.", "<code>16–20</code>: 1 hierba común del bioma; <code>21+</code>: 1 común + 1 rara."],
+      [B("Herbolario de Hamund (Ventana)"), `En ${btn("Herramientas")} → ${btn("Herbolario de Hamund")} (o <code>ExpedicionChult.openHerbalism()</code>).`, "Tira forrajeo manual, compra a Harry Holderhek en su pestaña o consulta el catálogo completo A–Z."],
+      [B("Recolección dirigida (Picking)"), "8 horas de tiempo libre buscando una hierba concreta del bioma actual.", "Supervivencia <code>CD 25</code>. Si falla, no hay más en la zona hasta viajar 1 día."],
+      [B("Alijos y botín"), "Tablas <code>CACHE_TABLE</code> y <code>LOOT_EXTRA</code> (Picadora de carne).", "Provisiones, ungüentos, botiquines y material potente incluyen hierbas del bioma actual."]
+    ])
+    + H2("fa-solid fa-map", "Mapeo de biomas en Chult")
+    + T(["Zona de Expedición", "Biomas de Hamund"], [
+      ["Jungla costera, Jungla, Jungla profunda", "Bosque / Jungla (<code>forest</code>) y Pantano (<code>swamp</code>)"],
+      ["Costa, Lago, Río", "Costa (<code>coast</code>)"],
+      ["Pantano", "Pantano (<code>swamp</code>)"],
+      ["Montaña, Colinas", "Montaña (<code>mountain</code>)"],
+      ["Pradera", "Pradera (<code>grassland</code>)"],
+      ["Páramo / Tierras baldías", "Desierto (<code>desert</code>)"],
+      ["Ruinas", "Cuevas (<code>cave</code>) y Bosque (<code>forest</code>)"]
+    ])
+    + H2("fa-solid fa-flask", "Preparación, toxicidad y tinturas")
+    + UL([
+      `${B("Preparación:")} las hierbas marcadas con preparación requieren <code>1 hora</code> durante un descanso corto o largo con <em>Útiles de herbolario</em> y deben usarse al terminar el descanso.`,
+      `${B("Límite y toxicidad:")} solo puedes beneficiarte de 1 hierba o tintura a la vez (una nueva sustituye a la anterior). Con <code>hamundToxicity</code> activo, intentar usar otra hierba tras un descanso exige salvación de CON <code>CD 10 + 5 × hierbas usadas</code> o se desperdicia, termina la anterior y quedas <em>Envenenado</em> 1 hora.`,
+      `${B("Tinturas:")} destilar una hierba (requiere competencia en <em>Útiles de alquimista</em>, <code>2 × precio</code> en po y 1 semana; mitad con <em>Maestría en tinturas</em>) permite usarla en <code>1 acción</code> sin preparación.`,
+      `${B("PNJs del libro:")} ${B("Harry Holderhek")} (vendedor errante de hierbas) y ${B("Mona")} (destila cualquier tintura en <code>1 día</code> por un recargo del <code>+20 %</code> sobre el coste).`,
+      `${B("Compendio:")} las 168 hierbas, las dotes <em>Maestría en tinturas</em> y <em>Generosidad de la naturaleza</em>, los conjuros <em>Cornucopia</em>, <em>Hipodérmica herbal de Hamund</em> e <em>Infusión herbal</em> y el trasfondo <em>Herbolario</em> están en el compendio de objetos.`
+    ])
+    + H2("fa-solid fa-book-medical", "Medicina Herbal, Medica Plantarum y Picadora")
+    + UL([
+      `${B("Medicina Herbal (34 preparados):")} pestaña ${B("Boticario")} con el <em>Códice de Medicina Herbal</em>, lotes ×2, cataplasmas, Antiplaga y 9 especies botánicas silvestres al forrajear (18+).`,
+      `${B("Medica Plantarum (99 ingredientes y 41 pociones):")} forrajeo en 10 biomas con Naturaleza (<code>5+/11+/18+</code>, o <code>7+/13+/20+</code> en Picadora), cuaderno de fórmulas (<code>d100 &lt; 4×N</code>, <code>−10 %</code> en Picadora), deformulación con <em>Suministros de alquimista</em>, sustituciones (Kudzu, Escoba escocesa, Piedra viva) y filtros rápidos.`,
+      `${B("Picadora independiente del Herbolario:")} selector en la cabecera de la ventana (<em>Automático / Activada / Desactivada</em>) que escala <code>+2</code> a las CDs de recolección, toxicidad, Medicina Herbal y Medica Plantarum.`,
+      `${B("Armas y Armaduras Ampliadas (1.78.5+):")} expone los 360 objetos botánicos y alquímicos de Chult al Generador de Botín y a las Tiendas (<em>Herbolario y Boticario</em> y <em>Mercader de Chult</em>).`
+    ])
+  )],
+
   ["changelog", "Historial de actualizaciones", PAGE(
     HERO(
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.17.4", "v1.17.3", "v1.17.2", "v1.17.1", "v1.17.0"]
+      ["v1.23.2", "v1.23.1", "v1.23.0", "v1.22.11", "v1.22.10", "v1.22.9", "v1.22.8", "v1.22.7", "v1.22.6", "v1.22.5", "v1.22.4", "v1.22.3", "v1.22.2", "v1.22.1", "v1.22.0", "v1.21.6", "v1.21.5", "v1.21.4", "v1.21.3", "v1.21.2", "v1.21.1", "v1.21.0", "v1.20.7", "v1.20.6", "v1.20.5", "v1.20.4", "v1.20.3", "v1.20.2", "v1.20.1", "v1.20.0", "v1.19.3", "v1.19.2", "v1.19.1", "v1.19.0"]
     )
     + T(["Versión", "Novedades principales"], [
+      [tag("1.23.2", "rare"), UL([
+        `${B("Pulido 371/371:")} corregido <code>[object Object]</code> en sustitutos de 3 pociones de <em>Medica Plantarum</em> y completadas las tarjetas de los 6 extras de <em>Hamund</em>.`
+      ])],
+      [tag("1.23.1", "rare"), UL([
+        `${B("Herramientas al nivel de Xanathar:")} componentes, sinergias, fabricación y tablas de Actividades/CD en <em>Suministros de alquimista</em> y <em>Útiles de herbolario</em>.`
+      ])],
+      [tag("1.23.0", "rare"), UL([
+        `${B("Tarjetas profesionales en los 371 objetos:")} formato visual unificado con <em>Armas y Armaduras Ampliadas</em> (insignias, rareza, bioma, cargas, CD, cajas de regla y pie de fuente).`
+      ])],
+      [tag("1.22.11", "rare"), UL([
+        `${B("Herramientas ampliadas:")} <em>Útiles de herbolario</em> y <em>Suministros de alquimista</em> ahora incluyen contenido, usos oficiales de 5e e integración completa con el módulo.`
+      ])],
+      [tag("1.22.10", "rare"), UL([
+        `${B("Descripciones completas de Medica Plantarum:")} las 41 pociones incluyen uso, tipo de receta, herramienta y sustitutos; los 99 ingredientes incluyen cómo recolectarlos.`
+      ])],
+      [tag("1.22.9", "rare"), UL([
+        `${B("Uso en ingredientes de Medica Plantarum:")} cada ingrediente muestra ahora en qué pociones se utiliza (o su función como reactivo elemental).`
+      ])],
+      [tag("1.22.8", "rare"), UL([
+        `${B("Carpetas de Medica Plantarum:")} los 99 ingredientes ahora se reparten en sus 10 biomas reales; ninguna de las 22 carpetas queda vacía.`
+      ])],
+      [tag("1.22.7", "rare"), UL([
+        `${B("Pulido Foundry v14:")} migrados los efectos de adicción en <code>hamund.mjs</code> a <code>aeChange()</code>.`
+      ])],
+      [tag("1.22.6", "rare"), UL([
+        `${B("Corrección de arranque (<code>main.mjs</code>):")} corregida la importación de <code>MedicaPlantarum</code> y <code>loc</code> para restaurar el <em>Adventure Tracker</em>, el compendio de 371 objetos y la conexión con <em>Heridas Graves</em>.`
+      ])],
+      [tag("1.22.5", "rare"), UL([
+        `${B("Log de compendio:")} confirmación en consola al sincronizar los 371 objetos y 22 carpetas del compendio.`
+      ])],
+      [tag("1.22.4", "rare"), UL([
+        `${B("Puente de catálogo para Armas Ampliadas:")} expone las 360 hierbas, ingredientes, remedios y pociones de Chult al Generador de Botín y a las Tiendas.`
+      ])],
+      [tag("1.22.3", "rare"), UL([
+        `${B("Deformulación y limpieza de iconos:")} deformulación de pociones con <em>Suministros de alquimista</em>, filtros rápidos en Medica Plantarum y sustitución de iconos <code>.webp</code> por SVG nativos.`
+      ])],
+      [tag("1.22.2", "rare"), UL([
+        `${B("Compatibilidad v14 / dnd5e 6.1.1 / Midi-QOL / AC5e:")} migrados los Active Effects de Medica Plantarum a <code>aeChange()</code>, velocidades v14 e inventario de 13 tipos de daño.`
+      ])],
+      [tag("1.22.0–1.22.1", "rare"), UL([
+        `${B("Medica Plantarum integrada:")} 99 ingredientes botánicos en 10 biomas, 41 fórmulas de pociones, cuaderno de aprendizaje, sustituciones y pestaña propia en el Herbolario.`
+      ])],
+      [tag("1.21.4–1.21.6", "rare"), UL([
+        `${B("Interruptor independiente de Picadora y UI:")} selector propio del Herbolario (Automático / Activada / Desactivada), arreglo de pestañas <code>ApplicationV2</code>, ventana opaca y coste dinámico de hierbas.`
+      ])],
+      [tag("1.21.3", "rare"), UL([
+        `${B("Picadora de carne en Herbolario:")} añade <code>+2</code> a toxicidad, recolección dirigida (CD 27) y salvaciones de adicción/envenenamiento de Medicina Herbal, sincronizado con Heridas Graves.`
+      ])],
+      [tag("1.21.2", "rare"), UL([
+        `${B("Forrajeo silvestre de Medicina Herbal:")} las 9 especies botánicas naturales pueden encontrarse ahora al forrajear en su bioma con 18+, manteniendo los 25 preparados alquímicos en la pestaña ${B("Boticario")}.`
+      ])],
+      [tag("1.21.1", "rare"), UL([
+        `${B("Toxicidad y adicciones de Medicina Herbal:")} las sustancias ingeridas comparten toxicidad de Hamund, adicción automática y recuperación en descanso largo para <em>Hoja de desollador</em> y <em>Lágrimas de amapola</em>, envenenamiento en <em>Estíptico</em>/<em>Brebaje hobgoblin</em> y <code>+1</code> agotamiento al caducar.`
+      ])],
+      [tag("1.21.0", "rare"), UL([
+        `${B("Medicina Herbal integrada con Hamund:")} añadidos el ${B("Códice de Medicina Herbal")}, la dote ${B("Boticario")}, ${B("Hierbas medicinales")} y los 34 objetos herbales al compendio (229 objetos) y a la nueva pestaña ${B("Boticario")} (lotes ×2, −50 % con Códice, CD de Boticario, cataplasmas, Antiplaga y 17 Active Effects).`
+      ])],
+      [tag("1.20.7", "rare"), UL([
+        `${B("Notas de actualización y documentación:")} completadas las notas susurradas al DJ para toda la serie <code>1.20.1–1.20.7</code> y actualizada la guía del Herbolario en el README.`
+      ])],
+      [tag("1.20.6", "rare"), UL([
+        `${B("Puente de toxicidad y API:")} añadido <code>herbStatus(actor)</code> en la API de Hamund para integración con Heridas Graves y documentado <code>ExpedicionChult.openHerbalism()</code> en la página de macros.`
+      ])],
+      [tag("1.20.5", "rare"), UL([
+        `${B("Campamento, HUD y permisos:")} botón ${B("Herbolario de Hamund")} en Campamento, insignia verde de hierba activa en el HUD de Chult (clic directo), Mercader Harry/Mona/Dar solo para el DM y limpieza automática al caducar o borrarse el ActiveEffect.`
+      ])],
+      [tag("1.20.4", "rare"), UL([
+        `${B("Pulido de ficha y ventana:")} toxicidad al usar hierbas desde la hoja, cargas máximas en el compendio, iconos botánicos en todas las pestañas y botón para limpiar la hierba activa.`
+      ])],
+      [tag("1.20.3", "rare"), UL([
+        `${B("Active Effects automáticos de Hamund:")} más de 35 hierbas aplican sus efectos directos en la ficha (CA, movimiento, sentidos, resistencias, inmunidades, iniciativa y ventaja/desventaja) con compatibilidad total con Midi-QOL, AC5e y Nik's.`
+      ])],
+      [tag("1.20.2", "rare"), UL([
+        `${B("Pulido de Herbolario y Diagnóstico:")} Diagnóstico comprueba los 192 objetos completos del compendio, apilado automático de hierbas sin cargas en el inventario y actividades de salvación ampliadas.`
+      ])],
+      [tag("1.20.1", "rare"), UL([
+        `${B("Herbolario de Hamund al completo:")} textos íntegros traducidos en las 168 hierbas, los 6 extras y el trasfondo, iconos botánicos diferenciados, actividades de salvación/daño en dnd5e y nueva pestaña ${B("Mercader Harry")} en la ventana.`
+      ])],
+      [tag("1.20.0", "rare"), UL([
+        `${B("Expansión Hamund's Herbalism Handbook:")} 168 hierbas en 8 biomas, forrajeo automático (16+ común, 21+ rara), ventana ${B("Herbolario de Hamund")} (recolección dirigida CD 25, uso con toxicidad opcional, tinturas y catálogo A–Z), dotes, conjuros, trasfondo y hierbas en alijos/botín.`
+      ])],
+      [tag("1.19.3", "rare"), UL([
+        `${B("Aviso de actualizaciones:")} tarjeta susurrada al DJ en el chat al actualizar de versión con el resumen de novedades, además de este historial al día.`
+      ])],
+      [tag("1.19.2", "rare"), UL([
+        `${B("Manual actualizado:")} documentada la sincronización del modo <em>Picadora de carne</em> con <em>Heridas Graves</em> y <em>Armas Ampliadas</em>, el uso de <em>Hierbas medicinales</em> en la Clínica y el acceso directo de heridas en <em>Necesidades</em>.`
+      ])],
+      [tag("1.19.1", "rare"), UL([
+        `${B("Sinergia ampliada con Heridas Graves:")} desglose de heridos por personaje en el tooltip de <em>Atender heridos</em> y despliegue automático en <em>El grupo</em> con insignia roja para abrir la Clínica sobre el paciente.`
+      ])],
+      [tag("1.19.0", "rare"), UL([
+        `${B("Reglas exportables:")} botones ${B("Exportar")} e ${B("Importar")} JSON en Reglas y edición directa de los nuevos modificadores del clima.`,
+        `${B("Brújula y HUD:")} botón rápido para deshacer el último hexágono en la brújula e indicadores en el HUD para armadura en calor y pólvora mojada.`
+      ])],
+      [tag("1.18.0", "rare"), UL([
+        `${B("Clima táctico y armadura en calor:")} armadura pesada en calor y media/pesada en calor extremo (+2 CD y salvación aunque beban), cielo despejado (−2 orientación), lluvia ligera (−2 cazar), lluvia intensa (+2 orientación), niebla (+2 cazar) y pólvora mojada con Armas Ampliadas.`,
+        `${B("Flash Token Bar ampliado:")} soporte también en Orientación (modo jugador) y ajuste opcional para envío automático en salvaciones.`,
+        `${B("Guardias en un clic:")} botón ${B("Auto-asignar")} en Campamento para repartir los 3 turnos de guardia equilibradamente.`
+      ])],
+      [tag("1.17.16", "rare"), UL([
+        `${B("Pulido de Flash Token Bar:")} protección contra peticiones o registros duplicados, aviso cuando no hay tiradas pendientes y pruebas de compatibilidad.`
+      ])],
+      [tag("1.17.15", "rare"), UL([
+        `${B("Flash Token Bar en Campamento y Marcha:")} botón ${B("Pedir con Flash")} también en Campamento y Marcha de hoy para pedir pruebas de habilidad y calcular automáticamente lo conseguido.`
+      ])],
+      [tag("1.17.14", "rare"), UL([
+        `${B("Flash Token Bar 5e:")} botón ${B("Pedir con Flash")} en las tarjetas de salvación para enviar las tiradas a los jugadores y registrar los resultados automáticamente al completarse.`
+      ])],
+      [tag("1.17.13", "rare"), UL([
+        `${B("Pulido general:")} desplazamiento preservado también en Reglas y Diagnóstico, y auditoría completa de scripts y claves i18n sin errores.`
+      ])],
+      [tag("1.17.12", "rare"), UL([
+        `${B("Armas Ampliadas y encuentros:")} detección en Diagnóstico, botón de botín de ${B("Armas Ampliadas")} en encuentros con tesoro, etiqueta de categoría y amenaza en tarjetas de encuentro y subtablas sin enlaces duplicados.`
+      ])],
+      [tag("1.17.11", "rare"), UL([
+        `${B("Campamento y Marcha ordenados y sin salto de scroll:")} preservado el desplazamiento al elegir actividades, guardias o roles, y organizada la ventana de Campamento en secciones claras con cabeceras de columna.`
+      ])],
+      [tag("1.17.10", "rare"), UL([
+        `${B("Necesidades en Campamento:")} muestra cuánta agua, comida, pienso, ungüento e incienso necesita el grupo hoy frente a lo disponible, y corrige el aviso de agua hervida cuando se elige ${B("Montar campamento")}.`
+      ])],
+      [tag("1.17.9", "rare"), UL([
+        `${B("HUD profesional:")} suministros en cápsulas compactas con estado de pienso y alerta de repelente incluso en <code>0</code>, barra diferenciada para las CD del DM y clic en los retratos del HUD para abrir la hoja.`
+      ])],
+      [tag("1.17.8", "rare"), UL([
+        `${B("PNJ preparados por defecto:")} los PNJ (no bestias) ya no piden comida, agua ni ungüento repelente y son inmunes a enfermedades, cansancio y calor; el DJ puede activarles cualquier necesidad desde ${B("El grupo")} cuando quiera. Las bestias conservan comida (pienso) y agua.`,
+        `${B("Buscar pienso (marcha y campamento):")} nueva actividad de Supervivencia (CD de forrajeo) que suma <code>2d6 + SAB</code> lb de pienso a la reserva del grupo.`
+      ])],
+      [tag("1.17.7", "rare"), UL([
+        `${B("Compatibilidad Midi / AC5e / Nik's / DnD5e 6.1:")} enfermedades y efectos usan <code>type</code> de Foundry v14 y <code>movement.speeds.walk</code> de DnD5e 6, e <code>initCompat()</code> engancha <code>preRollAttackV2</code> y <code>postBuild*RollConfig</code>.`
+      ])],
+      [tag("1.17.6", "rare"), UL([
+        `${B("Foundry v14 al día:")} los efectos de ambrosía y desgaste de constructos usan <code>type</code> nativo de v14 y <code>VERSION</code> queda sincronizada con <code>module.json</code>.`
+      ])],
+      [tag("1.17.5", "rare"), UL([
+        `${B("Encuentros y DnD5e 6.x:")} corregido el error <code>gmOnly is not defined</code> en <code>runCheck()</code> al lanzar encuentros de viaje y actualizadas las rutas de bonificadores en orientación (<code>roll.bonus</code> / <code>rolls.ability.*</code>).`
+      ])],
       [tag("1.17.4", "rare"), UL([
         `${B("Historial al día:")} este manual y el README del módulo nombran la versión actual (el README seguía pidiendo descomprimir la 1.14.1).`
       ])],
@@ -440,6 +617,7 @@ export const MANUAL_PAGES = Object.freeze([
       "ExpedicionChult.open();                 // panel del DJ",
       "ExpedicionChult.openMarch();            // ventana «Marcha de hoy»",
       "ExpedicionChult.openCamp();             // ventana de campamento",
+      "ExpedicionChult.openHerbalism();        // ventana de Herbolario de Hamund",
       "await ExpedicionChult.startDay();       // y endTravel(), resolveCamp(), dawn()",
       "ExpedicionChult.reserve();              // estado de la reserva del grupo",
       "await ExpedicionChult.changeReserve({ water: 5 });",

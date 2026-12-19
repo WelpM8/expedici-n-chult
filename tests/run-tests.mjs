@@ -51,7 +51,7 @@ globalThis.game = {
   packs: new Map([
     ["expedicion-chult.manual", { getIndex: async () => new Map([["1", {}]]) }],
     // 9 pociones + 9 remedios (1.16.0)
-    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 18 }, (_, i) => [String(i), {}])) }]
+    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 473 }, (_, i) => [String(i), {}])) }]
   ]),
   actors: { find: () => null, get: () => null, filter: () => [] },
   tables: { get: () => null }
@@ -208,9 +208,177 @@ assert.equal(resultInfo(v14Doc).name, "Alijo abandonado");
 
 
 
+
+// 10. Barrels & clean/dirty water containers
+const { containerOf } = await import("../scripts/inventory.mjs");
+assert.equal(containerOf({ name: "Barril", system: { identifier: "barrel" } })?.gallons, 40);
+assert.equal(containerOf({ name: "Barrel", system: {} })?.gallons, 40);
+assert.equal(containerOf({ name: "Barril de agua", system: {} })?.gallons, 40);
+assert.equal(containerOf({ name: "Barril de pólvora", system: {} }), null);
+assert.equal(containerOf({ name: "Oil Barrel", system: {} }), null);
+assert.equal(containerOf({ name: "Odre", system: { identifier: "waterskin" } })?.gallons, 0.5);
+
+
+const { applyTransfer, planReturn, waterCapacity } = await import("../scripts/inventory.mjs");
+const { campMagic } = await import("../scripts/provisions.mjs");
+
+// 10b. End-to-end barrel transfer (raw vs water), partial return & createWater storedInContainer
+const partyFlags = { "expedicion-chult": { reserve: { water: 0, raw: 0, food: 0, feed: 0, repellent: 0, incense: 0, catchers: 0, canoes: 0 } } };
+const barrelItem = {
+  id: "b1", name: "Barril", system: { identifier: "barrel", quantity: 1 },
+  getFlag: (m, k) => partyFlags[m]?.[k],
+  setFlag: async (m, k, v) => { (partyFlags[m] ??= {})[k] = v; }
+};
+const barrelActor = { id: "ba1", name: "Paco", items: Object.assign([barrelItem], { get: (id) => (id === "b1" ? barrelItem : null) }) };
+const partyActor = {
+  id: "party1", name: "Grupo",
+  getFlag: (m, k) => partyFlags[m]?.[k],
+  setFlag: async (m, k, v) => { (partyFlags[m] ??= {})[k] = v; },
+  update: async () => {},
+  system: { members: [{ actor: barrelActor }] }
+};
+game.users ??= { activeGM: game.user };
+const origActorsGet = game.actors.get;
+const origActorsFind = game.actors.find;
+const origSettingsGet = game.settings.get;
+game.actors.get = (id) => (id === "ba1" ? barrelActor : id === "party1" ? partyActor : origActorsGet(id));
+game.actors.find = (fn) => (fn(partyActor) ? partyActor : origActorsFind(fn));
+game.settings.get = (m, k) => (k === "primaryParty" ? { actor: partyActor } : origSettingsGet(m, k));
+
+assert.equal(waterCapacity(), 40);
+const resRaw = await applyTransfer([{ actorId: "ba1", itemId: "b1", kind: "water", waterKind: "raw", amount: 40, action: "empty" }]);
+assert.equal(resRaw.totals.raw, 40);
+assert.equal(partyFlags["expedicion-chult"].reserve.raw, 40);
+assert.equal(partyFlags["expedicion-chult"].reserve.water, 0);
+
+// Partial return: 25 gal water into a 40 gal emptied barrel
+partyFlags["expedicion-chult"].reserve.water = 25;
+barrelItem.getFlag = () => true;
+const retPlan = planReturn();
+assert.equal(retPlan.water.length, 1);
+assert.equal(retPlan.water[0].gallons, 25);
+assert.equal(retPlan.water[0].partial, true);
+assert.equal(retPlan.leftWater, 0);
+
+// campMagic skips water already storedInContainer (createWater -> barrel)
+const cm = campMagic({ camp: { magic: [{ key: "createWater", water: 10, storedInContainer: "Barril" }, { key: "createWater", water: 10 }] } }, DEFAULT_RULES);
+assert.equal(cm.water, 10);
+
+game.actors.get = origActorsGet;
+game.actors.find = origActorsFind;
+game.settings.get = origSettingsGet;
+
+
+// 2b. Regresiones v1.17.5 - v1.17.6 (VERSION, wearChanges v14, navigation DnD5e 6.x, day.mjs gmOnly)
+const { VERSION } = await import("../scripts/constants.mjs");
+const modJson = JSON.parse(fs.readFileSync(path.join(root, "module.json"), "utf8"));
+assert.equal(VERSION, modJson.version, "constants.mjs VERSION coincide con module.json");
+
+const { wearChanges } = await import("../scripts/feats.mjs");
+globalThis.game.release = { generation: 14 };
+const wc = wearChanges(5);
+assert.ok(wc.every(c => typeof c.type === "string" && c.mode === undefined), "wearChanges usa type en Foundry v14");
+
+const navSrc = fs.readFileSync(path.join(root, "scripts/navigation.mjs"), "utf8");
+assert.ok(!navSrc.includes("bonuses?.check") && !navSrc.includes("bonuses?.abilities"), "navigation.mjs sin rutas obsoletas de DnD5e 5.x");
+
+const daySrc = fs.readFileSync(path.join(root, "scripts/day.mjs"), "utf8");
+assert.ok(/runCheck\(slot,\s*\{[^}]*gmOnly\s*=/.test(daySrc), "runCheck declara gmOnly en sus opciones");
+
+// 2c. Regresiones v1.17.8 (PNJ exentos por defecto + overrides + actividad forageFeed)
+const { needsProfile, setNeedOverride } = await import("../scripts/needs.mjs");
+const npcFlags = {};
+const npcMock = {
+  id: "npc1", name: "Azaka", type: "npc",
+  system: { details: { type: { value: "humanoid" } }, traits: {} },
+  items: [],
+  getFlag: (mod, k) => (mod === "expedicion-chult" ? npcFlags[k] : undefined),
+  update: async (patch) => {
+    for (const [k, v] of Object.entries(patch)) {
+      if (k.startsWith("flags.expedicion-chult.needs.")) {
+        const sub = k.split(".").pop();
+        npcFlags.needs ??= {};
+        npcFlags.needs[sub] = v;
+      }
+    }
+  }
+};
+const npcDef = needsProfile(npcMock);
+assert.equal(npcDef.food, false, "PNJ humanoide no pide comida por defecto");
+assert.equal(npcDef.water, false, "PNJ humanoide no pide agua por defecto");
+assert.equal(npcDef.diseaseImmune, true, "PNJ humanoide inmune a enfermedades por defecto");
+assert.equal(npcDef.exhaustionImmune, true, "PNJ humanoide inmune a cansancio por defecto");
+assert.equal(npcDef.heatAdapted, true, "PNJ humanoide adaptado al calor por defecto");
+assert.equal(npcDef.acts, true, "PNJ humanoide puede participar en actividades");
+
+await setNeedOverride(npcMock, "food", true);
+await setNeedOverride(npcMock, "diseaseImmune", false);
+const npcCustom = needsProfile(npcMock);
+assert.equal(npcCustom.food, true, "DJ puede activar comida en PNJ");
+assert.equal(npcCustom.diseaseImmune, false, "DJ puede quitar inmunidad a enfermedad en PNJ");
+
+const beastMock = {
+  id: "beast1", name: "Triceratops", type: "npc",
+  system: { details: { type: { value: "beast" } }, traits: {} },
+  items: [],
+  getFlag: () => undefined
+};
+const beastDef = needsProfile(beastMock);
+assert.equal(beastDef.food, true, "Bestia PNJ mantiene necesidad de comida (pienso)");
+assert.equal(beastDef.water, true, "Bestia PNJ mantiene necesidad de agua");
+assert.equal(beastDef.acts, false, "Bestia PNJ no hace actividades");
+assert.equal(beastDef.diseaseImmune, true, "Bestia PNJ no gasta repelente ni enferma");
+
+const { ACTIVITIES, MARCH_KEYS, campGains, gainsText } = await import("../scripts/camp.mjs");
+const { ROLES, UNIQUE_ROLES } = await import("../scripts/day.mjs");
+assert.ok(ACTIVITIES.forageFeed, "forageFeed existe en ACTIVITIES");
+assert.ok(MARCH_KEYS.includes("forageFeed"), "forageFeed existe en MARCH_KEYS");
+assert.ok(ROLES.includes("forageFeed") && UNIQUE_ROLES.includes("forageFeed"), "forageFeed existe en ROLES y UNIQUE_ROLES");
+const gFeed = campGains({ camp: { results: { a: { key: "forageFeed", feed: 7 } }, march: { b: { key: "forageFeed", feed: 5 } } } });
+assert.equal(gFeed.feed, 12, "campGains suma feed de campamento y marcha");
+assert.ok(gainsText({ key: "forageFeed", feed: 7 }).includes("7"), "gainsText incluye feed");
+
+const { AA, FTB, flashAPI, wetBlackpowderParty } = await import("../scripts/compat.mjs");
+assert.equal(AA, "armas-ampliadas");
+assert.equal(FTB, "flash-rolls-5e");
+assert.equal(flashAPI(), null, "flashAPI devuelve null si flash-rolls-5e no está activo");
+
+// Pruebas de nuevos efectos tácticos de clima y armadura en calor.
+const clearNavDC = computeDC("nav", { zone: "jungle", weather: { sky: "clear", fog: false }, rules: DEFAULT_RULES });
+const heavyNavDC = computeDC("nav", { zone: "jungle", weather: { sky: "heavy", fog: false }, rules: DEFAULT_RULES });
+assert.equal(clearNavDC.dc, DEFAULT_RULES.zones.jungle.nav - 2, "Cielo despejado reduce CD de orientación en 2");
+assert.equal(heavyNavDC.dc, DEFAULT_RULES.zones.jungle.nav + 2, "Lluvia intensa aumenta CD de orientación en 2");
+
+const lightHuntDC = computeDC("hunt", { zone: "jungle", weather: { sky: "light", fog: false }, rules: DEFAULT_RULES });
+const fogHuntDC = computeDC("hunt", { zone: "jungle", weather: { sky: "clear", fog: true }, rules: DEFAULT_RULES });
+assert.equal(lightHuntDC.dc, DEFAULT_RULES.zones.jungle.hunt - 2, "Lluvia ligera reduce CD de caza en 2");
+assert.equal(fogHuntDC.dc, DEFAULT_RULES.zones.jungle.hunt + 2, "Niebla aumenta CD de caza en 2");
+
+const { saveSpec, heavyArmor, isHeavyArmorOnly } = await import("../scripts/saves.mjs");
+const armoredPC = {
+  id: "pcArmored", name: "Paladín", type: "character",
+  system: { details: {}, traits: {}, attributes: { ac: { equippedArmor: { system: { type: { value: "heavy" } } } } } },
+  items: [], getFlag: () => undefined
+};
+assert.equal(heavyArmor(armoredPC), true);
+assert.equal(isHeavyArmorOnly(armoredPC), true);
+const heatSpec = saveSpec("heat", armoredPC, { rules: DEFAULT_RULES });
+assert.equal(heatSpec.dc, DEFAULT_RULES.saves.heat + 2, "Armadura pesada suma +2 a la CD de calor");
+assert.equal(heatSpec.disadvantage, true, "Armadura pesada da desventaja en calor");
+
+// Simulación de Armas Ampliadas (pólvora mojada) y Flash Token Bar rollComplete.
+let wetCalls = 0;
+globalThis.game.modules = new Map([[AA, { active: true }], [FTB, { active: true, api: { requestRoll: async () => ({}) } }]]);
+globalThis.ArmasAmpliadas = { setWet: async (it, v) => { if (v) wetCalls++; return true; } };
+const powderActor = { id: "gun1", items: [{ system: { properties: new Set(["aaBlackpowder"]) }, getFlag: () => false }] };
+assert.equal(await wetBlackpowderParty([powderActor]), 1, "wetBlackpowderParty moja armas de pólvora");
+assert.equal(wetCalls, 1);
+delete globalThis.ArmasAmpliadas;
+globalThis.game.modules = new Map();
+
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");
-for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs", "brew-remedies.test.mjs", "care-tools.test.mjs"]) {
+for (const f of ["cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs", "brew-remedies.test.mjs", "care-tools.test.mjs", "hamund.test.mjs"]) {
   const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
 }

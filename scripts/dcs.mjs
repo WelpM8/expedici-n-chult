@@ -36,6 +36,10 @@ export function computeDC(kind, { zone, pace = "normal", weather = {}, cartograp
     if (pace === "slow") add("slow", rules.mods.slow);
     if (pace === "fast") add("fast", rules.mods.fast);
     if (weather.fog && extras.fog) add("fog", rules.mods.fog);
+    if (extras.weatherEffects !== false) {
+      if (weather.sky === "clear" && !(weather.fog && extras.fog)) add("clearNav", rules.mods.clearNav ?? -2);
+      if (weather.sky === "heavy") add("heavyNav", rules.mods.heavyNav ?? 2);
+    }
     // El cartógrafo: un número (lo que baja hoy, con su competencia) o, como antes, `true` = el modificador de las reglas.
     if (cartographer && extras.cartographer) add("cartographer", typeof cartographer === "number" ? cartographer : rules.mods.cartographer);
     if (storm) disadvantage = true;
@@ -47,6 +51,10 @@ export function computeDC(kind, { zone, pace = "normal", weather = {}, cartograp
   if (kind === "forage") {
     if (weather.temp === "scorching" && extras.temperature) add("scorching", rules.mods.scorchingForage);
     if (storm && extras.stormForage) disadvantage = true;
+  }
+  if (kind === "hunt" && extras.weatherEffects !== false) {
+    if (weather.sky === "light") add("lightHunt", rules.mods.lightHunt ?? -2);
+    if (weather.fog && extras.fog) add("fogHunt", rules.mods.fogHunt ?? 2);
   }
   if ((kind === "hunt" || kind === "fish") && storm && extras.stormForage) disadvantage = true;
   if (meatgrinder) add("meatgrinder", rules.meatgrinder.dc);

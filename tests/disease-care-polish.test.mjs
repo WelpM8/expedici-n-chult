@@ -18,7 +18,7 @@ globalThis.Hooks = { on() {}, once() {}, callAll() {} };
 globalThis.CONST = { ACTIVE_EFFECT_MODES: { OVERRIDE: 5, ADD: 2 } };
 const posted = [];
 globalThis.ChatMessage = { create: async (d) => { const m = { id: `m${posted.length + 1}`, ...d }; m.update = async (u) => { for (const [k, v] of Object.entries(u)) setProperty(m, k, v); }; m.setFlag = async (mod, k, v) => { m.flags ??= {}; m.flags[mod] ??= {}; setProperty(m.flags[mod], k, v); }; posted.push(m); return m; }, getSpeaker: () => ({}) };
-globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? ""), mergeObject, deepClone: (o) => structuredClone(o), setProperty, getProperty, randomID: () => Math.random().toString(36).slice(2, 18), debounce: (f) => f },
+globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? ""), mergeObject, deepClone: (o) => structuredClone(o), setProperty, getProperty, randomID: () => Math.random().toString(36).slice(2, 371), debounce: (f) => f },
   applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: (B) => B, DialogV2: { wait: async () => null } } } };
 globalThis.CONFIG = { DND5E: {} };
 globalThis.ui = { notifications: { warn() {}, info() {} } };
@@ -125,11 +125,11 @@ await assert.rejects(() => provider.giveRemedy(beto, "malaria", { healer: caro }
 
 // 5. Compendio: las 9 pociones y los 9 remedios (desde la 1.16.0), con _id fijo de 16 caracteres.
 const docs = P.itemDocs();
-assert.equal(docs.length, 18);
+assert.equal(docs.length, 473);
 const remedyDocs = docs.filter(d => d.flags[MOD].remedy);
 assert.equal(remedyDocs.length, 9);
 for (const d of docs) assert.equal(d._id.length, 16, d._id);
-assert.equal(new Set(docs.map(d => d._id)).size, 18);
+assert.equal(new Set(docs.map(d => d._id)).size, 473);
 
 // 6. HUD: el tooltip dice si está tratada o lleva remedio.
 await ana.setFlag(MOD, "treated.dysentery", { by: "Caro", day: 10 });

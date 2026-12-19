@@ -5,14 +5,15 @@ import { MarchApp, openMarch, refreshMarch } from "./apps/march-app.mjs";
 import { initMarch } from "./march.mjs";
 import { initRepellent } from "./repellent.mjs";
 import { initFeats } from "./feats.mjs";
-import { MODULE_ID, VERSION } from "./constants.mjs";
-import { getRules, isMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
+import { MODULE_ID, VERSION, loc } from "./constants.mjs";
+import { getRules, isMeatgrinder, isHamundMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import * as Day from "./day.mjs";
 import { ExpeditionPanel, openPanel, refreshPanel } from "./apps/panel.mjs";
 import { currentZone } from "./zones.mjs";
-import { changeReserve, getReserve, loadFromInventories, registerSupplies } from "./supplies.mjs";
+import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
+import { party } from "./toa.mjs";
 import { initCamp } from "./camp.mjs";
 import { CampApp, openCamp, refreshCamp } from "./apps/camp-app.mjs";
 import { register } from "./socket.mjs";
@@ -37,6 +38,13 @@ import { needsProfile, setNeedOverride } from "./needs.mjs";
 import { setDayTo, syncDeathCurse } from "./days.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
 import { registerColorsets } from "./dice.mjs";
+import { notifyUpdate } from "./update-notes.mjs";
+import { HamundApp, openHerbalism } from "./apps/hamund-app.mjs";
+import * as Hamund from "./hamund.mjs";
+import * as MedicaPlantarum from "./medica-plantarum.mjs";
+import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
+import { runTestDay } from "./test-day.mjs";
+import * as Weather from "./weather.mjs";
 
 const api = {
   version: VERSION,
@@ -87,7 +95,15 @@ const api = {
   isMeatgrinder,
   /** Abre la ventana de reglas (DM). */
   openRules,
-  apps: { ExpeditionPanel, CampApp, RulesApp }
+  openHerbalism,
+  medicaPlantarum: MedicaPlantarum,
+  hamund: Hamund,
+  chultCatalog: chultCatalogEntries,
+  buildCatalogItem: buildChultCatalogItem,
+  /** Simula un día completo sin modificar el estado real (dry-run). */
+  runTestDay,
+  weather: Weather,
+  apps: { ExpeditionPanel, CampApp, RulesApp, HamundApp }
 };
 
 Hooks.once("init", () => {
@@ -121,10 +137,14 @@ Hooks.once("ready", () => {
   initSocket();
   initCamp();
   initProvisions();
+  initSupplies();
   initSaves();
   initTables();
   initCreatures();
-  if (game.user.isGM) ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
+  if (game.user.isGM) {
+    ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
+    notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
+  }
   register("openCamp", () => openCamp());
   register("openMarch", () => openMarch());
   initMarch();
@@ -132,6 +152,7 @@ Hooks.once("ready", () => {
 });
 
 Hooks.on(`${MODULE_ID}.state`, () => { refreshPanel(); refreshCamp(); refreshMarch(); });
+Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) { refreshPanel(); refreshCamp(); } });
 Hooks.on(`${MODULE_ID}.openMarch`, () => openMarch());
 Hooks.on(`${MODULE_ID}.openCamp`, () => openCamp());
 Hooks.on(`${MODULE_ID}.openCampLocal`, () => openCamp());
@@ -144,3 +165,24 @@ Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
 });
 Hooks.on("renderChatMessageHTML", Day.onRenderChatMessage);
 Hooks.once("diceSoNiceReady", registerColorsets);
+Hooks.on("dnd5e.postUseActivity", (activity) => {
+  const item = activity?.item;
+  const actor = item?.actor;
+  if (!actor || !actor.isOwner || (!item?.flags?.[MODULE_ID]?.hamundHerb && !item?.flags?.[MODULE_ID]?.herbalMed)) return;
+  Hamund.handleSheetHerbUse(actor, item).then(res => {
+    if (res?.poisoned) ui.notifications?.warn(loc("Hamund.ToxFail", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
+  }).catch(() => {});
+});
+
+Hooks.on("deleteActiveEffect", (effect) => {
+  const actor = effect?.parent;
+  const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect;
+  if (!actor || !actor.isOwner || !herbId) return;
+  Hamund.handleEffectEnded(actor, effect).catch(() => {});
+  const stillHas = (actor.effects ?? []).some(e => e.id !== effect.id && e.flags?.[MODULE_ID]?.hamundEffect);
+  if (!stillHas && actor.getFlag?.(MODULE_ID, "hamundActive")?.id === herbId) {
+    actor.unsetFlag?.(MODULE_ID, "hamundActive")?.catch?.(() => {});
+  }
+});
+
+Hooks.on("dnd5e.restCompleted", (actor, data) => { if (data?.longRest && actor?.isOwner) Hamund.resetHamundLongRest(actor); });

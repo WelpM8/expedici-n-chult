@@ -83,7 +83,7 @@ export class EncounterGenApp extends ApplicationV2 {
     this._syncDefaults();
     const s = getState();
     const isIdle = s.phase === PHASE.IDLE;
-    const { entries } = await tableEntries(this._zone, this._threat || null);
+    const { entries, modifier } = await tableEntries(this._zone, this._threat || null);
 
     const counts = {
       all: entries.length,
@@ -131,6 +131,7 @@ export class EncounterGenApp extends ApplicationV2 {
         <label>${esc(loc("EncGen.Threat"))}<select name="threat">${threatOpts}</select></label>
         <label class="exp-wide">${esc(loc("EncGen.Slot"))}<select name="slot">${slotOpts}</select></label>
       </div>
+      ${modifier ? `<p class="exp-hint"><i class="fa-solid fa-arrow-up-right-dots"></i> ${esc(loc("EncGen.ModHint", { n: modifier }))}</p>` : ""}
       <div class="exp-encgen-block">
         <span class="exp-encgen-label">${esc(loc("EncGen.Filter"))}</span>
         <div class="exp-filter-pills">${pills}</div>
@@ -153,7 +154,10 @@ export class EncounterGenApp extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
+    const top = content.scrollTop;
     content.innerHTML = result;
+    content.scrollTop = top;
+    requestAnimationFrame(() => { content.scrollTop = top; });
   }
 
   _onRender() {

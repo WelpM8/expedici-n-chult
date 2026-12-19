@@ -6,6 +6,7 @@ import { JUNGLE_ZONES, MODULE_ID, loc } from "./constants.mjs";
 import { CACHE_WORDS, DETECTION } from "./data/detection.mjs";
 import { secretRoll } from "./dice.mjs";
 import { card } from "./chat.mjs";
+import { AA, active } from "./compat.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { exposureButtons } from "./diseases.mjs";
 import { DEAD_EXPLORERS_TABLE, EXPLORER_SITUATION_TABLE, RARE_PLANTS_TABLE, STATUE_OF_UBTAO_TABLE, TREASURE_DROPS_TABLE } from "./data/subtables.mjs";
@@ -361,7 +362,7 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
   const night = check.slot === "night";
   const rows = [
     { label: loc("Enc.Check"), value: check.manual ? loc("Enc.ManualCheck") : loc("Enc.CheckValue", { roll: check.roll, target: check.target }) },
-    { label: loc("Enc.Result"), value: link(d) + (d.total != null ? ` <span class="exp-muted">(${d.total}${d.modifier ? `, ${loc("Enc.Mod", { n: d.modifier })}` : ""})</span>` : ""), html: true },
+    { label: loc("Enc.Result"), value: link(d) + (d.category ? ` <span class="exp-badge">${esc(loc(`Enc.Cat.${d.category}`))}</span>` : "") + (d.total != null ? ` <span class="exp-muted">(${d.total}${d.modifier ? `, ${loc("Enc.Mod", { n: d.modifier })}` : ""})</span>` : ""), html: true },
     ...(d.distance ? [{ label: loc("Enc.Distance"), value: loc("Enc.DistanceValue", { feet: d.distance.feet, formula: d.distance.formula }) }] : [])
   ];
   let body = note ? `<p><i class="fa-solid fa-eye"></i> ${esc(note)}</p>` : "";
@@ -382,14 +383,15 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
   if (night && tinyHut) body += `<p class="exp-good"><i class="fa-solid fa-igloo"></i> ${esc(loc("Enc.TinyHutNote"))}</p>`;
   if (d.cache) body += `<p class="exp-good"><i class="fa-solid fa-box-open"></i> ${loc("Enc.CacheFound")}</p>`;
   if (d.subtable) body += formatSubtableBlock(d.subtable);
-  body += subtableLinks(d.name);
+  else body += subtableLinks(d.name);
   if (d.distance && night) body += `<p class="exp-hint">${esc(loc("Enc.DistanceNight"))}</p>`;
   return card({
     icon: night ? "fa-solid fa-moon" : "fa-solid fa-paw", kind: "encounter", tone: "danger",
-    title: loc(`Enc.Slot.${check.slot}`), subtitle: check.zone ? loc(`Zone.${check.zone}`) : "",
+    title: loc(`Enc.Slot.${check.slot}`), subtitle: [check.zone ? loc(`Zone.${check.zone}`) : "", check.threat ? loc(`Threat.${check.threat}`) : ""].filter(Boolean).join(" · "),
     rows, body,
     buttons: [
       ...(d.cache ? [{ action: "exp-open-cache", label: loc("Cache.Open"), icon: "fa-solid fa-box-open", gmOnly: true }] : []),
+      ...(active(AA) && (d.cache || d.subtable?.kind === "deadExplorers" || d.subtable?.treasure) ? [{ action: "exp-aa-loot", label: loc("Enc.AALoot"), icon: "fa-solid fa-coins", gmOnly: true }] : []),
       ...(d.uuid && !d.cache ? [{ action: "exp-enc-place", label: loc("Enc.Place"), icon: "fa-solid fa-chess-pawn", gmOnly: true, data: { uuid: d.uuid, feet: d.distance?.feet ?? "" } }] : []),
       { action: "exp-enc-play", label: loc("Enc.Play"), icon: "fa-solid fa-swords", gmOnly: true },
       { action: "exp-enc-avoid", label: loc("Enc.Avoided"), icon: "fa-solid fa-person-walking-arrow-right", gmOnly: true },

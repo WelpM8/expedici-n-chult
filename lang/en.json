@@ -64,6 +64,17 @@
       "featsAuto": {
         "Name": "Camp feats and traits",
         "Hint": "Chef, Ambrosia and construct Maintenance: treats, short rest food and maintenance with its wear stages. Turn off to handle them by hand."
+      },
+      "flashAuto": {
+        "Name": "Auto-send saves via Flash Token Bar",
+        "Hint": "If Flash Token Bar 5e is active, automatically requests expedition saves when the card is posted (without clicking the button)."
+      },
+      "hamundMeatgrinder": {
+        "Name": "Meatgrinder (Herbalism)",
+        "Hint": "Adds +2 to Hamund's Herbalism & Herbal Medicine DCs (toxicity, addictions, poisons, targeted picking), independently or synced with Chult.",
+        "auto": "Auto (follow Chult)",
+        "on": "On (+2 DC)",
+        "off": "Off"
       }
     },
     "Zone": {
@@ -97,7 +108,11 @@
         "rainWater": "Rainwater",
         "heatWater": "Heat without rain",
         "scorching": "Scorching heat",
-        "meatgrinder": "Meat grinder"
+        "meatgrinder": "Meat grinder",
+        "clearNav": "Clear sky",
+        "heavyNav": "Heavy rain",
+        "lightHunt": "Fresh tracks in mud (light rain)",
+        "fogHunt": "Morning fog"
       }
     },
     "Weather": {
@@ -120,7 +135,12 @@
         "storm": "The sky turns dark green within minutes. The wind tears off shield-sized leaves and lightning splits a nearby tree.",
         "hot": "Not a breath of air stirs. Sweat never dries and every step weighs double.",
         "scorching": "The heat is brutal: the air shimmers over the trail, insects fall silent and even the birds seek shade.",
-        "fog": "A thick white fog crawls between the trunks; until mid-morning you can barely see whoever walks ahead."
+        "fog": "A thick white fog crawls between the trunks; until mid-morning you can barely see whoever walks ahead.",
+        "monsoon": "A wet monsoon wind bends the canopy and turns the trails into mud.",
+        "insects": "Thick clouds of mosquitoes and biting flies swarm beneath the canopy.",
+        "volcanicAsh": "A grey drizzle of volcanic ash drifts through the warm air.",
+        "oppressiveHeat": "Stifling heat hangs motionless; sweat drenches everyone immediately.",
+        "starryNight": "By dusk the sky opens completely beneath a crisp blanket of stars."
       },
       "Effect": {
         "ranged": "Ranged weapons: range halved.",
@@ -128,7 +148,36 @@
         "storm": "Storm: shelter or press on. On foot, 1 level of exhaustion and a DC 10 Constitution check or another; no river travel; navigation at disadvantage.",
         "water": "Each character needs {n} gallons of water today.",
         "heat": "Whoever does not drink their share also makes the extreme heat save.",
-        "fog": "Morning lightly obscured: −5 to lookouts' passive Perception and +2 to the navigation DC."
+        "fog": "Morning lightly obscured: −5 to lookouts' passive Perception and +2 to the navigation DC.",
+        "clearNav": "Clear sky: good visibility (−2 to navigation DC).",
+        "lightHunt": "Light rain: fresh tracks in the mud (−2 to hunting DC).",
+        "heavyNav": "Heavy rain: reduced visibility (+2 to navigation DC).",
+        "hotArmor": "Heat in heavy armor: anyone wearing heavy armor makes a heat save at the end of the day.",
+        "scorchingArmor": "Extreme heat in medium or heavy armor: +2 DC and mandatory heat save even if hydrated.",
+        "fogPlus": "Lightly obscured morning: −5 passive Perception for lookouts, +2 navigation DC, and +2 hunting DC.",
+        "aaWet": "Armas Ampliadas: rain wets non-waterproofed blackpowder firearms.",
+        "armorPrompt": "Heat & armor: ask anyone in medium or heavy armor whether they remove it for the march (avoids CON save penalty/disadvantage at the cost of lower AC).",
+        "fireDC": "Campfire: lighting a fire requires Survival DC {dc} due to dampness.",
+        "difficultTerrain": "Mud / difficult terrain: normal pace advances half a hex (5 miles), or keep 1 hex with Survival DC 13 / fast pace (-5 passive Perception, +5 nav DC).",
+        "herbBonus": "Herbalism: moisture brings out fungi and herbs (-{n} to herb foraging DC).",
+        "herbPenalty": "Herbalism: scorching heat dries out flora (+{n} to herb foraging DC).",
+        "insects": "Insects: without repellent, disadvantage on rest checks and extra tropical disease risk.",
+        "volcanicAsh": "Volcanic ash: reduced visibility; fast pace requires CON DC 11 or mild coughing/fatigue.",
+        "starryNight": "Starry night: advantage on night watch and dusk navigation."
+      },
+      "Event": {
+        "monsoon": "Monsoon Winds",
+        "insects": "Insect Swarm",
+        "volcanicAsh": "Volcanic Ash",
+        "oppressiveHeat": "Oppressive Heat",
+        "starryNight": "Clear Starry Night"
+      },
+      "Shift": {
+        "fogClears": "Afternoon shift: the fog clears and visibility improves.",
+        "cloudsIn": "Afternoon shift: clouds gather and light rain begins.",
+        "downpour": "Afternoon shift: the rain turns into a heavy downpour.",
+        "squall": "Night shift: the storm intensifies with fierce gusts.",
+        "calms": "Night shift: the storm eases into a light drizzle."
       }
     },
     "Dir": {
@@ -215,7 +264,14 @@
       "CacheFallbackName": "Abandoned Cache",
       "Subtables": "Subtables",
       "TreasureRoll": "Treasure",
-      "StatueBoneFallback": "No treasure (worthless bone jewelry)."
+      "StatueBoneFallback": "No treasure (worthless bone jewelry).",
+      "Cat": {
+        "battle": "Battle",
+        "cache": "Cache",
+        "exploration": "Exploration"
+      },
+      "AALoot": "Loot (Armas Ampliadas)",
+      "AAMissing": "Expanded Weapons & Armor module is not active."
     },
     "Log": {
       "dawn": "Day {day} dawns in {zone}.",
@@ -259,7 +315,8 @@
       "diseaseRelapse": "{name} relapses: {disease}.",
       "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save).",
       "careEdited": "The GM corrects the care of {n} disease(s).",
-      "treatmentLost": "{name} loses the {disease} treatment: there was no long rest, so no save this morning."
+      "treatmentLost": "{name} loses the {disease} treatment: there was no long rest, so no save this morning.",
+      "aaWet": "Rain wetted {n} blackpowder firearm(s) in the party."
     },
     "Card": {
       "Weather": {
@@ -344,7 +401,8 @@
       "NavPreview": "Estimated navigation: DC {dc}",
       "NavPreviewCarto": "Cartographer {n}",
       "NavPreviewRevisit": "Advantage (visited hex)",
-      "NavPreviewStorm": "Disadvantage (storm)"
+      "NavPreviewStorm": "Disadvantage (storm)",
+      "TestDay": "Test Day"
     },
     "Phase": {
       "dawn": "Dawn",
@@ -369,7 +427,8 @@
       "findWater": "Looks for water",
       "explore": "Searches for caches",
       "herbs": "Gathers herbs",
-      "assist": "Assist: {what}"
+      "assist": "Assist: {what}",
+      "forageFeed": "Forages feed"
     },
     "Pace": {
       "slow": "Slow",
@@ -406,10 +465,13 @@
         "catchers": "Rain catchers: 2 gallons per inch of rain, up to 8 each.",
         "canoes": "The party's canoes.",
         "incense": "Blocks of insect repellent incense. One is lit when making camp: it burns 8 hours and protects the whole camp.",
-        "feed": "Pounds of feed for the party's animals (beasts). They eat feed by size; without it they eat normal food, twice as much."
+        "feed": "Pounds of feed for the party's animals (beasts). They eat feed by size; without it they eat normal food, twice as much.",
+        "tinderbox": "Group reserve tinderboxes. Under heavy rain, storm, or monsoon they prevent +3 fire DC; spending extras gives -2 DC each (max -4)."
       },
       "incense": "Incense",
-      "feed": "Feed"
+      "feed": "Feed",
+      "LoadedRaw": "({n} gal unboiled)",
+      "tinderbox": "Tinderboxes"
     },
     "Camp": {
       "Title": "Camp",
@@ -448,7 +510,8 @@
         "hunt": "Hunting along the way",
         "findWater": "Finding water by day",
         "explore": "Searching for caches by day",
-        "herbs": "Herbs by day"
+        "herbs": "Herbs by day",
+        "forageFeed": "Foraging feed by day"
       },
       "MarchHow": {
         "dis": "with disadvantage",
@@ -475,7 +538,53 @@
       "SickMany": "{n} sick",
       "Sickroom": "Open the clinic (Diseases)",
       "BrewPotions": "Potions",
-      "BrewRemedies": "Remedies for the party"
+      "BrewRemedies": "Remedies for the party",
+      "WaterReserve": "Water reserve: {water} gal potable · {raw} gal unboiled",
+      "WaterCap": "Capacity: {used}/{cap} gal",
+      "WaterWillPurify": "Will purify on resolve",
+      "WaterNeedsPurify": "Unpurified",
+      "FillWaterBtn": "Fill barrel",
+      "FillWaterHint": "Add clean or dirty water to the reserve from a party barrel or container.",
+      "FillWaterTitle": "Fill barrel or container",
+      "FillWaterDesc": "Choose the container, how many gallons to fill, and whether the water is clean or dirty (to boil or purify later).",
+      "FillWaterSource": "Container",
+      "FillWaterCustom": "Custom amount (gallons)",
+      "FillWaterGallons": "Gallons",
+      "FillWaterKind": "Water state",
+      "FillWaterOptDirty": "Dirty / unboiled water (to purify)",
+      "FillWaterOptClean": "Clean / potable water",
+      "FillWaterSubmit": "Add to reserve",
+      "FillWaterParty": "The party",
+      "FillWaterGeneric": "container",
+      "WaterDirty": "dirty / unboiled water",
+      "WaterClean": "clean water",
+      "FillWaterLog": "{who} filled {item}: +{n} gal of {kind}.",
+      "PendingOne": "1 member still hasn't rolled their camp activity.",
+      "PendingMany": "{n} members still haven't rolled their camp activity.",
+      "SickUnattendedOne": "Sick member unattended tonight: {names}.",
+      "SickUnattendedMany": "Sick members unattended tonight: {names}.",
+      "Feed": "{n} lb of feed",
+      "GainsFeed": "+{n} lb feed",
+      "NeedsTitle": "Today's needs (needed / available):",
+      "NeedWater": "Water: {need} / {have} gal",
+      "NeedWaterHint": "Gallons of clean water needed today vs. available (reserve + gained today + magic).",
+      "NeedFood": "Food: {need} / {have} lb",
+      "NeedFoodHint": "Pounds of food needed today vs. available (reserve + gained today + magic).",
+      "NeedFeed": "Feed: {need} / {have} lb",
+      "NeedFeedHint": "Pounds of animal feed needed today vs. available (reserve + foraged today).",
+      "NeedRepel": "Salve: {have} ({need}/day)",
+      "NeedRepelHint": "Repellent salve applications available vs. party members who need it each morning.",
+      "NeedIncense": "Incense: {have} blk",
+      "NeedIncenseHint": "Repellent incense blocks available for long-rest nights.",
+      "SecParty": "Activities & Watches",
+      "SecNight": "Watches & Incense",
+      "SecSummary": "Camp Balance & Close",
+      "ColMember": "Member",
+      "ColActivity": "Activity",
+      "ColResult": "Result",
+      "ColWatch": "Watch",
+      "FlashNone": "No pending rolls to request via Flash Token Bar.",
+      "AutoWatches": "Auto-assign"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -491,7 +600,9 @@
       "cook": "Cook treats",
       "cookAmbrosia": "Prepare blissful ambrosia",
       "brew": "Brew minor potion",
-      "nurse": "Nurse the sick"
+      "nurse": "Nurse the sick",
+      "forageFeed": "Forage animal feed",
+      "shelter": "Shelter & fire"
     },
     "Skill": {
       "sur": "Survival",
@@ -539,7 +650,8 @@
       "blindingCure": "Jungle blindness (repeat)",
       "Remedy": "+1d4 from the remedy",
       "AdvantageTreated": "with advantage (treated in the clinic)",
-      "AdvantageNursed": "with advantage (last night's care)"
+      "AdvantageNursed": "with advantage (last night's care)",
+      "RollFlash": "Request via Flash"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -558,7 +670,9 @@
       "RawDrinkers": "Drank unboiled",
       "AllFed": "Everyone eats and drinks what they need.",
       "FreshSpoiledLabel": "Fresh food that spoils",
-      "FreshSpoiled": "{n} lb (hunted and gathered food doesn't keep)"
+      "FreshSpoiled": "{n} lb (hunted and gathered food doesn't keep)",
+      "WaterOverflowLabel": "Water capacity",
+      "WaterOverflow": "{over} gal over party container capacity ({cap} gal)"
     },
     "Diary": {
       "Title": "Expedition diary",
@@ -702,7 +816,11 @@
         "cartographer": "Cartographer",
         "rainWater": "Water in rain",
         "heatWater": "Water in heat",
-        "scorchingForage": "Foraging in scorching heat"
+        "scorchingForage": "Foraging in scorching heat",
+        "clearNav": "Clear sky (navigation)",
+        "heavyNav": "Heavy rain (navigation)",
+        "lightHunt": "Light rain (hunting)",
+        "fogHunt": "Morning fog (hunting)"
       },
       "Weather": "Weather, water and food",
       "Storm": "Storm with heavy rain (≤ on d100)",
@@ -735,7 +853,7 @@
         "stormForage": "Storm: foraging and hunting at disadvantage",
         "campInspiration": "A natural 20 at camp grants inspiration",
         "magicItems": "The party's magic jugs (endless water, alchemy) at supper",
-        "navHelp": "Helping the navigator (+1d6, + Survival proficiency)",
+        "navHelp": "Helping the navigator (scaling die based on Survival)",
         "marchForage": "Foraging on the march (with disadvantage)",
         "freshFood": "Hunted, fished or foraged food doesn't keep",
         "altGoodberry": "Goodberry (Alternate): fresh berries must be found; cast through the activity",
@@ -753,7 +871,11 @@
         "diseaseFungal": "Disease: fungal rot (ruins and fungi)",
         "diseaseFlyPox": "Disease: fly pox (giant insects)",
         "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)",
-        "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)"
+        "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)",
+        "weatherEffects": "Tactical weather effects (armor in heat, visibility, mud)",
+        "aaWetPowder": "Armas Ampliadas: heavy rain and storms wet blackpowder",
+        "hamundHerbs": "Hamund's Herbs (247 biome herbs in foraging and caches)",
+        "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -771,7 +893,14 @@
         "profMod": "Proficient only (mod +2→1d4 … +5→1d10)",
         "legacy": "Legacy (1d6, or 1d6 + PB if proficient)",
         "fixed": "Fixed (1d6)"
-      }
+      },
+      "Export": "Export",
+      "Import": "Import",
+      "ExportOk": "Rules exported to JSON.",
+      "ImportOk": "Rules imported successfully.",
+      "ImportBad": "Invalid rules JSON or file.",
+      "ImportTitle": "Import expedition rules",
+      "ImportHint": "Paste the exported JSON here or choose a .json file."
     },
     "Hud": {
       "Zone": "Zone",
@@ -797,7 +926,19 @@
       "Less": "less than a day",
       "Incubating": "Incubating {disease} (symptoms on day {day})",
       "Treated": "treated: advantage",
-      "Remedy": "remedy: +1d4"
+      "Remedy": "remedy: +1d4",
+      "RepLow": "Low repellent ({rep} salve · {inc} inc.)",
+      "FeedLow": "Feed: {n} lb ({d} d)",
+      "FeedOut": "Out of feed ({n} lb)",
+      "Feed": "{n} lb feed · {d} d",
+      "HeatArmor": "Armor in heat: makes a heat save at the end of the day",
+      "WetPowder": "Wet blackpowder ({n})",
+      "HerbActive": "Active herb: {herb}",
+      "Tinderbox": "Tinder {n}",
+      "Shelter": "Shelter",
+      "Fire": "Fire",
+      "StreakFlooding": "Flood ({n}d)",
+      "StreakDrought": "Drought ({n}d)"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition"
@@ -845,7 +986,9 @@
       "acts": {
         "yes": "Takes part (march, camp and watches)",
         "no": "Doesn't take part: no activities or watches"
-      }
+      },
+      "NpcPrepared": "Prepared NPC",
+      "WoundsTip": "{n} active grievous wound(s): {list}. Click to open the clinic."
     },
     "Magic": {
       "Title": "Survival magic",
@@ -914,7 +1057,11 @@
       },
       "TravelActive": {
         "passWithoutTrace": "Pass without Trace active ({name}): +2 daytime encounter threshold."
-      }
+      },
+      "CreateWaterAsk": "{n} gal of clean water created. Where does it go?",
+      "CreateWaterServe": "Serve now (supper & party reserve)",
+      "CreateWaterBarrel": "Fill a barrel or container",
+      "InContainer": "into {item}"
     },
     "Transfer": {
       "Title": "Load from inventories",
@@ -931,7 +1078,8 @@
         "repellent": "1 vial = {n} applications (or what's left)",
         "count": "only counted (stays)",
         "incense": "1 block = 1 night",
-        "feed": "its pounds (10 per unit if weightless)"
+        "feed": "its pounds (10 per unit if weightless)",
+        "tinderbox": "Moved to the group reserve for lighting campfires."
       },
       "Totals": "In total: {food} lb of food, {water} gal of water, {repellent} repellent, {catchers} rain catchers, {canoes} canoes.",
       "Load": "Load the ticked ones",
@@ -945,7 +1093,10 @@
       "NothingBack": "Nothing to return (or no empty containers for the water).",
       "Returned": "Returned to inventories: {food} lb of food and {water} gal of water.",
       "RationName": "Rations (1 day)",
-      "RationHint": "Dry food for a day: jerky, dried fruit, hardtack and nuts."
+      "RationHint": "Dry food for a day: jerky, dried fruit, hardtack and nuts.",
+      "WaterClean": "Clean water",
+      "WaterDirty": "Dirty water",
+      "BackPartial": "partial"
     },
     "Days": {
       "Title": "Day corrected",
@@ -1038,26 +1189,33 @@
       "Storm": "with disadvantage for the storm",
       "Day": {
         "navigate": "Rolls to avoid getting lost. Chosen in the DM's panel.",
-        "help": "Adds 1d6 to the navigation roll (1d6 + proficiency if proficient in Survival). Only the best helper counts.",
+        "help": "Adds a scaling die based on their total Survival bonus (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Only one person can take this role.",
         "map": "−{n} to today's navigation DC; if proficient in Survival, also minus their proficiency bonus.",
         "watch": "Keeps watch while walking: their passive Perception counts to spot encounters.",
-        "none": "Just walks. Not tiring."
+        "none": "Just walks. Not tiring.",
+        "helpModes": {
+          "total": "Adds a scaling die based on their total Survival bonus (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Only one person can take this role.",
+          "profMod": "Proficient in Survival only: adds a die based on their Wisdom mod (+2→1d4, +3→1d6, +4→1d8, +5→1d10). Only one person can take this role.",
+          "legacy": "Adds 1d6 to the navigation roll (1d6 + proficiency if proficient in Survival). Only one person can take this role.",
+          "fixed": "Adds a flat 1d6 to the navigation roll. Only one person can take this role."
+        }
       },
       "Act": {
         "hunt": "2d6 + Wis lb of food{bonus}.",
         "fish": "1d6 + Wis lb of food{bonus}. With fishing tackle, at advantage.",
-        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water.",
+        "forage": "1d6 + Wis lb of food and 1d6 + Wis gallons of unboiled water. With Herbalism active, also rolls biome herbs (16–20: 1 common; 21+: 1 common + 1 rare), wild Herbal Medicine finds, a 35% chance for 1 Medica Plantarum ingredient, and (with Apothecary/Codex) 1d6 + Wis lb of medicinal herbs.",
         "findWater": "2d6 + Wis gallons of water (drinkable if it rains; otherwise unboiled).",
         "camp": "Boils the unboiled water so it can be drunk.",
         "explore": "On a success, 1d20 ≥ {cache}: finds a cache (at advantage if proficient in the skill used).",
-        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit).",
+        "herbs": "1d4 medicinal herbs (for the Grave Wounds herbalism kit). For biome herbs (Hamund, Barovia), Herbal Medicine, and Medica Plantarum, use Forages or the Herbalism window.",
         "goodberry": "Only with the spell prepared and a slot. If fresh berries are found, the spell is cast: 10 berries (a day of food each; they wither in 24 hours). On a failure nothing is spent. On a natural 1 the spell is cast on bad \"berries\": the DM will know what they are.",
         "tend": "Tends the wounded (opens the Grave Wounds clinic). No roll.",
         "rest": "Rests. No roll.",
         "cook": "Only with the Chef or Ambrosia feat and its tools. One hour of work: as many treats as their proficiency bonus (bonus action: temporary HP). They spoil at dawn. After the long rest another batch appears, lasting until camp.",
         "brew": "1 lesser potion (DC 12, advantage with 1 herb) or regular (DC 15 with tools and 2 herbs). Without the Grievous Wounds clinic, also the remedy for each disease in the party (like a lesser potion).",
         "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick.",
-        "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage."
+        "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage.",
+        "forageFeed": "2d6 + Wis lb of feed for mounts and pack animals."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
@@ -1120,7 +1278,12 @@
       "rollMarchAbsent": "Roll pending daytime activities for characters without an online player.",
       "castEnhance": "Cast Enhance Ability on the chosen companion.",
       "encounterGen": "Filtered encounter generator (testing or extra encounters)",
-      "careTools": "Fix by hand the stage, treatment and remedy of each patient."
+      "careTools": "Fix by hand the stage, treatment and remedy of each patient.",
+      "flashCamp": "Request pending camp rolls from players via Flash Token Bar",
+      "flashMarch": "Request pending march rolls from players via Flash Token Bar",
+      "autoWatches": "Evenly distributes participating members across the three watch shifts.",
+      "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
+      "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only)."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -1246,7 +1409,11 @@
         "warn": "Potions are missing from the items compendium (Fix repopulates it)."
       },
       "hgCare": "yes, with diseases in its clinic",
-      "hgOld": "yes, but without the disease clinic (needs 3.9 or later)"
+      "hgOld": "yes, but without the disease clinic (needs 3.9 or later)",
+      "aa": "Expanded Weapons & Armor",
+      "aaOn": "active (Chult caches & loot integrated)",
+      "ftb": "Flash Token Bar 5e",
+      "ftbOn": "active (save requests integrated)"
     },
     "Route": {
       "Label": "Destination",
@@ -1389,7 +1556,8 @@
       "Status": "Encounter threshold: {target}+ · {watch}",
       "StatusWatch": "Best watcher: Passive Perc. {n}",
       "StatusNoWatch": "No watchers assigned",
-      "StatusNoSurprise": "No surprise"
+      "StatusNoSurprise": "No surprise",
+      "ColRole": "March role"
     },
     "Why": {
       "storm": "storm",
@@ -1576,7 +1744,8 @@
       "Launch": "Roll encounter",
       "OpenCache": "Open cache",
       "Launched": "Encounter posted to chat: {name}",
-      "GmOnly": "GM-only (test mode)"
+      "GmOnly": "GM-only (test mode)",
+      "ModHint": "Threat modifier on this table: +{n} to d100."
     },
     "Remedy": {
       "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease. To give it to someone else, target them before using it (or give it from the Grievous Wounds clinic).",
@@ -1621,6 +1790,126 @@
         "Name": "Blue lotus tea",
         "Desc": "Dried blue lotus petals from the lakes of Chult. Clears the head of the mist fever."
       }
+    },
+    "Hamund": {
+      "Title": "Hamund's Herbalism",
+      "Character": "Character:",
+      "Tab": {
+        "forage": "Forage / Pick",
+        "use": "Use / Tinctures",
+        "catalog": "A–Z Catalog",
+        "shop": "Harry's Shop",
+        "apothecary": "Apothecary",
+        "medica": "Medica Plantarum"
+      },
+      "BiomeLabel": "Biome:",
+      "Biome": {
+        "arctic": "Arctic",
+        "cave": "Cave",
+        "coast": "Coast / River / Lake",
+        "desert": "Desert / Wasteland",
+        "forest": "Forest / Jungle",
+        "grassland": "Grassland",
+        "mountain": "Mountain",
+        "swamp": "Swamp",
+        "barovia": "Barovia"
+      },
+      "Common": "Common",
+      "Rare": "Rare",
+      "ForageButton": "Forage (Survival)",
+      "ForageHint": "16–20: 1 common biome herb · 21+: 1 common + 1 rare. (Also automatic when foraging in March/Camp).",
+      "PickTitle": "Targeted Picking (DC 25, 8h downtime)",
+      "PickButton": "Pick herb (DC 25)",
+      "PickHint": "On failure, the herb cannot be found locally until the party travels for a full day.",
+      "ActiveLabel": "Active herb",
+      "None": "None",
+      "NextToxDC": "Next toxicity DC",
+      "NoHerbs": "This character has no Hamund herbs in their inventory.",
+      "UseBtn": "Use",
+      "BrewBtn": "Tincture ({cost} gp)",
+      "BrewHint": "Brew tincture (1 work week, requires alchemist's supplies, {cost} gp).",
+      "MonaBtn": "Mona ({cost} gp)",
+      "MonaHint": "Commission tincture from Mona (1 day, +20% fee: {cost} gp).",
+      "AllBiomes": "All biomes",
+      "SearchPlaceholder": "Search herb (Spanish, English or effect)…",
+      "GiveBtn": "Give",
+      "NoActor": "No character available.",
+      "ForageSuccess": "{name} rolls {total} Survival and finds: {herbs}.",
+      "ForageFail": "{name} rolls {total} Survival and finds no special herbs.",
+      "PickSuccess": "{name} rolls {total} (DC 25) and finds: {herb}.",
+      "PickFail": "{name} rolls {total} (DC 25) and fails to find {herb} locally (must travel 1 day).",
+      "UseOk": "{name} uses {herb}.",
+      "ToxFail": "Herb toxicity! {name} fails the CON save ({total} vs DC {dc}): {herb} is wasted, active effect ends, and they are Poisoned for 1 hour.",
+      "NoGold": "Not enough gold: need {cost} gp (have {gp} gp).",
+      "BrewOk": "Brewed {name} for {cost} gp ({days} days).",
+      "GiveOk": "Gave {herb} to {name}.",
+      "ShopIntro": "Harry Holderhek sells herbs from his Spice Pouch of Holding. Character gold:",
+      "ShopDiscount": "Mention Hamund (−20% on rare herbs)",
+      "BuyOk": "{name} bought {herb} from Harry Holderhek for {cost} gp.",
+      "ReadFull": "View full description & rules",
+      "EffectLabel": "Effect",
+      "ClearActive": "Clear",
+      "GoldLabel": "Gold",
+      "ApothLabel": "Apothecary",
+      "CodexLabel": "Codex",
+      "ApothDCLabel": "Apothecary DC",
+      "MedHerbsLabel": "Medicinal herbs",
+      "Yes": "Yes",
+      "No": "No",
+      "PayWithHerbs": "Pay with medicinal herbs (5 gp/lb)",
+      "PoulticeBtn": "Poultice (−1 lb)",
+      "PoulticeOk": "{name} prepares a poultice (counts as 1 healer's kit use). {left} lb of medicinal herbs remaining.",
+      "ApothHint": "Herbal Medicine items integrate with Hamund: the Codex halves cost (≤ 50 gp), Apothecary crafts batches of ×2 and applies its DC (8 + PB + INT).",
+      "IngredientLabel": "Ingredient",
+      "BatchHint": "Craft batch of 2 (Apothecary feat)",
+      "CodexHint": "Craft at half cost on a long rest (Codex)",
+      "NoMedHerbs": "Not enough medicinal herbs ({have}/{need} lb).",
+      "CraftHmOk": "Crafted {qty}× {name} ({cost} gp).",
+      "MeatgrinderLabel": "Meatgrinder",
+      "MeatgrinderOnBadge": "Meatgrinder (+2 DC)",
+      "Rarity": {
+        "common": "Common",
+        "uncommon": "Uncommon",
+        "rare": "Rare",
+        "veryRare": "Very Rare",
+        "legendary": "Legendary"
+      },
+      "MP": {
+        "Biome": {
+          "alpine": "Alpine",
+          "coastal": "Coastal",
+          "desert": "Desert",
+          "freshwater": "Freshwater",
+          "grassland": "Grassland",
+          "marine": "Marine",
+          "temperateForest": "Temperate Forest",
+          "tropicalForest": "Tropical Forest",
+          "urban": "Urban",
+          "tundra": "Tundra"
+        },
+        "ForageBtn": "Forage Botanicals (Nature)",
+        "ForageHint": "{c}+: common · {u}+: common & uncommon · {r}+: any rarity (1 h). Optional rule: previously found ingredients drop 1 rarity step.",
+        "ForageOk": "{name} rolls {total} on Nature and gathers {item} (1 unit).",
+        "ForageFail": "{name} rolls {total} on Nature; plenty of plants, none useful for potions.",
+        "Notebook": "Notebook",
+        "DecipherChance": "Decipher",
+        "Pouch": "Ingredients",
+        "NoIngredients": "No Medica Plantarum ingredients",
+        "SearchPlaceholder": "Search formula or effect...",
+        "Standard": "Standard",
+        "Ingredients": "Ingredients",
+        "Missing": "Missing",
+        "CraftBtn": "Craft (1 h)",
+        "CopyBtn": "Copy to Notebook",
+        "DecipherBtn": "Decipher ({pct}%)",
+        "UnlockTip": "Unlock recipe directly (GM)",
+        "LearnOk": "{name} adds \"{recipe}\" to their Herbalist's Notebook.",
+        "LearnFail": "Failed to decipher \"{recipe}\" ({rolled} vs <{target}%).",
+        "CraftOk": "{name} crafts {recipe} (1 h).",
+        "FilterAll": "All formulas",
+        "FilterKnown": "In my notebook"
+      },
+      "EmptyCatalog": "The herbalism catalog is empty."
     }
   }
 }

@@ -5,7 +5,7 @@
  *
  * `page`: id de la página del ap. B (journal `toaAppBRandomEnc`) si se conoce; si no, `find` busca por nombre en inglés.
  */
-export const TABLES_VERSION = 4;
+export const TABLES_VERSION = 5;
 
 /** Ids fijos (16 caracteres) para poder incrustar las tablas en el journal de reglas. */
 export const TABLE_IDS = Object.freeze({ coastal: "expEncCoastal000", jungle: "expEncJungle0000", deep: "expEncDeep000000", cache: "expCacheTable000", loot: "expLootExtra0000" });
@@ -119,19 +119,19 @@ export const CACHE_TABLE = Object.freeze({
   description: "Lo que hay en un escondrijo de exploradores. Con la picadora de carne se tira dos veces, se queda el mejor y se añade el botín extra.",
   results: [
     r(1, 2, "Alijo saqueado", "Alguien llegó antes. Quedan unas pocas raciones.", [{ kind: "reserve", food: "1d4" }]),
-    r(3, 4, "Provisiones de exploradores", "Raciones envueltas en hule, un par de odres y un vial verde.", [{ kind: "reserve", food: "2d4", water: "1d4" }, { kind: "item", source: "chult", key: "explorer_1", label: "Poción del explorador (menor)" }]),
+    r(3, 4, "Provisiones de exploradores", "Raciones envueltas en hule, un par de odres, un vial verde y un atadillo de hierbas.", [{ kind: "reserve", food: "2d4", water: "1d4" }, { kind: "item", source: "chult", key: "explorer_1", label: "Poción del explorador (menor)" }, { kind: "item", source: "hamund", rarity: "common", label: "Hierba común de Hamund" }]),
     r(5, 6, "Despensa bien guardada", "Una caja sellada con comida y agua.", [{ kind: "reserve", food: "1d6+2", water: "2d4" }]),
     r(7, 7, "Repelente", "Frascos de ungüento repelente de insectos (20 aplicaciones cada uno).", [{ kind: "reserve", repellent: "1d4+1" }]),
     r(8, 8, "Recolector de lluvia", "Un recolector plegado y en buen estado.", [{ kind: "reserve", catchers: 1 }, { kind: "reserve", food: "1d4" }]),
     r(9, 9, "Cuerda y antorchas", "Material de exploración.", [{ kind: "item", source: "srd", name: "Rope, Hempen (50 feet)", label: "Cuerda de cáñamo (50 pies)" }, { kind: "item", source: "srd", name: "Torch", label: "Antorcha", qty: "1d4+1" }]),
     r(10, 10, "Kit de sanador", "Vendas, torniquete, férula y tablillas.", [{ kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }, { kind: "item", source: "hg", key: "tourniquet", label: "Torniquete" }, { kind: "item", source: "hg", key: "splint", label: "Férula" }]),
     r(11, 11, "Pociones de curación", "Frascos rojos bien tapados.", [{ kind: "item", source: "srd", name: "Potion of Healing", label: "Poción de curación", qty: "1d2" }]),
-    r(12, 12, "Ungüento para quemaduras", "Un tarro de pasta herbal.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras", qty: "1d2" }]),
+    r(12, 12, "Ungüento para quemaduras", "Un tarro de pasta herbal y hierbas secas.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras", qty: "1d2" }, { kind: "item", source: "hamund", rarity: "common", label: "Hierba común de Hamund" }]),
     r(13, 13, "Antitoxina", "Viales con etiqueta de un herbolario de Puerto Nyanzaru.", [{ kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina", qty: "1d2" }]),
     r(14, 14, "Sales y vial de vigía", "Una bolsita estimulante y un vial azul de guardia.", [{ kind: "item", source: "hg", key: "smellingSalts", label: "Sales aromáticas", qty: "1d2" }, { kind: "item", source: "chult", key: "watcher_1", label: "Poción del vigía (menor)" }]),
-    r(15, 15, "Botiquín del explorador", "Un hatillo médico completo, con un remedio de la selva.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras" }, { kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina" }, { kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }, { kind: "item", source: "remedy", label: "Remedio de la selva" }]),
+    r(15, 15, "Botiquín del explorador", "Un hatillo médico completo, con un remedio de la selva y hierbas de herbolario.", [{ kind: "item", source: "hg", key: "burnSalve", label: "Ungüento para quemaduras" }, { kind: "item", source: "hg", key: "antitoxin", label: "Antitoxina" }, { kind: "item", source: "srd", name: "Healer's Kit", label: "Kit de sanador" }, { kind: "item", source: "remedy", label: "Remedio de la selva" }, { kind: "item", source: "hamund", rarity: "common", label: "Hierba común de Hamund", qty: "1d2" }]),
     r(16, 16, "Kit de sanador refinado", "Un kit de calidad, poco usado.", [{ kind: "item", source: "hg", key: "healersKitRefined", label: "Kit de sanador refinado" }]),
-    r(17, 17, "Material potente", "Preparados de un herbolario experto y un vial reconstituyente.", [{ kind: "item", source: "hg", key: "antitoxinPotent", label: "Antitoxina potente" }, { kind: "item", source: "hg", key: "burnSalvePotent", label: "Ungüento potente para quemaduras" }, { kind: "item", source: "chult", key: "restorative_1", label: "Poción reconstituyente (menor)" }]),
+    r(17, 17, "Material potente", "Preparados de un herbolario experto, un vial reconstituyente y una hierba rara.", [{ kind: "item", source: "hg", key: "antitoxinPotent", label: "Antitoxina potente" }, { kind: "item", source: "hg", key: "burnSalvePotent", label: "Ungüento potente para quemaduras" }, { kind: "item", source: "chult", key: "restorative_1", label: "Poción reconstituyente (menor)" }, { kind: "item", source: "hamund", rarity: "rare", label: "Hierba rara de Hamund" }]),
     r(18, 18, "Poción de curación mayor", "Un frasco grande, casi intacto.", [{ kind: "item", source: "srd", name: "Potion of Greater Healing", label: "Poción de curación mayor" }]),
     r(19, 19, "Bolsa de monedas", "Monedas de varias ciudades en una bolsa de cuero.", [{ kind: "coins", gp: "2d6", mult: 10 }]),
     r(20, 20, "Poción de Restablecimiento", "Un frasco con el sello de un templo de Puerto Nyanzaru.", [{ kind: "item", source: "hg", key: "potionRestoration", label: "Poción de Restablecimiento" }])
@@ -147,12 +147,12 @@ export const LOOT_EXTRA = Object.freeze({
     r(1, 1, "Monedas", "Un puñado de monedas.", [{ kind: "coins", gp: "2d10" }]),
     r(2, 2, "Más raciones", "Raciones de reserva.", [{ kind: "reserve", food: "1d4+1" }]),
     r(3, 3, "Poción de curación", "Un frasco rojo.", [{ kind: "item", source: "srd", name: "Potion of Healing", label: "Poción de curación" }]),
-    r(4, 4, "Ungüento superior", "Pasta herbal de máxima pureza.", [{ kind: "item", source: "hg", key: "burnSalveSuperior", label: "Ungüento superior para quemaduras" }]),
+    r(4, 4, "Ungüento superior", "Pasta herbal de máxima pureza y una hierba rara.", [{ kind: "item", source: "hg", key: "burnSalveSuperior", label: "Ungüento superior para quemaduras" }, { kind: "item", source: "hamund", rarity: "rare", label: "Hierba rara de Hamund" }]),
     r(5, 5, "Sales superiores", "Sales aromáticas capaces de reanimar al borde de la muerte.", [{ kind: "item", source: "hg", key: "smellingSaltsSuperior", label: "Sales aromáticas superiores" }]),
     r(6, 6, "Gema", "Una gema tallada (50 po).", [{ kind: "item", source: "basic", label: "Gema tallada (50 po)", price: 50 }]),
     r(7, 7, "Kit refinado y antitoxina", "Un kit de calidad y un vial de antitoxina superior.", [{ kind: "item", source: "hg", key: "healersKitRefined", label: "Kit de sanador refinado" }, { kind: "item", source: "hg", key: "antitoxinSuperior", label: "Antitoxina superior" }]),
     r(8, 8, "Poción de curación superior", "Un frasco dorado.", [{ kind: "item", source: "srd", name: "Potion of Superior Healing", label: "Poción de curación superior" }]),
-    r(9, 9, "Poción de expedición", "Un frasco sellado de explorador o vigía.", [{ kind: "item", source: "chult", key: "explorer_2", label: "Poción del explorador" }, { kind: "item", source: "chult", key: "watcher_2", label: "Poción del vigía" }]),
+    r(9, 9, "Poción de expedición", "Un frasco sellado de explorador o vigía y una hierba común.", [{ kind: "item", source: "chult", key: "explorer_2", label: "Poción del explorador" }, { kind: "item", source: "chult", key: "watcher_2", label: "Poción del vigía" }, { kind: "item", source: "hamund", rarity: "common", label: "Hierba común de Hamund" }]),
     r(10, 10, "Poción reconstituyente", "Un tónico ámbar para aguantar la noche.", [{ kind: "item", source: "chult", key: "restorative_2", label: "Poción reconstituyente" }])
   ]
 });

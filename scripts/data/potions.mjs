@@ -2,15 +2,16 @@
  * Pociones de expedición (8 horas / jornada o turno completo) con 3 niveles de rareza.
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
 
 export const EXPEDITION_POTIONS = Object.freeze({
-  explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/consumables/potions/potion-bottle-corked-green.webp" },
+  explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/svg/regen.svg" },
   explorer_2: { key: "explorer_2", kind: "explorer", tier: 2, rarity: "uncommon", die: "1d6", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp" },
   explorer_3: { key: "explorer_3", kind: "explorer", tier: 3, rarity: "rare", die: "1d8", noDis: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-green.webp" },
   watcher_1: { key: "watcher_1", kind: "watcher", tier: 1, rarity: "common", passive: 2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-blue.webp" },
   watcher_2: { key: "watcher_2", kind: "watcher", tier: 2, rarity: "uncommon", passive: 3, noPenalty: true, price: 75, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
   watcher_3: { key: "watcher_3", kind: "watcher", tier: 3, rarity: "rare", passive: 5, noPenalty: true, noSurprise: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
-  restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/svg/potion.svg" },
+  restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/svg/heal.svg" },
   restorative_2: { key: "restorative_2", kind: "restorative", tier: 2, rarity: "uncommon", clearTired: true, die: "1d4", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-orange.webp" },
   restorative_3: { key: "restorative_3", kind: "restorative", tier: 3, rarity: "rare", clearTired: true, die: "1d6", exhaustion: 1, price: 250, img: "icons/consumables/potions/potion-flask-corked-orange.webp" }
 });
@@ -71,7 +72,18 @@ export function potionItemData(key, qty = 1) {
       weight: { value: 0.5, units: "lb" },
       price: { value: spec.price, denomination: "gp" },
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
-      description: { value: `<p>${desc}</p>` },
+      description: {
+        value: expCard({
+          pills: [
+            { text: "Poción de expedición", kind: "type", icon: "fa-solid fa-flask" },
+            rarityPill(spec.rarity),
+            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+          ],
+          body: `<p>${desc}</p>`,
+          rule: `<strong>Uso en juego:</strong> Bébela como acción (1 uso; se consume al utilizarse). El módulo aplica el efecto automáticamente en la marcha o el campamento.`,
+          source: `Expedición por Chult · Pociones de expedición`
+        })
+      },
       // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.
       activities: {
         [DRINK_ACTIVITY_ID]: {

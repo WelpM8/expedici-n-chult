@@ -15,6 +15,7 @@ import { weatherLabel } from "../weather.mjs";
 import { calendarOn, setDayTo } from "../days.mjs";
 import { HELP_FOR_PHASE, maybeWelcome, openHelp } from "../help.mjs";
 import { openEncounterGen } from "./encounter-gen.mjs";
+import { runTestDay } from "../test-day.mjs";
 import { advanceRoute, currentRoute, daysFor, mapPlaces, placesAt, setDestination } from "../route.mjs";
 import { hexKey, regionScene } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
@@ -72,6 +73,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       shelter: run(() => Day.decideStorm("shelter")),
       go: run(() => Day.decideStorm("go")),
       step: run((ev, t) => Day.step(Number(t.dataset.dir))),
+      undoStep: run(() => Day.undoStep()),
       arrive: run(() => Day.arrive()),
       endTravel: run(() => Day.endTravel()),
       rerollNav: run(() => Day.rerollNavigation()),
@@ -80,6 +82,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       editDay: run(function () { this._editDay = !this._editDay; }),
       help: run((ev, t) => openHelp(t.dataset.page)),
       openEncounterGen: run(() => openEncounterGen()),
+      testDay: run(() => runTestDay()),
       advanceRoute: run(() => advanceRoute()),
       clearDestination: run(() => setDestination(null)),
       pickDestination: run(function () { return pickOnMap(this); }),
@@ -281,8 +284,10 @@ export class ExpeditionPanel extends ApplicationV2 {
         + ` <button type="button" class="exp-icon" data-action="rerollNav" data-tooltip="${esc(loc("Panel.RerollNav"))}"><i class="fa-solid fa-rotate"></i></button>`
         + ` <button type="button" class="exp-icon" data-action="toggleLost" data-tooltip="${esc(loc("Panel.ToggleLost"))}"><i class="fa-solid fa-signs-post"></i></button></div>`
       : (s.inPlace ? `<div class="exp-nav exp-muted">${esc(loc("Card.End.InPlace"))}</div>` : "");
+    const canUndo = !s.stopped && s.hexes.moved > 0 && (s.hexes.path?.length ?? 0) >= 2;
+    const undoBtn = canUndo ? `<button type="button" class="exp-icon exp-undo-step" data-action="undoStep" data-tooltip="${esc(loc("Tools.UndoStep"))}"><i class="fa-solid fa-arrow-rotate-left"></i></button>` : "";
     return `<div class="exp-travel">${nav}<div class="exp-compass">${btn(5)}${btn(0)}${btn(1)}`
-      + `<div class="exp-hexcount"><strong>${s.hexes.moved}</strong><span>/ ${s.hexes.allowed}</span><small>${esc(loc("Panel.Hexes"))}</small></div>`
+      + `<div class="exp-hexcount"><strong>${s.hexes.moved}</strong><span>/ ${s.hexes.allowed}</span><small>${esc(loc("Panel.Hexes"))}</small>${undoBtn}</div>`
       + `${btn(4)}${btn(3)}${btn(2)}</div></div>`;
   }
 
@@ -311,11 +316,17 @@ export class ExpeditionPanel extends ApplicationV2 {
       // A mitad del amanecer (ya con el clima): también se pueden quedar.
       else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) parts.push(button("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
     }
+    if (game.user?.isGM) {
+      parts.push(button("testDay", loc("Panel.TestDay"), "fa-solid fa-flask"));
+    }
     return `<div class="exp-actions">${parts.join("")}</div>`;
   }
 
   _replaceHTML(result, content) {
+    const top = content.scrollTop;
     content.innerHTML = result;
+    content.scrollTop = top;
+    requestAnimationFrame(() => { content.scrollTop = top; });
   }
 
   _onRender(context, options) {
@@ -358,12 +369,21 @@ export class ExpeditionPanel extends ApplicationV2 {
   }
 }
 
-/** Elegir el destino con un clic en el mapa de Chult. */
+let cancelPickMap = null;
+/** Elegir el destino con un clic en el mapa de Chult (Escape o segundo clic cancela). */
 function pickOnMap(app) {
+  if (cancelPickMap) { cancelPickMap(); return false; }
   const scene = regionScene();
   if (!scene || globalThis.canvas?.scene?.id !== scene.id || !canvas.stage) { ui.notifications.warn(loc("Route.OpenMap")); return null; }
   ui.notifications.info(loc("Route.ClickMap"));
-  canvas.stage.once("pointerdown", async (ev) => {
+  const cleanup = () => {
+    canvas.stage?.off?.("pointerdown", onPick);
+    globalThis.window?.removeEventListener?.("keydown", onKey);
+    cancelPickMap = null;
+  };
+  const onKey = (ev) => { if (ev.key === "Escape") cleanup(); };
+  const onPick = async (ev) => {
+    cleanup();
     try {
       const p = ev.getLocalPosition?.(canvas.stage) ?? ev.data?.getLocalPosition?.(canvas.stage);
       if (!p) return;
@@ -371,7 +391,10 @@ function pickOnMap(app) {
       await setDestination(key, placesAt(key)[0]?.label ?? key);
       app?.render?.();
     } catch (err) { ui.notifications.error(err.message); }
-  });
+  };
+  cancelPickMap = cleanup;
+  canvas.stage.once("pointerdown", onPick);
+  globalThis.window?.addEventListener?.("keydown", onKey);
   return true;
 }
 

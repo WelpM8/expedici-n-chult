@@ -15,6 +15,7 @@ import { changeReserve } from "./supplies.mjs";
 import { getDay, members } from "./toa.mjs";
 import { currentZone } from "./zones.mjs";
 import { hgActive } from "./camp.mjs";
+import { giveHamundHerb, hamundActive, pickHerbForLoot } from "./hamund.mjs";
 
 const APPB = "toaAppBRandomEnc";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -152,8 +153,17 @@ export async function distributeCache(c, { toActorId } = {}) {
     } else if (g.kind === "item") {
       const label = g.label ?? g.name;
       if (g.source === "hg" && !hgActive()) { out.skipped.push(label); continue; }
+      if (g.source === "hamund" && !hamundActive()) { out.skipped.push(label); continue; }
       const qty = await rollPublic(g.qty ?? 1);
       if (!actor) { out.skipped.push(label); continue; }
+      if (g.source === "hamund") {
+        const herb = pickHerbForLoot({ rarity: g.rarity ?? "common" });
+        if (herb) {
+          await giveHamundHerb(actor, herb.id, qty);
+          out.items.push({ name: herb.name, qty });
+        } else out.skipped.push(label);
+        continue;
+      }
       const data = await itemData(g, qty);
       await actor.createEmbeddedDocuments("Item", [data]);
       // Los remedios al azar se anuncian por su nombre («Corteza amarga»), no por la etiqueta genérica.

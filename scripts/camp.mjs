@@ -16,9 +16,11 @@ import { getState, log, updateState } from "./state.mjs";
 import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
-import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
+import { awardInspiration, flashAPI, managedMessage, naturalD20 } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
+import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
+import { giveMpIngredient, mpRollForage, zoneToMpBiomes } from "./medica-plantarum.mjs";
 import { diseasesOf, nurseDC, sickMembers } from "./diseases.mjs";
 
 /**
@@ -28,8 +30,10 @@ export const ACTIVITIES = Object.freeze({
   hunt: { icon: "fa-solid fa-crosshairs", skill: "sur", dc: "hunt", extra: "hunting" },
   fish: { icon: "fa-solid fa-fish", skill: "sur", dc: "fish", extra: "fishing" },
   forage: { icon: "fa-solid fa-leaf", skill: "sur", dc: "forage" },
+  forageFeed: { icon: "fa-solid fa-wheat-awn", skill: "sur", dc: "forage" },
   findWater: { icon: "fa-solid fa-droplet", skill: "sur", dc: "water", extra: "findWater" },
   camp: { icon: "fa-solid fa-fire", skill: "sur", dc: "boil" },
+  shelter: { icon: "fa-solid fa-tent", skill: "sur", dc: "shelter" },
   explore: { icon: "fa-solid fa-binoculars", skill: "best", dc: "explore", extra: "explore" },
   herbs: { icon: "fa-solid fa-mortar-pestle", skill: "med", dc: "forage", extra: "herbs", hg: true },
   brew: { icon: "fa-solid fa-flask-vial", skill: "natmed", dc: "brew", extra: "campBrew" },
@@ -47,16 +51,19 @@ export const BREW_OPTIONS = Object.freeze(["restorative_1", "explorer_1", "watch
 export const BREW_TIER2_OPTIONS = Object.freeze(["restorative_2", "explorer_2", "watcher_2"]);
 export function partyWoundSummary(list = members()) {
   const api = game.modules?.get?.("heridas-graves")?.api;
-  if (!api?.getWounds) return { total: 0, firstPatient: null };
+  if (!api?.getWounds) return { total: 0, firstPatient: null, details: [] };
   let total = 0, firstPatient = null;
+  const details = [];
   for (const a of list) {
-    const n = api.getWounds(a)?.length ?? 0;
+    const w = api.getWounds(a) ?? [];
+    const n = w.length;
     if (n > 0) {
       total += n;
       firstPatient ??= a;
+      details.push({ actor: a, count: n, names: w.map(x => x?.name || x?.label).filter(Boolean) });
     }
   }
-  return { total, firstPatient };
+  return { total, firstPatient, details };
 }
 export const hgActive = () => !!game.modules.get("heridas-graves")?.active;
 
@@ -84,7 +91,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
-    if (key === "forage" && pace === "fast" && travelled) return false;
+    if ((key === "forage" || key === "forageFeed") && pace === "fast" && travelled) return false;
     return true;
   }).map(([key]) => key);
 }
@@ -234,10 +241,14 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const flavor = loc("Camp.Flavor", { activity: loc(`Activity.${key}`), dc: info.dc }) + (res.why.length ? ` · ${loc("Why.Label", { why: res.why.join(", ") })}` : "");
   const rolls = await actor.rollSkill(
     { skill, target: info.dc, advantage: advantage || undefined, disadvantage: disadvantage || undefined },
-    { configure: false },
+    { configure: true },
     managedMessage({ data: { flavor } })
   );
-  let total = rolls?.[0]?.total ?? 0;
+  return finishActivityRoll(actor, key, res, rolls?.[0]?.total ?? 0, naturalD20(rolls?.[0]), { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs });
+}
+
+async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs }) {
+  let total = baseTotal;
   if (ctx.march) {
     const helper = marchHelperFor(key, s.plan, ctx.rules);
     if (helper?.formula) {
@@ -254,7 +265,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
     total += pRoll.total;
     res.potion = { key: potBonus.key, formula: potBonus.die, total: pRoll.total };
   }
-  res.total = total; res.dc = info.dc; res.success = total >= info.dc; res.nat = naturalD20(rolls?.[0]);
+  res.total = total; res.dc = info.dc; res.success = total >= info.dc; res.nat = nat ?? null;
   if (key === "goodberry") return berryOutcome(actor, res);
   if (!res.success) return res;
   const wis = Number(actor.system?.abilities?.wis?.mod) || 0;
@@ -262,11 +273,25 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const bonus = ctx.meatgrinder ? ctx.rules.meatgrinder.huntBonus : null;
   if (key === "hunt") res.food = await yieldRoll(`2d6 + ${wis}`) + (bonus ? await yieldRoll(bonus) : 0);
   else if (key === "fish") res.food = await yieldRoll(`1d6 + ${wis}`) + (bonus ? await yieldRoll(bonus) : 0);
-  else if (key === "forage") { res.food = await yieldRoll(`1d6 + ${wis}`); res.raw = await yieldRoll(`1d6 + ${wis}`); }
+  else if (key === "forage") {
+    res.food = await yieldRoll(`1d6 + ${wis}`);
+    res.raw = await yieldRoll(`1d6 + ${wis}`);
+    if (hamundActive(ctx.rules)) {
+      const biome = zoneToHerbBiomes(ctx.zone)[0] ?? "forest";
+      const found = herbsFromForage(total, biome);
+      if (found.length) res.hamundHerbs = found.map(h => ({ id: h.id, name: h.name }));
+      if (hasApothecary(actor)) res.medicinalHerbs = Math.max(1, (await yieldRoll(`1d6 + ${wis}`)));
+      const wildHm = wildHerbalMedForage(total, biome);
+      if (wildHm) res.wildHerbalMed = { id: wildHm.id, name: wildHm.name };
+      const mpBiome = zoneToMpBiomes(ctx.zone)[0] ?? "tropicalForest";
+      const mpIng = Math.random() < 0.35 ? mpRollForage(mpBiome, total, { actor }) : null;
+      if (mpIng) res.mpIngredient = { id: mpIng.id, name: mpIng.name };
+    }
+  }
+  else if (key === "forageFeed") { res.feed = await yieldRoll(`2d6 + ${wis}`); }
   else if (key === "findWater") { const g = await yieldRoll(`2d6 + ${wis}`); if (rainy) res.water = g; else res.raw = g; }
   else if (key === "camp") res.boil = true;
   else if (key === "explore") {
-    // Con competencia en la habilidad con la que buscó, el 1d20 del alijo va con ventaja.
     res.cacheAdv = Number(actor.system?.skills?.[skill]?.value) >= 1;
     const d = await yieldRoll(res.cacheAdv ? "2d20kh" : "1d20");
     const need = ctx.meatgrinder ? ctx.rules.meatgrinder.exploreCache : ctx.rules.exploreCache;
@@ -274,6 +299,70 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   } else if (key === "herbs") res.herbs = await yieldRoll("1d4");
   else if (key === "brew") { res.brewed = brewTarget; res.usedHerbs = brewUsesHerbs; }
   return res;
+}
+
+const FLASH_PENDING = new Map();
+
+/** Pide las tiradas pendientes de campamento o marcha a los jugadores con Flash Token Bar 5e. */
+export async function requestActivitiesWithFlash(where = "camp") {
+  const api = flashAPI();
+  if (!api?.requestRoll) return 0;
+  const s = getState();
+  const ctx = where === "march" ? { ...campContext(s), march: true } : campContext(s);
+  const items = where === "march"
+    ? marchActivities(s).filter(({ actor }) => !s.camp?.march?.[actor.id])
+    : members().filter(a => participates(a) && s.camp?.choices?.[a.id] && !s.camp?.results?.[a.id])
+        .map(actor => ({ actor, key: s.camp.choices[actor.id] }));
+
+  let sent = 0;
+  for (const { actor, key } of items) {
+    const a = ACTIVITIES[key];
+    if (!a?.skill || !a?.dc || (key === "nurse" && hgCare())) continue;
+    const skill = skillFor(actor, a);
+    const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
+    const brewTier = brewTierOf(brewTarget);
+    const brewUsesHerbs = key === "brew" && brewTier === 2 ? 2 : (key === "brew" && herbQty(actor) >= 1 ? 1 : 0);
+    const info = activityDC(key, { ...ctx, brewTier });
+    if (!info) continue;
+
+    const pots = ctx.rules.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
+    const restPot = potionSpec(pots.restorative?.key);
+    const expPot = potionSpec(pots.explorer?.key);
+    const marching = ctx.march ? !s.inPlace : false;
+    const assistTired = !ctx.march && ctx.rules.extras?.marchAssistTires !== false && !!marchAssistKeyOf(s, actor.id);
+    const tired = (!ctx.march && (!!s.camp?.march?.[actor.id] || assistTired)) && !restPot?.clearTired;
+    const hasDis = !!(info.disadvantage || tired || marching);
+    const enhanced = !!ctx.march && !!s.camp?.enhance?.[actor.id];
+    const hasAdv = !!((key === "brew" && brewUsesHerbs) || enhanced);
+    const advantage = hasAdv && !hasDis;
+    const disadvantage = hasDis && !hasAdv;
+    const res = { key, ...(ctx.march ? { march: true } : {}) };
+    res.why = disadvantageReasons(actor, { storm: !!info.disadvantage, marching, tired });
+    if (enhanced && hasDis) res.enhancedCancel = true;
+    else if (enhanced && !hasDis) res.enhancedAdv = true;
+
+    for (const [oldId, job] of FLASH_PENDING) {
+      if (job.actorId === actor.id && job.where === where) FLASH_PENDING.delete(oldId);
+    }
+    const groupRollId = foundry.utils.randomID();
+    FLASH_PENDING.set(groupRollId, {
+      actorId: actor.id, key, where, res,
+      prep: { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs }
+    });
+    await api.requestRoll({
+      requestType: "skill",
+      rollKey: skill,
+      actorIds: [actor.id],
+      dc: info.dc,
+      advantage: advantage || undefined,
+      disadvantage: disadvantage || undefined,
+      groupRollId,
+      sendAsRequest: true
+    });
+    sent++;
+  }
+  if (!sent) ui.notifications?.info?.(loc("Camp.FlashNone"));
+  return sent;
 }
 
 /**
@@ -319,8 +408,13 @@ export async function setWatch(actorId, shift) {
   return asGM("campWatch", { actorId, shift });
 }
 
+/** Reparte equilibradamente a los miembros participantes en los 3 turnos de guardia. */
+export async function autoAssignWatches() {
+  return asGM("campAutoWatches", {});
+}
+
 /** Actividades de recoger que también se pueden hacer de día (regla añadida «marchForage»). */
-export const MARCH_KEYS = Object.freeze(["forage", "hunt", "findWater", "explore", "herbs"]);
+export const MARCH_KEYS = Object.freeze(["forage", "forageFeed", "hunt", "findWater", "explore", "herbs"]);
 
 /** Las de recoger que se pueden hacer hoy de día: no con ritmo rápido (si viajan) y sólo las que existen hoy. */
 export function marchAvailable(ctx = campContext()) {
@@ -353,6 +447,10 @@ export async function rollMarch(actorId) {
   const result = await rollActivity(actor, key, { ...campContext(), march: true });
   await asGM("campMarch", { actorId, result });
   if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
   if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
   return result;
 }
@@ -368,6 +466,10 @@ export async function rollMine(actorId) {
   const result = await rollActivity(actor, key, campContext());
   await asGM("campResult", { actorId, result });
   if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
   if (key === "tend") {
     const { firstPatient } = partyWoundSummary();
     openHGClinic(firstPatient ? { healer: actor, patient: firstPatient, tab: "wounds" } : { healer: actor });
@@ -388,6 +490,10 @@ export async function rollMarchAbsent() {
     if (online) continue;
     march[actor.id] = await rollActivity(actor, key, { ...ctx, march: true });
     if (key === "herbs" && march[actor.id].herbs) await giveHerbs(actor, march[actor.id].herbs);
+    if (march[actor.id].hamundHerbs?.length) for (const h of march[actor.id].hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (march[actor.id].medicinalHerbs) await giveMedicinalHerbs(actor, march[actor.id].medicinalHerbs);
+  if (march[actor.id].wildHerbalMed) await giveWildHerbalMed(actor, march[actor.id].wildHerbalMed.id, 1);
+    if (march[actor.id].mpIngredient) await giveMpIngredient(actor, march[actor.id].mpIngredient.id, 1);
   }
   if (Object.keys(march).length) await recordResults(march, "march");
   return march;
@@ -415,6 +521,14 @@ export async function rollForAbsent() {
     const result = await rollActivity(actor, key, ctx);
     out[actor.id] = result;
     if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
+    if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
     if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
   }
   if (Object.keys(out).length) await recordResults(out);
@@ -426,6 +540,10 @@ export async function rollForAbsent() {
     if (online) continue;
     march[actor.id] = await rollActivity(actor, key, { ...ctx, march: true });
     if (key === "herbs" && march[actor.id].herbs) await giveHerbs(actor, march[actor.id].herbs);
+    if (march[actor.id].hamundHerbs?.length) for (const h of march[actor.id].hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (march[actor.id].medicinalHerbs) await giveMedicinalHerbs(actor, march[actor.id].medicinalHerbs);
+  if (march[actor.id].wildHerbalMed) await giveWildHerbalMed(actor, march[actor.id].wildHerbalMed.id, 1);
+    if (march[actor.id].mpIngredient) await giveMpIngredient(actor, march[actor.id].mpIngredient.id, 1);
   }
   if (Object.keys(march).length) await recordResults(march, "march");
   return { ...out, ...Object.fromEntries(Object.entries(march).map(([k, v]) => [`march:${k}`, v])) };
@@ -489,6 +607,15 @@ export function initCamp() {
     await updateState({ camp: { choices: { [actorId]: key || null } } });
     return true;
   });
+  register("campAutoWatches", async (_, from) => {
+    requireCamp();
+    if (!game.users.get(from)?.isGM) throw new Error(loc("Errors.gmOnly"));
+    const list = members().filter(participates);
+    const watches = [[], [], []];
+    list.forEach((a, i) => watches[i % 3].push(a.id));
+    await updateState({ camp: { watches } });
+    return true;
+  });
   register("campWatch", async ({ actorId, shift }, from) => {
     requireCamp();
     const actor = game.actors.get(actorId);
@@ -518,12 +645,32 @@ export function initCamp() {
     await recordResults({ [actorId]: result });
     return true;
   });
+  Hooks.on("flash-rolls-5e.rollComplete", async (data) => {
+    if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return;
+    const job = FLASH_PENDING.get(data.groupRollId);
+    if (!job || job.actorId !== data.actorId) return;
+    FLASH_PENDING.delete(data.groupRollId);
+    const actor = game.actors.get(data.actorId);
+    if (!actor) return;
+    const cur = getState();
+    if (job.where === "march" ? cur.camp?.march?.[actor.id] : cur.camp?.results?.[actor.id]) return;
+    const total = Number(data.total) || 0;
+    const nat = naturalD20(data.roll);
+    const result = await finishActivityRoll(actor, job.key, job.res, total, nat, job.prep);
+    await recordResults({ [actor.id]: result }, job.where === "march" ? "march" : "results");
+    if (job.key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
+    if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
+    if (job.key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
+  });
 }
 
 /** Lo conseguido en una actividad, en texto («9 lb de comida, 3 gal sin hervir»), o «» si nada. */
 export function gainsText(r) {
-  return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
-    r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
+  return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.feed ? loc("Camp.Feed", { n: r.feed }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
+    r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.hamundHerbs?.length ? r.hamundHerbs.map(h => h.name).join(", ") : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
     r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
 }
@@ -568,9 +715,9 @@ async function recordResults(results, where = "results") {
 
 /** Resumen de lo conseguido en el campamento. */
 export function campGains(state = getState()) {
-  const g = { food: 0, water: 0, raw: 0, herbs: 0, caches: 0 };
+  const g = { food: 0, water: 0, raw: 0, feed: 0, herbs: 0, caches: 0 };
   for (const r of [...Object.values(state.camp.results ?? {}), ...Object.values(state.camp.march ?? {})]) {
-    g.food += r.food ?? 0; g.water += r.water ?? 0; g.raw += r.raw ?? 0; g.herbs += r.herbs ?? 0; if (r.cache) g.caches++;
+    g.food += r.food ?? 0; g.water += r.water ?? 0; g.raw += r.raw ?? 0; g.feed += r.feed ?? 0; g.herbs += r.herbs ?? 0; if (r.cache) g.caches++;
   }
   return g;
 }
@@ -580,3 +727,33 @@ export const boiling = (state = getState()) => Object.values(state.camp.results 
 
 /** Cazadores con éxito o no (todos hacen ruido). */
 export const hunters = (state = getState()) => Object.entries(state.camp.choices ?? {}).filter(([, k]) => k === "hunt").length;
+
+/** Dado de ayuda escalado según el modificador de la habilidad relacionada. */
+export function campHelpDie(mod = 0) {
+  const m = Number(mod) || 0;
+  if (m >= 6) return "1d10";
+  if (m >= 4) return "1d8";
+  if (m >= 2) return "1d6";
+  return "1d4";
+}
+
+/** Devuelve quién apoya a `targetActorId` en el campamento (pierde su propia acción nocturna). */
+export function campAssistOf(state, targetActorId) {
+  const assists = state?.camp?.assist ?? {};
+  return Object.entries(assists).find(([, target]) => target === targetActorId)?.[0] ?? null;
+}
+
+/** Asigna o quita un ayudante en campamento; bloquea su ranura de actividad propia. */
+export async function assignCampAssist(helperActorId, targetActorId = null) {
+  if (!helperActorId) return;
+  const s = getState();
+  const assist = { ...(s.camp?.assist ?? {}) };
+  const choices = { ...(s.camp?.choices ?? {}) };
+  if (targetActorId && targetActorId !== helperActorId) {
+    assist[helperActorId] = targetActorId;
+    delete choices[helperActorId];
+  } else {
+    delete assist[helperActorId];
+  }
+  await updateState({ camp: { ...(s.camp ?? {}), assist, choices } });
+}

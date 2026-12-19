@@ -17,10 +17,14 @@ import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { getState } from "./state.mjs";
-import { getReserve, needsFor } from "./supplies.mjs";
+import { getReserve, isAnimal, needsFor } from "./supplies.mjs";
+import { needsProfile } from "./needs.mjs";
+import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
 import { getDay, members, party, travelFlags } from "./toa.mjs";
+import { computeWeatherStreak, shelterDC, weatherEffects } from "./weather.mjs";
 import { currentZone } from "./zones.mjs";
-import { HG, active } from "./compat.mjs";
+import { AA, HG, active } from "./compat.mjs";
+import { hamundActive } from "./hamund.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
@@ -44,11 +48,21 @@ function woundsOf(actor) {
 
 /** Días que da la reserva para todo el grupo con el clima de hoy. */
 function supplyDays(reserve, weather, rules) {
-  let water = 0, food = 0;
-  for (const a of members()) { const n = needsFor(a, weather, rules); if (n) { water += n.water; food += n.food; } }
+  let water = 0, food = 0, feed = 0, rep = 0;
+  for (const a of members()) {
+    const n = needsFor(a, weather, rules);
+    if (n) {
+      water += n.water;
+      if (isAnimal(a)) feed += n.food;
+      else food += n.food;
+    }
+    if (!needsProfile(a).diseaseImmune) rep += 1;
+  }
   return {
     water: water > 0 ? Math.floor(reserve.water / water) : null,
-    food: food > 0 ? Math.floor(reserve.food / food) : null
+    food: food > 0 ? Math.floor(reserve.food / food) : null,
+    feed: feed > 0 ? Math.floor((reserve.feed ?? 0) / feed) : null,
+    repellent: rep > 0 ? Math.floor((reserve.repellent ?? 0) / rep) : null
   };
 }
 
@@ -69,6 +83,8 @@ function memberChip(actor) {
   const wounds = woundsOf(actor);
   const sick = diseasesOf(actor);
   const tips = [actor.name];
+  const prof = needsProfile(actor);
+  if (actor.type === "npc" && !prof.food && !prof.water && prof.diseaseImmune) tips.push(loc("Needs.NpcPrepared"));
   if (exh) tips.push(loc("Hud.Exhaustion", { n: exh }));
   // Tratada en la clínica (ventaja) o con remedio (+1d4) para su próxima salvación.
   const cared = [];
@@ -81,11 +97,29 @@ function memberChip(actor) {
   const incub = game.user?.isGM ? incubatingOf(actor) : [];
   for (const x of incub) tips.push(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }));
   if (wounds) tips.push(loc("Hud.Wounds", { n: wounds }));
+  const w = getState().weather ?? {}, r = getRules();
+  const heatArmor = r.extras?.weatherEffects !== false && r.extras?.heatSave !== false && !prof.heatAdapted
+    && ((w.temp === "scorching" && heavyArmor(actor)) || (w.temp === "hot" && isHeavyArmorOnly(actor)));
+  if (heatArmor) tips.push(loc("Hud.HeatArmor"));
+  let wetPowder = 0;
+  if (active(AA)) {
+    for (const it of actor.items ?? []) {
+      const props = it.system?.properties;
+      const isPowder = props instanceof Set ? props.has("aaBlackpowder") : Array.isArray(props) && props.includes("aaBlackpowder");
+      if (isPowder && it.getFlag?.(AA, "wet")) wetPowder++;
+    }
+  }
+  if (wetPowder > 0) tips.push(loc("Hud.WetPowder", { n: wetPowder }));
+  const herbAct = hamundActive(r) ? actor.getFlag?.(MODULE_ID, "hamundActive") : null;
+  if (herbAct?.name) tips.push(loc("Hud.HerbActive", { herb: herbAct.name }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   return `<div class="exp-hud-member${exh >= 4 ? " exp-hud-danger" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}">`
     + `<img src="${esc(img)}" alt="${esc(actor.name)}">`
     + (exh ? `<span class="exp-hud-exh">${exh}</span>` : "")
     + (wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet"></i>${wounds}</span>` : "")
+    + (heatArmor ? `<span class="exp-hud-heat"><i class="fa-solid fa-temperature-high"></i></span>` : "")
+    + (wetPowder > 0 ? `<span class="exp-hud-wet"><i class="fa-solid fa-droplet-slash"></i></span>` : "")
+    + (herbAct?.name ? `<span class="exp-hud-herb" data-herb-actor="${actor.id}" title="${esc(herbAct.name)}"><i class="fa-solid fa-seedling"></i></span>` : "")
     + (sick.length || incub.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}${cared.includes(k) ? " exp-hud-cared" : ""}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}${incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`).join("")}</span>` : "")
     + `</div>`;
 }
@@ -98,20 +132,33 @@ export function hudBlock() {
   const lost = !!travelFlags().lost;
   const hideZone = lost && !game.user.isGM;
   const out = [];
-  if (zone) out.push(`<div class="exp-hud exp-hud-zone">${esc(loc("Hud.Zone"))}: ${esc(hideZone ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}`
+  if (zone) out.push(`<div class="exp-hud exp-hud-zone"><i class="fa-solid fa-location-dot"></i> <span>${esc(loc("Hud.Zone"))}: <strong>${esc(hideZone ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong></span>`
     + (lost && game.user.isGM ? ` <span class="exp-hud-badge">${esc(loc("Panel.Lost"))}</span>` : "") + `</div>`);
   const w = s.weather;
-  if (w?.temp) out.push(`<div class="exp-hud exp-hud-temp">${esc(loc("Hud.Temp"))}: ${esc(loc(`Weather.Temp.${w.temp}`))}${w.fog ? ` · ${esc(loc("Weather.Fog"))}` : ""}</div>`);
+  if (w?.temp) out.push(`<div class="exp-hud exp-hud-temp"><i class="fa-solid fa-temperature-half"></i> <span>${esc(loc("Hud.Temp"))}: ${esc(loc(`Weather.Temp.${w.temp}`))}${w.fog ? ` · <span class="exp-hud-fog"><i class="fa-solid fa-smog"></i> ${esc(loc("Weather.Fog"))}</span>` : ""}${w.event ? ` · <span class="exp-hud-event"><i class="fa-solid fa-cloud-bolt"></i> ${esc(loc(`Weather.Event.${w.event}`))}</span>` : ""}</span></div>`);
   if (level === "full") {
-    out.push(`<div class="exp-hud exp-hud-phase">${esc(phaseLine(s))}</div>`);
+    out.push(`<div class="exp-hud exp-hud-phase"><i class="fa-regular fa-clock"></i> ${esc(phaseLine(s))}</div>`);
     if (party()) {
       const res = getReserve(), days = supplyDays(res, w ?? {}, rules);
       const dayTxt = (d) => (d == null ? "" : ` · ${loc(d < 1 ? "Hud.Less" : d === 1 ? "Hud.Day1" : "Hud.Days", { n: d })}`);
       const low = (d) => (d != null && d < 1 ? " exp-hud-out" : d === 1 ? " exp-hud-low" : "");
+      const repLow = days.repellent !== null && days.repellent < 2 && (res.incense ?? 0) < 2;
+      const repHtml = repLow
+        ? `<span class="exp-hud-pill ${days.repellent < 1 && !res.incense ? "exp-hud-out" : "exp-hud-low"}"><i class="fa-solid fa-spray-can"></i> ${esc(loc("Hud.RepLow", { rep: res.repellent, inc: res.incense }))}</span>`
+        : "";
+      const feedHtml = days.feed !== null
+        ? `<span class="exp-hud-pill exp-hud-feed${low(days.feed)}"><i class="fa-solid fa-wheat-awn"></i> ${esc(loc(days.feed < 1 ? "Hud.FeedOut" : days.feed < 2 ? "Hud.FeedLow" : "Hud.Feed", { n: num(res.feed), d: days.feed }))}</span>`
+        : "";
+      const tinderN = Number(res.tinderbox ?? 0);
+      const fireNeeded = !!weatherEffects(w ?? {}, rules, { meatgrinder: isMeatgrinder() }).fireDC;
+      const tinderCls = fireNeeded && tinderN <= 0 ? " exp-hud-out" : (tinderN <= 1 ? " exp-hud-low" : "");
+      const tinderHtml = (tinderN > 0 || fireNeeded)
+        ? `<span class="exp-hud-pill exp-hud-tinder${tinderCls}" data-tooltip="${esc(loc("Reserve.Hint.tinderbox"))}"><i class="fa-solid fa-fire-burner"></i> ${esc(loc("Hud.Tinderbox", { n: num(tinderN) }))}</span>`
+        : "";
       out.push(`<div class="exp-hud exp-hud-supplies">`
-        + `<span class="exp-hud-water${low(days.water)}"><i class="fa-solid fa-droplet"></i> ${esc(loc("Hud.Water", { n: num(res.water) }))}${esc(dayTxt(days.water))}</span>`
-        + (res.raw ? `<span class="exp-hud-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">+${esc(num(res.raw))}</span>` : "")
-        + `<span class="exp-hud-food${low(days.food)}"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Hud.Food", { n: num(res.food) }))}${esc(dayTxt(days.food))}</span>`
+        + `<span class="exp-hud-pill exp-hud-water${low(days.water)}"><i class="fa-solid fa-droplet"></i> ${esc(loc("Hud.Water", { n: num(res.water) }))}${res.raw ? ` <span class="exp-hud-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">(+${esc(num(res.raw))})</span>` : ""}${esc(dayTxt(days.water))}</span>`
+        + `<span class="exp-hud-pill exp-hud-food${low(days.food)}"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Hud.Food", { n: num(res.food) }))}${esc(dayTxt(days.food))}</span>`
+        + feedHtml + repHtml + tinderHtml
         + `</div>`);
       const list = members();
       if (list.length) out.push(`<div class="exp-hud exp-hud-party">${list.map(memberChip).join("")}</div>`);
@@ -121,9 +168,15 @@ export function hudBlock() {
     const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w ?? {}, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
     const parts = [["nav", "Hud.Nav"], ["forage", "Hud.Forage"], ["hunt", "Hud.Hunt"], ["water", "Hud.WaterDC"]]
       .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? `${loc(label)} ${d.dc}` : null; }).filter(Boolean);
+    const sh = shelterDC(w ?? {}, { meatgrinder: ctx.meatgrinder });
+    const fdc = weatherEffects(w ?? {}, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
+    if (sh) parts.push(`${loc("Hud.Shelter")} ${sh}`);
+    if (fdc) parts.push(`${loc("Hud.Fire")} ${fdc}`);
+    const streak = computeWeatherStreak(s.weatherHistory ?? []);
+    const streakTxt = streak.kind === "flooding" ? ` · ${loc("Hud.StreakFlooding", { n: streak.days })}` : streak.kind === "drought" ? ` · ${loc("Hud.StreakDrought", { n: streak.days })}` : "";
     const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
     out.push(`<div class="exp-hud exp-hud-gm" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash"></i> ${esc(parts.join(" · "))}`
-      + ` · ${esc(loc("Hud.Encounter", { n: target }))}</div>`);
+      + ` · ${esc(loc("Hud.Encounter", { n: target }))}${esc(streakTxt)}</div>`);
   }
   return out.length ? `<div class="exp-hud-block">${out.join("")}</div>` : "";
 }
@@ -137,7 +190,21 @@ export function onRenderRegionHUD(app, html) {
   // Perdidos: los jugadores no deben ver el terreno ni la amenaza del hexágono donde están de verdad.
   if (travelFlags().lost && !game.user.isGM) root.querySelectorAll?.(".terrain-type, .threat-level")?.forEach?.(e => e.remove());
   const block = hudBlock();
-  if (block) box.insertAdjacentHTML("beforeend", block);
+  if (block) {
+    box.insertAdjacentHTML("beforeend", block);
+    box.querySelectorAll?.(".exp-hud-herb[data-herb-actor]")?.forEach?.(el => {
+      el.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        globalThis.ExpedicionChult?.openHerbalism?.(el.dataset.herbActor);
+      });
+    });
+    box.querySelectorAll?.(".exp-hud-member[data-actor-id]")?.forEach?.(el => {
+      el.addEventListener("click", () => {
+        const a = game.actors?.get?.(el.dataset.actorId);
+        if (a?.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.(true);
+      });
+    });
+  }
   if (getSetting("replaceTracker")) {
     const btn = root.querySelector?.('[data-action="openTracker"]');
     if (btn && !btn.dataset.expHooked) {
@@ -184,7 +251,7 @@ function relevantActor(actor, changes) {
   const p = party();
   if (p && actor.id === p.id) return !!changes?.flags?.[MODULE_ID] || "system" in (changes ?? {});
   if (!members().some(m => m.id === actor.id)) return false;
-  return changes?.system?.attributes?.exhaustion !== undefined || "img" in (changes ?? {}) || "name" in (changes ?? {});
+  return changes?.system?.attributes?.exhaustion !== undefined || changes?.flags?.[MODULE_ID]?.hamundActive !== undefined || "img" in (changes ?? {}) || "name" in (changes ?? {});
 }
 
 const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id === effect.parent.id);

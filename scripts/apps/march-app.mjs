@@ -5,8 +5,9 @@
  * pueden usarse desde aquí.
  */
 import { activityGuideHTML } from "./activity-guide.mjs";
-import { MARCH_KEYS, campContext, gainsText, marchActivities, rollMarch, rollMarchAbsent } from "../camp.mjs";
+import { MARCH_KEYS, campContext, gainsText, marchActivities, requestActivitiesWithFlash, rollMarch, rollMarchAbsent } from "../camp.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
+import { flashAPI } from "../compat.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
 import { assistTargetOf, describeRole, isAssistRole, marchHelperFor, roleOf, roleOptionsHTML, watchers } from "../day.mjs";
 import { isMeatgrinder } from "../settings.mjs";
@@ -14,7 +15,7 @@ import { chooseRole } from "../march.mjs";
 import { participates } from "../needs.mjs";
 import { castEnhanceAbility, castTravelSpell, enhanceSourcesOf, potionItemsOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getState } from "../state.mjs";
-import { getDay, members } from "../toa.mjs";
+import { getDay, members, travelFlags } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -36,6 +37,7 @@ export class MarchApp extends ApplicationV2 {
     actions: {
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollMarchAbsent: run(() => rollMarchAbsent()),
+      flashMarch: run(() => requestActivitiesWithFlash("march")),
       castEnhance: run(function (ev, t) {
         const row = t.closest(".exp-magic-row");
         const slotSel = row?.querySelector("select[data-enhance-option]");
@@ -154,12 +156,14 @@ export class MarchApp extends ApplicationV2 {
     const s = getState();
     const ctx = campContext(s);
     const gm = game.user.isGM;
+    const lost = travelFlags().lost;
     const open = s.phase === PHASE.IDLE && !s.dawnStep;
     const rolling = s.phase === PHASE.TRAVEL || s.phase === PHASE.CAMP;
     const zone = currentZone();
+    const zoneTxt = zone ? (lost && !gm ? loc("Zone.unknown") : loc(`Zone.${zone.zone}`)) : "—";
     const out = [];
     out.push(`<header class="exp-camp-head exp-march-head"><i class="fa-solid fa-person-hiking"></i><div><h2>${esc(loc("March.Heading", { day: getDay() }))}</h2>`
-      + `<p>${esc(zone ? loc(`Zone.${zone.zone}`) : "—")} · ${esc(loc(`Pace.${s.plan.pace}`))} · ${esc(loc(`Means.${s.plan.means}`))}</p></div></header>`);
+      + `<p>${esc(zoneTxt)} · ${esc(loc(`Pace.${s.plan.pace}`))} · ${esc(loc(`Means.${s.plan.means}`))}</p></div></header>`);
     const mg = isMeatgrinder();
     const baseTarget = s.omu ? (mg ? ctx.rules.meatgrinder.omu : ctx.rules.encounters.omu) : (mg ? ctx.rules.meatgrinder.target : ctx.rules.encounters.target);
     const encTarget = baseTarget + (s.camp?.marchStealth ? 2 : 0);
@@ -201,9 +205,9 @@ export class MarchApp extends ApplicationV2 {
       }
       return `<div class="exp-march-row">${head}${what}<div class="exp-march-tail">${tail}</div></div>`;
     });
-    out.push(`<div class="exp-march-rows">${rows.join("")}</div>`);
+    out.push(`<div class="exp-march-cols"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("March.ColRole"))}</span></div><div class="exp-march-rows">${rows.join("")}</div>`);
     if (gm && rolling && marchActivities(s).some(x => !s.camp?.march?.[x.actor.id])) {
-      out.push(`<div class="exp-actions"><button type="button" class="exp-btn" data-action="rollMarchAbsent" data-tooltip="${esc(loc("Tip.rollMarchAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button></div>`);
+      out.push(`<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashMarch" data-tooltip="${esc(loc("Tip.flashMarch"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}<button type="button" class="exp-btn" data-action="rollMarchAbsent" data-tooltip="${esc(loc("Tip.rollMarchAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button></div>`);
     }
     out.push(this.#potionsHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL));
     out.push(this.#enhanceHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL));
@@ -212,7 +216,12 @@ export class MarchApp extends ApplicationV2 {
     return `<div class="exp-camp exp-march">${out.join("")}</div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) {
+    const top = content.scrollTop;
+    content.innerHTML = result;
+    content.scrollTop = top;
+    requestAnimationFrame(() => { content.scrollTop = top; });
+  }
 
   _onRender() {
     this.element?.querySelectorAll("[data-march-role]").forEach(sel => sel.addEventListener("change", async () => {

@@ -5,7 +5,7 @@
  * Se detecta por el tipo de criatura (también el de la raza de los personajes), sus inmunidades y resistencias,
  * y rasgos u objetos conocidos (en español y en inglés). El DJ puede corregir cada cosa a mano.
  */
-import { MODULE_ID } from "./constants.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
 
 /** Claves del perfil que el DJ puede corregir. */
 export const NEED_KEYS = Object.freeze(["food", "water", "diseaseImmune", "exhaustionImmune", "heatAdapted", "acts"]);
@@ -65,10 +65,27 @@ export function detectNeeds(actor) {
   const mark = (key, value, why) => { out[key] = value; sources[key].push(why); };
   if (!actor) return { ...out, sources };
   const type = creatureType(actor);
-  // Las bestias PNJ (monturas, mascotas, dinosaurios) no hacen actividades ni guardias, salvo que el DJ diga lo contrario.
-  if (actor.type === "npc" && type === "beast") mark("acts", false, game.i18n?.localize?.(CONFIG?.DND5E?.creatureTypes?.beast?.label ?? "beast") ?? "beast");
+  // Los PNJ vienen preparados por defecto (no piden comida, agua ni repelente, y son inmunes a enfermedades,
+  // cansancio y calor). Las bestias PNJ siguen necesitando comida (pienso) y agua, pero no hacen actividades ni guardias.
+  // El DJ puede activar o desactivar cualquier clave manualmente desde «El grupo».
+  if (actor.type === "npc") {
+    if (type === "beast") {
+      const beastLabel = game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.beast?.label ?? "beast") ?? "beast";
+      mark("acts", false, beastLabel);
+      mark("diseaseImmune", true, beastLabel);
+      mark("exhaustionImmune", true, beastLabel);
+      mark("heatAdapted", true, beastLabel);
+    } else {
+      const npcLabel = loc("Needs.NpcPrepared");
+      mark("food", false, npcLabel);
+      mark("water", false, npcLabel);
+      mark("diseaseImmune", true, npcLabel);
+      mark("exhaustionImmune", true, npcLabel);
+      mark("heatAdapted", true, npcLabel);
+    }
+  }
   if (NO_NEEDS_TYPES.has(type)) {
-    const label = game.i18n?.localize?.(CONFIG?.DND5E?.creatureTypes?.[type]?.label ?? type) ?? type;
+    const label = game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.[type]?.label ?? type) ?? type;
     mark("food", false, label); mark("water", false, label); mark("diseaseImmune", true, label);
   }
   if (actor.getFlag?.(MODULE_ID, "noNeeds")) { mark("food", false, "noNeeds"); mark("water", false, "noNeeds"); }

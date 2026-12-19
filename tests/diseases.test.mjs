@@ -58,7 +58,7 @@ assert.deepEqual(stageEffects("dysentery", 3), ["saveDis:con", "speed:-10"]);
 assert.deepEqual(stageEffects("bogRot", 2), ["speed:-10"], "la velocidad: manda la última");
 assert.deepEqual(stageChanges("blinding", 3).statuses, ["blinded"]);
 assert.ok(stageChanges("flyPox", 1).changes.some(c => c.key === "flags.midi-qol.disadvantage.ability.save.str"));
-assert.ok(stageChanges("bogRot", 1).changes.some(c => c.key === "system.attributes.movement.walk" && c.value === "-5"));
+assert.ok(stageChanges("bogRot", 1).changes.some(c => c.key === "system.attributes.movement.speeds.walk" && c.value === "-5"));
 assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["flyPox", "malaria"]);
 assert.deepEqual(exposuresFor("Vegepigmeos"), ["fungal"]);
 assert.deepEqual(exposuresFor("Tiranosaurio"), []);
@@ -73,7 +73,7 @@ assert.equal(exh(ana), 0, "fase 1 de disentería no da agotamiento");
 // Salvaciones: falla → sube y da agotamiento al entrar en 2; por 5 o más, dos fases.
 await D.advanceDisease(ana, "dysentery", { success: false, total: 9, dc: 11 });
 assert.equal(D.diseaseStage(ana, "dysentery"), 2); assert.equal(exh(ana), 1);
-assert.ok(eff(ana, "dysentery").changes.some(c => c.key === "system.attributes.movement.walk"), "fase 2: −10 pies");
+assert.ok(eff(ana, "dysentery").changes.some(c => c.key === "system.attributes.movement.speeds.walk"), "fase 2: −10 pies");
 await D.advanceDisease(ana, "dysentery", { success: false, total: 4, dc: 11 });
 assert.equal(D.diseaseStage(ana, "dysentery"), 4, "fallo por 7: dos fases"); assert.equal(exh(ana), 3);
 await D.advanceDisease(ana, "dysentery", { success: false, total: 1, dc: 11 });

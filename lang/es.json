@@ -64,6 +64,17 @@
       "featsAuto": {
         "Name": "Dotes y rasgos del campamento",
         "Hint": "Chef, Ambrosía y Mantenimiento de constructo: golosinas, comida del descanso corto y mantenimiento con sus fases de desgaste. Apágalo para llevarlo a mano."
+      },
+      "flashAuto": {
+        "Name": "Flash Token Bar automático en salvaciones",
+        "Hint": "Si Flash Token Bar 5e está activo, envía automáticamente las salvaciones de expedición al aparecer la tarjeta (sin pulsar el botón)."
+      },
+      "hamundMeatgrinder": {
+        "Name": "Picadora de carne (Herbolario)",
+        "Hint": "Aplica +2 a las CDs del Herbolario de Hamund y Herbal Medicine (toxicidad, adicciones, venenos y recolección dirigida) de forma independiente o sincronizada con Chult.",
+        "auto": "Automático (según Chult)",
+        "on": "Activada (+2 CD)",
+        "off": "Desactivada"
       }
     },
     "Zone": {
@@ -97,7 +108,11 @@
         "rainWater": "Agua de lluvia",
         "heatWater": "Calor sin lluvia",
         "scorching": "Calor abrasador",
-        "meatgrinder": "Picadora de carne"
+        "meatgrinder": "Picadora de carne",
+        "clearNav": "Cielo despejado",
+        "heavyNav": "Lluvia intensa",
+        "lightHunt": "Huellas en barro (lluvia ligera)",
+        "fogHunt": "Niebla matinal"
       }
     },
     "Weather": {
@@ -120,7 +135,12 @@
         "storm": "El cielo se vuelve verde oscuro en minutos. El viento arranca hojas del tamaño de un escudo y un relámpago parte un árbol cercano.",
         "hot": "No corre ni una brizna de aire. El sudor no se seca y cada paso pesa el doble.",
         "scorching": "El calor es brutal: el aire tiembla sobre el sendero, los insectos callan y hasta los pájaros buscan sombra.",
-        "fog": "Una niebla blanca y espesa se arrastra entre los troncos; hasta media mañana apenas se ve a quien camina delante."
+        "fog": "Una niebla blanca y espesa se arrastra entre los troncos; hasta media mañana apenas se ve a quien camina delante.",
+        "monsoon": "Un viento húmedo de monzón dobla las copas y convierte los senderos en barrizales.",
+        "insects": "Nubes densas de mosquitos y moscas zumban pegajosas bajo el dosel.",
+        "volcanicAsh": "Una llovizna gris de ceniza volcánica flota en el aire caliente.",
+        "oppressiveHeat": "El bochorno no deja correr ni una brizna de aire; el sudor empapa la ropa al instante.",
+        "starryNight": "Al caer la tarde el cielo se abre por completo bajo un manto nítido de estrellas."
       },
       "Effect": {
         "ranged": "Armas a distancia: alcance a la mitad.",
@@ -128,7 +148,36 @@
         "storm": "Tormenta: refugiarse o seguir. A pie, 1 nivel de cansancio y prueba de Constitución CD 10 o otro; no se puede ir por río; orientación con desventaja.",
         "water": "Cada personaje necesita {n} galones de agua hoy.",
         "heat": "Quien no beba lo suyo hace además la salvación de calor extremo.",
-        "fog": "Mañana ligeramente oscurecida: −5 a la Percepción pasiva de los vigías y +2 a la CD de orientación."
+        "fog": "Mañana ligeramente oscurecida: −5 a la Percepción pasiva de los vigías y +2 a la CD de orientación.",
+        "clearNav": "Cielo despejado: buena visibilidad (−2 a la CD de orientación).",
+        "lightHunt": "Lluvia ligera: huellas frescas en el barro (−2 a la CD de cazar).",
+        "heavyNav": "Lluvia intensa: visibilidad reducida (+2 a la CD de orientación).",
+        "hotArmor": "Calor con armadura pesada: quien lleve armadura pesada hace salvación de calor al final del día.",
+        "scorchingArmor": "Calor extremo con armadura media o pesada: +2 a la CD y salvación obligatoria aunque beban agua.",
+        "fogPlus": "Mañana ligeramente oscurecida: −5 a la Percepción pasiva de los vigías, +2 a la CD de orientación y +2 a la CD de cazar.",
+        "aaWet": "Armas Ampliadas: la lluvia moja las armas de pólvora no impermeabilizadas.",
+        "armorPrompt": "Calor y armadura: pregunta a quienes lleven armadura media o pesada si se la quitan durante la marcha (evitan desventaja/penalización en la salvación de CON a cambio de menos CA).",
+        "fireDC": "Campamento: encender fuego exige Supervivencia CD {dc} por la humedad.",
+        "difficultTerrain": "Barro / terreno difícil: a ritmo normal se avanza medio hexágono (5 millas), o mantén 1 hexágono superando Supervivencia CD 13 / marchando a ritmo rápido (-5 Percepción pasiva, +5 CD orientación).",
+        "herbBonus": "Herbolario: la humedad hace brotar hongos y plantas (-{n} a la CD de forrajeo de hierbas).",
+        "herbPenalty": "Herbolario: el calor reseca la flora (+{n} a la CD de forrajeo de hierbas).",
+        "insects": "Insectos: sin repelente, desventaja en pruebas de descanso y riesgo extra de enfermedad tropical.",
+        "volcanicAsh": "Ceniza volcánica: visibilidad reducida; ritmo rápido exige CON CD 11 o tos/fatiga leve.",
+        "starryNight": "Noche estrellada: ventaja en guardia nocturna y orientación al anochecer."
+      },
+      "Event": {
+        "monsoon": "Viento de monzón",
+        "insects": "Enjambre de insectos",
+        "volcanicAsh": "Ceniza volcánica",
+        "oppressiveHeat": "Bochorno opresivo",
+        "starryNight": "Noche despejada"
+      },
+      "Shift": {
+        "fogClears": "Cambio por la tarde: la niebla se disipa y mejora la visibilidad.",
+        "cloudsIn": "Cambio por la tarde: se nubla y cae lluvia ligera.",
+        "downpour": "Cambio por la tarde: la lluvia se vuelve intensa.",
+        "squall": "Cambio por la noche: la tormenta arrecia con rachas fuertes.",
+        "calms": "Cambio por la noche: el temporal amaina a llovizna."
       }
     },
     "Dir": {
@@ -215,7 +264,14 @@
       "CacheFallbackName": "Alijo abandonado",
       "Subtables": "Subtablas",
       "TreasureRoll": "Botín",
-      "StatueBoneFallback": "Nada de valor (encuentran joyería de hueso sin valor)."
+      "StatueBoneFallback": "Nada de valor (encuentran joyería de hueso sin valor).",
+      "Cat": {
+        "battle": "Batalla",
+        "cache": "Alijo",
+        "exploration": "Exploración"
+      },
+      "AALoot": "Botín (Armas Ampliadas)",
+      "AAMissing": "El módulo Armas y Armaduras Ampliadas no está activo."
     },
     "Log": {
       "dawn": "Amanece el día {day} en {zone}.",
@@ -259,7 +315,8 @@
       "diseaseRelapse": "{name} recae: {disease}.",
       "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación).",
       "careEdited": "El DJ corrige los cuidados de {n} enfermedad(es).",
-      "treatmentLost": "{name} pierde el tratamiento de {disease}: no hubo descanso largo, así que no hay salvación esta mañana."
+      "treatmentLost": "{name} pierde el tratamiento de {disease}: no hubo descanso largo, así que no hay salvación esta mañana.",
+      "aaWet": "La lluvia ha mojado {n} arma(s) de pólvora del grupo."
     },
     "Card": {
       "Weather": {
@@ -344,7 +401,8 @@
       "NavPreview": "Orientación estimada: CD {dc}",
       "NavPreviewCarto": "Cartógrafo {n}",
       "NavPreviewRevisit": "Ventaja (hexágono visitado)",
-      "NavPreviewStorm": "Desventaja (tormenta)"
+      "NavPreviewStorm": "Desventaja (tormenta)",
+      "TestDay": "Día de prueba"
     },
     "Phase": {
       "dawn": "Amanecer",
@@ -369,7 +427,8 @@
       "findWater": "Busca agua",
       "explore": "Busca alijos",
       "herbs": "Recoge hierbas",
-      "assist": "Ayuda: {what}"
+      "assist": "Ayuda: {what}",
+      "forageFeed": "Busca pienso"
     },
     "Pace": {
       "slow": "Lento",
@@ -406,10 +465,13 @@
         "catchers": "Recolectores de lluvia: 2 galones por pulgada de lluvia, hasta 8 cada uno.",
         "canoes": "Canoas del grupo.",
         "incense": "Bloques de incienso repelente. Se enciende uno al acampar: arde 8 horas y protege todo el campamento.",
-        "feed": "Libras de pienso para los animales del grupo (bestias). Comen pienso según su tamaño; si falta, comen comida normal, el doble."
+        "feed": "Libras de pienso para los animales del grupo (bestias). Comen pienso según su tamaño; si falta, comen comida normal, el doble.",
+        "tinderbox": "Yesqueros de la reserva del grupo. En lluvia intensa, tormenta o monzón evitan +3 CD al fuego; quemar extra baja -2 CD cada uno (máx. -4)."
       },
       "incense": "Incienso",
-      "feed": "Pienso"
+      "feed": "Pienso",
+      "LoadedRaw": "({n} gal sin hervir)",
+      "tinderbox": "Yesqueros"
     },
     "Camp": {
       "Title": "Campamento",
@@ -448,7 +510,8 @@
         "hunt": "Caza al paso",
         "findWater": "Buscar agua de día",
         "explore": "Buscar alijos de día",
-        "herbs": "Hierbas de día"
+        "herbs": "Hierbas de día",
+        "forageFeed": "Buscar pienso de día"
       },
       "MarchHow": {
         "dis": "con desventaja",
@@ -475,7 +538,53 @@
       "SickMany": "{n} enfermos",
       "Sickroom": "Abrir la clínica (Enfermedades)",
       "BrewPotions": "Pociones",
-      "BrewRemedies": "Remedios para el grupo"
+      "BrewRemedies": "Remedios para el grupo",
+      "WaterReserve": "Reserva de agua: {water} gal potables · {raw} gal sin hervir",
+      "WaterCap": "Capacidad: {used}/{cap} gal",
+      "WaterWillPurify": "Se purificará al resolver",
+      "WaterNeedsPurify": "Sin purificar",
+      "FillWaterBtn": "Llenar barril",
+      "FillWaterHint": "Añade agua limpia o sucia a la reserva desde un barril o recipiente del grupo.",
+      "FillWaterTitle": "Llenar barril o recipiente",
+      "FillWaterDesc": "Elige el recipiente, cuántos galones se llenan y si el agua está limpia o sucia (para hervirla o purificarla luego).",
+      "FillWaterSource": "Recipiente",
+      "FillWaterCustom": "Cantidad libre (galones)",
+      "FillWaterGallons": "Galones",
+      "FillWaterKind": "Estado del agua",
+      "FillWaterOptDirty": "Agua sucia / sin hervir (para purificar)",
+      "FillWaterOptClean": "Agua limpia / potable",
+      "FillWaterSubmit": "Añadir a la reserva",
+      "FillWaterParty": "El grupo",
+      "FillWaterGeneric": "recipiente",
+      "WaterDirty": "agua sucia / sin hervir",
+      "WaterClean": "agua limpia",
+      "FillWaterLog": "{who} llenó {item}: +{n} gal de {kind}.",
+      "PendingOne": "Falta 1 miembro por tirar su actividad de campamento.",
+      "PendingMany": "Faltan {n} miembros por tirar su actividad de campamento.",
+      "SickUnattendedOne": "Enfermo sin atender esta noche: {names}.",
+      "SickUnattendedMany": "Enfermos sin atender esta noche: {names}.",
+      "Feed": "{n} lb de pienso",
+      "GainsFeed": "+{n} lb de pienso",
+      "NeedsTitle": "Necesidades de hoy (necesario / disponible):",
+      "NeedWater": "Agua: {need} / {have} gal",
+      "NeedWaterHint": "Galones de agua potable que necesita el grupo hoy frente a lo disponible (reserva + ganado hoy + magia).",
+      "NeedFood": "Comida: {need} / {have} lb",
+      "NeedFoodHint": "Libras de comida que necesita el grupo hoy frente a lo disponible (reserva + ganado hoy + magia).",
+      "NeedFeed": "Pienso: {need} / {have} lb",
+      "NeedFeedHint": "Libras de pienso para los animales hoy frente a lo disponible (reserva + buscado hoy).",
+      "NeedRepel": "Ungüento: {have} ({need}/día)",
+      "NeedRepelHint": "Aplicaciones de ungüento repelente disponibles frente a los miembros que lo necesitan cada mañana.",
+      "NeedIncense": "Incienso: {have} blq",
+      "NeedIncenseHint": "Bloques de incienso repelente disponibles para las noches de descanso largo.",
+      "SecParty": "Actividades y guardias",
+      "SecNight": "Vigilancia e incienso",
+      "SecSummary": "Balance y cierre del campamento",
+      "ColMember": "Miembro",
+      "ColActivity": "Actividad",
+      "ColResult": "Resultado",
+      "ColWatch": "Guardia",
+      "FlashNone": "No hay tiradas pendientes que pedir con Flash Token Bar.",
+      "AutoWatches": "Auto-asignar"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -491,7 +600,9 @@
       "cook": "Cocinar golosinas",
       "cookAmbrosia": "Preparar ambrosía dichosa",
       "brew": "Destilar poción menor",
-      "nurse": "Cuidar enfermos"
+      "nurse": "Cuidar enfermos",
+      "forageFeed": "Buscar pienso",
+      "shelter": "Refugio y fuego"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -539,7 +650,8 @@
       "blindingCure": "Ceguera de la jungla (repetición)",
       "Remedy": "+1d4 del remedio",
       "AdvantageTreated": "con ventaja (tratada en la clínica)",
-      "AdvantageNursed": "con ventaja (cuidados de anoche)"
+      "AdvantageNursed": "con ventaja (cuidados de anoche)",
+      "RollFlash": "Pedir con Flash"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -558,7 +670,9 @@
       "RawDrinkers": "Bebieron sin hervir",
       "AllFed": "Todos comen y beben lo que necesitan.",
       "FreshSpoiledLabel": "Comida fresca que se estropea",
-      "FreshSpoiled": "{n} lb (lo cazado y recogido no se guarda)"
+      "FreshSpoiled": "{n} lb (lo cazado y recogido no se guarda)",
+      "WaterOverflowLabel": "Capacidad de agua",
+      "WaterOverflow": "Sobran {over} gal respecto a la capacidad del grupo ({cap} gal)"
     },
     "Diary": {
       "Title": "Diario de la expedición",
@@ -702,7 +816,11 @@
         "cartographer": "Cartógrafo",
         "rainWater": "Agua con lluvia",
         "heatWater": "Agua con calor",
-        "scorchingForage": "Forrajeo con calor abrasador"
+        "scorchingForage": "Forrajeo con calor abrasador",
+        "clearNav": "Cielo despejado (orientación)",
+        "heavyNav": "Lluvia intensa (orientación)",
+        "lightHunt": "Lluvia ligera (cazar)",
+        "fogHunt": "Niebla matinal (cazar)"
       },
       "Weather": "Clima, agua y comida",
       "Storm": "Tormenta con lluvia intensa (≤ en d100)",
@@ -735,7 +853,7 @@
         "stormForage": "Tormenta: forrajear y cazar con desventaja",
         "campInspiration": "Un 20 natural en el campamento da inspiración",
         "magicItems": "Jarras mágicas del grupo (agua infinita, alquímica) en la cena",
-        "navHelp": "Ayuda al orientador (+1d6, + competencia en Supervivencia)",
+        "navHelp": "Ayuda al orientador (dado escalable según Supervivencia)",
         "marchForage": "Forrajear en marcha (con desventaja)",
         "freshFood": "La comida cazada, pescada o forrajeada no se guarda",
         "altGoodberry": "Bayas del bien (alternativa): hay que buscar bayas frescas; se lanza desde la actividad",
@@ -753,7 +871,11 @@
         "diseaseFungal": "Enfermedad: podredumbre fúngica (ruinas y hongos)",
         "diseaseFlyPox": "Enfermedad: viruela de mosca (insectos gigantes)",
         "diseaseBlinding": "Enfermedad: ceguera de la jungla (agua sucia y mordeduras)",
-        "nurseSick": "Actividad «Cuidar enfermos» (ventaja en las salvaciones de enfermedad de la mañana)"
+        "nurseSick": "Actividad «Cuidar enfermos» (ventaja en las salvaciones de enfermedad de la mañana)",
+        "weatherEffects": "Efectos tácticos del clima (armadura en calor, visibilidad, barro)",
+        "aaWetPowder": "Armas Ampliadas: la lluvia intensa y tormenta mojan la pólvora",
+        "hamundHerbs": "Hierbas de Hamund (247 hierbas por bioma en forrajeo y alijos)",
+        "hamundToxicity": "Toxicidad de hierbas (salv. CON CD 10 + 5 × hierbas si hay otra activa)"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -771,7 +893,14 @@
         "profMod": "Sólo competentes (mod +2→1d4 … +5→1d10)",
         "legacy": "Clásico (1d6, o 1d6 + BC si competente)",
         "fixed": "Fijo (1d6)"
-      }
+      },
+      "Export": "Exportar",
+      "Import": "Importar",
+      "ExportOk": "Reglas exportadas en JSON.",
+      "ImportOk": "Reglas importadas correctamente.",
+      "ImportBad": "El archivo o JSON de reglas no es válido.",
+      "ImportTitle": "Importar reglas de expedición",
+      "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json."
     },
     "Hud": {
       "Zone": "Zona",
@@ -797,7 +926,19 @@
       "Less": "menos de 1 día",
       "Incubating": "Incuba {disease} (síntomas el día {day})",
       "Treated": "tratada: ventaja",
-      "Remedy": "remedio: +1d4"
+      "Remedy": "remedio: +1d4",
+      "RepLow": "Repelente bajo ({rep} ung. · {inc} inc.)",
+      "FeedLow": "Pienso: {n} lb ({d} d)",
+      "FeedOut": "Sin pienso ({n} lb)",
+      "Feed": "{n} lb pienso · {d} d",
+      "HeatArmor": "Armadura en calor: hace salvación de calor al final del día",
+      "WetPowder": "Pólvora mojada ({n})",
+      "HerbActive": "Hierba activa: {herb}",
+      "Tinderbox": "Yesq. {n}",
+      "Shelter": "Ref.",
+      "Fire": "Fuego",
+      "StreakFlooding": "Inund. ({n}d)",
+      "StreakDrought": "Sequía ({n}d)"
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult"
@@ -845,7 +986,9 @@
       "acts": {
         "yes": "Hace actividades (marcha, campamento y guardias)",
         "no": "No participa: sin actividades ni guardias"
-      }
+      },
+      "NpcPrepared": "PNJ preparado",
+      "WoundsTip": "{n} herida(s) grave(s) activa(s): {list}. Clic para abrir la clínica."
     },
     "Magic": {
       "Title": "Magia de supervivencia",
@@ -914,7 +1057,11 @@
       },
       "TravelActive": {
         "passWithoutTrace": "Pasar sin rastro activo ({name}): +2 al umbral de encuentros diurnos."
-      }
+      },
+      "CreateWaterAsk": "Se crean {n} gal de agua limpia. ¿Dónde van?",
+      "CreateWaterServe": "Servir ahora (cena y reserva común)",
+      "CreateWaterBarrel": "Llenar un barril o recipiente",
+      "InContainer": "en {item}"
     },
     "Transfer": {
       "Title": "Cargar desde los inventarios",
@@ -931,7 +1078,8 @@
         "repellent": "1 frasco = {n} aplicaciones (o las que le queden)",
         "count": "sólo se cuenta (se queda)",
         "incense": "1 bloque = 1 noche",
-        "feed": "sus libras (10 por unidad si no pesa)"
+        "feed": "sus libras (10 por unidad si no pesa)",
+        "tinderbox": "Se mueven a la reserva común del grupo para encender fuegos."
       },
       "Totals": "En total: {food} lb de comida, {water} gal de agua, {repellent} de repelente, {catchers} recolectores, {canoes} canoas.",
       "Load": "Cargar lo marcado",
@@ -945,7 +1093,10 @@
       "NothingBack": "No hay nada que devolver (o no hay recipientes vacíos para el agua).",
       "Returned": "Devuelto a los inventarios: {food} lb de comida y {water} gal de agua.",
       "RationName": "Raciones (1 día)",
-      "RationHint": "Comida seca para un día: carne curada, fruta seca, galletas y frutos secos."
+      "RationHint": "Comida seca para un día: carne curada, fruta seca, galletas y frutos secos.",
+      "WaterClean": "Agua limpia",
+      "WaterDirty": "Agua sucia",
+      "BackPartial": "parcial"
     },
     "Days": {
       "Title": "Día corregido",
@@ -1038,26 +1189,33 @@
       "Storm": "con desventaja por la tormenta",
       "Day": {
         "navigate": "Tira para no perderse. Lo eliges en el panel del DM.",
-        "help": "Suma 1d6 a la tirada de orientación (1d6 + competencia si es competente en Supervivencia). Sólo cuenta el que más suma.",
+        "help": "Suma un dado escalable según su bono total de Supervivencia (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Sólo una persona puede tomar este rol.",
         "map": "−{n} a la CD de orientación de hoy; si es competente en Supervivencia, resta además su bonificador de competencia.",
         "watch": "Vigila mientras caminan: su Percepción pasiva cuenta para ver venir los encuentros.",
-        "none": "Camina sin más. No cansa."
+        "none": "Camina sin más. No cansa.",
+        "helpModes": {
+          "total": "Suma un dado escalable según su bono total de Supervivencia (+2→1d4, +4→1d6, +6→1d8, +8→1d10). Sólo una persona puede tomar este rol.",
+          "profMod": "Sólo competentes en Supervivencia: suma un dado según su mod. de Sabiduría (+2→1d4, +3→1d6, +4→1d8, +5→1d10). Sólo una persona puede tomar este rol.",
+          "legacy": "Suma 1d6 a la tirada de orientación (1d6 + competencia si es competente en Supervivencia). Sólo una persona puede tomar este rol.",
+          "fixed": "Suma 1d6 fijo a la tirada de orientación. Sólo una persona puede tomar este rol."
+        }
       },
       "Act": {
         "hunt": "2d6 + Sab lb de comida{bonus}.",
         "fish": "1d6 + Sab lb de comida{bonus}. Con aparejos de pesca, con ventaja.",
-        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir.",
+        "forage": "1d6 + Sab lb de comida y 1d6 + Sab galones de agua sin hervir. Con Herbolario activo, además tira hierbas del bioma (16–20: 1 común; 21+: 1 común + 1 rara), hierbas silvestres de Medicina Herbal, 35 % de hallar 1 ingrediente de Medica Plantarum y, con Boticario/Códice, 1d6 + Sab lb de hierbas medicinales.",
         "findWater": "2d6 + Sab galones de agua (potable si llueve; si no, sin hervir).",
         "camp": "Hierve el agua sin hervir para que se pueda beber.",
         "explore": "Si lo consigue, 1d20 ≥ {cache}: encuentra un alijo (con ventaja si es competente en la habilidad con la que buscó).",
-        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves).",
+        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves). Para hierbas de bioma (Hamund, Barovia), Medicina Herbal y Medica Plantarum usa Forrajear o la ventana del Herbolario.",
         "goodberry": "Sólo con el conjuro preparado y un espacio. Si encuentra bayas frescas, lanza el conjuro: 10 bayas (un día de comida cada una; se pasan en 24 horas). Si falla, no gasta nada. Con un 1 natural, lanza el conjuro sobre «bayas» malas: el DM sabrá qué son.",
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
         "cook": "Sólo con la dote Chef o Ambrosía y sus útiles. Una hora de trabajo: tantas golosinas como su bonificador de competencia (acción adicional: PG temporales). Se estropean al amanecer. Al terminar el descanso largo salen otras solas, que duran hasta acampar.",
         "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas). Sin la clínica de Heridas Graves, también el remedio de cada enfermedad del grupo (como una poción menor).",
         "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo.",
-        "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase."
+        "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase.",
+        "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
@@ -1120,7 +1278,12 @@
       "rollMarchAbsent": "Tira las actividades de día pendientes de personajes sin jugador conectado.",
       "castEnhance": "Lanza Potenciar característica sobre el compañero elegido.",
       "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)",
-      "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo."
+      "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo.",
+      "flashCamp": "Pide las tiradas de campamento pendientes a los jugadores con Flash Token Bar",
+      "flashMarch": "Pide las tiradas de marcha pendientes a los jugadores con Flash Token Bar",
+      "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
+      "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
+      "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM)."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -1246,7 +1409,11 @@
         "warn": "Faltan pociones en el compendio de objetos (Arreglar lo rellena)."
       },
       "hgCare": "sí, con las enfermedades en su clínica",
-      "hgOld": "sí, pero sin la clínica de enfermedades (hace falta la 3.9 o posterior)"
+      "hgOld": "sí, pero sin la clínica de enfermedades (hace falta la 3.9 o posterior)",
+      "aa": "Armas y Armaduras Ampliadas",
+      "aaOn": "activo (alijos y botín de Chult integrados)",
+      "ftb": "Flash Token Bar 5e",
+      "ftbOn": "activo (peticiones de salvación integradas)"
     },
     "Route": {
       "Label": "Destino",
@@ -1389,7 +1556,8 @@
       "Status": "Umbral de encuentro: {target}+ · {watch}",
       "StatusWatch": "Mejor vigía: Perc. pasiva {n}",
       "StatusNoWatch": "Sin vigías asignados",
-      "StatusNoSurprise": "Sin sorpresa"
+      "StatusNoSurprise": "Sin sorpresa",
+      "ColRole": "Rol en la marcha"
     },
     "Why": {
       "storm": "tormenta",
@@ -1576,7 +1744,8 @@
       "Launch": "Lanzar encuentro",
       "OpenCache": "Abrir alijo",
       "Launched": "Encuentro lanzado al chat: {name}",
-      "GmOnly": "Solo visible para el DM (prueba)"
+      "GmOnly": "Solo visible para el DM (prueba)",
+      "ModHint": "Modificador de amenaza en esta tabla: +{n} al d100."
     },
     "Remedy": {
       "Rule": "Tómalo antes de la salvación de la mañana: +1d4 a la próxima salvación contra {disease}. Sólo uno a la vez por enfermedad. Para dárselo a otro, márcalo como objetivo antes de usarlo (o dáselo desde la clínica de Heridas Graves).",
@@ -1621,6 +1790,126 @@
         "Name": "Infusión de loto azul",
         "Desc": "Pétalos secos de loto azul de los lagos de Chult. Despeja la cabeza de la fiebre de la bruma."
       }
+    },
+    "Hamund": {
+      "Title": "Herbolario de Hamund",
+      "Character": "Personaje:",
+      "Tab": {
+        "forage": "Forrajear / Buscar",
+        "use": "Usar / Tinturas",
+        "catalog": "Catálogo A–Z",
+        "shop": "Mercader Harry",
+        "apothecary": "Boticario",
+        "medica": "Medica Plantarum"
+      },
+      "BiomeLabel": "Bioma:",
+      "Biome": {
+        "arctic": "Ártico",
+        "cave": "Cuevas",
+        "coast": "Costa / Río / Lago",
+        "desert": "Desierto / Páramo",
+        "forest": "Bosque / Jungla",
+        "grassland": "Pradera",
+        "mountain": "Montaña",
+        "swamp": "Pantano",
+        "barovia": "Barovia"
+      },
+      "Common": "Común",
+      "Rare": "Rara",
+      "ForageButton": "Forrajear (Supervivencia)",
+      "ForageHint": "16–20: 1 hierba común del bioma · 21+: 1 común + 1 rara. (También automático al forrajear en Marcha/Campamento).",
+      "PickTitle": "Recolección dirigida (Picking — CD 25, 8 h en tiempo libre)",
+      "PickButton": "Buscar hierba (CD 25)",
+      "PickHint": "Si fallas, esa hierba no se encuentra en la zona hasta viajar un día completo.",
+      "ActiveLabel": "Hierba activa",
+      "None": "Ninguna",
+      "NextToxDC": "Próx. CD toxicidad",
+      "NoHerbs": "Este personaje no tiene hierbas de Hamund en su inventario.",
+      "UseBtn": "Usar",
+      "BrewBtn": "Tintura ({cost} po)",
+      "BrewHint": "Destilar tintura (1 semana de trabajo, requiere útiles de alquimista, {cost} po).",
+      "MonaBtn": "Mona ({cost} po)",
+      "MonaHint": "Encargar tintura a Mona (1 día, +20 % coste: {cost} po).",
+      "AllBiomes": "Todos los biomas",
+      "SearchPlaceholder": "Buscar hierba (español, inglés o efecto)…",
+      "GiveBtn": "Dar",
+      "NoActor": "No hay ningún personaje disponible.",
+      "ForageSuccess": "{name} saca {total} en Supervivencia y encuentra: {herbs}.",
+      "ForageFail": "{name} saca {total} en Supervivencia y no encuentra hierbas especiales.",
+      "PickSuccess": "{name} saca {total} (CD 25) y encuentra: {herb}.",
+      "PickFail": "{name} saca {total} (CD 25) y no halla {herb} en la zona (debe viajar un día).",
+      "UseOk": "{name} usa {herb}.",
+      "ToxFail": "¡Sobrecarga herbal! {name} falla la salvación de CON ({total} vs CD {dc}): {herb} se desperdicia, termina el efecto activo y queda Envenenado 1 h.",
+      "NoGold": "Falta oro: necesitas {cost} po (tienes {gp} po).",
+      "BrewOk": "Destilada {name} por {cost} po ({days} días).",
+      "GiveOk": "Entregada {herb} a {name}.",
+      "ShopIntro": "Harry Holderhek vende hierbas de su Bolsa de especias de contención. Oro del personaje:",
+      "ShopDiscount": "Mencionar a Hamund (−20 % en hierbas raras)",
+      "BuyOk": "{name} compró {herb} a Harry Holderhek por {cost} po.",
+      "ReadFull": "Ver descripción y reglas completas",
+      "EffectLabel": "Efecto",
+      "ClearActive": "Limpiar",
+      "GoldLabel": "Oro",
+      "ApothLabel": "Boticario",
+      "CodexLabel": "Códice",
+      "ApothDCLabel": "CD Boticario",
+      "MedHerbsLabel": "Hierbas medicinales",
+      "Yes": "Sí",
+      "No": "No",
+      "PayWithHerbs": "Pagar con hierbas medicinales (5 po/lb)",
+      "PoulticeBtn": "Cataplasma (−1 lb)",
+      "PoulticeOk": "{name} prepara un cataplasma (equivale a 1 uso de botiquín). Quedan {left} lb de hierbas medicinales.",
+      "ApothHint": "Los objetos de Medicina Herbal se combinan con Hamund: el Códice reduce a la mitad el coste (≤ 50 po), Boticario permite lotes ×2 y aplica su CD (8 + BC + INT).",
+      "IngredientLabel": "Ingrediente",
+      "BatchHint": "Crear lote de 2 (dote Boticario)",
+      "CodexHint": "Crear a mitad de coste en descanso largo (Códice)",
+      "NoMedHerbs": "Faltan hierbas medicinales ({have}/{need} lb).",
+      "CraftHmOk": "Fabricado {qty}× {name} ({cost} po).",
+      "MeatgrinderLabel": "Picadora",
+      "MeatgrinderOnBadge": "Picadora (+2 CD)",
+      "Rarity": {
+        "common": "Común",
+        "uncommon": "Poco común",
+        "rare": "Rara",
+        "veryRare": "Muy rara",
+        "legendary": "Legendaria"
+      },
+      "MP": {
+        "Biome": {
+          "alpine": "Alpino",
+          "coastal": "Costero",
+          "desert": "Desierto",
+          "freshwater": "Agua dulce",
+          "grassland": "Pradera",
+          "marine": "Marino",
+          "temperateForest": "Bosque templado",
+          "tropicalForest": "Selva tropical",
+          "urban": "Urbano",
+          "tundra": "Tundra"
+        },
+        "ForageBtn": "Forrajear botánica (Naturaleza)",
+        "ForageHint": "{c}+: común · {u}+: común y poco común · {r}+: cualquier rareza (1 h). Regla opcional: los ingredientes ya encontrados bajan 1 nivel de rareza.",
+        "ForageOk": "{name} saca {total} en Naturaleza y recolecta {item} (1 unidad).",
+        "ForageFail": "{name} saca {total} en Naturaleza; encuentra plantas pero ninguna útil para pociones.",
+        "Notebook": "Cuaderno",
+        "DecipherChance": "Descifrado",
+        "Pouch": "Ingredientes",
+        "NoIngredients": "Sin ingredientes de Medica Plantarum",
+        "SearchPlaceholder": "Buscar fórmula o efecto...",
+        "Standard": "Estándar",
+        "Ingredients": "Ingredientes",
+        "Missing": "Falta",
+        "CraftBtn": "Elaborar (1 h)",
+        "CopyBtn": "Copiar al cuaderno",
+        "DecipherBtn": "Descifrar ({pct}%)",
+        "UnlockTip": "Desbloquear receta directamente (DJ)",
+        "LearnOk": "{name} añade «{recipe}» a su Cuaderno de Herbolario.",
+        "LearnFail": "Fallo al descifrar «{recipe}» ({rolled} vs <{target}%).",
+        "CraftOk": "{name} elabora {recipe} (1 h).",
+        "FilterAll": "Todas las fórmulas",
+        "FilterKnown": "En mi cuaderno"
+      },
+      "EmptyCatalog": "El catálogo de herbolario está vacío."
     }
   }
 }

@@ -8,6 +8,7 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
+import { aeChange } from "./compat.mjs";
 import { DAWN_AFTER_REST, DAWN_STEPS_EXTRA, END_DAY_STEPS } from "./day.mjs";
 import { getSetting } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
@@ -141,7 +142,7 @@ export async function cookTreats(actor, when = "night") {
   const actId = foundry.utils.randomID(), effId = foundry.utils.randomID();
   const desc = loc(amb ? "Treat.DescAmbrosia" : "Treat.DescChef", { hp, cook: actor.name });
   const effect = { _id: effId, name: loc("Treat.FearName"), img: IMG.ambrosia, transfer: false, disabled: false,
-    changes: [{ key: "system.traits.ci.value", mode: 2, value: "frightened", priority: null }],
+    changes: [aeChange("system.traits.ci.value", "add", "frightened")],
     duration: { seconds: EIGHT_HOURS }, description: loc("Treat.FearHint"), flags: { [MODULE_ID]: { ambrosiaFear: true } } };
   const [item] = await actor.createEmbeddedDocuments("Item", [{
     name: loc(amb ? "Treat.NameAmbrosia" : "Treat.NameChef", { name: actor.name }), type: "consumable", img: IMG[c.kind],
@@ -335,11 +336,11 @@ export function setMaintainer(constructId, maintainerId) { return asGM("campMain
 
 /** Los cambios del desgaste en cada fase (cada fase sustituye a la anterior; la 6 es como la 5 y además muere). */
 export function wearChanges(n) {
-  const f = Math.min(n, 5), out = [{ key: "system.attributes.ac.bonus", mode: 2, value: `-${f}`, priority: null }];
-  if (f >= 2) out.push({ key: "system.attributes.movement.speeds.walk", mode: 2, value: `-${5 * (f - 1)}`, priority: null });
-  if (f >= 3) for (const a of ["str", "dex"]) out.push({ key: `system.abilities.${a}.check.roll.mode`, mode: 2, value: "-1", priority: null });
-  if (f >= 4) for (const a of ["str", "dex"]) out.push({ key: `system.abilities.${a}.save.roll.mode`, mode: 2, value: "-1", priority: null });
-  if (f >= 5) out.push({ key: "flags.midi-qol.disadvantage.attack.all", mode: 0, value: "1", priority: null });
+  const f = Math.min(n, 5), out = [aeChange("system.attributes.ac.bonus", "add", `-${f}`)];
+  if (f >= 2) out.push(aeChange("system.attributes.movement.speeds.walk", "add", `-${5 * (f - 1)}`));
+  if (f >= 3) for (const a of ["str", "dex"]) out.push(aeChange(`system.abilities.${a}.check.roll.mode`, "add", "-1"));
+  if (f >= 4) for (const a of ["str", "dex"]) out.push(aeChange(`system.abilities.${a}.save.roll.mode`, "add", "-1"));
+  if (f >= 5) out.push(aeChange("flags.midi-qol.disadvantage.attack.all", "custom", "1"));
   return out;
 }
 

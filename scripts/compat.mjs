@@ -13,11 +13,37 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { log } from "./state.mjs";
 import { JUNGLE_DISEASES, stageEffects } from "./data/diseases.mjs";
+import { hamundRollState } from "./data/hamund-effects.mjs";
+
+const AE_MODES = { custom: 0, multiply: 1, add: 2, downgrade: 3, upgrade: 4, override: 5 };
+export const aeChange = (key, type, value, priority = null) => (Number(globalThis.game?.release?.generation) || 14) >= 14
+  ? { key, type, value: String(value), priority }
+  : { key, mode: AE_MODES[type] ?? 2, value: String(value), priority };
 
 export const IH = "inspiracion-heroica";
 export const MIDI = "midi-qol";
 export const AC5E = "automated-conditions-5e";
 export const HG = "heridas-graves";
+export const AA = "armas-ampliadas";
+export const FTB = "flash-rolls-5e";
+export const flashAPI = () => (active(FTB) ? (game.modules?.get?.(FTB)?.api ?? globalThis.FlashAPI ?? null) : null);
+
+/** Moja las armas de pólvora de Armas Ampliadas durante lluvia intensa o tormenta (respeta impermeabilización). */
+export async function wetBlackpowderParty(actors) {
+  const api = active(AA) ? globalThis.ArmasAmpliadas : null;
+  if (!api?.setWet) return 0;
+  let n = 0;
+  for (const actor of actors ?? []) {
+    for (const it of actor?.items ?? []) {
+      const props = it.system?.properties;
+      const isPowder = props instanceof Set ? props.has("aaBlackpowder") : Array.isArray(props) && props.includes("aaBlackpowder");
+      if (!isPowder || it.getFlag?.(AA, "wet")) continue;
+      const res = await api.setWet(it, true);
+      if (res !== false) n++;
+    }
+  }
+  return n;
+}
 export const AF = "afortunado";
 
 /** ¿Está activo el módulo? */
@@ -114,13 +140,33 @@ function actorOfRoll(config) {
   return s?.actor ?? s?.item?.actor ?? s?.parent?.actor ?? null;
 }
 
-/** Gancho `dnd5e.preRoll…`: con Midi-QOL lo hacen sus flags (van en el efecto); sin Midi, se pone aquí. */
-const disadvantageHook = (type) => (config) => {
+/** Gancho `dnd5e.preRoll…` / `postBuild…RollConfig`: con Midi-QOL lo hacen sus flags; sin Midi, se pone aquí (compatible con AC5e y Nik's). */
+const disadvantageHook = (type) => (process, rollCfg = null) => {
   try {
     if (active(MIDI)) return;
-    if (!diseaseDisadvantage(actorOfRoll(config), type, { ability: config?.ability ?? null, skill: config?.skill ?? null })) return;
-    config.disadvantage = true;
-    for (const r of config.rolls ?? []) r.options = { ...(r.options ?? {}), disadvantage: true };
+    const cfg = rollCfg && typeof rollCfg === "object" ? rollCfg : process;
+    const subj = process?.subject ? process : (process?.config?.subject ? process.config : cfg);
+    const actor = actorOfRoll(subj) ?? actorOfRoll(cfg);
+    const ability = subj?.ability ?? cfg?.ability ?? null;
+    const skill = subj?.skill ?? cfg?.skill ?? null;
+    const disDisease = diseaseDisadvantage(actor, type, { ability, skill });
+    const hr = hamundRollState(actor, type, { ability, skill });
+    const wantAdv = hr.adv && !hr.noAdvDis;
+    const wantDis = (disDisease || hr.dis) && !hr.noAdvDis;
+    if (!wantAdv && !wantDis && !hr.noAdvDis) return;
+    const setFlag = (key, val) => {
+      if (cfg && typeof cfg === "object") {
+        cfg[key] = val;
+        if (cfg.options && typeof cfg.options === "object") cfg.options[key] = val;
+        for (const r of cfg.rolls ?? []) r.options = { ...(r.options ?? {}), [key]: val };
+      }
+      if (process && process !== cfg && typeof process === "object") process[key] = val;
+    };
+    if (hr.noAdvDis) { setFlag("advantage", false); setFlag("disadvantage", false); }
+    else {
+      if (wantAdv) setFlag("advantage", true);
+      if (wantDis) setFlag("disadvantage", true);
+    }
   } catch (err) { console.warn(`${MODULE_ID} | enfermedad`, err); }
 };
 
@@ -132,4 +178,11 @@ export function initCompat() {
   Hooks.on("dnd5e.preRollSkill", disadvantageHook("skill"));
   Hooks.on("dnd5e.preRollSavingThrow", disadvantageHook("save"));
   Hooks.on("dnd5e.preRollAttack", disadvantageHook("attack"));
+  Hooks.on("dnd5e.preRollAttackV2", disadvantageHook("attack"));
+  Hooks.on("dnd5e.postBuildAbilityCheckRollConfig", disadvantageHook("check"));
+  Hooks.on("dnd5e.postBuildSkillRollConfig", disadvantageHook("skill"));
+  Hooks.on("dnd5e.postBuildSavingThrowRollConfig", disadvantageHook("save"));
+  Hooks.on("dnd5e.postBuildAttackRollConfig", disadvantageHook("attack"));
+  Hooks.on("dnd5e.preRollConcentration", disadvantageHook("concentration"));
+  Hooks.on("dnd5e.postBuildConcentrationRollConfig", disadvantageHook("concentration"));
 }

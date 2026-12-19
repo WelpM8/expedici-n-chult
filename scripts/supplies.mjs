@@ -3,7 +3,9 @@
  * Se guarda en el actor Grupo. Necesidades de agua y comida de cada miembro.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
+import { card, postCard } from "./chat.mjs";
 import { PANEL_SECTIONS } from "./apps/panel.mjs";
+import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
 import { members, party } from "./toa.mjs";
@@ -11,8 +13,8 @@ import { weatherEffects } from "./weather.mjs";
 import { needsProfile } from "./needs.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
-export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes"]);
-const ICONS = { water: "fa-solid fa-droplet", raw: "fa-solid fa-bacteria", food: "fa-solid fa-drumstick-bite", feed: "fa-solid fa-wheat-awn", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat" };
+export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
+const ICONS = { water: "fa-solid fa-droplet", raw: "fa-solid fa-bacteria", food: "fa-solid fa-drumstick-bite", feed: "fa-solid fa-wheat-awn", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat", tinderbox: "fa-solid fa-fire-burner" };
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const round = (n) => Math.round(n * 100) / 100;
 
@@ -109,5 +111,37 @@ export function registerSupplies() {
       await changeReserve({ [target.dataset.field]: step });
     } else if (key === "loadInventories") await transferDialog();
     else if (key === "returnInventories") await returnDialog();
+  });
+}
+
+/** Pide al DM sumar agua (limpia o sucia) a la reserva al llenar un barril o recipiente. */
+export function fillWater({ gallons, kind = "water", containerName = null, actorId = null } = {}) {
+  return asGM("fillWater", { gallons, kind, containerName, actorId });
+}
+
+async function fillWaterImpl({ gallons, kind = "water", containerName = null, actorId = null } = {}) {
+  const g = round(Math.max(0, Number(gallons) || 0));
+  if (!g) return null;
+  const field = kind === "raw" ? "raw" : "water";
+  const who = game.actors.get(actorId)?.name || loc("Camp.FillWaterParty");
+  const item = containerName || loc("Camp.FillWaterGeneric");
+  const kindLabel = loc(field === "raw" ? "Camp.WaterDirty" : "Camp.WaterClean");
+  const msg = loc("Camp.FillWaterLog", { who, item, n: g, kind: kindLabel });
+  const out = await changeReserve({ [field]: g }, msg);
+  await postCard(card({ icon: "fa-solid fa-fill-drip", kind: "reserve", title: loc("Camp.FillWaterTitle"), body: `<p>${esc(msg)}</p>` }), { flags: { kind: "reserve" } });
+  return out;
+}
+
+/** Registra el socket para llenar recipientes desde el campamento. */
+export function initSupplies() {
+  register("fillWater", async (payload, from) => {
+    const user = game.users.get(from);
+    if (!user) throw new Error(loc("Errors.notOwner"));
+    if (payload?.actorId) {
+      const actor = game.actors.get(payload.actorId);
+      if (actor && !(user.isGM || actor.testUserPermission(user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
+    }
+    if (!isAuthority()) return null;
+    return fillWaterImpl(payload);
   });
 }

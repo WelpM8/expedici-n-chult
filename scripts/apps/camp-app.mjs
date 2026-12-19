@@ -3,20 +3,24 @@
  */
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
-import { getRules } from "../settings.mjs";
+import { openHerbalism } from "./hamund-app.mjs";
+import { hamundActive } from "../hamund.mjs";
+import { getRules, isMeatgrinder } from "../settings.mjs";
 import { participates } from "../needs.mjs";
-import { needsFor } from "../supplies.mjs";
-import { incenseCampHTML, setIncense } from "../repellent.mjs";
+import { changeReserve, fillWater, getReserve, isAnimal, needsFor } from "../supplies.mjs";
+import { partyContainers, waterCapacity } from "../inventory.mjs";
+import { incenseCampHTML, incenseRule, salveCandidates, setIncense, wantsIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
+import { flashAPI } from "../compat.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, autoAssignWatches, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, requestActivitiesWithFlash, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
-import { sickMembers } from "../diseases.mjs";
+import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
 import { getState } from "../state.mjs";
-import { SOURCES, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
+import { SOURCES, askCreateWaterTarget, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
-import { weatherLabel } from "../weather.mjs";
+import { runShelterAndFireCheck, shelterDC, weatherLabel } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -49,6 +53,14 @@ export class CampApp extends ApplicationV2 {
       roll: run((ev, t) => rollMine(t.dataset.actor)),
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollAbsent: run(() => rollForAbsent()),
+      flashCamp: run(() => requestActivitiesWithFlash("camp")),
+      autoWatches: run(() => autoAssignWatches()),
+      shelterFire: run(async () => {
+        const w = game.settings.get(MODULE_ID, "state")?.weather ?? {};
+        const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? game.actors?.find?.(a => a.type === "character") ?? null;
+        const party = (game.actors?.contents ?? []).filter(a => a.type === "character");
+        return runShelterAndFireCheck({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), reserve: getReserve(), onSpendReserve: (n) => changeReserve({ tinderbox: -n }), useFlash: !!flashAPI(), postChat: true });
+      }),
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),
       clinic: run((ev, t) => {
         const healer = game.actors.get(t.dataset.actor);
@@ -56,17 +68,26 @@ export class CampApp extends ApplicationV2 {
         const { firstPatient } = partyWoundSummary();
         return game.modules.get("heridas-graves")?.api?.openClinic?.(firstPatient ? { healer, patient: firstPatient, tab: "wounds" } : { healer });
       }),
-      castMagic: run(function (ev, t) {
+      castMagic: run(async function (ev, t) {
         const sel = t.closest(".exp-magic-row")?.querySelector("select[data-magic-option]");
         const [via, level] = String(sel?.value ?? "").split(":");
-        return castProvision(t.dataset.actor, t.dataset.key, { via: via || null, level: level ? Number(level) : null });
+        const lvl = level ? Number(level) : null;
+        let storedInContainer = null;
+        if (t.dataset.key === "createWater") {
+          const choice = await askCreateWaterTarget(t.dataset.actor, SOURCES.createWater.water(lvl || 1));
+          if (choice === false) return null;
+          storedInContainer = choice?.containerName ?? null;
+        }
+        return castProvision(t.dataset.actor, t.dataset.key, { via: via || null, level: lvl, storedInContainer });
       }),
       castTravelSpell: run(function (ev, t) {
         const sel = t.closest(".exp-magic-row")?.querySelector("select[data-travel-option]");
         const [via, level] = String(sel?.value ?? "").split(":");
         return castTravelSpell(t.dataset.actor, t.dataset.key, { via: via || null, level: level ? Number(level) : null });
       }),
-      usePotion: run((ev, t) => useExpeditionPotion(t.dataset.actor, t.dataset.item, "camp"))
+      usePotion: run((ev, t) => useExpeditionPotion(t.dataset.actor, t.dataset.item, "camp")),
+      fillWater: run(function () { return this.#openFillWaterDialog(); }),
+      openHerbalism: () => openHerbalism()
     }
   };
 
@@ -89,6 +110,9 @@ export class CampApp extends ApplicationV2 {
     else out.push(`<div class="exp-guide"><i class="fa-solid fa-circle-info"></i><span>${esc(loc(gm ? "Guide.campGM" : "Guide.campPlayer"))}</span></div>`);
     const mg = marchGains(s);
     if (mg.rolled > 0) out.push(`<p class="exp-camp-gains"><i class="fa-solid fa-person-hiking"></i> ${esc(loc("Camp.MarchSummary", { food: mg.food, water: mg.water, raw: mg.raw }))}${mg.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`);
+    out.push(this.#needsSummaryHTML(s, ctx));
+    out.push(this.#waterReserveHTML(s, open));
+    out.push(this.#sickWarnHTML(s, open, gm));
 
     const rows = members().map(actor => {
       if (!participates(actor)) return `<div class="exp-camp-row exp-camp-out"><img src="${esc(actor.img)}" alt=""><span class="exp-name">${esc(actor.name)}</span>`
@@ -109,7 +133,7 @@ export class CampApp extends ApplicationV2 {
       const expSpec = potionSpec(pots.explorer?.key);
       const assistTired = ctx.rules?.extras?.marchAssistTires !== false && !!marchAssistKeyOf(s, actor.id);
       const why = dc ? disadvantageReasons(actor, { storm: !!dc.disadvantage, tired: (march.has(actor.id) || assistTired) && !restSpec?.clearTired }) : [];
-      const dcLabel = dc ? `${loc(`Skill.${SKILL[ACTIVITIES[key].skill] ?? "sur"}`)} CD ${dc.dc}${why.length ? ` · ${loc("Why.Short", { why: why.join(", ") })}` : ""}` : (key ? loc("Camp.NoRoll") : "");
+      const dcLabel = dc ? `${loc(`Skill.${SKILL[ACTIVITIES[key].skill] ?? "sur"}`)} ${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc}${why.length ? ` · ${loc("Why.Short", { why: why.join(", ") })}` : ""}` : (key ? loc("Camp.NoRoll") : "");
       const brewOpts = key === "brew" ? brewOptionsFor(actor, ctx) : [];
       const brewSel = key === "brew" && canEdit
         ? ` <select data-brew="${actor.id}">${brewSelectOptions(brewOpts, brewTarget)}</select>`
@@ -121,9 +145,11 @@ export class CampApp extends ApplicationV2 {
         : "";
       const tendChip = key === "tend" && hgActive()
         ? (() => {
-            const { total } = partyWoundSummary();
+            const { total, details } = partyWoundSummary();
+            const who = details.map(d => `${d.actor.name} (${d.count})`).join(", ");
+            const tip = who ? `${who} — ${loc("Camp.WoundsHint")}` : loc("Camp.WoundsHint");
             return total > 0
-              ? `<span class="exp-result exp-bad" data-tooltip="${esc(loc("Camp.WoundsHint"))}"><i class="fa-solid fa-kit-medical"></i> ${esc(loc(total === 1 ? "Camp.WoundsOne" : "Camp.WoundsMany", { n: total }))}</span>`
+              ? `<span class="exp-result exp-bad" data-tooltip="${esc(tip)}"><i class="fa-solid fa-kit-medical"></i> ${esc(loc(total === 1 ? "Camp.WoundsOne" : "Camp.WoundsMany", { n: total }))}</span>`
               : `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${esc(loc("Camp.WoundsNone"))}</span>`;
           })()
         : "";
@@ -152,30 +178,48 @@ export class CampApp extends ApplicationV2 {
         + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx, open) : "")
         + this.#maintHTML(actor, s, open, gm);
     });
-    out.push(`<div class="exp-camp-rows">${rows.join("")}</div>`);
-    out.push(activityGuideHTML("camp", ctx));
+    out.push(`<fieldset class="exp-plan exp-camp-section"><legend><i class="fa-solid fa-users"></i> ${esc(loc("Camp.SecParty"))}</legend>`
+      + `<div class="exp-camp-cols"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("Camp.ColActivity"))}</span><span>${esc(loc("Camp.ColResult"))}</span><span>${esc(loc("Camp.ColWatch"))}</span></div>`
+      + `<div class="exp-camp-rows">${rows.join("")}</div>`
+      + activityGuideHTML("camp", ctx)
+      + `</fieldset>`);
 
     const shifts = s.camp.watches.map((w, i) => `${loc("Camp.Shift", { n: i + 1 })}: ${w.map(id => game.actors.get(id)?.name).filter(Boolean).join(", ") || "—"}`);
-    out.push(`<p class="exp-camp-watches"><i class="fa-solid fa-eye"></i> ${esc(shifts.join(" · "))}</p>`);
-    if (open) {
-      const emptyShifts = s.camp.watches.map((w, i) => (w.length ? null : i + 1)).filter(Boolean);
-      if (emptyShifts.length) out.push(`<p class="exp-warn"><i class="fa-solid fa-eye-slash"></i> ${esc(loc("Camp.WatchEmptyWarn", { shifts: emptyShifts.join(", ") }))}</p>`);
-    }
-    out.push(incenseCampHTML(s, { gm, open }));
+    const emptyShifts = open ? s.camp.watches.map((w, i) => (w.length ? null : i + 1)).filter(Boolean) : [];
+    const autoWatchBtn = gm && open ? ` <button type="button" class="exp-btn exp-mini" data-action="autoWatches" data-tooltip="${esc(loc("Tip.autoWatches"))}"><i class="fa-solid fa-wand-magic-sparkles"></i> ${esc(loc("Camp.AutoWatches"))}</button>` : "";
+    out.push(`<fieldset class="exp-plan exp-camp-section"><legend><i class="fa-solid fa-moon"></i> ${esc(loc("Camp.SecNight"))}</legend>`
+      + `<p class="exp-camp-watches"><i class="fa-solid fa-eye"></i> ${esc(shifts.join(" · "))}${autoWatchBtn}</p>`
+      + (emptyShifts.length ? `<p class="exp-warn"><i class="fa-solid fa-eye-slash"></i> ${esc(loc("Camp.WatchEmptyWarn", { shifts: emptyShifts.join(", ") }))}</p>` : "")
+      + incenseCampHTML(s, { gm, open })
+      + `</fieldset>`);
+
     out.push(this.#potionsHTML(s, ctx, open, gm));
     out.push(this.#magicHTML(s, open, gm, ctx));
+
     const g = campGains(s);
     const mw = (s.camp.magic ?? []).reduce((n, m) => n + (Number(m.water) || 0), 0), mf = (s.camp.magic ?? []).reduce((n, m) => n + (Number(m.food) || 0), 0);
     const magicNote = mw || mf ? ` · <span class="exp-magic-note"><i class="fa-solid fa-wand-sparkles"></i> ${esc([mw ? loc("Camp.Water", { n: mw }) : "", mf ? loc("Magic.Days", { n: mf }) : ""].filter(Boolean).join(" · "))}</span>` : "";
-    out.push(`<p class="exp-camp-gains"><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.Gains", { food: g.food, water: g.water, raw: g.raw }))}${magicNote}${g.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`);
+    let freshWarn = "";
     if (ctx.rules?.extras?.freshFood !== false && g.food > 0) {
       const totalFoodNeed = members().reduce((sum, a) => sum + (needsFor(a, s.weather ?? {}, ctx.rules)?.food ?? 0), 0);
       const surplus = Math.round((g.food - totalFoodNeed) * 100) / 100;
-      if (surplus > 0) out.push(`<p class="exp-warn"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Camp.FreshWarn", { surplus, total: g.food }))}</p>`);
+      if (surplus > 0) freshWarn = `<p class="exp-warn"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Camp.FreshWarn", { surplus, total: g.food }))}</p>`;
     }
-    if (gm && open) out.push(`<div class="exp-actions"><button type="button" class="exp-btn" data-action="rollAbsent" data-tooltip="${esc(loc("Tip.rollAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button>`
-      + `<button type="button" class="exp-btn exp-primary" data-action="resolve" data-tooltip="${esc(loc("Tip.resolveCamp"))}"><i class="fa-solid fa-fire"></i> ${esc(loc("Panel.ResolveCamp"))}</button></div>`);
-    return `<div class="exp-camp">${out.join("")}</div>`;
+    let pendingWarn = "";
+    if (gm && open) {
+      const pending = members().filter(a => participates(a) && !s.camp.results[a.id]).length;
+      if (pending > 0) pendingWarn = `<p class="exp-hint exp-camp-pending"><i class="fa-solid fa-hourglass-half"></i> ${esc(loc(pending === 1 ? "Camp.PendingOne" : "Camp.PendingMany", { n: pending }))}</p>`;
+    }
+    const actionsHtml = (gm && open)
+      ? `<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashCamp" data-tooltip="${esc(loc("Tip.flashCamp"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}${shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() }) ? `<button type="button" class="exp-btn" data-action="shelterFire" data-tooltip="Levantar refugio y encender fuego bajo mal tiempo (yesqueros en reserva: ${getReserve().tinderbox ?? 0}${isMeatgrinder() ? " · Picadora +2 CD" : ""})"><i class="fa-solid fa-tent"></i> Refugio y fuego</button>` : ""}<button type="button" class="exp-btn" data-action="rollAbsent"  data-tooltip="${esc(loc("Tip.rollAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button>`
+        + `<button type="button" class="exp-btn exp-primary" data-action="resolve" data-tooltip="${esc(loc("Tip.resolveCamp"))}"><i class="fa-solid fa-fire"></i> ${esc(loc("Panel.ResolveCamp"))}</button></div>`
+      : "";
+    out.push(`<fieldset class="exp-plan exp-camp-section exp-camp-summary"><legend><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.SecSummary"))}</legend>`
+      + `<p class="exp-camp-gains"><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.Gains", { food: g.food, water: g.water, raw: g.raw }))}${g.feed ? ` · ${esc(loc("Camp.GainsFeed", { n: g.feed }))}` : ""}${magicNote}${g.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`
+      + freshWarn + pendingWarn + actionsHtml
+      + `</fieldset>`);
+    const herbBtn = hamundActive(ctx.rules) ? `<div class="exp-camp-hamund"><button type="button" class="exp-btn exp-mini" data-action="openHerbalism"><i class="fa-solid fa-seedling"></i> ${esc(loc("Hamund.Title"))}</button></div>` : "";
+    return `<div class="exp-camp">${herbBtn}${out.join("")}</div>`;
   }
 
   #potionsHTML(s, ctx, open, gm) {
@@ -230,7 +274,7 @@ export class CampApp extends ApplicationV2 {
       }
     }
     const done = (s.camp.magic ?? []).map(m => `<li>${esc(loc("Magic.Cast", { name: game.actors.get(m.actorId)?.name ?? "—", spell: loc(`Magic.Source.${m.key}`), level: m.level,
-      what: [m.water ? loc("Camp.Water", { n: m.water }) : "", m.food ? loc("Magic.Days", { n: m.food }) : "", m.purify ? loc("Magic.Purify") : "", m.bad ? loc("Berry.Bad") : ""].filter(Boolean).join(" · ") }))}</li>`).join("");
+      what: [m.water ? loc("Camp.Water", { n: m.water }) : "", m.storedInContainer ? loc("Magic.InContainer", { item: m.storedInContainer }) : "", m.food ? loc("Magic.Days", { n: m.food }) : "", m.purify ? loc("Magic.Purify") : "", m.bad ? loc("Berry.Bad") : ""].filter(Boolean).join(" · ") }))}</li>`).join("");
     if (!rows.length && !done) return "";
     return `<fieldset class="exp-plan exp-magic"><legend><i class="fa-solid fa-wand-sparkles"></i> ${esc(loc("Magic.Heading"))}</legend>`
       + `<p class="exp-hint">${esc(loc("Magic.Hint"))}</p>${rows.length ? `<ul class="exp-magic-list">${rows.join("")}</ul>` : ""}`
@@ -247,7 +291,7 @@ export class CampApp extends ApplicationV2 {
     else if (open && actor.isOwner && (!game.user.isGM || !actor.hasPlayerOwner))
       tail = `<button type="button" class="exp-btn exp-mini" data-action="rollMarch" data-actor="${actor.id}" data-tooltip="${esc(loc("Tip.rollMarch"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
     const how = loc(ctx.travelled ? "Camp.MarchHow.dis" : "Camp.MarchHow.free");
-    return `<div class="exp-camp-march"><i class="${ACTIVITIES[key]?.icon ?? "fa-solid fa-leaf"}"></i><span>${esc(loc("Camp.March", { name: actor.name, what: loc(`Camp.MarchWhat.${key}`), how }))}${dc ? ` <small class="exp-muted">· ${esc(loc(`Skill.${skill}`))} CD ${dc.dc}</small>` : ""}</span>${tail}</div>`;
+    return `<div class="exp-camp-march"><i class="${ACTIVITIES[key]?.icon ?? "fa-solid fa-leaf"}"></i><span>${esc(loc("Camp.March", { name: actor.name, what: loc(`Camp.MarchWhat.${key}`), how }))}${dc ? ` <small class="exp-muted">· ${esc(loc(`Skill.${skill}`))} ${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc}</small>` : ""}</span>${tail}</div>`;
   }
 
   /** Línea de mantenimiento bajo el constructo (rasgo «Mantenimiento»): quién se lo hace esta noche. */
@@ -267,6 +311,143 @@ export class CampApp extends ApplicationV2 {
       + `<small class="${warn.length ? "exp-bad" : "exp-muted"}">${esc([...warn, info].filter(Boolean).join(" · "))}</small></div>`;
   }
 
+
+
+  #sickWarnHTML(s, open, gm) {
+    if (!open) return "";
+    if (!hgCare() && Object.values(s.camp.results ?? {}).some(r => r?.key === "nurse" && r?.success)) return "";
+    const unattended = sickMembers().filter(a => diseasesOf(a).some(k => !isTreated(a, k) && !a.getFlag?.(MODULE_ID, `remedy.${k}`)));
+    if (!unattended.length) return "";
+    const healer = members().find(a => s.camp.choices[a.id] === "nurse" && (gm || a.isOwner)) ?? members().find(a => gm || a.isOwner);
+    const btn = hgCare() && healer
+      ? `<button type="button" class="exp-btn exp-mini" data-action="clinic" data-tab="afflictions" data-actor="${healer.id}" data-tooltip="${esc(loc("Camp.Sickroom"))}"><i class="fa-solid fa-user-nurse"></i> ${esc(loc("Camp.Sickroom"))}</button>`
+      : "";
+    return `<div class="exp-warn exp-camp-sick-warn"><i class="fa-solid fa-virus"></i><span>${esc(loc(unattended.length === 1 ? "Camp.SickUnattendedOne" : "Camp.SickUnattendedMany", { names: unattended.map(a => a.name).join(", ") }))}</span>${btn}</div>`;
+  }
+
+  #needsSummaryHTML(s, ctx) {
+    const r = getReserve();
+    const g = campGains(s);
+    const list = members();
+    const weather = s.weather ?? {};
+    const rules = ctx.rules ?? getRules();
+    const round = (n) => Math.round(n * 10) / 10;
+
+    let needWater = 0, needFood = 0, needFeed = 0;
+    for (const a of list) {
+      const n = needsFor(a, weather, rules);
+      if (!n) continue;
+      needWater += n.water;
+      if (isAnimal(a)) needFeed += n.food;
+      else needFood += n.food;
+    }
+    needWater = round(needWater); needFood = round(needFood); needFeed = round(needFeed);
+
+    const magicWater = (s.camp.magic ?? []).reduce((sum, m) => sum + (Number(m.water) || 0), 0);
+    const magicFood = (s.camp.magic ?? []).reduce((sum, m) => sum + (Number(m.food) || 0), 0);
+    const decanter = (s.camp.magic ?? []).some(m => m.key === "decanter");
+    const willPurify = (s.camp.magic ?? []).some(m => m.purify) || Object.values(s.camp.choices ?? {}).includes("camp");
+
+    const haveWater = round(r.water + g.water + magicWater);
+    const haveRaw = round(r.raw + g.raw);
+    const haveFood = round(r.food + g.food + magicFood);
+    const haveFeed = round((r.feed ?? 0) + (g.feed ?? 0));
+
+    const waterTone = decanter || haveWater >= needWater ? "exp-good" : (willPurify && haveWater + haveRaw >= needWater ? "exp-warn-pill" : "exp-bad");
+    const foodTone = haveFood >= needFood ? "exp-good" : "exp-bad";
+    const feedTone = haveFeed >= needFeed ? "exp-good" : "exp-bad";
+
+    const chips = [
+      `<span class="exp-need-pill ${waterTone}" data-tooltip="${esc(loc("Camp.NeedWaterHint"))}"><i class="fa-solid fa-droplet"></i> ${esc(loc("Camp.NeedWater", { need: needWater, have: decanter ? "∞" : haveWater }))}</span>`,
+      `<span class="exp-need-pill ${foodTone}" data-tooltip="${esc(loc("Camp.NeedFoodHint"))}"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Camp.NeedFood", { need: needFood, have: haveFood }))}</span>`
+    ];
+    if (needFeed > 0) {
+      chips.push(`<span class="exp-need-pill ${feedTone}" data-tooltip="${esc(loc("Camp.NeedFeedHint"))}"><i class="fa-solid fa-wheat-awn"></i> ${esc(loc("Camp.NeedFeed", { need: needFeed, have: haveFeed }))}</span>`);
+    }
+    const salveNeed = salveCandidates().length;
+    if (salveNeed > 0) {
+      const repTone = r.repellent >= salveNeed ? "exp-good" : (r.repellent > 0 ? "exp-warn-pill" : "exp-bad");
+      chips.push(`<span class="exp-need-pill ${repTone}" data-tooltip="${esc(loc("Camp.NeedRepelHint"))}"><i class="fa-solid fa-spray-can"></i> ${esc(loc("Camp.NeedRepel", { need: salveNeed, have: r.repellent }))}</span>`);
+    }
+    const incRule = incenseRule();
+    if (needWater === 0 && needFood === 0 && needFeed === 0 && salveNeed === 0 && !incRule) return "";
+    const incLit = wantsIncense(s) && r.incense >= 1;
+    const incTone = incLit ? "exp-good" : (incRule ? "exp-bad" : "exp-warn-pill");
+    if (incRule || r.incense > 0) {
+      chips.push(`<span class="exp-need-pill ${incTone}" data-tooltip="${esc(loc("Camp.NeedIncenseHint"))}"><i class="fa-solid fa-fire-flame-curved"></i> ${esc(loc("Camp.NeedIncense", { have: r.incense }))}</span>`);
+    }
+
+    return `<div class="exp-camp-needs"><span class="exp-camp-needs-lbl"><i class="fa-solid fa-clipboard-list"></i> ${esc(loc("Camp.NeedsTitle"))}</span><div class="exp-camp-needs-pills">${chips.join("")}</div></div>`;
+  }
+
+  #waterReserveHTML(s, open) {
+    const r = getReserve();
+    const cap = waterCapacity();
+    const totalStored = Math.round((r.water + r.raw) * 100) / 100;
+    const willPurify = (s.camp.magic ?? []).some(m => m.purify) || Object.values(s.camp.choices ?? {}).includes("camp");
+    const rawBadge = r.raw > 0
+      ? (willPurify
+        ? ` <span class="exp-result exp-good"><i class="fa-solid fa-wand-sparkles"></i> ${esc(loc("Camp.WaterWillPurify"))}</span>`
+        : ` <span class="exp-result exp-bad"><i class="fa-solid fa-bacteria"></i> ${esc(loc("Camp.WaterNeedsPurify"))}</span>`)
+      : "";
+    const capText = cap > 0
+      ? ` · <span class="${totalStored > cap ? "exp-bad" : "exp-muted"}">${esc(loc("Camp.WaterCap", { used: totalStored, cap }))}</span>`
+      : "";
+    const btn = open
+      ? `<button type="button" class="exp-btn exp-mini" data-action="fillWater" data-tooltip="${esc(loc("Camp.FillWaterHint"))}"><i class="fa-solid fa-fill-drip"></i> ${esc(loc("Camp.FillWaterBtn"))}</button>`
+      : "";
+    return `<div class="exp-camp-water"><i class="fa-solid fa-droplet"></i><span>${esc(loc("Camp.WaterReserve", { water: r.water, raw: r.raw }))}${capText}${rawBadge}</span>${btn}</div>`;
+  }
+
+  async #openFillWaterDialog() {
+    const containers = partyContainers().filter(c => game.user.isGM || game.actors.get(c.actorId)?.isOwner);
+    const defaultGal = containers[0]?.gallons ?? 40;
+    const sourceOpts = [
+      ...containers.map((c, i) => `<option value="${i}" data-gallons="${c.gallons}">${esc(`${c.itemName} (${c.actorName}) — ${c.gallons} gal`)}</option>`),
+      `<option value="custom">${esc(loc("Camp.FillWaterCustom"))}</option>`
+    ].join("");
+    const content = `<form class="exp-fill-form">`
+      + `<p class="exp-hint">${esc(loc("Camp.FillWaterDesc"))}</p>`
+      + `<div class="form-group"><label>${esc(loc("Camp.FillWaterSource"))}</label><select name="source">${sourceOpts}</select></div>`
+      + `<div class="form-group"><label>${esc(loc("Camp.FillWaterGallons"))}</label><input type="number" name="gallons" min="0.5" step="0.5" value="${defaultGal}"></div>`
+      + `<div class="form-group"><label>${esc(loc("Camp.FillWaterKind"))}</label><select name="kind">`
+      + `<option value="raw" selected>${esc(loc("Camp.FillWaterOptDirty"))}</option>`
+      + `<option value="water">${esc(loc("Camp.FillWaterOptClean"))}</option>`
+      + `</select></div></form>`;
+    const answer = await foundry.applications.api.DialogV2.wait({
+      window: { title: loc("Camp.FillWaterTitle"), icon: "fa-solid fa-fill-drip" },
+      position: { width: 440 },
+      content,
+      rejectClose: false,
+      render: (ev, dialog) => {
+        const el = dialog.element;
+        const srcSel = el?.querySelector("select[name=source]");
+        const galInp = el?.querySelector("input[name=gallons]");
+        srcSel?.addEventListener("change", () => {
+          const opt = srcSel.selectedOptions?.[0];
+          const g = Number(opt?.dataset?.gallons);
+          if (g > 0 && galInp) galInp.value = String(g);
+        });
+      },
+      buttons: [
+        {
+          action: "fill", label: loc("Camp.FillWaterSubmit"), icon: "fa-solid fa-check", default: true,
+          callback: (ev, button) => {
+            const form = button.form;
+            const src = form.querySelector("select[name=source]")?.value ?? "custom";
+            const gallons = Number(form.querySelector("input[name=gallons]")?.value) || 0;
+            const kind = form.querySelector("select[name=kind]")?.value || "raw";
+            const c = src !== "custom" ? containers[Number(src)] : null;
+            return { gallons, kind, containerName: c?.itemName ?? null, actorId: c?.actorId ?? null };
+          }
+        },
+        { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark" }
+      ]
+    });
+    if (!answer || typeof answer !== "object" || !(answer.gallons > 0)) return null;
+    return fillWater(answer);
+  }
+
   #resultChip(r) {
     const gains = gainsText(r);
     const head = r.total == null ? "" : `${r.total} / ${r.dc} · `;
@@ -274,7 +455,12 @@ export class CampApp extends ApplicationV2 {
     return `<span class="exp-result ${r.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${r.success ? "fa-check" : "fa-xmark"}"></i> ${esc(head)}${esc(gains || loc(r.success ? "Camp.Done" : "Camp.Failed"))}${why}</span>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) {
+    const top = content.scrollTop;
+    content.innerHTML = result;
+    content.scrollTop = top;
+    requestAnimationFrame(() => { content.scrollTop = top; });
+  }
 
   _onRender() {
     const el = this.element;

@@ -38,7 +38,7 @@ export class DiagnosticsApp extends ApplicationV2 {
       + `<div class="exp-actions"><button type="button" class="exp-btn" data-action="recheck" data-tooltip="${esc(loc("Diag.RecheckHint"))}"><i class="fa-solid fa-rotate"></i> ${esc(loc("Diag.Recheck"))}</button></div></div>`;
   }
 
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content) { const top = content.scrollTop; content.innerHTML = result; content.scrollTop = top; requestAnimationFrame(() => { content.scrollTop = top; }); }
 }
 
 let app = null;

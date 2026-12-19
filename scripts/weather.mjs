@@ -1,19 +1,66 @@
 /**
- * Clima del día: cielo (tabla del journal), temperatura y niebla matinal (añadidos).
+ * Clima del día: cielo (tabla del journal), temperatura, niebla matinal,
+ * fenómenos raros, cambio de clima a mitad del día, pronóstico y sinergias
+ * con el campamento (fuego difícil, calor y armadura, terreno difícil) y el herbolario.
  */
 import { RAINY, loc } from "./constants.mjs";
+import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
+export const WEATHER_EVENTS = Object.freeze([
+  "monsoon",
+  "insects",
+  "volcanicAsh",
+  "oppressiveHeat",
+  "starryNight"
+]);
+
+/** Selecciona un fenómeno climático raro opcional (solo ~30% de los días). */
+export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid", rand = Math.random } = {}) {
+  const trigger = Math.floor(rand() * 20) + 1;
+  if (trigger < 15) return null;
+  const ashZones = ["mountain", "wasteland", "ruins"];
+  if (sky === "heavy" || sky === "storm") return trigger >= 18 ? "monsoon" : "insects";
+  if (ashZones.includes(zone) && trigger === 20) return "volcanicAsh";
+  if (temp === "hot" || temp === "scorching") return "oppressiveHeat";
+  if (sky === "clear") return trigger >= 18 ? "starryNight" : "insects";
+  return "insects";
+}
+
+/** Posible cambio de clima a mitad del día (mañana -> tarde/noche, ~35%). */
+export function rollWeatherShift({ sky = "light", temp = "humid", fog = false, rand = Math.random } = {}) {
+  const r = Math.floor(rand() * 20) + 1;
+  if (r < 14) return null;
+  if (fog) return { slot: "afternoon", kind: "fogClears", sky, temp };
+  if (sky === "clear") return { slot: "afternoon", kind: "cloudsIn", sky: "light", temp };
+  if (sky === "light") return { slot: "afternoon", kind: "downpour", sky: "heavy", temp: "humid" };
+  if (sky === "heavy") return { slot: "night", kind: "squall", sky: "storm", temp: "humid" };
+  return { slot: "night", kind: "calms", sky: "light", temp };
+}
+
 /**
- * @returns {Promise<{sky: string, temp: string, fog: boolean, rolls: object}>}
+ * Pronóstico del clima de mañana mediante Supervivencia o Naturaleza (CD 13).
+ * Solo lectura; no altera el clima del día actual.
+ */
+export function forecastWeather({ zone = "jungle", rules = null, skillTotal = 10, dc = 13, rand = Math.random } = {}) {
+  const success = skillTotal >= dc;
+  const skyRoll = Math.floor(rand() * 20) + 1;
+  const skyTable = rules?.weather?.sky ?? { clear: [1, 3], light: [4, 12], heavy: [13, 20] };
+  let sky = band(skyTable, skyRoll) ?? "light";
+  if (sky === "heavy" && Math.floor(rand() * 100) + 1 <= (rules?.weather?.storm ?? 25)) sky = "storm";
+  const event = rollWeatherEvent({ zone, sky, temp: "humid", rand });
+  return { ok: true, success, skillTotal, dc, sky: success ? sky : null, event: success ? event : null };
+}
+
+/**
+ * @returns {Promise<{sky: string, temp: string, fog: boolean, event: string|null, shift: object|null, rolls: object}>}
  */
 export async function rollWeather({ zone, rules }) {
   const W = rules.weather, extras = rules.extras ?? {};
   const rolls = {};
-  // Los dados del clima los ve rodar toda la mesa si su tarjeta es pública.
   const dice = { theme: "weather", public: isPublic("weather") };
   rolls.sky = (await rollD20(dice)).total;
   let sky = band(W.sky, Math.min(20, Math.max(1, rolls.sky))) ?? "light";
@@ -31,22 +78,33 @@ export async function rollWeather({ zone, rules }) {
     rolls.fog = (await rollD20(dice)).total;
     fog = rolls.fog >= W.fog.min;
   }
-  return { sky, temp, fog, rolls };
+  const event = extras.weatherEffects !== false ? rollWeatherEvent({ zone, sky, temp }) : null;
+  const shift = extras.weatherEffects !== false ? rollWeatherShift({ sky, temp, fog }) : null;
+  return { sky, temp, fog, event, shift, rolls };
 }
 
 /** Efectos del clima en el juego. */
-export function weatherEffects(w, rules) {
+export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
   const temp = rules.extras?.temperature ? (w.temp ?? "humid") : "humid";
   const heavy = w.sky === "heavy" || w.sky === "storm";
+  const monsoon = w.event === "monsoon";
+  const oppressive = w.event === "oppressiveHeat";
   return {
     waterNeed: rules.water[temp] ?? rules.water.humid,
     rangedHalf: RAINY.includes(w.sky),
-    obscured: heavy,
+    obscured: heavy || w.event === "volcanicAsh",
     flamesOut: heavy,
     stormTravel: w.sky === "storm",
     navDisadvantage: w.sky === "storm",
     riverBlocked: w.sky === "storm",
-    heatSave: temp === "scorching" && !!rules.extras?.heatSave,
+    heatSave: (temp === "scorching" || oppressive) && !!rules.extras?.heatSave,
+    armorHeatPrompt: (temp === "hot" || temp === "scorching" || oppressive),
+    fireDC: (w.sky === "storm" || monsoon) ? (15 + (meatgrinder ? 2 : 0)) : (w.sky === "heavy" ? (13 + (meatgrinder ? 2 : 0)) : null),
+    herbMod: (heavy || monsoon) ? -2 : (temp === "scorching" ? 2 : 0),
+    difficultTerrain: monsoon || w.sky === "storm",
+    insectRisk: w.event === "insects",
+    volcanicAsh: w.event === "volcanicAsh",
+    starryNight: w.event === "starryNight",
     catcher: w.sky === "clear" ? null : w.sky === "storm" ? "full" : rules.rain.inches[w.sky]
   };
 }
@@ -60,12 +118,13 @@ export async function rainGallons(w, catchers, rules) {
   return Math.min(inches * rules.rain.perInch, rules.rain.max) * n;
 }
 
-/** «Lluvia ligera · Muy caluroso · Niebla matinal». */
+/** «Lluvia ligera · Muy caluroso · Niebla matinal · Enjambre de insectos». */
 export function weatherLabel(w) {
   if (!w) return "—";
   const parts = [loc(`Weather.Sky.${w.sky}`)];
   if (w.temp && w.temp !== "humid") parts.push(loc(`Weather.Temp.${w.temp}`));
   if (w.fog) parts.push(loc("Weather.Fog"));
+  if (w.event) parts.push(loc(`Weather.Event.${w.event}`));
   return parts.join(" · ");
 }
 
@@ -74,17 +133,229 @@ export function weatherReadAloud(w) {
   const t = [loc(`Weather.Read.${w.sky}`)];
   if (w.temp && w.temp !== "humid") t.push(loc(`Weather.Read.${w.temp}`));
   if (w.fog) t.push(loc("Weather.Read.fog"));
+  if (w.event) t.push(loc(`Weather.Read.${w.event}`));
+  if (w.shift?.kind) t.push(loc(`Weather.Shift.${w.shift.kind}`));
   return t.join(" ");
 }
 
 /** Líneas de efectos para la tarjeta. */
 export function effectLines(w, rules) {
-  const e = weatherEffects(w, rules), out = [];
+  const e = weatherEffects(w, rules), ex = rules.extras ?? {}, out = [];
+  const tactical = ex.weatherEffects !== false;
   if (e.rangedHalf) out.push(loc("Weather.Effect.ranged"));
   if (e.obscured) out.push(loc("Weather.Effect.obscured"));
   if (e.stormTravel) out.push(loc("Weather.Effect.storm"));
+  if (tactical && w.sky === "clear" && !(w.fog && ex.fog)) out.push(loc("Weather.Effect.clearNav"));
+  if (tactical && w.sky === "light") out.push(loc("Weather.Effect.lightHunt"));
+  if (tactical && w.sky === "heavy") out.push(loc("Weather.Effect.heavyNav"));
   out.push(loc("Weather.Effect.water", { n: e.waterNeed }));
   if (e.heatSave) out.push(loc("Weather.Effect.heat"));
-  if (w.fog && rules.extras?.fog) out.push(loc("Weather.Effect.fog"));
+  if (tactical && e.armorHeatPrompt) out.push(loc("Weather.Effect.armorPrompt"));
+  if (tactical && ex.heatSave && w.temp === "hot") out.push(loc("Weather.Effect.hotArmor"));
+  if (tactical && e.heatSave) out.push(loc("Weather.Effect.scorchingArmor"));
+  if (e.fireDC) out.push(loc("Weather.Effect.fireDC", { dc: e.fireDC }));
+  if (e.difficultTerrain) out.push(loc("Weather.Effect.difficultTerrain"));
+  if (e.herbMod < 0) out.push(loc("Weather.Effect.herbBonus", { n: Math.abs(e.herbMod) }));
+  if (e.herbMod > 0) out.push(loc("Weather.Effect.herbPenalty", { n: e.herbMod }));
+  if (e.insectRisk) out.push(loc("Weather.Effect.insects"));
+  if (e.volcanicAsh) out.push(loc("Weather.Effect.volcanicAsh"));
+  if (e.starryNight) out.push(loc("Weather.Effect.starryNight"));
+  if (w.shift?.kind) out.push(loc(`Weather.Shift.${w.shift.kind}`));
+  if (w.fog && ex.fog) out.push(loc(tactical ? "Weather.Effect.fogPlus" : "Weather.Effect.fog"));
+  if ((w.sky === "heavy" || w.sky === "storm") && ex.aaWetPowder !== false && active(AA)) out.push(loc("Weather.Effect.aaWet"));
   return out;
+}
+
+/**
+ * Analiza rachas recientes de clima (historial de `{ sky, temp }`).
+ * - 3+ días de lluvia intensa/tormenta -> "flooding" (suelo saturado / inundación).
+ * - 3+ días despejados y calurosos/abrasadores -> "drought" (sequía leve).
+ */
+export function computeWeatherStreak(history = []) {
+  if (!Array.isArray(history) || history.length < 3) return { kind: null, days: 0, waterMod: 0, riverMod: 0 };
+  const recent = history.slice(-5);
+  let wet = 0, dry = 0;
+  for (let i = recent.length - 1; i >= 0; i--) {
+    const h = recent[i];
+    if (h?.sky === "heavy" || h?.sky === "storm") { if (dry) break; wet++; }
+    else if (h?.sky === "clear" && (h?.temp === "hot" || h?.temp === "scorching")) { if (wet) break; dry++; }
+    else break;
+  }
+  if (wet >= 3) return { kind: "flooding", days: wet, waterMod: -2, riverMod: 2 };
+  if (dry >= 3) return { kind: "drought", days: dry, waterMod: 2, riverMod: 0 };
+  return { kind: null, days: 0, waterMod: 0, riverMod: 0 };
+}
+
+/** CD de Supervivencia para levantar un buen refugio ante lluvia intensa/tormenta/monzón. */
+export function shelterDC(w, { meatgrinder = false } = {}) {
+  if (!w) return null;
+  const mg = meatgrinder ? 2 : 0;
+  if (w.sky === "storm" || w.event === "monsoon") return 15 + mg;
+  if (w.sky === "heavy") return 13 + mg;
+  return null;
+}
+
+
+/** Busca yesqueros (Tinderbox) en el inventario del actor o grupo. */
+export function findTinderbox(actor) {
+  const items = actor?.items?.contents ?? (Array.isArray(actor?.items) ? actor.items : []);
+  return items.find(i => /tinderbox|yesquero/i.test(i.name ?? "") && (Number(i.system?.quantity ?? 0) > 0)) ?? null;
+}
+
+export function tinderboxCount(actor) {
+  const it = findTinderbox(actor);
+  return it ? Math.max(0, Number(it.system?.quantity ?? 0)) : 0;
+}
+
+/** Consume hasta `n` yesqueros del actor; devuelve cuántos consumió realmente. */
+export async function consumeTinderboxes(actor, n = 1) {
+  const it = findTinderbox(actor);
+  if (!it || !it.update || n <= 0) return 0;
+  const qty = Math.max(0, Number(it.system?.quantity ?? 0));
+  const used = Math.min(qty, n);
+  if (used > 0) await it.update({ "system.quantity": qty - used });
+  return used;
+}
+
+/**
+ * Resuelve la prueba de campamento bajo mal tiempo (refugio + fuego).
+ * - Escala +2 CD en Picadora de carne (meatgrinder).
+ * - Refugio éxito: -3 CD al encender el fuego.
+ * - Refugio fallo 1–4: salvación de CON (shivering); fallo = 1 agotamiento.
+ * - Refugio fallo 5+: 2 niveles de agotamiento directos.
+ */
+export async function runShelterAndFireCheck({ actor = null, actors = null, helpBonus = 0, weather = null, rules = null, meatgrinder = false, useTinderbox = true, extraTinderboxes = 0, reserve = null, onSpendReserve = null, rollFn = null, useFlash = false, postChat = true } = {}) {
+  const mg = !!meatgrinder;
+  const shDC = shelterDC(weather, { meatgrinder: mg });
+  const baseFireDC = weatherEffects(weather ?? { sky: "light" }, rules ?? { water: { humid: 2 }, rain: { inches: { light: "1d2", heavy: "1d4+1" } }, extras: {} }, { meatgrinder: mg }).fireDC;
+  if (!shDC && !baseFireDC) return { ok: true, needed: false, exhaustion: 0, fireLit: true };
+
+  const surMod = Number(actor?.system?.skills?.sur?.total ?? actor?.system?.abilities?.wis?.mod ?? 0);
+  const conMod = Number(actor?.system?.abilities?.con?.save ?? actor?.system?.abilities?.con?.mod ?? 0);
+  const flash = useFlash ? (globalThis.game?.modules?.get?.("flash-rolls-5e")?.api ?? globalThis.FlashAPI ?? null) : null;
+  const evalMod = async (mod, label) => {
+    if (rollFn) return Number(await rollFn(mod, label));
+    if (flash?.requestRoll && actor?.id && label !== "shivering") {
+      try {
+        const res = await flash.requestRoll({ actorIds: [actor.id], rollType: "skill", skill: "sur", sendAsRequest: true });
+        if (typeof res === "number") return res;
+      } catch {}
+    }
+    if (typeof globalThis.Roll === "function") {
+      try {
+        const r = await new globalThis.Roll(`1d20 + ${mod}`).evaluate();
+        return Number(r.total);
+      } catch {}
+    }
+    return Math.floor(Math.random() * 20) + 1 + mod;
+  };
+
+  let shelter = null;
+  let fireBonus = 0;
+  let exhaustion = 0;
+  let shivering = null;
+  if (shDC) {
+    const shTotal = (await evalMod(surMod, "shelter")) + (Number(helpBonus) || 0);
+    const margin = shDC - shTotal;
+    const success = shTotal >= shDC;
+    if (success) {
+      fireBonus = -3;
+    } else if (margin >= 5) {
+      exhaustion = 2;
+    } else {
+      const shSaveDC = (rules?.saves?.shivering ?? 11) + (mg ? 2 : 0);
+      const saveTotal = await evalMod(conMod, "shivering");
+      const saveOk = saveTotal >= shSaveDC;
+      shivering = { total: saveTotal, dc: shSaveDC, success: saveOk };
+      if (!saveOk) exhaustion = 1;
+    }
+    shelter = { total: shTotal, dc: shDC, success, margin: Math.max(0, margin) };
+  }
+
+  let fire = null;
+  let fireLit = true;
+  let tinder = { available: 0, consumed: 0, dcMod: 0 };
+  if (baseFireDC) {
+    const wantExtra = Math.max(0, Math.min(2, Number(extraTinderboxes) || 0));
+    const reserveCount = Math.max(0, Number(reserve?.tinderbox ?? 0));
+    if (useTinderbox && reserveCount > 0 && typeof onSpendReserve === "function") {
+      const toSpend = Math.min(reserveCount, 1 + wantExtra);
+      await onSpendReserve(toSpend);
+      const extraUsed = Math.max(0, toSpend - 1);
+      tinder = { available: reserveCount, consumed: toSpend, dcMod: extraUsed * -2, fromReserve: true, bearerName: "Reserva del grupo" };
+    } else {
+      const bearer = [actor, ...(Array.isArray(actors) ? actors : [])].find(a => tinderboxCount(a) > 0) ?? null;
+      const avail = bearer ? tinderboxCount(bearer) : 0;
+      if (useTinderbox && bearer && avail > 0) {
+        const toSpend = Math.min(avail, 1 + wantExtra);
+        const consumed = await consumeTinderboxes(bearer, toSpend);
+        const extraUsed = Math.max(0, consumed - 1);
+        tinder = { available: avail, consumed, dcMod: extraUsed * -2, fromReserve: false, bearerName: bearer.name ?? null };
+      } else if (useTinderbox) {
+        // Sin yesquero bajo mal tiempo: +3 a la CD por frotar maderas húmedas.
+        tinder = { available: 0, consumed: 0, dcMod: 3, fromReserve: false, bearerName: null };
+      }
+    }
+    const finalFireDC = Math.max(5, baseFireDC + fireBonus + tinder.dcMod);
+    const fireTotal = await evalMod(surMod, "fire");
+    fireLit = fireTotal >= finalFireDC;
+    fire = { total: fireTotal, dc: finalFireDC, baseDC: baseFireDC, bonus: fireBonus, tinderMod: tinder.dcMod, success: fireLit };
+  }
+
+  const targets = Array.isArray(actors) && actors.length ? actors : (actor ? [actor] : []);
+  if (exhaustion > 0) {
+    for (const t of targets) {
+      if (t?.update) {
+        const cur = Number(t.system?.attributes?.exhaustion ?? 0);
+        await t.update({ "system.attributes.exhaustion": Math.min(6, cur + exhaustion) });
+      }
+    }
+  }
+
+  const boilDC = (rules?.saves?.boil ?? 12) + (mg ? 2 : 0);
+  const res = { ok: true, needed: true, meatgrinder: mg, shelter, shivering, fire, fireLit, tinder, exhaustion, boilDC };
+
+  if (postChat && globalThis.ChatMessage?.create) {
+    const who = actor?.name ? `<strong>${actor.name}</strong>` : "El grupo";
+    const lines = [];
+    if (shelter) {
+      lines.push(shelter.success
+        ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Éxito</strong> (-3 CD al fuego).`
+        : shelter.margin >= 5
+          ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo grave (-${shelter.margin})</strong> → <strong>+2 agotamiento</strong>.`
+          : `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo</strong> · Escalofríos CON ${shivering.total} vs CD ${shivering.dc}${shivering.success ? " (resiste)" : " → <strong>+1 agotamiento</strong>"}.`);
+    }
+    if (fire) {
+      const tNote = tinder.consumed > 0
+        ? ` · Yesquero: -${tinder.consumed}${tinder.dcMod < 0 ? ` (${tinder.dcMod} CD)` : ""}`
+        : (tinder.dcMod > 0 ? ` · Sin yesquero (+${tinder.dcMod} CD)` : "");
+      lines.push(fire.success
+        ? `Fuego: ${fire.total} vs CD ${fire.dc} — <strong>Encendido</strong>${tNote} (pueden hervir agua y secarse).`
+        : `Fuego: ${fire.total} vs CD ${fire.dc} — <strong>Apagado</strong>${tNote} (agua cruda: CON CD ${boilDC}).`);
+    }
+    await globalThis.ChatMessage.create({
+      content: `<div class="exp-card" data-kind="shelter-fire"><header class="exp-card-head"><i class="fa-solid fa-tent"></i><div><h3>Refugio y fuego${mg ? " (Picadora de carne)" : ""}</h3><p>${who}</p></div></header><div class="exp-body"><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></div></div>`,
+      speaker: { alias: "Expedición por Chult · Campamento" }
+    });
+  }
+  return res;
+}
+
+/** Checklist ultra compacto para el DJ con las decisiones activas del día. */
+export function formatWeatherBrief(w, rules, { history = [] } = {}) {
+  const e = weatherEffects(w, rules);
+  const sh = shelterDC(w);
+  const st = computeWeatherStreak(history);
+  const items = [];
+  if (e.armorHeatPrompt) items.push("Preguntar armadura (calor)");
+  if (e.fireDC) items.push(`Fuego CD ${e.fireDC}`);
+  if (sh) items.push(`Refugio CD ${sh} (-3 CD fuego si éxito)`);
+  if (e.difficultTerrain) items.push("Barro: ½ hex normal o Sup CD 13 / rápido");
+  if (e.herbMod < 0) items.push(`Herbolario ${e.herbMod} CD`);
+  if (e.herbMod > 0) items.push(`Herbolario +${e.herbMod} CD`);
+  if (e.insectRisk) items.push("Insectos: usar repelente");
+  if (e.volcanicAsh) items.push("Ceniza: CON CD 11 en ritmo rápido");
+  if (st.kind === "flooding") items.push(`Racha inundación (${st.days}d): ríos +2 CD`);
+  if (st.kind === "drought") items.push(`Racha sequía (${st.days}d): agua +2 CD`);
+  return items.length ? items.join(" · ") : "Sin penalizaciones climáticas especiales";
 }

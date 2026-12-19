@@ -4,6 +4,7 @@
  */
 import { canLongRest, hasRepel } from "./repellent.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
+import { aeChange } from "./compat.mjs";
 import { DAWN_STEPS_EXTRA } from "./day.mjs";
 import { addExhaustion, isTreated, requestSaves, saveSpec } from "./saves.mjs";
 
@@ -46,7 +47,7 @@ const stageName = (key, stage) => `${loc(`Save.${key}`)} (${loc("Disease.Stage",
 
 /** Datos del efecto de una enfermedad de la selva en una fase. */
 function stagedEffectData(key, stage, flags = {}) {
-  const { changes, statuses } = stageChanges(key, stage, CONST.ACTIVE_EFFECT_MODES);
+  const { changes, statuses } = stageChanges(key, stage);
   return {
     name: stageName(key, stage), img: DISEASES[key].img, changes, statuses,
     description: `<p>${loc(`Disease.${key}`)}</p><p><strong>${loc("Disease.Stage", { n: stage })}:</strong> ${loc(`Disease.Stages.${key}.${stage}`)}</p>`,
@@ -243,9 +244,8 @@ export async function applyDisease(actor, key, { exhaustion = true, quiet = fals
   const changes = [];
   // Las flags de Midi-QOL van siempre (sin Midi no hacen nada); sin Midi, la desventaja la pone compat.mjs.
   if (key === "shivering") {
-    const O = CONST.ACTIVE_EFFECT_MODES.OVERRIDE;
-    changes.push({ key: "flags.midi-qol.disadvantage.ability.check.all", mode: O, value: "1" },
-      { key: "flags.midi-qol.disadvantage.attack.all", mode: O, value: "1" });
+    changes.push(aeChange("flags.midi-qol.disadvantage.ability.check.all", "override", "1"),
+      aeChange("flags.midi-qol.disadvantage.attack.all", "override", "1"));
   }
   const [ef] = await actor.createEmbeddedDocuments("ActiveEffect", [{
     name: loc(`Save.${key}`), img: DISEASES[key].img, changes,

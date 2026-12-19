@@ -4,6 +4,7 @@
  * actividad «Preparar pociones» del campamento. También están en el compendio y en algún alijo.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
 
 /** Id fijo de la actividad «Tomar» (16 caracteres, como pide Foundry). */
 export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
@@ -17,7 +18,7 @@ export const REMEDIES = Object.freeze({
   flyPox: { key: "pustuleSalve", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
   blinding: { key: "eyeDrops", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 },
   // Las tres del libro.
-  shivering: { key: "gingerTonic", img: "icons/svg/potion.svg", type: "potion", price: 10 },
+  shivering: { key: "gingerTonic", img: "icons/svg/heal.svg", type: "potion", price: 10 },
   leeches: { key: "saltGargle", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 5 },
   mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 }
 });
@@ -43,7 +44,18 @@ export function remedyItemData(disease, qty = 1) {
       weight: { value: 0.25, units: "lb" },
       price: { value: r.price, denomination: "gp" },
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
-      description: { value: `<p>${loc(`Remedy.${disease}.Desc`)}</p><p><em>${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}</em></p>` },
+      description: {
+        value: expCard({
+          pills: [
+            { text: "Remedio herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
+            rarityPill("common"),
+            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+          ],
+          body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
+          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
+          source: `Expedición por Chult · Enfermedades y remedios de la jungla`
+        })
+      },
       // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.
       activities: {
         [REMEDY_ACTIVITY_ID]: {

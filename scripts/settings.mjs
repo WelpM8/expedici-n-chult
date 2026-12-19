@@ -16,10 +16,13 @@ export function registerSettings() {
   reg("preset", { name: "EXP.Settings.preset.Name", hint: "EXP.Settings.preset.Hint", config: true, type: String,
     choices: opts("preset", ["journal", "official"]), default: "journal" });
   reg("meatgrinder", { name: "EXP.Settings.meatgrinder.Name", hint: "EXP.Settings.meatgrinder.Hint", config: true, type: Boolean, default: false });
+  reg("hamundMeatgrinder", { name: "EXP.Settings.hamundMeatgrinder.Name", hint: "EXP.Settings.hamundMeatgrinder.Hint", config: true, type: String,
+    choices: opts("hamundMeatgrinder", ["auto", "on", "off"]), default: "auto" });
   reg("mode", { name: "EXP.Settings.mode.Name", hint: "EXP.Settings.mode.Hint", config: true, type: String,
     choices: opts("mode", ["auto", "step"]), default: "auto" });
   reg("navRoll", { name: "EXP.Settings.navRoll.Name", hint: "EXP.Settings.navRoll.Hint", config: true, type: String,
     choices: opts("navRoll", ["gm", "player"]), default: "gm" });
+  reg("flashAuto", { name: "EXP.Settings.flashAuto.Name", hint: "EXP.Settings.flashAuto.Hint", config: true, type: Boolean, default: false });
   reg("useNewTables", { name: "EXP.Settings.useNewTables.Name", hint: "EXP.Settings.useNewTables.Hint", config: true, type: Boolean, default: true });
   reg("featsAuto", { name: "EXP.Settings.featsAuto.Name", hint: "EXP.Settings.featsAuto.Hint", config: true, type: Boolean, default: true });
   reg("incenseRest", { name: "EXP.Settings.incenseRest.Name", hint: "EXP.Settings.incenseRest.Hint", config: true, type: Boolean, default: true });
@@ -39,6 +42,7 @@ export function registerSettings() {
   reg("tables", { type: Object, default: null });
   reg("rrBackup", { type: Object, default: null });
   reg("snapshot", { type: Object, default: null });
+  reg("lastNotifiedVersion", { type: String, default: "" });
   game.settings.register(MODULE_ID, "welcomed", { scope: "client", config: false, type: Boolean, default: false });
 }
 
@@ -64,6 +68,15 @@ export async function saveRules(patch) {
 export const resetRules = () => setSetting("rules", {});
 
 export const isMeatgrinder = () => !!getSetting("meatgrinder");
+
+/** Picadora de carne independiente para Herbolario de Hamund / Herbal Medicine. */
+export function isHamundMeatgrinder() {
+  let v = "auto";
+  try { v = getSetting("hamundMeatgrinder"); } catch (_err) { v = "auto"; }
+  if (v === "on") return true;
+  if (v === "off") return false;
+  return isMeatgrinder();
+}
 
 /** ¿Es pública esta tarjeta? */
 export const isPublic = (kind) => ({ ...PUBLIC_CARDS_DEFAULT, ...(getSetting("publicCards") ?? {}) })[kind] ?? false;
