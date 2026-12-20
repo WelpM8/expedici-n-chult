@@ -6,7 +6,7 @@ Este proyecto se trabaja también con Claude. Para que los dos asistentes no se 
 
 - **No vuelvas a traducir lo que ya tiene inglés** ni crees resúmenes o copias de descripciones: cada texto existe una vez por idioma (regla «Una sola fuente por texto» de `docs/traduccion.md` en *armas-ampliadas*). Lo que ya está se **revisa**.
 - Empieza por la auditoría, desde la carpeta de los repos: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves`. Hoy sale limpia en los tres.
-- **Manual pendiente:** `scripts/data/manual-pages.mjs` sigue solo en español; es lo único que falta traducir en este módulo.
+- **Manual:** `scripts/data/manual-pages.mjs` se queda **en español a propósito**, por decisión del usuario; no lo traduzcas salvo que lo pida.
 - Textos visibles en `lang/es.json` y `lang/en.json`, con **paridad exacta de claves**. El vocabulario de reglas es el del glosario importado abajo (SRD 5.1 en inglés y su traducción oficial en español); la prueba `tests/srd-tools.test.mjs` falla si vuelve una forma de la columna «No usar».
 - Las claves `EXP.*` compartidas con *Armería y Botica Ampliadas* deben quedar **idénticas** en los dos módulos.
 - La guía completa de redacción (mismas cifras, fórmulas fijas del inglés como *DC 15 Constitution saving throw*, nombres propios, nada copiado de los libros) está en `docs/traduccion.md` del repo *armas-ampliadas*: síguela igual aquí.
