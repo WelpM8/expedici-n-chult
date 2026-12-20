@@ -2,10 +2,19 @@
 
 Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romper reglas caseras, migraciones ni la integración con *Armería y Botica Ampliadas* (`armas-ampliadas`) y *Heridas Graves* (`heridas-graves`).
 
+## 0. Antes de empezar
+- **El usuario escribe en español; responde en español.** La mesa juega *Tomb of Annihilation* (reglas de 2014) con Foundry 14 **en inglés** y `dnd5e` 6.1.x: lo que ve el usuario son los textos de `lang/en.json`.
+- **Ecosistema:** este módulo, *Armería y Botica Ampliadas* (`armas-ampliadas`) y *Heridas Graves* (`heridas-graves`). Cada uno tiene su `CLAUDE.md`; el de Armería explica el flujo común (importar versiones del usuario, commits, push y zips) con más detalle.
+- **Repo:** la carpeta y el repositorio se llaman `expedici-n-chult` (GitHub `WelpM8/expedici-n-chult`, privado, rama `main`), pero el **id del módulo es `expedicion-chult`**. No hay releases ni tags. **Pregunta siempre antes de subir.**
+- **Zip para el usuario:** `git archive --format=zip --prefix=expedicion-chult/ -o expedicion-chult-vX.Y.Z.zip HEAD` (el prefijo es el id, no el nombre del repo), y pasa las pruebas desde el zip descomprimido.
+- **Cuando el usuario sube una versión suya:** impórtala, haz un commit solo con ella y después, aparte, tus arreglos con su propia subida de versión. Revisa el diff completo.
+
 ## 1. Arquitectura y reglas de seguridad
 - **Identificador del módulo:** `expedicion-chult` (no cambiar nunca el `id`; los flags y ajustes viven bajo él).
 - **Compatibilidad:** Foundry VTT 14, `dnd5e >= 6.0.0`, ES modules en `scripts/`.
-- **Pruebas obligatorias antes de empaquetar:** ejecutar `node tests/run-tests.mjs`. Debe terminar en verde sin errores de importación, conteos rotos ni desajustes en `EXP.*`.
+- **Pruebas obligatorias antes de empaquetar:** ejecutar `node tests/run-tests.mjs`; debe terminar imprimiendo `TESTS_OK (…)`. Las pruebas sueltas de `tests/*.test.mjs` solo corren si están en la lista del bucle final de `run-tests.mjs` (búscala por `for (const f of [`): **añade ahí cada prueba nueva**.
+- **Lint:** desde la carpeta que contiene los repos, `npx eslint expedici-n-chult/scripts expedici-n-chult/tests` (vigila `no-undef`).
+- **Subir versión:** la misma versión en `module.json`, `scripts/constants.mjs` (`VERSION`), `scripts/update-notes.mjs` (entrada nueva arriba) y `CHANGELOG.md`. Este módulo no tiene `package.json`.
 - **Actualizaciones visibles (`scripts/update-notes.mjs`):** mantenerlas breves y orientadas al DJ/jugadores (cambios de reglas, correcciones y compatibilidad).
 
 ## 2. Reserva del grupo y recursos (`scripts/supplies.mjs`, `scripts/inventory.mjs`)
@@ -22,15 +31,18 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Selector de yesqueros extra:** `camp-app.mjs` (`shelterFire`) llama a `askExtraTinderboxes()` de `weather.mjs`, que usa `DialogV2.wait` cuando hay más de 1 yesquero en reserva (`0`, `+1`, `+2`). Ojo: `DialogV2.wait` devuelve el `action` del botón si su callback devuelve `null`, así que *Cancelar* se reconoce por su acción `"cancel"` (lo vigila `tests/shelter-dialog.test.mjs`).
 
 ## 4. Roles de marcha y ayuda única (`scripts/day.mjs`)
-- `navHelper()` y `roleHint()` deben usar siempre `navHelpFormula()` (respetando `rules.marchAssistMode`, por defecto `total`: `+2→1d4`, `+4→1d6`, `+6→1d8`, `+8→1d10`).
+- `navHelper()` y `roleHint()` deben usar siempre `navHelpFormula()` (respetando `rules.marchAssistMode`, por defecto `total`: total de Supervivencia `+2→1d4`, `+4→1d6`, `+6→1d8`, `+8→1d10`). Otros modos: `profMod` (solo con competencia, según el modificador), `legacy` (`1d6 + BC`) y `fixed` (`1d6`).
 - No volver al antiguo `1d6 + BC` fijo.
 - Mantener la ayuda al orientador y `assist:<actividad>` como roles únicos (`UNIQUE_ROLES` / `takenBy()`).
 
 ## 5. Herbolario compartido con *Armería y Botica Ampliadas* (`scripts/compat.mjs`)
 - Cuando `armas-ampliadas` está activo y el ajuste `sharedHerbalism` está encendido (por defecto `true`), todos los botones del Herbolario de Expedición deben abrir el *Herbolario y Botica* de `armas-ampliadas`.
-- **Sincronización de claves `EXP.*`:** los textos compartidos del herbolario en `lang/es.json` y `lang/en.json` deben mantenerse **idénticos** entre `expedicion-chult` y `armas-ampliadas` (lo vigila `tests/shared-herbalism.test.mjs`).
+- El enrutado lo hace `sharedHerbalism()` en `scripts/compat.mjs`, y lo vigila `tests/shared-herbalism.test.mjs`.
+- **Sincronización de claves `EXP.*`:** los textos compartidos del herbolario en `lang/es.json` y `lang/en.json` deben mantenerse **idénticos** entre `expedicion-chult` y `armas-ampliadas` (con los dos activos, el último en cargar pisa al otro). Lo comprueba la prueba `tests/chult-integration.test.mjs` **de Armería**, no una de este módulo: si cambias un texto `EXP.*` aquí, cámbialo igual allí y pasa esa prueba.
+- La pólvora mojada la gestiona Armería: al amanecer con lluvia, `day.mjs` llama a `wetBlackpowderParty()` (`scripts/compat.mjs`), que usa `ArmasAmpliadas.setWet()`.
 - **Compatibilidad Midi-QOL / AC5e:** al definir efectos locales de hierbas (p. ej. `mordenkainensMint`), mantener juntas las flags de `dnd5e`, `ac5e` y `midi-qol`.
 
 ## 6. Estándar de descripciones de objetos
 - Objetos simples de equipo: descripción corta (1–2 líneas claras) con datos exactos de rareza, precio, peso y fuente.
 - Objetos con mecánicas propias, tablas o efectos especiales: explicar todas sus reglas, CDs, daños y tiradas con tarjetas estilizadas (`expCard`), sin omitir penalizadores ni excepciones.
+- `expCard({ pills, lead, body, rule, warn, source })` se llama **siempre con un objeto**; con argumentos sueltos deja la tarjeta vacía (pasó con los 23 objetos de *Amethyst Dragon* de `scripts/data/amethyst-dragon-expedition.mjs` hasta la 1.38.5; lo vigila `tests/ad-descriptions.test.mjs`).
