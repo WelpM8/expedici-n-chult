@@ -588,7 +588,19 @@
       "ColResult": "Result",
       "ColWatch": "Watch",
       "FlashNone": "No pending rolls to request via Flash Token Bar.",
-      "AutoWatches": "Auto-assign"
+      "AutoWatches": "Auto-assign",
+      "ShelterFire": {
+        "Button": "Shelter & fire",
+        "Tooltip": "Pitch shelter and light a fire in bad weather (tinderboxes in reserve: {n}{mg})",
+        "MeatgrinderTag": " · Meatgrinder +2 DC",
+        "Title": "Shelter & fire · Extra tinderboxes",
+        "BodyReserve": "Tinderboxes in reserve: <strong>{n}</strong> (1 base tinderbox is spent to light the fire).",
+        "BodyExtra": "You can spend up to <strong>{max}</strong> extra tinderbox{es} to lower the fire DC (<strong>-2 DC</strong> each).",
+        "BtnNormal": "Only 1 (normal)",
+        "BtnPlus1": "+1 extra (-2 DC)",
+        "BtnPlus2": "+2 extra (-4 DC)",
+        "BtnCancel": "Cancel"
+      }
     },
     "Activity": {
       "hunt": "Hunt",

@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.39.2": [
+    "<strong>Idioma del diálogo de Refugio y fuego:</strong> el botón, su tooltip y el selector de yesqueros extra ahora usan claves traducidas (ES/EN), así se muestran correctamente también con Foundry en inglés."
+  ],
+  "1.39.1": [
+    "<strong>Selector de yesqueros extra en Campamento:</strong> al pulsar <em>Refugio y fuego</em> con más de 1 yesquero en reserva, puedes elegir gastar <code>0</code>, <code>+1</code> (<code>-2 CD</code>) o <code>+2</code> (<code>-4 CD</code>) yesqueros adicionales para facilitar el encendido bajo mal tiempo.",
+    "<strong>Flash Token 5e completo en Refugio y fuego:</strong> las solicitudes automáticas cubren ahora tanto <em>Refugio</em> y <em>Fuego</em> (Supervivencia) como la salvación de Constitución por <em>Escalofríos</em>."
+  ],
   "1.39.0": [
     "<strong>Un solo Herbolario:</strong> con Armería y Botica Ampliadas activa, los botones del Herbolario de Expedición (Herramientas, campamento y el icono de hierba del HUD) abren su <em>Herbolario y Botica</em>, que ya incluye Hamund, Medica Plantarum y la flora de Amethyst Dragon; ya no hay dos ventanas distintas. Nuevo ajuste del mundo <em>Usar el Herbolario de Armería y Botica</em> (activado) para volver al propio.",
     "<strong>Textos compartidos:</strong> los textos del herbolario que también trae Armería y Botica son ahora idénticos en los dos módulos, así no cambian según cuál cargue último."

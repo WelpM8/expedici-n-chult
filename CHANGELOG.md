@@ -1,3 +1,12 @@
+## 1.39.2
+
+- **Traducción ES/EN en *Refugio y fuego*:** botón, tooltip y diálogo `DialogV2` de yesqueros extra migrados a claves `EXP.Camp.ShelterFire.*` en `lang/es.json` y `lang/en.json`.
+
+## 1.39.1
+
+- **Selector de yesqueros extra en Campamento:** al pulsar *Refugio y fuego* con yesqueros adicionales en la reserva del grupo, se abre un diálogo `DialogV2` para gastar `0`, `+1` (`-2 CD`) o `+2` (`-4 CD`) yesqueros extra.
+- **Flash Token 5e en Escalofríos:** `runShelterAndFireCheck()` ahora también solicita la salvación de Constitución (`rollType: "save", ability: "con"`) mediante Flash Token 5e cuando falla el refugio por 1–4 puntos.
+
 ## 1.39.0 — Un solo Herbolario con Armería y Botica
 
 - `compat.mjs` `sharedHerbalism()`: con `armas-ampliadas` activo y `globalThis.HerbolarioAlquimia.openHerbalism` disponible, y el ajuste del mundo `sharedHerbalism` (nuevo, por defecto activado), `openHerbalism()` de `apps/hamund-app.mjs` abre el Herbolario y Botica de Armería y Botica (con el actor del HUD); así funcionan igual Herramientas, campamento y HUD. Sin Armería, o con el ajuste apagado, el propio. Prueba `tests/shared-herbalism.test.mjs`.

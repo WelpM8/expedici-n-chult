@@ -59,7 +59,27 @@ export class CampApp extends ApplicationV2 {
         const w = game.settings.get(MODULE_ID, "state")?.weather ?? {};
         const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? game.actors?.find?.(a => a.type === "character") ?? null;
         const party = (game.actors?.contents ?? []).filter(a => a.type === "character");
-        return runShelterAndFireCheck({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), reserve: getReserve(), onSpendReserve: (n) => changeReserve({ tinderbox: -n }), useFlash: !!flashAPI(), postChat: true });
+        const reserve = getReserve();
+        const avail = Math.max(0, Number(reserve?.tinderbox ?? 0));
+        const maxExtra = Math.max(0, Math.min(2, avail - 1));
+        let extraTinderboxes = 0;
+        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+        if (maxExtra > 0 && DialogV2?.wait) {
+          const choice = await DialogV2.wait({
+            window: { title: loc("Camp.ShelterFire.Title") },
+            content: `<p>${loc("Camp.ShelterFire.BodyReserve", { n: avail })}</p><p>${loc("Camp.ShelterFire.BodyExtra", { max: maxExtra, s: maxExtra === 1 ? "" : "s", es: maxExtra === 1 ? "" : "es" })}</p>`,
+            buttons: [
+              { action: "0", label: loc("Camp.ShelterFire.BtnNormal"), default: true, callback: () => 0 },
+              ...(maxExtra >= 1 ? [{ action: "1", label: loc("Camp.ShelterFire.BtnPlus1"), callback: () => 1 }] : []),
+              ...(maxExtra >= 2 ? [{ action: "2", label: loc("Camp.ShelterFire.BtnPlus2"), callback: () => 2 }] : []),
+              { action: "cancel", label: loc("Camp.ShelterFire.BtnCancel"), callback: () => null }
+            ],
+            rejectClose: false
+          });
+          if (choice === null || choice === undefined) return null;
+          extraTinderboxes = Number(choice) || 0;
+        }
+        return runShelterAndFireCheck({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), extraTinderboxes, reserve, onSpendReserve: (n) => changeReserve({ tinderbox: -n }), useFlash: !!flashAPI(), postChat: true });
       }),
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),
       clinic: run((ev, t) => {
@@ -211,7 +231,7 @@ export class CampApp extends ApplicationV2 {
       if (pending > 0) pendingWarn = `<p class="exp-hint exp-camp-pending"><i class="fa-solid fa-hourglass-half"></i> ${esc(loc(pending === 1 ? "Camp.PendingOne" : "Camp.PendingMany", { n: pending }))}</p>`;
     }
     const actionsHtml = (gm && open)
-      ? `<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashCamp" data-tooltip="${esc(loc("Tip.flashCamp"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}${shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() }) ? `<button type="button" class="exp-btn" data-action="shelterFire" data-tooltip="Levantar refugio y encender fuego bajo mal tiempo (yesqueros en reserva: ${getReserve().tinderbox ?? 0}${isMeatgrinder() ? " · Picadora +2 CD" : ""})"><i class="fa-solid fa-tent"></i> Refugio y fuego</button>` : ""}<button type="button" class="exp-btn" data-action="rollAbsent"  data-tooltip="${esc(loc("Tip.rollAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button>`
+      ? `<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashCamp" data-tooltip="${esc(loc("Tip.flashCamp"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}${shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() }) ? `<button type="button" class="exp-btn" data-action="shelterFire" data-tooltip="${esc(loc("Camp.ShelterFire.Tooltip", { n: getReserve().tinderbox ?? 0, mg: isMeatgrinder() ? loc("Camp.ShelterFire.MeatgrinderTag") : "" }))}"><i class="fa-solid fa-tent"></i> ${esc(loc("Camp.ShelterFire.Button"))}</button>` : ""}<button type="button" class="exp-btn" data-action="rollAbsent"  data-tooltip="${esc(loc("Tip.rollAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button>`
         + `<button type="button" class="exp-btn exp-primary" data-action="resolve" data-tooltip="${esc(loc("Tip.resolveCamp"))}"><i class="fa-solid fa-fire"></i> ${esc(loc("Panel.ResolveCamp"))}</button></div>`
       : "";
     out.push(`<fieldset class="exp-plan exp-camp-section exp-camp-summary"><legend><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.SecSummary"))}</legend>`

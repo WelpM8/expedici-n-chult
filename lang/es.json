@@ -588,7 +588,19 @@
       "ColResult": "Resultado",
       "ColWatch": "Guardia",
       "FlashNone": "No hay tiradas pendientes que pedir con Flash Token Bar.",
-      "AutoWatches": "Auto-asignar"
+      "AutoWatches": "Auto-asignar",
+      "ShelterFire": {
+        "Button": "Refugio y fuego",
+        "Tooltip": "Levantar refugio y encender fuego bajo mal tiempo (yesqueros en reserva: {n}{mg})",
+        "MeatgrinderTag": " · Picadora +2 CD",
+        "Title": "Refugio y fuego · Yesqueros extra",
+        "BodyReserve": "Yesqueros en reserva: <strong>{n}</strong> (se consume 1 base para encender el fuego).",
+        "BodyExtra": "Puedes gastar hasta <strong>{max}</strong> yesquero{s} adicional{es} para reducir la CD del fuego (<strong>-2 CD</strong> cada uno).",
+        "BtnNormal": "Solo 1 (normal)",
+        "BtnPlus1": "+1 extra (-2 CD)",
+        "BtnPlus2": "+2 extra (-4 CD)",
+        "BtnCancel": "Cancelar"
+      }
     },
     "Activity": {
       "hunt": "Cazar",

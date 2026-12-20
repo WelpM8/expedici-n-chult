@@ -235,9 +235,12 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
   const flash = useFlash ? (globalThis.game?.modules?.get?.("flash-rolls-5e")?.api ?? globalThis.FlashAPI ?? null) : null;
   const evalMod = async (mod, label) => {
     if (rollFn) return Number(await rollFn(mod, label));
-    if (flash?.requestRoll && actor?.id && label !== "shivering") {
+    if (flash?.requestRoll && actor?.id) {
       try {
-        const res = await flash.requestRoll({ actorIds: [actor.id], rollType: "skill", skill: "sur", sendAsRequest: true });
+        const payload = label === "shivering"
+          ? { actorIds: [actor.id], rollType: "save", ability: "con", sendAsRequest: true }
+          : { actorIds: [actor.id], rollType: "skill", skill: "sur", sendAsRequest: true };
+        const res = await flash.requestRoll(payload);
         if (typeof res === "number") return res;
       } catch {}
     }
