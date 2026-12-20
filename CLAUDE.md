@@ -19,7 +19,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Éxito en refugio:** `-3 CD` para encender el fuego.
 - **Fallo en refugio:** margen `1–4` dispara salvación de CON (`shivering`, fallo = `+1` agotamiento); margen `5+` aplica `+2` agotamiento directo al grupo.
 - **Flash Token 5e (`FlashAPI`):** `runShelterAndFireCheck()` solicita `skill: "sur"` para refugio/fuego y `rollType: "save", ability: "con"` para escalofríos.
-- **Selector de yesqueros extra:** `camp-app.mjs` (`shelterFire`) usa `DialogV2.wait` cuando hay más de 1 yesquero en reserva (`0`, `+1`, `+2`).
+- **Selector de yesqueros extra:** `camp-app.mjs` (`shelterFire`) llama a `askExtraTinderboxes()` de `weather.mjs`, que usa `DialogV2.wait` cuando hay más de 1 yesquero en reserva (`0`, `+1`, `+2`). Ojo: `DialogV2.wait` devuelve el `action` del botón si su callback devuelve `null`, así que *Cancelar* se reconoce por su acción `"cancel"` (lo vigila `tests/shelter-dialog.test.mjs`).
 
 ## 4. Roles de marcha y ayuda única (`scripts/day.mjs`)
 - `navHelper()` y `roleHint()` deben usar siempre `navHelpFormula()` (respetando `rules.marchAssistMode`, por defecto `total`: `+2→1d4`, `+4→1d6`, `+6→1d8`, `+8→1d10`).

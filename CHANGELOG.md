@@ -1,3 +1,8 @@
+## 1.39.3 — Revisión de la 1.39.2
+
+- *Refugio y fuego*: `DialogV2.wait` devuelve el `action` del botón cuando su callback devuelve `null`, así que *Cancelar* llegaba como `"cancel"` → 0 extras y la prueba se hacía igual. La pregunta pasa a `askExtraTinderboxes()` (`scripts/weather.mjs`), que devuelve `null` al cancelar o cerrar; `camp-app.mjs` la usa.
+- Prueba `shelter-dialog.test.mjs` (con un `DialogV2` falso que imita al real).
+
 ## 1.39.2
 
 - **Traducción ES/EN en *Refugio y fuego*:** botón, tooltip y diálogo `DialogV2` de yesqueros extra migrados a claves `EXP.Camp.ShelterFire.*` en `lang/es.json` y `lang/en.json`.

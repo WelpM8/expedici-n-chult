@@ -5,6 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.39.3": [
+    "<strong>Cancelar en Refugio y fuego:</strong> el botón <em>Cancelar</em> del selector de yesqueros extra ahora anula la acción; antes la prueba se hacía igualmente con el yesquero base."
+  ],
   "1.39.2": [
     "<strong>Idioma del diálogo de Refugio y fuego:</strong> el botón, su tooltip y el selector de yesqueros extra ahora usan claves traducidas (ES/EN), así se muestran correctamente también con Foundry en inglés."
   ],

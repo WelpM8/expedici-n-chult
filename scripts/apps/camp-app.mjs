@@ -20,7 +20,7 @@ import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
 import { getState } from "../state.mjs";
 import { SOURCES, askCreateWaterTarget, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
-import { runShelterAndFireCheck, shelterDC, weatherLabel } from "../weather.mjs";
+import { askExtraTinderboxes, runShelterAndFireCheck, shelterDC, weatherLabel } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -60,25 +60,8 @@ export class CampApp extends ApplicationV2 {
         const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? game.actors?.find?.(a => a.type === "character") ?? null;
         const party = (game.actors?.contents ?? []).filter(a => a.type === "character");
         const reserve = getReserve();
-        const avail = Math.max(0, Number(reserve?.tinderbox ?? 0));
-        const maxExtra = Math.max(0, Math.min(2, avail - 1));
-        let extraTinderboxes = 0;
-        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
-        if (maxExtra > 0 && DialogV2?.wait) {
-          const choice = await DialogV2.wait({
-            window: { title: loc("Camp.ShelterFire.Title") },
-            content: `<p>${loc("Camp.ShelterFire.BodyReserve", { n: avail })}</p><p>${loc("Camp.ShelterFire.BodyExtra", { max: maxExtra, s: maxExtra === 1 ? "" : "s", es: maxExtra === 1 ? "" : "es" })}</p>`,
-            buttons: [
-              { action: "0", label: loc("Camp.ShelterFire.BtnNormal"), default: true, callback: () => 0 },
-              ...(maxExtra >= 1 ? [{ action: "1", label: loc("Camp.ShelterFire.BtnPlus1"), callback: () => 1 }] : []),
-              ...(maxExtra >= 2 ? [{ action: "2", label: loc("Camp.ShelterFire.BtnPlus2"), callback: () => 2 }] : []),
-              { action: "cancel", label: loc("Camp.ShelterFire.BtnCancel"), callback: () => null }
-            ],
-            rejectClose: false
-          });
-          if (choice === null || choice === undefined) return null;
-          extraTinderboxes = Number(choice) || 0;
-        }
+        const extraTinderboxes = await askExtraTinderboxes({ avail: reserve?.tinderbox });
+        if (extraTinderboxes === null) return null;
         return runShelterAndFireCheck({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), extraTinderboxes, reserve, onSpendReserve: (n) => changeReserve({ tinderbox: -n }), useFlash: !!flashAPI(), postChat: true });
       }),
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),

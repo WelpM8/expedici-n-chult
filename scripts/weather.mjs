@@ -224,6 +224,30 @@ export async function consumeTinderboxes(actor, n = 1) {
  * - Refugio fallo 1–4: salvación de CON (shivering); fallo = 1 agotamiento.
  * - Refugio fallo 5+: 2 niveles de agotamiento directos.
  */
+/**
+ * Pregunta cuántos yesqueros extra gastar en «Refugio y fuego» (0, +1 o +2; -2 CD cada uno). El primero de la reserva
+ * es el base, así que solo pregunta con 2 o más. Devuelve el número elegido, o null si se cancela o se cierra la ventana.
+ * DialogV2.wait devuelve el `action` del botón cuando su callback da null, por eso «Cancelar» se distingue por su acción.
+ */
+export async function askExtraTinderboxes({ avail = 0, DialogV2 = globalThis.foundry?.applications?.api?.DialogV2 } = {}) {
+  const n = Math.max(0, Number(avail) || 0);
+  const maxExtra = Math.max(0, Math.min(2, n - 1));
+  if (!maxExtra || !DialogV2?.wait) return 0;
+  const choice = await DialogV2.wait({
+    window: { title: loc("Camp.ShelterFire.Title") },
+    content: `<p>${loc("Camp.ShelterFire.BodyReserve", { n })}</p><p>${loc("Camp.ShelterFire.BodyExtra", { max: maxExtra, s: maxExtra === 1 ? "" : "s", es: maxExtra === 1 ? "" : "es" })}</p>`,
+    buttons: [
+      { action: "0", label: loc("Camp.ShelterFire.BtnNormal"), default: true, callback: () => 0 },
+      ...(maxExtra >= 1 ? [{ action: "1", label: loc("Camp.ShelterFire.BtnPlus1"), callback: () => 1 }] : []),
+      ...(maxExtra >= 2 ? [{ action: "2", label: loc("Camp.ShelterFire.BtnPlus2"), callback: () => 2 }] : []),
+      { action: "cancel", label: loc("Camp.ShelterFire.BtnCancel") }
+    ],
+    rejectClose: false
+  });
+  if (choice === null || choice === undefined || choice === "cancel") return null;
+  return Math.max(0, Math.min(maxExtra, Number(choice) || 0));
+}
+
 export async function runShelterAndFireCheck({ actor = null, actors = null, helpBonus = 0, weather = null, rules = null, meatgrinder = false, useTinderbox = true, extraTinderboxes = 0, reserve = null, onSpendReserve = null, rollFn = null, useFlash = false, postChat = true } = {}) {
   const mg = !!meatgrinder;
   const shDC = shelterDC(weather, { meatgrinder: mg });
