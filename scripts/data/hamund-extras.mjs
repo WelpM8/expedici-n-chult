@@ -173,7 +173,7 @@ export function hamundExtraDocs() {
             pills: [
               { text: "Trasfondo", kind: "type", icon: "fa-solid fa-scroll" },
               { text: "Naturaleza · Supervivencia", kind: "biome", icon: "fa-solid fa-leaf" },
-              { text: "Útiles de herbolario", kind: "craft", icon: "fa-solid fa-mortar-pestle" }
+              { text: "Útiles de herborista", kind: "craft", icon: "fa-solid fa-mortar-pestle" }
             ],
             lead: "Herbalist · Unido al mundo salvaje y a sus plantas medicinales",
             body: [
@@ -181,9 +181,9 @@ export function hamundExtraDocs() {
               expSubhead("Competencias y equipo"),
               expList([
                 "<strong>Habilidades:</strong> Naturaleza, Supervivencia.",
-                "<strong>Herramientas:</strong> Útiles de herbolario.",
+                "<strong>Herramientas:</strong> Útiles de herborista.",
                 "<strong>Idiomas:</strong> Uno a tu elección.",
-                "<strong>Equipo:</strong> Ropas de viajero, útiles de herbolario, joya con una flor seca y bolsa con 10 po."
+                "<strong>Equipo:</strong> Ropas de viajero, útiles de herborista, joya con una flor seca y bolsa con 10 po."
               ]),
               expSubhead("Características sugeridas"),
               expList([

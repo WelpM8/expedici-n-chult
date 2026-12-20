@@ -163,7 +163,7 @@ export function careRows(list = members()) {
 }
 
 /**
- * Aplica lo que el DM marca en la herramienta de cuidados. La fase se corrige sin dar agotamiento (fase 0 = curada).
+ * Aplica lo que el DM marca en la herramienta de cuidados. La fase se corrige sin dar cansancio (fase 0 = curada).
  * @param {{actorId: string, key: string, treated: boolean, remedy: boolean, stage?: number}[]} changes
  * @returns {Promise<number>} filas que cambiaron
  */

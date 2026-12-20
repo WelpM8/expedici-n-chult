@@ -504,7 +504,7 @@
       "Failed": "falló",
       "Flavor": "{activity} (CD {dc})",
       "HerbItem": "Hierbas medicinales de Chult",
-      "HerbHint": "Recolectadas en el campamento. Sirven de material para fabricar con el kit de herbolario de Heridas Graves: cada una vale 1 po de material.",
+      "HerbHint": "Recolectadas en el campamento. Sirven de material para fabricar con los útiles de herborista de Heridas Graves: cada una vale 1 po de material.",
       "Confirm": "Hecho",
       "March": "{name} · {what} ({how})",
       "Out": "No participa",
@@ -528,7 +528,7 @@
       "BrewHerbs": "Con hierbas (ventaja)",
       "BrewHerbsHint": "Usa 1 hierba medicinal del inventario para tirar con ventaja (se gasta si tiene éxito).",
       "BrewTier2": "Útil + 2 hierbas",
-      "BrewTier2Hint": "Requiere competencia con útiles de herbolario o alquimista y gasta 2 hierbas medicinales al tener éxito.",
+      "BrewTier2Hint": "Requiere competencia con útiles de herborista o alquimista y gasta 2 hierbas medicinales al tener éxito.",
       "WatchEmptyWarn": "Faltan vigías en el turno {shifts} antes de resolver el campamento.",
       "WoundsOne": "1 herida en el grupo",
       "WoundsMany": "{n} heridas en el grupo",
@@ -717,49 +717,49 @@
       "shivering": "Mal de los temblores: visión borrosa y temblores. Recupera solo la mitad de PG al gastar Dados de Golpe, no recupera PG en un descanso largo y tiene desventaja en las pruebas de característica y las tiradas de ataque. Al final de cada descanso largo repite la salvación de Constitución CD 11; si la supera, se cura.",
       "leeches": "Sanguijuelas de la garganta: garganta inflamada y dificultad para respirar. Su nivel de cansancio no se quita mientras dure. Al final de cada descanso largo repite la salvación de Constitución CD 12: si falla, +1 nivel; si la supera, −1 nivel, y se cura al bajar de 1.",
       "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura.",
-      "malaria": "Paludismo: fiebres que van y vienen, escalofríos y sudores. Lo transmiten los mosquitos de pantanos, ríos y costas; incuba unos días sin síntomas, y quien llega a la fase 3 puede recaer una vez días después de curarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
-      "dysentery": "Disentería: retortijones y diarrea por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
-      "bogRot": "Pie de pantano: pies llagados por pasar días con ellos mojados. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
-      "fungal": "Podredumbre fúngica: esporas que arraigan en los pulmones; tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
-      "flyPox": "Viruela de mosca: pústulas por picaduras de insectos gigantes; los músculos se debilitan. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
-      "blinding": "Ceguera de la jungla: ojos inflamados por agua sucia o mordeduras; en la última fase la ceguera ya no se va sin magia. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el agotamiento.",
+      "malaria": "Paludismo: fiebres que van y vienen, escalofríos y sudores. Lo transmiten los mosquitos de pantanos, ríos y costas; incuba unos días sin síntomas, y quien llega a la fase 3 puede recaer una vez días después de curarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "dysentery": "Disentería: retortijones y diarrea por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "bogRot": "Pie de pantano: pies llagados por pasar días con ellos mojados. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "fungal": "Podredumbre fúngica: esporas que arraigan en los pulmones; tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "flyPox": "Viruela de mosca: pústulas por picaduras de insectos gigantes; los músculos se debilitan. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "blinding": "Ceguera de la jungla: ojos inflamados por agua sucia o mordeduras; en la última fase la ceguera ya no se va sin magia. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
       "Stage": "Fase {n}",
       "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (sólo lo sabes tú).",
       "Stages": {
         "malaria": {
           "1": "Desventaja en las pruebas de característica.",
-          "2": "Igual, y +1 de agotamiento.",
-          "3": "Además no recupera PG en el descanso largo; +1 de agotamiento. Si se cura, puede recaer.",
-          "4": "Postrado por la fiebre: +1 de agotamiento."
+          "2": "Igual, y +1 de cansancio.",
+          "3": "Además no recupera PG en el descanso largo; +1 de cansancio. Si se cura, puede recaer.",
+          "4": "Postrado por la fiebre: +1 de cansancio."
         },
         "dysentery": {
           "1": "Desventaja en las salvaciones de Constitución.",
-          "2": "Velocidad −10 pies; +1 de agotamiento.",
-          "3": "+1 de agotamiento.",
-          "4": "+1 de agotamiento."
+          "2": "Velocidad −10 pies; +1 de cansancio.",
+          "3": "+1 de cansancio.",
+          "4": "+1 de cansancio."
         },
         "bogRot": {
           "1": "Velocidad −5 pies.",
           "2": "Velocidad −10 pies.",
-          "3": "+1 de agotamiento.",
-          "4": "+1 de agotamiento."
+          "3": "+1 de cansancio.",
+          "4": "+1 de cansancio."
         },
         "fungal": {
           "1": "Desventaja en Sigilo (la tos).",
-          "2": "Desventaja en las salvaciones de Constitución; +1 de agotamiento.",
-          "3": "+1 de agotamiento.",
-          "4": "+1 de agotamiento."
+          "2": "Desventaja en las salvaciones de Constitución; +1 de cansancio.",
+          "3": "+1 de cansancio.",
+          "4": "+1 de cansancio."
         },
         "flyPox": {
           "1": "Desventaja en las pruebas y salvaciones de Fuerza.",
           "2": "Las pústulas se extienden.",
-          "3": "+1 de agotamiento.",
-          "4": "+1 de agotamiento."
+          "3": "+1 de cansancio.",
+          "4": "+1 de cansancio."
         },
         "blinding": {
           "1": "Desventaja en Percepción.",
-          "2": "+1 de agotamiento.",
-          "3": "Cegado; +1 de agotamiento.",
+          "2": "+1 de cansancio.",
+          "3": "Cegado; +1 de cansancio.",
           "4": "Cegado para siempre: ya no baja con salvaciones; sólo la magia (restablecimiento menor o mayor, sanar…) lo cura."
         }
       },
@@ -1166,7 +1166,7 @@
       "UndoStep": "Deshacer el último hexágono",
       "Care": {
         "Title": "Cuidados de los enfermos",
-        "Hint": "Corrige a mano la fase de cada enfermedad, si está tratada (ventaja en la próxima salvación) y si lleva remedio (+1d4). Cambiar la fase no da agotamiento; «Curada» la quita.",
+        "Hint": "Corrige a mano la fase de cada enfermedad, si está tratada (ventaja en la próxima salvación) y si lleva remedio (+1d4). Cambiar la fase no da cansancio; «Curada» la quita.",
         "Who": "Personaje",
         "Disease": "Enfermedad",
         "Stage": "Fase",
@@ -1223,7 +1223,7 @@
         "findWater": "2d6 + Sab galones de agua (potable si llueve; si no, sin hervir).",
         "camp": "Hierve el agua sin hervir para que se pueda beber.",
         "explore": "Si lo consigue, 1d20 ≥ {cache}: encuentra un alijo (con ventaja si es competente en la habilidad con la que buscó).",
-        "herbs": "1d4 hierbas medicinales (para el kit de herbolario de Heridas Graves). Para hierbas de bioma (Hamund, Barovia), Medicina Herbal y Medica Plantarum usa Forrajear o la ventana del Herbolario.",
+        "herbs": "1d4 hierbas medicinales (para los útiles de herborista de Heridas Graves). Para hierbas de bioma (Hamund, Barovia), Medicina Herbal y Medica Plantarum usa Forrajear o la ventana del Herbolario.",
         "goodberry": "Sólo con el conjuro preparado y un espacio. Si encuentra bayas frescas, lanza el conjuro: 10 bayas (un día de comida cada una; se pasan en 24 horas). Si falla, no gasta nada. Con un 1 natural, lanza el conjuro sobre «bayas» malas: el DM sabrá qué son.",
         "tend": "Atiende a los heridos (abre la clínica de Heridas Graves). Sin tirada.",
         "rest": "Descansa. Sin tirada.",
@@ -1240,7 +1240,7 @@
         "fresh": "Lo cazado, pescado o forrajeado no se guarda: sólo sirve para la cena de hoy.",
         "fast": "A paso rápido no se puede recoger nada mientras se camina.",
         "noMarch": "Las actividades de recoger de día están apagadas en las reglas.",
-        "maint": "Mantenimiento del constructo: se elige en su línea, no ocupa la actividad de nadie (es una hora durante el descanso largo) y cuesta 5 po de su bolsa. Sin él, al amanecer no recupera Dados de Golpe ni agotamiento y sube una fase de desgaste."
+        "maint": "Mantenimiento del constructo: se elige en su línea, no ocupa la actividad de nadie (es una hora durante el descanso largo) y cuesta 5 po de su bolsa. Sin él, al amanecer no recupera Dados de Golpe ni cansancio y sube una fase de desgaste."
       }
     },
     "Tip": {
@@ -1487,7 +1487,7 @@
       "Water": "Agua",
       "Rain": "Lluvia recogida",
       "Magic": "Magia",
-      "Exhaustion": "Agotamiento",
+      "Exhaustion": "Cansancio",
       "Diseases": "Enfermedades",
       "Caches": "Alijos",
       "Lost": "Días perdidos",
@@ -1672,7 +1672,7 @@
       "Missed": "{name} sin mantenimiento ({why}): fase {n}. {what}",
       "WhyNobody": "nadie se lo hizo",
       "WhyMoney": "no le llegan las 5 po",
-      "NoRecovery": "Este descanso largo no recupera Dados de Golpe ni agotamiento.",
+      "NoRecovery": "Este descanso largo no recupera Dados de Golpe ni cansancio.",
       "DeathTitle": "Mantenimiento: fase 6 (sólo para el DM)",
       "Death": "{name} llega a la fase 6 sin mantenimiento: según su rasgo, muere (su cuerpo se desmorona y el apagado de Constructo Vivo no le salva). El módulo no lo mata: tú decides.",
       "EffectName": "Desgaste (fase {n})",
@@ -1736,7 +1736,7 @@
       "restorative_3": {
         "Name": "Poción reconstituyente (superior)",
         "Short": "Sin cansancio +1d6",
-        "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de agotamiento."
+        "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de cansancio."
       }
     },
     "Badge": {
@@ -1843,7 +1843,7 @@
       "NoHerbs": "Este personaje no tiene hierbas de Hamund en su inventario.",
       "UseBtn": "Usar",
       "BrewBtn": "Tintura ({cost} po)",
-      "BrewHint": "Destilar tintura (1 semana de trabajo, requiere útiles de alquimista, {cost} po).",
+      "BrewHint": "Destilar tintura (1 semana de trabajo, requiere suministros de alquimista, {cost} po).",
       "MonaBtn": "Mona ({cost} po)",
       "MonaHint": "Encargar tintura a Mona (1 día, +20 % coste: {cost} po).",
       "AllBiomes": "Todos los biomas",

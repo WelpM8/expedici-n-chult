@@ -180,7 +180,7 @@ export function herbalToolsDocs() {
   return [
     {
       _id: "expToolHerbal001",
-      name: "Útiles de herbolario",
+      name: "Útiles de herborista",
       flags: { [MODULE_ID]: { herbalTool: "herbalism" } },
       type: "tool",
       img: "icons/svg/oak.svg",
@@ -201,8 +201,8 @@ export function herbalToolsDocs() {
             ],
             lead: "Herbalism Kit · Competencia esencial para identificar flora y crear remedios",
             body: [
-              "<p>La competencia con los útiles de herbolario te permite identificar plantas, extraer sus propiedades curativas o tóxicas y elaborar remedios, <em>antitoxinas</em> y <em>pociones de curación</em>.</p>",
-              "<p><strong>Componentes.</strong> Los útiles de herbolario incluyen una variedad de instrumentos como tijeras de podar, mortero con mazo, guantes de cuero, bolsitas de lino y viales de vidrio usados para recolectar, almacenar y preparar hierbas y pociones.</p>",
+              "<p>La competencia con los útiles de herborista te permite identificar plantas, extraer sus propiedades curativas o tóxicas y elaborar remedios, <em>antitoxinas</em> y <em>pociones de curación</em>.</p>",
+              "<p><strong>Componentes.</strong> Los útiles de herborista incluyen una variedad de instrumentos como tijeras de podar, mortero con mazo, guantes de cuero, bolsitas de lino y viales de vidrio usados para recolectar, almacenar y preparar hierbas y pociones.</p>",
               expSubhead("Sinergias con habilidades (XGE)"),
               expList([
                 "<strong>Arcano:</strong> Tu conocimiento de la naturaleza y las propiedades ocultas de las plantas te ayuda a interpretar efectos mágicos de origen vegetal o alquímico.",

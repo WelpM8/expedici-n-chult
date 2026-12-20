@@ -221,8 +221,8 @@ export async function consumeTinderboxes(actor, n = 1) {
  * Resuelve la prueba de campamento bajo mal tiempo (refugio + fuego).
  * - Escala +2 CD en Picadora de carne (meatgrinder).
  * - Refugio éxito: -3 CD al encender el fuego.
- * - Refugio fallo 1–4: salvación de CON (shivering); fallo = 1 agotamiento.
- * - Refugio fallo 5+: 2 niveles de agotamiento directos.
+ * - Refugio fallo 1–4: salvación de CON (shivering); fallo = 1 cansancio.
+ * - Refugio fallo 5+: 2 niveles de cansancio directos.
  */
 /**
  * Pregunta cuántos yesqueros extra gastar en «Refugio y fuego» (0, +1 o +2; -2 CD cada uno). El primero de la reserva
@@ -349,8 +349,8 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
       lines.push(shelter.success
         ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Éxito</strong> (-3 CD al fuego).`
         : shelter.margin >= 5
-          ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo grave (-${shelter.margin})</strong> → <strong>+2 agotamiento</strong>.`
-          : `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo</strong> · Escalofríos CON ${shivering.total} vs CD ${shivering.dc}${shivering.success ? " (resiste)" : " → <strong>+1 agotamiento</strong>"}.`);
+          ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo grave (-${shelter.margin})</strong> → <strong>+2 cansancio</strong>.`
+          : `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo</strong> · Escalofríos CON ${shivering.total} vs CD ${shivering.dc}${shivering.success ? " (resiste)" : " → <strong>+1 cansancio</strong>"}.`);
     }
     if (fire) {
       const tNote = tinder.consumed > 0

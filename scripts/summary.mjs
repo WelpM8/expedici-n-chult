@@ -1,6 +1,6 @@
 /**
  * Resumen de la expedición: al amanecer se apuntan las cifras del día que termina (hexágonos, encuentros, comida y
- * agua, lluvia, magia, agotamiento, enfermedades, alijos) y con ellas se hace una tarjeta para el DJ y una página
+ * agua, lluvia, magia, cansancio, enfermedades, alijos) y con ellas se hace una tarjeta para el DJ y una página
  * «Resumen de la expedición» en el diario, con los totales y un día por fila.
  */
 import { MODULE_ID, loc } from "./constants.mjs";

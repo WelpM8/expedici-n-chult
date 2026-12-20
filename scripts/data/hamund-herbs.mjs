@@ -560,7 +560,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
   const prepText = tincture
     ? "Tintura destilada (1 acción, sin preparación previa)."
     : h.prep
-      ? "Requiere preparación (1 hora durante un descanso corto o largo con útiles de herbolario)."
+      ? "Requiere preparación (1 hora durante un descanso corto o largo con útiles de herborista)."
       : "Uso directo (sin preparación previa).";
   const chargesNote = !tincture && h.charges ? `<p><strong>Cargas iniciales:</strong> ${h.charges}</p>` : "";
   const full = HAMUND_DESCRIPTIONS[h.id];

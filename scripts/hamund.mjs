@@ -535,7 +535,7 @@ export async function forageMedicinalHerbs(actor, { rand = Math.random } = {}) {
   return lbs;
 }
 
-/** Convierte 1 lb de Hierbas medicinales en cataplasma (equivale a 1 uso de botiquín de sanador). */
+/** Convierte 1 lb de Hierbas medicinales en cataplasma (equivale a 1 uso de útiles de sanador). */
 export async function makePoultice(actor) {
   if (!actor || !hasApothecary(actor)) return { ok: false, reason: "noApothecary" };
   const item = findMedHerbsItem(actor);

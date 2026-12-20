@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.40.0": [
+    "<strong>Vocabulario oficial del SRD 5.1.</strong> Los textos usan los términos del manual: <em>útiles de herborista</em>, <em>útiles de envenenador</em>, <em>útiles de sanador</em>, <em>suministros de alquimista</em> y <em>cansancio</em> (antes «kit de herbolario», «botiquín de sanador», «agotamiento»…). Solo cambia el texto: las reglas y los objetos que ya tienes funcionan igual.",
+    "Las dotes y oficios reconocen los útiles de herborista y las herramientas de manitas por su nombre oficial."
+  ],
   "1.39.3": [
     "<strong>Cancelar en Refugio y fuego:</strong> el botón <em>Cancelar</em> del selector de yesqueros extra ahora anula la acción; antes la prueba se hacía igualmente con el yesquero base."
   ],

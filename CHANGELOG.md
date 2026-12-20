@@ -1,3 +1,10 @@
+## 1.40.0 — Vocabulario oficial del SRD 5.1
+
+- Glosario `docs/glosario-srd.md` y atribución CC-BY-4.0 en el README.
+- Español oficial en los textos visibles (*útiles de herborista/sanador*, *suministros de alquimista*, *cansancio*). Las claves `EXP.*` siguen idénticas a las de Armería.
+- `TOOLS.herb` reconoce «Útiles de herborista» y `TOOLS.tinker` «Herramientas de manitas» (antes no).
+- Prueba `srd-tools.test.mjs` (detección + guardia del glosario).
+
 ## 1.39.3 — Revisión de la 1.39.2
 
 - *Refugio y fuego*: `DialogV2.wait` devuelve el `action` del botón cuando su callback devuelve `null`, así que *Cancelar* llegaba como `"cancel"` → 0 extras y la prueba se hacía igual. La pregunta pasa a `askExtraTinderboxes()` (`scripts/weather.mjs`), que devuelve `null` al cancelar o cerrar; `camp-app.mjs` la usa.

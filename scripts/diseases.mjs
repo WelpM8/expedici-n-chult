@@ -40,7 +40,7 @@ export function diseaseStage(actor, key) {
   return DISEASES[key]?.staged ? Number(ef.flags?.[MODULE_ID]?.stage) || 1 : 1;
 }
 
-/** ¿Alguna enfermedad suya impide que el descanso quite el agotamiento? */
+/** ¿Alguna enfermedad suya impide que el descanso quite el cansancio? */
 export const locksExhaustion = (actor) => diseasesOf(actor).some(k => k === "leeches" || (DISEASES[k].staged && diseaseStage(actor, k) >= LOCK_EXHAUSTION_FROM));
 
 const stageName = (key, stage) => `${loc(`Save.${key}`)} (${loc("Disease.Stage", { n: stage })})`;
@@ -55,7 +55,7 @@ function stagedEffectData(key, stage, flags = {}) {
   };
 }
 
-/** +1 de agotamiento por cada fase con `exhaustion` en la que se entra al subir. */
+/** +1 de cansancio por cada fase con `exhaustion` en la que se entra al subir. */
 async function exhaustionForRise(actor, key, from, to) {
   let n = 0;
   for (let s = from + 1; s <= to; s++) if (JUNGLE_DISEASES[key].stages[s - 1]?.exhaustion) n++;
@@ -63,7 +63,7 @@ async function exhaustionForRise(actor, key, from, to) {
 }
 
 /**
- * Pone una enfermedad de la selva en una fase (0 = curada). Al subir, da el agotamiento de las fases nuevas.
+ * Pone una enfermedad de la selva en una fase (0 = curada). Al subir, da el cansancio de las fases nuevas.
  * @returns {Promise<number>} la fase final
  */
 export async function setDiseaseStage(actor, key, stage, { exhaustion = true } = {}) {

@@ -1,6 +1,6 @@
 /**
  * Enfermedades de la selva (1.14.0), con fases. Ideas de Pathfinder 2e (fases que suben o bajan con cada salvación,
- * incubación y recaídas del paludismo) adaptadas a 5e con el agotamiento como moneda. Textos propios.
+ * incubación y recaídas del paludismo) adaptadas a 5e con el cansancio como moneda. Textos propios.
  *
  * Cada fase acumula los efectos de las anteriores (la velocidad, la última que la fija). `exhaustion`: al ENTRAR en
  * esa fase se gana 1 nivel. `fixed`: esa fase ya no baja con salvaciones (sólo con magia).
@@ -68,7 +68,7 @@ export const JUNGLE_DISEASES = Object.freeze({
 
 export const JUNGLE_KEYS = Object.freeze(Object.keys(JUNGLE_DISEASES));
 export const MAX_STAGE = 4;
-/** Desde esta fase el descanso largo no quita el agotamiento. */
+/** Desde esta fase el descanso largo no quita el cansancio. */
 export const LOCK_EXHAUSTION_FROM = 3;
 
 /** Efectos de una fase (acumulados). */

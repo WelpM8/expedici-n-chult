@@ -16,9 +16,9 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
     uses: 1,
     img: "icons/svg/oak.svg",
     ingredient: null,
-    summary: "Ignora efectos de agotamiento 8 h; desventaja en pruebas de característica; +1 agotamiento al terminar.",
+    summary: "Ignora efectos de cansancio 8 h; desventaja en pruebas de característica; +1 cansancio al terminar.",
     lore: "Esta oblea tratada se disuelve en una pasta calcárea bajo la lengua y aporta una sacudida de energía inquieta.",
-    effect: "Tarda 1 minuto en hacer efecto; durante las siguientes 8 horas ignoras todos los efectos del agotamiento, pero sufres desventaja en todas las pruebas de característica. Al terminar el efecto, sufres 1 nivel de agotamiento."
+    effect: "Tarda 1 minuto en hacer efecto; durante las siguientes 8 horas ignoras todos los efectos del cansancio, pero sufres desventaja en todas las pruebas de característica. Al terminar el efecto, sufres 1 nivel de cansancio."
   },
   {
     id: "hmAmbrosia",
@@ -169,9 +169,9 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
     img: "icons/svg/oak.svg",
     ingredient: "Hoja de desollador (bosque cálido o pradera)",
     activity: { type: "save", ability: "con", dc: 11 },
-    summary: "10 usos. 1 h: ventaja vs hechizado/asustado, desventaja en resto de SAB; CON CD 11 adicción; +1 agotamiento al terminar.",
+    summary: "10 usos. 1 h: ventaja vs hechizado/asustado, desventaja en resto de SAB; CON CD 11 adicción; +1 cansancio al terminar.",
     lore: "Hojas estrechas de color óxido cuyo humo levemente alucinógeno actúa como potente sedante.",
-    effect: "Dura 1 hora: ventaja en salvaciones contra hechizado o asustado, pero desventaja en las demás salvaciones y pruebas de Sabiduría; al terminar sufres 1 nivel de agotamiento. Salvación de CON CD 11 o contraes adicción (−número máx. de Dados de Golpe en PG máximos hasta curarse con CON CD 11 al final de un descanso largo)."
+    effect: "Dura 1 hora: ventaja en salvaciones contra hechizado o asustado, pero desventaja en las demás salvaciones y pruebas de Sabiduría; al terminar sufres 1 nivel de cansancio. Salvación de CON CD 11 o contraes adicción (−número máx. de Dados de Golpe en PG máximos hasta curarse con CON CD 11 al final de un descanso largo)."
   },
   {
     id: "hmGarlic",
@@ -211,9 +211,9 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
     img: "icons/svg/heal.svg",
     ingredient: "Tallos de col fétida (pantano templado)",
     activity: { type: "save", ability: "con", dc: 15 },
-    summary: "Ignora agotamiento e inmune a asustado (10 min trasgos / 1 min otros tras CON CD 15); luego riesgo de envenenamiento.",
+    summary: "Ignora cansancio e inmune a asustado (10 min trasgos / 1 min otros tras CON CD 15); luego riesgo de envenenamiento.",
     lore: "Brebaje herbal fétido de alcohol crudo, larvas machacadas y hongos medicinales.",
-    effect: "Sin efecto en inmunes a envenenado. Un goblinoide ignora agotamiento y es inmune a asustado 10 min (luego CON CD 15 o envenenado 1 h). Otros deben superar CON CD 15 o quedar envenenados 1 h; si la superan, obtienen el beneficio 1 min y luego quedan envenenados 10 min."
+    effect: "Sin efecto en inmunes a envenenado. Un goblinoide ignora cansancio y es inmune a asustado 10 min (luego CON CD 15 o envenenado 1 h). Otros deben superar CON CD 15 o quedar envenenados 1 h; si la superan, obtienen el beneficio 1 min y luego quedan envenenados 10 min."
   },
   {
     id: "hmHoundsBlood",
@@ -251,9 +251,9 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
     uses: 1,
     img: "icons/svg/oak.svg",
     ingredient: "Corteza de leechwort (bosque cálido o pantano)",
-    summary: "30 min con útiles de herbolario: recarga por completo un botiquín de sanador vacío.",
+    summary: "30 min con útiles de herborista: recarga por completo unos útiles de sanador vacíos.",
     lore: "Corteza moteada roja y gris seca y molida en polvo muy apreciada por sanadores.",
-    effect: "Con 30 minutos de trabajo usando útiles de herbolario, 1 libra de corteza de sanguijuela recarga por completo un botiquín de sanador agotado."
+    effect: "Con 30 minutos de trabajo usando útiles de herborista, 1 libra de corteza de sanguijuela recarga por completo unos útiles de sanador agotados."
   },
   {
     id: "hmCamouflageLichen",
@@ -310,9 +310,9 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
     img: "icons/svg/oak.svg",
     ingredient: "Cápsulas de amapola (desierto cálido o pradera)",
     activity: { type: "save", ability: "con", dc: 17 },
-    summary: "1 h: ventaja en ataques/pruebas FUE; desventaja vs ilusiones/hechizado/asustado; CON CD 17 adicción; +1 agotamiento.",
+    summary: "1 h: ventaja en ataques/pruebas FUE; desventaja vs ilusiones/hechizado/asustado; CON CD 17 adicción; +1 cansancio.",
     lore: "Leche de cactus mezclada con resinas que cuaja en trozos negros pegajosos de sabor agrio.",
-    effect: "Dura 1 hora: ventaja en ataques y pruebas de Fuerza, desventaja contra ilusiones y contra ser hechizado o asustado; al terminar sufres 1 nivel de agotamiento. Salvación de CON CD 17 o adicción (reduce PG máx. y da desventaja en FUE)."
+    effect: "Dura 1 hora: ventaja en ataques y pruebas de Fuerza, desventaja contra ilusiones y contra ser hechizado o asustado; al terminar sufres 1 nivel de cansancio. Salvación de CON CD 17 o adicción (reduce PG máx. y da desventaja en FUE)."
   },
   {
     id: "hmItchingPowder",
@@ -585,9 +585,9 @@ export function hmCoreExtraDocs() {
             ],
             lead: "Codex of Herbal Medicine · Manual mágico de herbolaria",
             body: [
-              "<p>Este libro contiene las fórmulas de múltiples remedios herbales y te otorga acceso a la dote <strong>Boticario</strong>. Mientras lo tengas en tu posesión, se te considera competente con <strong>útiles de herbolario</strong>.</p>",
+              "<p>Este libro contiene las fórmulas de múltiples remedios herbales y te otorga acceso a la dote <strong>Boticario</strong>. Mientras lo tengas en tu posesión, se te considera competente con <strong>útiles de herborista</strong>.</p>",
               expSubhead("Elaboración en descanso largo"),
-              "<p>Puedes invertir dinero en materias primas (1 lb por cada 50 po). Como parte de un <strong>descanso largo</strong>, usa este códice junto con unos útiles de herbolario para crear una dosis de antitoxina, un botiquín de sanador, una <em>poción de curación</em> común o cualquier objeto de <em>Medicina Herbal</em> con valor base de <strong>50 po o menos</strong>, descontando la mitad de su valor en materias primas.</p>"
+              "<p>Puedes invertir dinero en materias primas (1 lb por cada 50 po). Como parte de un <strong>descanso largo</strong>, usa este códice junto con unos útiles de herborista para crear una dosis de antitoxina, unos útiles de sanador, una <em>poción de curación</em> común o cualquier objeto de <em>Medicina Herbal</em> con valor base de <strong>50 po o menos</strong>, descontando la mitad de su valor en materias primas.</p>"
             ].join(""),
             rule: "<strong>En el módulo:</strong> Se detecta automáticamente al abrir el Herbolario y en las opciones de fabricación del campamento.",
             source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
@@ -604,21 +604,21 @@ export function hmCoreExtraDocs() {
       ownership: { default: 2 },
       system: {
         type: { value: "feat" },
-        requirements: "Competencia con útiles de herbolario",
+        requirements: "Competencia con útiles de herborista",
         description: {
           value: expCard({
             pills: [
               { text: "Dote", kind: "type", icon: "fa-solid fa-star" },
-              { text: "Prerreq.: Útiles de herbolario", kind: "biome", icon: "fa-solid fa-leaf" }
+              { text: "Prerreq.: Útiles de herborista", kind: "biome", icon: "fa-solid fa-leaf" }
             ],
             lead: "Apothecary · Especialista en remedios y botánica aplicada",
             body: expList([
               "Aumenta tu puntuación de <strong>Inteligencia</strong> o <strong>Sabiduría</strong> en 1 (hasta un máximo de 20).",
-              "Puedes usar útiles de herbolario para elaborar brebajes herbales mágicos cuya fórmula conozcas.",
-              "<strong>Lotes dobles:</strong> en el tiempo que lleva fabricar un consumible con útiles de herbolario, puedes crear <strong>dos</strong> ejemplares iguales (gastando materiales para cada uno).",
-              "<strong>CD de Boticario:</strong> al preparar un consumible con útiles de herbolario, puedes fijar su CD de salvación en <code>8 + bonificador de competencia + modificador de Inteligencia</code>.",
+              "Puedes usar útiles de herborista para elaborar brebajes herbales mágicos cuya fórmula conozcas.",
+              "<strong>Lotes dobles:</strong> en el tiempo que lleva fabricar un consumible con útiles de herborista, puedes crear <strong>dos</strong> ejemplares iguales (gastando materiales para cada uno).",
+              "<strong>CD de Boticario:</strong> al preparar un consumible con útiles de herborista, puedes fijar su CD de salvación en <code>8 + bonificador de competencia + modificador de Inteligencia</code>.",
               "<strong>Recolección al forrajear:</strong> al tener éxito forrajeando comida o agua, tira <code>1d6 + modificador de Sabiduría</code> libras de <strong>hierbas medicinales</strong> (5 po/lb).",
-              "<strong>Cataplasma:</strong> con 1 minuto de trabajo y útiles de herbolario, conviertes 1 lb de hierbas medicinales en un cataplasma (equivale a 1 uso de botiquín de sanador)."
+              "<strong>Cataplasma:</strong> con 1 minuto de trabajo y útiles de herborista, conviertes 1 lb de hierbas medicinales en un cataplasma (equivale a 1 uso de útiles de sanador)."
             ]),
             rule: "<strong>En el módulo:</strong> Activa automáticamente la creación de cataplasmas desde la Clínica de <em>Heridas Graves</em> y el escalado de CD en el Herbolario.",
             source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
@@ -645,7 +645,7 @@ export function hmCoreExtraDocs() {
             ],
             lead: "Medicinal Herbs · Materia prima de herbolaria",
             body: "<p>Plantas medicinales variadas recolectadas en la naturaleza. Sirven como base de fabricación para <strong>antitoxinas</strong>, <strong>pociones de curación</strong>, remedios de Chult y preparados de <em>Medicina Herbal</em>.</p>",
-            rule: "<strong>Cataplasma (Boticario):</strong> Con la dote <em>Boticario</em> y 1 minuto usando útiles de herbolario, 1 lb se convierte en 1 uso de botiquín de sanador.",
+            rule: "<strong>Cataplasma (Boticario):</strong> Con la dote <em>Boticario</em> y 1 minuto usando útiles de herborista, 1 lb se convierte en 1 uso de útiles de sanador.",
             source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
           })
         }

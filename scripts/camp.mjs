@@ -570,7 +570,7 @@ export async function giveBrewedPotion(actor, potionKey, usedHerbs = 0) {
   return data ? actor.createEmbeddedDocuments("Item", [data]) : null;
 }
 
-/** Hierbas medicinales (material para el kit de herbolario de Heridas Graves). */
+/** Hierbas medicinales (material para los útiles de herborista de Heridas Graves). */
 export async function giveHerbs(actor, n) {
   const name = loc("Camp.HerbItem");
   const have = actor.items.find(i => i.name === name);

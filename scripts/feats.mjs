@@ -33,10 +33,10 @@ const FEATS = Object.freeze({
 export const TOOLS = Object.freeze({
   cook: /(útiles|utensilios) de cociner[oa]|cook'?s utensils/i,
   brewer: /(suministros|útiles) de cervecer[oa]|brewer'?s supplies/i,
-  herb: /(kit|útiles) de herbolari[oa]|herbalism kit/i,
+  herb: /(kit|útiles) de herbo(rist|lari)[oa]|herbalism kit/i,
   smith: /herramientas de herrer[oa]|smith'?s tools/i,
   carpenter: /herramientas de carpinter[oa]|carpenter'?s tools/i,
-  tinker: /herramientas de hojalater[oa]|tinker'?s tools/i
+  tinker: /herramientas de (hojalater[oa]|manitas)|tinker'?s tools/i
 });
 export const MAINT_TOOLS = Object.freeze(["smith", "carpenter", "tinker"]);
 
@@ -357,7 +357,7 @@ async function setWear(actor, n) {
   }]);
 }
 
-/** Antes del descanso del alba: quién tiene mantenimiento y cómo estaba (para devolverle DG y agotamiento si no). */
+/** Antes del descanso del alba: quién tiene mantenimiento y cómo estaba (para devolverle DG y cansancio si no). */
 const maintPlan = new Map();
 async function maintBefore(s) {
   maintPlan.clear();
@@ -391,7 +391,7 @@ async function maintAfter(_s, { rested = false } = {}) {
       await log("maintenance", text);
       continue;
     }
-    // Sin mantenimiento: no recupera Dados de Golpe ni agotamiento en este descanso.
+    // Sin mantenimiento: no recupera Dados de Golpe ni cansancio en este descanso.
     const undo = {};
     if ((Number(actor.system?.attributes?.exhaustion) || 0) < p.exhaustion) undo["system.attributes.exhaustion"] = p.exhaustion;
     if (p.npcHd !== null && p.npcHd !== undefined && actor.system?.attributes?.hd?.spent !== p.npcHd) undo["system.attributes.hd.spent"] = p.npcHd;

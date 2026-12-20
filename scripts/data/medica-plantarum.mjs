@@ -105,7 +105,7 @@ export const MP_INGREDIENTS = Object.freeze([
   ing("mossSunray", "Musgo rayo de sol", "Moss Sunray", "Hyalosperma demissum", { grassland: "rare", temperateForest: "rare" }, "Diminuta margarita endémica amenazada de Tasmania."),
   ing("motherwort", "Agripalma", "Motherwort", "Leonurus cardiaca", { grassland: "uncommon", urban: "rare" }, "Planta calmante asociada a la protección contra maldiciones."),
   ing("nutmeg", "Nuez moscada (semilla)", "Nutmeg", "Myristica fragrans", { tropicalForest: "uncommon", urban: "uncommon" }, "Especia que en dosis altas induce sueños lúcidos y clarividencia."),
-  ing("oats", "Avena (estadio lechoso)", "Oats (Milky)", "Avena sativa", { grassland: "common", urban: "common" }, "Espigas tiernas con savia blanca calmante contra el agotamiento."),
+  ing("oats", "Avena (estadio lechoso)", "Oats (Milky)", "Avena sativa", { grassland: "common", urban: "common" }, "Espigas tiernas con savia blanca calmante contra el cansancio."),
   ing("opium", "Amapola de opio (cápsulas)", "Opium (Poppy)", "Papaver somniferum", { grassland: "rare" }, "Látex analgésico potente (morfina y codeína)."),
   ing("passionflower", "Pasiflora", "Passionflower", "Passiflora incarnata", { freshwater: "uncommon", temperateForest: "common", tropicalForest: "uncommon" }, "Enredadera sedante de flores púrpuras que alivia fatiga y vista."),
   ing("pennyroyal", "Poleo (hojas)", "Pennyroyal", "Mentha pulegium", { grassland: "uncommon", temperateForest: "uncommon", urban: "rare" }, "Menta intensa usada en brebajes psicoactivos antiguos."),
@@ -258,7 +258,7 @@ export const MP_RECIPES = Object.freeze([
     "Resistencia a un tipo de daño durante 1 h."),
   rec("mpVitality", "Poción de vitalidad", "Potion of Vitality", "veryRare",
     [{ id: "reishiMushroom", qty: 1 }, { id: "sunflower", qty: 1 }, { id: "turmeric", qty: 1 }],
-    "Elimina agotamiento, cura enfermedades y venenos; durante 24 h recuperas el máximo al gastar Dados de Golpe."),
+    "Elimina cansancio, cura enfermedades y venenos; durante 24 h recuperas el máximo al gastar Dados de Golpe."),
 
   // ── 6 POCIONES HOMEBREW (MEDICA PLANTARUM) ──
   rec("mpResurrection", "Poción de resurrección", "Potion of Resurrection", "legendary",

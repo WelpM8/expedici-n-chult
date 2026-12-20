@@ -137,7 +137,7 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Poción", "Menor (Común)", "Normal (Poco común)", "Superior (Rara)"], [
       [B("Poción del explorador") + "<br><small>Marcha (8 h)</small>", `${tag("+1d4")} a orientación, forrajeo, caza, agua, alijos y hierbas.`, `${tag("+1d6")} a todas las tiradas de marcha.`, `${tag("+1d8", "rare")} y ${B("anula la desventaja")} de marcha (incluye supervivencia en campamento).`],
       [B("Poción del vigía") + "<br><small>Día o noche (8 h)</small>", `${tag("+2")} a Percepción pasiva.`, `${tag("+3")} a Percepción pasiva y anula el −5 de niebla, noche o ritmo rápido.`, `${tag("+5", "rare")} a Percepción pasiva y el grupo ${B("no puede ser sorprendido")} en su turno.`],
-      [B("Poción reconstituyente") + "<br><small>Campamento</small>", `${tag("Sin cansancio")} quita la desventaja por haber trabajado de día.`, `${tag("Sin cansancio +1d4")} en la actividad de campamento.`, `${tag("Sin cansancio +1d6", "rare")} en campamento y reduce ${B("1 nivel de agotamiento")}.`]
+      [B("Poción reconstituyente") + "<br><small>Campamento</small>", `${tag("Sin cansancio")} quita la desventaja por haber trabajado de día.`, `${tag("Sin cansancio +1d4")} en la actividad de campamento.`, `${tag("Sin cansancio +1d6", "rare")} en campamento y reduce ${B("1 nivel de cansancio")}.`]
     ])
     + CALLOUT("tip", "fa-solid fa-box-open", "Cómo se obtienen y usan", UL([
       `Pueden salir al abrir un ${B("Alijo abandonado")} o en el ${B("Botín extra")} de la picadora de carne, o arrastrarse desde el compendio ${B("Expedición por Chult · Objetos y pociones")}.`,
@@ -253,14 +253,14 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Enfermedades de Chult:")} mal de los temblores, bruma loca y sanguijuelas de garganta con seguimiento automático de días y curación.`
     ])
     + H2("fa-solid fa-virus", "Enfermedades de la selva (por fases)")
-    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de agotamiento, y desde la fase 3 el descanso no quita el agotamiento. Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
+    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de cansancio, y desde la fase 3 el descanso no quita el cansancio. Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
     + T(["Enfermedad", "CD", "Contagio", "Fases"], [
-      [B("Paludismo"), "12", "Al amanecer, sin ungüento repelente, acampados en pantano, río, lago o costa; estirges y mosquitos.", "1 desventaja en pruebas de característica · 2 +1 agotamiento · 3 no recupera PG en el descanso largo, +1 · 4 +1. Incuba 1d4+2 días sin síntomas (sólo el DJ lo sabe). Quien llega a la fase 3 puede recaer una vez, 2d6 días después de curarse."],
-      [B("Disentería"), "11", "Beber agua sin hervir en pantano o río.", "1 desventaja en salvaciones de Constitución · 2 velocidad −10 pies, +1 agotamiento · 3 +1 · 4 +1."],
-      [B("Pie de pantano"), "10", "Segundo día seguido mojado a pie (pantano, lluvia fuerte o tormenta).", "1 velocidad −5 pies · 2 velocidad −10 pies · 3 +1 agotamiento · 4 +1."],
-      [B("Podredumbre fúngica"), "13", "Acampar en ruinas; encuentros con hongos (vegepigmeos, micónidos, almizcle amarillo…).", "1 desventaja en Sigilo · 2 desventaja en salvaciones de Constitución, +1 agotamiento · 3 +1 · 4 +1."],
-      [B("Viruela de mosca"), "11", "Encuentros con estirges e insectos gigantes.", "1 desventaja en pruebas y salvaciones de Fuerza · 3 +1 agotamiento · 4 +1."],
-      [B("Ceguera de la jungla"), "12", "Encuentros con cocodrilos, ranas y sapos gigantes, hombres rana o zombis.", "1 desventaja en Percepción · 2 +1 agotamiento · 3 cegado, +1 · 4 cegado para siempre: ya no baja con salvaciones, sólo con magia."]
+      [B("Paludismo"), "12", "Al amanecer, sin ungüento repelente, acampados en pantano, río, lago o costa; estirges y mosquitos.", "1 desventaja en pruebas de característica · 2 +1 cansancio · 3 no recupera PG en el descanso largo, +1 · 4 +1. Incuba 1d4+2 días sin síntomas (sólo el DJ lo sabe). Quien llega a la fase 3 puede recaer una vez, 2d6 días después de curarse."],
+      [B("Disentería"), "11", "Beber agua sin hervir en pantano o río.", "1 desventaja en salvaciones de Constitución · 2 velocidad −10 pies, +1 cansancio · 3 +1 · 4 +1."],
+      [B("Pie de pantano"), "10", "Segundo día seguido mojado a pie (pantano, lluvia fuerte o tormenta).", "1 velocidad −5 pies · 2 velocidad −10 pies · 3 +1 cansancio · 4 +1."],
+      [B("Podredumbre fúngica"), "13", "Acampar en ruinas; encuentros con hongos (vegepigmeos, micónidos, almizcle amarillo…).", "1 desventaja en Sigilo · 2 desventaja en salvaciones de Constitución, +1 cansancio · 3 +1 · 4 +1."],
+      [B("Viruela de mosca"), "11", "Encuentros con estirges e insectos gigantes.", "1 desventaja en pruebas y salvaciones de Fuerza · 3 +1 cansancio · 4 +1."],
+      [B("Ceguera de la jungla"), "12", "Encuentros con cocodrilos, ranas y sapos gigantes, hombres rana o zombis.", "1 desventaja en Percepción · 2 +1 cansancio · 3 cegado, +1 · 4 cegado para siempre: ya no baja con salvaciones, sólo con magia."]
     ])
     + CALLOUT("tip", "fa-solid fa-hand-holding-medical", "En la mesa", UL([
       `En la tarjeta del DJ de un encuentro que contagia aparece ${B("Exponer: …")}: pide la salvación a todo el grupo una vez y queda marcado ${B("Salvación pedida")}. La bruma loca trae también ${B("Exponer: Fiebre de la bruma azul")}.`,
@@ -272,7 +272,7 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("tip", "fa-solid fa-user-nurse", "Cuidados y curas", UL([
       `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
       `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
-      `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ. En ${B("Herramientas → Cuidados de los enfermos")} el DJ corrige a mano la fase, el tratamiento y el remedio de cada enfermo (cambiar la fase así no da agotamiento).`,
+      `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ. En ${B("Herramientas → Cuidados de los enfermos")} el DJ corrige a mano la fase, el tratamiento y el remedio de cada enfermo (cambiar la fase así no da cansancio).`,
       `${B("Remedios")} (uno por enfermedad, +1d4 a su próxima salvación): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca), colirio de la selva (ceguera), tónico de jengibre (mal de los temblores), gárgaras de sal y vinagre (sanguijuelas de la garganta) e infusión de loto azul (fiebre de la bruma azul).`,
       `${B("De dónde salen:")} el compendio ${B("Objetos y pociones")}, el ${B("Botiquín del explorador")} de los alijos (uno al azar) y la actividad ${B("Preparar pociones")}, que ofrece el remedio de cada enfermedad que haya en el grupo (CD 12, ventaja con 1 hierba, como una poción menor). Con la clínica de Heridas Graves (3.9 o posterior) se fabrican allí y no en el campamento.`
     ]))
@@ -281,7 +281,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Tratar")} es por paciente y por enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD de la enfermedad, con el kit, los Anteojos del sanitario y la inspiración.`,
       `Supera la CD: ${B("ventaja")} en su próxima salvación de esa enfermedad. Por 10 o más: además ${B("baja una fase")} en el acto (de la fase 1, se cura). Falla por 5 o más: se pierde la carga del kit.`,
       `El tratamiento vale para la ${B("salvación de la mañana siguiente")}: si esa noche no hay descanso largo (y por tanto no hay salvación), se pierde al amanecer. El remedio, en cambio, espera a la próxima salvación.`,
-      `${B("Remedios")}: se fabrican en Suministros con el kit de herbolario (los nueve) y no en «Preparar pociones». Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
+      `${B("Remedios")}: se fabrican en Suministros con los útiles de herborista (los nueve) y no en «Preparar pociones». Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
       `${B("Dar un remedio a otro:")} márcalo como objetivo antes de usar el remedio, o usa ${B("Dar remedio")} en la clínica (dice cuántos lleva el sanador).`,
       `El historial del paciente en la clínica apunta contagios, cambios de fase, curas y tratamientos.`
     ]))
@@ -380,9 +380,9 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + H2("fa-solid fa-flask", "Preparación, toxicidad y tinturas")
     + UL([
-      `${B("Preparación:")} las hierbas marcadas con preparación requieren <code>1 hora</code> durante un descanso corto o largo con <em>Útiles de herbolario</em> y deben usarse al terminar el descanso.`,
+      `${B("Preparación:")} las hierbas marcadas con preparación requieren <code>1 hora</code> durante un descanso corto o largo con <em>Útiles de herborista</em> y deben usarse al terminar el descanso.`,
       `${B("Límite y toxicidad:")} solo puedes beneficiarte de 1 hierba o tintura a la vez (una nueva sustituye a la anterior). Con <code>hamundToxicity</code> activo, intentar usar otra hierba tras un descanso exige salvación de CON <code>CD 10 + 5 × hierbas usadas</code> o se desperdicia, termina la anterior y quedas <em>Envenenado</em> 1 hora.`,
-      `${B("Tinturas:")} destilar una hierba (requiere competencia en <em>Útiles de alquimista</em>, <code>2 × precio</code> en po y 1 semana; mitad con <em>Maestría en tinturas</em>) permite usarla en <code>1 acción</code> sin preparación.`,
+      `${B("Tinturas:")} destilar una hierba (requiere competencia en <em>Suministros de alquimista</em>, <code>2 × precio</code> en po y 1 semana; mitad con <em>Maestría en tinturas</em>) permite usarla en <code>1 acción</code> sin preparación.`,
       `${B("PNJs del libro:")} ${B("Harry Holderhek")} (vendedor errante de hierbas) y ${B("Mona")} (destila cualquier tintura en <code>1 día</code> por un recargo del <code>+20 %</code> sobre el coste).`,
       `${B("Compendio:")} las 168 hierbas, las dotes <em>Maestría en tinturas</em> y <em>Generosidad de la naturaleza</em>, los conjuros <em>Cornucopia</em>, <em>Hipodérmica herbal de Hamund</em> e <em>Infusión herbal</em> y el trasfondo <em>Herbolario</em> están en el compendio de objetos.`
     ])
@@ -407,13 +407,13 @@ export const MANUAL_PAGES = Object.freeze([
         `${B("Pulido 371/371:")} corregido <code>[object Object]</code> en sustitutos de 3 pociones de <em>Medica Plantarum</em> y completadas las tarjetas de los 6 extras de <em>Hamund</em>.`
       ])],
       [tag("1.23.1", "rare"), UL([
-        `${B("Herramientas al nivel de Xanathar:")} componentes, sinergias, fabricación y tablas de Actividades/CD en <em>Suministros de alquimista</em> y <em>Útiles de herbolario</em>.`
+        `${B("Herramientas al nivel de Xanathar:")} componentes, sinergias, fabricación y tablas de Actividades/CD en <em>Suministros de alquimista</em> y <em>Útiles de herborista</em>.`
       ])],
       [tag("1.23.0", "rare"), UL([
         `${B("Tarjetas profesionales en los 371 objetos:")} formato visual unificado con <em>Armas y Armaduras Ampliadas</em> (insignias, rareza, bioma, cargas, CD, cajas de regla y pie de fuente).`
       ])],
       [tag("1.22.11", "rare"), UL([
-        `${B("Herramientas ampliadas:")} <em>Útiles de herbolario</em> y <em>Suministros de alquimista</em> ahora incluyen contenido, usos oficiales de 5e e integración completa con el módulo.`
+        `${B("Herramientas ampliadas:")} <em>Útiles de herborista</em> y <em>Suministros de alquimista</em> ahora incluyen contenido, usos oficiales de 5e e integración completa con el módulo.`
       ])],
       [tag("1.22.10", "rare"), UL([
         `${B("Descripciones completas de Medica Plantarum:")} las 41 pociones incluyen uso, tipo de receta, herramienta y sustitutos; los 99 ingredientes incluyen cómo recolectarlos.`
@@ -455,7 +455,7 @@ export const MANUAL_PAGES = Object.freeze([
         `${B("Forrajeo silvestre de Medicina Herbal:")} las 9 especies botánicas naturales pueden encontrarse ahora al forrajear en su bioma con 18+, manteniendo los 25 preparados alquímicos en la pestaña ${B("Boticario")}.`
       ])],
       [tag("1.21.1", "rare"), UL([
-        `${B("Toxicidad y adicciones de Medicina Herbal:")} las sustancias ingeridas comparten toxicidad de Hamund, adicción automática y recuperación en descanso largo para <em>Hoja de desollador</em> y <em>Lágrimas de amapola</em>, envenenamiento en <em>Estíptico</em>/<em>Brebaje hobgoblin</em> y <code>+1</code> agotamiento al caducar.`
+        `${B("Toxicidad y adicciones de Medicina Herbal:")} las sustancias ingeridas comparten toxicidad de Hamund, adicción automática y recuperación en descanso largo para <em>Hoja de desollador</em> y <em>Lágrimas de amapola</em>, envenenamiento en <em>Estíptico</em>/<em>Brebaje hobgoblin</em> y <code>+1</code> cansancio al caducar.`
       ])],
       [tag("1.21.0", "rare"), UL([
         `${B("Medicina Herbal integrada con Hamund:")} añadidos el ${B("Códice de Medicina Herbal")}, la dote ${B("Boticario")}, ${B("Hierbas medicinales")} y los 34 objetos herbales al compendio (229 objetos) y a la nueva pestaña ${B("Boticario")} (lotes ×2, −50 % con Códice, CD de Boticario, cataplasmas, Antiplaga y 17 Active Effects).`
@@ -585,7 +585,7 @@ export const MANUAL_PAGES = Object.freeze([
       [tag("1.12.0"), UL([
         `${B("Guardias vacías:")} aviso visual en Campamento si falta algún turno de guardia por cubrir.`,
         `${B("Vigilancia en Marcha:")} la cabecera muestra el umbral de encuentros actual y la Percepción pasiva del mejor vigía.`,
-        `${B("Alquimia tier 2 (modular):")} quienes tengan útiles de herbolario o alquimista y 2 hierbas medicinales pueden destilar pociones Normales (CD 15).`,
+        `${B("Alquimia tier 2 (modular):")} quienes tengan útiles de herborista o alquimista y 2 hierbas medicinales pueden destilar pociones Normales (CD 15).`,
         `${B("README y pruebas:")} documentación externa al día y suite de pruebas automáticas en <code>tests/run-tests.mjs</code>.`
       ])],
       [tag("1.11.0"), UL([
