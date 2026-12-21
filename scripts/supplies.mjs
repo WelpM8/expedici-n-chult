@@ -8,7 +8,8 @@ import { PANEL_SECTIONS } from "./apps/panel.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
-import { party } from "./toa.mjs";
+import { members, party } from "./toa.mjs";
+import { xpIconBtn, xpBtn, xpSection } from "./ui.mjs";
 import { weatherEffects } from "./weather.mjs";
 import { needsProfile } from "./needs.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
@@ -72,6 +73,26 @@ export function needsFor(actor, weather, rules = getRules()) {
   return { water: p.water ? need.water : 0, food: p.food ? need.food : 0 };
 }
 
+/** Días que da la reserva para todo el grupo con el clima de hoy (agua, comida, forraje, repelente). */
+export function supplyDays(reserve, weather, rules) {
+  let water = 0, food = 0, feed = 0, rep = 0;
+  for (const a of members()) {
+    const n = needsFor(a, weather, rules);
+    if (n) {
+      water += n.water;
+      if (isAnimal(a)) feed += n.food;
+      else food += n.food;
+    }
+    if (!needsProfile(a).diseaseImmune) rep += 1;
+  }
+  return {
+    water: water > 0 ? Math.floor(reserve.water / water) : null,
+    food: food > 0 ? Math.floor(reserve.food / food) : null,
+    feed: feed > 0 ? Math.floor((reserve.feed ?? 0) / feed) : null,
+    repellent: rep > 0 ? Math.floor((reserve.repellent ?? 0) / rep) : null
+  };
+}
+
 /* -------------------------------------------- */
 /*  Cargar desde los inventarios                */
 /* -------------------------------------------- */
@@ -90,16 +111,31 @@ export async function loadFromInventories() {
 /*  Sección del panel                           */
 /* -------------------------------------------- */
 
-function reserveSection() {
+/** Tono de un recurso según los días que da: coral si no llega a un día, ámbar si es el último. */
+export const daysTone = (d) => (d == null ? "" : d < 1 ? "coral" : d < 2 ? "amber" : "");
+
+function reserveSection(s) {
   if (!party()) return "";
   const r = getReserve();
-  const stock = (k) => `<div class="exp-stock" data-tooltip="${esc(loc(`Reserve.Hint.${k}`))}"><i class="${ICONS[k]}"></i><span>${esc(loc(`Reserve.${k}`))}</span><strong>${round(r[k])}</strong>`
-    + `<button type="button" class="exp-icon" data-action="panelAction" data-key="reserve" data-field="${k}" data-delta="-1" data-tooltip="${esc(loc("Tip.reserveMinus"))}"><i class="fa-solid fa-minus"></i></button>`
-    + `<button type="button" class="exp-icon" data-action="panelAction" data-key="reserve" data-field="${k}" data-delta="1" data-tooltip="${esc(loc("Tip.reservePlus"))}"><i class="fa-solid fa-plus"></i></button></div>`;
-  return `<fieldset class="exp-plan exp-reserve-box"><legend>${esc(loc("Reserve.Title"))}</legend><div class="exp-reserve">${RESERVE_KEYS.map(stock).join("")}</div>`
-    + `<div class="exp-actions exp-load-row"><button type="button" class="exp-btn exp-load" data-action="panelAction" data-key="loadInventories" data-tooltip="${esc(loc("Tip.load"))}"><i class="fa-solid fa-boxes-packing"></i> ${esc(loc("Reserve.Load"))}</button>`
-    + `<button type="button" class="exp-btn exp-load" data-action="panelAction" data-key="returnInventories" data-tooltip="${esc(loc("Transfer.BackHint"))}"><i class="fa-solid fa-people-carry-box"></i> ${esc(loc("Transfer.BackTitle"))}</button></div></fieldset>`;
+  const days = supplyDays(r, s?.weather ?? {}, getRules());
+  const dayTxt = (d) => (d == null ? "" : loc(d < 1 ? "Hud.Less" : d === 1 ? "Hud.Day1" : "Hud.Days", { n: d }));
+  const stock = (k) => {
+    const tone = daysTone(days[k] ?? null);
+    const sub = days[k] != null ? dayTxt(days[k]) : loc(`Reserve.${k}`);
+    return `<div class="xp-stock${tone ? ` is-${tone}` : ""}" data-tooltip="${esc(loc(`Reserve.Hint.${k}`))}"><i class="${ICONS[k]}" inert></i>`
+      + `<strong>${round(r[k])} <span class="xp-sub">${esc(loc(`Reserve.${k}`))}</span></strong>`
+      + `<span class="xp-stock-btns">${xpIconBtn({ action: "panelAction", icon: "fa-solid fa-plus", tip: loc("Tip.reservePlus"), data: { key: "reserve", field: k, delta: 1 } })}`
+      + `${xpIconBtn({ action: "panelAction", icon: "fa-solid fa-minus", tip: loc("Tip.reserveMinus"), data: { key: "reserve", field: k, delta: -1 } })}</span>`
+      + `<small>${esc(days[k] != null ? sub : "")}</small></div>`;
+  };
+  return xpSection({
+    icon: "fa-solid fa-sack-xmark", title: loc("Reserve.Title"), hint: loc("Reserve.ShiftHint"),
+    body: `<div class="xp-stocks">${RESERVE_KEYS.map(stock).join("")}</div>`
+      + `<div class="xp-row-btns">${xpBtn({ action: "panelAction", icon: "fa-solid fa-boxes-packing", label: loc("Reserve.Load"), tip: loc("Tip.load"), data: { key: "loadInventories" } })}`
+      + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackHint"), data: { key: "returnInventories" } })}</div>`
+  });
 }
+reserveSection.panelTab = "supplies";
 
 /** Engancha la reserva al panel. */
 export function registerSupplies() {

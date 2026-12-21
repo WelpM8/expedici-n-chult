@@ -11,7 +11,6 @@ import { DIRECTIONS, dirLabel } from "../navigation.mjs";
 import { getRules, getSetting, isMeatgrinder, setSetting } from "../settings.mjs";
 import { getState, updateState, withStaleRecovery } from "../state.mjs";
 import { getDay, members, party, partyToken, setTravelFlags, toaReady, travelFlags } from "../toa.mjs";
-import { weatherLabel } from "../weather.mjs";
 import { calendarOn, setDayTo } from "../days.mjs";
 import { HELP_FOR_PHASE, maybeWelcome, openHelp } from "../help.mjs";
 import { openEncounterGen } from "./encounter-gen.mjs";
@@ -19,11 +18,28 @@ import { runTestDay } from "../test-day.mjs";
 import { advanceRoute, currentRoute, daysFor, mapPlaces, placesAt, setDestination } from "../route.mjs";
 import { hexKey, regionScene } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
+import { xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection, xpSteps } from "../ui.mjs";
+import { weatherChips } from "../weather.mjs";
+import { getReserve, supplyDays } from "../supplies.mjs";
+import { diseasesOf } from "../diseases.mjs";
+import { encounterTarget } from "../encounters.mjs";
+import { weatherReadAloud } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const roleOptions = (actor, plan, current) => Day.roleOptionsHTML(actor, plan, current);
 const PHASES = ["dawn", "travel", "camp", "night", "rest"];
+
+/** Pestañas del índice del panel, en orden. */
+export const PANEL_TABS = Object.freeze(["day", "plan", "supplies", "party", "tools", "log"]);
+const TAB_ICONS = { day: "fa-solid fa-sun", plan: "fa-solid fa-map", supplies: "fa-solid fa-sack-xmark", party: "fa-solid fa-users", tools: "fa-solid fa-toolbox", log: "fa-solid fa-scroll" };
+const LOG_ICONS = { nav: "fa-solid fa-compass", weather: "fa-solid fa-cloud-sun-rain", enc: "fa-solid fa-paw", encounter: "fa-solid fa-paw", camp: "fa-solid fa-fire", supply: "fa-solid fa-sack-xmark", supplies: "fa-solid fa-sack-xmark", disease: "fa-solid fa-virus", rest: "fa-solid fa-bed" };
+
+/** Pestaña que toca según el momento del día: el plan antes de empezar, el día una vez en marcha. */
+export function defaultTab(s) {
+  return s.phase === PHASE.IDLE && !(s.dawnStep > 0) && !s.stopped ? "plan" : "day";
+}
+const phaseKey = (s) => `${s.phase}|${s.dawnStep > 0 ? 1 : 0}|${s.stopped ?? ""}`;
 
 /** Datos de la vista previa de orientación (CD estimada, cartógrafo y ventaja en hexágono revisitado). */
 export function navPreviewInfo(s, zoneInfo, rules = getRules(), meatgrinder = isMeatgrinder()) {
@@ -60,10 +76,10 @@ const run = (fn) => async function (event, target) {
 export class ExpeditionPanel extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-panel",
-    classes: ["expedicion", "exp-panel-app"],
+    classes: ["expedicion", "exp-panel-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.Title", icon: "fa-solid fa-route", resizable: true },
-    position: { width: 480, height: "auto" },
+    position: { width: 780, height: 660 },
     actions: {
       startDay: run(() => Day.startDay()),
       inPlace: run(() => Day.dayInPlace()),
@@ -79,6 +95,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       rerollNav: run(() => Day.rerollNavigation()),
       toggleLost: run(() => Day.setLost(!travelFlags().lost)),
       editWeather: run(function () { this._editWeather = !this._editWeather; }),
+      tab: function (ev, t) { this.tab = t.dataset.tab; this.render(); },
       editDay: run(function () { this._editDay = !this._editDay; }),
       help: run((ev, t) => openHelp(t.dataset.page)),
       openEncounterGen: run(() => openEncounterGen()),
@@ -103,6 +120,10 @@ export class ExpeditionPanel extends ApplicationV2 {
   };
 
   get title() { return game.i18n.localize("EXP.Title"); }
+
+  /** Pestaña abierta. Elegirla a mano la fija hasta que cambie el momento del día. */
+  get tab() { return this._tab; }
+  set tab(v) { this._tab = v; this._tabPinned = true; }
 
   /**
    * Qué toca ahora, en palabras: una línea bajo la cabecera.
@@ -149,69 +170,114 @@ export class ExpeditionPanel extends ApplicationV2 {
     const s = getState();
     const p = party(), token = partyToken(), zone = currentZone();
     const ready = !!(p && token && zone);
-    const dis = ready ? "" : " disabled";
+    // Al cambiar de momento del día se abre la pestaña que toca (salvo que el DJ haya elegido otra en este momento).
+    const key = phaseKey(s);
+    if (this._phaseKey !== key) { this._phaseKey = key; this._tabPinned = false; }
+    if (!this._tabPinned || !PANEL_TABS.includes(this._tab)) this._tab = defaultTab(s);
+    const tab = this._tab;
+
+    const sections = [];
+    for (const section of PANEL_SECTIONS) {
+      if ((section.panelTab ?? "tools") !== tab && !(tab === "tools" && !PANEL_TABS.includes(section.panelTab))) continue;
+      try { sections.push(await section(s, this)); } catch (err) { console.error(err); }
+    }
+    const body = {
+      day: () => this.#dayHTML(s, ready, zone),
+      plan: () => this.#planHTML(s, ready),
+      supplies: () => sections.join("") || xpEmpty({ icon: "fa-solid fa-sack-xmark", text: loc("Panel.NoParty") }),
+      party: () => sections.join("") || xpEmpty({ icon: "fa-solid fa-users", text: loc("Panel.NoParty") }),
+      tools: () => sections.join(""),
+      log: () => this.#logHTML(s)
+    }[tab]();
+
+    const g = this.guide();
+    return `<div class="xp-frame exp-panel">${this.#plaqueHTML(s, zone)}${this.#dayEditHTML()}`
+      + xpGuide({ icon: g.icon, text: g.text })
+      + `<div class="xp-shell">${this.#indexHTML(s, tab)}<main class="xp-main" data-tab-body="${tab}">${this.#readyNotes(p, token)}${body}</main></div>`
+      + this.#footHTML(s, ready) + `</div>`;
+  }
+
+  #plaqueHTML(s, zone) {
     const lost = travelFlags().lost;
-    const out = [];
-
-    // Cabecera
-    const badges = [
-      isMeatgrinder() ? `<span class="exp-badge exp-danger"><i class="fa-solid fa-skull"></i> ${esc(loc("Panel.Meatgrinder"))}</span>` : "",
-      lost ? `<span class="exp-badge exp-bad"><i class="fa-solid fa-question"></i> ${esc(loc("Panel.Lost"))}</span>` : "",
-      s.omu ? `<span class="exp-badge">${esc(loc("Panel.Omu"))}</span>` : ""
+    const dest = s.plan.destination;
+    const r = dest ? currentRoute(s) : null;
+    const destTxt = dest ? (r && !r.blocked
+      ? `${loc("Route.Dest", { label: dest.label })} · ${loc(r.length === 1 ? "Route.HexesOne" : "Route.Hexes", { n: r.length })} · ${loc(daysFor(r.length, s.plan) === 1 ? "Route.DaysOne" : "Route.Days", { n: daysFor(r.length, s.plan) })}`
+      : loc("Route.Dest", { label: dest.label })) : "";
+    const sub = zone ? [
+      `<i class="fa-solid fa-skull" inert></i>${esc(zone.threat ? loc(`Threat.${zone.threat}`) : loc("Threat.none"))}`,
+      `<i class="fa-solid fa-hexagon" inert></i>${esc(zone.key)}${zone.override ? ` · ${esc(loc("Panel.Override"))}` : ""}`,
+      dest ? `<i class="fa-solid fa-flag-checkered" inert></i>${esc(destTxt)}` : ""
+    ] : [];
+    const chips = [
+      weatherChips(s.weather),
+      isMeatgrinder() ? xpChip({ icon: "fa-solid fa-skull-crossbones", label: loc("Panel.Meatgrinder"), tone: "coral" }) : "",
+      lost ? xpChip({ icon: "fa-solid fa-question", label: loc("Panel.Lost"), tone: "coral" }) : "",
+      s.omu ? xpChip({ icon: "fa-solid fa-dungeon", label: loc("Panel.Omu"), tone: "amber" }) : ""
     ].join("");
-    out.push(`<header class="exp-head"><button type="button" class="exp-day" data-action="editDay" data-tooltip="${esc(loc("Days.Edit"))}"><span>${esc(loc("Panel.Day"))}</span><strong>${getDay()}</strong></button>`
-      + `<div class="exp-where">${zone ? `<strong>${esc(loc(`Zone.${zone.zone}`))}</strong><span>${esc(zone.threat ? loc(`Threat.${zone.threat}`) : loc("Threat.none"))} · ${esc(zone.key)}${zone.override ? ` · ${esc(loc("Panel.Override"))}` : ""}</span>` : `<strong>—</strong>`}</div>`
-      + `<div class="exp-badges">${badges}</div>`
-      + `<div class="exp-head-btns"><button type="button" class="exp-icon exp-head-btn" data-action="openEncounterGen" data-tooltip="${esc(loc("Tip.encounterGen"))}"><i class="fa-solid fa-dice-d20"></i></button><button type="button" class="exp-icon exp-help" data-action="help" data-page="${esc(this.guide().page)}" data-tooltip="${esc(loc("Tip.help"))}"><i class="fa-solid fa-circle-question"></i></button></div></header>`);
-    { const g = this.guide(); out.push(`<div class="exp-guide"><i class="${g.icon}"></i><span>${esc(g.text)}</span></div>`); }
-    if (this._editDay) out.push(`<div class="exp-day-edit"><span>${esc(loc("Days.Edit"))}</span>`
-      + `<button type="button" class="exp-icon" data-action="dayStep" data-delta="-1" data-tooltip="${esc(loc("Tip.dayMinus"))}"><i class="fa-solid fa-minus"></i></button>`
+    const tools = xpIconBtn({ action: "openEncounterGen", icon: "fa-solid fa-dice-d20", tip: loc("Tip.encounterGen") })
+      + xpIconBtn({ action: "help", icon: "fa-solid fa-circle-question", tip: loc("Tip.help"), data: { page: this.guide().page } });
+    return xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay(), action: "editDay", tip: loc("Days.Edit") }, title: zone ? loc(`Zone.${zone.zone}`) : "—", sub, chips, tools });
+  }
+
+  #dayEditHTML() {
+    if (!this._editDay) return "";
+    return `<div class="xp-guide exp-day-edit"><i class="fa-solid fa-calendar-day" inert></i><span>${esc(loc("Days.Edit"))}</span>`
+      + xpIconBtn({ action: "dayStep", icon: "fa-solid fa-minus", tip: loc("Tip.dayMinus"), data: { delta: -1 } })
       + `<input type="number" name="exp-day" value="${getDay()}" min="0" step="1">`
-      + `<button type="button" class="exp-icon" data-action="dayStep" data-delta="1" data-tooltip="${esc(loc("Tip.dayPlus"))}"><i class="fa-solid fa-plus"></i></button>`
-      + (calendarOn() ? `<label class="exp-check"><input type="checkbox" name="exp-day-cal"> ${esc(loc("Days.Calendar"))}</label>` : "")
-      + `<button type="button" class="exp-btn exp-mini exp-primary" data-action="applyDay" data-tooltip="${esc(loc("Tip.applyDay"))}"><i class="fa-solid fa-check"></i> ${esc(loc("Days.Apply"))}</button>`
-      + `<p class="exp-hint">${esc(loc("Days.Hint"))}</p></div>`);
-    if (!toaReady()) out.push(`<p class="exp-warn">${esc(loc("Panel.NoToA"))}</p>`);
-    else if (!p) out.push(`<p class="exp-warn">${esc(loc("Panel.NoParty"))}</p>`);
-    else if (!token) out.push(`<p class="exp-warn">${esc(loc("Panel.NoToken"))}</p>`);
+      + xpIconBtn({ action: "dayStep", icon: "fa-solid fa-plus", tip: loc("Tip.dayPlus"), data: { delta: 1 } })
+      + (calendarOn() ? `<label class="xp-check"><input type="checkbox" name="exp-day-cal"> ${esc(loc("Days.Calendar"))}</label>` : "")
+      + xpBtn({ action: "applyDay", icon: "fa-solid fa-check", label: loc("Days.Apply"), tip: loc("Tip.applyDay"), primary: true })
+      + `</div>`;
+  }
 
-    // Clima
+  #readyNotes(p, token) {
+    const note = (key) => `<div class="xp-note is-coral"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc(key))}</span></div>`;
+    if (!toaReady()) return note("Panel.NoToA");
+    if (!p) return note("Panel.NoParty");
+    if (!token) return note("Panel.NoToken");
+    return "";
+  }
+
+  /** Índice con contadores: recursos que no llegan a dos días y miembros con problemas. */
+  #indexHTML(s, current) {
+    let supplyN = 0, supplyBad = false, partyN = 0;
+    try {
+      const days = supplyDays(getReserve(), s.weather ?? {}, getRules());
+      for (const k of ["water", "food", "feed"]) if (days[k] != null && days[k] < 2) { supplyN++; if (days[k] < 1) supplyBad = true; }
+      partyN = members().filter(a => (Number(a.system?.attributes?.exhaustion) || 0) > 0 || diseasesOf(a).length).length;
+    } catch { /* sin grupo */ }
+    const count = { supplies: supplyN ? `<span class="xp-count${supplyBad ? " is-bad" : ""}">${supplyN}</span>` : "", party: partyN ? `<span class="xp-count">${partyN}</span>` : "" };
+    return `<nav class="xp-index" aria-label="${esc(loc("Title"))}">${PANEL_TABS.map(t => `<button type="button" class="xp-tab${t === current ? " is-active" : ""}" data-action="tab" data-tab="${t}" aria-selected="${t === current}" data-tooltip="${esc(loc(`Panel.Tab.${t}`))}">`
+      + `<i class="${TAB_ICONS[t]}" inert></i><span>${esc(loc(`Panel.Tab.${t}`))}</span>${count[t] ?? "<span></span>"}</button>`).join("")}</nav>`;
+  }
+
+  /** Pestaña Día: tiempo, y lo de este momento (amanecer, tormenta, viaje, campamento, noche). */
+  #dayHTML(s, ready, zone) {
+    const out = [];
+    // En pleno viaje, la brújula primero; el tiempo (para leer en voz alta) después.
+    if (s.phase === PHASE.TRAVEL) out.push(xpSection({ icon: "fa-solid fa-compass", title: loc("Phase.travel"), hint: `${loc(`Pace.${s.plan.pace}`)} · ${loc(`Means.${s.plan.means}`)}`, body: this.#travelHTML(s) }));
+    else if (s.phase === PHASE.IDLE) {
+      const facts = [this.#navPreviewHTML(s), this.#destinationFact(s)].filter(Boolean).join("");
+      out.push(xpSection({ icon: "fa-solid fa-sun", title: loc(s.dawnStep > 0 ? "Phase.dawn" : "Panel.Before"), body: facts ? `<div class="xp-facts">${facts}</div>` : xpEmpty({ icon: "fa-solid fa-sun", text: this.guide().text }) }));
+    } else {
+      out.push(xpSection({ icon: s.phase === PHASE.CAMP ? "fa-solid fa-fire" : "fa-solid fa-moon", title: loc(`Phase.${s.phase === PHASE.CAMP ? "camp" : "night"}`), body: xpEmpty({ icon: s.phase === PHASE.CAMP ? "fa-solid fa-fire" : "fa-solid fa-moon", text: this.guide().text }) }));
+    }
     out.push(this.#weatherHTML(s));
-
-    // Plan
-    out.push(this.#planHTML(s, ready));
-
-    // Secciones de otras partes (reserva…)
-    for (const section of PANEL_SECTIONS) { try { out.push(await section(s, this)); } catch (err) { console.error(err); } }
-
-    // Fases
-    const current = s.phase === PHASE.IDLE ? 0 : s.phase === PHASE.TRAVEL ? 1 : s.phase === PHASE.CAMP ? 2 : 3;
-    out.push(`<ol class="exp-phases">${PHASES.map((ph, i) => `<li class="${i < current ? "done" : i === current ? "now" : ""}">${esc(loc(`Phase.${ph}`))}</li>`).join("")}</ol>`);
-
-    // Viaje
-    if (s.phase === PHASE.TRAVEL) out.push(this.#travelHTML(s));
-
-    // Acciones
-    out.push(this.#actionsHTML(s, dis));
-
-    // Registro
-    const logs = (s.log ?? []).slice(-8).reverse();
-    if (logs.length) out.push(`<ul class="exp-log">${logs.map(l => `<li class="exp-log-${esc(l.kind)}">${esc(l.text)}</li>`).join("")}</ul>`);
-
-    return `<div class="exp-panel">${out.join("")}</div>`;
+    return out.join("");
   }
 
   #weatherHTML(s) {
     const w = s.weather;
-    if (!w) return `<div class="exp-weather exp-muted"><i class="fa-solid fa-cloud-sun"></i> ${esc(loc("Panel.NoWeather"))}</div>`;
-    let html = `<div class="exp-weather"><i class="fa-solid ${w.sky === "storm" ? "fa-cloud-bolt" : w.sky === "clear" ? "fa-sun" : "fa-cloud-rain"}"></i> <span>${esc(weatherLabel(w))}</span>`
-      + `<button type="button" class="exp-icon" data-action="editWeather" data-tooltip="${esc(loc("Panel.EditWeather"))}"><i class="fa-solid fa-pen"></i></button></div>`;
+    const edit = xpIconBtn({ action: "editWeather", icon: "fa-solid fa-pen", tip: loc("Panel.EditWeather") });
+    if (!w) return xpSection({ icon: "fa-solid fa-cloud-sun", title: loc("Weather.Title"), tools: "", body: xpEmpty({ icon: "fa-solid fa-cloud-sun", text: loc("Panel.NoWeather") }) });
+    let body = `<blockquote class="xp-readaloud">${esc(weatherReadAloud(w))}</blockquote>`;
     if (this._editWeather) {
-      const sel = (key, opts, val) => `<select data-weather="${key}">${opts.map(o => `<option value="${o}"${o === val ? " selected" : ""}>${esc(loc(`Weather.${key === "sky" ? "Sky" : "Temp"}.${o}`))}</option>`).join("")}</select>`;
-      html += `<div class="exp-weather-edit">${sel("sky", ["clear", "light", "heavy", "storm"], w.sky)}${sel("temp", ["humid", "hot", "scorching"], w.temp)}`
-        + `<label><input type="checkbox" data-weather="fog"${w.fog ? " checked" : ""}> ${esc(loc("Weather.Fog"))}</label></div>`;
+      const sel = (key, opts, val) => `<label class="xp-field">${esc(loc(`Weather.${key === "sky" ? "SkyLabel" : "TempLabel"}`))}<select data-weather="${key}">${opts.map(o => `<option value="${o}"${o === val ? " selected" : ""}>${esc(loc(`Weather.${key === "sky" ? "Sky" : "Temp"}.${o}`))}</option>`).join("")}</select></label>`;
+      body += `<div class="xp-fields exp-weather-edit">${sel("sky", ["clear", "light", "heavy", "storm"], w.sky)}${sel("temp", ["humid", "hot", "scorching"], w.temp)}`
+        + `<label class="xp-check"><input type="checkbox" data-weather="fog"${w.fog ? " checked" : ""}> ${esc(loc("Weather.Fog"))}</label></div>`;
     }
-    return html;
+    return xpSection({ icon: "fa-solid fa-cloud-sun-rain", title: loc("Weather.Title"), hint: loc("Panel.ReadAloud"), tools: edit, body });
   }
 
   #planHTML(s, ready) {
@@ -224,22 +290,22 @@ export class ExpeditionPanel extends ApplicationV2 {
       ...guides.filter(g => !members().includes(g)).map(g => opt(g.id, `${g.name} (${loc("Panel.Guide")})`, plan.navigatorId))].join("");
     const roles = members().filter(a => a.id !== plan.navigatorId && participates(a)).map(a => {
       const r = Day.roleOf(a, plan);
-      return `<div class="exp-role"><span>${esc(a.name)}</span><select data-role="${a.id}"${d}>${roleOptions(a, plan, r)}</select></div>`;
+      return `<div class="xp-tr exp-role"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong></span><span class="xp-cell"><select data-role="${a.id}"${d}>${roleOptions(a, plan, r)}</select></span></div>`;
     }).join("");
-    const guideChips = guides.map(g => `<span class="exp-chip">${esc(g.name)}<button type="button" class="exp-icon" data-action="removeGuide" data-id="${g.id}" data-tooltip="${esc(loc("Tip.removeGuide"))}"><i class="fa-solid fa-xmark"></i></button></span>`).join("");
-    return `<fieldset class="exp-plan"><legend>${esc(loc("Panel.Plan"))}</legend>`
-      + `<div class="exp-grid">`
-      + `<label>${esc(loc("Panel.Pace"))}<select data-plan="pace"${d}>${["slow", "normal", "fast"].map(x => opt(x, loc(`Pace.${x}`), plan.pace)).join("")}</select></label>`
-      + `<label>${esc(loc("Panel.Means"))}<select data-plan="means"${d}>${["foot", "canoe"].map(x => opt(x, loc(`Means.${x}`), plan.means)).join("")}</select></label>`
-      + `<label class="exp-wide">${esc(loc("Panel.Navigator"))}<select data-plan="navigatorId"${d}>${navOpts}</select></label></div>`
-      + this.#navPreviewHTML(s)
-      + `<div class="exp-roles">${roles}</div>`
-      + (plan.pace === "fast" && !s.inPlace && getRules().extras?.marchForage !== false && members().some(a => MARCH_KEYS.includes(Day.roleOf(a, plan)))
-        ? `<p class="exp-warn">${esc(loc("Panel.NoMarchFast"))}</p>` : "")
-      + `<div class="exp-guides" data-drop="guides">${guideChips || `<span class="exp-muted">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
-      + `<label class="exp-check"><input type="checkbox" data-plan-omu${s.omu ? " checked" : ""}> ${esc(loc("Panel.InOmu"))}</label>`
-      + this.#destinationHTML(s)
-      + `</fieldset>`;
+    const guideChips = guides.map(g => `<span class="xp-chip">${esc(g.name)}${xpIconBtn({ action: "removeGuide", icon: "fa-solid fa-xmark", tip: loc("Tip.removeGuide"), data: { id: g.id } })}</span>`).join("");
+    const fastWarn = plan.pace === "fast" && !s.inPlace && getRules().extras?.marchForage !== false && members().some(a => MARCH_KEYS.includes(Day.roleOf(a, plan)))
+      ? `<div class="xp-note is-amber"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("Panel.NoMarchFast"))}</span></div>` : "";
+    const lockNote = locked ? `<div class="xp-note"><i class="fa-solid fa-lock" inert></i><span>${esc(loc("Panel.PlanLocked"))}</span></div>` : "";
+    return lockNote + xpSection({ icon: "fa-solid fa-person-hiking", title: loc("Panel.Plan"), body:
+      `<div class="xp-fields">`
+      + `<label class="xp-field">${esc(loc("Panel.Pace"))}<select data-plan="pace"${d}>${["slow", "normal", "fast"].map(x => opt(x, loc(`Pace.${x}`), plan.pace)).join("")}</select></label>`
+      + `<label class="xp-field">${esc(loc("Panel.Means"))}<select data-plan="means"${d}>${["foot", "canoe"].map(x => opt(x, loc(`Means.${x}`), plan.means)).join("")}</select></label>`
+      + `<label class="xp-field is-wide">${esc(loc("Panel.Navigator"))}<select data-plan="navigatorId"${d}>${navOpts}</select></label></div>`
+      + this.#navPreviewHTML(s) + fastWarn })
+      + xpSection({ icon: "fa-solid fa-people-group", title: loc("Panel.Roles"), body: roles ? `<div class="xp-table" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${roles}</div>` : xpEmpty({ icon: "fa-solid fa-people-group", text: loc("Panel.NoParty") }) })
+      + xpSection({ icon: "fa-solid fa-user-plus", title: loc("Panel.Guides"), body: `<div class="xp-dropzone exp-guides" data-drop="guides">${guideChips || `<span class="xp-sub">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
+        + `<label class="xp-check"><input type="checkbox" data-plan-omu${s.omu ? " checked" : ""}> ${esc(loc("Panel.InOmu"))}</label>` })
+      + xpSection({ icon: "fa-solid fa-flag-checkered", title: loc("Route.Label"), body: this.#destinationHTML(s) });
   }
 
   #navPreviewHTML(s) {
@@ -251,26 +317,27 @@ export class ExpeditionPanel extends ApplicationV2 {
       prev.disadvantage ? loc("Panel.NavPreviewStorm") : ""
     ].filter(Boolean).join(" · ");
     const tip = prev.parts.map((p, i) => `${p.label}: ${i > 0 && p.value > 0 ? `+${p.value}` : p.value}`).join(" · ");
-    return `<p class="exp-hint exp-nav-preview" data-tooltip="${esc(tip)}"><i class="fa-solid fa-compass"></i> <strong>${esc(loc("Panel.NavPreview", { dc: prev.dc }))}</strong>${tags ? ` · ${esc(tags)}` : ""}</p>`;
+    return `<div class="xp-fact exp-nav-preview" data-tooltip="${esc(tip)}"><i class="fa-solid fa-compass" inert></i><span><strong>${esc(loc("Panel.NavPreview", { dc: prev.dc }))}</strong>${tags ? ` · ${esc(tags)}` : ""}</span><span></span></div>`;
+  }
+
+  #destinationFact(s) {
+    const dest = s.plan.destination;
+    if (!dest) return "";
+    const r = currentRoute(s);
+    const txt = !r ? loc("Route.Dest", { label: dest.label })
+      : r.blocked ? `${loc("Route.Dest", { label: dest.label })} · ${loc("Route.NoPath")}`
+      : `${loc("Route.Dest", { label: dest.label })} · ${loc(r.length === 1 ? "Route.HexesOne" : "Route.Hexes", { n: r.length })}${r.length ? ` · ${loc("Route.Next", { dir: dirLabel(r.dirs[0]) })}` : ""}`;
+    return `<div class="xp-fact${r?.blocked ? " is-bad" : ""}"><i class="fa-solid fa-route" inert></i><span>${esc(txt)}</span><span></span></div>`;
   }
 
   #destinationHTML(s) {
     const dest = s.plan.destination;
     const places = mapPlaces();
     const opts = [`<option value="">${esc(loc("Route.Choose"))}</option>`, ...places.map(p => `<option value="${esc(p.key)}" data-label="${esc(p.label)}"${dest?.key === p.key ? " selected" : ""}>${esc(p.label)} (${esc(p.key)})</option>`)].join("");
-    let info = `<span class="exp-muted">${esc(loc("Route.None"))}</span>`;
-    if (dest) {
-      const r = currentRoute(s);
-      info = !r ? esc(loc("Route.Dest", { label: dest.label }))
-        : r.blocked ? `${esc(loc("Route.Dest", { label: dest.label }))} · <span class="exp-bad">${esc(loc("Route.NoPath"))}</span>`
-        : `${esc(loc("Route.Dest", { label: dest.label }))} · ${esc(loc(r.length === 1 ? "Route.HexesOne" : "Route.Hexes", { n: r.length }))} · ${esc(loc(daysFor(r.length, s.plan) === 1 ? "Route.DaysOne" : "Route.Days", { n: daysFor(r.length, s.plan) }))}`
-          + (r.length ? ` · ${esc(loc("Route.Next", { dir: dirLabel(r.dirs[0]) }))}` : "");
-      info = `<strong>${info}</strong>`;
-    }
-    return `<div class="exp-destination"><label>${esc(loc("Route.Label"))}<select data-destination>${opts}</select></label>`
-      + `<button type="button" class="exp-icon" data-action="pickDestination" data-tooltip="${esc(loc("Tip.pickDestination"))}"><i class="fa-solid fa-crosshairs"></i></button>`
-      + (dest ? `<button type="button" class="exp-icon" data-action="clearDestination" data-tooltip="${esc(loc("Tip.clearDestination"))}"><i class="fa-solid fa-xmark"></i></button>` : "")
-      + `<p class="exp-route-info">${info}</p></div>`;
+    const tools = xpIconBtn({ action: "pickDestination", icon: "fa-solid fa-crosshairs", tip: loc("Tip.pickDestination") })
+      + (dest ? xpIconBtn({ action: "clearDestination", icon: "fa-solid fa-xmark", tip: loc("Tip.clearDestination") }) : "");
+    return `<div class="exp-destination xp-inline"><select data-destination>${opts}</select>${tools}</div>`
+      + (dest ? `<div class="xp-facts">${this.#destinationFact(s)}</div>` : `<p class="xp-sub">${esc(loc("Route.None"))}</p>`);
   }
 
   #travelHTML(s) {
@@ -278,48 +345,55 @@ export class ExpeditionPanel extends ApplicationV2 {
     const can = !s.stopped && left > 0;
     const route = currentRoute(s);
     const suggested = route && !route.blocked && route.length ? route.dirs[0] : null;
-    const btn = (i) => `<button type="button" class="exp-dir exp-dir-${DIRECTIONS[i]}${i === suggested ? " exp-suggested" : ""}" data-action="step" data-dir="${i}"${can ? "" : " disabled"} data-tooltip="${esc(dirLabel(i) + (i === suggested ? ` · ${loc("Route.Suggested")}` : ""))}">${esc(loc(`DirShort.${DIRECTIONS[i]}`))}</button>`;
-    const nav = s.nav
-      ? `<div class="exp-nav ${s.nav.success ? "exp-good" : "exp-bad"}"><i class="fa-solid fa-compass"></i> ${esc(loc("Panel.NavResult", { total: s.nav.total ?? "—", dc: s.nav.dc ?? "—" }))} · ${esc(loc(s.nav.success ? "Card.Nav.Ok" : "Card.Nav.Lost"))}`
-        + ` <button type="button" class="exp-icon" data-action="rerollNav" data-tooltip="${esc(loc("Panel.RerollNav"))}"><i class="fa-solid fa-rotate"></i></button>`
-        + ` <button type="button" class="exp-icon" data-action="toggleLost" data-tooltip="${esc(loc("Panel.ToggleLost"))}"><i class="fa-solid fa-signs-post"></i></button></div>`
-      : (s.inPlace ? `<div class="exp-nav exp-muted">${esc(loc("Card.End.InPlace"))}</div>` : "");
+    const hex = (i) => `<button type="button" class="exp-hex${i === suggested ? " is-suggested" : ""}" data-action="step" data-dir="${i}"${can ? "" : " disabled"} data-tooltip="${esc(dirLabel(i) + (i === suggested ? ` · ${loc("Route.Suggested")}` : ""))}" aria-label="${esc(dirLabel(i))}"><span>${esc(loc(`DirShort.${DIRECTIONS[i]}`))}</span></button>`;
     const canUndo = !s.stopped && s.hexes.moved > 0 && (s.hexes.path?.length ?? 0) >= 2;
-    const undoBtn = canUndo ? `<button type="button" class="exp-icon exp-undo-step" data-action="undoStep" data-tooltip="${esc(loc("Tools.UndoStep"))}"><i class="fa-solid fa-arrow-rotate-left"></i></button>` : "";
-    return `<div class="exp-travel">${nav}<div class="exp-compass">${btn(5)}${btn(0)}${btn(1)}`
-      + `<div class="exp-hexcount"><strong>${s.hexes.moved}</strong><span>/ ${s.hexes.allowed}</span><small>${esc(loc("Panel.Hexes"))}</small>${undoBtn}</div>`
-      + `${btn(4)}${btn(3)}${btn(2)}</div></div>`;
+    const rose = `<div class="exp-hexrose">${[0, 1, 2, 3, 4, 5].map(hex).join("")}`
+      + `<div class="exp-hex-center"><strong>${s.hexes.moved}<small>/${s.hexes.allowed}</small></strong><span>${esc(loc("Panel.Hexes"))}</span></div>`
+      + (canUndo ? `<span class="exp-undo">${xpIconBtn({ action: "undoStep", icon: "fa-solid fa-arrow-rotate-left", tip: loc("Tools.UndoStep"), cls: "exp-undo-step" })}</span>` : "") + `</div>`;
+    const facts = [];
+    if (s.nav) {
+      facts.push(`<div class="xp-fact exp-nav ${s.nav.success ? "is-good" : "is-bad"}"><i class="fa-solid fa-compass" inert></i>`
+        + `<span>${esc(loc("Panel.NavResult", { total: s.nav.total ?? "—", dc: s.nav.dc ?? "—" }))} · <strong class="${s.nav.success ? "is-good" : "is-bad"}">${esc(loc(s.nav.success ? "Card.Nav.Ok" : "Card.Nav.Lost"))}</strong></span>`
+        + `<span class="xp-fact-tools">${xpIconBtn({ action: "rerollNav", icon: "fa-solid fa-rotate", tip: loc("Panel.RerollNav") })}${xpIconBtn({ action: "toggleLost", icon: "fa-solid fa-signs-post", tip: loc("Panel.ToggleLost") })}</span></div>`);
+    } else if (s.inPlace) facts.push(`<div class="xp-fact"><i class="fa-solid fa-tent" inert></i><span>${esc(loc("Card.End.InPlace"))}</span><span></span></div>`);
+    const dest = this.#destinationFact(s);
+    if (dest) facts.push(dest);
+    const enc = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules: getRules(), meatgrinder: isMeatgrinder() });
+    facts.push(`<div class="xp-fact"><i class="fa-solid fa-paw" inert></i><span>${esc(loc("Panel.EncounterOn", { n: enc }))}</span><span></span></div>`);
+    return `<div class="xp-travel">${rose}<div class="xp-facts">${facts.join("")}</div></div>`;
   }
 
-  #actionsHTML(s, dis) {
+  #logHTML(s) {
+    const logs = (s.log ?? []).slice(-30).reverse();
+    if (!logs.length) return xpEmpty({ icon: "fa-solid fa-scroll", text: loc("Panel.LogEmpty") });
+    return xpSection({ icon: "fa-solid fa-scroll", title: loc("Panel.Tab.log"), body: `<ul class="xp-log exp-log">${logs.map(l => `<li class="exp-log-${esc(l.kind)}"><i class="${LOG_ICONS[l.kind] ?? "fa-solid fa-feather"}" inert></i><span>${esc(l.text)}</span></li>`).join("")}</ul>` });
+  }
+
+  /** Barra fija: las fases a la izquierda y los botones de este momento a la derecha (el principal destacado). */
+  #footHTML(s, ready) {
+    const current = s.phase === PHASE.IDLE ? 0 : s.phase === PHASE.TRAVEL ? 1 : s.phase === PHASE.CAMP ? 2 : 3;
     const b = this.phaseButton();
-    const tipKey = (action, extra) => action === "panelAction" ? (extra.match(/data-key="([^"]+)"/)?.[1] ?? action) : action === "continueDay" && getSetting("mode") === "step" ? "nextStep" : action;
-    const button = (action, label, icon, extra = "", cls = "") => `<button type="button" class="exp-btn ${cls}" data-action="${action}"${extra}${dis} data-tooltip="${esc(loc(`Tip.${tipKey(action, extra)}`))}"><i class="${icon}"></i> ${esc(label)}</button>`;
+    const tipKey = (action, key) => action === "panelAction" ? key : action === "continueDay" && getSetting("mode") === "step" ? "nextStep" : action;
+    const btn = (action, label, icon, { key = null, primary = false } = {}) => xpBtn({ action, label, icon, primary, disabled: !ready, tip: loc(`Tip.${tipKey(action, key)}`), data: key ? { key } : {} });
     const parts = [];
     if (b.action === "storm") {
-      parts.push(button("shelter", loc("Panel.Shelter"), "fa-solid fa-house-chimney-crack", "", "exp-primary"));
-      parts.push(button("go", loc("Panel.PressOn"), "fa-solid fa-person-hiking"));
+      parts.push(btn("go", loc("Panel.PressOn"), "fa-solid fa-person-hiking"));
+      parts.push(btn("shelter", loc("Panel.Shelter"), "fa-solid fa-house-chimney-crack", { primary: true }));
     } else if (b.action === "step") {
       const r = currentRoute(s);
-      if (r && !r.blocked && r.length) parts.push(button("advanceRoute", loc("Route.Advance"), "fa-solid fa-route", "", "exp-primary"));
-      if (!s.inPlace && !s.hexes.moved) parts.push(button("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
-      parts.push(button("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
-      parts.push(button("arrive", loc("Panel.Arrive"), "fa-solid fa-flag-checkered"));
-      parts.push(button("endTravel", loc("Panel.EndTravel"), "fa-solid fa-campground"));
+      if (!s.inPlace && !s.hexes.moved) parts.push(btn("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
+      parts.push(btn("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
+      parts.push(btn("arrive", loc("Panel.Arrive"), "fa-solid fa-flag-checkered"));
+      parts.push(btn("endTravel", loc("Panel.EndTravel"), "fa-solid fa-campground"));
+      if (r && !r.blocked && r.length) parts.push(btn("advanceRoute", loc("Route.Advance"), "fa-solid fa-route", { primary: true }));
     } else {
-      const key = b.key ? ` data-key="${b.key}"` : "";
-      parts.push(button(b.action, b.label, b.icon, key, "exp-primary"));
       if (b.action === "startDay") {
-        parts.push(button("inPlace", loc("Panel.InPlace"), "fa-solid fa-tent"));
-        parts.push(button("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
-      }
-      // A mitad del amanecer (ya con el clima): también se pueden quedar.
-      else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) parts.push(button("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
+        parts.push(btn("inPlace", loc("Panel.InPlace"), "fa-solid fa-tent"));
+        parts.push(btn("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
+      } else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) parts.push(btn("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
+      parts.push(btn(b.action, b.label, b.icon, { key: b.key ?? null, primary: true }));
     }
-    if (game.user?.isGM) {
-      parts.push(button("testDay", loc("Panel.TestDay"), "fa-solid fa-flask"));
-    }
-    return `<div class="exp-actions">${parts.join("")}</div>`;
+    return xpFoot({ left: xpSteps(PHASES.slice(0, 4).map(ph => loc(`Phase.${ph}`)), current), buttons: parts });
   }
 
   _replaceHTML(result, content) {

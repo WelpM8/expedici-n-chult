@@ -17,7 +17,7 @@ import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { getState } from "./state.mjs";
-import { getReserve, isAnimal, needsFor } from "./supplies.mjs";
+import { getReserve, supplyDays } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
 import { getDay, members, party, travelFlags } from "./toa.mjs";
@@ -44,26 +44,6 @@ function woundsOf(actor) {
     const w = game.modules.get(HG).api?.getWounds?.(actor);
     return (w?.grievous?.length ?? 0) + (w?.permanent?.length ?? 0);
   } catch { return 0; }
-}
-
-/** Días que da la reserva para todo el grupo con el clima de hoy. */
-function supplyDays(reserve, weather, rules) {
-  let water = 0, food = 0, feed = 0, rep = 0;
-  for (const a of members()) {
-    const n = needsFor(a, weather, rules);
-    if (n) {
-      water += n.water;
-      if (isAnimal(a)) feed += n.food;
-      else food += n.food;
-    }
-    if (!needsProfile(a).diseaseImmune) rep += 1;
-  }
-  return {
-    water: water > 0 ? Math.floor(reserve.water / water) : null,
-    food: food > 0 ? Math.floor(reserve.food / food) : null,
-    feed: feed > 0 ? Math.floor((reserve.feed ?? 0) / feed) : null,
-    repellent: rep > 0 ? Math.floor((reserve.repellent ?? 0) / rep) : null
-  };
 }
 
 function phaseLine(s) {

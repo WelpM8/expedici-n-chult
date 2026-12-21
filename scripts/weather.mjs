@@ -7,6 +7,7 @@ import { RAINY, loc } from "./constants.mjs";
 import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
+import { xpChip } from "./ui.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
@@ -126,6 +127,21 @@ export function weatherLabel(w) {
   if (w.fog) parts.push(loc("Weather.Fog"));
   if (w.event) parts.push(loc(`Weather.Event.${w.event}`));
   return parts.join(" · ");
+}
+
+const SKY_ICON = { clear: "fa-solid fa-sun", light: "fa-solid fa-cloud-sun-rain", heavy: "fa-solid fa-cloud-showers-heavy", storm: "fa-solid fa-cloud-bolt" };
+const TEMP_ICON = { humid: "fa-solid fa-droplet", hot: "fa-solid fa-temperature-high", scorching: "fa-solid fa-temperature-full" };
+const EVENT_ICON = { monsoon: "fa-solid fa-wind", insects: "fa-solid fa-mosquito", volcanicAsh: "fa-solid fa-volcano", oppressiveHeat: "fa-solid fa-sun", starryNight: "fa-solid fa-star" };
+
+/** Fichas del tiempo de hoy (cielo, temperatura, niebla y evento), con su tono: coral lo peligroso, ámbar lo que complica. */
+export function weatherChips(w) {
+  if (!w) return "";
+  const out = [];
+  if (w.sky) out.push(xpChip({ icon: SKY_ICON[w.sky] ?? "fa-solid fa-cloud", label: loc(`Weather.Sky.${w.sky}`), tone: w.sky === "storm" ? "coral" : w.sky === "heavy" ? "amber" : "" }));
+  if (w.temp && w.temp !== "humid") out.push(xpChip({ icon: TEMP_ICON[w.temp], label: loc(`Weather.Temp.${w.temp}`), tone: w.temp === "scorching" ? "coral" : "" }));
+  if (w.fog) out.push(xpChip({ icon: "fa-solid fa-smog", label: loc("Weather.Fog") }));
+  if (w.event) out.push(xpChip({ icon: EVENT_ICON[w.event] ?? "fa-solid fa-bolt", label: loc(`Weather.Event.${w.event}`), tone: w.event === "starryNight" ? "jade" : "amber" }));
+  return out.join("");
 }
 
 /** Texto para leer en voz alta del día. */

@@ -2,6 +2,7 @@
  * Sección del panel «El grupo»: qué necesita cada miembro (comida, agua) y qué le protege (enfermedades,
  * cansancio, calor), con lo detectado en su hoja. Un clic cambia lo detectado; otro lo devuelve a automático.
  */
+import { xpSection } from "../ui.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
 import { NEED_KEYS, needsProfile, setNeedOverride } from "../needs.mjs";
 import { members } from "../toa.mjs";
@@ -26,26 +27,26 @@ export function needsSection() {
   const list = members();
   if (!list.length) return "";
   const hgApi = game.modules?.get?.("heridas-graves")?.active ? game.modules.get("heridas-graves").api : null;
-  let anyWounds = false;
   const rows = list.map(a => {
     const p = needsProfile(a);
     const note = !p.food && !p.water ? `<small>${esc(loc("Needs.NoNeeds"))}</small>` : "";
     const wounds = hgApi?.getWounds?.(a) ?? [];
     let woundBtn = "";
     if (wounds.length) {
-      anyWounds = true;
       const wList = wounds.map(w => w?.name || w?.label).filter(Boolean).join(", ");
       const tip = loc("Needs.WoundsTip", { n: wounds.length, list: wList || "—" });
       woundBtn = `<button type="button" class="exp-need exp-wound-badge" data-action="panelAction" data-key="hgClinic" data-need-actor="${a.id}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid fa-kit-medical"></i> ${wounds.length}</button>`;
     }
-    return `<li class="exp-needs-row"><span class="exp-name">${esc(a.name)}${note}</span><span class="exp-needs-chips">${woundBtn}${NEED_KEYS.map(k => chip(a, k, p)).join("")}</span></li>`;
+    const exh = Number(a.system?.attributes?.exhaustion) || 0;
+    return `<div class="xp-tr exp-needs-row"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong>${note || (exh ? `<small>${esc(loc("Hud.Exhaustion", { n: exh }))}</small>` : "")}</span><span class="xp-cell exp-needs-chips">${woundBtn}${NEED_KEYS.map(k => chip(a, k, p)).join("")}</span></div>`;
   }).join("");
-  const special = anyWounds || list.some(a => { const p = needsProfile(a); return !p.food || !p.water || p.diseaseImmune || p.exhaustionImmune || p.heatAdapted; });
-  return `<details class="exp-plan exp-needs"${special ? " open" : ""}><summary>${esc(loc("Needs.Title"))}</summary>`
-    + `<p class="exp-hint">${esc(loc("Needs.Hint"))}</p><ul class="exp-needs-list">${rows}</ul></details>`;
+  return xpSection({ icon: "fa-solid fa-users", title: loc("Needs.Title"), hint: loc("Needs.Hint"),
+    body: `<div class="xp-table exp-needs" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${rows}</div>` });
 }
+needsSection.panelTab = "party";
 
 /** Aviso de Rest Recovery (si gasta comida y agua) o nota de que está en pausa. */
+restRecoverySection.panelTab = "party";
 export function restRecoverySection() {
   if (restRecoveryClash()) return `<div class="exp-warn exp-rr"><i class="fa-solid fa-triangle-exclamation"></i><div><strong>${esc(loc("Magic.RR.Title"))}</strong>`
     + `<p>${esc(loc("Magic.RR.Body"))}</p><button type="button" class="exp-btn exp-mini" data-action="panelAction" data-key="rrPause" data-tooltip="${esc(loc("Tip.rrPause"))}"><i class="fa-solid fa-pause"></i> ${esc(loc("Magic.RR.Pause"))}</button></div></div>`;

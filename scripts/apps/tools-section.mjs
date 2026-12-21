@@ -2,6 +2,7 @@
  * Herramientas al pie del panel: cancelar el día, borrar el historial, deshacer con la copia, limpiar el grupo y
  * corregir los cuidados de los enfermos.
  */
+import { xpBtn, xpSection } from "../ui.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { getState } from "../state.mjs";
 import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
@@ -21,7 +22,7 @@ export function toolsSection() {
   const busyDay = s.phase !== PHASE.IDLE || s.dawnStep > 0;
   const snap = getSnapshot();
   const missing = missingMembers();
-  const btn = (key, icon, label, extra = "") => `<button type="button" class="exp-btn exp-mini" data-action="panelAction" data-key="${key}" data-tooltip="${esc(loc(`Tip.${key}`))}"${extra}><i class="${icon}"></i> ${esc(label)}</button>`;
+  const btn = (key, icon, label, extra = "") => xpBtn({ action: "panelAction", icon, label, tip: loc(`Tip.${key}`), data: { key }, disabled: extra === " disabled" });
   const travel = s.phase === PHASE.TRAVEL && (s.hexes?.moved ?? 0) > 0;
   const parts = [
     btn("herbalism", "fa-solid fa-seedling", loc("Hamund.Title")),
@@ -34,8 +35,10 @@ export function toolsSection() {
     missing ? btn("cleanParty", "fa-solid fa-user-xmark", loc("Tools.Clean", { n: missing })) : "",
     careRows().length ? btn("careTools", "fa-solid fa-user-nurse", loc("Tools.Care.Title")) : ""
   ].filter(Boolean).join("");
-  return `<details class="exp-plan exp-tools"><summary><i class="fa-solid fa-toolbox"></i> ${esc(loc("Tools.Title"))}</summary><div class="exp-actions exp-tools-row">${parts}</div></details>`;
+  const test = game.user?.isGM ? xpBtn({ action: "testDay", icon: "fa-solid fa-flask", label: loc("Panel.TestDay"), tip: loc("Tip.testDay") }) : "";
+  return xpSection({ icon: "fa-solid fa-toolbox", title: loc("Tools.Title"), body: `<div class="xp-tool-grid">${parts}${test}</div>` });
 }
+toolsSection.panelTab = "tools";
 
 async function clearDialog() {
   const rows = CLEAR_PARTS.map(k => `<label class="exp-check"><input type="checkbox" name="part" value="${k}"${DEFAULT_ON.has(k) ? " checked" : ""}> <strong>${esc(loc(`Tools.Part.${k}`))}</strong> <small class="exp-muted">${esc(loc(`Tools.PartHint.${k}`))}</small></label>`).join("");

@@ -182,7 +182,10 @@
         "downpour": "Cambio por la tarde: la lluvia se vuelve intensa.",
         "squall": "Cambio por la noche: la tormenta arrecia con rachas fuertes.",
         "calms": "Cambio por la noche: el temporal amaina a llovizna."
-      }
+      },
+      "Title": "Tiempo",
+      "SkyLabel": "Cielo",
+      "TempLabel": "Temperatura"
     },
     "Dir": {
       "N": "Norte",
@@ -406,7 +409,22 @@
       "NavPreviewCarto": "Cartógrafo {n}",
       "NavPreviewRevisit": "Ventaja (hexágono visitado)",
       "NavPreviewStorm": "Desventaja (tormenta)",
-      "TestDay": "Día de prueba"
+      "TestDay": "Día de prueba",
+      "Tab": {
+        "day": "Día",
+        "plan": "Plan",
+        "supplies": "Reserva",
+        "party": "Grupo",
+        "tools": "Herramientas",
+        "log": "Registro"
+      },
+      "PlanLocked": "El plan no se puede cambiar con el día en marcha.",
+      "Roles": "Funciones",
+      "Guides": "Guías y Omu",
+      "LogEmpty": "Hoy aún no ha pasado nada.",
+      "Before": "Antes de partir",
+      "EncounterOn": "Encuentro con {n}+",
+      "ReadAloud": "Para leer en voz alta"
     },
     "Phase": {
       "dawn": "Amanecer",
@@ -475,7 +493,8 @@
       "incense": "Incienso",
       "feed": "Pienso",
       "LoadedRaw": "({n} gal sin hervir)",
-      "tinderbox": "Yesqueros"
+      "tinderbox": "Yesqueros",
+      "ShiftHint": "Mayúsculas y clic: de 5 en 5"
     },
     "Camp": {
       "Title": "Campamento",

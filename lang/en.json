@@ -182,7 +182,10 @@
         "downpour": "Afternoon shift: the rain turns into a heavy downpour.",
         "squall": "Night shift: the storm intensifies with fierce gusts.",
         "calms": "Night shift: the storm eases into a light drizzle."
-      }
+      },
+      "Title": "Weather",
+      "SkyLabel": "Sky",
+      "TempLabel": "Temperature"
     },
     "Dir": {
       "N": "North",
@@ -406,7 +409,22 @@
       "NavPreviewCarto": "Cartographer {n}",
       "NavPreviewRevisit": "Advantage (visited hex)",
       "NavPreviewStorm": "Disadvantage (storm)",
-      "TestDay": "Test Day"
+      "TestDay": "Test Day",
+      "Tab": {
+        "day": "Day",
+        "plan": "Plan",
+        "supplies": "Supplies",
+        "party": "Party",
+        "tools": "Tools",
+        "log": "Log"
+      },
+      "PlanLocked": "The plan is locked while the day is under way.",
+      "Roles": "Roles",
+      "Guides": "Guides and Omu",
+      "LogEmpty": "Nothing has happened yet today.",
+      "Before": "Before setting out",
+      "EncounterOn": "Encounter on {n}+",
+      "ReadAloud": "Read aloud"
     },
     "Phase": {
       "dawn": "Dawn",
@@ -475,7 +493,8 @@
       "incense": "Incense",
       "feed": "Feed",
       "LoadedRaw": "({n} gal unboiled)",
-      "tinderbox": "Tinderboxes"
+      "tinderbox": "Tinderboxes",
+      "ShiftHint": "Shift-click to change by 5"
     },
     "Camp": {
       "Title": "Camp",
