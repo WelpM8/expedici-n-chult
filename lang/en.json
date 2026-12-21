@@ -266,6 +266,11 @@
         "Fail": "{event}: the mud swallows the day (Survival {total} vs DC {dc}); the party loses 1 hex and can travel {n} today.",
         "NoNavigator": "{event}: with no navigator to find firm ground, the party loses 1 hex and can travel {n} today.",
         "Current": "{event}: the swollen current carries the canoes; {n} hexes today."
+      },
+      "ShiftNow": "Weather now: {weather}.",
+      "ShiftTitle": {
+        "afternoon": "The weather changes in the afternoon",
+        "night": "The weather changes at night"
       }
     },
     "Dir": {
@@ -405,7 +410,10 @@
       "diseaseTreated": "{healer} treats {name}: {disease} (advantage on the next save).",
       "careEdited": "The GM corrects the care of {n} disease(s).",
       "treatmentLost": "{name} loses the {disease} treatment: there was no long rest, so no save this morning.",
-      "aaWet": "Rain wetted {n} blackpowder firearm(s) in the party."
+      "aaWet": "Rain wetted {n} blackpowder firearm(s) in the party.",
+      "weatherShift": "The weather changes: {weather}.",
+      "forecastOk": "{name} reads the sky ({skill} {total} vs DC {dc}): tomorrow, {weather}.",
+      "forecastFail": "{name} cannot read the sky ({skill} {total} vs DC {dc})."
     },
     "Card": {
       "Weather": {
@@ -742,7 +750,8 @@
       "prcInv": "Perception or Investigation",
       "med": "Medicine",
       "natSur": "Nature or Survival",
-      "natMed": "Nat./Med."
+      "natMed": "Nat./Med.",
+      "nat": "Nature"
     },
     "Save": {
       "Title": "Saves of the day",
@@ -1073,8 +1082,6 @@
       "Tinderbox": "Tinder {n}",
       "Shelter": "Shelter",
       "Fire": "Fire",
-      "StreakFlooding": "Flood ({n}d)",
-      "StreakDrought": "Drought ({n}d)",
       "OpenPanel": "Open the expedition panel",
       "Collapse": "Fold the HUD",
       "Expand": "Unfold the HUD",
@@ -1438,7 +1445,8 @@
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
       "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
-      "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose."
+      "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose.",
+      "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night)."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -2152,6 +2160,19 @@
         "Heat": "Scorching heat: CON save DC 10"
       },
       "Samples": "Abandoned cache|Almiraj|Chwinga|Emerald Enclave outpost|Aldani|Tabaxi hunter|Aarakocra|Albino dwarves|Statue of Ubtao|Magic mist|Baboons|Crocodiles|Lizardfolk|Grungs|Constrictor snake|Giant boars|Giant scorpions|Giant spiders|Batiri goblins|Velociraptors|Ghouls|Yuan-ti|Tiger|Apes|Jaculis|Giant poisonous snake|Girallons|Assassin vines|Shambling mound|Kamadans|Cannibals|Eblis|Allosauruses|Tyrannosaurus|Dead explorers|Rare plants"
+    },
+    "Forecast": {
+      "Title": "Reading the sky",
+      "Ok": "{name} watches the clouds, the wind and the birds ({skill} {total} vs DC {dc}). Tomorrow: {weather}.",
+      "Fail": "{name} watches the sky for a long while ({skill} {total} vs DC {dc}), but the jungle keeps its secret: tomorrow is uncertain.",
+      "AlreadyRead": "The sky has already been read tonight.",
+      "NotNight": "The sky can only be read at camp or at night.",
+      "NoReader": "Nobody in the party can read the sky.",
+      "Chip": "Tomorrow: {weather}",
+      "Unread": "(unread)",
+      "ChipTip": "What the party read in the sky last night.",
+      "ChipTipGM": "Tomorrow's weather, already rolled. The players don't know it unless they read the sky.",
+      "Button": "Read the sky"
     }
   }
 }

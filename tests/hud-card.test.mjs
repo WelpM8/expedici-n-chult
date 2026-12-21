@@ -111,6 +111,16 @@ assert.ok(noBtn.children[0].hidden, "sin botón: se oculta el recuadro de la reg
   assert.match(foot(hudCardHTML({ gm: true })), /data-key="resolveCamp"/);
   set({ phase: "night" });
   assert.match(foot(hudCardHTML({ gm: true })), /data-key="dawn"/);
+  assert.match(foot(hudCardHTML({ gm: true })), /data-key="readSky"/, "de noche: leer el cielo");
+  set({ phase: "night", forecast: { day: 15, zone: "jungle", weather: { sky: "heavy" }, read: { ok: true } } });
+  assert.ok(!/data-key="readSky"/.test(foot(hudCardHTML({ gm: true }))), "ya leído: no se ofrece");
+  assert.match(hudCardHTML({ gm: true }), /Tomorrow: Heavy rain/, "ficha del pronóstico");
+  user.isGM = false;
+  assert.match(hudCardHTML({ gm: false, mode: "full" }), /Tomorrow: Heavy rain/, "leído: también los jugadores");
+  set({ phase: "night", forecast: { day: 15, zone: "jungle", weather: { sky: "heavy" }, read: null } });
+  assert.ok(!/Tomorrow:/.test(hudCardHTML({ gm: false, mode: "full" })), "sin leer: los jugadores no");
+  user.isGM = true;
+  assert.match(hudCardHTML({ gm: true }), /Tomorrow: Heavy rain \(unread\)/, "el DJ sí, marcado");
   // Comprobaciones de encuentro del día
   set({ phase: "travel", hexes: { allowed: 3, moved: 1, path: [] }, encounters: [{ slot: "morning", hit: false, roll: 4, target: 15 }, { slot: "afternoon", hit: true, roll: 17, target: 15, draw: { name: "Girallons" } }] });
   h = hudCardHTML({ gm: true });

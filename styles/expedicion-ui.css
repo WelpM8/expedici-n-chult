@@ -498,8 +498,8 @@
 :not(.xp-off) #expedicion-hud .xh-gm dl > div { display: flex; gap: 5px; padding: 3px 11px; border-radius: 999px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); }
 :not(.xp-off) #expedicion-hud .xh-gm dt { color: var(--xp-ink); font-weight: 400; }
 :not(.xp-off) #expedicion-hud .xh-gm dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
-:not(.xp-off) #expedicion-hud .xh-gm .is-enc, :not(.xp-off) #expedicion-hud .xh-gm .is-streak { border-color: color-mix(in srgb, var(--xp-amber) 55%, transparent); color: var(--xp-amber); }
-:not(.xp-off) #expedicion-hud .xh-gm .is-enc dt, :not(.xp-off) #expedicion-hud .xh-gm .is-streak dt { color: var(--xp-amber); }
+:not(.xp-off) #expedicion-hud .xh-gm .is-enc { border-color: color-mix(in srgb, var(--xp-amber) 55%, transparent); color: var(--xp-amber); }
+:not(.xp-off) #expedicion-hud .xh-gm .is-enc dt { color: var(--xp-amber); }
 
 /* ---------- Diálogos ---------- */
 :not(.xp-off) .exp-dialog { background: var(--xp-canopy); color: var(--xp-ink); }

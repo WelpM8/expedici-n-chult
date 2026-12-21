@@ -19,6 +19,7 @@ import { CampApp, openCamp, refreshCamp } from "./apps/camp-app.mjs";
 import { register } from "./socket.mjs";
 import { initSaves, requestSaves, rollSave } from "./saves.mjs";
 import { resolveCamp } from "./consume.mjs";
+import { readSky } from "./weather-day.mjs";
 import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
 import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
@@ -165,6 +166,7 @@ Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
   try {
     if (key === "resolveCamp") await resolveCamp();
     else if (key === "dawn") await Day.dawn();
+    else if (key === "readSky") await readSky();
   }
   catch (err) { ui.notifications.error(err.message); }
 });

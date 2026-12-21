@@ -42,7 +42,7 @@ export async function withStaleRecovery(call, confirm, { staleMs = STALE_MS } = 
   }
 }
 
-export const emptyCamp = () => ({ choices: {}, brewTarget: {}, results: {}, march: {}, enhance: {}, potions: {}, marchStealth: null, campWard: {}, maint: {}, watches: [[], [], []], gains: { food: 0, water: 0, raw: 0 }, magic: [], resolved: false });
+export const emptyCamp = () => ({ choices: {}, brewTarget: {}, results: {}, march: {}, enhance: {}, potions: {}, marchStealth: null, campWard: {}, maint: {}, watches: [[], [], []], gains: { food: 0, water: 0, raw: 0 }, magic: [], shelter: null, resolved: false });
 
 export function defaultState() {
   return {
@@ -51,6 +51,7 @@ export function defaultState() {
     dawnStep: 0,
     weather: null,
     weatherHistory: [],
+    forecast: null,
     nav: null,
     hexes: { allowed: 0, moved: 0, path: [] },
     encounters: [],
@@ -111,11 +112,13 @@ export function appendWeatherHistory(history, weather, day) {
   return list.slice(-WEATHER_HISTORY_MAX);
 }
 
-/** Día nuevo: estado limpio, conservando el plan, Omu, los hexes vistos y el historial del clima (con el de hoy). */
+/** Día nuevo: estado limpio, conservando el plan, Omu, los hexes vistos, el historial del clima (con el de hoy) y el pronóstico. */
 export async function resetDay({ day = null } = {}) {
   const s = getState();
   const next = defaultState();
   next.plan = s.plan; next.omu = s.omu; next.visitedHexes = s.visitedHexes ?? [];
   next.weatherHistory = appendWeatherHistory(s.weatherHistory, s.weather, day ?? s.dayStartedAt ?? 0);
+  // El pronóstico de mañana (clima vivo) pasa al día nuevo.
+  next.forecast = s.forecast ?? null;
   return replaceState(next);
 }

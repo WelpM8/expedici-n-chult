@@ -266,6 +266,11 @@
         "Fail": "{event}: el barro se traga el día (Supervivencia {total} contra CD {dc}); el grupo pierde 1 hex y hoy puede avanzar {n}.",
         "NoNavigator": "{event}: sin orientador que busque suelo firme, el grupo pierde 1 hex y hoy puede avanzar {n}.",
         "Current": "{event}: la corriente crecida arrastra las canoas; hoy, {n} hexes."
+      },
+      "ShiftNow": "Tiempo ahora: {weather}.",
+      "ShiftTitle": {
+        "afternoon": "Cambia el tiempo por la tarde",
+        "night": "Cambia el tiempo por la noche"
       }
     },
     "Dir": {
@@ -405,7 +410,10 @@
       "diseaseTreated": "{healer} trata a {name}: {disease} (ventaja en la próxima salvación).",
       "careEdited": "El DJ corrige los cuidados de {n} enfermedad(es).",
       "treatmentLost": "{name} pierde el tratamiento de {disease}: no hubo descanso largo, así que no hay salvación esta mañana.",
-      "aaWet": "La lluvia ha mojado {n} arma(s) de pólvora del grupo."
+      "aaWet": "La lluvia ha mojado {n} arma(s) de pólvora del grupo.",
+      "weatherShift": "Cambia el tiempo: {weather}.",
+      "forecastOk": "{name} lee el cielo ({skill} {total} contra CD {dc}): mañana, {weather}.",
+      "forecastFail": "{name} no consigue leer el cielo ({skill} {total} contra CD {dc})."
     },
     "Card": {
       "Weather": {
@@ -742,7 +750,8 @@
       "prcInv": "Percepción o Investigación",
       "med": "Medicina",
       "natSur": "Naturaleza o Supervivencia",
-      "natMed": "Nat./Med."
+      "natMed": "Nat./Med.",
+      "nat": "Naturaleza"
     },
     "Save": {
       "Title": "Salvaciones del día",
@@ -1073,8 +1082,6 @@
       "Tinderbox": "Yesq. {n}",
       "Shelter": "Ref.",
       "Fire": "Fuego",
-      "StreakFlooding": "Inund. ({n}d)",
-      "StreakDrought": "Sequía ({n}d)",
       "OpenPanel": "Abrir el panel de la expedición",
       "Collapse": "Plegar el HUD",
       "Expand": "Desplegar el HUD",
@@ -1438,7 +1445,8 @@
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
       "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
-      "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes."
+      "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes.",
+      "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche)."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -2152,6 +2160,19 @@
         "Heat": "Calor abrasador: salvación de CON CD 10"
       },
       "Samples": "Alijo abandonado|Almiraj|Chwinga|Puesto del Enclave Esmeralda|Aldani|Cazador tabaxi|Aarakocra|Enanos albinos|Estatua de Ubtao|Bruma mágica|Babuinos|Cocodrilos|Hombres lagarto|Grungs|Serpiente constrictora|Jabalíes gigantes|Escorpiones gigantes|Arañas gigantes|Trasgos batiri|Velocirraptores|Necrófagos|Yuan-ti|Tigre|Simios|Jaculis|Serpiente venenosa gigante|Girallones|Enredaderas asesinas|Montículo andante|Kamadans|Caníbales|Eblis|Alosaurios|Tiranosaurio|Exploradores muertos|Plantas raras"
+    },
+    "Forecast": {
+      "Title": "Leer el cielo",
+      "Ok": "{name} observa las nubes, el viento y los pájaros ({skill} {total} contra CD {dc}). Mañana: {weather}.",
+      "Fail": "{name} observa el cielo un buen rato ({skill} {total} contra CD {dc}), pero la selva guarda su secreto: mañana es incierto.",
+      "AlreadyRead": "Esta noche ya se ha leído el cielo.",
+      "NotNight": "El cielo solo se puede leer en el campamento o de noche.",
+      "NoReader": "Nadie del grupo puede leer el cielo.",
+      "Chip": "Mañana: {weather}",
+      "Unread": "(sin leer)",
+      "ChipTip": "Lo que el grupo leyó anoche en el cielo.",
+      "ChipTipGM": "El clima de mañana, ya tirado. Los jugadores no lo saben salvo que lean el cielo.",
+      "Button": "Leer el cielo"
     }
   }
 }

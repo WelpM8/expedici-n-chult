@@ -15,6 +15,7 @@ import { waterCapacity } from "./inventory.mjs";
 import { getDay, members } from "./toa.mjs";
 import { rainGallons, weatherEffects } from "./weather.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
+import { applyWeatherShift, prepareForecast } from "./weather-day.mjs";
 
 /** Clima vivo: salvaciones de la cena por el clima (humo de ceniza o incendio, a ritmo rápido y marchando). */
 export function weatherSupperSaves(s, ids, rules = getRules()) {
@@ -174,6 +175,8 @@ async function resolveCampImpl() {
   await updateState({ phase: PHASE.NIGHT, camp: { resolved: true, consumption } });
   await postSupperCard(list, needs, consumption, gains);
   if (saves.length) await requestSaves(saves);
+  // Clima vivo: el cambio de tiempo de la noche y el pronóstico de mañana (en secreto).
+  try { await applyWeatherShift("night"); await prepareForecast(); } catch (err) { console.warn(`${MODULE_ID} | clima de la noche`, err); }
   await log("camp", loc("Log.camp", { water: r2(usedWater + (reserve.raw - raw)), food: r2(usedFood), rain }));
   Hooks.callAll(`${MODULE_ID}.campResolved`);
   await runNight();

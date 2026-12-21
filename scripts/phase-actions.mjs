@@ -42,6 +42,8 @@ export function phaseActions(s, { mode = "auto", route = null } = {}) {
       out.push(a("inPlace", loc("Panel.InPlace"), "fa-solid fa-tent"));
       out.push(a("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
     } else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) out.push(a("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
+    // Clima vivo: de noche se puede leer el cielo (una vez) para saber el tiempo de mañana.
+    if (s.phase === PHASE.NIGHT && !s.forecast?.read) out.push(a("panelAction", loc("Forecast.Button"), "fa-solid fa-binoculars", { key: "readSky" }));
     out.push(a(b.action, b.label, b.icon, { key: b.key ?? undefined, primary: true }));
   }
   return out;
@@ -60,5 +62,5 @@ export function hudActions(s, { mode = "auto", route = null } = {}) {
     const adv = pick("advanceRoute");
     return [adv ?? { action: "openPanel", panelTab: "day", label: loc("Hud.ChooseHex"), icon: "fa-solid fa-compass", primary: true, tip: "chooseHex" }, pick("endTravel")].filter(Boolean);
   }
-  return all.filter(x => x.primary);
+  return all.filter(x => x.primary || x.key === "readSky");
 }

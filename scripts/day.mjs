@@ -16,7 +16,8 @@ import { activePotions, potionSpec } from "./data/potions.mjs";
 import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
-import { effectLines, rollWeather, weatherLabel, weatherReadAloud } from "./weather.mjs";
+import { effectLines, weatherLabel, weatherReadAloud } from "./weather.mjs";
+import { applyWeatherShift, weatherForToday } from "./weather-day.mjs";
 import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
@@ -318,7 +319,8 @@ async function runDawnStep(step) {
   const s = getState();
   if (step === "weather") {
     const rules = getRules();
-    const w = await rollWeather({ zone: s.startZone, rules, history: s.weatherHistory ?? [] });
+    // El clima pronosticado anoche (si es de hoy y de esta zona) o uno nuevo.
+    const w = await weatherForToday({ zone: s.startZone, rules, history: s.weatherHistory ?? [] });
     await setSky(w.sky);
     await postWeatherCard(w);
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
@@ -591,6 +593,8 @@ async function endTravelImpl() {
   if (curHex) visited.add(curHex);
   await updateState({ phase: PHASE.CAMP, visitedHexes: [...visited] });
   await log("end", loc("Log.end"));
+  // Clima vivo: el cambio de tiempo de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan).
+  await applyWeatherShift("afternoon").catch(err => console.warn(`${MODULE_ID} | cambio de tiempo`, err));
   emit("openCamp", {}, "all");
   Hooks.callAll(`${MODULE_ID}.openCamp`);
   return getState();

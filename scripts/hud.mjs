@@ -24,7 +24,8 @@ import { getReserve, supplyDays } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
 import { getDay, members, party, regionScene, travelFlags } from "./toa.mjs";
-import { computeWeatherStreak, shelterDC, weatherChips, weatherEffects } from "./weather.mjs";
+import { shelterDC, weatherChips, weatherEffects } from "./weather.mjs";
+import { forecastChip } from "./weather-day.mjs";
 import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
@@ -185,7 +186,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
     + (zone.threat && !(lost && !gm) ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${zone.threat}`), tone: zone.threat === "greater" ? "coral" : "amber" }) : "")
     + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
-  const wchips = weatherChips(w);
+  const wchips = weatherChips(w) + forecastChip(s, { gm });
   if (wchips) body.push(`<div class="xh-chips xp-chips">${wchips}</div>`);
 
   if (mode === "full" && party()) {
@@ -220,12 +221,10 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
     if (sh) parts.push([loc("Hud.Shelter"), sh]);
     if (fdc) parts.push([loc("Hud.Fire"), fdc]);
-    const streak = computeWeatherStreak(s.weatherHistory ?? []);
     const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
-    const extra = streak.kind === "flooding" ? loc("Hud.StreakFlooding", { n: streak.days }) : streak.kind === "drought" ? loc("Hud.StreakDrought", { n: streak.days }) : "";
     body.push(`<div class="xh-gm" data-hud="panel" data-tab="day" role="button" tabindex="0" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash" inert></i>`
       + `<dl>${parts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div class="is-enc"><dt>${esc(loc("Hud.EncounterShort"))}</dt><dd>${esc(target)}+</dd></div>`
-      + (extra ? `<div class="is-streak"><dt>${esc(extra)}</dt></div>` : "") + `</dl></div>`);
+      + `</dl></div>`);
   }
   if (gm) {
     body.push(slotsHTML(s));
