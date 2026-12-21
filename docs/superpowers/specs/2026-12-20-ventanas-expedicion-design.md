@@ -18,7 +18,6 @@ Objetivo: de un vistazo, saber **qué día es, dónde está el grupo, qué tiemp
 
 - No cambia ninguna regla, cálculo ni dato guardado (`state`, flags, ajustes).
 - El Herbolario (`hamund-app`) no se toca: con Armería activa se usa el de Armería.
-- Las tarjetas de chat no se rediseñan en este trabajo.
 
 ## Lo que sería un fracaso aunque funcione
 
@@ -101,6 +100,16 @@ Generador de encuentros, Reglas, Pruebas y Guía de actividades: placa + cuerpo 
 - La fila de CD y encuentro, solo para el DJ.
 - Para los jugadores, lo mismo que hoy según el ajuste «HUD de jugadores» (completo, básico o nada), y nada de la zona si están perdidos.
 - Para el DJ, un botón en la tarjeta que abre el Panel.
+
+### Ampliación aprobada (20-12, tras ver la maqueta): «mejóralo más, más profesional; también los diálogos y las actividades del día y del campamento»
+
+- **Cuadros de diálogo (17):** todos pasan por una función común (`expDialog`) que les pone el marco de Expedición: cabecera con icono, cuerpo con texto de entrada, campos y tablas con el mismo estilo, y botones abajo a la derecha con el principal en jade. Incluye yesqueros extra, llenar agua, quién encuentra el alijo, cargar y devolver inventarios, repelente, crear agua, criaturas, cuidados, borrar, bienvenida, descanso al amanecer, regla de la Picadora de carne e importar reglas.
+- **Actividades del día (Marcha) y del campamento:** tabla limpia con columnas alineadas (personaje · actividad · CD y motivos · resultado · guardia), resultados como sellos de éxito o fallo, y la guía de actividades en una sección propia.
+- **Tarjetas de chat (`card()`):** mismo lenguaje visual (cabecera con icono, filas, botones), sin cambiar su contenido.
+- **Detalles que dan el acabado profesional:**
+  - Escala tipográfica fija (12 · 13 · 14 · 16 · 20 · 26), cifras tabulares, márgenes en múltiplos de 4.
+  - **Brújula hexagonal:** las seis direcciones como hexágonos alrededor del hexágono central con los hexágonos del día (en Chult no hay este ni oeste). Es el elemento distintivo.
+  - Estados vacíos con texto que dice qué hacer, foco de teclado visible y nada de animaciones decorativas (respeta «reducir movimiento»).
 
 ## Lo que decide quien lo construya
 
