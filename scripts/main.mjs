@@ -10,7 +10,7 @@ import { getRules, isMeatgrinder, registerSettings, saveRules } from "./settings
 import { initSocket } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import * as Day from "./day.mjs";
-import { ExpeditionPanel, openPanel, refreshPanel } from "./apps/panel.mjs";
+import { ExpeditionPanel, openPanel, openPanelAt, refreshPanel } from "./apps/panel.mjs";
 import { currentZone } from "./zones.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
 import { party } from "./toa.mjs";
@@ -23,7 +23,7 @@ import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.
 import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
 import { RulesApp, openRules } from "./apps/rules-app.mjs";
-import { initHud, replaceTrackerMacro } from "./hud.mjs";
+import { initHud, replaceTrackerMacro, toggleHudHidden } from "./hud.mjs";
 import { initCompat } from "./compat.mjs";
 import { registerNeedsSection } from "./apps/needs-section.mjs";
 import { registerToolsSection } from "./apps/tools-section.mjs";
@@ -50,6 +50,7 @@ const api = {
   version: VERSION,
   /** Abre el panel de la expedición (DM). */
   open: openPanel,
+  openAt: openPanelAt,
   /** Abre la ventana de campamento. */
   openCamp,
   openMarch,
@@ -127,6 +128,10 @@ Hooks.once("init", () => {
   });
   game.keybindings?.register?.(MODULE_ID, "openPanel", {
     name: "EXP.Keybindings.Open", editable: [], restricted: true, onDown: () => { openPanel(); return true; }
+  });
+  game.keybindings?.register?.(MODULE_ID, "toggleHud", {
+    name: "EXP.Keybindings.ToggleHud", hint: "EXP.Keybindings.ToggleHudHint", editable: [{ key: "KeyH", modifiers: ["Alt"] }],
+    restricted: false, onDown: () => { toggleHudHidden(); return true; }
   });
   const mod = game.modules.get(MODULE_ID);
   if (mod) mod.api = api;

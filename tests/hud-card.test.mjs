@@ -1,7 +1,7 @@
 // 1.41.0: el HUD es una tarjeta propia (movible y plegable) en vez de un bloque dentro del panel de Chult.
 // DJ: CD y botón del Panel. Jugadores: según «HUD de jugadores»; perdidos, sin zona. La posición se mantiene en pantalla.
 import assert from "node:assert/strict";
-import { setState, settings, user, partyActor } from "./helpers/world.mjs";
+import { setState, settings, user, partyActor, members } from "./helpers/world.mjs";
 
 const { hudCardHTML, clampPos, onRenderRegionHUD } = await import("../scripts/hud.mjs");
 setState({ phase: "travel", hexes: { allowed: 3, moved: 1 } });
@@ -85,4 +85,79 @@ const noBtn = el("root", [el("region-contents")]);
 noBtn.querySelector = (q) => (q === ".region-contents" ? noBtn.children[0] : null);
 assert.equal(hideRegionInfo(noBtn), true);
 assert.ok(noBtn.children[0].hidden, "sin botón: se oculta el recuadro de la región");
+// 1.41.3: el DJ lleva en la tarjeta los botones del momento (los mismos que la barra del Panel), el progreso del día
+// (puntos de hexes y comprobaciones de encuentro), accesos al Panel y el papel de cada uno.
+{
+  const { setState: set } = await import("./helpers/world.mjs");
+  const acts = (h) => [...h.matchAll(/<button[^>]*data-hud="(run|panel)"[^>]*>/g)].map(m => m[1] === "run" ? m[0].match(/data-run="([^"]+)"/)[1] : `panel:${m[0].match(/data-tab="([^"]+)"/)[1]}`);
+  const foot = (h) => { const i = h.indexOf('class="xh-actions"'); return i < 0 ? "" : h.slice(i, h.indexOf("</div>", i)); };
+  user.isGM = true;
+  set({});
+  assert.deepEqual(acts(foot(hudCardHTML({ gm: true }))), ["startDay"], "amanecer: Empezar el día");
+  assert.match(foot(hudCardHTML({ gm: true })), /xp-primary/);
+  set({ dawnStep: 2 });
+  assert.deepEqual(acts(foot(hudCardHTML({ gm: true }))), ["continueDay"]);
+  set({ phase: "travel", hexes: { allowed: 3, moved: 1, path: [] } });
+  let h = hudCardHTML({ gm: true });
+  assert.deepEqual(acts(foot(h)), ["panel:day", "endTravel"], "viaje sin ruta: elegir hex en el Panel y acampar");
+  assert.equal((h.match(/class="xh-pip(?: is-done)?"/g) ?? []).length, 3, "tres puntos de hexes");
+  assert.equal((h.match(/class="xh-pip is-done/g) ?? []).length, 1, "uno hecho");
+  set({ phase: "travel", stopped: "storm", hexes: { allowed: 3, moved: 1, path: [] } });
+  assert.deepEqual(acts(foot(hudCardHTML({ gm: true }))), ["go", "shelter"], "tormenta: seguir o refugiarse");
+  set({ phase: "travel", hexes: { allowed: 3, moved: 3, path: [] } });
+  assert.deepEqual(acts(foot(hudCardHTML({ gm: true }))), ["endTravel"]);
+  set({ phase: "camp" });
+  assert.deepEqual(acts(foot(hudCardHTML({ gm: true }))), ["panelAction"]);
+  assert.match(foot(hudCardHTML({ gm: true })), /data-key="resolveCamp"/);
+  set({ phase: "night" });
+  assert.match(foot(hudCardHTML({ gm: true })), /data-key="dawn"/);
+  // Comprobaciones de encuentro del día
+  set({ phase: "travel", hexes: { allowed: 3, moved: 1, path: [] }, encounters: [{ slot: "morning", hit: false, roll: 4, target: 15 }, { slot: "afternoon", hit: true, roll: 17, target: 15, draw: { name: "Girallons" } }] });
+  h = hudCardHTML({ gm: true });
+  assert.match(h, /class="xh-slot is-clear"[^>]*data-slot="morning"/);
+  assert.match(h, /class="xh-slot is-hit"[^>]*data-slot="afternoon"/);
+  assert.match(h, /class="xh-slot is-pending"[^>]*data-slot="night"/);
+  // Accesos: la reserva abre el Panel en Reserva; las CD, en Día
+  assert.match(h, /class="xh-stock[^"]*"[^>]*data-hud="panel"[^>]*data-tab="supplies"/);
+  assert.match(h, /class="xh-gm"[^>]*data-hud="panel"[^>]*data-tab="day"/);
+  // Papeles: orientador, busca comida, caza
+  assert.match(h, /data-actor-id="a"[\s\S]*?class="xh-role"[^>]*><i class="fa-solid fa-compass"/);
+  assert.match(h, /data-actor-id="b"[\s\S]*?class="xh-role"[^>]*><i class="fa-solid fa-leaf"/);
+  set({ phase: "camp", camp: { choices: { a: "hunt" }, results: {}, watches: [["d"], [], []], magic: [] } });
+  h = hudCardHTML({ gm: true });
+  assert.match(h, /data-actor-id="a"[\s\S]*?class="xh-role"[^>]*><i class="fa-solid fa-crosshairs"/, "campamento: actividad");
+  // Jugador: sin botones, sin accesos al Panel, sin comprobaciones; su personaje resaltado
+  user.isGM = false;
+  for (const m of members) m.isOwner = m.id === "c";
+  h = hudCardHTML({ gm: false, mode: "full" });
+  assert.ok(!/xh-actions|data-hud=|xh-slot/.test(h), "jugador: nada del DJ");
+  assert.match(h, /class="xh-member[^"]*is-mine[^"]*" data-actor-id="c"/, "su personaje");
+  assert.ok(!/is-mine[^"]*" data-actor-id="a"/.test(h));
+  for (const m of members) m.isOwner = true;
+  set({});
+}
+// 1.41.3: se pliega solo al empezar un combate y vuelve como estaba al acabar (si no lo tocaste); atajo para ocultarlo.
+{
+  const { combatFold, toggleHudHidden, hudVisible, hudCardState: st } = await import("../scripts/hud.mjs");
+  globalThis.game.settings.set = async (m, k, v) => settings.set(`${m}.${k}`, v);
+  settings.set("expedicion-chult.hudCombatFold", true);
+  settings.set("expedicion-chult.hudCard", { left: 5, top: 6 });
+  await combatFold(true);
+  assert.deepEqual(st(), { left: 5, top: 6, collapsed: true, autoFolded: true }, "combate: plegado");
+  await combatFold(false);
+  assert.deepEqual(st(), { left: 5, top: 6, collapsed: false, autoFolded: false }, "fin: como estaba");
+  settings.set("expedicion-chult.hudCard", { collapsed: true });
+  await combatFold(true); await combatFold(false);
+  assert.equal(st().collapsed, true, "si ya estaba plegado, sigue plegado");
+  settings.set("expedicion-chult.hudCombatFold", false);
+  settings.set("expedicion-chult.hudCard", {});
+  await combatFold(true);
+  assert.ok(!st().collapsed, "ajuste apagado: no se pliega");
+  assert.equal(hudVisible(), true);
+  await toggleHudHidden();
+  assert.equal(hudVisible(), false, "atajo: oculto");
+  await toggleHudHidden();
+  assert.equal(hudVisible(), true, "atajo otra vez: visible");
+  settings.delete("expedicion-chult.hudCard");
+}
 console.log("hud-card OK");

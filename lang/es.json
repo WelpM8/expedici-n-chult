@@ -83,6 +83,10 @@
       "hideToaRegion": {
         "Name": "Ocultar el recuadro de la región de la aventura",
         "Hint": "En el mapa de Chult, oculta el recuadro de terreno, amenaza y tiempo de encima del botón del Rastreador de Aventuras (el HUD de la expedición ya los enseña). Solo para ti."
+      },
+      "hudCombatFold": {
+        "Name": "Plegar el HUD en combate",
+        "Hint": "Al empezar un combate en esta escena el HUD se pliega; al acabar se vuelve a abrir (salvo que lo plegaras tú). Solo para ti."
       }
     },
     "Zone": {
@@ -1016,10 +1020,18 @@
       "SalveShort": "ungüento",
       "IncenseShort": "incienso",
       "TinderShort": "yesquero",
-      "NavShort": "Orient."
+      "NavShort": "Orient.",
+      "ChooseHex": "Siguiente hex",
+      "Checks": "Encuentros",
+      "SlotPending": "aún sin tirar",
+      "SlotClear": "sin encuentro ({roll} contra {target}+)",
+      "NoToken": "{name} no tiene ficha en este mapa.",
+      "HiddenNote": "HUD de la expedición oculto. Pulsa el mismo atajo (Alt+H por defecto) para volver a verlo."
     },
     "Keybindings": {
-      "Open": "Abrir la Expedición por Chult"
+      "Open": "Abrir la Expedición por Chult",
+      "ToggleHud": "Mostrar u ocultar el HUD de la expedición",
+      "ToggleHudHint": "Oculta la tarjeta del HUD en el mapa de Chult, o la vuelve a enseñar."
     },
     "Compat": {
       "InspiredTitle": "¡Una gesta en la jungla!",
@@ -1361,7 +1373,8 @@
       "flashMarch": "Pide las tiradas de marcha pendientes a los jugadores con Flash Token Bar",
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
-      "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM)."
+      "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
+      "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",

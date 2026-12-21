@@ -83,6 +83,10 @@
       "hideToaRegion": {
         "Name": "Hide the adventure's region box",
         "Hint": "On the Chult map, hides the terrain, threat and weather box above the Adventure Tracker button (the expedition HUD already shows them). Only for you."
+      },
+      "hudCombatFold": {
+        "Name": "Fold the HUD during combat",
+        "Hint": "When a combat starts on this scene the HUD folds; when it ends it opens again (unless you folded it yourself). Only for you."
       }
     },
     "Zone": {
@@ -1016,10 +1020,18 @@
       "SalveShort": "salve",
       "IncenseShort": "incense",
       "TinderShort": "tinder",
-      "NavShort": "Nav"
+      "NavShort": "Nav",
+      "ChooseHex": "Next hex",
+      "Checks": "Encounters",
+      "SlotPending": "not rolled yet",
+      "SlotClear": "no encounter ({roll} vs {target}+)",
+      "NoToken": "{name} has no token on this map.",
+      "HiddenNote": "Expedition HUD hidden. Press the same shortcut (Alt+H by default) to show it again."
     },
     "Keybindings": {
-      "Open": "Open the Chult Expedition"
+      "Open": "Open the Chult Expedition",
+      "ToggleHud": "Show or hide the expedition HUD",
+      "ToggleHudHint": "Hides the HUD card on the Chult map, or shows it again."
     },
     "Compat": {
       "InspiredTitle": "A feat in the jungle!",
@@ -1361,7 +1373,8 @@
       "flashMarch": "Request pending march rolls from players via Flash Token Bar",
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
-      "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only)."
+      "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
+      "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",

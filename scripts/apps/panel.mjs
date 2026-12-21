@@ -20,6 +20,7 @@ import { hexKey, regionScene } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
 import { expDialog, xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection, xpSteps } from "../ui.mjs";
 import { weatherChips } from "../weather.mjs";
+import { phaseActions, phasePrimary } from "../phase-actions.mjs";
 import { getReserve, supplyDays } from "../supplies.mjs";
 import { diseasesOf } from "../diseases.mjs";
 import { encounterTarget } from "../encounters.mjs";
@@ -150,21 +151,8 @@ export class ExpeditionPanel extends ApplicationV2 {
     return g("start", "fa-solid fa-sun");
   }
 
-  /** Botón principal según la fase. */
-  phaseButton() {
-    const s = getState();
-    if (s.stopped === "storm") return { action: "storm", label: loc("Panel.Storm"), icon: "fa-solid fa-cloud-bolt" };
-    if (s.stopped === "encounter") return { action: "continueDay", label: loc("Panel.Continue"), icon: "fa-solid fa-forward" };
-    if (s.phase === PHASE.IDLE) return s.dawnStep > 0
-      ? { action: "continueDay", label: loc(getSetting("mode") === "step" ? "Panel.NextStep" : "Panel.FinishDawn"), icon: "fa-solid fa-forward-step" }
-      : { action: "startDay", label: loc("Panel.StartDay"), icon: "fa-solid fa-sun" };
-    if (s.phase === PHASE.TRAVEL) return s.hexes.moved < s.hexes.allowed
-      ? { action: "step", label: loc("Panel.Step"), icon: "fa-solid fa-compass" }
-      : { action: "endTravel", label: loc("Panel.EndTravel"), icon: "fa-solid fa-campground" };
-    if (s.phase === PHASE.CAMP) return { action: "panelAction", key: "resolveCamp", label: loc("Panel.ResolveCamp"), icon: "fa-solid fa-fire" };
-    if (s.phase === PHASE.NIGHT) return { action: "panelAction", key: "dawn", label: loc("Panel.Dawn"), icon: "fa-solid fa-sun" };
-    return { action: "startDay", label: loc("Panel.StartDay"), icon: "fa-solid fa-sun" };
-  }
+  /** Botón principal según la fase (ver phase-actions.mjs). */
+  phaseButton() { return phasePrimary(getState(), { mode: getSetting("mode") }); }
 
   async _renderHTML() {
     const s = getState();
@@ -372,27 +360,9 @@ export class ExpeditionPanel extends ApplicationV2 {
   /** Barra fija: las fases a la izquierda y los botones de este momento a la derecha (el principal destacado). */
   #footHTML(s, ready) {
     const current = s.phase === PHASE.IDLE ? 0 : s.phase === PHASE.TRAVEL ? 1 : s.phase === PHASE.CAMP ? 2 : 3;
-    const b = this.phaseButton();
-    const tipKey = (action, key) => action === "panelAction" ? key : action === "continueDay" && getSetting("mode") === "step" ? "nextStep" : action;
-    const btn = (action, label, icon, { key = null, primary = false } = {}) => xpBtn({ action, label, icon, primary, disabled: !ready, tip: loc(`Tip.${tipKey(action, key)}`), data: key ? { key } : {} });
-    const parts = [];
-    if (b.action === "storm") {
-      parts.push(btn("go", loc("Panel.PressOn"), "fa-solid fa-person-hiking"));
-      parts.push(btn("shelter", loc("Panel.Shelter"), "fa-solid fa-house-chimney-crack", { primary: true }));
-    } else if (b.action === "step") {
-      const r = currentRoute(s);
-      if (!s.inPlace && !s.hexes.moved) parts.push(btn("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
-      parts.push(btn("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
-      parts.push(btn("arrive", loc("Panel.Arrive"), "fa-solid fa-flag-checkered"));
-      parts.push(btn("endTravel", loc("Panel.EndTravel"), "fa-solid fa-campground"));
-      if (r && !r.blocked && r.length) parts.push(btn("advanceRoute", loc("Route.Advance"), "fa-solid fa-route", { primary: true }));
-    } else {
-      if (b.action === "startDay") {
-        parts.push(btn("inPlace", loc("Panel.InPlace"), "fa-solid fa-tent"));
-        parts.push(btn("openMarch", loc("March.Open"), "fa-solid fa-person-hiking"));
-      } else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) parts.push(btn("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
-      parts.push(btn(b.action, b.label, b.icon, { key: b.key ?? null, primary: true }));
-    }
+    const mode = getSetting("mode");
+    const parts = phaseActions(s, { mode, route: currentRoute(s) }).map(a => xpBtn({ action: a.action, label: a.label, icon: a.icon, primary: !!a.primary,
+      disabled: !ready, tip: loc(`Tip.${a.tip}`), data: a.key ? { key: a.key } : {} }));
     return xpFoot({ left: xpSteps(PHASES.slice(0, 4).map(ph => loc(`Phase.${ph}`)), current), buttons: parts });
   }
 
@@ -482,6 +452,27 @@ export async function openPanel() {
   maybeWelcome().catch(err => console.warn(`${MODULE_ID} | bienvenida`, err));
   return panel;
 }
+/**
+ * Ejecuta una acción del Panel sin tenerlo abierto (la usa el HUD): la misma función que el botón, con su manejo de
+ * errores; `data` hace de dataset del botón (key, tab…). Devuelve false si la acción no existe.
+ */
+export async function runPanelAction(action, data = {}) {
+  if (!game.user.isGM) return false;
+  const fn = ExpeditionPanel.DEFAULT_OPTIONS.actions[action];
+  if (typeof fn !== "function") return false;
+  panel ??= new ExpeditionPanel();
+  await fn.call(panel, new (globalThis.Event ?? Object)("click"), { dataset: { ...data } });
+  refreshPanel();
+  return true;
+}
+
+/** Abre el Panel en una pestaña concreta. */
+export async function openPanelAt(tab) {
+  const app = await openPanel();
+  if (app && tab) { app.tab = tab; app.render(); }
+  return app;
+}
+
 /** Vuelve a dibujar el panel si está abierto. */
 export function refreshPanel() { if (panel?.rendered) panel.render(); }
 
