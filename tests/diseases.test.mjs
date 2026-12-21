@@ -159,6 +159,18 @@ assert.deepEqual(r, [], "día seco: se seca la cuenta y el agua de la selva no d
 r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
 assert.deepEqual(kinds(r), ["p1:fungal", "p2:fungal", "p3:fungal"], "acampar en ruinas");
 
+// Clima vivo: insectos (paludismo al amanecer en cualquier sitio para quien no lleva ungüento), esporas y miasma (a
+// todos en la cena) y crecida (sanguijuelas a quien va a pie, no en canoa).
+assert.deepEqual(kinds(D.dawnMalaria([party[0]], "jungle", { anywhere: true })), ["p1:malaria"], "enjambre de insectos");
+r = await D.supperExposures({ state: { ...wetDay, inPlace: true, weather: { sky: "light", event: "spores" } }, list: party, terrain: "jungle" });
+assert.deepEqual(kinds(r), ["p1:fungal", "p2:fungal", "p3:fungal"], "nube de esporas");
+r = await D.supperExposures({ state: { ...wetDay, inPlace: true, weather: { sky: "light", fog: true, event: "miasma" } }, list: party, terrain: "swamp" });
+assert.deepEqual(kinds(r), ["p1:mist", "p2:mist", "p3:mist"], "miasma del pantano");
+r = await D.supperExposures({ state: { plan: { means: "canoe" }, inPlace: false, weather: { sky: "heavy", event: "flashFlood" } }, list: party, terrain: "river" });
+assert.deepEqual(r, [], "en canoa no se vadea");
+r = await D.supperExposures({ state: { ...wetDay, weather: { sky: "heavy", event: "flashFlood" } }, list: party, terrain: "river" });
+assert.deepEqual(kinds(r), ["p1:leeches", "p2:leeches", "p3:leeches"], "crecida a pie");
+
 // Interruptor apagado: ni contagio ni botón.
 const rules = structuredClone(DEFAULT_RULES); rules.extras.diseaseFungal = false;
 settings.set("expedicion-chult.rules", rules);

@@ -44,7 +44,7 @@ export const DEFAULT_RULES = Object.freeze({
   marchAssistMode: "total",
   saves: {
     dehydration: 15, dehydrationFast: 20, malnutrition: 10, heat: 10, leeches: 12, storm: 10,
-    shivering: 11, mist: 13, boil: 12, explore: 15,
+    shivering: 11, mist: 13, boil: 12, explore: 15, smoke: 11,
     malaria: 12, dysentery: 11, bogRot: 10, fungal: 13, flyPox: 11, blinding: 12
   },
   meatgrinder: { dc: 2, saves: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },

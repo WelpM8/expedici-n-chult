@@ -105,4 +105,13 @@ const html = encounterCard(night, { watchers: [{ name: "Ana", passive: 16, noPen
 assert.match(html, /exp-good">Ana \(16\)/, "Ana, con la poción, ve venir el encuentro de noche");
 assert.match(html, /exp-bad">Beto/, "Beto, sin ella, sigue con el −5");
 
+// Clima vivo: la noche estrellada da +5 a los vigías de noche; la calima, −5 de día (con su nota).
+const starry = encounterCard(night, { watchers: [{ name: "Beto", passive: 16, noPenalty: false }], weatherWatch: { n: 5, label: "Noche" } });
+assert.match(starry, /exp-good">Beto \(21\)/, "estrellas: 16 + 5, y aun con el −5 de la noche llega a 14");
+assert.match(starry, /EXP\.Enc\.WeatherWatch/);
+const morning = { slot: "morning", draw: { name: "Algo", detect: { dc: 15 } } };
+const hazy = encounterCard(morning, { watchers: [{ name: "Ana", passive: 16 }], weatherWatch: { n: -5, label: "Calima" } });
+assert.match(hazy, /exp-bad">Ana \(11\)/, "calima: 16 − 5");
+assert.match(encounterCard(morning, { watchers: [{ name: "Ana", passive: 16 }] }), /exp-good">Ana \(16\)/, "sin clima, igual que antes");
+
 console.log("potions.test.mjs: all assertions passed");

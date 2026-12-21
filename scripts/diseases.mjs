@@ -19,6 +19,7 @@ import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
 import { getRules } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
+import { weatherMods } from "./data/weather-events.mjs";
 
 /** Las tres del libro (efecto fijo) y las de la selva (por fases, `staged`). */
 export const DISEASES = Object.freeze({
@@ -363,12 +364,19 @@ export async function supperExposures({ state = getState(), list = members(), ra
   }
   out.push(...exposureSaves("bogRot", soaked));
   if (terrain === "ruins") out.push(...exposureSaves("fungal", list));
+  // Clima vivo: esporas y miasma a todos; la crecida, a quien la vadea a pie.
+  let rules = null;
+  try { rules = getRules(); } catch { rules = {}; }
+  for (const { kind, who } of weatherMods(state.weather ?? {}, rules).supper) {
+    const targets = who === "foot" ? (onFoot ? list : []) : list;
+    for (const x of exposureSaves(kind, targets)) if (!out.some(o => o.actorId === x.actorId && o.kind === x.kind)) out.push(x);
+  }
   return out;
 }
 
 /** Al amanecer, sin ungüento y acampados donde hay mosquitos: salvación de paludismo. */
-export function dawnMalaria(unprotected, terrain = terrainNow()) {
-  return MOSQUITO_TERRAIN.includes(terrain) ? exposureSaves("malaria", unprotected) : [];
+export function dawnMalaria(unprotected, terrain = terrainNow(), { anywhere = false } = {}) {
+  return anywhere || MOSQUITO_TERRAIN.includes(terrain) ? exposureSaves("malaria", unprotected) : [];
 }
 
 /** Botones «Exponer: …» de la tarjeta de un encuentro, según su nombre y los interruptores. */
@@ -425,7 +433,10 @@ async function dawnDiseases(s = getState()) {
   await markNursed(s);
   await expireTreatments({ rested: canLongRest(s) });
   // Los mismos mosquitos, donde los hay, traen el paludismo.
-  saves.push(...dawnMalaria(unprotected));
+  // Con enjambre de insectos, en cualquier sitio (clima vivo).
+  let anywhere = false;
+  try { anywhere = weatherMods(s.weather ?? {}, getRules()).malariaAnywhere; } catch { anywhere = false; }
+  saves.push(...dawnMalaria(unprotected, terrainNow(), { anywhere }));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);

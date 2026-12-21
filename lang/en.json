@@ -259,6 +259,13 @@
       "StreakEffect": {
         "flooding": "Flooding ({n} days of heavy rain): −2 to finding water DC, +2 to fishing DC (murky water).",
         "drought": "Drought ({n} hot, clear days): +2 to finding water DC and +1 gallon of water per character."
+      },
+      "Slog": {
+        "Title": "Mud on the trail",
+        "Ok": "{event}: {name} finds firm ground (Survival {total} vs DC {dc}); the party keeps its pace.",
+        "Fail": "{event}: the mud swallows the day (Survival {total} vs DC {dc}); the party loses 1 hex and can travel {n} today.",
+        "NoNavigator": "{event}: with no navigator to find firm ground, the party loses 1 hex and can travel {n} today.",
+        "Current": "{event}: the swollen current carries the canoes; {n} hexes today."
       }
     },
     "Dir": {
@@ -352,7 +359,8 @@
         "exploration": "Exploration"
       },
       "AALoot": "Loot (Armas Ampliadas)",
-      "AAMissing": "Expanded Weapons & Armor module is not active."
+      "AAMissing": "Expanded Weapons & Armor module is not active.",
+      "WeatherWatch": "{label}: {n} to the lookouts' passive Perception."
     },
     "Log": {
       "dawn": "Day {day} dawns in {zone}.",
@@ -776,7 +784,8 @@
       "Remedy": "+1d4 from the remedy",
       "AdvantageTreated": "with advantage (treated in the clinic)",
       "AdvantageNursed": "with advantage (last night's care)",
-      "RollFlash": "Request via Flash"
+      "RollFlash": "Request via Flash",
+      "smoke": "Ash and smoke"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -923,7 +932,8 @@
         "bogRot": "Swamp foot",
         "fungal": "Fungal rot",
         "flyPox": "Fly pox",
-        "blinding": "Jungle blindness"
+        "blinding": "Jungle blindness",
+        "smoke": "Ash and smoke (fast pace)"
       },
       "Saved": "Rules saved.",
       "Zones": "DCs by zone",

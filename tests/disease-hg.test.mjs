@@ -195,4 +195,20 @@ assert.ok(hgLogged.some(e => e.actor === "ana" && e.tone === "good"), "cura o me
   assert.match(S.specLabel(S.saveSpec("dysentery", dora, { rules })), /Save\.Disadvantage/);
 }
 
+// 11. Clima vivo: humo de ceniza o incendio a ritmo rápido (CON, cansancio al fallar; no a los inmunes al cansancio).
+{
+  assert.ok(S.EXHAUSTION_KINDS.includes("smoke"));
+  const sp = S.saveSpec("smoke", ana, { rules });
+  assert.equal(sp.dc, 11); assert.equal(sp.ability, "con");
+  assert.equal(S.saveSpec("smoke", ana, { rules, meatgrinder: true }).dc, 13);
+  const eli = mkActor("eli"); eli.flags["expedicion-chult"] = { needs: { exhaustionImmune: true } };
+  assert.equal(S.saveSpec("smoke", eli, { rules }), null);
+  const { weatherSupperSaves } = await imp("consume.mjs");
+  const fast = { plan: { pace: "fast" }, inPlace: false, weather: { sky: "light", event: "volcanicAsh" } };
+  assert.deepEqual(weatherSupperSaves(fast, ["ana", "beto"], rules), [{ actorId: "ana", kind: "smoke" }, { actorId: "beto", kind: "smoke" }]);
+  assert.deepEqual(weatherSupperSaves({ ...fast, plan: { pace: "normal" } }, ["ana"], rules), [], "a ritmo normal no");
+  assert.deepEqual(weatherSupperSaves({ ...fast, inPlace: true }, ["ana"], rules), [], "sin marchar no");
+  assert.deepEqual(weatherSupperSaves({ ...fast, weather: { sky: "light" } }, ["ana"], rules), [], "sin humo no");
+}
+
 console.log("disease-hg OK");

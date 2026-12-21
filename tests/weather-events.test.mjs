@@ -89,4 +89,27 @@ assert.equal(dc("water", { sky: "clear", streak: { kind: "drought", days: 3 } })
 const fish = computeDC("fish", { zone: "river", weather: { sky: "heavy" }, rules }).dc;
 assert.equal(computeDC("fish", { zone: "river", weather: { sky: "heavy", streak: { kind: "flooding", days: 4 } }, rules }).dc, fish + 2);
 
+// 5. Distancia: barro a pie (−1 hex si el orientador falla la CD), crecida en canoa (+1).
+const { weatherDistance } = await imp("data/weather-events.mjs");
+const slogM = E.weatherMods({ sky: "heavy", event: "monsoon" }, rules);
+assert.deepEqual(weatherDistance(1, { means: "foot", mods: slogM, total: 9, dc: 13 }), { hexes: 0, slog: { dc: 13, total: 9, ok: false } });
+assert.deepEqual(weatherDistance(2, { means: "foot", mods: slogM, total: 15, dc: 13 }), { hexes: 2, slog: { dc: 13, total: 15, ok: true } });
+assert.deepEqual(weatherDistance(0, { means: "foot", mods: slogM, total: 1, dc: 13 }), { hexes: 0, slog: null }, "sin hexes, no hay barro que tirar");
+assert.deepEqual(weatherDistance(2, { means: "canoe", mods: slogM, total: 1, dc: 13 }), { hexes: 2, slog: null }, "el monzón no frena la canoa");
+const floodM = E.weatherMods({ sky: "heavy", event: "flashFlood" }, rules);
+assert.deepEqual(weatherDistance(2, { means: "canoe", mods: floodM }), { hexes: 3, slog: null, current: 1 });
+assert.deepEqual(weatherDistance(1, { means: "foot", mods: E.weatherMods({ sky: "light" }, rules) }), { hexes: 1, slog: null });
+
+// 6. Agua necesaria: bochorno +1 y sequía +1 (se suman); hierbas con esporas.
+const { weatherEffects, effectLines } = await imp("weather.mjs");
+const hotNeed = weatherEffects({ sky: "clear", temp: "hot" }, rules).waterNeed;
+assert.equal(weatherEffects({ sky: "clear", temp: "hot", event: "oppressiveHeat" }, rules).waterNeed, hotNeed + 1);
+assert.equal(weatherEffects({ sky: "clear", temp: "hot", event: "oppressiveHeat", streak: { kind: "drought", days: 3 } }, rules).waterNeed, hotNeed + 2);
+assert.equal(weatherEffects({ sky: "light", event: "spores" }, rules).herbMod, -2);
+assert.equal(weatherEffects({ sky: "heavy", event: "spores" }, rules).herbMod, -4);
+// La tarjeta del clima explica cada suceso (y el barro con su CD).
+const lines = effectLines({ sky: "storm", event: "treefall", after: "stars", streak: { kind: "flooding", days: 3 } }, rules);
+assert.ok(lines.includes("EXP.Weather.Effect.treefall") && lines.includes("EXP.Weather.AfterEffect.stars") && lines.includes("EXP.Weather.StreakEffect.flooding"));
+assert.ok(effectLines({ sky: "heavy", event: "monsoon" }, rules).includes("EXP.Weather.Effect.difficultTerrain"));
+
 console.log("weather-events OK");

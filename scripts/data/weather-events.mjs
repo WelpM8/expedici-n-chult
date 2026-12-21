@@ -100,3 +100,16 @@ export function weatherMods(w = {}, rules = {}) {
   if (streak === "drought") { add("water", "drought", 2); out.extraWater += 1; }
   return out;
 }
+
+/**
+ * Hexes del día con el clima: en canoa, la crecida empuja (+`canoeHex`); a pie, el barro quita 1 hex si la prueba de
+ * Supervivencia del orientador (`total`) no llega a `dc`. Sin hexes no hay barro que tirar.
+ * @returns {{hexes: number, slog: {dc: number, total: number|null, ok: boolean}|null, current?: number}}
+ */
+export function weatherDistance(hexes, { means = "foot", mods = {}, total = null, dc = SLOG_DC } = {}) {
+  const n = Math.max(0, Number(hexes) || 0);
+  if (means === "canoe") return mods.canoeHex ? { hexes: n + mods.canoeHex, slog: null, current: mods.canoeHex } : { hexes: n, slog: null };
+  if (!mods.slog || n <= 0) return { hexes: n, slog: null };
+  const ok = total != null && Number(total) >= dc;
+  return { hexes: ok ? n : n - 1, slog: { dc, total: total ?? null, ok } };
+}

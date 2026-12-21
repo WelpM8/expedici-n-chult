@@ -7,7 +7,7 @@ import { participates } from "./needs.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { checkEncounter, drawEncounter, encounterCard } from "./encounters.mjs";
-import { dirLabel, distanceToday, rollNavigation, stepParty } from "./navigation.mjs";
+import { dirLabel, distanceToday, rollNavigation, secretSkillRoll, stepParty } from "./navigation.mjs";
 import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { emit } from "./socket.mjs";
 import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
@@ -17,6 +17,7 @@ import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
 import { effectLines, rollWeather, weatherLabel, weatherReadAloud } from "./weather.mjs";
+import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
@@ -244,6 +245,13 @@ function watcherEntry(a, state = getState()) {
   };
 }
 
+/** Lo que el clima de hoy hace a los vigías en ese momento (calima de día, noche estrellada), o null. */
+export function weatherWatch(s, slot) {
+  const m = weatherMods(s?.weather ?? {}, getRules());
+  const n = slot === "night" ? m.watchNight : m.watchDay;
+  return n && s.weather?.event ? { n, label: loc(`Weather.Event.${s.weather.event}`) } : null;
+}
+
 export function watchers(plan, state = getState()) {
   return members().filter(a => roleOf(a, plan) === "watch").map(a => watcherEntry(a, state));
 }
@@ -331,10 +339,34 @@ async function runDawnStep(step) {
     if (!s.inPlace) {
       const means = s.stormGo && s.plan.means === "canoe" ? "foot" : s.plan.means;
       ({ hexes: allowed, roll } = await distanceToday({ pace: s.plan.pace, means, zone: s.startZone }));
+      allowed = await weatherOnDistance(s, allowed, means);
     }
     await updateState({ hexes: { allowed, moved: 0, path: [s.startKey].filter(Boolean) }, phase: PHASE.TRAVEL, dawnStep: 3 });
     return log("distance", loc("Log.distance", { n: allowed }) + (roll ? ` (1d4: ${roll})` : ""));
   }
+}
+
+/**
+ * Clima vivo en la distancia del día: barro (monzón, crecida, corrimiento) a pie — Supervivencia del orientador o −1
+ * hex — y crecida en canoa (+1). Saca una tarjeta con lo que pasó.
+ */
+async function weatherOnDistance(s, hexes, means) {
+  const mods = weatherMods(s.weather ?? {}, getRules());
+  if (!mods.slog && !mods.canoeHex) return hexes;
+  const dc = SLOG_DC + (isMeatgrinder() ? 2 : 0);
+  const navigator = actorById(s.plan.navigatorId);
+  const needsRoll = means !== "canoe" && mods.slog && hexes > 0;
+  const total = needsRoll && navigator ? (await secretSkillRoll(navigator, "sur")).total : null;
+  const r = weatherDistance(hexes, { means, mods, total, dc });
+  if (!r.slog && !r.current) return r.hexes;
+  const event = loc(`Weather.Event.${s.weather.event}`);
+  const text = r.current ? loc("Weather.Slog.Current", { event, n: r.hexes })
+    : r.slog.ok ? loc("Weather.Slog.Ok", { event, name: navigator?.name ?? "—", total: r.slog.total, dc })
+      : loc(navigator ? "Weather.Slog.Fail" : "Weather.Slog.NoNavigator", { event, name: navigator?.name ?? "—", total: r.slog.total ?? "—", dc, n: r.hexes });
+  await postCard(card({ icon: r.current ? "fa-solid fa-water" : "fa-solid fa-shoe-prints", kind: "weather", tone: r.slog && !r.slog.ok ? "bad" : "good",
+    title: loc("Weather.Slog.Title"), subtitle: event, body: `<p>${esc(text)}</p>` }), { gmOnly: !isPublic("weather") });
+  await log("weather", text);
+  return r.hexes;
 }
 
 async function navigate(s) {
@@ -457,7 +489,7 @@ export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
   await updateState({ encounters: [...s.encounters, entry], stopped: c.hit ? "encounter" : s.stopped });
   await log("encounter", c.hit ? loc("Log.encounter", { slot: loc(`Enc.Slot.${slot}`), name: c.draw?.name ?? "—" }) : loc("Log.noEncounter", { slot: loc(`Enc.Slot.${slot}`), roll: c.roll, target: c.target }));
   if (c.hit) {
-    const html = encounterCard({ ...c, zone: zone?.zone }, { watchers: watch, fogMorning: !!s.weather?.fog, fast: s.plan.pace === "fast" && slot !== "night", note: shiftNote, stealth, alarm, tinyHut });
+    const html = encounterCard({ ...c, zone: zone?.zone }, { watchers: watch, fogMorning: !!s.weather?.fog, fast: s.plan.pace === "fast" && slot !== "night", note: shiftNote, stealth, alarm, tinyHut, weatherWatch: weatherWatch(s, slot) });
     await postCard(html, { gmOnly: gmOnly || !isPublic("encounter"), flags: { kind: "encounter", index } });
     Hooks.callAll(`${MODULE_ID}.encounter`, entry, index);
   }
@@ -500,7 +532,8 @@ async function launchManualEncounterImpl({ zone = null, threat = null, slot = "m
     note: shiftNote,
     stealth,
     alarm,
-    tinyHut
+    tinyHut,
+    weatherWatch: weatherWatch(s, slot)
   });
   await postCard(html, { gmOnly: !isPublic("encounter"), flags: { kind: "encounter", index } });
   Hooks.callAll(`${MODULE_ID}.encounter`, entry, index);
@@ -520,7 +553,7 @@ async function rerollEncounterImpl(index) {
   const draw = await drawEncounter(useZone, useThreat, { category: e.category ?? "all" });
   const encounters = s.encounters.map((x, i) => (i === index ? { ...x, draw } : x));
   await updateState({ encounters });
-  const html = encounterCard({ ...e, draw, zone: useZone }, { watchers: watchers(s.plan, s), fogMorning: !!s.weather?.fog, fast: s.plan.pace === "fast" && e.slot !== "night", stealth: e.slot !== "night" && !!s.camp?.marchStealth, alarm: e.slot === "night" && !!s.camp?.campWard?.alarm, tinyHut: e.slot === "night" && !!s.camp?.campWard?.tinyHut });
+  const html = encounterCard({ ...e, draw, zone: useZone }, { watchers: watchers(s.plan, s), fogMorning: !!s.weather?.fog, fast: s.plan.pace === "fast" && e.slot !== "night", stealth: e.slot !== "night" && !!s.camp?.marchStealth, alarm: e.slot === "night" && !!s.camp?.campWard?.alarm, tinyHut: e.slot === "night" && !!s.camp?.campWard?.tinyHut, weatherWatch: weatherWatch(s, e.slot) });
   await postCard(html, { gmOnly: !!e.gmOnly || !isPublic("encounter"), flags: { kind: "encounter", index } });
   return draw;
 }

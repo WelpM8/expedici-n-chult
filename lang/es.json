@@ -259,6 +259,13 @@
       "StreakEffect": {
         "flooding": "Inundación ({n} días de lluvia fuerte): −2 a la CD de encontrar agua, +2 a la de pescar (agua turbia).",
         "drought": "Sequía ({n} días despejados con calor): +2 a la CD de encontrar agua y +1 galón de agua por personaje."
+      },
+      "Slog": {
+        "Title": "Barro en el camino",
+        "Ok": "{event}: {name} encuentra suelo firme (Supervivencia {total} contra CD {dc}); el grupo mantiene el ritmo.",
+        "Fail": "{event}: el barro se traga el día (Supervivencia {total} contra CD {dc}); el grupo pierde 1 hex y hoy puede avanzar {n}.",
+        "NoNavigator": "{event}: sin orientador que busque suelo firme, el grupo pierde 1 hex y hoy puede avanzar {n}.",
+        "Current": "{event}: la corriente crecida arrastra las canoas; hoy, {n} hexes."
       }
     },
     "Dir": {
@@ -352,7 +359,8 @@
         "exploration": "Exploración"
       },
       "AALoot": "Botín (Armas Ampliadas)",
-      "AAMissing": "El módulo Armas y Armaduras Ampliadas no está activo."
+      "AAMissing": "El módulo Armas y Armaduras Ampliadas no está activo.",
+      "WeatherWatch": "{label}: {n} a la Percepción pasiva de los vigías."
     },
     "Log": {
       "dawn": "Amanece el día {day} en {zone}.",
@@ -776,7 +784,8 @@
       "Remedy": "+1d4 del remedio",
       "AdvantageTreated": "con ventaja (tratada en la clínica)",
       "AdvantageNursed": "con ventaja (cuidados de anoche)",
-      "RollFlash": "Pedir con Flash"
+      "RollFlash": "Pedir con Flash",
+      "smoke": "Ceniza y humo"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -923,7 +932,8 @@
         "bogRot": "Pie de pantano",
         "fungal": "Podredumbre fúngica",
         "flyPox": "Viruela de mosca",
-        "blinding": "Ceguera de la jungla"
+        "blinding": "Ceguera de la jungla",
+        "smoke": "Ceniza y humo (ritmo rápido)"
       },
       "Saved": "Reglas guardadas.",
       "Zones": "CD por zona",

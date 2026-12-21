@@ -14,6 +14,14 @@ import { changeReserve, getReserve, isAnimal, needsFor, setReserve } from "./sup
 import { waterCapacity } from "./inventory.mjs";
 import { getDay, members } from "./toa.mjs";
 import { rainGallons, weatherEffects } from "./weather.mjs";
+import { weatherMods } from "./data/weather-events.mjs";
+
+/** Clima vivo: salvaciones de la cena por el clima (humo de ceniza o incendio, a ritmo rápido y marchando). */
+export function weatherSupperSaves(s, ids, rules = getRules()) {
+  const m = weatherMods(s?.weather ?? {}, rules);
+  if (!m.smoke || s?.inPlace || s?.plan?.pace !== "fast") return [];
+  return ids.map(actorId => ({ actorId, kind: "smoke" }));
+}
 import { runNight } from "./day.mjs";
 import { campMagic } from "./provisions.mjs";
 import { supperExposures } from "./diseases.mjs";
@@ -81,7 +89,9 @@ async function resolveCampImpl() {
   const magic = campMagic(s, rules);
   // Comida fresca (regla añadida «freshFood»): lo cazado, pescado o forrajeado no se guarda: se come hoy o se estropea.
   const freshFood = rules.extras?.freshFood !== false ? gains.food : 0;
-  await changeReserve({ food: gains.food - freshFood + magic.food, water: gains.water + rain + magic.water, raw: gains.raw, feed: gains.feed });
+  // Con ceniza volcánica, lo que recogen los recolectores es agua sin hervir.
+  const rainRaw = weatherMods(weather, rules).rainRaw;
+  await changeReserve({ food: gains.food - freshFood + magic.food, water: gains.water + (rainRaw ? 0 : rain) + magic.water, raw: gains.raw + (rainRaw ? rain : 0), feed: gains.feed });
   // 2. Hervir o purificar.
   let reserve = getReserve();
   if ((boiling(s) || magic.purify) && reserve.raw > 0) { reserve = { ...reserve, water: reserve.water + reserve.raw, raw: 0 }; await setReserve(reserve); }
@@ -152,6 +162,7 @@ async function resolveCampImpl() {
     if (a.shortFood.includes(id)) saves.push({ actorId: id, kind: "malnutrition" });
     if (rawDrinkers.includes(id)) saves.push({ actorId: id, kind: "leeches" });
   }
+  saves.push(...weatherSupperSaves(s, Object.keys(needs), rules));
   // Enfermedades de la selva: agua estancada, pies mojados, ruinas.
   saves.push(...await supperExposures({ state: s, list: list.filter(a => needs[a.id]), rawDrinkers }));
   // 7. Incienso para la noche.

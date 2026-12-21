@@ -356,7 +356,7 @@ const link = (d) => d.uuid
  * Tarjeta del DM con el encuentro y quién lo detecta.
  * @param {{watchers?: {name: string, passive: number}[], fogMorning?: boolean, fast?: boolean}} o
  */
-export function encounterCard(check, { watchers = [], fogMorning = false, fast = false, note = "", stealth = false, alarm = false, tinyHut = false } = {}) {
+export function encounterCard(check, { watchers = [], fogMorning = false, fast = false, note = "", stealth = false, alarm = false, tinyHut = false, weatherWatch = null } = {}) {
   const d = check.draw ?? {};
   const det = d.detect ?? detectionFor(d.name);
   const night = check.slot === "night";
@@ -369,13 +369,17 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
   const dc = night ? det?.night?.dc ?? null : det?.dc ?? null;
   if (dc != null && watchers.length) {
     const basePenalty = (fast ? 5 : 0) + (fogMorning && check.slot === "morning" ? 5 : 0);
+    // Clima vivo (`weatherWatch`: { n, label }): calima −5 de día, noche estrellada +5. La bonificación cuenta siempre;
+    // la penalización, como la niebla, no a quien la anula (Poción del vigía).
+    const wn = Number(weatherWatch?.n) || 0;
     const lines = watchers.map(w => {
-      const p = w.passive - (w.noPenalty ? 0 : basePenalty);
+      const p = w.passive - (w.noPenalty ? 0 : basePenalty) + (wn > 0 || !w.noPenalty ? wn : 0);
       // La Poción del vigía normal o superior anula también el −5 de la noche.
       const ok = w.noSurprise ? true : (night && det?.night?.disadvantage && !w.noPenalty ? p - 5 >= dc : p >= dc);
       return `<li class="${ok ? "exp-good" : "exp-bad"}">${esc(w.name)} (${p}) ${ok ? loc("Enc.Spots") : loc("Enc.Surprised")}</li>`;
     });
     body += `<p>${loc(night ? "Enc.WatchDC" : "Enc.PassiveDC", { dc })}</p><ul class="exp-list">${lines.join("")}</ul>`;
+    if (wn) body += `<p class="exp-hint"><i class="fa-solid fa-cloud-sun" inert></i> ${esc(loc("Enc.WeatherWatch", { label: weatherWatch.label ?? "", n: wn > 0 ? `+${wn}` : wn }))}</p>`;
   } else if (!night && !watchers.length) body += `<p class="exp-bad"><i class="fa-solid fa-eye-slash"></i> ${esc(loc("Enc.NoWatchers"))}</p>`;
   else if (det?.note) body += `<p>${loc(`Enc.Note.${det.note}`)}</p>`;
   if (!night && stealth) body += `<p class="exp-good"><i class="fa-solid fa-shoe-prints"></i> ${esc(loc("Enc.StealthNote"))}</p>`;

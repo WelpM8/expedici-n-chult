@@ -13,7 +13,7 @@ import { getDay, members } from "./toa.mjs";
 import { JUNGLE_DISEASES, JUNGLE_KEYS, nextStage } from "./data/diseases.mjs";
 
 /** Salvaciones que dan cansancio al fallar. */
-export const EXHAUSTION_KINDS = Object.freeze(["dehydration", "malnutrition", "heat", "storm"]);
+export const EXHAUSTION_KINDS = Object.freeze(["dehydration", "malnutrition", "heat", "storm", "smoke"]);
 /** Salvaciones que contagian una enfermedad al fallar. */
 export const DISEASE_KINDS = Object.freeze({ leeches: "leeches", shivering: "shivering", mist: "mist", ...Object.fromEntries(JUNGLE_KEYS.map(k => [k, k])) });
 
@@ -83,6 +83,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
       return { ...spec, dc: S.heat + mg + armorDC, disadvantage: armor, auto: p.heatAdapted ? "pass" : null };
     }
     case "storm": return { ...spec, dc: S.storm, check: true };
+    // Clima vivo: ceniza o humo de incendio a ritmo rápido.
+    case "smoke": return { ...spec, dc: (Number(S.smoke) || 11) + mg };
     case "leeches": return { ...spec, dc: S.leeches, advantage: sick, disadvantage: sickDis };
     case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick, disadvantage: sickDis };
     case "mist": return { ...spec, dc: S.mist, advantage: sick, disadvantage: sickDis };
