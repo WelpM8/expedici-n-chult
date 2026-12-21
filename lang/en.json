@@ -1592,7 +1592,8 @@
       "StatusWatch": "Best watcher: Passive Perc. {n}",
       "StatusNoWatch": "No watchers assigned",
       "StatusNoSurprise": "No surprise",
-      "ColRole": "March role"
+      "ColRole": "March role",
+      "SecParty": "The party on the march"
     },
     "Why": {
       "storm": "storm",

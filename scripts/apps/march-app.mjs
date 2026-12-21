@@ -17,6 +17,7 @@ import { castEnhanceAbility, castTravelSpell, enhanceSourcesOf, potionItemsOf, t
 import { getState } from "../state.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
+import { xpBtn, xpChip, xpFoot, xpGuide, xpPlaque, xpSection } from "../ui.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -30,10 +31,10 @@ const run = (fn) => async function (event, target) {
 export class MarchApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-march",
-    classes: ["expedicion", "exp-march-app"],
+    classes: ["expedicion", "exp-march-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.March.Title", icon: "fa-solid fa-person-hiking", resizable: true },
-    position: { width: 580, height: "auto" },
+    position: { width: 720, height: 620 },
     actions: {
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollMarchAbsent: run(() => rollMarchAbsent()),
@@ -63,7 +64,7 @@ export class MarchApp extends ApplicationV2 {
     const head = r.total == null ? "" : `${r.total} / ${r.dc} · `;
     const helpTxt = r.help ? ` · +${r.help.total} (${r.help.name})` : "";
     const potTxt = r.potion ? ` · +${r.potion.total} (${loc(`Potion.${r.potion.key}.Short`)})` : "";
-    return `<span class="exp-result ${r.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${r.success ? "fa-check" : "fa-xmark"}"></i> ${esc(head)}${esc(gains || loc(r.success ? "Camp.Done" : "Camp.Failed"))}${esc(helpTxt)}${esc(potTxt)}</span>`;
+    return `<span class="xp-stamp ${r.success ? "is-ok" : "is-fail"}"><i class="fa-solid ${r.success ? "fa-check" : "fa-xmark"}" inert></i> ${esc(head)}${esc(gains || loc(r.success ? "Camp.Done" : "Camp.Failed"))}${esc(helpTxt)}${esc(potTxt)}</span>`;
   }
 
   #bonusChips(actor, role, s, ctx) {
@@ -103,7 +104,7 @@ export class MarchApp extends ApplicationV2 {
       }
     }
     if (!rows.length) return "";
-    return `<fieldset class="exp-plan exp-magic"><legend><i class="fa-solid fa-flask"></i> ${esc(loc("Potion.Heading"))}</legend><ul class="exp-magic-list">${rows.join("")}</ul></fieldset>`;
+    return xpSection({ icon: "fa-solid fa-flask", title: loc("Potion.Heading"), body: `<ul class="exp-magic-list">${rows.join("")}</ul>` });
   }
 
   #enhanceHTML(s, ctx, gm, canCast) {
@@ -149,7 +150,7 @@ export class MarchApp extends ApplicationV2 {
       }
     }
     if (!rows.length) return "";
-    return `<fieldset class="exp-plan exp-magic"><legend><i class="fa-solid fa-wand-magic-sparkles"></i> ${esc(loc("March.EnhanceTitle"))}</legend><ul class="exp-magic-list">${rows.join("")}</ul></fieldset>`;
+    return xpSection({ icon: "fa-solid fa-wand-magic-sparkles", title: loc("March.EnhanceTitle"), body: `<ul class="exp-magic-list">${rows.join("")}</ul>` });
   }
 
   async _renderHTML() {
@@ -161,59 +162,62 @@ export class MarchApp extends ApplicationV2 {
     const rolling = s.phase === PHASE.TRAVEL || s.phase === PHASE.CAMP;
     const zone = currentZone();
     const zoneTxt = zone ? (lost && !gm ? loc("Zone.unknown") : loc(`Zone.${zone.zone}`)) : "—";
-    const out = [];
-    out.push(`<header class="exp-camp-head exp-march-head"><i class="fa-solid fa-person-hiking"></i><div><h2>${esc(loc("March.Heading", { day: getDay() }))}</h2>`
-      + `<p>${esc(zoneTxt)} · ${esc(loc(`Pace.${s.plan.pace}`))} · ${esc(loc(`Means.${s.plan.means}`))}</p></div></header>`);
     const mg = isMeatgrinder();
     const baseTarget = s.omu ? (mg ? ctx.rules.meatgrinder.omu : ctx.rules.encounters.omu) : (mg ? ctx.rules.meatgrinder.target : ctx.rules.encounters.target);
     const encTarget = baseTarget + (s.camp?.marchStealth ? 2 : 0);
+    const chips = [];
     if (!s.inPlace && zone?.zone !== "ocean") {
       const wList = watchers(s.plan, s);
       const bestWatch = wList.length ? Math.max(...wList.map(w => w.passive)) : null;
-      const noSurprise = wList.some(w => w.noSurprise);
-      const watchTxt = bestWatch != null
-        ? loc("March.StatusWatch", { n: bestWatch }) + (noSurprise ? ` · ${loc("March.StatusNoSurprise")}` : "")
-        : loc("March.StatusNoWatch");
-      out.push(`<p class="exp-march-status"><i class="fa-solid fa-eye"></i> ${esc(loc("March.Status", { target: encTarget, watch: watchTxt }))}</p>`);
+      chips.push(xpChip({ icon: "fa-solid fa-paw", label: loc("Panel.EncounterOn", { n: encTarget }), tone: "amber" }));
+      chips.push(xpChip({ icon: "fa-solid fa-eye", label: bestWatch != null ? loc("March.StatusWatch", { n: bestWatch }) : loc("March.StatusNoWatch"), tone: bestWatch != null ? "" : "coral" }));
+      if (wList.some(w => w.noSurprise)) chips.push(xpChip({ icon: "fa-solid fa-shield-halved", label: loc("March.StatusNoSurprise"), tone: "jade" }));
     }
-    if (s.camp?.marchStealth) {
-      out.push(`<p class="exp-camp-gains"><i class="fa-solid fa-shoe-prints"></i> ${esc(loc("Magic.TravelActive.passWithoutTrace", { name: s.camp.marchStealth.actorName }))}</p>`);
-    }
-    out.push(open
-      ? `<div class="exp-guide"><i class="fa-solid fa-circle-info"></i><span>${esc(loc(gm ? "March.GuideGM" : "March.GuidePlayer"))}</span></div>`
-      : rolling
-        ? `<div class="exp-guide"><i class="fa-solid fa-dice-d20"></i><span>${esc(loc(gm ? "March.GuideRollGM" : "March.GuideRollPlayer"))}</span></div>`
-        : `<p class="exp-warn">${esc(loc("March.Locked"))}</p>`);
+    if (s.camp?.marchStealth) chips.push(xpChip({ icon: "fa-solid fa-shoe-prints", label: loc("Magic.TravelActive.passWithoutTrace", { name: s.camp.marchStealth.actorName }), tone: "jade" }));
+    const plaque = xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: loc("March.Title"),
+      sub: [`<i class="fa-solid fa-location-dot" inert></i>${esc(zoneTxt)}`, `<i class="fa-solid fa-person-walking" inert></i>${esc(loc(`Pace.${s.plan.pace}`))} · ${esc(loc(`Means.${s.plan.means}`))}`], chips: chips.join("") });
+    const guide = open ? xpGuide({ icon: "fa-solid fa-circle-info", text: loc(gm ? "March.GuideGM" : "March.GuidePlayer") })
+      : rolling ? xpGuide({ icon: "fa-solid fa-dice-d20", text: loc(gm ? "March.GuideRollGM" : "March.GuideRollPlayer") })
+      : xpGuide({ icon: "fa-solid fa-lock", text: loc("March.Locked") });
+
     const rows = members().map(actor => {
-      const head = `<img src="${esc(actor.img)}" alt=""><span class="exp-name">${esc(actor.name)}</span>`;
-      if (!participates(actor)) return `<div class="exp-march-row exp-camp-out">${head}<span class="exp-muted">${esc(loc("Camp.Out"))}</span><span></span></div>`;
+      const head = `<img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`;
+      if (!participates(actor)) return `<div class="xp-tr is-out exp-march-row">${head}<span class="xp-sub">${esc(loc("Camp.Out"))}</span><span></span></div>`;
       const role = roleOf(actor, s.plan);
-      const chips = this.#bonusChips(actor, role, s, ctx);
-      if (role === "navigate") return `<div class="exp-march-row">${head}<strong><i class="fa-solid fa-compass"></i> ${esc(loc("Role.navigate"))}</strong><div class="exp-march-tail"><small class="exp-muted">${esc(loc("March.NavHint"))}</small>${chips}</div></div>`;
+      const bonus = this.#bonusChips(actor, role, s, ctx);
+      if (role === "navigate") return `<div class="xp-tr exp-march-row">${head}<span class="xp-cell"><strong><i class="fa-solid fa-compass" inert></i> ${esc(loc("Role.navigate"))}</strong></span><span class="xp-cell"><small class="xp-sub">${esc(loc("March.NavHint"))}</small>${bonus}</span></div>`;
       const editable = open && (gm || actor.isOwner);
       const roleText = isAssistRole(role) ? loc("Role.assist", { what: loc(`Role.${assistTargetOf(role)}`) }) : loc(`Role.${role}`);
       const what = editable
         ? `<select data-march-role="${actor.id}">${roleOptionsHTML(actor, s.plan, role, s)}</select>`
         : `<span class="exp-activity">${esc(roleText)}</span>`;
-      let tail = `<small class="exp-muted">${esc(describeRole(actor, role, s))}</small>${chips}`;
+      let tail = `<small class="xp-sub">${esc(describeRole(actor, role, s))}</small>${bonus}`;
       if (rolling && MARCH_KEYS.includes(role)) {
         const res = s.camp?.march?.[actor.id];
-        if (res) tail = `${this.#resultChip(res)}${chips}`;
+        if (res) tail = `${this.#resultChip(res)}${bonus}`;
         else if (actor.isOwner && (!gm || !actor.hasPlayerOwner)) {
-          tail = `<small class="exp-muted">${esc(describeRole(actor, role, s))}</small>${chips}<button type="button" class="exp-btn exp-mini" data-action="rollMarch" data-actor="${actor.id}" data-tooltip="${esc(loc("Tip.rollMarch"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
+          tail = `<small class="xp-sub">${esc(describeRole(actor, role, s))}</small>${bonus}${xpBtn({ action: "rollMarch", icon: "fa-solid fa-dice-d20", label: loc("Camp.Roll"), tip: loc("Tip.rollMarch"), data: { actor: actor.id }, primary: true })}`;
         }
       }
-      return `<div class="exp-march-row">${head}${what}<div class="exp-march-tail">${tail}</div></div>`;
+      const done = s.camp?.march?.[actor.id];
+      return `<div class="xp-tr exp-march-row${done ? " is-done" : ""}">${head}<span class="xp-cell">${what}</span><span class="xp-cell exp-march-tail">${tail}</span></div>`;
     });
-    out.push(`<div class="exp-march-cols"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("March.ColRole"))}</span></div><div class="exp-march-rows">${rows.join("")}</div>`);
+    const table = `<div class="xp-table" style="--xp-cols: 44px minmax(110px, 1fr) minmax(170px, 1.3fr) minmax(170px, 1.6fr)">`
+      + `<div class="xp-thead"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("March.ColRole"))}</span><span>${esc(loc("Camp.ColResult"))}</span></div>${rows.join("")}</div>`;
+
+    const body = [
+      xpSection({ icon: "fa-solid fa-people-group", title: loc("March.SecParty"), note: loc("March.Footer"), body: table }),
+      this.#potionsHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL),
+      this.#enhanceHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL),
+      activityGuideHTML("march", ctx)
+    ].join("");
+
+    const buttons = [];
     if (gm && rolling && marchActivities(s).some(x => !s.camp?.march?.[x.actor.id])) {
-      out.push(`<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashMarch" data-tooltip="${esc(loc("Tip.flashMarch"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}<button type="button" class="exp-btn" data-action="rollMarchAbsent" data-tooltip="${esc(loc("Tip.rollMarchAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button></div>`);
+      if (flashAPI()) buttons.push(xpBtn({ action: "flashMarch", icon: "fa-solid fa-bolt", label: loc("Save.RollFlash"), tip: loc("Tip.flashMarch") }));
+      buttons.push(xpBtn({ action: "rollMarchAbsent", icon: "fa-solid fa-user-slash", label: loc("Camp.RollAbsent"), tip: loc("Tip.rollMarchAbsent"), primary: true }));
     }
-    out.push(this.#potionsHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL));
-    out.push(this.#enhanceHTML(s, ctx, gm, open || s.phase === PHASE.TRAVEL));
-    out.push(`<p class="exp-hint">${esc(loc("March.Footer"))}</p>`);
-    out.push(activityGuideHTML("march", ctx));
-    return `<div class="exp-camp exp-march">${out.join("")}</div>`;
+    return `<div class="xp-frame exp-camp exp-march">${plaque}${guide}<div class="xp-body">${body}</div>${buttons.length ? xpFoot({ buttons }) : ""}</div>`;
   }
 
   _replaceHTML(result, content) {

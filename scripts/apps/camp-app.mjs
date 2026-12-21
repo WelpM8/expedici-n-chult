@@ -1,6 +1,7 @@
 /**
  * Ventana de campamento: cada jugador elige y tira lo de su personaje; el DM ve todo y resuelve.
  */
+import { xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
 import { openHerbalism } from "./hamund-app.mjs";
@@ -20,7 +21,7 @@ import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
 import { getState } from "../state.mjs";
 import { SOURCES, askCreateWaterTarget, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
-import { askExtraTinderboxes, runShelterAndFireCheck, shelterDC, weatherLabel } from "../weather.mjs";
+import { askExtraTinderboxes, runShelterAndFireCheck, shelterDC, weatherChips } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -45,10 +46,10 @@ const run = (fn) => async function (event, target) {
 export class CampApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-camp",
-    classes: ["expedicion", "exp-camp-app"],
+    classes: ["expedicion", "exp-camp-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.Camp.Title", icon: "fa-solid fa-campground", resizable: true },
-    position: { width: 560, height: "auto" },
+    position: { width: 760, height: 680 },
     actions: {
       roll: run((ev, t) => rollMine(t.dataset.actor)),
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
@@ -107,10 +108,12 @@ export class CampApp extends ApplicationV2 {
     // Cada uno ve las de hoy; «Bayas del bien», sólo quien puede lanzarlo (y la que ya eligió, aunque ya no pueda).
     const actsFor = (actor) => { const own = activitiesFor(actor, acts), key = s.camp.choices[actor.id]; return key && !own.includes(key) ? [...own, key] : own; };
     const out = [];
-    out.push(`<header class="exp-camp-head"><i class="fa-solid fa-fire"></i><div><h2>${esc(loc("Camp.Heading", { day: getDay() }))}</h2>`
-      + `<p>${esc(lost && !gm ? loc("Zone.unknown") : loc(`Zone.${ctx.zone}`))} · ${esc(weatherLabel(s.weather))}</p></div></header>`);
-    if (!open) out.push(`<p class="exp-warn">${esc(loc(s.camp.resolved ? "Camp.Resolved" : "Camp.Closed"))}</p>`);
-    else out.push(`<div class="exp-guide"><i class="fa-solid fa-circle-info"></i><span>${esc(loc(gm ? "Guide.campGM" : "Guide.campPlayer"))}</span></div>`);
+    const herbTool = hamundActive(ctx.rules) ? xpIconBtn({ action: "openHerbalism", icon: "fa-solid fa-seedling", tip: loc("Hamund.Title") }) : "";
+    const plaque = xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: loc("Camp.Title"),
+      sub: [`<i class="fa-solid fa-location-dot" inert></i>${esc(lost && !gm ? loc("Zone.unknown") : loc(`Zone.${ctx.zone}`))}`],
+      chips: weatherChips(s.weather), tools: herbTool });
+    const guide = !open ? xpGuide({ icon: "fa-solid fa-lock", text: loc(s.camp.resolved ? "Camp.Resolved" : "Camp.Closed") })
+      : xpGuide({ icon: "fa-solid fa-circle-info", text: loc(gm ? "Guide.campGM" : "Guide.campPlayer") });
     const mg = marchGains(s);
     if (mg.rolled > 0) out.push(`<p class="exp-camp-gains"><i class="fa-solid fa-person-hiking"></i> ${esc(loc("Camp.MarchSummary", { food: mg.food, water: mg.water, raw: mg.raw }))}${mg.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`);
     out.push(this.#needsSummaryHTML(s, ctx));
@@ -118,8 +121,8 @@ export class CampApp extends ApplicationV2 {
     out.push(this.#sickWarnHTML(s, open, gm));
 
     const rows = members().map(actor => {
-      if (!participates(actor)) return `<div class="exp-camp-row exp-camp-out"><img src="${esc(actor.img)}" alt=""><span class="exp-name">${esc(actor.name)}</span>`
-        + `<span class="exp-muted" data-tooltip="${esc(loc("Camp.OutHint"))}">${esc(loc("Camp.Out"))}</span></div>` + this.#maintHTML(actor, s, open, gm);
+      if (!participates(actor)) return `<div class="xp-tr is-out exp-camp-row exp-camp-out"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`
+        + `<span class="xp-sub" data-tooltip="${esc(loc("Camp.OutHint"))}">${esc(loc("Camp.Out"))}</span><span></span><span></span></div>` + this.#maintHTML(actor, s, open, gm);
       const key = s.camp.choices[actor.id] ?? "";
       const result = s.camp.results[actor.id];
       const canEdit = open && (gm || actor.isOwner) && !result;
@@ -176,25 +179,23 @@ export class CampApp extends ApplicationV2 {
       const watch = canEdit || (open && (gm || actor.isOwner))
         ? `<select data-watch="${actor.id}" class="exp-watch">${["", "0", "1", "2"].map(v => `<option value="${v}"${String(shift) === v || (v === "" && shift < 0) ? " selected" : ""}>${esc(v === "" ? loc("Camp.NoWatch") : loc("Camp.Shift", { n: Number(v) + 1 }))}</option>`).join("")}</select>`
         : (shift >= 0 ? `<span class="exp-muted">${esc(loc("Camp.Shift", { n: shift + 1 }))}</span>` : "");
-      return `<div class="exp-camp-row${result ? " done" : ""}"><img src="${esc(actor.img)}" alt=""><span class="exp-name">${esc(actor.name)}</span>`
-        + `<div class="exp-camp-act">${sel}${brewSel}<small class="exp-muted">${esc(dcLabel)}</small>${potChips ? ` <span class="exp-camp-chips">${potChips}</span>` : ""}</div><div class="exp-camp-res">${tail}</div><div class="exp-camp-watch">${watch}</div></div>`
+      return `<div class="xp-tr exp-camp-row${result ? " is-done done" : ""}"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`
+        + `<div class="xp-cell exp-camp-act">${sel}${brewSel}<small class="xp-sub">${esc(dcLabel)}</small>${potChips ? ` <span class="exp-camp-chips">${potChips}</span>` : ""}</div><div class="xp-cell exp-camp-res">${tail}</div><div class="xp-cell exp-camp-watch">${watch}</div></div>`
         + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx, open) : "")
         + this.#maintHTML(actor, s, open, gm);
     });
-    out.push(`<fieldset class="exp-plan exp-camp-section"><legend><i class="fa-solid fa-users"></i> ${esc(loc("Camp.SecParty"))}</legend>`
-      + `<div class="exp-camp-cols"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("Camp.ColActivity"))}</span><span>${esc(loc("Camp.ColResult"))}</span><span>${esc(loc("Camp.ColWatch"))}</span></div>`
-      + `<div class="exp-camp-rows">${rows.join("")}</div>`
-      + activityGuideHTML("camp", ctx)
-      + `</fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-users", title: loc("Camp.SecParty"), body:
+      `<div class="xp-table exp-camp-rows" style="--xp-cols: 44px minmax(100px, .9fr) minmax(190px, 1.7fr) minmax(130px, 1.1fr) 120px">`
+      + `<div class="xp-thead"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("Camp.ColActivity"))}</span><span>${esc(loc("Camp.ColResult"))}</span><span>${esc(loc("Camp.ColWatch"))}</span></div>`
+      + `${rows.join("")}</div>` }));
 
     const shifts = s.camp.watches.map((w, i) => `${loc("Camp.Shift", { n: i + 1 })}: ${w.map(id => game.actors.get(id)?.name).filter(Boolean).join(", ") || "—"}`);
     const emptyShifts = open ? s.camp.watches.map((w, i) => (w.length ? null : i + 1)).filter(Boolean) : [];
-    const autoWatchBtn = gm && open ? ` <button type="button" class="exp-btn exp-mini" data-action="autoWatches" data-tooltip="${esc(loc("Tip.autoWatches"))}"><i class="fa-solid fa-wand-magic-sparkles"></i> ${esc(loc("Camp.AutoWatches"))}</button>` : "";
-    out.push(`<fieldset class="exp-plan exp-camp-section"><legend><i class="fa-solid fa-moon"></i> ${esc(loc("Camp.SecNight"))}</legend>`
-      + `<p class="exp-camp-watches"><i class="fa-solid fa-eye"></i> ${esc(shifts.join(" · "))}${autoWatchBtn}</p>`
-      + (emptyShifts.length ? `<p class="exp-warn"><i class="fa-solid fa-eye-slash"></i> ${esc(loc("Camp.WatchEmptyWarn", { shifts: emptyShifts.join(", ") }))}</p>` : "")
-      + incenseCampHTML(s, { gm, open })
-      + `</fieldset>`);
+    const autoWatchBtn = gm && open ? xpBtn({ action: "autoWatches", icon: "fa-solid fa-wand-magic-sparkles", label: loc("Camp.AutoWatches"), tip: loc("Tip.autoWatches") }) : "";
+    out.push(xpSection({ icon: "fa-solid fa-moon", title: loc("Camp.SecNight"), tools: autoWatchBtn, body:
+      `<div class="xp-chips exp-camp-watches">${shifts.map((t, i) => xpChip({ icon: "fa-solid fa-eye", label: t, tone: s.camp.watches[i]?.length ? "" : "coral" })).join("")}</div>`
+      + (emptyShifts.length ? `<div class="xp-note is-coral"><i class="fa-solid fa-eye-slash" inert></i><span>${esc(loc("Camp.WatchEmptyWarn", { shifts: emptyShifts.join(", ") }))}</span></div>` : "")
+      + incenseCampHTML(s, { gm, open }) }));
 
     out.push(this.#potionsHTML(s, ctx, open, gm));
     out.push(this.#magicHTML(s, open, gm, ctx));
@@ -206,23 +207,26 @@ export class CampApp extends ApplicationV2 {
     if (ctx.rules?.extras?.freshFood !== false && g.food > 0) {
       const totalFoodNeed = members().reduce((sum, a) => sum + (needsFor(a, s.weather ?? {}, ctx.rules)?.food ?? 0), 0);
       const surplus = Math.round((g.food - totalFoodNeed) * 100) / 100;
-      if (surplus > 0) freshWarn = `<p class="exp-warn"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Camp.FreshWarn", { surplus, total: g.food }))}</p>`;
+      if (surplus > 0) freshWarn = `<div class="xp-note is-amber"><i class="fa-solid fa-drumstick-bite" inert></i><span>${esc(loc("Camp.FreshWarn", { surplus, total: g.food }))}</span></div>`;
     }
-    let pendingWarn = "";
+    let pendingWarn = "", pendingFoot = "";
     if (gm && open) {
       const pending = members().filter(a => participates(a) && !s.camp.results[a.id]).length;
-      if (pending > 0) pendingWarn = `<p class="exp-hint exp-camp-pending"><i class="fa-solid fa-hourglass-half"></i> ${esc(loc(pending === 1 ? "Camp.PendingOne" : "Camp.PendingMany", { n: pending }))}</p>`;
+      if (pending > 0) pendingFoot = `<span class="exp-camp-pending"><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc(pending === 1 ? "Camp.PendingOne" : "Camp.PendingMany", { n: pending }))}</span>`;
     }
-    const actionsHtml = (gm && open)
-      ? `<div class="exp-actions">${flashAPI() ? `<button type="button" class="exp-btn" data-action="flashCamp" data-tooltip="${esc(loc("Tip.flashCamp"))}"><i class="fa-solid fa-bolt"></i> ${esc(loc("Save.RollFlash"))}</button>` : ""}${shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() }) ? `<button type="button" class="exp-btn" data-action="shelterFire" data-tooltip="${esc(loc("Camp.ShelterFire.Tooltip", { n: getReserve().tinderbox ?? 0, mg: isMeatgrinder() ? loc("Camp.ShelterFire.MeatgrinderTag") : "" }))}"><i class="fa-solid fa-tent"></i> ${esc(loc("Camp.ShelterFire.Button"))}</button>` : ""}<button type="button" class="exp-btn" data-action="rollAbsent"  data-tooltip="${esc(loc("Tip.rollAbsent"))}"><i class="fa-solid fa-user-slash"></i> ${esc(loc("Camp.RollAbsent"))}</button>`
-        + `<button type="button" class="exp-btn exp-primary" data-action="resolve" data-tooltip="${esc(loc("Tip.resolveCamp"))}"><i class="fa-solid fa-fire"></i> ${esc(loc("Panel.ResolveCamp"))}</button></div>`
-      : "";
-    out.push(`<fieldset class="exp-plan exp-camp-section exp-camp-summary"><legend><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.SecSummary"))}</legend>`
+    const buttons = [];
+    if (gm && open) {
+      if (flashAPI()) buttons.push(xpBtn({ action: "flashCamp", icon: "fa-solid fa-bolt", label: loc("Save.RollFlash"), tip: loc("Tip.flashCamp") }));
+      if (shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() })) buttons.push(xpBtn({ action: "shelterFire", icon: "fa-solid fa-tent", label: loc("Camp.ShelterFire.Button"), tip: loc("Camp.ShelterFire.Tooltip", { n: getReserve().tinderbox ?? 0, mg: isMeatgrinder() ? loc("Camp.ShelterFire.MeatgrinderTag") : "" }) }));
+      buttons.push(xpBtn({ action: "rollAbsent", icon: "fa-solid fa-user-slash", label: loc("Camp.RollAbsent"), tip: loc("Tip.rollAbsent") }));
+      buttons.push(xpBtn({ action: "resolve", icon: "fa-solid fa-fire", label: loc("Panel.ResolveCamp"), tip: loc("Tip.resolveCamp"), primary: true }));
+    }
+    out.push(xpSection({ icon: "fa-solid fa-basket-shopping", title: loc("Camp.SecSummary"), cls: "exp-camp-summary", body: ""
       + `<p class="exp-camp-gains"><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.Gains", { food: g.food, water: g.water, raw: g.raw }))}${g.feed ? ` · ${esc(loc("Camp.GainsFeed", { n: g.feed }))}` : ""}${magicNote}${g.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`
-      + freshWarn + pendingWarn + actionsHtml
-      + `</fieldset>`);
-    const herbBtn = hamundActive(ctx.rules) ? `<div class="exp-camp-hamund"><button type="button" class="exp-btn exp-mini" data-action="openHerbalism"><i class="fa-solid fa-seedling"></i> ${esc(loc("Hamund.Title"))}</button></div>` : "";
-    return `<div class="exp-camp">${herbBtn}${out.join("")}</div>`;
+      + freshWarn + pendingWarn }));
+    out.push(activityGuideHTML("camp", ctx));
+    return `<div class="xp-frame exp-camp">${plaque}${guide}<div class="xp-body">${out.join("")}</div>${buttons.length ? xpFoot({ left: pendingFoot, buttons }) : ""}</div>`;
+
   }
 
   #potionsHTML(s, ctx, open, gm) {
@@ -241,7 +245,7 @@ export class CampApp extends ApplicationV2 {
       }
     }
     if (!rows.length) return "";
-    return `<fieldset class="exp-plan exp-magic"><legend><i class="fa-solid fa-flask"></i> ${esc(loc("Potion.Heading"))}</legend><ul class="exp-magic-list">${rows.join("")}</ul></fieldset>`;
+    return xpSection({ icon: "fa-solid fa-flask", title: loc("Potion.Heading"), body: `<ul class="exp-magic-list">${rows.join("")}</ul>` });
   }
 
   #magicHTML(s, open, gm, ctx) {
@@ -279,9 +283,8 @@ export class CampApp extends ApplicationV2 {
     const done = (s.camp.magic ?? []).map(m => `<li>${esc(loc("Magic.Cast", { name: game.actors.get(m.actorId)?.name ?? "—", spell: loc(`Magic.Source.${m.key}`), level: m.level,
       what: [m.water ? loc("Camp.Water", { n: m.water }) : "", m.storedInContainer ? loc("Magic.InContainer", { item: m.storedInContainer }) : "", m.food ? loc("Magic.Days", { n: m.food }) : "", m.purify ? loc("Magic.Purify") : "", m.bad ? loc("Berry.Bad") : ""].filter(Boolean).join(" · ") }))}</li>`).join("");
     if (!rows.length && !done) return "";
-    return `<fieldset class="exp-plan exp-magic"><legend><i class="fa-solid fa-wand-sparkles"></i> ${esc(loc("Magic.Heading"))}</legend>`
-      + `<p class="exp-hint">${esc(loc("Magic.Hint"))}</p>${rows.length ? `<ul class="exp-magic-list">${rows.join("")}</ul>` : ""}`
-      + (done ? `<p class="exp-magic-today"><strong>${esc(loc("Magic.Today"))}:</strong></p><ul class="exp-magic-done">${done}</ul>` : "") + `</fieldset>`;
+    return xpSection({ icon: "fa-solid fa-wand-sparkles", title: loc("Magic.Heading"), note: loc("Magic.Hint"), body: (rows.length ? `<ul class="exp-magic-list">${rows.join("")}</ul>` : "")
+      + (done ? `<p class="exp-magic-today"><strong>${esc(loc("Magic.Today"))}:</strong></p><ul class="exp-magic-done">${done}</ul>` : "") });
   }
 
   /** Línea del forrajeo en marcha (regla añadida): tirada con desventaja o su resultado. */
@@ -455,7 +458,7 @@ export class CampApp extends ApplicationV2 {
     const gains = gainsText(r);
     const head = r.total == null ? "" : `${r.total} / ${r.dc} · `;
     const why = r.why?.length ? ` <small class="exp-why">(${esc(loc("Why.Short", { why: r.why.join(", ") }))})</small>` : "";
-    return `<span class="exp-result ${r.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${r.success ? "fa-check" : "fa-xmark"}"></i> ${esc(head)}${esc(gains || loc(r.success ? "Camp.Done" : "Camp.Failed"))}${why}</span>`;
+    return `<span class="xp-stamp ${r.success ? "is-ok" : "is-fail"}"><i class="fa-solid ${r.success ? "fa-check" : "fa-xmark"}" inert></i> ${esc(head)}${esc(gains || loc(r.success ? "Camp.Done" : "Camp.Failed"))}${why}</span>`;
   }
 
   _replaceHTML(result, content) {

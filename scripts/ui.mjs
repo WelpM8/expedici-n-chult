@@ -51,9 +51,10 @@ export function xpFoot({ left = "", buttons = [] } = {}) {
   return `<footer class="xp-foot"><div class="xp-foot-left">${left}</div><div class="xp-foot-btns">${buttons.filter(Boolean).join("")}</div></footer>`;
 }
 
-/** Sección con título (y una nota a la derecha). */
-export function xpSection({ icon: ic = "", title = "", hint = "", body = "", cls = "", tools = "" } = {}) {
-  return `<section class="xp-section${cls ? ` ${cls}` : ""}"><div class="xp-section-head">${icon(ic)}<h3>${esc(title)}</h3>${hint ? `<span class="xp-section-hint">${esc(hint)}</span>` : ""}${tools ? `<span class="xp-section-tools">${tools}</span>` : ""}</div>${body}</section>`;
+/** Sección con título, una nota corta a su lado (`hint`) o una explicación debajo (`note`). */
+export function xpSection({ icon: ic = "", title = "", hint = "", note = "", body = "", cls = "", tools = "" } = {}) {
+  return `<section class="xp-section${cls ? ` ${cls}` : ""}"><div class="xp-section-head">${icon(ic)}<h3>${esc(title)}</h3>${hint ? `<span class="xp-section-hint">${esc(hint)}</span>` : ""}${tools ? `<span class="xp-section-tools">${tools}</span>` : ""}</div>`
+    + `${note ? `<p class="xp-section-note">${esc(note)}</p>` : ""}${body}</section>`;
 }
 
 /** Estado vacío: qué pasa y qué hacer. */

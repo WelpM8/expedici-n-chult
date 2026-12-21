@@ -40,7 +40,7 @@ export function needsSection() {
     const exh = Number(a.system?.attributes?.exhaustion) || 0;
     return `<div class="xp-tr exp-needs-row"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong>${note || (exh ? `<small>${esc(loc("Hud.Exhaustion", { n: exh }))}</small>` : "")}</span><span class="xp-cell exp-needs-chips">${woundBtn}${NEED_KEYS.map(k => chip(a, k, p)).join("")}</span></div>`;
   }).join("");
-  return xpSection({ icon: "fa-solid fa-users", title: loc("Needs.Title"), hint: loc("Needs.Hint"),
+  return xpSection({ icon: "fa-solid fa-users", title: loc("Needs.Title"), note: loc("Needs.Hint"),
     body: `<div class="xp-table exp-needs" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${rows}</div>` });
 }
 needsSection.panelTab = "party";

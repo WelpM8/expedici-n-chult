@@ -1592,7 +1592,8 @@
       "StatusWatch": "Mejor vigía: Perc. pasiva {n}",
       "StatusNoWatch": "Sin vigías asignados",
       "StatusNoSurprise": "Sin sorpresa",
-      "ColRole": "Rol en la marcha"
+      "ColRole": "Rol en la marcha",
+      "SecParty": "El grupo en marcha"
     },
     "Why": {
       "storm": "tormenta",
