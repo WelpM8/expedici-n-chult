@@ -618,7 +618,23 @@
         "BtnNormal": "Only 1 (normal)",
         "BtnPlus1": "+1 extra (-2 DC)",
         "BtnPlus2": "+2 extra (-4 DC)",
-        "BtnCancel": "Cancel"
+        "BtnCancel": "Cancel",
+        "CardTitle": "Shelter & fire",
+        "Party": "The party",
+        "Shelter": "Shelter",
+        "Fire": "Fire",
+        "ShelterOk": "{total} vs DC {dc} — success (−3 DC to the fire)",
+        "ShelterBad": "{total} vs DC {dc} — bad failure (by {m}) → +2 exhaustion",
+        "ShelterFail": "{total} vs DC {dc} — failure · Shivering (CON) {st} vs DC {sdc}",
+        "Resists": "resists",
+        "PlusOne": "+1 exhaustion",
+        "FireOk": "{total} vs DC {dc} — lit (you can boil water and dry off)",
+        "FireOut": "{total} vs DC {dc} — out (raw water: CON DC {boil})",
+        "Tinder": "Tinderbox",
+        "TinderUsed": "−{n} spent{dc}",
+        "TinderDC": " ({n} DC)",
+        "TinderNone": "none (+{n} DC, wet wood)",
+        "PartyReserve": "Party reserve"
       }
     },
     "Activity": {

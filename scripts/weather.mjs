@@ -4,6 +4,7 @@
  * con el campamento (fuego difícil, calor y armadura, terreno difícil) y el herbolario.
  */
 import { RAINY, loc } from "./constants.mjs";
+import { card } from "./chat.mjs";
 import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
@@ -325,7 +326,7 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
       const toSpend = Math.min(reserveCount, 1 + wantExtra);
       await onSpendReserve(toSpend);
       const extraUsed = Math.max(0, toSpend - 1);
-      tinder = { available: reserveCount, consumed: toSpend, dcMod: extraUsed * -2, fromReserve: true, bearerName: "Reserva del grupo" };
+      tinder = { available: reserveCount, consumed: toSpend, dcMod: extraUsed * -2, fromReserve: true, bearerName: loc("Camp.ShelterFire.PartyReserve") };
     } else {
       const bearer = [actor, ...(Array.isArray(actors) ? actors : [])].find(a => tinderboxCount(a) > 0) ?? null;
       const avail = bearer ? tinderboxCount(bearer) : 0;
@@ -359,26 +360,22 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
   const res = { ok: true, needed: true, meatgrinder: mg, shelter, shivering, fire, fireLit, tinder, exhaustion, boilDC };
 
   if (postChat && globalThis.ChatMessage?.create) {
-    const who = actor?.name ? `<strong>${actor.name}</strong>` : "El grupo";
-    const lines = [];
+    const rows = [];
     if (shelter) {
-      lines.push(shelter.success
-        ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Éxito</strong> (-3 CD al fuego).`
-        : shelter.margin >= 5
-          ? `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo grave (-${shelter.margin})</strong> → <strong>+2 cansancio</strong>.`
-          : `Refugio: ${shelter.total} vs CD ${shelter.dc} — <strong>Fallo</strong> · Escalofríos CON ${shivering.total} vs CD ${shivering.dc}${shivering.success ? " (resiste)" : " → <strong>+1 cansancio</strong>"}.`);
+      const value = shelter.success ? loc("Camp.ShelterFire.ShelterOk", shelter)
+        : shelter.margin >= 5 ? loc("Camp.ShelterFire.ShelterBad", { ...shelter, m: shelter.margin })
+          : `${loc("Camp.ShelterFire.ShelterFail", { ...shelter, st: shivering.total, sdc: shivering.dc })} → ${loc(shivering.success ? "Camp.ShelterFire.Resists" : "Camp.ShelterFire.PlusOne")}`;
+      rows.push({ label: loc("Camp.ShelterFire.Shelter"), value, tone: shelter.success || shivering?.success ? "good" : "bad" });
     }
     if (fire) {
-      const tNote = tinder.consumed > 0
-        ? ` · Yesquero: -${tinder.consumed}${tinder.dcMod < 0 ? ` (${tinder.dcMod} CD)` : ""}`
-        : (tinder.dcMod > 0 ? ` · Sin yesquero (+${tinder.dcMod} CD)` : "");
-      lines.push(fire.success
-        ? `Fuego: ${fire.total} vs CD ${fire.dc} — <strong>Encendido</strong>${tNote} (pueden hervir agua y secarse).`
-        : `Fuego: ${fire.total} vs CD ${fire.dc} — <strong>Apagado</strong>${tNote} (agua cruda: CON CD ${boilDC}).`);
+      rows.push({ label: loc("Camp.ShelterFire.Fire"), value: loc(fire.success ? "Camp.ShelterFire.FireOk" : "Camp.ShelterFire.FireOut", { ...fire, boil: boilDC }), tone: fire.success ? "good" : "bad" });
+      if (tinder.consumed > 0) rows.push({ label: loc("Camp.ShelterFire.Tinder"), value: loc("Camp.ShelterFire.TinderUsed", { n: tinder.consumed, s: tinder.consumed === 1 ? "" : "s", dc: tinder.dcMod < 0 ? loc("Camp.ShelterFire.TinderDC", { n: tinder.dcMod }) : "" }) });
+      else if (tinder.dcMod > 0) rows.push({ label: loc("Camp.ShelterFire.Tinder"), value: loc("Camp.ShelterFire.TinderNone", { n: tinder.dcMod }), tone: "bad" });
     }
     await globalThis.ChatMessage.create({
-      content: `<div class="exp-card" data-kind="shelter-fire"><header class="exp-card-head"><i class="fa-solid fa-tent"></i><div><h3>Refugio y fuego${mg ? " (Picadora de carne)" : ""}</h3><p>${who}</p></div></header><div class="exp-body"><ul>${lines.map(l => `<li>${l}</li>`).join("")}</ul></div></div>`,
-      speaker: { alias: "Expedición por Chult · Campamento" }
+      content: card({ icon: "fa-solid fa-tent", kind: "shelter-fire", title: loc("Camp.ShelterFire.CardTitle") + (mg ? ` · ${loc("Rules.Meatgrinder")}` : ""),
+        subtitle: actor?.name ?? loc("Camp.ShelterFire.Party"), rows, tone: exhaustion > 0 || (fire && !fire.success) ? "warn" : "good" }),
+      speaker: { alias: loc("Title") }
     });
   }
   return res;

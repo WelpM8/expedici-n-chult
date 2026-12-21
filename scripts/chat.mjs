@@ -15,10 +15,10 @@ export function card({ icon = "fa-solid fa-route", title, subtitle = "", rows = 
   const btnHTML = buttons.length ? `<div class="exp-buttons">${buttons.map(b => {
     const data = Object.entries(b.data ?? {}).map(([k, v]) => ` data-${k}="${esc(v)}"`).join("");
     const tip = b.tooltip ?? (game.i18n?.has?.(`EXP.Tip.card.${b.action}`) ? game.i18n.localize(`EXP.Tip.card.${b.action}`) : "");
-    return `<button type="button" class="exp-btn" data-action="${esc(b.action)}"${data}${b.gmOnly ? " data-gm-only" : ""}${tip ? ` data-tooltip="${esc(tip)}"` : ""}>${b.icon ? `<i class="${esc(b.icon)}"></i> ` : ""}${esc(b.label)}</button>`;
+    return `<button type="button" class="exp-btn xp-btn" data-action="${esc(b.action)}"${data}${b.gmOnly ? " data-gm-only" : ""}${tip ? ` data-tooltip="${esc(tip)}"` : ""}>${b.icon ? `<i class="${esc(b.icon)}"></i> ` : ""}${esc(b.label)}</button>`;
   }).join("")}</div>` : "";
   return `<div class="exp-card${tone ? ` exp-${tone}` : ""}"${kind ? ` data-kind="${esc(kind)}"` : ""}>`
-    + `<header class="exp-card-head"><i class="${esc(icon)}"></i><div><h3>${esc(title)}</h3>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div></header>`
+    + `<header class="exp-card-head"><span class="exp-card-ico"><i class="${esc(icon)}" inert></i></span><div><h3>${esc(title)}</h3>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div></header>`
     + rowHTML + (body ? `<div class="exp-body">${body}</div>` : "") + btnHTML + `</div>`;
 }
 

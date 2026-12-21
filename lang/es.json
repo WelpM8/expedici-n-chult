@@ -618,7 +618,23 @@
         "BtnNormal": "Solo 1 (normal)",
         "BtnPlus1": "+1 extra (-2 CD)",
         "BtnPlus2": "+2 extra (-4 CD)",
-        "BtnCancel": "Cancelar"
+        "BtnCancel": "Cancelar",
+        "CardTitle": "Refugio y fuego",
+        "Party": "El grupo",
+        "Shelter": "Refugio",
+        "Fire": "Fuego",
+        "ShelterOk": "{total} vs CD {dc} — éxito (−3 CD al fuego)",
+        "ShelterBad": "{total} vs CD {dc} — fallo grave (por {m}) → +2 de cansancio",
+        "ShelterFail": "{total} vs CD {dc} — fallo · Escalofríos (CON) {st} vs CD {sdc}",
+        "Resists": "resiste",
+        "PlusOne": "+1 de cansancio",
+        "FireOk": "{total} vs CD {dc} — encendido (podéis hervir agua y secaros)",
+        "FireOut": "{total} vs CD {dc} — apagado (agua sin hervir: CON CD {boil})",
+        "Tinder": "Yesquero",
+        "TinderUsed": "−{n} gastado{s}{dc}",
+        "TinderDC": " ({n} CD)",
+        "TinderNone": "ninguno (+{n} CD, madera húmeda)",
+        "PartyReserve": "Reserva del grupo"
       }
     },
     "Activity": {
