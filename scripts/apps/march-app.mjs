@@ -5,9 +5,8 @@
  * pueden usarse desde aquí.
  */
 import { activityGuideHTML } from "./activity-guide.mjs";
-import { MARCH_KEYS, campContext, gainsText, marchActivities, requestActivitiesWithFlash, rollMarch, rollMarchAbsent } from "../camp.mjs";
+import { MARCH_KEYS, campContext, gainsText, marchActivities, rollMarch, rollMarchAbsent } from "../camp.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { flashAPI } from "../compat.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
 import { assistTargetOf, describeRole, isAssistRole, marchHelperFor, roleOf, roleOptionsHTML, watchers } from "../day.mjs";
 import { isMeatgrinder } from "../settings.mjs";
@@ -38,7 +37,6 @@ export class MarchApp extends ApplicationV2 {
     actions: {
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollMarchAbsent: run(() => rollMarchAbsent()),
-      flashMarch: run(() => requestActivitiesWithFlash("march")),
       castEnhance: run(function (ev, t) {
         const row = t.closest(".exp-magic-row");
         const slotSel = row?.querySelector("select[data-enhance-option]");
@@ -214,7 +212,6 @@ export class MarchApp extends ApplicationV2 {
 
     const buttons = [];
     if (gm && rolling && marchActivities(s).some(x => !s.camp?.march?.[x.actor.id])) {
-      if (flashAPI()) buttons.push(xpBtn({ action: "flashMarch", icon: "fa-solid fa-bolt", label: loc("Save.RollFlash"), tip: loc("Tip.flashMarch") }));
       buttons.push(xpBtn({ action: "rollMarchAbsent", icon: "fa-solid fa-user-slash", label: loc("Camp.RollAbsent"), tip: loc("Tip.rollMarchAbsent"), primary: true }));
     }
     return `<div class="xp-frame exp-camp exp-march">${plaque}${guide}<div class="xp-body">${body}</div>${buttons.length ? xpFoot({ buttons }) : ""}</div>`;

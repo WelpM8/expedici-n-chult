@@ -4,7 +4,7 @@
 import { loc } from "./constants.mjs";
 import { computeDC } from "./dcs.mjs";
 import { rollD20Formula, secretRoll } from "./dice.mjs";
-import { flashAPI, managedMessage, messageMode } from "./compat.mjs";
+import { managedMessage, messageMode } from "./compat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hexData, hexKey, moveTokenTo, neighbor, partyOffset, setTravelFlags } from "./toa.mjs";
 import { zoneOfHex } from "./zones.mjs";
@@ -60,47 +60,19 @@ export async function rollNavigation({ navigator, zone, pace = "normal", weather
     const r = await secretSkillRoll(navigator, "sur", { advantage: !!info.advantage, disadvantage: !!info.disadvantage });
     ({ roll, total } = r); disadvantage = r.disadvantage;
   } else {
-    const api = flashAPI();
-    if (api?.requestRoll) {
-      const groupRollId = foundry.utils.randomID();
-      let timer, hookId;
-      try {
-        const res = await new Promise((resolve, reject) => {
-          timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout);
-          hookId = Hooks.on("flash-rolls-5e.rollComplete", (data) => {
-            if (data?.groupRollId === groupRollId && data?.actorId === navigator.id) resolve(data);
-          });
-          Promise.resolve(api.requestRoll({
-            requestType: "skill",
-            rollKey: "sur",
-            actorIds: [navigator.id],
-            dc: info.dc,
-            advantage: info.advantage || undefined,
-            disadvantage: info.disadvantage || undefined,
-            groupRollId,
-            sendAsRequest: true
-          })).catch(reject);
-        });
-        roll = res?.roll ?? null;
-        total = Number(res?.total) || 0;
-      } finally {
-        clearTimeout(timer);
-        if (hookId != null) Hooks.off("flash-rolls-5e.rollComplete", hookId);
-      }
-    } else {
-      const flavor = loc("Nav.Flavor", { dc: info.dc });
-      let timer;
-      const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout); });
-      try {
-        const rolls = await Promise.race([navigator.rollSkill(
-          { skill: "sur", target: info.dc, advantage: info.advantage || undefined, disadvantage: info.disadvantage || undefined },
-          { configure: true },
-          managedMessage({ rollMode: messageMode("public"), data: { flavor } })
-        ), late]);
-        roll = rolls?.[0] ?? null;
-      } finally { clearTimeout(timer); }
-      total = roll?.total ?? 0;
-    }
+    // A la vista: la prueba de Supervivencia de dnd5e del orientador, con su cuadro (sin Flash desde la 1.43.0).
+    const flavor = loc("Nav.Flavor", { dc: info.dc });
+    let timer;
+    const late = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(loc("Errors.navTimeout"))), timeout); });
+    try {
+      const rolls = await Promise.race([navigator.rollSkill(
+        { skill: "sur", target: info.dc, advantage: info.advantage || undefined, disadvantage: info.disadvantage || undefined },
+        { configure: true },
+        managedMessage({ rollMode: messageMode("public"), data: { flavor } })
+      ), late]);
+      roll = rolls?.[0] ?? null;
+    } finally { clearTimeout(timer); }
+    total = roll?.total ?? 0;
   }
   // Quien ayuda al orientador suma su dado (a la vista si la orientación es a la vista).
   let helped = null;

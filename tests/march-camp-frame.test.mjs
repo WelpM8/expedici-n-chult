@@ -12,7 +12,7 @@ const CASES = {
   campOpen: [c, { phase: "camp", camp: { choices: { a: "forage", b: "rest" }, results: {}, watches: [["a"], [], []], magic: [] } }],
   campDone: [c, { phase: "camp", camp: { choices: { a: "forage" }, results: { a: { success: true, total: 15, dc: 12 } }, watches: [["a"], ["b"], ["c"]], magic: [] } }]
 };
-const GM_ONLY = ["resolve", "rollAbsent", "shelterFire", "autoWatches", "rollMarchAbsent", "flashCamp", "flashMarch"];
+const GM_ONLY = ["resolve", "rollAbsent", "shelterFire", "autoWatches", "rollMarchAbsent"];
 for (const gm of [true, false]) {
   user.isGM = gm;
   for (const mem of members) mem.isOwner = gm || mem.id === "a";

@@ -267,7 +267,7 @@ export async function askExtraTinderboxes({ avail = 0, DialogV2 = dialogApi() } 
   return Math.max(0, Math.min(maxExtra, Number(choice) || 0));
 }
 
-export async function runShelterAndFireCheck({ actor = null, actors = null, helpBonus = 0, weather = null, rules = null, meatgrinder = false, useTinderbox = true, extraTinderboxes = 0, reserve = null, onSpendReserve = null, rollFn = null, useFlash = false, postChat = true } = {}) {
+export async function runShelterAndFireCheck({ actor = null, actors = null, helpBonus = 0, weather = null, rules = null, meatgrinder = false, useTinderbox = true, extraTinderboxes = 0, reserve = null, onSpendReserve = null, rollFn = null, postChat = true } = {}) {
   const mg = !!meatgrinder;
   const shDC = shelterDC(weather, { meatgrinder: mg });
   const baseFireDC = weatherEffects(weather ?? { sky: "light" }, rules ?? { water: { humid: 2 }, rain: { inches: { light: "1d2", heavy: "1d4+1" } }, extras: {} }, { meatgrinder: mg }).fireDC;
@@ -275,18 +275,8 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
 
   const surMod = Number(actor?.system?.skills?.sur?.total ?? actor?.system?.abilities?.wis?.mod ?? 0);
   const conMod = Number(actor?.system?.abilities?.con?.save ?? actor?.system?.abilities?.con?.mod ?? 0);
-  const flash = useFlash ? (globalThis.game?.modules?.get?.("flash-rolls-5e")?.api ?? globalThis.FlashAPI ?? null) : null;
   const evalMod = async (mod, label) => {
     if (rollFn) return Number(await rollFn(mod, label));
-    if (flash?.requestRoll && actor?.id) {
-      try {
-        const payload = label === "shivering"
-          ? { actorIds: [actor.id], rollType: "save", ability: "con", sendAsRequest: true }
-          : { actorIds: [actor.id], rollType: "skill", skill: "sur", sendAsRequest: true };
-        const res = await flash.requestRoll(payload);
-        if (typeof res === "number") return res;
-      } catch {}
-    }
     if (typeof globalThis.Roll === "function") {
       try {
         const r = await new globalThis.Roll(`1d20 + ${mod}`).evaluate();

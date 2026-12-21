@@ -16,7 +16,7 @@ import { getState, updateState } from "./state.mjs";
 import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
-import { awardInspiration, flashAPI, managedMessage, naturalD20 } from "./compat.mjs";
+import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
@@ -311,75 +311,6 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
   return res;
 }
 
-const FLASH_PENDING = new Map();
-
-/** Pide las tiradas pendientes de campamento o marcha a los jugadores con Flash Token Bar 5e. */
-export async function requestActivitiesWithFlash(where = "camp") {
-  const api = flashAPI();
-  if (!api?.requestRoll) return 0;
-  const s = getState();
-  const ctx = where === "march" ? { ...campContext(s), march: true } : campContext(s);
-  const items = where === "march"
-    ? marchActivities(s).filter(({ actor }) => !s.camp?.march?.[actor.id])
-    : members().filter(a => participates(a) && s.camp?.choices?.[a.id] && !s.camp?.results?.[a.id])
-        .map(actor => ({ actor, key: s.camp.choices[actor.id] }));
-
-  let sent = 0;
-  for (const { actor, key } of items) {
-    const a = ACTIVITIES[key];
-    if (!a?.skill || !a?.dc || (key === "nurse" && hgCare())) continue;
-    const skill = skillFor(actor, a);
-    const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
-    const brewTier = brewTierOf(brewTarget);
-    const brewUsesHerbs = key === "brew" && brewTier === 2 ? 2 : (key === "brew" && herbQty(actor) >= 1 ? 1 : 0);
-    const info = activityDC(key, { ...ctx, brewTier });
-    if (!info) continue;
-
-    const pots = ctx.rules.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
-    const restPot = potionSpec(pots.restorative?.key);
-    const expPot = potionSpec(pots.explorer?.key);
-    const marching = ctx.march ? !s.inPlace : false;
-    const assistTired = !ctx.march && ctx.rules.extras?.marchAssistTires !== false && !!marchAssistKeyOf(s, actor.id);
-    const tired = (!ctx.march && (!!s.camp?.march?.[actor.id] || assistTired)) && !restPot?.clearTired;
-    const hasDis = !!(info.disadvantage || tired || marching);
-    const enhanced = !!ctx.march && !!s.camp?.enhance?.[actor.id];
-    const hasAdv = !!((key === "brew" && brewUsesHerbs) || enhanced);
-    const advantage = hasAdv && !hasDis;
-    const disadvantage = hasDis && !hasAdv;
-    const res = { key, ...(ctx.march ? { march: true } : {}) };
-    res.why = disadvantageReasons(actor, { storm: !!info.disadvantage, marching, tired });
-    if (enhanced && hasDis) res.enhancedCancel = true;
-    else if (enhanced && !hasDis) res.enhancedAdv = true;
-
-    for (const [oldId, job] of FLASH_PENDING) {
-      if (job.actorId === actor.id && job.where === where) FLASH_PENDING.delete(oldId);
-    }
-    const groupRollId = foundry.utils.randomID();
-    FLASH_PENDING.set(groupRollId, {
-      actorId: actor.id, key, where, res,
-      prep: { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs }
-    });
-    await api.requestRoll({
-      requestType: "skill",
-      rollKey: skill,
-      actorIds: [actor.id],
-      dc: info.dc,
-      advantage: advantage || undefined,
-      disadvantage: disadvantage || undefined,
-      groupRollId,
-      sendAsRequest: true
-    });
-    sent++;
-  }
-  if (!sent) ui.notifications?.info?.(loc("Camp.FlashNone"));
-  return sent;
-}
-
-/**
- * Bayas del bien (alternativa). Éxito: lanza el conjuro (el espacio más bajo) → 10 bayas. Fallo: no encuentra bayas
- * frescas y no gasta nada. 1 natural: lanza el conjuro sobre «bayas» malas (gasta el espacio, no alimentan); qué son
- * lo decide el DM en secreto (1d2 en su lado).
- */
 async function berryOutcome(actor, res) {
   if (res.nat === 1) {
     res.success = false; res.badBerries = true;
@@ -733,26 +664,6 @@ export function initCamp() {
       if (answer && typeof answer === "object") await addToActivity(actorId, where, answer);
       else if (!r) throw new Error(loc("Camp.AddNothing"));
     } catch (err) { ui.notifications?.warn?.(err.message); }
-  });
-  Hooks.on("flash-rolls-5e.rollComplete", async (data) => {
-    if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return;
-    const job = FLASH_PENDING.get(data.groupRollId);
-    if (!job || job.actorId !== data.actorId) return;
-    FLASH_PENDING.delete(data.groupRollId);
-    const actor = game.actors.get(data.actorId);
-    if (!actor) return;
-    const cur = getState();
-    if (job.where === "march" ? cur.camp?.march?.[actor.id] : cur.camp?.results?.[actor.id]) return;
-    const total = Number(data.total) || 0;
-    const nat = naturalD20(data.roll);
-    const result = await finishActivityRoll(actor, job.key, job.res, total, nat, job.prep);
-    await recordResults({ [actor.id]: result }, job.where === "march" ? "march" : "results");
-    if (job.key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-    if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
-    if (job.key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
   });
 }
 

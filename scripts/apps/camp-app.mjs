@@ -12,9 +12,8 @@ import { changeReserve, fillWater, getReserve, isAnimal, needsFor } from "../sup
 import { partyContainers, waterCapacity } from "../inventory.mjs";
 import { incenseCampHTML, incenseRule, salveCandidates, setIncense, wantsIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { flashAPI } from "../compat.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, autoAssignWatches, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, requestActivitiesWithFlash, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, autoAssignWatches, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
@@ -55,7 +54,6 @@ export class CampApp extends ApplicationV2 {
       roll: run((ev, t) => rollMine(t.dataset.actor)),
       rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollAbsent: run(() => rollForAbsent()),
-      flashCamp: run(() => requestActivitiesWithFlash("camp")),
       autoWatches: run(() => autoAssignWatches()),
       shelterFire: run(async () => {
         const w = game.settings.get(MODULE_ID, "state")?.weather ?? {};
@@ -221,7 +219,6 @@ export class CampApp extends ApplicationV2 {
     }
     const buttons = [];
     if (gm && open) {
-      if (flashAPI()) buttons.push(xpBtn({ action: "flashCamp", icon: "fa-solid fa-bolt", label: loc("Save.RollFlash"), tip: loc("Tip.flashCamp") }));
       if (shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() })) buttons.push(xpBtn({ action: "shelterFire", icon: "fa-solid fa-tent", label: loc("Camp.ShelterFire.Button"), tip: loc("Camp.ShelterFire.Tooltip", { n: getReserve().tinderbox ?? 0, mg: isMeatgrinder() ? loc("Camp.ShelterFire.MeatgrinderTag") : "" }) }));
       buttons.push(xpBtn({ action: "rollAbsent", icon: "fa-solid fa-user-slash", label: loc("Camp.RollAbsent"), tip: loc("Tip.rollAbsent") }));
       buttons.push(xpBtn({ action: "resolve", icon: "fa-solid fa-fire", label: loc("Panel.ResolveCamp"), tip: loc("Tip.resolveCamp"), primary: true }));

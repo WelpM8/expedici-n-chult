@@ -78,7 +78,7 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   // Con la 3.9 o posterior, además, las enfermedades se tratan en su clínica.
   out.push(row("hg", "info", { on: !active("heridas-graves") ? loc("Diag.no") : hgCare() ? loc("Diag.hgCare") : loc("Diag.hgOld") }));
   out.push(row("aa", "info", { on: active(AA) ? loc("Diag.aaOn") : loc("Diag.no") }));
-  out.push(row("ftb", "info", { on: active(FTB) ? loc("Diag.ftbOn") : loc("Diag.no") }));
+  out.push(row("ftb", "info", { on: active(FTB) ? loc("Diag.ftbIdle") : loc("Diag.no") }));
   out.push(row("calendar", "info", { on: calendarOn() ? loc("Diag.yes") : loc("Diag.no") }));
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));
   return out;

@@ -812,7 +812,6 @@
       "Remedy": "+1d4 from the remedy",
       "AdvantageTreated": "with advantage (treated in the clinic)",
       "AdvantageNursed": "with advantage (last night's care)",
-      "RollFlash": "Request via Flash",
       "smoke": "Ash and smoke",
       "RollPending": "Roll the rest",
       "Resolve": "Resolve",
@@ -1487,8 +1486,6 @@
       "castEnhance": "Cast Enhance Ability on the chosen companion.",
       "encounterGen": "Filtered encounter generator (testing or extra encounters)",
       "careTools": "Fix by hand the stage, treatment and remedy of each patient.",
-      "flashCamp": "Request pending camp rolls from players via Flash Token Bar",
-      "flashMarch": "Request pending march rolls from players via Flash Token Bar",
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
       "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
@@ -1623,7 +1620,8 @@
       "aa": "Expanded Weapons & Armor",
       "aaOn": "active (Chult caches & loot integrated)",
       "ftb": "Flash Token Bar 5e",
-      "ftbOn": "active (save requests integrated)"
+      "ftbOn": "active (save requests integrated)",
+      "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)"
     },
     "Route": {
       "Label": "Destination",

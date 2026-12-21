@@ -812,7 +812,6 @@
       "Remedy": "+1d4 del remedio",
       "AdvantageTreated": "con ventaja (tratada en la clínica)",
       "AdvantageNursed": "con ventaja (cuidados de anoche)",
-      "RollFlash": "Pedir con Flash",
       "smoke": "Ceniza y humo",
       "RollPending": "Tirar las que faltan",
       "Resolve": "Resolver",
@@ -1487,8 +1486,6 @@
       "castEnhance": "Lanza Potenciar característica sobre el compañero elegido.",
       "encounterGen": "Generador de encuentros con filtro (pruebas o encuentros extra)",
       "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo.",
-      "flashCamp": "Pide las tiradas de campamento pendientes a los jugadores con Flash Token Bar",
-      "flashMarch": "Pide las tiradas de marcha pendientes a los jugadores con Flash Token Bar",
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
       "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
@@ -1623,7 +1620,8 @@
       "aa": "Armas y Armaduras Ampliadas",
       "aaOn": "activo (alijos y botín de Chult integrados)",
       "ftb": "Flash Token Bar 5e",
-      "ftbOn": "activo (peticiones de salvación integradas)"
+      "ftbOn": "activo (peticiones de salvación integradas)",
+      "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)"
     },
     "Route": {
       "Label": "Destino",
