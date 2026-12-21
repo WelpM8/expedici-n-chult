@@ -52,6 +52,7 @@ import { getRules, getSetting, isHamundMeatgrinder, setSetting } from "../settin
 import { members } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
 
+import { xpChip, xpPlaque } from "../ui.mjs";
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const norm = (s) => String(s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -85,10 +86,10 @@ function herbDetailsHtml(h) {
 export class HamundApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-hamund",
-    classes: ["expedicion", "exp-hamund-app"],
+    classes: ["expedicion", "exp-hamund-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.Hamund.Title", icon: "fa-solid fa-seedling", resizable: true },
-    position: { width: 650, height: 580 },
+    position: { width: 760, height: 660 },
     actions: {
       switchTab: function (_ev, t) { this.tab = t.dataset.tab; this.render(); },
       forageRoll: async function () { await this._doForage(); },
@@ -166,7 +167,7 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml("herb")}
           <div>
-            <strong>${esc(h.name)}</strong> <em>(${esc(h.en)})</em> · <small>${esc(loc(`Hamund.Biome.${h.env}`))} · ${h.price} po${h.prep ? " · Prep." : ""}</small>
+            <strong>${esc(h.name)}</strong> <em>(${esc(h.en)})</em> · <small>${esc(loc(`Hamund.Biome.${h.env}`))} · ${esc(loc("HamundUI.Gp", { n: h.price }))}${h.prep ? ` · ${esc(loc("HamundUI.Prep"))}` : ""}</small>
             ${herbDetailsHtml(h)}
           </div>
         </div>
@@ -186,7 +187,7 @@ export class HamundApp extends ApplicationV2 {
               ${herbDetailsHtml(h)}
             </div>
           </div>
-          <button type="button" class="exp-btn exp-mini" data-action="buyHerb" data-herb-id="${esc(h.id)}"><i class="fa-solid fa-coins"></i> ${price} po</button>
+          <button type="button" class="exp-btn exp-mini" data-action="buyHerb" data-herb-id="${esc(h.id)}"><i class="fa-solid fa-coins"></i> ${esc(loc("HamundUI.Gp", { n: price }))}</button>
         </li>`;
     }).join("");
   }
@@ -210,7 +211,7 @@ export class HamundApp extends ApplicationV2 {
       }).join(", ");
       const complex = r.rarity === "rare" || r.rarity === "veryRare" || r.rarity === "legendary";
       const missingTip = match.missing.length ? `${loc("Hamund.MP.Missing")}: ${match.missing.join(", ")}` : "";
-      const dcText = r.saveDC ? ` (CD ${r.saveDC + (isHamundMeatgrinder() ? 2 : 0)})` : "";
+      const dcText = r.saveDC ? ` (${loc("HamundUI.DC", { n: r.saveDC + (isHamundMeatgrinder() ? 2 : 0) })})` : "";
       return `<li class="exp-hamund-item">
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml(r.id === "mpLuckyCat" || r.id === "mpPoison" ? "kit" : "tincture")}
@@ -247,7 +248,7 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-head-row">
           ${iconBadgeHtml(x.id === "hmAntidoteKit" ? "kit" : "hm")}
           <div>
-            <strong>${esc(x.name)}</strong> <em>(${esc(x.enName)})</em> · <small>${x.price} po${x.uses > 1 ? ` · ${x.uses} usos` : ""}</small>
+            <strong>${esc(x.name)}</strong> <em>(${esc(x.enName)})</em> · <small>${esc(loc("HamundUI.Gp", { n: x.price }))}${x.uses > 1 ? ` · ${esc(loc("HamundUI.Uses", { n: x.uses }))}` : ""}</small>
             <div class="exp-hint">${esc(x.summary)}</div>
             <details class="exp-hamund-more">
               <summary>${esc(loc("Hamund.ReadFull"))}</summary>
@@ -259,9 +260,9 @@ export class HamundApp extends ApplicationV2 {
         </div>
         <div class="exp-hamund-actions">
           ${owned ? `<button type="button" class="exp-btn exp-mini" data-action="useHm" data-item-id="${esc(owned.id)}">${esc(loc("Hamund.UseBtn"))}</button>` : ""}
-          <button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-mortar-pestle"></i> ${this.useMedHerbs ? `${Math.max(1, Math.ceil(x.price / 5))} lb` : `${x.price} po`}</button>
+          <button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-mortar-pestle"></i> ${this.useMedHerbs ? `${Math.max(1, Math.ceil(x.price / 5))} lb` : `${esc(loc("HamundUI.Gp", { n: x.price }))}`}</button>
           ${apoth ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-batch="1" title="${esc(loc("Hamund.BatchHint"))}">×2</button>` : ""}
-          ${codex && x.price <= 50 ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-codex="1" title="${esc(loc("Hamund.CodexHint"))}">${codexPrice} po</button>` : ""}
+          ${codex && x.price <= 50 ? `<button type="button" class="exp-btn exp-mini" data-action="craftHm" data-hm-id="${esc(x.id)}" data-codex="1" title="${esc(loc("Hamund.CodexHint"))}">${esc(loc("HamundUI.Gp", { n: codexPrice }))}</button>` : ""}
           ${gm ? `<button type="button" class="exp-btn exp-mini" data-action="giveHm" data-hm-id="${esc(x.id)}"><i class="fa-solid fa-plus"></i> ${esc(loc("Hamund.GiveBtn"))}</button>` : ""}
         </div>
       </li>`;
@@ -277,8 +278,9 @@ export class HamundApp extends ApplicationV2 {
 
     const gm = !!game.user?.isGM;
     if (!gm && this.tab === "shop") this.tab = "use";
+    const TAB_ICONS = { forage: "fa-leaf", use: "fa-flask", apothecary: "fa-mortar-pestle", medica: "fa-book-medical", shop: "fa-store", catalog: "fa-book-open" };
     const tabs = ["forage", "use", "apothecary", "medica", ...(gm ? ["shop"] : []), "catalog"].map(t =>
-      `<button type="button" class="exp-btn ${this.tab === t ? "is-active" : ""}" data-action="switchTab" data-tab="${t}">${esc(loc(`Hamund.Tab.${t}`))}</button>`
+      `<button type="button" class="xp-subtab${this.tab === t ? " is-active" : ""}" role="tab" aria-selected="${this.tab === t}" data-action="switchTab" data-tab="${t}"><i class="fa-solid ${TAB_ICONS[t]}" inert></i><span>${esc(loc(`Hamund.Tab.${t}`))}</span></button>`
     ).join("");
 
     let body = "";
@@ -322,7 +324,7 @@ export class HamundApp extends ApplicationV2 {
             <div class="exp-hamund-head-row">
               ${iconBadgeHtml(isTinc ? "tincture" : "herb")}
               <div>
-                <strong>${esc(i.name)}</strong> <small>(×${qty}${usesLeft > 1 ? `, ${usesLeft} usos` : ""})</small>
+                <strong>${esc(i.name)}</strong> <small>(×${qty}${usesLeft > 1 ? `, ${esc(loc("HamundUI.Uses", { n: usesLeft }))}` : ""})</small>
                 ${spec ? herbDetailsHtml(spec) : ""}
               </div>
             </div>
@@ -338,9 +340,9 @@ export class HamundApp extends ApplicationV2 {
       body = `
         <div class="exp-hamund-status">
           <span><strong>${esc(loc("Hamund.ActiveLabel"))}:</strong> ${active ? `${esc(active.name)} <button type="button" class="exp-btn exp-mini" data-action="clearActive">${esc(loc("Hamund.ClearActive"))}</button>` : esc(loc("Hamund.None"))}</span>
-          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${Number(actor?.system?.currency?.gp ?? 0)} po</span>
-          ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> CD ${toxicityDC(used + 1)}</span>` : ""}
-          ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>Adicción:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
+          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${esc(loc("HamundUI.Gp", { n: Number(actor?.system?.currency?.gp ?? 0) }))}</span>
+          ${toxOn && active ? `<span><strong>${esc(loc("Hamund.NextToxDC"))}:</strong> ${esc(loc("HamundUI.DC", { n: toxicityDC(used + 1) }))}</span>` : ""}
+          ${(() => { const ads = herbStatus(actor).addictions; return ads.length ? `<span><strong>${esc(loc("HamundUI.Addiction"))}:</strong> ${ads.map(a => esc(a.name)).join(", ")}</span>` : ""; })()}
         </div>
         <ul class="exp-hamund-list">${rows}</ul>`;
     } else if (this.tab === "apothecary") {
@@ -353,9 +355,9 @@ export class HamundApp extends ApplicationV2 {
         <div class="exp-hamund-status">
           <span><strong>${esc(loc("Hamund.ApothLabel"))}:</strong> ${apoth ? esc(loc("Hamund.Yes")) : esc(loc("Hamund.No"))}</span>
           <span><strong>${esc(loc("Hamund.CodexLabel"))}:</strong> ${codex ? esc(loc("Hamund.Yes")) : esc(loc("Hamund.No"))}</span>
-          <span><strong>${esc(loc("Hamund.ApothDCLabel"))}:</strong> ${dc ? `CD ${dc}` : "—"}</span>
-          <span><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> ${medLbs} lb (${medLbs * 5} po)</span>
-          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${gp} po</span>
+          <span><strong>${esc(loc("Hamund.ApothDCLabel"))}:</strong> ${dc ? esc(loc("HamundUI.DC", { n: dc })) : "—"}</span>
+          <span><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> ${medLbs} lb (${esc(loc("HamundUI.Gp", { n: medLbs * 5 }))})</span>
+          <span><strong>${esc(loc("Hamund.GoldLabel"))}:</strong> ${esc(loc("HamundUI.Gp", { n: gp }))}</span>
         </div>
         <div class="exp-hamund-box">
           <div class="exp-hamund-row">
@@ -406,7 +408,7 @@ export class HamundApp extends ApplicationV2 {
       const gp = Number(actor?.system?.currency?.gp ?? 0);
       body = `
         <div class="exp-hamund-box">
-          <p class="exp-hint">${esc(loc("Hamund.ShopIntro"))} <strong>${gp} po</strong>.</p>
+          <p class="exp-hint">${esc(loc("Hamund.ShopIntro"))} <strong>${esc(loc("HamundUI.Gp", { n: gp }))}</strong>.</p>
           <label class="exp-hamund-check"><input type="checkbox" data-role="harryDiscount"${this.harryDiscount ? " checked" : ""}> ${esc(loc("Hamund.ShopDiscount"))}</label>
         </div>
         <div class="exp-hamund-row">
@@ -427,21 +429,23 @@ export class HamundApp extends ApplicationV2 {
         <ul class="exp-hamund-list" data-role="catalogList">${this._catalogRowsHtml(filtered, gm)}</ul>`;
     }
 
-    return `
-      <div class="exp-hamund">
-        <div class="exp-hamund-head">
-          <label class="exp-hamund-char">${esc(loc("Hamund.Character"))} <select data-role="actor">${actorOpts}</select></label>
-          ${gm ? `<label class="exp-hamund-mg ${isHamundMeatgrinder() ? "is-on" : ""}" title="${esc(loc("Settings.hamundMeatgrinder.Hint"))}"><i class="fa-solid fa-skull"></i> <span>${esc(loc("Hamund.MeatgrinderLabel"))}</span> <select data-role="hamundMg">${["auto", "on", "off"].map(m => `<option value="${m}"${(getSetting("hamundMeatgrinder") ?? "auto") === m ? " selected" : ""}>${esc(loc(`Settings.hamundMeatgrinder.${m}`))}</option>`).join("")}</select></label>` : (isHamundMeatgrinder() ? `<span class="exp-hamund-mg is-on"><i class="fa-solid fa-skull"></i> ${esc(loc("Hamund.MeatgrinderOnBadge"))}</span>` : "")}
-          <div class="exp-hamund-tabs">${tabs}</div>
-        </div>
-        ${body}
-      </div>`;
+    const mgOn = isHamundMeatgrinder();
+    const mgTool = gm
+      ? `<label class="exp-hamund-mg${mgOn ? " is-on" : ""}" data-tooltip="${esc(loc("Settings.hamundMeatgrinder.Hint"))}"><i class="fa-solid fa-skull" inert></i> <span>${esc(loc("Hamund.MeatgrinderLabel"))}</span> <select data-role="hamundMg">${["auto", "on", "off"].map(m => `<option value="${m}"${(getSetting("hamundMeatgrinder") ?? "auto") === m ? " selected" : ""}>${esc(loc(`Settings.hamundMeatgrinder.${m}`))}</option>`).join("")}</select></label>`
+      : "";
+    const plaque = xpPlaque({ title: loc("Hamund.Title"),
+      sub: [`<label class="xp-inline exp-hamund-char"><span>${esc(loc("Hamund.Character"))}</span> <select data-role="actor">${actorOpts}</select></label>`],
+      chips: !gm && mgOn ? xpChip({ icon: "fa-solid fa-skull", label: loc("Hamund.MeatgrinderOnBadge"), tone: "coral" }) : "",
+      tools: mgTool });
+    return `<div class="xp-frame exp-hamund">${plaque}<nav class="xp-subtabs" role="tablist" aria-label="${esc(loc("Hamund.Title"))}">${tabs}</nav>`
+      + `<div class="xp-body exp-hamund-body">${body}</div></div>`;
   }
 
   _replaceHTML(result, content) {
-    const top = content.scrollTop;
+    const scroller = () => content.querySelector(".xp-body") ?? content;
+    const top = scroller().scrollTop;
     content.innerHTML = result;
-    content.scrollTop = top;
+    scroller().scrollTop = top;
     content.querySelector('[data-role="actor"]')?.addEventListener("change", e => { this.actorId = e.target.value; this.render(); });
     content.querySelector('[data-role="hamundMg"]')?.addEventListener("change", async e => { await setSetting("hamundMeatgrinder", e.target.value); this.render(); });
     content.querySelector('[data-role="biome"]')?.addEventListener("change", e => { this.biome = e.target.value; this.render(); });
@@ -467,7 +471,7 @@ export class HamundApp extends ApplicationV2 {
       const hmUl = content.querySelector('[data-role="hmList"]');
       if (hmUl) hmUl.innerHTML = this._hmRowsHtml(this._selectedActor(), !!game.user?.isGM);
     });
-    requestAnimationFrame(() => { content.scrollTop = top; });
+    requestAnimationFrame(() => { scroller().scrollTop = top; });
   }
 
   async _rollSurvival(actor) {
@@ -591,8 +595,8 @@ export class HamundApp extends ApplicationV2 {
     } else if (res.ok) {
       ui.notifications.info(loc("Hamund.UseOk", { name: actor.name, herb: res.name }));
       const notes = [
-        res.addicted ? `<p class="exp-hint"><strong>Adicción:</strong> ${esc(actor.name)} no superó la salvación de CON.</p>` : "",
-        res.hmPoisoned ? `<p class="exp-hint"><strong>Envenenado:</strong> ${esc(actor.name)} falló la salvación de CON CD ${isHamundMeatgrinder() ? 17 : 15}.</p>` : ""
+        res.addicted ? `<p class="exp-hint"><strong>${esc(loc("HamundUI.Addiction"))}:</strong> ${esc(loc("HamundUI.AddictedCard", { name: actor.name }))}</p>` : "",
+        res.hmPoisoned ? `<p class="exp-hint"><strong>${esc(loc("HamundUI.Poisoned"))}:</strong> ${esc(loc("HamundUI.PoisonedCard", { name: actor.name, dc: isHamundMeatgrinder() ? 17 : 15 }))}</p>` : ""
       ].filter(Boolean).join("");
       await postCard(card({ icon: "fa-solid fa-mortar-pestle", kind: "hamund", tone: (res.addicted || res.hmPoisoned) ? "warn" : "good", title: res.name, body: `<p><strong>${esc(actor.name)}</strong>: ${esc(spec?.effect ?? "")}</p>${notes}` }));
     }

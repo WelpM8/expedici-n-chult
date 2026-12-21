@@ -1973,6 +1973,16 @@
         "FilterKnown": "En mi cuaderno"
       },
       "EmptyCatalog": "No se encontraron resultados con ese filtro."
+    },
+    "HamundUI": {
+      "Gp": "{n} po",
+      "Uses": "{n} usos",
+      "DC": "CD {n}",
+      "Addiction": "Adicción",
+      "AddictedCard": "{name} no superó la salvación de CON.",
+      "Poisoned": "Envenenado",
+      "PoisonedCard": "{name} falló la salvación de CON CD {dc}.",
+      "Prep": "Prep."
     }
   }
 }
