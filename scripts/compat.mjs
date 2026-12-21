@@ -64,12 +64,15 @@ export function sharedHerbalism() {
 const apiOf = (id) => (active(id) ? game.modules.get(id).api ?? null : null);
 
 /**
- * Tercer argumento de `rollSkill`, `rollSavingThrow`… con la marca para Inspiración Heroica.
+ * Tercer argumento de `rollSkill`, `rollSavingThrow`… con la marca para Inspiración Heroica: no ofrece «repetir desde
+ * el chat» (lo aplica Expedición), pero sí su pregunta al momento (cambia el dado antes de que Expedición lo lea).
+ * `noPrompt`: tampoco pregunta al momento (la repetición que ya pagó con inspiración la tarjeta).
  * @param {object} [message]  Configuración del mensaje (p. ej. `{ rollMode, data: { flavor } }`).
  */
-export function managedMessage(message = {}) {
+export function managedMessage(message = {}, { noPrompt = false } = {}) {
   const data = message.data ?? {};
-  return { ...message, data: { ...data, flags: { ...(data.flags ?? {}), [IH]: { ...(data.flags?.[IH] ?? {}), managed: MODULE_ID } } } };
+  const ih = { ...(data.flags?.[IH] ?? {}), managed: MODULE_ID, ...(noPrompt ? { noPrompt: true } : {}) };
+  return { ...message, data: { ...data, flags: { ...(data.flags ?? {}), [IH]: ih } } };
 }
 
 /**

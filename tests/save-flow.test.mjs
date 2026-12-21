@@ -50,7 +50,7 @@ function mkActor(id, owner) {
   a.testUserPermission = (u) => u?.isGM || u?.id === owner;
   a.calls = [];
   a.nextTotal = 10;
-  a.rollSavingThrow = async (config, dialog) => { a.calls.push({ config, dialog }); return [{ total: a.nextTotal, options: { advantageMode: config.advantage ? 1 : config.disadvantage ? -1 : 0 } }]; };
+  a.rollSavingThrow = async (config, dialog, message) => { a.calls.push({ config, dialog, message }); return [{ total: a.nextTotal, options: { advantageMode: config.advantage ? 1 : config.disadvantage ? -1 : 0 } }]; };
   return a;
 }
 const ana = mkActor("ana", "u1"), beto = mkActor("beto", "u2");
@@ -112,6 +112,10 @@ ana.nextTotal = dc + 1;
 await S.rerollSave(msg.id, 0);
 assert.equal(ana.system.attributes.inspiration, false, "gastada");
 assert.equal(ana.calls.at(-1).dialog.configure, false, "la repetición no abre el cuadro");
+const ihFlags = (call) => call.message?.data?.flags?.["inspiracion-heroica"] ?? {};
+assert.equal(ihFlags(ana.calls.at(-1)).noPrompt, true, "Inspiración Heroica no vuelve a preguntar en la repetición");
+assert.equal(ihFlags(ana.calls[0]).noPrompt, undefined, "en la tirada normal sí puede preguntar");
+assert.equal(ihFlags(ana.calls[0]).managed, "expedicion-chult");
 r = rows(msg)[0];
 assert.equal(r.total, dc + 1 + 2, "la nueva tirada más lo añadido"); assert.equal(r.success, true); assert.equal(r.rerolls, 1);
 

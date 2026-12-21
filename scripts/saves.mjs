@@ -279,9 +279,9 @@ function rollConfig(spec, mode = null) {
   return config;
 }
 
-async function rollWith(actor, spec, { configure, mode = null, flavor }) {
+async function rollWith(actor, spec, { configure, mode = null, flavor, noPrompt = false }) {
   const fn = spec.check ? "rollAbilityCheck" : "rollSavingThrow";
-  const rolls = await actor[fn](rollConfig(spec, mode), { configure }, managedMessage({ data: { flavor } }));
+  const rolls = await actor[fn](rollConfig(spec, mode), { configure }, managedMessage({ data: { flavor } }, { noPrompt }));
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!roll || roll.total == null) return null; // cuadro cancelado
   const am = Number(roll.options?.advantageMode);
@@ -331,7 +331,7 @@ export async function rerollSave(messageId, index) {
   if (x.auto) throw new Error(loc("Save.AlreadyResolved"));
   if (inspirationCount(actor) <= 0 || !await spendInspiration(actor)) throw new Error(loc("Save.NoInspiration", { name: actor.name }));
   const spec = saveSpec(x.kind, actor, saveContext());
-  const res = await rollWith(actor, spec, { configure: false, mode: x.mode ?? null, flavor: loc("Save.RerollFlavor", { name: actor.name, kind: loc(`Save.${x.kind}`), dc: x.dc ?? spec.dc }) });
+  const res = await rollWith(actor, spec, { configure: false, mode: x.mode ?? null, noPrompt: true, flavor: loc("Save.RerollFlavor", { name: actor.name, kind: loc(`Save.${x.kind}`), dc: x.dc ?? spec.dc }) });
   if (!res) return null;
   return asGM("saveRerolled", { messageId, index, total: res.total });
 }
