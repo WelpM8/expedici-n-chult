@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.43.0": [
+    "<strong>Salvaciones en una sola tarjeta (sin Flash):</strong> al salir, a cada jugador conectado se le abre el cuadro de salvación de dnd5e de su personaje (normal, ventaja o desventaja). Si no está, su fila espera con el botón <em>Tirar</em> para el DJ o para quien tenga permiso; el DJ tiene además <em>Tirar las que faltan</em>, de golpe.",
+    "<strong>Retocar antes de aplicar:</strong> tirar ya no aplica nada. Hasta que el DJ pulse <em>Resolver</em>, cada uno puede <em>Añadir</em> un dado o un número a su tirada (inspiración bárdica, una habilidad, una dote) o <em>Repetir</em> gastando inspiración (Inspiración Heroica, So Inspired o la de dnd5e). Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día.",
+    "Desaparece el ajuste <em>Flash Token Bar automático en salvaciones</em> (generaba una segunda tirada). Flash sigue en las pruebas del campamento y de la marcha."
+  ],
   "1.42.1": [
     "<strong>Salvaciones del campamento con Flash Token Bar:</strong> el resultado se recoge también cuando el DJ tira en local por jugadores desconectados (antes podía perderse: la tarjeta no se cerraba y no se ponía el cansancio). Nunca se aplica dos veces.",
     "<strong>El cansancio de la noche se queda:</strong> lo que se gana en el campamento o de noche (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades) no se quita con el descanso largo de esa misma noche.",

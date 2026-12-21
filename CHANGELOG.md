@@ -1,3 +1,10 @@
+## 1.43.0 — Salvaciones en una sola tarjeta, con retoques y «Resolver»
+
+- **`saves.mjs`:** la tarjeta (`savesHTML`, ahora exportada) tiene filas sin tirar, tiradas (`rolled`, por resolver: `base`, `adds`, `rerolls`, `mode`, `dc`) y resueltas (`done`). `requestSaves` manda a cada jugador conectado dueño (`promptSaves`, por socket) el cuadro de dnd5e de sus filas; lo automático sale ya tirado. `rollSave` apunta sin aplicar (`saveRolled`); `addToSave` (dado o número con motivo, lo ve el chat, `saveAdjust`), `rerollSave` (gasta inspiración, misma ventaja o desventaja, sin cuadro, `saveRerolled`), `rollPending` (DM, de golpe y sin cuadro), `resolveSaves` (DM, aplica una vez: cansancio, enfermedad, `saveResolved`) y `resolvePendingSaves` (al amanecer y al empezar el día; avisa de lo que nadie tiró). Todo lo de una tarjeta va en fila por mensaje. Sin tarjeta, `rollSave` aplica en el momento (`saveResult`).
+- **Fuera Flash de las salvaciones:** se quitan `requestWithFlash`, `flashGroups`, `onFlashRollComplete`, `captureSaveRoll`, el botón *Pedir con Flash* de la tarjeta y el ajuste `flashAuto`. Flash sigue en Campamento y Marcha (pruebas de habilidad).
+- **`compat.mjs`:** `inspirationCount`, `spendInspiration`, `inspirationUser` (Inspiración Heroica, So Inspired o dnd5e, como Heridas Graves).
+- Los botones de cada fila llevan `data-owner-only` (solo los ve quien tiene al personaje y el DJ). Textos `Save.*` y `Tip.card.exp-save-*` nuevos; `Save.SubtitleResolve`. Manual: *La tarjeta de salvaciones*. Prueba nueva `save-flow`; `night-exhaustion` adaptada.
+
 ## 1.42.1 — Salvaciones del campamento, cansancio de la noche y ungüento
 
 - **Salvaciones con Flash (`saves.mjs`):** respaldo con los ganchos de dnd5e `dnd5e.rollSavingThrow` / `dnd5e.rollAbilityCheck` (`captureSaveRoll`): una tirada de Constitución cuya CD coincide con una salvación pendiente de una tarjeta pedida por Flash para ese personaje se manda al DM como su resultado. El gancho de Flash pasa a `onFlashRollComplete()`. `onSaveResult` resuelve en fila por tarjeta (`applySaveResult`), así el segundo aviso de la misma tirada ve la salvación ya hecha y no suma otro cansancio.

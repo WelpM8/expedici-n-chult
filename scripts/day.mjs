@@ -24,6 +24,7 @@ import { currentZone } from "./zones.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
 import { canLongRest, startOfDaySalve } from "./repellent.mjs";
+import { resolvePendingSaves } from "./saves.mjs";
 import { recordDay, statsFromState, writeSummaryPage } from "./summary.mjs";
 
 import { expDialog } from "./ui.mjs";
@@ -270,6 +271,8 @@ async function startDayImpl() {
   requireGM();
   const s = getState();
   if (s.phase !== PHASE.IDLE || s.dawnStep > 0) throw new Error(loc("Errors.dayRunning"));
+  // Las salvaciones del amanecer que quedaron tiradas y sin resolver se resuelven ya.
+  await resolvePendingSaves();
   const zone = currentZone();
   if (!zone) throw new Error(loc("Errors.noParty"));
   if (!s.inPlace && zone.zone !== "ocean" && !actorById(s.plan.navigatorId)) throw new Error(loc("Errors.noNavigator"));
@@ -629,6 +632,8 @@ async function dawnImpl() {
   requireGM();
   const s = getState();
   if (s.phase !== PHASE.NIGHT) throw new Error(loc("Errors.notNight"));
+  // Lo del campamento que quedó tirado y sin resolver se aplica antes del descanso (cansancio de la noche incluido).
+  await resolvePendingSaves();
   const rest = canLongRest(s);
   for (const step of DAWN_STEPS_EXTRA) await step(s);
   const rested = await longRest({ allowed: rest });

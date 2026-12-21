@@ -726,3 +726,14 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
   padding-top: 3px;
   border-top: 1px dashed rgba(127, 127, 127, 0.16);
 }
+
+/* Salvaciones por resolver (1.43.0): resultado provisional, desglose y herramientas de la fila. */
+.exp-save-row .exp-save-status { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
+.exp-save-row.is-rolled { background: rgba(200, 150, 40, 0.08); padding: 4px 6px; border-radius: 4px; }
+.exp-save-row.is-rolled .exp-save-status { grid-column: 1 / -1; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.exp-save-row.is-rolled .exp-save-breakdown { margin-right: auto; text-align: left; }
+.exp-result.is-pending em { font-style: normal; font-size: 10px; opacity: 0.75; margin-left: 2px; text-transform: lowercase; }
+.exp-save-breakdown { font-size: 10px; color: var(--exp-muted); text-align: right; }
+.exp-save-tools { display: inline-flex; gap: 4px; }
+.exp-quick { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.exp-form label { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; }

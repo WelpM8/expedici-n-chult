@@ -23,7 +23,6 @@ export function registerSettings() {
     choices: opts("mode", ["auto", "step"]), default: "auto" });
   reg("navRoll", { name: "EXP.Settings.navRoll.Name", hint: "EXP.Settings.navRoll.Hint", config: true, type: String,
     choices: opts("navRoll", ["gm", "player"]), default: "gm" });
-  reg("flashAuto", { name: "EXP.Settings.flashAuto.Name", hint: "EXP.Settings.flashAuto.Hint", config: true, type: Boolean, default: false });
   reg("useNewTables", { name: "EXP.Settings.useNewTables.Name", hint: "EXP.Settings.useNewTables.Hint", config: true, type: Boolean, default: true });
   reg("featsAuto", { name: "EXP.Settings.featsAuto.Name", hint: "EXP.Settings.featsAuto.Hint", config: true, type: Boolean, default: true });
   reg("incenseRest", { name: "EXP.Settings.incenseRest.Name", hint: "EXP.Settings.incenseRest.Hint", config: true, type: Boolean, default: true });

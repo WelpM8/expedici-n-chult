@@ -284,6 +284,12 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Agua sin hervir:")} beberla sin hervir ni purificar expone a parásitos / sanguijuelas.`,
       `${B("Enfermedades de Chult:")} mal de los temblores, bruma loca y sanguijuelas de garganta con seguimiento automático de días y curación.`
     ])
+    + H2("fa-solid fa-dice-d20", "La tarjeta de salvaciones")
+    + UL([
+      `${B("Una sola tarjeta:")} al salir, a cada jugador conectado se le abre el cuadro de salvación de dnd5e de su personaje (normal, ventaja o desventaja, con la CD y la ventaja o desventaja que toque ya marcada). Si no aparece o el jugador no está, su fila espera con el botón ${btn("Tirar")}: lo puede pulsar el DJ o cualquiera con permiso sobre la ficha.`,
+      `${B("Tirar no aplica nada:")} la fila queda ${B("por resolver")} con su resultado. Mientras tanto, quien lleva al personaje puede ${btn("Añadir")} un dado o un número (inspiración bárdica, una habilidad, una dote) o ${btn("Repetir")} gastando inspiración (Inspiración Heroica, So Inspired o la de dnd5e): vale la nueva más lo añadido.`,
+      `${B("El DJ")} tiene ${btn("Tirar las que faltan")} (de golpe, sin cuadro, para quien no esté) y ${btn("Resolver")}, que aplica todo lo tirado: cansancio, enfermedades, fases. Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día; si queda algo sin tirar, avisa.`
+    ])
     + H2("fa-solid fa-virus", "Enfermedades de la selva (por fases)")
     + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de cansancio, y desde la fase 3 el descanso no quita el cansancio. Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
     + T(["Enfermedad", "CD", "Contagio", "Fases"], [

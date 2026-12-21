@@ -4,11 +4,12 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
-import { asGM, isAuthority, register } from "./socket.mjs";
-import { flashAPI, managedMessage } from "./compat.mjs";
+import { getRules, isMeatgrinder } from "./settings.mjs";
+import { asGM, emit, isAuthority, register } from "./socket.mjs";
+import { inspirationCount, managedMessage, spendInspiration } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
+import { expDialog } from "./ui.mjs";
 import { getDay, members } from "./toa.mjs";
 import { JUNGLE_DISEASES, JUNGLE_KEYS, nextStage } from "./data/diseases.mjs";
 
@@ -155,26 +156,65 @@ export function saveOutcome(x, actor = game.actors?.get?.(x.actorId)) {
   return x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
 }
 
-function savesHTML(saves) {
-  const rows = saves.map((x, i) => {
-    const actor = game.actors.get(x.actorId);
-    const outcome = x.done ? (x.outcome ?? saveOutcome(x, actor)) : "";
-    const status = x.done
-      ? `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}${outcome ? ` · ${esc(outcome)}` : ""}</span>`
-      : `<button type="button" class="exp-btn exp-mini" data-action="exp-save" data-index="${i}" data-actor="${x.actorId}" data-kind="${x.kind}" data-tooltip="${esc(loc("Tip.card.exp-save"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
-    return `<li class="exp-save-row"><span class="exp-name">${esc(actor?.name ?? "—")}</span><span class="exp-save-kind"><strong>${esc(loc(`Save.${x.kind}`))}</strong><small>${esc(x.label)}</small></span>${status}</li>`;
-  }).join("");
-  const pending = saves.some(x => !x.done);
-  return card({ icon: "fa-solid fa-heart-pulse", kind: "saves", tone: "danger", title: loc("Save.Title"), subtitle: loc("Save.Subtitle"),
-    body: `<ul class="exp-saves">${rows}</ul>`,
-    buttons: pending ? [
-      { action: "exp-save-all", label: loc("Save.RollAll"), icon: "fa-solid fa-dice", gmOnly: true },
-      ...(flashAPI() ? [{ action: "exp-save-flash", label: loc("Save.RollFlash"), icon: "fa-solid fa-bolt", gmOnly: true }] : [])
-    ] : [] });
+const sumAdds = (x) => (x.adds ?? []).reduce((n, a) => n + (Number(a.value) || 0), 0);
+const ownerOnly = (x, i) => `data-index="${i}" data-actor="${x.actorId}" data-kind="${x.kind}" data-owner-only`;
+
+/** Desglose de una tirada retocada: «11 + 1d6 (4)». */
+function breakdown(x) {
+  if (!x.adds?.length && !x.rerolls) return "";
+  const parts = [String(x.base ?? "—"), ...x.adds.map(a => `${a.value >= 0 ? "+" : "−"} ${esc(a.reason || a.formula)} (${Math.abs(a.value)})`)];
+  return `<small class="exp-save-breakdown">${parts.join(" ")}${x.rerolls ? ` · <i class="fa-solid fa-star" inert></i> ${esc(loc("Save.Rerolled"))}` : ""}</small>`;
+}
+
+function rowStatus(x, i, actor) {
+  if (x.done) {
+    const outcome = x.outcome ?? saveOutcome(x, actor);
+    return `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"}"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}${outcome ? ` · ${esc(outcome)}` : ""}</span>${breakdown(x)}`;
+  }
+  if (x.rolled) {
+    const outcome = saveOutcome(x, actor);
+    const tools = x.auto ? "" : `<span class="exp-save-tools">`
+      + `<button type="button" class="exp-btn exp-mini" data-action="exp-save-add" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save-add"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("Save.Add"))}</button>`
+      + `<button type="button" class="exp-btn exp-mini" data-action="exp-save-reroll" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save-reroll"))}"><i class="fa-solid fa-star"></i> ${esc(loc("Save.Reroll"))}</button></span>`;
+    return `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"} is-pending"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}`
+      + `${outcome ? ` · ${esc(outcome)}` : ""} <em>${esc(loc("Save.AwaitResolve"))}</em></span>${breakdown(x)}${tools}`;
+  }
+  return `<button type="button" class="exp-btn exp-mini" data-action="exp-save" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
 }
 
 /**
- * Publica la tarjeta con las salvaciones pendientes. Omite a quien no la necesita.
+ * Tarjeta de salvaciones (1.43.0): cada fila sin tirar, tirada (se puede retocar) o resuelta. El DJ tira de golpe las
+ * que faltan y resuelve las tiradas; los botones de cada fila solo los ve quien tiene al personaje (y el DJ).
+ */
+export function savesHTML(saves) {
+  const rows = saves.map((x, i) => {
+    const actor = game.actors.get(x.actorId);
+    return `<li class="exp-save-row${x.rolled && !x.done ? " is-rolled" : ""}"><span class="exp-name">${esc(actor?.name ?? "—")}</span><span class="exp-save-kind"><strong>${esc(loc(`Save.${x.kind}`))}</strong><small>${esc(x.label)}</small></span><span class="exp-save-status">${rowStatus(x, i, actor)}</span></li>`;
+  }).join("");
+  const unrolled = saves.some(x => !x.rolled && !x.done);
+  const toResolve = saves.some(x => x.rolled && !x.done);
+  return card({ icon: "fa-solid fa-heart-pulse", kind: "saves", tone: "danger", title: loc("Save.Title"), subtitle: loc("Save.SubtitleResolve"),
+    body: `<ul class="exp-saves">${rows}</ul>`,
+    buttons: [
+      ...(unrolled ? [{ action: "exp-save-pending", label: loc("Save.RollPending"), icon: "fa-solid fa-dice", gmOnly: true }] : []),
+      ...(toResolve ? [{ action: "exp-save-resolve", label: loc("Save.Resolve"), icon: "fa-solid fa-gavel", gmOnly: true }] : [])
+    ] });
+}
+
+/** Jugador conectado que lleva al personaje (el que lo tiene asignado o un dueño), o null. */
+const allUsers = () => {
+  const u = game.users;
+  if (!u) return [];
+  return typeof u[Symbol.iterator] === "function" ? [...u] : (u.contents ?? []);
+};
+function onlineOwner(actor) {
+  const users = allUsers().filter(u => u.active && !u.isGM);
+  return users.find(u => u.character?.id === actor?.id) ?? users.find(u => actor?.testUserPermission?.(u, "OWNER")) ?? null;
+}
+
+/**
+ * Publica la tarjeta con las salvaciones pendientes (omite a quien no la necesita) y a cada jugador conectado le
+ * abre el cuadro de dnd5e de las suyas. Lo automático (éxito o fallo asegurado) sale ya tirado.
  * @param {{actorId: string, kind: string}[]} list
  */
 export async function requestSaves(list, ctx = saveContext()) {
@@ -182,166 +222,249 @@ export async function requestSaves(list, ctx = saveContext()) {
   for (const { actorId, kind } of list) {
     const spec = saveSpec(kind, game.actors.get(actorId), { ...saveContext(), ...ctx });
     if (!spec) continue;
-    saves.push({ actorId, kind, label: specLabel(spec), done: false, success: null, total: null });
+    const auto = spec.auto ? { rolled: true, auto: true, success: spec.auto === "pass" } : { rolled: false, success: null };
+    saves.push({ actorId, kind, label: specLabel(spec), dc: spec.dc, done: false, total: null, base: null, adds: [], rerolls: 0, ...auto });
   }
   if (!saves.length) return null;
   const msg = await postCard(savesHTML(saves), { flags: { kind: "saves", saves } });
-  if (msg && game.user?.isGM && flashAPI()?.requestRoll && getSetting("flashAuto")) {
-    await requestWithFlash(msg);
+  if (msg && game.user?.isGM) {
+    const byUser = new Map();
+    for (const [i, x] of saves.entries()) {
+      if (x.rolled) continue;
+      const user = onlineOwner(game.actors.get(x.actorId));
+      if (!user) continue;
+      if (!byUser.has(user.id)) byUser.set(user.id, []);
+      byUser.get(user.id).push(i);
+    }
+    for (const [userId, indexes] of byUser) emit("promptSaves", { messageId: msg.id, indexes }, userId);
   }
   return msg;
 }
 
-/** Tarjetas de salvaciones recientes (las últimas primero). */
-const recentSaveCards = () => [...(game.messages ?? [])].reverse().slice(0, 30).filter(m => m.flags?.[MODULE_ID]?.flashGroups);
+/** En el cliente del jugador: le abre, una tras otra, las salvaciones suyas de la tarjeta. */
+export async function onPromptSaves({ messageId, indexes = [] } = {}) {
+  // El aviso puede llegar antes que la propia tarjeta: se espera un momento (hasta ~3 s).
+  let message = game.messages.get(messageId);
+  for (let i = 0; !message && i < 30; i++) {
+    await new Promise(r => setTimeout(r, 100));
+    message = game.messages.get(messageId);
+  }
+  const saves = message?.flags?.[MODULE_ID]?.saves ?? [];
+  for (const i of indexes) {
+    const x = saves[i];
+    if (!x || x.rolled || x.done) continue;
+    try { await rollSave(x.actorId, x.kind, { messageId, index: i }); } catch (err) { console.warn(`${MODULE_ID} | salvación`, err); }
+  }
+}
 
-/** Gancho de Flash Token Bar: resultado de una tirada de grupo pedida por la tarjeta (solo lo aplica el DM). */
-export async function onFlashRollComplete(data) {
-  if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return false;
-  const msg = recentSaveCards().find(m => m.flags[MODULE_ID].flashGroups[data.groupRollId]);
-  if (!msg) return false;
-  const grp = msg.flags[MODULE_ID].flashGroups[data.groupRollId];
-  const item = grp.items?.find(it => it.actorId === data.actorId);
-  if (!item) return false;
-  const total = Number(data.total);
-  const success = Number.isFinite(total) ? total >= grp.dc : !!data.success;
-  return onSaveResult({ actorId: data.actorId, kind: grp.kind, success, total: Number.isFinite(total) ? total : null, messageId: msg.id, index: item.index }, game.user.id);
+/** Fila de una tarjeta, comprobando que este usuario puede tocarla. */
+function rowFor(messageId, index, { needRolled = true } = {}) {
+  const message = game.messages.get(messageId);
+  const x = message?.flags?.[MODULE_ID]?.saves?.[index];
+  if (!x) throw new Error(loc("Errors.noMessage"));
+  if (x.done) throw new Error(loc("Save.AlreadyResolved"));
+  if (needRolled && !x.rolled) throw new Error(loc("Save.NotRolled"));
+  const actor = game.actors.get(x.actorId);
+  if (!actor || !(game.user.isGM || actor.testUserPermission?.(game.user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
+  return { message, x, actor };
+}
+
+/** Configuración de la tirada de una salvación (la misma al tirar y al repetir). */
+function rollConfig(spec, mode = null) {
+  const adv = mode == null ? spec.advantage : mode > 0;
+  const dis = mode == null ? spec.disadvantage : mode < 0;
+  const config = { ability: "con", target: spec.dc, advantage: adv || undefined, disadvantage: dis || undefined };
+  // Remedio de la selva: +1d4 (dnd5e lo suma como parte extra de la tirada).
+  if (spec.remedy) config.rolls = [{ parts: ["1d4"] }];
+  return config;
+}
+
+async function rollWith(actor, spec, { configure, mode = null, flavor }) {
+  const fn = spec.check ? "rollAbilityCheck" : "rollSavingThrow";
+  const rolls = await actor[fn](rollConfig(spec, mode), { configure }, managedMessage({ data: { flavor } }));
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  if (!roll || roll.total == null) return null; // cuadro cancelado
+  const am = Number(roll.options?.advantageMode);
+  return { total: Number(roll.total), mode: Number.isFinite(am) ? am : 0 };
 }
 
 /**
- * Respaldo de Flash: una salvación (o prueba) de Constitución tirada con dnd5e cuya CD coincide con una salvación
- * pendiente de una tarjeta pedida por Flash para ese personaje se toma como su resultado. Así no se pierde aunque
- * Flash no avise (el DM tira en local por jugadores desconectados). El DM lo aplica una sola vez.
- * @returns {Promise<boolean>} si era una de la tarjeta
+ * Tira una salvación de la tarjeta (en el cliente de quien la tira) y manda el resultado al DM, que la apunta SIN
+ * aplicarla. `fast`: sin el cuadro de dnd5e (el DJ tirando de golpe). Una fila ya tirada no se vuelve a tirar.
  */
-export async function captureSaveRoll(rolls, { ability, subject } = {}) {
-  if (ability !== "con" || !subject?.id) return false;
-  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
-  const total = Number(roll?.total), target = Number(roll?.options?.target);
-  if (!Number.isFinite(total) || !Number.isFinite(target)) return false;
-  for (const msg of recentSaveCards()) {
-    const flags = msg.flags[MODULE_ID];
-    for (const grp of Object.values(flags.flashGroups)) {
-      if (Number(grp.dc) !== target) continue;
-      const item = grp.items?.find(it => it.actorId === subject.id && !flags.saves?.[it.index]?.done);
-      if (!item) continue;
-      await asGM("saveResult", { actorId: subject.id, kind: grp.kind, success: total >= target, total, messageId: msg.id, index: item.index });
-      return true;
-    }
-  }
-  return false;
-}
-
-/** Tira una salvación (en el cliente del dueño) y manda el resultado al DM. */
-export async function rollSave(actorId, kind, { messageId = null, index = null } = {}) {
+export async function rollSave(actorId, kind, { messageId = null, index = null, fast = false } = {}) {
   const actor = game.actors.get(actorId);
   const spec = saveSpec(kind, actor, saveContext());
   if (!spec) return null;
-  let success, total = null;
-  if (spec.auto) success = spec.auto === "pass";
-  else {
-    const fn = spec.check ? "rollAbilityCheck" : "rollSavingThrow";
-    const config = { ability: "con", target: spec.dc, advantage: spec.advantage || undefined, disadvantage: spec.disadvantage || undefined };
-    // Remedio de la selva: +1d4 (dnd5e lo suma como parte extra de la tirada).
-    if (spec.remedy) config.rolls = [{ parts: ["1d4"] }];
-    const rolls = await actor[fn](
-      config,
-      { configure: true },
-      managedMessage({ data: { flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) } })
-    );
-    const roll = Array.isArray(rolls) ? rolls[0] : rolls;
-    if (!roll || roll.total == null) return null; // diálogo cancelado
-    total = Number(roll.total);
-    success = total >= spec.dc;
+  if (messageId != null) {
+    const x = game.messages.get(messageId)?.flags?.[MODULE_ID]?.saves?.[index];
+    if (x?.rolled || x?.done) return null;
   }
-  const result = { actorId, kind, success, total, dc: spec.dc, messageId, index };
-  await asGM("saveResult", result);
+  let res = { total: null, mode: 0 };
+  if (!spec.auto) {
+    res = await rollWith(actor, spec, { configure: !fast, flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) });
+    if (!res) return null;
+  }
+  const result = { actorId, kind, total: res.total, mode: res.mode, auto: spec.auto ?? null, messageId, index };
+  if (messageId == null) {
+    // Sin tarjeta (tiradas sueltas): se aplica en el momento, como siempre.
+    return asGM("saveResult", { ...result, success: spec.auto ? spec.auto === "pass" : res.total >= spec.dc });
+  }
+  await asGM("saveRolled", result);
   return result;
 }
 
-/**
- * Lado del DM: aplica el resultado una sola vez. Los de una misma tarjeta van en fila: el de Flash y el del gancho
- * de dnd5e pueden llegar a la vez y el segundo tiene que ver ya la salvación hecha.
- */
+/** Añadir a una tirada ya hecha: un dado o un número (inspiración bárdica, una dote…). Lo ve todo el mundo. */
+export async function addToSave(messageId, index, { formula = "", reason = "" } = {}) {
+  const { x, actor } = rowFor(messageId, index);
+  const f = String(formula ?? "").trim();
+  if (!f || !Roll.validate?.(f)) throw new Error(loc("Save.BadFormula"));
+  const roll = await new Roll(f).evaluate();
+  const value = Number(roll.total) || 0;
+  await roll.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: loc("Save.AddFlavor", { name: actor.name, reason: reason || f, kind: loc(`Save.${x.kind}`) }) });
+  return asGM("saveAdjust", { messageId, index, formula: f, value, reason: String(reason ?? "").trim() });
+}
+
+/** Repetir una tirada gastando inspiración: vale la nueva (más lo que ya se le añadió). */
+export async function rerollSave(messageId, index) {
+  const { x, actor } = rowFor(messageId, index);
+  if (x.auto) throw new Error(loc("Save.AlreadyResolved"));
+  if (inspirationCount(actor) <= 0 || !await spendInspiration(actor)) throw new Error(loc("Save.NoInspiration", { name: actor.name }));
+  const spec = saveSpec(x.kind, actor, saveContext());
+  const res = await rollWith(actor, spec, { configure: false, mode: x.mode ?? null, flavor: loc("Save.RerollFlavor", { name: actor.name, kind: loc(`Save.${x.kind}`), dc: x.dc ?? spec.dc }) });
+  if (!res) return null;
+  return asGM("saveRerolled", { messageId, index, total: res.total });
+}
+
+/** DM: tira de golpe (sin cuadro) las salvaciones de la tarjeta que nadie ha tirado. */
+export async function rollPending(message) {
+  const saves = message?.flags?.[MODULE_ID]?.saves ?? [];
+  await Promise.all(saves.map((x, i) => (x.rolled || x.done ? null : rollSave(x.actorId, x.kind, { messageId: message.id, index: i, fast: true }))));
+}
+
+/* -------------------------------------------- */
+/*  Lado del DM                                 */
+/* -------------------------------------------- */
+
+/** Lo de una misma tarjeta va en fila (dos clics a la vez no pisan la tarjeta ni aplican dos veces). */
 const saveQueues = new Map();
-function onSaveResult(payload, from) {
-  const key = payload?.messageId ?? `${payload?.actorId}|${payload?.kind}`;
-  const run = () => applySaveResult(payload, from);
+function serial(key, run) {
   const next = (saveQueues.get(key) ?? Promise.resolve()).then(run, run);
   saveQueues.set(key, next.catch(() => null));
   return next;
 }
 
-async function applySaveResult({ actorId, kind, success, total, messageId, index }, from) {
-  const actor = game.actors.get(actorId);
+function checkOwner(actor, from) {
   const user = game.users.get(from);
   if (!actor || !(user?.isGM || actor.testUserPermission(user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
-  const message = messageId ? game.messages.get(messageId) : null;
-  if (message) {
-    const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
-    const i = index ?? saves.findIndex(x => x.actorId === actorId && x.kind === kind && !x.done);
-    if (i < 0 || saves[i]?.done) return false;
-    // La fase a la que pasa se calcula ya (antes de aplicarla) para que la tarjeta la diga.
-    const dc = saveSpec(kind, actor, saveContext())?.dc ?? null;
-    Object.assign(saves[i], { done: true, success, total, dc });
-    saves[i].outcome = saveOutcome(saves[i], actor);
+}
+
+/** Cambia una fila de la tarjeta (en fila) y la vuelve a pintar. `fn(x, actor)` devuelve false para no tocarla. */
+function editRow({ messageId, index }, from, fn) {
+  return serial(messageId, async () => {
+    const message = game.messages.get(messageId);
+    const saves = foundry.utils.deepClone(message?.flags?.[MODULE_ID]?.saves ?? []);
+    const x = saves[index];
+    if (!x || x.done) return false;
+    const actor = game.actors.get(x.actorId);
+    checkOwner(actor, from);
+    if (fn(x, actor) === false) return false;
+    const dc = Number(x.dc) || saveSpec(x.kind, actor, saveContext())?.dc || 0;
+    if (!x.auto && x.base != null) { x.total = x.base + sumAdds(x); x.success = x.total >= dc; }
     await message.update({ content: savesHTML(saves), [`flags.${MODULE_ID}.saves`]: saves });
-  }
+    return true;
+  });
+}
+
+const onSaveRolled = (p, from) => editRow(p, from, (x) => {
+  if (x.rolled) return false;
+  x.rolled = true;
+  if (p.auto) { x.auto = true; x.success = p.auto === "pass"; return true; }
+  x.base = Number(p.total); x.mode = Number(p.mode) || 0;
+  return true;
+});
+const onSaveAdjust = (p, from) => editRow(p, from, (x) => {
+  if (!x.rolled || x.auto) return false;
+  x.adds = [...(x.adds ?? []), { formula: p.formula, value: Number(p.value) || 0, reason: p.reason ?? "" }];
+  return true;
+});
+const onSaveRerolled = (p, from) => editRow(p, from, (x) => {
+  if (!x.rolled || x.auto) return false;
+  x.base = Number(p.total); x.rerolls = (x.rerolls ?? 0) + 1;
+  return true;
+});
+
+/** Aplica lo que trae una salvación (cansancio, enfermedad, avisos y diario). */
+async function applyEffects(actor, kind, success, total) {
   await log("save", loc(success ? "Log.saveOk" : "Log.saveFail", { name: actor.name, kind: loc(`Save.${kind}`), total: total ?? "—" }));
   if (!success && EXHAUSTION_KINDS.includes(kind)) await addExhaustion(actor, 1, kind);
   if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
   Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: saveSpec(kind, actor, saveContext())?.dc ?? null });
+}
+
+/** DM: resuelve las salvaciones tiradas de la tarjeta (una sola vez cada una). Devuelve cuántas. */
+export function resolveSaves(message) {
+  if (!message) return Promise.resolve(0);
+  return serial(message.id, async () => {
+    const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
+    const todo = [];
+    for (const x of saves) {
+      if (!x.rolled || x.done) continue;
+      const actor = game.actors.get(x.actorId);
+      // La fase a la que pasa se calcula ya (antes de aplicarla) para que la tarjeta la diga.
+      x.outcome = saveOutcome(x, actor);
+      x.done = true;
+      if (actor) todo.push({ actor, x });
+    }
+    if (!todo.length) return 0;
+    await message.update({ content: savesHTML(saves), [`flags.${MODULE_ID}.saves`]: saves });
+    for (const { actor, x } of todo) await applyEffects(actor, x.kind, !!x.success, x.total);
+    return todo.length;
+  });
+}
+
+/**
+ * DM, al amanecer y al empezar el día: resuelve lo que quedó tirado y sin resolver en las tarjetas recientes, para que
+ * no se pierda; lo que nadie tiró se queda (y se avisa).
+ * @returns {Promise<{resolved: number, unrolled: number}>}
+ */
+export async function resolvePendingSaves() {
+  let resolved = 0, unrolled = 0;
+  const recent = [...(game.messages ?? [])].reverse().slice(0, 60).filter(m => Array.isArray(m.flags?.[MODULE_ID]?.saves));
+  for (const m of recent) {
+    const saves = m.flags[MODULE_ID].saves;
+    unrolled += saves.filter(x => !x.rolled && !x.done).length;
+    if (saves.some(x => x.rolled && !x.done)) resolved += await resolveSaves(m);
+  }
+  if (unrolled) ui.notifications?.warn?.(loc("Save.UnrolledWarn", { n: unrolled }));
+  return { resolved, unrolled };
+}
+
+/** Tiradas sueltas (sin tarjeta): se aplican en el momento. */
+async function onSaveResult({ actorId, kind, success, total }, from) {
+  const actor = game.actors.get(actorId);
+  checkOwner(actor, from);
+  await applyEffects(actor, kind, !!success, total);
   return true;
 }
 
-/** Pide las salvaciones pendientes de la tarjeta a través de Flash Token Bar 5e. */
-async function requestWithFlash(message) {
-  const api = flashAPI();
-  if (!api?.requestRoll) return rollAll(message);
-  const saves = foundry.utils.deepClone(message.flags?.[MODULE_ID]?.saves ?? []);
-  const ctx = saveContext();
-  const groups = new Map();
-  const flashGroups = { ...(message.flags?.[MODULE_ID]?.flashGroups ?? {}) };
-
-  for (const [i, x] of saves.entries()) {
-    if (x.done) continue;
-    const actor = game.actors.get(x.actorId);
-    const spec = saveSpec(x.kind, actor, ctx);
-    if (!spec) continue;
-    if (spec.auto) {
-      await onSaveResult({ actorId: x.actorId, kind: x.kind, success: spec.auto === "pass", total: null, messageId: message.id, index: i }, game.user.id);
-      continue;
-    }
-    const gKey = `${x.kind}|${spec.dc}|${spec.advantage ? 1 : 0}|${spec.disadvantage ? 1 : 0}|${spec.remedy ? 1 : 0}|${spec.check ? 1 : 0}`;
-    if (!groups.has(gKey)) groups.set(gKey, { kind: x.kind, spec, items: [] });
-    groups.get(gKey).items.push({ actorId: x.actorId, index: i });
-  }
-  if (!groups.size) return;
-
-  for (const g of groups.values()) {
-    const groupRollId = foundry.utils.randomID();
-    flashGroups[groupRollId] = { kind: g.kind, dc: g.spec.dc, items: g.items };
-    await api.requestRoll({
-      requestType: g.spec.check ? "ability" : "savingthrow",
-      rollKey: "con",
-      actorIds: g.items.map(it => it.actorId),
-      dc: g.spec.dc,
-      advantage: g.spec.advantage || undefined,
-      disadvantage: g.spec.disadvantage || undefined,
-      situationalBonus: g.spec.remedy ? "1d4" : undefined,
-      skipRollDialog: false,
-      groupRollId,
-      sendAsRequest: true
-    });
-  }
-  await message.update({ [`flags.${MODULE_ID}.flashGroups`]: flashGroups });
-}
-
-/** Tirar todas las pendientes de una tarjeta (DM). */
-async function rollAll(message) {
-  if (flashAPI()?.requestRoll) return requestWithFlash(message);
-  const saves = message.flags?.[MODULE_ID]?.saves ?? [];
-  for (const [i, x] of saves.entries()) if (!x.done) await rollSave(x.actorId, x.kind, { messageId: message.id, index: i });
+/** Cuadro para añadir a una tirada: fórmula y motivo. */
+async function askAdd(x) {
+  const content = `<div class="exp-form"><label>${esc(loc("Save.AddFormula"))}<input type="text" name="formula" placeholder="1d6" autofocus></label>`
+    + `<div class="exp-quick">${["1d4", "1d6", "1d8", "1d10", "1d12", "+1", "+2", "-1"].map(f => `<button type="button" class="exp-btn exp-mini" data-quick="${f}">${f}</button>`).join("")}</div>`
+    + `<label>${esc(loc("Save.AddReason"))}<input type="text" name="reason" placeholder="${esc(loc("Save.AddReasonHint"))}"></label></div>`;
+  return expDialog("wait", {
+    title: loc("Save.AddTitle", { kind: loc(`Save.${x.kind}`) }), icon: "fa-solid fa-plus", lead: loc("Save.AddLead"), content,
+    render: (_ev, dlg) => {
+      const root = dlg?.element ?? dlg;
+      for (const b of root?.querySelectorAll?.("[data-quick]") ?? []) b.addEventListener("click", () => { root.querySelector("input[name=formula]").value = b.dataset.quick; });
+    },
+    buttons: [
+      { action: "add", label: loc("Save.Add"), icon: "fa-solid fa-plus", default: true,
+        callback: (_ev, button) => ({ formula: button.form.elements.formula.value, reason: button.form.elements.reason.value }) },
+      { action: "cancel", label: loc("Save.Cancel"), icon: "fa-solid fa-xmark" }
+    ]
+  });
 }
 
 /** Tormenta: quien sigue a pie gana 1 nivel y hace la prueba de Constitución CD 10. */
@@ -358,21 +481,28 @@ export async function onStormGo() {
 
 export function initSaves() {
   register("saveResult", onSaveResult);
+  register("saveRolled", onSaveRolled);
+  register("saveAdjust", onSaveAdjust);
+  register("saveRerolled", onSaveRerolled);
+  register("promptSaves", onPromptSaves);
   Hooks.on(`${MODULE_ID}.stormGo`, onStormGo);
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
-    if (action === "exp-save") await rollSave(button.dataset.actor, button.dataset.kind, { messageId: message.id, index: Number(button.dataset.index) });
-    else if (action === "exp-save-all" && game.user.isGM) await rollAll(message);
-    else if (action === "exp-save-flash" && game.user.isGM) await requestWithFlash(message);
+    const index = Number(button?.dataset?.index);
+    try {
+      if (action === "exp-save") await rollSave(button.dataset.actor, button.dataset.kind, { messageId: message.id, index });
+      else if (action === "exp-save-add") {
+        const x = message.flags?.[MODULE_ID]?.saves?.[index];
+        const answer = x ? await askAdd(x) : null;
+        if (answer && typeof answer === "object") await addToSave(message.id, index, answer);
+      } else if (action === "exp-save-reroll") await rerollSave(message.id, index);
+      else if (action === "exp-save-pending" && game.user.isGM) await rollPending(message);
+      else if (action === "exp-save-resolve" && game.user.isGM) await resolveSaves(message);
+    } catch (err) { ui.notifications?.warn?.(err.message); }
   });
-  Hooks.on("flash-rolls-5e.rollComplete", (data) => { onFlashRollComplete(data).catch(err => console.warn(`${MODULE_ID} | Flash`, err)); });
-  // Respaldo: la tirada de dnd5e (en el cliente que tira, también el DM por un jugador desconectado).
-  for (const hook of ["dnd5e.rollSavingThrow", "dnd5e.rollAbilityCheck"]) {
-    Hooks.on(hook, (rolls, data) => { captureSaveRoll(rolls, data).catch(err => console.warn(`${MODULE_ID} | salvación`, err)); });
-  }
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
-    for (const b of root?.querySelectorAll?.('.exp-card [data-action="exp-save"]') ?? []) {
-      if (!game.actors.get(b.dataset.actor)?.isOwner) b.remove();
+    for (const b of root?.querySelectorAll?.(".exp-card [data-owner-only]") ?? []) {
+      if (!game.user.isGM && !game.actors.get(b.dataset.actor)?.isOwner) b.remove();
     }
   });
 }

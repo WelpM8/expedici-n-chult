@@ -1,7 +1,6 @@
 /**
  * 1.42.1: salvaciones del campamento y cansancio.
- * - Las salvaciones pedidas por Flash Token Bar se recogen también con el gancho de dnd5e (`dnd5e.rollSavingThrow` /
- *   `rollAbilityCheck`), por si Flash no avisa (el DJ tira en local por jugadores desconectados). Sin aplicar dos veces.
+ * - Las salvaciones de la tarjeta se apuntan y se aplican una sola vez aunque lleguen a la vez.
  * - El cansancio que se gana en el campamento o de noche (deshidratación, desnutrición, calor, humo, tormenta,
  *   refugio fallido, enfermedades…) no se va con el descanso largo de esa noche.
  * Uso: node tests/night-exhaustion.test.mjs
@@ -25,9 +24,9 @@ globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? ""), mergeObject,
   applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: (B) => B, DialogV2: { wait: async () => null } } } };
 globalThis.CONFIG = { DND5E: {} };
 globalThis.ui = { notifications: { warn() {}, info() {} } };
-const settings = new Map([["expedicion-chult.state", {}], ["dnd-tomb-annihilation.day", 20], ["expedicion-chult.preset", "custom"], ["expedicion-chult.meatgrinder", false], ["expedicion-chult.publicCards", {}], ["expedicion-chult.flashAuto", false]]);
+const settings = new Map([["expedicion-chult.state", {}], ["dnd-tomb-annihilation.day", 20], ["expedicion-chult.preset", "custom"], ["expedicion-chult.meatgrinder", false], ["expedicion-chult.publicCards", {}]]);
 globalThis.game = {
-  user: { id: "gm", isGM: true, isActiveGM: true, targets: new Set() }, users: { activeGM: null, get: (id) => (id === "gm" ? game.user : null), filter: (f) => [game.user].filter(f) },
+  user: { id: "gm", isGM: true, isActiveGM: true, targets: new Set() }, users: { activeGM: null, get: (id) => (id === "gm" ? game.user : null), filter: (f) => [game.user].filter(f), [Symbol.iterator]: function* () { yield game.user; } },
   i18n: { lang: "es", localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d ?? {})}`, has: () => true },
   modules: { get: () => null }, scenes: { get: () => null },
   messages: { get: (id) => messages.find(m => m.id === id) ?? null, [Symbol.iterator]: () => messages[Symbol.iterator](), get contents() { return messages; } },
@@ -76,30 +75,15 @@ await runShelterAndFireCheck({ actor: caro, actors: [caro], weather: { sky: "sto
 assert.equal(caro.system.attributes.exhaustion, 2, "refugio fallido por 5 o más: 2 niveles");
 assert.equal(caro.getFlag("expedicion-chult", "exhaustionNight"), 20);
 
-// 2. Flash pide la salvación; la tirada llega por el gancho de dnd5e (sin el de Flash): se aplica una vez.
+// 2. Tarjeta de salvaciones: tirada a la vez desde dos sitios (doble clic, dos clientes): se apunta y se aplica una vez.
+S.initSaves();
 ana.system.attributes.exhaustion = 0;
-const msg = await ChatMessage.create({ content: "", flags: { "expedicion-chult": {
-  saves: [{ actorId: "ana", kind: "dehydration", done: false }, { actorId: "beto", kind: "dehydration", done: false }],
-  flashGroups: { g1: { kind: "dehydration", dc: 15, items: [{ actorId: "ana", index: 0 }, { actorId: "beto", index: 1 }] } } } } });
-let r = await S.captureSaveRoll([{ total: 9, options: { target: 15 } }], { ability: "con", subject: ana });
-assert.equal(r, true, "recogida");
-assert.equal(ana.system.attributes.exhaustion, 1, "falló: +1 de cansancio");
-assert.equal(msg.flags["expedicion-chult"].saves[0].done, true);
-// El gancho de Flash llega después con el mismo resultado: no suma otra vez.
-await S.onFlashRollComplete({ groupRollId: "g1", actorId: "ana", total: 9 });
-assert.equal(ana.system.attributes.exhaustion, 1, "sin doble cansancio");
-// Otra salvación de CON cualquiera (otra CD, otra característica) no se toma por la de la tarjeta.
-assert.equal(await S.captureSaveRoll([{ total: 3, options: { target: 10 } }], { ability: "con", subject: beto }), false);
-assert.equal(await S.captureSaveRoll([{ total: 3, options: { target: 15 } }], { ability: "dex", subject: beto }), false);
-// Las dos llegan a la vez (Flash y dnd5e): una sola vez.
-await Promise.all([S.onFlashRollComplete({ groupRollId: "g1", actorId: "beto", total: 20 }), S.captureSaveRoll([{ total: 20, options: { target: 15 } }], { ability: "con", subject: beto })]);
-assert.equal(beto.system.attributes.exhaustion, 1, "beto la superó: sigue con el de antes");
-const msg2 = await ChatMessage.create({ content: "", flags: { "expedicion-chult": {
-  saves: [{ actorId: "beto", kind: "malnutrition", done: false }],
-  flashGroups: { g2: { kind: "malnutrition", dc: 10, items: [{ actorId: "beto", index: 0 }] } } } } });
-await Promise.all([S.onFlashRollComplete({ groupRollId: "g2", actorId: "beto", total: 4 }), S.captureSaveRoll([{ total: 4, options: { target: 10 } }], { ability: "con", subject: beto })]);
-assert.equal(beto.system.attributes.exhaustion, 2, "falló la desnutrición: +1, una sola vez");
-assert.equal(msg2.flags["expedicion-chult"].saves[0].done, true);
+ana.rollSavingThrow = async () => [{ total: 2, options: { advantageMode: 0 } }];
+const msg = await S.requestSaves([{ actorId: "ana", kind: "dehydration" }]);
+await Promise.all([S.rollSave("ana", "dehydration", { messageId: msg.id, index: 0 }), S.rollSave("ana", "dehydration", { messageId: msg.id, index: 0 })]);
+assert.equal(msg.flags["expedicion-chult"].saves[0].rolled, true);
+await Promise.all([S.resolveSaves(msg), S.resolveSaves(msg)]);
+assert.equal(ana.system.attributes.exhaustion, 1, "falló: +1, una sola vez");
 
 // 3. Ungüento repelente al empezar el día: con ungüento en la reserva, la ventana sale también en modo automático
 // (se elige quién se lo pone); sin ungüento, aviso al DJ de que hoy nadie va protegido.

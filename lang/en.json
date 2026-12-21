@@ -65,10 +65,6 @@
         "Name": "Camp feats and traits",
         "Hint": "Chef, Ambrosia and construct Maintenance: treats, short rest food and maintenance with its wear stages. Turn off to handle them by hand."
       },
-      "flashAuto": {
-        "Name": "Auto-send saves via Flash Token Bar",
-        "Hint": "If Flash Token Bar 5e is active, automatically requests expedition saves when the card is posted (without clicking the button)."
-      },
       "sharedHerbalism": {
         "Name": "Use Armería y Botica's Herbalism",
         "Hint": "With Armería y Botica Ampliadas active, the Expedition's herbalism buttons (tools, camp, HUD) open its Herbalism & Apothecary, which already includes Hamund, Medica Plantarum and the Amethyst Dragon flora. Turn it off to use the Expedition's own herbalism."
@@ -779,7 +775,6 @@
       "AutoPass": "succeeds automatically (fire resistance)",
       "PlusExhaustion": "+1 exhaustion",
       "Sick": "sick",
-      "RollAll": "Roll all",
       "Flavor": "{kind} (DC {dc})",
       "shiveringCure": "Shivering sickness (repeat)",
       "leechesCure": "Throat leeches (repeat)",
@@ -802,7 +797,27 @@
       "AdvantageTreated": "with advantage (treated in the clinic)",
       "AdvantageNursed": "with advantage (last night's care)",
       "RollFlash": "Request via Flash",
-      "smoke": "Ash and smoke"
+      "smoke": "Ash and smoke",
+      "RollPending": "Roll the rest",
+      "Resolve": "Resolve",
+      "Add": "Add",
+      "Reroll": "Reroll",
+      "Rerolled": "rerolled with inspiration",
+      "AwaitResolve": "to resolve",
+      "AddTitle": "Add to the roll: {kind}",
+      "AddLead": "A die or a number (Bardic Inspiration, a feature, a feat…). Use a minus sign to subtract.",
+      "AddFormula": "Die or number",
+      "AddReason": "Why (optional)",
+      "AddReasonHint": "Bardic Inspiration, Bless…",
+      "AddFlavor": "{name} adds {reason} to {kind}",
+      "RerollFlavor": "{name} rerolls {kind} with inspiration (DC {dc})",
+      "BadFormula": "That is not a valid die or number (for example 1d6, +2 or -1).",
+      "AlreadyResolved": "This save has already been resolved.",
+      "NotRolled": "Roll this save first.",
+      "NoInspiration": "{name} has no inspiration left.",
+      "UnrolledWarn": "{n} expedition saves are still unrolled: roll them from their card.",
+      "Cancel": "Cancel",
+      "SubtitleResolve": "Each player rolls theirs and can adjust it; the DM resolves the card."
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -1431,9 +1446,12 @@
         "exp-open-cache": "Rolls the cache and shares out what's in it.",
         "exp-open-camp": "Opens your camp window.",
         "exp-save": "Roll this save.",
-        "exp-save-all": "Rolls all pending saves (those of players not connected).",
         "exp-enc-place": "Puts the encounter's creatures, hidden, on the scene you have open, so you can reveal them when they appear.",
-        "exp-ambrosia-divine": "Spend a Channel Divinity use: +2 × cleric level to each diner and cure their diseases."
+        "exp-ambrosia-divine": "Spend a Channel Divinity use: +2 × cleric level to each diner and cure their diseases.",
+        "exp-save-add": "Add a die or a number to this roll before it is resolved (Bardic Inspiration, a feature, a feat…).",
+        "exp-save-reroll": "Spend 1 inspiration to roll again; the new roll counts (plus anything added).",
+        "exp-save-pending": "Rolls at once, without the dialog, the saves nobody has rolled (players who are not here).",
+        "exp-save-resolve": "Applies everything rolled on this card: exhaustion, diseases, stages. Rolls can no longer be changed."
       },
       "undoStep": "The token goes back to the previous hex; rolls already made stay.",
       "diagnostics": "Checks everything is in place and fixes what it can.",

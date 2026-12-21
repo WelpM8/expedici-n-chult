@@ -65,10 +65,6 @@
         "Name": "Dotes y rasgos del campamento",
         "Hint": "Chef, Ambrosía y Mantenimiento de constructo: golosinas, comida del descanso corto y mantenimiento con sus fases de desgaste. Apágalo para llevarlo a mano."
       },
-      "flashAuto": {
-        "Name": "Flash Token Bar automático en salvaciones",
-        "Hint": "Si Flash Token Bar 5e está activo, envía automáticamente las salvaciones de expedición al aparecer la tarjeta (sin pulsar el botón)."
-      },
       "sharedHerbalism": {
         "Name": "Usar el Herbolario de Armería y Botica",
         "Hint": "Con Armería y Botica Ampliadas activa, los botones del Herbolario de Expedición (herramientas, campamento, HUD) abren su Herbolario y Botica, que ya incluye Hamund, Medica Plantarum y la flora de Amethyst Dragon. Desactívalo para usar el herbolario propio de Expedición."
@@ -779,7 +775,6 @@
       "AutoPass": "la supera sola (resistencia al fuego)",
       "PlusExhaustion": "+1 cansancio",
       "Sick": "enfermo",
-      "RollAll": "Tirar todas",
       "Flavor": "{kind} (CD {dc})",
       "shiveringCure": "Mal de los temblores (repetición)",
       "leechesCure": "Sanguijuelas (repetición)",
@@ -802,7 +797,27 @@
       "AdvantageTreated": "con ventaja (tratada en la clínica)",
       "AdvantageNursed": "con ventaja (cuidados de anoche)",
       "RollFlash": "Pedir con Flash",
-      "smoke": "Ceniza y humo"
+      "smoke": "Ceniza y humo",
+      "RollPending": "Tirar las que faltan",
+      "Resolve": "Resolver",
+      "Add": "Añadir",
+      "Reroll": "Repetir",
+      "Rerolled": "repetida con inspiración",
+      "AwaitResolve": "por resolver",
+      "AddTitle": "Añadir a la tirada: {kind}",
+      "AddLead": "Un dado o un número (inspiración bárdica, una habilidad, una dote…). Con signo menos, resta.",
+      "AddFormula": "Dado o número",
+      "AddReason": "Por qué (opcional)",
+      "AddReasonHint": "Inspiración bárdica, Bendición…",
+      "AddFlavor": "{name} añade {reason} a {kind}",
+      "RerollFlavor": "{name} repite {kind} con inspiración (CD {dc})",
+      "BadFormula": "Eso no es un dado o un número válido (por ejemplo 1d6, +2 o -1).",
+      "AlreadyResolved": "Esta salvación ya está resuelta.",
+      "NotRolled": "Primero hay que tirar esta salvación.",
+      "NoInspiration": "A {name} no le queda inspiración.",
+      "UnrolledWarn": "Quedan {n} salvaciones de la expedición sin tirar: tíralas desde su tarjeta.",
+      "Cancel": "Cancelar",
+      "SubtitleResolve": "Cada jugador tira la suya y puede retocarla; el DJ resuelve la tarjeta."
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -1431,9 +1446,12 @@
         "exp-open-cache": "Tira el alijo y reparte lo que hay.",
         "exp-open-camp": "Abre tu ventana de campamento.",
         "exp-save": "Tira esta salvación.",
-        "exp-save-all": "Tira todas las salvaciones pendientes (las de quien no está conectado).",
         "exp-enc-place": "Pone en la escena que tengas abierta las criaturas del encuentro, ocultas, para revelarlas cuando aparezcan.",
-        "exp-ambrosia-divine": "Gasta un uso de Canalizar Divinidad: +2 × nivel de clérigo a cada comensal y cura sus enfermedades."
+        "exp-ambrosia-divine": "Gasta un uso de Canalizar Divinidad: +2 × nivel de clérigo a cada comensal y cura sus enfermedades.",
+        "exp-save-add": "Añade un dado o un número a esta tirada antes de resolverla (inspiración bárdica, una habilidad, una dote…).",
+        "exp-save-reroll": "Gasta 1 de inspiración para volver a tirar; vale la nueva (más lo añadido).",
+        "exp-save-pending": "Tira de golpe, sin cuadro, las salvaciones que nadie ha tirado (jugadores que no están).",
+        "exp-save-resolve": "Aplica todo lo tirado en esta tarjeta: cansancio, enfermedades, fases. Ya no se pueden cambiar las tiradas."
       },
       "undoStep": "El token vuelve al hexágono anterior; las tiradas ya hechas se quedan.",
       "diagnostics": "Comprueba que todo está en su sitio y arregla lo que se pueda.",

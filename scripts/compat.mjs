@@ -118,6 +118,50 @@ export async function awardInspiration(actor, { reason = "", activity = "" } = {
   return true;
 }
 
+/**
+ * Inspiración que le queda a un personaje para repetir una tirada: la de Inspiración Heroica si está, la de So
+ * Inspired (por jugador o compartida) o la de dnd5e (sí o no). Igual que Heridas Graves.
+ */
+export function inspirationCount(actor) {
+  if (!actor) return 0;
+  const ih = apiOf(IH);
+  try {
+    if (ih?.getCount) return Math.max(0, Number(ih.getCount(actor)) || 0);
+    if (active("so-inspired")) {
+      if (game.settings.get("so-inspired", "useSharedInspiration")) return Math.max(0, Number(game.settings.get("so-inspired", "sharedInspiration")) || 0);
+      const user = inspirationUser(actor);
+      return Math.max(0, Number(user?.getFlag?.("so-inspired", "inspirationCount")) || 0);
+    }
+  } catch (err) { console.warn(`${MODULE_ID} | inspiración`, err); return 0; }
+  return actor.system?.attributes?.inspiration ? 1 : 0;
+}
+
+/** Jugador que lleva al personaje: el que lo tiene asignado o, si no, un jugador dueño. */
+export function inspirationUser(actor) {
+  const all = game.users;
+  const users = !all ? [] : typeof all[Symbol.iterator] === "function" ? [...all] : (all.contents ?? []);
+  return users.find(u => u.character?.id === actor?.id) ?? users.find(u => !u.isGM && actor?.testUserPermission?.(u, "OWNER")) ?? null;
+}
+
+/** Gasta 1 inspiración para repetir una tirada. Devuelve true si se gastó. */
+export async function spendInspiration(actor) {
+  if (inspirationCount(actor) <= 0) return false;
+  const ih = apiOf(IH);
+  try {
+    if (ih?.spend) return !!await ih.spend(actor, 1, { reason: "reroll", quiet: true });
+    if (active("so-inspired")) {
+      const fn = game.soInspired?.RemoveInspiration;
+      if (typeof fn === "function") { await fn(inspirationUser(actor) ?? game.user); return true; }
+      return false;
+    }
+    await actor.update({ "system.attributes.inspiration": false });
+    return true;
+  } catch (err) {
+    console.warn(`${MODULE_ID} | inspiración`, err);
+    return false;
+  }
+}
+
 /* -------------------------------------------- */
 /*  Enfermedades sin Midi-QOL                   */
 /* -------------------------------------------- */
