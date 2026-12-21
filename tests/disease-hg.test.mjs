@@ -171,4 +171,28 @@ assert.equal(S.saveSpec("dysenteryCure", ana, { rules }).advantage, false);
 assert.ok(hgLogged.some(e => e.actor === "beto" && e.tone === "bad"), "contagio");
 assert.ok(hgLogged.some(e => e.actor === "ana" && e.tone === "good"), "cura o mejora");
 
+// 10. Objetos de Heridas Graves que cambian las salvaciones contra enfermedades (contagio y la de cada mañana):
+// el Yelmo del Caballero Vampiro da ventaja y el Amuleto de la Quimera, desventaja (puestos y sintonizados).
+{
+  const { detectNeeds } = await imp("needs.mjs");
+  const dora = mkActor("dora");
+  const helm = { name: "Helm of the Vampire Knight", system: { identifier: "helm-vampire-knight", equipped: true, attunement: "required", attuned: true } };
+  const amulet = { name: "Amuleto de la Quimera", system: { identifier: "amulet-of-the-chimera", equipped: true, attunement: "required", attuned: true } };
+  dora.items = [helm];
+  assert.equal(detectNeeds(dora).diseaseAdvantage, true, "yelmo: ventaja");
+  assert.equal(S.saveSpec("dysentery", dora, { rules }).advantage, true, "yelmo: ventaja al contagio");
+  assert.equal(S.saveSpec("shivering", dora, { rules }).advantage, true, "yelmo: ventaja (libro)");
+  await D.applyDisease(dora, "dysentery", { exhaustion: false });
+  assert.equal(S.saveSpec("dysenteryCure", dora, { rules }).advantage, true, "yelmo: ventaja en la de cada mañana");
+  helm.system.attuned = false;
+  assert.equal(detectNeeds(dora).diseaseAdvantage, false, "sin sintonizar no cuenta");
+  dora.items = [amulet];
+  assert.equal(detectNeeds(dora).diseaseDisadvantage, true, "amuleto: desventaja");
+  assert.equal(S.saveSpec("dysentery", dora, { rules }).disadvantage, true, "amuleto: desventaja al contagio");
+  assert.equal(S.saveSpec("dysenteryCure", dora, { rules }).disadvantage, true, "amuleto: desventaja en la de cada mañana");
+  assert.equal(S.saveSpec("mistCure", dora, { rules }).disadvantage, true, "amuleto: también en las del libro");
+  assert.equal(S.saveSpec("dehydration", dora, { rules }).disadvantage, false, "no en las que no son de enfermedad");
+  assert.match(S.specLabel(S.saveSpec("dysentery", dora, { rules })), /Save\.Disadvantage/);
+}
+
 console.log("disease-hg OK");

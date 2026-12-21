@@ -87,6 +87,18 @@ D.onPreRest(beto, {}, { type: "short" });
 beto.system.attributes.hp.value = 15;
 await D.onRestDone(beto, {}, { type: "short" });
 assert.equal(beto.system.attributes.hp.value, 15, "el corto no se toca");
+// Heridas Graves cancela el descanso largo de quien veló al grupo (preRestCompleted → false): no llega restCompleted.
+// Si después se cura, su siguiente descanso largo no debe devolverle los PG de entonces.
+beto.system.attributes.hp.value = 12;
+D.onPreRest(beto, { longRest: true }, { type: "long" });       // enfermo: guarda 12… y HG cancela el descanso
+await D.cureDisease(beto, "malaria");
+assert.equal(D.preventsHealing(beto), false);
+beto.system.attributes.hp.value = 20;
+D.onPreRest(beto, { longRest: true }, { type: "long" });
+beto.system.attributes.hp.value = 40;                          // ya sano: el descanso lo cura
+await D.onRestDone(beto, { longRest: true }, { type: "long" });
+assert.equal(beto.system.attributes.hp.value, 40, "un descanso cancelado no deja PG guardados para el siguiente");
+await D.applyDisease(beto, "malaria", { stage: 3, incubate: false, exhaustion: false });
 
 // 4. Curar con magia: tarjeta para el DM con un botón por enfermedad; «Sanar» las cura todas.
 const lr = { item: { name: "Restablecimiento menor", system: { identifier: "lesser-restoration" } }, actor: caro };

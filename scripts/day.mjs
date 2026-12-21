@@ -603,7 +603,7 @@ async function dawnImpl() {
   // el día nuevo se calcula aquí en vez de leerlo.
   if (game.settings.get("dnd5e", "calendarConfig")?.enabled) await game.time.advance(86400);
   else await setDay(newDay);
-  await resetDay();
+  await resetDay({ day });
   await log("dawn", loc("Log.newDay", { day: newDay }));
   await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never" });
   // Nuevo día: cada uno elige qué hace en la marcha.

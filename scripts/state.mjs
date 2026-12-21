@@ -50,6 +50,7 @@ export function defaultState() {
     plan: { pace: "normal", means: "foot", navigatorId: null, roles: {}, destination: null },
     dawnStep: 0,
     weather: null,
+    weatherHistory: [],
     nav: null,
     hexes: { allowed: 0, moved: 0, path: [] },
     encounters: [],
@@ -99,9 +100,22 @@ export async function log(kind, text, extra = {}) {
 }
 
 /** Nuevo día: conserva el plan, Omu y si alguien cartografió ayer. */
-export async function resetDay() {
+/** Días de clima que se recuerdan (bastan para las rachas de `computeWeatherStreak`, que mira los 5 últimos). */
+export const WEATHER_HISTORY_MAX = 10;
+
+/** Historial con el clima de ese día al final (`{ day, sky, temp }`); el mismo día se sustituye. Sin clima, igual. */
+export function appendWeatherHistory(history, weather, day) {
+  const list = Array.isArray(history) ? history.filter(h => h && h.day !== day) : [];
+  if (!weather?.sky) return Array.isArray(history) ? history : [];
+  list.push({ day, sky: weather.sky, temp: weather.temp ?? "humid" });
+  return list.slice(-WEATHER_HISTORY_MAX);
+}
+
+/** Día nuevo: estado limpio, conservando el plan, Omu, los hexes vistos y el historial del clima (con el de hoy). */
+export async function resetDay({ day = null } = {}) {
   const s = getState();
   const next = defaultState();
   next.plan = s.plan; next.omu = s.omu; next.visitedHexes = s.visitedHexes ?? [];
+  next.weatherHistory = appendWeatherHistory(s.weatherHistory, s.weather, day ?? s.dayStartedAt ?? 0);
   return replaceState(next);
 }

@@ -33,6 +33,12 @@ const RULES = Object.freeze([
   { // Amuleto de salud: no contrae enfermedades.
     ids: ["periapt-of-health"], re: /(periapt of health|(amuleto|talism[aá]n|periapto) de (la )?salud)/i, diseaseImmune: true, equipped: true
   },
+  { // Heridas Graves: Yelmo del Caballero Vampiro (ventaja en salvaciones contra enfermedades).
+    ids: ["helm-vampire-knight"], re: /(helm of the vampire knight|yelmo del caballero vampiro)/i, diseaseAdvantage: true, equipped: true
+  },
+  { // Heridas Graves: Amuleto de la Quimera (desventaja en las salvaciones de Constitución contra enfermedades).
+    ids: ["amulet-of-the-chimera"], re: /(amulet of the chimera|amuleto de la quimera)/i, diseaseDisadvantage: true, equipped: true
+  },
   { // Paladín (Salud divina) y monje (Pureza de cuerpo): inmunes a las enfermedades.
     ids: ["divine-health", "purity-of-body"], re: /(divine health|salud divina|purity of body|pureza (del|de) cuerpo|pureza corporal)/i, diseaseImmune: true
   }
@@ -57,11 +63,11 @@ const worn = (item) => {
 
 /**
  * Lo que se lee de la hoja, sin las correcciones del DJ.
- * @returns {{food: boolean, water: boolean, diseaseImmune: boolean, diseaseAdvantage: boolean, exhaustionImmune: boolean, heatAdapted: boolean, sources: Record<string, string[]>}}
+ * @returns {{food: boolean, water: boolean, diseaseImmune: boolean, diseaseAdvantage: boolean, diseaseDisadvantage: boolean, exhaustionImmune: boolean, heatAdapted: boolean, sources: Record<string, string[]>}}
  */
 export function detectNeeds(actor) {
-  const out = { food: true, water: true, diseaseImmune: false, diseaseAdvantage: false, exhaustionImmune: false, heatAdapted: false, acts: true };
-  const sources = { food: [], water: [], diseaseImmune: [], diseaseAdvantage: [], exhaustionImmune: [], heatAdapted: [], acts: [] };
+  const out = { food: true, water: true, diseaseImmune: false, diseaseAdvantage: false, diseaseDisadvantage: false, exhaustionImmune: false, heatAdapted: false, acts: true };
+  const sources = { food: [], water: [], diseaseImmune: [], diseaseAdvantage: [], diseaseDisadvantage: [], exhaustionImmune: [], heatAdapted: [], acts: [] };
   const mark = (key, value, why) => { out[key] = value; sources[key].push(why); };
   if (!actor) return { ...out, sources };
   const type = creatureType(actor);
@@ -97,7 +103,7 @@ export function detectNeeds(actor) {
     for (const rule of RULES) {
       if (!(rule.ids.includes(id) || rule.re.test(item.name ?? ""))) continue;
       if (rule.equipped && !worn(item)) continue;
-      for (const key of ["food", "water", "diseaseImmune", "diseaseAdvantage"]) if (key in rule) mark(key, rule[key], item.name);
+      for (const key of ["food", "water", "diseaseImmune", "diseaseAdvantage", "diseaseDisadvantage"]) if (key in rule) mark(key, rule[key], item.name);
     }
   }
   return { ...out, sources };

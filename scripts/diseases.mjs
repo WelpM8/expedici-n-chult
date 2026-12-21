@@ -112,9 +112,15 @@ export const preventsHealing = (actor) => diseasesOf(actor).some(k => k === "shi
 const hpBefore = new Map();
 const isLong = (result, config) => (result?.type ?? config?.type) === "long" || !!result?.longRest || !!config?.longRest;
 
-/** Gancho `dnd5e.preRestCompleted`: guarda los PG de quien no debe recuperarlos. */
+/**
+ * Gancho `dnd5e.preRestCompleted`: guarda los PG de quien no debe recuperarlos. Antes borra lo de un descanso anterior
+ * que no llegó a terminar (Heridas Graves cancela el descanso largo de quien veló al grupo, y entonces no hay
+ * `restCompleted`): si no, el siguiente descanso deshacía los PG con un valor viejo aunque ya estuviera sano.
+ */
 export function onPreRest(actor, result, config) {
-  if (actor && isLong(result, config) && preventsHealing(actor)) hpBefore.set(actor.id, Number(actor.system?.attributes?.hp?.value) || 0);
+  if (!actor) return;
+  hpBefore.delete(actor.id);
+  if (isLong(result, config) && preventsHealing(actor)) hpBefore.set(actor.id, Number(actor.system?.attributes?.hp?.value) || 0);
 }
 
 /** Gancho `dnd5e.restCompleted`: deshace los PG ganados (funciona con o sin Rest Recovery). */

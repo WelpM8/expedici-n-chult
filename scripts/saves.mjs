@@ -63,10 +63,12 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     // Tratada en la clínica de Heridas Graves (ventaja) y remedio de la selva (+1d4), sólo en la salvación de cada mañana.
     const treated = cure && isTreated(actor, jungle);
     const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
-    return { kind, ability: "con", dc, advantage: (!cure && !!p.diseaseAdvantage) || nursed || treated || antiplague, disadvantage: false, auto: null, check: false, nursed, treated, remedy };
+    // Ventaja o desventaja «contra enfermedades» (rasgos y objetos): en el contagio y en la salvación de cada mañana.
+    return { kind, ability: "con", dc, advantage: !!p.diseaseAdvantage || nursed || treated || antiplague, disadvantage: !!p.diseaseDisadvantage, auto: null, check: false, nursed, treated, remedy };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   const sick = kind in DISEASE_KINDS && (p.diseaseAdvantage || antiplague);
+  const sickDis = !!p.diseaseDisadvantage;
   switch (kind) {
     case "dehydration":
       if (!p.water || traitHas(actor, "ci", "dehydration")) return null;
@@ -81,14 +83,14 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
       return { ...spec, dc: S.heat + mg + armorDC, disadvantage: armor, auto: p.heatAdapted ? "pass" : null };
     }
     case "storm": return { ...spec, dc: S.storm, check: true };
-    case "leeches": return { ...spec, dc: S.leeches, advantage: sick };
-    case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick };
-    case "mist": return { ...spec, dc: S.mist, advantage: sick };
+    case "leeches": return { ...spec, dc: S.leeches, advantage: sick, disadvantage: sickDis };
+    case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick, disadvantage: sickDis };
+    case "mist": return { ...spec, dc: S.mist, advantage: sick, disadvantage: sickDis };
     case "shiveringCure": case "leechesCure": case "mistCure": {
       const key = kind.slice(0, -4);
       const treated = isTreated(actor, key);
       const remedy = !!actor.getFlag?.(MODULE_ID, `remedy.${key}`);
-      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated || antiplague, treated, remedy };
+      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated || antiplague || !!p.diseaseAdvantage, disadvantage: sickDis, treated, remedy };
     }
     default: return null;
   }
