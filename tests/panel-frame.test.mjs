@@ -30,7 +30,7 @@ for (const [name, extra] of Object.entries(CASES)) {
     const html = await app._renderHTML();
     assert.match(html, /class="xp-plaque/, `${name}/${tab}: placa`);
     assert.match(html, /class="xp-foot"/, `${name}/${tab}: barra`);
-    assert.match(html, new RegExp(`data-action="tab" data-tab="${tab}"[^>]*aria-selected="true"`), `${name}/${tab}: pestaña marcada`);
+    assert.match(html, new RegExp(`data-action="showTab" data-tab="${tab}"[^>]*aria-selected="true"`), `${name}/${tab}: pestaña marcada`);
     for (const a of keyed(html)) all.add(a);
     // El botón de la fase, en la barra y destacado (salvo la tormenta, que son dos: refugiarse y seguir).
     const foot = html.slice(html.indexOf('class="xp-foot"'));

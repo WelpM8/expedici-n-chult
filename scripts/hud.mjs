@@ -122,13 +122,17 @@ function phaseWhat(s) {
 }
 
 /** Casilla de la reserva: cantidad y días que da, en ámbar con un día y en coral con menos. */
-function stockTile({ icon, label, amount, days = null, extra = "", tip = "", tone = "" }) {
+function stockTile({ icon, label, amount, days = null, extra = "", tip = "", tone = "", fill = null, sub = "" }) {
   const t = tone || (days != null && days < 1 ? "coral" : days === 1 ? "amber" : "");
-  const d = days == null ? "" : loc(days < 1 ? "Hud.LessShort" : "Hud.DaysShort", { n: days });
-  const long = days == null ? "" : loc(days < 1 ? "Hud.Less" : days === 1 ? "Hud.Day1" : "Hud.Days", { n: days });
+  const long = days == null ? "" : loc(days < 1 ? "Hud.LessShort" : days === 1 ? "Hud.Day1" : "Hud.Days", { n: days });
+  // La barra: días que quedan sobre tres (o lo que diga `fill`, de 0 a 1).
+  const has = (Number(String(amount).replace(",", ".")) || 0) > 0;
+  const pct = Math.max(has ? 8 : 0, Math.round(100 * Math.max(0, Math.min(1, fill ?? (days == null ? 1 : days / 3)))));
   const name = [label, long, tip].filter(Boolean).join(" · ");
-  return `<div class="xh-stock${t ? ` is-${t}` : ""}" data-tooltip="${esc(name)}" aria-label="${esc(`${amount} ${name}`)}"><i class="${icon}" inert></i>`
-    + `<strong>${esc(amount)}</strong>${extra}${d ? `<span class="xh-stock-days">${esc(d)}</span>` : ""}</div>`;
+  return `<div class="xh-stock${t ? ` is-${t}` : ""}" data-tooltip="${esc(name)}" aria-label="${esc(`${amount} ${name}`)}">`
+    + `<span class="xh-stock-top"><i class="${icon}" inert></i><strong>${esc(amount)}</strong>${extra}</span>`
+    + `<span class="xh-bar"><span style="width:${pct}%"></span></span>`
+    + `<span class="xh-stock-days">${esc(long || sub || label)}</span></div>`;
 }
 
 /** Tarjeta del HUD para este usuario. `mode`: "full", "basic" o "none" (el DJ siempre "full"). */
@@ -138,19 +142,18 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   const s = getState(), rules = getRules(), zone = currentZone(), w = s.weather ?? {};
   const lost = !!travelFlags().lost;
   const folded = !!hudCardState().collapsed;
-  const tools = (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-compass", tip: loc("Hud.OpenPanel") }) : "")
+  const tools = (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>`;
-  const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}"><i class="fa-solid fa-route xh-mark" inert></i>`
-    + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>${esc(phaseWhat(s))}</span></div>`
+  const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}">`
+    + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>· ${esc(phaseWhat(s))}</span></div>`
     + `<div class="xh-tools">${tools}</div></header>`;
   if (folded) return `<section id="${HUD_ID}" class="expedicion-hud is-collapsed" aria-label="${esc(loc("Title"))}">${head}</section>`;
 
   const body = [];
-  const chips = [];
-  if (zone) chips.push(xpChip({ icon: "fa-solid fa-location-dot", label: lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`), tip: loc("Hud.Zone") }));
-  if (lost && gm) chips.push(xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }));
-  chips.push(weatherChips(w));
-  body.push(`<div class="xh-chips xp-chips">${chips.join("")}</div>`);
+  if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
+    + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
+  const wchips = weatherChips(w);
+  if (wchips) body.push(`<div class="xh-chips xp-chips">${wchips}</div>`);
 
   if (mode === "full" && party()) {
     const res = getReserve(), days = supplyDays(res, w, rules);
@@ -163,12 +166,13 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     if (days.repellent !== null) {
       const repLow = days.repellent < 2 && (res.incense ?? 0) < 2;
       const tone = repLow ? (days.repellent < 1 && !res.incense ? "coral" : "amber") : "";
-      tiles.push(stockTile({ icon: "fa-solid fa-spray-can", label: loc("Reserve.repellent"), amount: num(res.repellent), tip: repLow ? loc("Hud.RepLow", { rep: res.repellent, inc: res.incense ?? 0 }) : "", tone }));
-      if (res.incense > 0) tiles.push(stockTile({ icon: "fa-solid fa-fire-flame-curved", label: loc("Reserve.incense"), amount: num(res.incense), tone }));
+      tiles.push(stockTile({ icon: "fa-solid fa-spray-can", label: loc("Reserve.repellent"), amount: num(res.repellent), sub: loc("Hud.SalveShort"), fill: (Number(res.repellent) || 0) / 5,
+        tip: repLow ? loc("Hud.RepLow", { rep: res.repellent, inc: res.incense ?? 0 }) : "", tone }));
+      if (res.incense > 0) tiles.push(stockTile({ icon: "fa-solid fa-fire-flame-curved", label: loc("Reserve.incense"), amount: num(res.incense), sub: loc("Hud.IncenseShort"), fill: (Number(res.incense) || 0) / 5, tone }));
     }
     const tinderN = Number(res.tinderbox ?? 0);
     const fireNeeded = !!weatherEffects(w, rules, { meatgrinder: isMeatgrinder() }).fireDC;
-    if (tinderN > 0 || fireNeeded) tiles.push(stockTile({ icon: "fa-solid fa-fire-burner", label: loc("Reserve.tinderbox"), amount: num(tinderN),
+    if (tinderN > 0 || fireNeeded) tiles.push(stockTile({ icon: "fa-solid fa-fire-burner", label: loc("Reserve.tinderbox"), amount: num(tinderN), sub: loc("Hud.TinderShort"), fill: tinderN / 3,
       tip: loc("Reserve.Hint.tinderbox"), tone: fireNeeded && tinderN <= 0 ? "coral" : tinderN <= 1 ? "amber" : "" }));
     body.push(`<div class="xh-supplies">${tiles.join("")}</div>`);
     const list = members();
@@ -177,7 +181,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
 
   if (gm && zone && zone.zone !== "ocean") {
     const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
-    const parts = [["nav", "Hud.Nav"], ["forage", "Hud.Forage"], ["hunt", "Hud.Hunt"], ["water", "Hud.WaterDC"]]
+    const parts = [["nav", "Hud.NavShort"], ["forage", "Hud.Forage"], ["hunt", "Hud.Hunt"], ["water", "Hud.WaterDC"]]
       .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? [loc(label), d.dc] : null; }).filter(Boolean);
     const sh = shelterDC(w, { meatgrinder: ctx.meatgrinder });
     const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
@@ -187,8 +191,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
     const extra = streak.kind === "flooding" ? loc("Hud.StreakFlooding", { n: streak.days }) : streak.kind === "drought" ? loc("Hud.StreakDrought", { n: streak.days }) : "";
     body.push(`<div class="xh-gm" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash" inert></i>`
-      + `<dl>${parts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div class="is-enc"><dt>${esc(loc("Hud.EncounterShort"))}</dt><dd>${esc(target)}+</dd></div></dl>`
-      + (extra ? `<span class="xh-streak">${esc(extra)}</span>` : "") + `</div>`);
+      + `<dl>${parts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div class="is-enc"><dt>${esc(loc("Hud.EncounterShort"))}</dt><dd>${esc(target)}+</dd></div>`
+      + (extra ? `<div class="is-streak"><dt>${esc(extra)}</dt></div>` : "") + `</dl></div>`);
   }
   return `<section id="${HUD_ID}" class="expedicion-hud" aria-label="${esc(loc("Title"))}">${head}<div class="xh-body" id="${HUD_ID}-body">${body.join("")}</div></section>`;
 }

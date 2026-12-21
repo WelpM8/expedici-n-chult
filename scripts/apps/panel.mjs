@@ -95,7 +95,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       rerollNav: run(() => Day.rerollNavigation()),
       toggleLost: run(() => Day.setLost(!travelFlags().lost)),
       editWeather: run(function () { this._editWeather = !this._editWeather; }),
-      tab: function (ev, t) { this.tab = t.dataset.tab; this.render(); },
+      showTab: function (ev, t) { this.tab = t.dataset.tab; this.render(); },
       editDay: run(function () { this._editDay = !this._editDay; }),
       help: run((ev, t) => openHelp(t.dataset.page)),
       openEncounterGen: run(() => openEncounterGen()),
@@ -248,7 +248,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       partyN = members().filter(a => (Number(a.system?.attributes?.exhaustion) || 0) > 0 || diseasesOf(a).length).length;
     } catch { /* sin grupo */ }
     const count = { supplies: supplyN ? `<span class="xp-count${supplyBad ? " is-bad" : ""}">${supplyN}</span>` : "", party: partyN ? `<span class="xp-count">${partyN}</span>` : "" };
-    return `<nav class="xp-index" aria-label="${esc(loc("Title"))}">${PANEL_TABS.map(t => `<button type="button" class="xp-tab${t === current ? " is-active" : ""}" data-action="tab" data-tab="${t}" aria-selected="${t === current}" data-tooltip="${esc(loc(`Panel.Tab.${t}`))}">`
+    return `<nav class="xp-index" aria-label="${esc(loc("Title"))}">${PANEL_TABS.map(t => `<button type="button" class="xp-tab${t === current ? " is-active" : ""}" data-action="showTab" data-tab="${t}" aria-selected="${t === current}" data-tooltip="${esc(loc(`Panel.Tab.${t}`))}">`
       + `<i class="${TAB_ICONS[t]}" inert></i><span>${esc(loc(`Panel.Tab.${t}`))}</span>${count[t] ?? "<span></span>"}</button>`).join("")}</nav>`;
   }
 

@@ -1008,8 +1008,11 @@
       "Expand": "Unfold the HUD",
       "DragHint": "Drag to move it; it remembers where you leave it.",
       "EncounterShort": "Encounter",
-      "DaysShort": "{n} d",
-      "LessShort": "< 1 d"
+      "LessShort": "< 1 day",
+      "SalveShort": "salve",
+      "IncenseShort": "incense",
+      "TinderShort": "tinder",
+      "NavShort": "Nav"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition"

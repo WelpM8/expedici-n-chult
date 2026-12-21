@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.41.1": [
+    "<strong>Pestañas del Panel:</strong> pulsar Día, Reserva, Grupo, Herramientas o Diario daba un error y no cambiaba de pestaña. Arreglado.",
+    "<strong>Desplegables de roles y actividades</strong> (Plan, Marcha y Campamento) a todo el ancho de su columna: ya se lee la opción entera.",
+    "<strong>HUD más claro:</strong> la zona en grande, la reserva con una barra de lo que queda y debajo los días (o qué es), retratos más grandes y las CD del DJ como fichas."
+  ],
   "1.41.0": [
     "<strong>Ventanas nuevas.</strong> El Panel, la Marcha, el Campamento, el Generador de encuentros, las Reglas, el Diagnóstico y el Herbolario comparten un marco: placa con el día y la zona, una línea con lo que toca ahora y una barra fija abajo con el botón de la fase siempre a la vista.",
     "<strong>Panel por pestañas.</strong> Día, Plan, Reserva, Grupo, Herramientas y Diario; se abre solo en la que toca según la fase. En el día de viaje, la rosa de hexágonos para mover al grupo está arriba del todo.",

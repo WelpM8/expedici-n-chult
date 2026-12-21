@@ -1008,8 +1008,11 @@
       "Expand": "Desplegar el HUD",
       "DragHint": "Arrástralo para moverlo; se queda donde lo dejes.",
       "EncounterShort": "Encuentro",
-      "DaysShort": "{n} d",
-      "LessShort": "< 1 d"
+      "LessShort": "< 1 día",
+      "SalveShort": "ungüento",
+      "IncenseShort": "incienso",
+      "TinderShort": "yesquero",
+      "NavShort": "Orient."
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult"

@@ -1,3 +1,9 @@
+## 1.41.1 — Pestañas del Panel y HUD
+
+- Panel: la acción de las pestañas se llamaba `tab`, que ApplicationV2 se reserva (va antes que las nuestras y pide un grupo: «You must pass both the tab and tab group identifier»). Ahora `showTab`. Prueba `reserved-actions` (ningún `data-action` ni acción llamada `tab`, `close` o `toggleControls`).
+- Desplegables dentro de las tablas (`.xp-cell > select`, actividad del Campamento) a todo el ancho de la celda; en Foundry se quedaban estrechos y cortaban el texto.
+- HUD: zona como titular, reserva con barra (días sobre tres; ungüento sobre cinco; yesqueros sobre tres) y texto debajo, retratos de 50 px con la insignia de cansancio, CD del DJ como fichas, botón del Panel con el icono de ruta.
+
 ## 1.41.0 — Ventanas y HUD rediseñados
 
 - Marco común `scripts/ui.mjs` (`xpPlaque`, `xpGuide`, `xpSection`, `xpFoot`, `xpBtn`, `xpChip`, `xpStamp`…) y `styles/expedicion-ui.css` (variables `--xp-*`, tema claro y oscuro, foco visible, movimiento reducido).
