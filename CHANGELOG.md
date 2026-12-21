@@ -1,3 +1,12 @@
+## 1.41.3 — HUD con mando
+
+- **`scripts/phase-actions.mjs` (nuevo):** única fuente de los botones de cada fase. `phasePrimary(s, { mode })`, `phaseActions(s, { mode, route })` (el pie del Panel) y `hudActions(s, { mode, route })` (como mucho dos: tormenta → seguir + refugio; viaje → siguiente hex de la ruta o «Siguiente hex» que abre el Panel en *Día*, + terminar el viaje; si no, la principal). `tipKey()` para sus avisos. `panel.mjs` (`phaseButton`, `#footHTML`) delega en él.
+- **`panel.mjs`:** `runPanelAction(action, data)` ejecuta una acción del Panel desde fuera (solo DJ) y lo refresca; `openPanelAt(tab)` (API `ExpedicionChult.openAt`).
+- **HUD (`hud.mjs`):** fila `.xh-actions` (DJ); puntos de hexes `.xh-pips` en viaje; comprobaciones de encuentro `.xh-slot` mañana/tarde/noche (`is-pending` / `is-clear` / `is-hit`); insignia de papel `.xh-role` por miembro (`roleOf()`: orientador, papeles del plan, ayuda, actividad del campamento, turno de guardia) e `is-mine` en el personaje del jugador; casillas de provisiones y fila de CD del DJ como accesos (`data-hud="panel"`, teclado con Intro/Espacio); mayúsculas + clic en un retrato → `selectActorToken()` (o aviso `Hud.NoToken`).
+- **Combate:** ajuste de cliente `hudCombatFold` (por defecto activado); `combatFold()` pliega al `combatStart` de la escena actual y despliega al `deleteCombat` solo si lo plegó él (`autoFolded`).
+- **Atajo `toggleHud`** (Alt+H, también jugadores): `toggleHudHidden()` guarda `hidden`, avisa (`Hud.HiddenNote`) y vuelve a montar; con el HUD oculto, el recuadro de la región de la aventura vuelve a verse.
+- Textos `EXP.Hud.ChooseHex`, `Checks`, `SlotPending`, `SlotClear`, `NoToken`, `HiddenNote`, `EXP.Tip.chooseHex`, `EXP.Keybindings.ToggleHud(Hint)`, `EXP.Settings.hudCombatFold.*`. Prueba `hud-card` ampliada.
+
 ## 1.41.2 — Desplegables y recuadro de la región
 
 - Selects con `color-scheme` del tema (`--xp-scheme`) y opciones con los colores del marco: en Foundry la lista se abría gris claro con letra marfil.

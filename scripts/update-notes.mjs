@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.41.3": [
+    "<strong>HUD de la expedición con mando:</strong> el DJ tiene en el propio HUD los botones del momento (partir, viajar al siguiente hex, terminar el viaje, refugiarse de la tormenta, pasar al campamento o a la noche…), los mismos que el pie del Panel.",
+    "<strong>Más a la vista:</strong> puntos con los hexes recorridos y por recorrer del día, y las tres comprobaciones de encuentro (mañana, tarde, noche) con su resultado. Cada miembro lleva el icono de su papel (orientador, vigía, actividad del campamento, guardia), y los jugadores ven resaltado su propio personaje.",
+    "<strong>Atajos:</strong> pulsar las provisiones abre el Panel en <em>Suministros</em>, y las CD en <em>Día</em>; mayúsculas + clic en un retrato selecciona su ficha en el mapa y la centra.",
+    "<strong>Combate:</strong> el HUD se pliega solo al empezar un combate en la escena y se despliega al terminar (se puede desactivar en los ajustes: <em>Plegar el HUD en combate</em>). <strong>Alt+H</strong> lo oculta o lo vuelve a mostrar (se cambia en <em>Configurar controles</em>)."
+  ],
   "1.41.2": [
     "<strong>Listas desplegables legibles:</strong> al abrir un desplegable de la expedición (roles, orientador, actividades…) la lista sale con los colores del tema, no gris claro con letra blanca.",
     "<strong>Recuadro de la región oculto:</strong> en el mapa de Chult se oculta el recuadro de terreno, amenaza y tiempo de la aventura (el botón del Rastreador de Aventuras se queda); el HUD de la expedición ya los enseña, ahora también la amenaza. Cada usuario puede volver a verlo en los ajustes del módulo (<em>Ocultar el recuadro de la región de la aventura</em>)."
