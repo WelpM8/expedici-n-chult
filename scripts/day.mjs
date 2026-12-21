@@ -8,7 +8,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { checkEncounter, drawEncounter, encounterCard } from "./encounters.mjs";
 import { dirLabel, distanceToday, rollNavigation, stepParty } from "./navigation.mjs";
-import { getRules, getSetting, isPublic } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { emit } from "./socket.mjs";
 import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
 import { getDay, hexKey, members, moveTokenTo, partyToken, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
@@ -310,7 +310,7 @@ async function runDawnStep(step) {
   const s = getState();
   if (step === "weather") {
     const rules = getRules();
-    const w = await rollWeather({ zone: s.startZone, rules });
+    const w = await rollWeather({ zone: s.startZone, rules, history: s.weatherHistory ?? [] });
     await setSky(w.sky);
     await postWeatherCard(w);
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
@@ -677,7 +677,7 @@ async function rerollNavigationImpl() {
 
 async function postWeatherCard(w) {
   const rules = getRules();
-  const body = readAloud(weatherReadAloud(w)) + `<ul class="exp-list">${effectLines(w, rules).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  const body = readAloud(weatherReadAloud(w)) + `<ul class="exp-list">${effectLines(w, rules, { meatgrinder: isMeatgrinder() }).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
   const html = card({ icon: w.sky === "storm" ? "fa-solid fa-cloud-bolt" : w.sky === "clear" ? "fa-solid fa-sun" : "fa-solid fa-cloud-rain",
     kind: "weather", title: loc("Card.Weather.Title", { day: getDay() }), subtitle: weatherLabel(w), body });
   return postCard(html, { gmOnly: !isPublic("weather"), flags: { kind: "weather" } });

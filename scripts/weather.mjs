@@ -9,27 +9,19 @@ import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
+import { EVENT_ICON, EVENT_TONE, SLOG_DC, TREEFALL, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
-export const WEATHER_EVENTS = Object.freeze([
-  "monsoon",
-  "insects",
-  "volcanicAsh",
-  "oppressiveHeat",
-  "starryNight"
-]);
+export { EVENT_ICON, WEATHER_EVENTS, rollWeatherEvent } from "./data/weather-events.mjs";
 
-/** Selecciona un fenómeno climático raro opcional (solo ~30% de los días). */
-export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid", rand = Math.random } = {}) {
-  const trigger = Math.floor(rand() * 20) + 1;
-  if (trigger < 15) return null;
-  const ashZones = ["mountain", "wasteland", "ruins"];
-  if (sky === "heavy" || sky === "storm") return trigger >= 18 ? "monsoon" : "insects";
-  if (ashZones.includes(zone) && trigger === 20) return "volcanicAsh";
-  if (temp === "hot" || temp === "scorching") return "oppressiveHeat";
-  if (sky === "clear") return trigger >= 18 ? "starryNight" : "insects";
-  return "insects";
+/** Lo que dejó ayer (la última entrada del historial): `storm` (tormenta o monzón) o `stars` (noche despejada). */
+export function afterOf(history = []) {
+  const y = Array.isArray(history) ? history.at(-1) : null;
+  if (!y) return null;
+  if (y.sky === "storm" || y.event === "monsoon") return "storm";
+  if (y.event === "starryNight") return "stars";
+  return null;
 }
 
 /** Posible cambio de clima a mitad del día (mañana -> tarde/noche, ~35%). */
@@ -60,13 +52,13 @@ export function forecastWeather({ zone = "jungle", rules = null, skillTotal = 10
 /**
  * @returns {Promise<{sky: string, temp: string, fog: boolean, event: string|null, shift: object|null, rolls: object}>}
  */
-export async function rollWeather({ zone, rules }) {
+export async function rollWeather({ zone, rules, history = [], show = true, forceSky = null }) {
   const W = rules.weather, extras = rules.extras ?? {};
   const rolls = {};
-  const dice = { theme: "weather", public: isPublic("weather") };
+  const dice = { theme: "weather", public: isPublic("weather"), show };
   rolls.sky = (await rollD20(dice)).total;
-  let sky = band(W.sky, Math.min(20, Math.max(1, rolls.sky))) ?? "light";
-  if (sky === "heavy") {
+  let sky = forceSky ?? band(W.sky, Math.min(20, Math.max(1, rolls.sky))) ?? "light";
+  if (sky === "heavy" && !forceSky) {
     rolls.storm = (await secretRoll("1d100", dice)).total;
     if (rolls.storm <= W.storm) sky = "storm";
   }
@@ -80,9 +72,14 @@ export async function rollWeather({ zone, rules }) {
     rolls.fog = (await rollD20(dice)).total;
     fog = rolls.fog >= W.fog.min;
   }
-  const event = extras.weatherEffects !== false ? rollWeatherEvent({ zone, sky, temp }) : null;
-  const shift = extras.weatherEffects !== false ? rollWeatherShift({ sky, temp, fog }) : null;
-  return { sky, temp, fog, event, shift, rolls };
+  // Racha contando hoy, y lo que dejó ayer (del historial).
+  const st = computeWeatherStreak([...(Array.isArray(history) ? history : []), { sky, temp }]);
+  const streak = st.kind ? { kind: st.kind, days: st.days } : null;
+  const after = afterOf(history);
+  const tactical = extras.weatherEffects !== false;
+  const event = tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak }) : null;
+  const shift = tactical ? rollWeatherShift({ sky, temp, fog }) : null;
+  return { sky, temp, fog, event, shift, streak, after, zone, rolls };
 }
 
 /** Efectos del clima en el juego. */
@@ -91,10 +88,11 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
   const heavy = w.sky === "heavy" || w.sky === "storm";
   const monsoon = w.event === "monsoon";
   const oppressive = w.event === "oppressiveHeat";
+  const m = weatherMods(w, rules);
   return {
-    waterNeed: rules.water[temp] ?? rules.water.humid,
+    waterNeed: (rules.water[temp] ?? rules.water.humid) + m.extraWater,
     rangedHalf: RAINY.includes(w.sky),
-    obscured: heavy || w.event === "volcanicAsh",
+    obscured: heavy || m.haze,
     flamesOut: heavy,
     stormTravel: w.sky === "storm",
     navDisadvantage: w.sky === "storm",
@@ -102,11 +100,12 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
     heatSave: (temp === "scorching" || oppressive) && !!rules.extras?.heatSave,
     armorHeatPrompt: (temp === "hot" || temp === "scorching" || oppressive),
     fireDC: (w.sky === "storm" || monsoon) ? (15 + (meatgrinder ? 2 : 0)) : (w.sky === "heavy" ? (13 + (meatgrinder ? 2 : 0)) : null),
-    herbMod: (heavy || monsoon) ? -2 : (temp === "scorching" ? 2 : 0),
+    herbMod: ((heavy || monsoon) ? -2 : (temp === "scorching" ? 2 : 0)) + m.herb,
     difficultTerrain: monsoon || w.sky === "storm",
     insectRisk: w.event === "insects",
     volcanicAsh: w.event === "volcanicAsh",
     starryNight: w.event === "starryNight",
+    mods: m,
     catcher: w.sky === "clear" ? null : w.sky === "storm" ? "full" : rules.rain.inches[w.sky]
   };
 }
@@ -132,7 +131,6 @@ export function weatherLabel(w) {
 
 const SKY_ICON = { clear: "fa-solid fa-sun", light: "fa-solid fa-cloud-sun-rain", heavy: "fa-solid fa-cloud-showers-heavy", storm: "fa-solid fa-cloud-bolt" };
 const TEMP_ICON = { humid: "fa-solid fa-droplet", hot: "fa-solid fa-temperature-high", scorching: "fa-solid fa-temperature-full" };
-const EVENT_ICON = { monsoon: "fa-solid fa-wind", insects: "fa-solid fa-mosquito", volcanicAsh: "fa-solid fa-volcano", oppressiveHeat: "fa-solid fa-sun", starryNight: "fa-solid fa-star" };
 
 /** Fichas del tiempo de hoy (cielo, temperatura, niebla y evento), con su tono: coral lo peligroso, ámbar lo que complica. */
 export function weatherChips(w) {
@@ -141,7 +139,10 @@ export function weatherChips(w) {
   if (w.sky) out.push(xpChip({ icon: SKY_ICON[w.sky] ?? "fa-solid fa-cloud", label: loc(`Weather.Sky.${w.sky}`), tone: w.sky === "storm" ? "coral" : w.sky === "heavy" ? "amber" : "" }));
   if (w.temp && w.temp !== "humid") out.push(xpChip({ icon: TEMP_ICON[w.temp], label: loc(`Weather.Temp.${w.temp}`), tone: w.temp === "scorching" ? "coral" : "" }));
   if (w.fog) out.push(xpChip({ icon: "fa-solid fa-smog", label: loc("Weather.Fog") }));
-  if (w.event) out.push(xpChip({ icon: EVENT_ICON[w.event] ?? "fa-solid fa-bolt", label: loc(`Weather.Event.${w.event}`), tone: w.event === "starryNight" ? "jade" : "amber" }));
+  if (w.event) out.push(xpChip({ icon: EVENT_ICON[w.event] ?? "fa-solid fa-bolt", label: loc(`Weather.Event.${w.event}`), tone: EVENT_TONE[w.event] ?? "amber" }));
+  const streak = w.streak?.kind ?? null;
+  if (streak) out.push(xpChip({ icon: streak === "flooding" ? "fa-solid fa-house-flood-water" : "fa-solid fa-sun-plant-wilt", label: loc(`Weather.Streak.${streak}`, { n: w.streak.days }), tone: "amber" }));
+  if (w.after) out.push(xpChip({ icon: w.after === "stars" ? "fa-solid fa-star" : "fa-solid fa-paw", label: loc(`Weather.After.${w.after}`), tone: "jade" }));
   return out.join("");
 }
 
@@ -156,7 +157,7 @@ export function weatherReadAloud(w) {
 }
 
 /** Líneas de efectos para la tarjeta. */
-export function effectLines(w, rules) {
+export function effectLines(w, rules, { meatgrinder: mg = false } = {}) {
   const e = weatherEffects(w, rules), ex = rules.extras ?? {}, out = [];
   const tactical = ex.weatherEffects !== false;
   if (e.rangedHalf) out.push(loc("Weather.Effect.ranged"));
@@ -171,12 +172,12 @@ export function effectLines(w, rules) {
   if (tactical && ex.heatSave && w.temp === "hot") out.push(loc("Weather.Effect.hotArmor"));
   if (tactical && e.heatSave) out.push(loc("Weather.Effect.scorchingArmor"));
   if (e.fireDC) out.push(loc("Weather.Effect.fireDC", { dc: e.fireDC }));
-  if (e.difficultTerrain) out.push(loc("Weather.Effect.difficultTerrain"));
+  if (e.mods.slog) out.push(loc("Weather.Effect.difficultTerrain", { dc: SLOG_DC + (mg ? 2 : 0) }));
   if (e.herbMod < 0) out.push(loc("Weather.Effect.herbBonus", { n: Math.abs(e.herbMod) }));
   if (e.herbMod > 0) out.push(loc("Weather.Effect.herbPenalty", { n: e.herbMod }));
-  if (e.insectRisk) out.push(loc("Weather.Effect.insects"));
-  if (e.volcanicAsh) out.push(loc("Weather.Effect.volcanicAsh"));
-  if (e.starryNight) out.push(loc("Weather.Effect.starryNight"));
+  if (tactical && w.event && w.event !== "mudslide") out.push(loc(`Weather.Effect.${w.event}`, { dc: TREEFALL.dc + (mg ? 2 : 0), damage: TREEFALL.damage }));
+  if (tactical && w.after) out.push(loc(`Weather.AfterEffect.${w.after}`));
+  if (tactical && w.streak?.kind) out.push(loc(`Weather.StreakEffect.${w.streak.kind}`, { n: w.streak.days }));
   if (w.shift?.kind) out.push(loc(`Weather.Shift.${w.shift.kind}`));
   if (w.fog && ex.fog) out.push(loc(tactical ? "Weather.Effect.fogPlus" : "Weather.Effect.fog"));
   if ((w.sky === "heavy" || w.sky === "storm") && ex.aaWetPowder !== false && active(AA)) out.push(loc("Weather.Effect.aaWet"));
@@ -385,12 +386,12 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
 export function formatWeatherBrief(w, rules, { history = [] } = {}) {
   const e = weatherEffects(w, rules);
   const sh = shelterDC(w);
-  const st = computeWeatherStreak(history);
+  const st = w?.streak?.kind ? w.streak : computeWeatherStreak(history);
   const items = [];
   if (e.armorHeatPrompt) items.push(loc("Weather.Brief.Armor"));
   if (e.fireDC) items.push(loc("Weather.Brief.Fire", { n: e.fireDC }));
   if (sh) items.push(loc("Weather.Brief.Shelter", { n: sh }));
-  if (e.difficultTerrain) items.push(loc("Weather.Brief.Mud"));
+  if (e.mods.slog) items.push(loc("Weather.Brief.Mud"));
   if (e.herbMod) items.push(loc("Weather.Brief.Herb", { n: e.herbMod > 0 ? `+${e.herbMod}` : e.herbMod }));
   if (e.insectRisk) items.push(loc("Weather.Brief.Insects"));
   if (e.volcanicAsh) items.push(loc("Weather.Brief.Ash"));

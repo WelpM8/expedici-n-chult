@@ -27,7 +27,8 @@ const { appendWeatherHistory, getState, resetDay, updateState, WEATHER_HISTORY_M
 const { computeWeatherStreak } = await imp("weather.mjs");
 
 // 1. Lo que se guarda: sólo cielo, temperatura y día; sin clima no se añade nada; tope de días.
-assert.deepEqual(appendWeatherHistory([], { sky: "heavy", temp: "humid", fog: true, event: "insects" }, 3), [{ day: 3, sky: "heavy", temp: "humid" }]);
+assert.deepEqual(appendWeatherHistory([], { sky: "heavy", temp: "humid", fog: true, event: "insects" }, 3), [{ day: 3, sky: "heavy", temp: "humid", event: "insects" }]);
+assert.deepEqual(appendWeatherHistory([], { sky: "clear", temp: "hot" }, 4), [{ day: 4, sky: "clear", temp: "hot" }], "sin suceso, sin clave");
 assert.deepEqual(appendWeatherHistory([{ day: 1, sky: "clear", temp: "hot" }], null, 2), [{ day: 1, sky: "clear", temp: "hot" }]);
 let long = [];
 for (let d = 1; d <= WEATHER_HISTORY_MAX + 4; d++) long = appendWeatherHistory(long, { sky: "light" }, d);
@@ -45,5 +46,16 @@ const s = getState();
 assert.equal(s.weather, null, "el día nuevo empieza sin clima");
 assert.deepEqual(s.weatherHistory.map(h => h.day), [10, 11, 12]);
 assert.equal(computeWeatherStreak(s.weatherHistory).kind, "flooding", "tres días de lluvia fuerte: racha de inundación");
+
+// 3. Lo que dejó ayer: tormenta (o monzón) y noche estrellada; y el clima de hoy lo recoge al tirarse.
+const { afterOf } = await imp("weather.mjs");
+assert.equal(afterOf([{ day: 1, sky: "storm" }]), "storm");
+assert.equal(afterOf([{ day: 1, sky: "heavy", event: "monsoon" }]), "storm");
+assert.equal(afterOf([{ day: 1, sky: "clear", event: "starryNight" }]), "stars");
+assert.equal(afterOf([{ day: 1, sky: "storm" }, { day: 2, sky: "light" }]), null, "solo cuenta ayer");
+assert.equal(afterOf([]), null);
+await updateState({ weather: { sky: "clear", temp: "humid", event: "starryNight" } });
+await resetDay({ day: 13 });
+assert.equal(getState().weatherHistory.at(-1).event, "starryNight");
 
 console.log("weather-history OK");

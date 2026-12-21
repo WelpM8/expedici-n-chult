@@ -124,7 +124,14 @@
         "clearNav": "Cielo despejado",
         "heavyNav": "Lluvia intensa",
         "lightHunt": "Huellas en barro (lluvia ligera)",
-        "fogHunt": "Niebla matinal"
+        "fogHunt": "Niebla matinal",
+        "haze": "Calima",
+        "mirage": "Espejismo",
+        "stars": "Rumbo por las estrellas",
+        "afterStorm": "Huellas frescas",
+        "flee": "Animales huyendo",
+        "flooding": "Inundación",
+        "drought": "Sequía"
       }
     },
     "Weather": {
@@ -152,7 +159,17 @@
         "insects": "Nubes densas de mosquitos y moscas zumban pegajosas bajo el dosel.",
         "volcanicAsh": "Una llovizna gris de ceniza volcánica flota en el aire caliente.",
         "oppressiveHeat": "El bochorno no deja correr ni una brizna de aire; el sudor empapa la ropa al instante.",
-        "starryNight": "Al caer la tarde el cielo se abre por completo bajo un manto nítido de estrellas."
+        "starryNight": "Al caer la tarde el cielo se abre por completo bajo un manto nítido de estrellas.",
+        "flashFlood": "Los ríos se han desbordado durante la noche: el agua parda corre entre los árboles arrastrando ramas y animales ahogados.",
+        "mudslide": "Una ladera cede con un rugido húmedo; una lengua de barro rojo y rocas sepulta el sendero.",
+        "treefall": "Los rayos golpean la copa una y otra vez. Muy cerca, un tronco centenario cruje y empieza a caer.",
+        "spores": "La lluvia despierta a los hongos: los pedos de lobo revientan a cada paso y sueltan nubes de esporas amarillas.",
+        "miasma": "Del agua estancada sube una bruma azulada que huele a podrido. Alguien jura haber visto un mono azul mirándolos.",
+        "steamHaze": "La llovizna se evapora nada más tocar el suelo; la selva humea como un caldero y el sendero se pierde en lo blanco.",
+        "wildfire": "Un manto de humo tapa el sol. Al norte arde la maleza seca y los animales pasan huyendo a vuestro lado.",
+        "mirage": "El aire tiembla sobre el suelo. En el horizonte brillan charcas de agua que desaparecen al acercarse.",
+        "rainbow": "La llovizna atrapa la luz de la mañana y un arcoíris cruza la copa de punta a punta. Buen augurio, dicen los guías.",
+        "eerieCalm": "No se mueve ni una hoja. Los pájaros callan y el aire pesa, como si la selva contuviera el aliento."
       },
       "Effect": {
         "ranged": "Armas a distancia: alcance a la mitad.",
@@ -170,19 +187,40 @@
         "aaWet": "Armas Ampliadas: la lluvia moja las armas de pólvora no impermeabilizadas.",
         "armorPrompt": "Calor y armadura: pregunta a quienes lleven armadura media o pesada si se la quitan durante la marcha (evitan desventaja/penalización en la salvación de CON a cambio de menos CA).",
         "fireDC": "Campamento: encender fuego exige Supervivencia CD {dc} por la humedad.",
-        "difficultTerrain": "Barro / terreno difícil: a ritmo normal se avanza medio hexágono (5 millas), o mantén 1 hexágono superando Supervivencia CD 13 / marchando a ritmo rápido (-5 Percepción pasiva, +5 CD orientación).",
+        "difficultTerrain": "Barro: a pie, el grupo pierde 1 hex hoy salvo que el orientador supere Supervivencia CD {dc} (se tira con la distancia del día).",
         "herbBonus": "Herbolario: la humedad hace brotar hongos y plantas (-{n} a la CD de forrajeo de hierbas).",
         "herbPenalty": "Herbolario: el calor reseca la flora (+{n} a la CD de forrajeo de hierbas).",
-        "insects": "Insectos: sin repelente, desventaja en pruebas de descanso y riesgo extra de enfermedad tropical.",
-        "volcanicAsh": "Ceniza volcánica: visibilidad reducida; ritmo rápido exige CON CD 11 o tos/fatiga leve.",
-        "starryNight": "Noche estrellada: ventaja en guardia nocturna y orientación al anochecer."
+        "insects": "Insectos: quien no lleve ungüento repelente hace la salvación de paludismo al amanecer, acampe donde acampe.",
+        "volcanicAsh": "Ceniza volcánica: +2 a las CD de orientación y caza, −5 a los vigías de día; a ritmo rápido, salvación de Constitución CD 11 o 1 nivel de cansancio; la lluvia recogida hoy es agua sin hervir.",
+        "starryNight": "Noche estrellada: +5 a la Percepción pasiva de los vigías nocturnos; mañana, −2 a la CD de orientación.",
+        "monsoon": "Monzón: fuego y refugio a CD 15.",
+        "flashFlood": "Crecida: en canoa, +1 hex hoy; quien va a pie vadea el agua (salvación de sanguijuelas en la cena).",
+        "treefall": "Árboles caídos: un miembro al azar hace una salvación de Destreza CD {dc} o recibe {damage} de daño contundente (la mitad si la supera). El DJ lo resuelve desde su tarjeta.",
+        "spores": "Esporas: todos hacen la salvación de podredumbre fúngica en la cena; −2 a la CD de forrajeo de hierbas.",
+        "miasma": "Miasma: todos hacen la salvación de fiebre de la bruma azul en la cena.",
+        "steamHaze": "Bruma de vapor: +2 a las CD de orientación y caza, −5 a los vigías de día.",
+        "wildfire": "Incendio: humo (+2 a la orientación, −5 a los vigías de día; a ritmo rápido, salvación de Constitución CD 11 o 1 nivel de cansancio); los animales que huyen compensan la caza.",
+        "oppressiveHeat": "Bochorno: +1 galón de agua por personaje.",
+        "mirage": "Espejismo: +2 a las CD de orientación y de encontrar agua.",
+        "rainbow": "Arcoíris: buen augurio. El DJ puede dar Inspiración al grupo desde su tarjeta.",
+        "eerieCalm": "Calma chicha: mañana estallará una tormenta tropical."
       },
       "Event": {
         "monsoon": "Viento de monzón",
         "insects": "Enjambre de insectos",
         "volcanicAsh": "Ceniza volcánica",
         "oppressiveHeat": "Bochorno opresivo",
-        "starryNight": "Noche despejada"
+        "starryNight": "Noche despejada",
+        "flashFlood": "Crecida",
+        "mudslide": "Corrimiento de barro",
+        "treefall": "Rayos y árboles caídos",
+        "spores": "Nube de esporas",
+        "miasma": "Miasma del pantano",
+        "steamHaze": "Bruma de vapor",
+        "wildfire": "Incendio en la selva",
+        "mirage": "Espejismo",
+        "rainbow": "Arcoíris",
+        "eerieCalm": "Calma chicha"
       },
       "Shift": {
         "fogClears": "Cambio por la tarde: la niebla se disipa y mejora la visibilidad.",
@@ -198,13 +236,29 @@
         "Armor": "Preguntar por la armadura (calor)",
         "Fire": "Fuego CD {n}",
         "Shelter": "Refugio CD {n} (−3 CD al fuego si sale)",
-        "Mud": "Barro: ½ hex a ritmo normal, o Sup CD 13 / rápido",
+        "Mud": "Barro: −1 hex a pie salvo Supervivencia CD 13",
         "Herb": "Herbolario {n} CD",
-        "Insects": "Insectos: usar repelente",
+        "Insects": "Insectos: paludismo al amanecer sin ungüento",
         "Ash": "Ceniza: CON CD 11 a ritmo rápido",
-        "Flood": "Racha de inundación ({n}d): ríos +2 CD",
-        "Drought": "Racha de sequía ({n}d): agua +2 CD",
+        "Flood": "Racha de inundación ({n}d): agua −2 CD, pesca +2 CD",
+        "Drought": "Racha de sequía ({n}d): agua +2 CD, +1 galón",
         "None": "Sin penalizaciones climáticas especiales"
+      },
+      "After": {
+        "storm": "Tras la tormenta",
+        "stars": "Rumbo por las estrellas"
+      },
+      "AfterEffect": {
+        "storm": "Tras la tormenta: huellas frescas en el barro (−2 a la CD de cazar).",
+        "stars": "Rumbo por las estrellas: anoche el orientador tomó referencias (−2 a la CD de orientación)."
+      },
+      "Streak": {
+        "flooding": "Inundación ({n} días)",
+        "drought": "Sequía ({n} días)"
+      },
+      "StreakEffect": {
+        "flooding": "Inundación ({n} días de lluvia fuerte): −2 a la CD de encontrar agua, +2 a la de pescar (agua turbia).",
+        "drought": "Sequía ({n} días despejados con calor): +2 a la CD de encontrar agua y +1 galón de agua por personaje."
       }
     },
     "Dir": {

@@ -124,7 +124,14 @@
         "clearNav": "Clear sky",
         "heavyNav": "Heavy rain",
         "lightHunt": "Fresh tracks in mud (light rain)",
-        "fogHunt": "Morning fog"
+        "fogHunt": "Morning fog",
+        "haze": "Haze",
+        "mirage": "Mirage",
+        "stars": "Starlit bearings",
+        "afterStorm": "Fresh tracks",
+        "flee": "Fleeing game",
+        "flooding": "Flooding",
+        "drought": "Drought"
       }
     },
     "Weather": {
@@ -152,7 +159,17 @@
         "insects": "Thick clouds of mosquitoes and biting flies swarm beneath the canopy.",
         "volcanicAsh": "A grey drizzle of volcanic ash drifts through the warm air.",
         "oppressiveHeat": "Stifling heat hangs motionless; sweat drenches everyone immediately.",
-        "starryNight": "By dusk the sky opens completely beneath a crisp blanket of stars."
+        "starryNight": "By dusk the sky opens completely beneath a crisp blanket of stars.",
+        "flashFlood": "The rivers burst their banks overnight: brown water races through the trees, dragging branches and drowned animals.",
+        "mudslide": "A slope gives way with a wet roar; a tongue of red mud and boulders buries the trail ahead.",
+        "treefall": "Lightning strikes the canopy again and again. Somewhere close, an ancient trunk cracks and starts to fall.",
+        "spores": "The rain wakes the fungi: puffballs burst at every step, releasing clouds of yellow spores.",
+        "miasma": "A bluish mist rises from the stagnant water and smells of rot. Someone swears they saw a blue monkey watching.",
+        "steamHaze": "The drizzle evaporates as soon as it touches the ground; the jungle steams like a cauldron and the trail vanishes into the white.",
+        "wildfire": "A pall of smoke covers the sun. To the north the dry undergrowth burns, and frightened animals flee past you.",
+        "mirage": "The air quivers over the ground. Pools of water shine on the horizon and vanish as you approach.",
+        "rainbow": "The drizzle catches the morning light and a rainbow spans the canopy from end to end. A good omen, the guides say.",
+        "eerieCalm": "Not a leaf moves. The birds have gone quiet and the air feels heavy, as if the jungle were holding its breath."
       },
       "Effect": {
         "ranged": "Ranged weapons: range halved.",
@@ -170,19 +187,40 @@
         "aaWet": "Armas Ampliadas: rain wets non-waterproofed blackpowder firearms.",
         "armorPrompt": "Heat & armor: ask anyone in medium or heavy armor whether they remove it for the march (avoids CON save penalty/disadvantage at the cost of lower AC).",
         "fireDC": "Campfire: lighting a fire requires Survival DC {dc} due to dampness.",
-        "difficultTerrain": "Mud / difficult terrain: normal pace advances half a hex (5 miles), or keep 1 hex with Survival DC 13 / fast pace (-5 passive Perception, +5 nav DC).",
+        "difficultTerrain": "Mud: on foot, the party loses 1 hex today unless the navigator succeeds on a DC {dc} Survival check (rolled with the day's distance).",
         "herbBonus": "Herbalism: moisture brings out fungi and herbs (-{n} to herb foraging DC).",
         "herbPenalty": "Herbalism: scorching heat dries out flora (+{n} to herb foraging DC).",
-        "insects": "Insects: without repellent, disadvantage on rest checks and extra tropical disease risk.",
-        "volcanicAsh": "Volcanic ash: reduced visibility; fast pace requires CON DC 11 or mild coughing/fatigue.",
-        "starryNight": "Starry night: advantage on night watch and dusk navigation."
+        "insects": "Insects: whoever is not protected with repellent salve makes the malaria save at dawn, wherever the party camps.",
+        "volcanicAsh": "Volcanic ash: +2 to navigation and hunting DCs, −5 to lookouts during the day; at a fast pace, DC 11 Constitution save or 1 level of exhaustion; rain caught today is unboiled water.",
+        "starryNight": "Starry night: +5 to the night lookouts' passive Perception; tomorrow, −2 to the navigation DC.",
+        "monsoon": "Monsoon: fire and shelter at DC 15.",
+        "flashFlood": "Flash flood: by canoe +1 hex today; whoever travels on foot wades through the water (throat leeches save at supper).",
+        "treefall": "Falling trees: one random member makes a DC {dc} Dexterity save or takes {damage} bludgeoning damage (half on a success). The DM resolves it from its card.",
+        "spores": "Spores: everyone makes the fungal rot save at supper; −2 to the herb foraging DC.",
+        "miasma": "Miasma: everyone makes the blue mist fever save at supper.",
+        "steamHaze": "Steam haze: +2 to navigation and hunting DCs, −5 to lookouts during the day.",
+        "wildfire": "Wildfire: smoke (+2 to navigation, −5 to lookouts during the day; at a fast pace, DC 11 Constitution save or 1 level of exhaustion); fleeing game makes hunting no harder.",
+        "oppressiveHeat": "Oppressive heat: +1 gallon of water per character.",
+        "mirage": "Mirage: +2 to navigation and finding water DCs.",
+        "rainbow": "Rainbow: a good omen. The DM can grant Inspiration to the party from its card.",
+        "eerieCalm": "Eerie calm: tomorrow a tropical storm will break."
       },
       "Event": {
         "monsoon": "Monsoon Winds",
         "insects": "Insect Swarm",
         "volcanicAsh": "Volcanic Ash",
         "oppressiveHeat": "Oppressive Heat",
-        "starryNight": "Clear Starry Night"
+        "starryNight": "Clear Starry Night",
+        "flashFlood": "Flash Flood",
+        "mudslide": "Mudslide",
+        "treefall": "Lightning and Falling Trees",
+        "spores": "Spore Bloom",
+        "miasma": "Swamp Miasma",
+        "steamHaze": "Steam Haze",
+        "wildfire": "Jungle Wildfire",
+        "mirage": "Mirage",
+        "rainbow": "Rainbow",
+        "eerieCalm": "Eerie Calm"
       },
       "Shift": {
         "fogClears": "Afternoon shift: the fog clears and visibility improves.",
@@ -198,13 +236,29 @@
         "Armor": "Ask about armor (heat)",
         "Fire": "Fire DC {n}",
         "Shelter": "Shelter DC {n} (−3 fire DC on a success)",
-        "Mud": "Mud: ½ hex at normal pace, or Survival DC 13 / fast",
+        "Mud": "Mud: −1 hex on foot unless Survival DC 13",
         "Herb": "Herbalism {n} DC",
-        "Insects": "Insects: use repellent",
+        "Insects": "Insects: malaria at dawn without salve",
         "Ash": "Ash: CON DC 11 at fast pace",
-        "Flood": "Flood streak ({n}d): rivers +2 DC",
-        "Drought": "Drought streak ({n}d): water +2 DC",
+        "Flood": "Flood streak ({n}d): water −2 DC, fishing +2 DC",
+        "Drought": "Drought streak ({n}d): water +2 DC, +1 gallon",
         "None": "No special weather penalties"
+      },
+      "After": {
+        "storm": "After the storm",
+        "stars": "Starlit bearings"
+      },
+      "AfterEffect": {
+        "storm": "After the storm: fresh tracks in the mud (−2 to hunting DC).",
+        "stars": "Starlit bearings: last night the navigator took bearings by the stars (−2 to navigation DC)."
+      },
+      "Streak": {
+        "flooding": "Flooding ({n} days)",
+        "drought": "Drought ({n} days)"
+      },
+      "StreakEffect": {
+        "flooding": "Flooding ({n} days of heavy rain): −2 to finding water DC, +2 to fishing DC (murky water).",
+        "drought": "Drought ({n} hot, clear days): +2 to finding water DC and +1 gallon of water per character."
       }
     },
     "Dir": {

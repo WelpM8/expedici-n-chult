@@ -2,6 +2,7 @@
  * CD de las tiradas del viaje según la zona, el ritmo, el clima, el cartógrafo y la picadora de carne.
  */
 import { RAINY, WATER_ZONES, loc } from "./constants.mjs";
+import { weatherMods } from "./data/weather-events.mjs";
 
 const BASE = {
   nav: (z) => z.nav,
@@ -57,6 +58,8 @@ export function computeDC(kind, { zone, pace = "normal", weather = {}, cartograp
     if (weather.fog && extras.fog) add("fogHunt", rules.mods.fogHunt ?? 2);
   }
   if ((kind === "hunt" || kind === "fish") && storm && extras.stormForage) disadvantage = true;
+  // Clima vivo: sucesos, lo que dejó ayer y las rachas (calima, espejismo, estrellas, huellas frescas, inundación, sequía).
+  if (["nav", "hunt", "water", "fish"].includes(kind)) for (const p of weatherMods(weather, rules)[kind]) add(p.key, p.value);
   if (meatgrinder) add("meatgrinder", rules.meatgrinder.dc);
 
   const dc = Math.max(0, parts.reduce((s, p) => s + p.value, 0));

@@ -103,11 +103,11 @@ export async function log(kind, text, extra = {}) {
 /** Días de clima que se recuerdan (bastan para las rachas de `computeWeatherStreak`, que mira los 5 últimos). */
 export const WEATHER_HISTORY_MAX = 10;
 
-/** Historial con el clima de ese día al final (`{ day, sky, temp }`); el mismo día se sustituye. Sin clima, igual. */
+/** Historial con el clima de ese día al final (`{ day, sky, temp, event? }`); el mismo día se sustituye. Sin clima, igual. */
 export function appendWeatherHistory(history, weather, day) {
   const list = Array.isArray(history) ? history.filter(h => h && h.day !== day) : [];
   if (!weather?.sky) return Array.isArray(history) ? history : [];
-  list.push({ day, sky: weather.sky, temp: weather.temp ?? "humid" });
+  list.push({ day, sky: weather.sky, temp: weather.temp ?? "humid", ...(weather.event ? { event: weather.event } : {}) });
   return list.slice(-WEATHER_HISTORY_MAX);
 }
 

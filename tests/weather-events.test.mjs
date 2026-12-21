@@ -1,0 +1,92 @@
+/**
+ * Clima vivo (1.42.0): qué sucesos pueden salir según el cielo, la zona y la temperatura, y qué cambia cada uno
+ * (`weatherMods`), y que las CD del día los recogen.
+ * Uso: node tests/weather-events.test.mjs
+ */
+import assert from "node:assert/strict";
+import path from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const imp = (rel) => import(pathToFileURL(path.join(ROOT, "scripts", rel)).href);
+globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? ""), mergeObject: (a, b) => ({ ...a, ...b }), deepClone: (o) => structuredClone(o) } };
+globalThis.game = { i18n: { lang: "es", localize: (k) => k, format: (k) => k }, settings: { get: () => ({}) }, modules: { get: () => null } };
+
+const E = await imp("data/weather-events.mjs");
+const { DEFAULT_RULES } = await imp("data/rules.mjs");
+const { computeDC } = await imp("dcs.mjs");
+const rules = structuredClone(DEFAULT_RULES);
+
+// 1. Cada suceso tiene sus condiciones.
+const can = (event, w) => E.eventPossible(event, w);
+assert.ok(can("monsoon", { sky: "heavy", zone: "jungle" }));
+assert.ok(!can("monsoon", { sky: "light", zone: "jungle" }));
+assert.ok(can("flashFlood", { sky: "storm", zone: "river" }) && !can("flashFlood", { sky: "storm", zone: "jungle" }));
+assert.ok(can("mudslide", { sky: "heavy", zone: "mountain" }) && !can("mudslide", { sky: "heavy", zone: "swamp" }));
+assert.ok(can("treefall", { sky: "storm", zone: "deepJungle" }) && !can("treefall", { sky: "heavy", zone: "deepJungle" }));
+assert.ok(can("miasma", { sky: "light", zone: "swamp", fog: true }) && !can("miasma", { sky: "light", zone: "swamp", fog: false }));
+assert.ok(can("wildfire", { sky: "clear", temp: "scorching", zone: "jungle", streak: "drought" }));
+assert.ok(!can("wildfire", { sky: "clear", temp: "scorching", zone: "jungle", streak: null }), "sin sequía no hay incendio");
+assert.ok(can("mirage", { sky: "clear", temp: "hot", zone: "wasteland" }) && !can("mirage", { sky: "clear", temp: "humid", zone: "wasteland" }));
+assert.ok(can("starryNight", { sky: "clear", zone: "hill" }) && !can("starryNight", { sky: "light", zone: "hill" }));
+assert.ok(can("eerieCalm", { sky: "clear", temp: "humid", zone: "jungle" }) && !can("eerieCalm", { sky: "clear", temp: "hot", zone: "jungle" }));
+for (const k of E.WEATHER_EVENTS) assert.ok(E.EVENT_ICON[k], `icono de ${k}`);
+
+// 2. Tirada: ~30 % de días con suceso (d20 ≥ 15); siempre uno posible.
+const seq = (...xs) => { let i = 0; return () => xs[i++ % xs.length]; };
+assert.equal(E.rollWeatherEvent({ sky: "storm", zone: "jungle", rand: seq(0.5) }), null, "d20 11: nada");
+const ev = E.rollWeatherEvent({ sky: "storm", zone: "jungle", rand: seq(0.99, 0.1) });
+assert.ok(["monsoon", "treefall"].includes(ev), `tormenta en selva: ${ev}`);
+for (let i = 0; i < 200; i++) {
+  const w = { sky: "clear", temp: "hot", zone: "wasteland" };
+  const e = E.rollWeatherEvent({ ...w, rand: Math.random });
+  if (e) assert.ok(can(e, w), `${e} no puede salir con cielo despejado y calor en el yermo`);
+}
+
+// 3. Modificadores.
+const mods = (w) => E.weatherMods(w, rules);
+let m = mods({ sky: "light", event: "volcanicAsh" });
+assert.deepEqual(m.nav, [{ key: "haze", value: 2 }]);
+assert.deepEqual(m.hunt, [{ key: "haze", value: 2 }]);
+assert.equal(m.watchDay, -5); assert.equal(m.smoke, true); assert.equal(m.rainRaw, true);
+m = mods({ sky: "clear", temp: "scorching", event: "wildfire", streak: { kind: "drought", days: 3 } });
+assert.deepEqual(m.hunt.map(p => p.key).sort(), ["flee", "haze"]);
+assert.ok(m.water.some(p => p.key === "drought" && p.value === 2));
+assert.equal(m.extraWater, 1, "sequía: +1 galón");
+m = mods({ sky: "clear", event: "starryNight" });
+assert.equal(m.watchNight, 5);
+assert.deepEqual(mods({ sky: "light", after: "stars" }).nav, [{ key: "stars", value: -2 }]);
+assert.deepEqual(mods({ sky: "light", after: "storm" }).hunt, [{ key: "afterStorm", value: -2 }]);
+m = mods({ sky: "heavy", event: "flashFlood", streak: { kind: "flooding", days: 3 } });
+assert.equal(m.slog, true); assert.equal(m.canoeHex, 1);
+assert.deepEqual(m.supper, [{ kind: "leeches", who: "foot" }]);
+assert.ok(m.water.some(p => p.key === "flooding" && p.value === -2));
+assert.ok(m.fish.some(p => p.key === "flooding" && p.value === 2));
+assert.deepEqual(mods({ sky: "light", event: "spores" }).supper, [{ kind: "fungal", who: "all" }]);
+assert.equal(mods({ sky: "light", event: "spores" }).herb, -2);
+assert.deepEqual(mods({ sky: "light", fog: true, event: "miasma" }).supper, [{ kind: "mist", who: "all" }]);
+assert.equal(mods({ sky: "light", event: "insects" }).malariaAnywhere, true);
+assert.equal(mods({ sky: "clear", temp: "hot", event: "oppressiveHeat" }).extraWater, 1);
+assert.deepEqual(mods({ sky: "clear", temp: "hot", event: "mirage" }).nav, [{ key: "mirage", value: 2 }]);
+assert.equal(mods({ sky: "storm", event: "treefall" }).card, "treefall");
+assert.equal(mods({ sky: "light", event: "rainbow" }).card, "rainbow");
+assert.equal(mods({ sky: "clear", event: "eerieCalm" }).stormTomorrow, true);
+// Con los efectos tácticos apagados no cambia nada.
+const off = structuredClone(rules); off.extras.weatherEffects = false;
+assert.deepEqual(E.weatherMods({ sky: "light", event: "volcanicAsh", after: "stars" }, off), E.weatherMods({ sky: "light" }, off));
+assert.equal(E.weatherMods({ sky: "light", event: "volcanicAsh" }, off).smoke, false);
+
+// 4. Las CD del día los recogen (con su etiqueta).
+const dc = (kind, weather, extra = {}) => computeDC(kind, { zone: "jungle", weather, rules, ...extra });
+const base = dc("nav", { sky: "light" }).dc;
+assert.equal(dc("nav", { sky: "light", event: "volcanicAsh" }).dc, base + 2);
+assert.ok(dc("nav", { sky: "light", event: "volcanicAsh" }).parts.some(p => p.label === "EXP.DC.Mod.haze"));
+assert.equal(dc("nav", { sky: "light", after: "stars" }).dc, base - 2);
+const hunt = dc("hunt", { sky: "heavy" }).dc;
+assert.equal(dc("hunt", { sky: "heavy", after: "storm" }).dc, hunt - 2);
+const water = dc("water", { sky: "clear" }).dc;
+assert.equal(dc("water", { sky: "clear", streak: { kind: "drought", days: 3 } }).dc, water + 2);
+const fish = computeDC("fish", { zone: "river", weather: { sky: "heavy" }, rules }).dc;
+assert.equal(computeDC("fish", { zone: "river", weather: { sky: "heavy", streak: { kind: "flooding", days: 4 } }, rules }).dc, fish + 2);
+
+console.log("weather-events OK");
