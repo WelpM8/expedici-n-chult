@@ -1,7 +1,7 @@
 /**
  * Ventana de campamento: cada jugador elige y tira lo de su personaje; el DM ve todo y resuelve.
  */
-import { xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
+import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
 import { openHerbalism } from "./hamund-app.mjs";
@@ -412,18 +412,17 @@ export class CampApp extends ApplicationV2 {
       ...containers.map((c, i) => `<option value="${i}" data-gallons="${c.gallons}">${esc(`${c.itemName} (${c.actorName}) — ${c.gallons} gal`)}</option>`),
       `<option value="custom">${esc(loc("Camp.FillWaterCustom"))}</option>`
     ].join("");
-    const content = `<form class="exp-fill-form">`
-      + `<p class="exp-hint">${esc(loc("Camp.FillWaterDesc"))}</p>`
+    const content = `<div class="exp-fill-form">`
       + `<div class="form-group"><label>${esc(loc("Camp.FillWaterSource"))}</label><select name="source">${sourceOpts}</select></div>`
       + `<div class="form-group"><label>${esc(loc("Camp.FillWaterGallons"))}</label><input type="number" name="gallons" min="0.5" step="0.5" value="${defaultGal}"></div>`
       + `<div class="form-group"><label>${esc(loc("Camp.FillWaterKind"))}</label><select name="kind">`
       + `<option value="raw" selected>${esc(loc("Camp.FillWaterOptDirty"))}</option>`
       + `<option value="water">${esc(loc("Camp.FillWaterOptClean"))}</option>`
-      + `</select></div></form>`;
-    const answer = await foundry.applications.api.DialogV2.wait({
-      window: { title: loc("Camp.FillWaterTitle"), icon: "fa-solid fa-fill-drip" },
-      position: { width: 440 },
-      content,
+      + `</select></div></div>`;
+    const answer = await expDialog("wait", {
+      title: loc("Camp.FillWaterTitle"), icon: "fa-solid fa-fill-drip",
+      width: 440,
+      lead: loc("Camp.FillWaterDesc"), content,
       rejectClose: false,
       render: (ev, dialog) => {
         const el = dialog.element;

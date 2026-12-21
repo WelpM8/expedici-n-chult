@@ -18,7 +18,7 @@ import { runTestDay } from "../test-day.mjs";
 import { advanceRoute, currentRoute, daysFor, mapPlaces, placesAt, setDestination } from "../route.mjs";
 import { hexKey, regionScene } from "../toa.mjs";
 import { currentZone } from "../zones.mjs";
-import { xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection, xpSteps } from "../ui.mjs";
+import { expDialog, xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection, xpSteps } from "../ui.mjs";
 import { weatherChips } from "../weather.mjs";
 import { getReserve, supplyDays } from "../supplies.mjs";
 import { diseasesOf } from "../diseases.mjs";
@@ -62,9 +62,9 @@ export function navPreviewInfo(s, zoneInfo, rules = getRules(), meatgrinder = is
 export const PANEL_SECTIONS = [];
 
 /** Pregunta si soltar una acción que lleva un rato sin terminar. */
-export const confirmStale = (age) => foundry.applications.api.DialogV2.confirm({
-  window: { title: loc("Panel.Stale.Title"), icon: "fa-solid fa-hourglass-end" },
-  content: `<p>${esc(loc("Panel.Stale.Body", { s: Math.round(age / 1000) }))}</p>`, rejectClose: false
+export const confirmStale = (age) => expDialog("confirm", {
+  title: loc("Panel.Stale.Title"), icon: "fa-solid fa-hourglass-end",
+  lead: loc("Panel.Stale.Body", { s: Math.round(age / 1000) }), rejectClose: false
 });
 
 const run = (fn) => async function (event, target) {

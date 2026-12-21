@@ -17,6 +17,7 @@ import { currentZone } from "./zones.mjs";
 import { hgActive } from "./camp.mjs";
 import { giveHamundHerb, hamundActive, pickHerbForLoot } from "./hamund.mjs";
 
+import { expDialog } from "./ui.mjs";
 const APPB = "toaAppBRandomEnc";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
@@ -181,9 +182,9 @@ async function chooseRecipient(defaultId) {
   const list = members();
   if (list.length <= 1) return list[0]?.id ?? null;
   const options = list.map(a => `<option value="${a.id}"${a.id === defaultId ? " selected" : ""}>${esc(a.name)}</option>`).join("");
-  const res = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Cache.WhoTitle"), icon: "fa-solid fa-box-open" }, rejectClose: false,
-    content: `<p>${esc(loc("Cache.Who"))}</p><select name="actor">${options}</select>`,
+  const res = await expDialog("wait", {
+    title: loc("Cache.WhoTitle"), icon: "fa-solid fa-box-open", rejectClose: false,
+    lead: loc("Cache.Who"), content: `<select name="actor">${options}</select>`,
     buttons: [{ action: "ok", label: loc("Cache.Give"), default: true, callback: (ev, b) => b.form.elements.actor.value }]
   });
   return list.some(a => a.id === res) ? res : (defaultId ?? list[0]?.id);

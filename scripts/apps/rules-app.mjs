@@ -6,7 +6,7 @@ import { ZONES, loc } from "../constants.mjs";
 import { DEFAULT_RULES, OFFICIAL_PATCH } from "../data/rules.mjs";
 import { getRules, getSetting, setSetting } from "../settings.mjs";
 import { setToaMeatgrinder, toaMeatgrinder } from "../toa.mjs";
-import { xpBtn, xpChip, xpFoot, xpPlaque, xpSection } from "../ui.mjs";
+import { expDialog, xpBtn, xpChip, xpFoot, xpPlaque, xpSection } from "../ui.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const { deepClone, mergeObject, getProperty, setProperty } = foundry.utils;
@@ -73,9 +73,9 @@ export class RulesApp extends ApplicationV2 {
     await setSetting("meatgrinder", !!on);
     const toa = toaMeatgrinder();
     if (toa !== null && toa !== !!on) {
-      const ok = await foundry.applications.api.DialogV2.confirm({
-        window: { title: loc("Rules.Meatgrinder") }, rejectClose: false,
-        content: `<p>${esc(loc(on ? "Rules.ToaMeatgrinderOn" : "Rules.ToaMeatgrinderOff"))}</p>`
+      const ok = await expDialog("confirm", {
+        title: loc("Rules.Meatgrinder"), icon: "fa-solid fa-skull", rejectClose: false,
+        lead: loc(on ? "Rules.ToaMeatgrinderOn" : "Rules.ToaMeatgrinderOff")
       });
       if (ok) await setToaMeatgrinder(!!on);
     }
@@ -158,14 +158,13 @@ RulesApp.exportRules = function () {
 };
 
 RulesApp.importRules = async function () {
-  const content = `<p>${esc(loc("Rules.ImportHint"))}</p>`
-    + `<input type="file" accept=".json,application/json" style="margin-bottom:6px">`
-    + `<textarea name="json" rows="8" style="width:100%;font-family:monospace"></textarea>`;
+  const content = `<input type="file" accept=".json,application/json">`
+    + `<textarea name="json" rows="8" class="xp-code" aria-label="${esc(loc("Rules.ImportTitle"))}"></textarea>`;
   let raw = null;
   try {
-    raw = await foundry.applications.api.DialogV2.prompt({
-      window: { title: loc("Rules.ImportTitle") },
-      content,
+    raw = await expDialog("prompt", {
+      title: loc("Rules.ImportTitle"), icon: "fa-solid fa-file-import", width: 520,
+      lead: loc("Rules.ImportHint"), content,
       render: (ev, dialog) => {
         const root = dialog.element ?? dialog;
         const file = root.querySelector?.('input[type="file"]');

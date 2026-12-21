@@ -22,6 +22,7 @@ import { getState, log, updateState } from "./state.mjs";
 import { changeReserve } from "./supplies.mjs";
 import { members } from "./toa.mjs";
 
+import { expDialog } from "./ui.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** Fuentes conocidas. `food` en días de comida (se pasan a libras con las reglas). */
@@ -131,14 +132,14 @@ export async function askCreateWaterTarget(actorId, gallons) {
   const containers = partyContainers().sort((a, b) => (a.actorId === actorId ? -1 : 0) - (b.actorId === actorId ? -1 : 0));
   if (!containers.length) return { mode: "serve", containerName: null };
   const opts = containers.map((c, i) => `<option value="${i}">${esc(`${c.itemName} (${c.actorName}) — ${c.gallons} gal`)}</option>`).join("");
-  const content = `<form class="exp-fill-form"><p>${esc(loc("Magic.CreateWaterAsk", { n: gallons }))}</p>`
+  const content = `<div class="exp-fill-form">`
     + `<label class="exp-check"><input type="radio" name="mode" value="serve" checked> ${esc(loc("Magic.CreateWaterServe"))}</label>`
     + `<label class="exp-check"><input type="radio" name="mode" value="container"> ${esc(loc("Magic.CreateWaterBarrel"))}</label>`
-    + `<div class="form-group"><label>${esc(loc("Camp.FillWaterSource"))}</label><select name="container">${opts}</select></div></form>`;
-  const res = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Magic.Source.createWater"), icon: "fa-solid fa-faucet-drip" },
-    position: { width: 420 },
-    content,
+    + `<div class="form-group"><label>${esc(loc("Camp.FillWaterSource"))}</label><select name="container">${opts}</select></div></div>`;
+  const res = await expDialog("wait", {
+    title: loc("Magic.Source.createWater"), icon: "fa-solid fa-faucet-drip",
+    width: 420,
+    lead: loc("Magic.CreateWaterAsk", { n: gallons }), content,
     rejectClose: false,
     render: (ev, dialog) => {
       const el = dialog.element;

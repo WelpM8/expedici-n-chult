@@ -20,6 +20,7 @@ import { members } from "./toa.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
 
+import { expDialog } from "./ui.mjs";
 const r2 = (n) => Math.round(n * 100) / 100;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const qtyOf = (item) => Math.max(0, Number(item.system?.quantity) || 0);
@@ -218,11 +219,11 @@ export async function transferDialog() {
       + `<td>${esc(r.itemName)} ×${r.qty}</td><td><i class="${KIND_ICONS[r.kind]}"></i> ${esc(unitText(r))}${waterChoice}</td><td class="exp-muted">${esc(r.rule)}</td></tr>`;
   }).join("");
   const t = scan.totals;
-  const content = `<p>${esc(loc("Transfer.Hint"))}</p><table class="exp-transfer"><thead><tr><th></th><th>${esc(loc("Transfer.Who"))}</th><th>${esc(loc("Transfer.Item"))}</th>`
+  const content = `<table class="exp-transfer"><thead><tr><th></th><th>${esc(loc("Transfer.Who"))}</th><th>${esc(loc("Transfer.Item"))}</th>`
     + `<th>${esc(loc("Transfer.Gives"))}</th><th>${esc(loc("Transfer.Rule.Title"))}</th></tr></thead><tbody>${rows}</tbody></table>`
     + `<p class="exp-hint">${esc(loc("Transfer.Totals", t))}</p>`;
-  const picked = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing" }, position: { width: 660 }, content, rejectClose: false,
+  const picked = await expDialog("wait", {
+    title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing", width: 660, lead: loc("Transfer.Hint"), content, rejectClose: false,
     buttons: [
       { action: "load", label: loc("Transfer.Load"), icon: "fa-solid fa-check", default: true,
         callback: (ev, button) => [...button.form.querySelectorAll("input[name=row]:checked")].map(x => {
@@ -246,9 +247,9 @@ export async function returnDialog() {
   if (!plan.food.length && !plan.water.length) { ui.notifications.info(loc("Transfer.NothingBack")); return null; }
   const lines = [...plan.food.map(x => `<li>${esc(loc("Transfer.BackFood", { name: x.actorName, n: x.rations }))}</li>`),
     ...plan.water.map(x => `<li>${esc(loc("Transfer.BackWater", { name: x.actorName, item: x.itemName, n: x.gallons }))}${x.partial ? ` <small class="exp-muted">(${esc(loc("Transfer.BackPartial"))})</small>` : ""}</li>`)].join("");
-  const ok = await foundry.applications.api.DialogV2.confirm({
-    window: { title: loc("Transfer.BackTitle"), icon: "fa-solid fa-people-carry-box" },
-    content: `<p>${esc(loc("Transfer.BackHint"))}</p><ul>${lines}</ul><p class="exp-hint">${esc(loc("Transfer.BackLeft", { food: plan.leftFood, water: plan.leftWater }))}</p>`,
+  const ok = await expDialog("confirm", {
+    title: loc("Transfer.BackTitle"), icon: "fa-solid fa-people-carry-box",
+    lead: loc("Transfer.BackHint"), content: `<ul>${lines}</ul><p class="exp-hint">${esc(loc("Transfer.BackLeft", { food: plan.leftFood, water: plan.leftWater }))}</p>`,
     rejectClose: false
   });
   return ok ? applyReturn(plan) : null;

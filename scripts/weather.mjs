@@ -7,7 +7,7 @@ import { RAINY, loc } from "./constants.mjs";
 import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
-import { xpChip } from "./ui.mjs";
+import { dialogApi, expDialog, xpChip } from "./ui.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
@@ -245,12 +245,12 @@ export async function consumeTinderboxes(actor, n = 1) {
  * es el base, así que solo pregunta con 2 o más. Devuelve el número elegido, o null si se cancela o se cierra la ventana.
  * DialogV2.wait devuelve el `action` del botón cuando su callback da null, por eso «Cancelar» se distingue por su acción.
  */
-export async function askExtraTinderboxes({ avail = 0, DialogV2 = globalThis.foundry?.applications?.api?.DialogV2 } = {}) {
+export async function askExtraTinderboxes({ avail = 0, DialogV2 = dialogApi() } = {}) {
   const n = Math.max(0, Number(avail) || 0);
   const maxExtra = Math.max(0, Math.min(2, n - 1));
   if (!maxExtra || !DialogV2?.wait) return 0;
-  const choice = await DialogV2.wait({
-    window: { title: loc("Camp.ShelterFire.Title") },
+  const choice = await expDialog("wait", {
+    DialogV2, title: loc("Camp.ShelterFire.Title"), icon: "fa-solid fa-fire-burner", width: 580,
     content: `<p>${loc("Camp.ShelterFire.BodyReserve", { n })}</p><p>${loc("Camp.ShelterFire.BodyExtra", { max: maxExtra, s: maxExtra === 1 ? "" : "s", es: maxExtra === 1 ? "" : "es" })}</p>`,
     buttons: [
       { action: "0", label: loc("Camp.ShelterFire.BtnNormal"), default: true, callback: () => 0 },

@@ -71,3 +71,25 @@ export function xpSteps(labels, current) {
 export function xpStamp({ ok, text, tip = "" }) {
   return `<span class="xp-stamp ${ok ? "is-ok" : "is-fail"}"${tip ? ` data-tooltip="${esc(tip)}"` : ""}>${icon(ok ? "fa-solid fa-check" : "fa-solid fa-xmark")}<span>${esc(text)}</span></span>`;
 }
+
+/** El DialogV2 de Foundry (o undefined fuera de Foundry). */
+export const dialogApi = () => globalThis.foundry?.applications?.api?.DialogV2;
+
+/**
+ * Cuadro de diálogo con el marco de Expedición. `kind`: "wait", "confirm" o "prompt" (los de DialogV2).
+ * `lead` es una frase de entrada (texto, se escapa) que va antes de `content` (HTML). Lo demás (buttons, render, ok,
+ * yes, no, modal…) pasa tal cual, y devuelve lo mismo que DialogV2: «wait» da el `action` del botón si su callback
+ * devuelve null, y cerrar la ventana da null (rejectClose: false por defecto).
+ */
+export async function expDialog(kind = "wait", { title = "", icon: ic = "", lead = "", content = "", width = 460, classes = [], DialogV2 = dialogApi(), ...rest } = {}) {
+  if (!["wait", "confirm", "prompt"].includes(kind)) throw new Error(`expDialog: tipo desconocido «${kind}»`);
+  if (!DialogV2?.[kind]) return null;
+  return DialogV2[kind]({
+    rejectClose: false,
+    ...rest,
+    window: { title, ...(ic ? { icon: ic } : {}) },
+    classes: ["expedicion", "exp-dialog", ...classes],
+    position: { width },
+    content: `<div class="xp-dlg">${lead ? `<p class="xp-dlg-lead">${esc(lead)}</p>` : ""}${content}</div>`
+  });
+}

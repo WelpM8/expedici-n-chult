@@ -10,6 +10,7 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { secretRoll } from "./dice.mjs";
 import { regionScene } from "./toa.mjs";
 
+import { expDialog } from "./ui.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** Distancia del encuentro por zona (DMG, cap. 3): dados × pies. */
@@ -179,8 +180,8 @@ export async function placeFromEncounter(uuid, { feet = null } = {}) {
     + `<ul class="exp-list">${rows}</ul>`
     + `<label class="exp-check"><input type="checkbox" name="hidden" checked> ${esc(loc("Creatures.Hidden"))}</label>`
     + `<p class="${onMap || !scene ? "exp-bad" : "exp-hint"}">${esc(!scene ? loc("Creatures.NoScene") : onMap ? loc("Creatures.ChultMap") : loc("Creatures.Where", { scene: scene.name }))}</p></div>`;
-  const answer = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Creatures.Title"), icon: "fa-solid fa-chess-pawn" }, content, rejectClose: false,
+  const answer = await expDialog("wait", {
+    title: loc("Creatures.Title"), icon: "fa-solid fa-chess-pawn", content, rejectClose: false,
     buttons: [
       { action: "place", label: loc("Creatures.Place"), icon: "fa-solid fa-chess-pawn", default: true,
         callback: (ev, button) => ({ counts: Object.fromEntries([...button.form.querySelectorAll("input[name=n]")].map(i => [i.dataset.uuid, Number(i.value) || 0])),

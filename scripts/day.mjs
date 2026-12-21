@@ -24,6 +24,7 @@ import { pickText } from "./data/texts.mjs";
 import { canLongRest, startOfDaySalve } from "./repellent.mjs";
 import { recordDay, statsFromState, writeSummaryPage } from "./summary.mjs";
 
+import { expDialog } from "./ui.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const requireGM = () => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); };
 const actorById = (id) => (id ? game.actors.get(id) : null);
@@ -619,7 +620,7 @@ async function longRest({ allowed = true } = {}) {
   // Regla de la casa: sin incienso encendido no hay descanso largo.
   if (!allowed) { await log("rest", loc("Dawn.NoIncenseLog")); return false; }
   if (mode === "ask") {
-    const ok = await foundry.applications.api.DialogV2.confirm({ window: { title: loc("Dawn.RestTitle") }, content: `<p>${esc(loc("Dawn.RestAsk"))}</p>`, rejectClose: false });
+    const ok = await expDialog("confirm", { title: loc("Dawn.RestTitle"), icon: "fa-solid fa-bed", lead: loc("Dawn.RestAsk"), rejectClose: false });
     if (!ok) return false;
   }
   for (const actor of members()) {

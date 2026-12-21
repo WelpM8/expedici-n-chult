@@ -13,6 +13,7 @@ import { getDay, members } from "./toa.mjs";
 import { needsProfile } from "./needs.mjs";
 import { DAWN_STEPS_EXTRA } from "./day.mjs";
 
+import { expDialog } from "./ui.mjs";
 /** Aplicaciones de un frasco de ungüento cuando el objeto no lleva la cuenta. */
 export const SALVE_PER_VIAL = 20;
 
@@ -78,11 +79,11 @@ function salveDialog(list, have, already) {
       + `<img src="${esc(a.img)}" alt=""><span>${esc(a.name)}</span>${already.has(a.id) ? `<small class="exp-muted">${esc(loc("Repel.salve.Already"))}</small>` : ""}</label>`;
   }).join("");
   const short = list.length - already.size - have;
-  const content = `<p>${esc(loc("Repel.salve.Intro"))}</p><p class="exp-hint"><i class="fa-solid fa-spray-can"></i> ${esc(left)}</p>`
+  const content = `<p class="exp-hint"><i class="fa-solid fa-spray-can"></i> ${esc(left)}</p>`
     + `<div class="exp-salve-list">${rows}</div>`
     + (short > 0 ? `<p class="exp-warn">${esc(loc("Repel.salve.Short", { n: short }))}</p>` : "");
-  return foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Repel.salve.Title"), icon: "fa-solid fa-spray-can" }, position: { width: 460 }, content, rejectClose: false,
+  return expDialog("wait", {
+    title: loc("Repel.salve.Title"), icon: "fa-solid fa-spray-can", width: 460, lead: loc("Repel.salve.Intro"), content, rejectClose: false,
     buttons: [
       { action: "apply", label: loc("Repel.salve.Apply"), icon: "fa-solid fa-check", default: true,
         callback: (ev, button) => [...button.form.querySelectorAll("input[name=salve]:checked")].map(i => i.value) },

@@ -3,6 +3,7 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 
+import { expDialog } from "./ui.mjs";
 const MANUAL = `Compendium.${MODULE_ID}.manual.JournalEntry.expManual0000000`;
 const pageId = (key) => `expMan${key}`.padEnd(16, "0").slice(0, 16);
 
@@ -26,8 +27,8 @@ export async function maybeWelcome() {
   if (seen) return false;
   await game.settings.set(MODULE_ID, "welcomed", true);
   const steps = ["Help.Welcome.1", "Help.Welcome.2", "Help.Welcome.3", "Help.Welcome.4"].map(k => `<li>${loc(k)}</li>`).join("");
-  const answer = await foundry.applications.api.DialogV2.wait({
-    window: { title: loc("Help.Welcome.Title"), icon: "fa-solid fa-route" }, position: { width: 460 }, rejectClose: false,
+  const answer = await expDialog("wait", {
+    title: loc("Help.Welcome.Title"), icon: "fa-solid fa-route", width: 460, rejectClose: false,
     content: `<p>${loc("Help.Welcome.Intro")}</p><ol class="exp-welcome">${steps}</ol><p class="exp-hint">${loc("Help.Welcome.Outro")}</p>`,
     buttons: [
       { action: "manual", label: loc("Help.Welcome.Manual"), icon: "fa-solid fa-book-open" },

@@ -2,7 +2,7 @@
  * Herramientas al pie del panel: cancelar el día, borrar el historial, deshacer con la copia, limpiar el grupo y
  * corregir los cuidados de los enfermos.
  */
-import { xpBtn, xpSection } from "../ui.mjs";
+import { expDialog, xpBtn, xpSection } from "../ui.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { getState } from "../state.mjs";
 import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
@@ -14,7 +14,6 @@ import { undoStep } from "../day.mjs";
 import { postSummary } from "../summary.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
-const D = () => foundry.applications.api.DialogV2;
 const DEFAULT_ON = new Set(["log", "diary", "cards"]);
 
 export function toolsSection() {
@@ -42,9 +41,9 @@ toolsSection.panelTab = "tools";
 
 async function clearDialog() {
   const rows = CLEAR_PARTS.map(k => `<label class="exp-check"><input type="checkbox" name="part" value="${k}"${DEFAULT_ON.has(k) ? " checked" : ""}> <strong>${esc(loc(`Tools.Part.${k}`))}</strong> <small class="exp-muted">${esc(loc(`Tools.PartHint.${k}`))}</small></label>`).join("");
-  const picked = await D().wait({
-    window: { title: loc("Tools.Clear"), icon: "fa-solid fa-eraser" }, position: { width: 520 }, rejectClose: false,
-    content: `<p>${esc(loc("Tools.ClearHint"))}</p><div class="exp-clear-parts">${rows}</div><p class="exp-hint">${esc(loc("Tools.SnapshotNote"))}</p>`,
+  const picked = await expDialog("wait", {
+    title: loc("Tools.Clear"), icon: "fa-solid fa-eraser", width: 520, rejectClose: false,
+    lead: loc("Tools.ClearHint"), content: `<div class="exp-clear-parts">${rows}</div><p class="exp-hint">${esc(loc("Tools.SnapshotNote"))}</p>`,
     buttons: [
       { action: "clear", label: loc("Tools.ClearGo"), icon: "fa-solid fa-eraser",
         callback: (ev, button) => Object.fromEntries([...button.form.querySelectorAll("input[name=part]:checked")].map(x => [x.value, true])) },
@@ -65,9 +64,9 @@ async function careDialog() {
   const body = rows.map((r, i) => `<tr><td><strong>${esc(r.name)}</strong></td><td>${esc(r.label)}</td><td>${stageSel(r, i)}</td>`
     + `<td class="exp-center"><input type="checkbox" name="treated-${i}"${r.treated ? " checked" : ""}></td>`
     + `<td class="exp-center"><input type="checkbox" name="remedy-${i}"${r.remedy ? " checked" : ""}></td></tr>`).join("");
-  const picked = await D().wait({
-    window: { title: loc("Tools.Care.Title"), icon: "fa-solid fa-user-nurse" }, position: { width: 620 }, rejectClose: false,
-    content: `<p>${esc(loc("Tools.Care.Hint"))}</p><table class="exp-care-table"><thead><tr><th>${esc(loc("Tools.Care.Who"))}</th><th>${esc(loc("Tools.Care.Disease"))}</th><th>${esc(loc("Tools.Care.Stage"))}</th>`
+  const picked = await expDialog("wait", {
+    title: loc("Tools.Care.Title"), icon: "fa-solid fa-user-nurse", width: 620, rejectClose: false,
+    lead: loc("Tools.Care.Hint"), content: `<table class="exp-care-table"><thead><tr><th>${esc(loc("Tools.Care.Who"))}</th><th>${esc(loc("Tools.Care.Disease"))}</th><th>${esc(loc("Tools.Care.Stage"))}</th>`
       + `<th>${esc(loc("Tools.Care.Treated"))}</th><th>${esc(loc("Tools.Care.Remedy"))}</th></tr></thead><tbody>${body}</tbody></table>`,
     buttons: [
       { action: "save", label: loc("Tools.Care.Save"), icon: "fa-solid fa-check", default: true,
@@ -85,7 +84,7 @@ async function careDialog() {
   return n;
 }
 
-const confirm = (title, body) => D().confirm({ window: { title }, content: `<p>${esc(body)}</p>`, rejectClose: false });
+const confirm = (title, body) => expDialog("confirm", { title, icon: "fa-solid fa-triangle-exclamation", lead: body, rejectClose: false });
 
 export function registerToolsSection() {
   if (!PANEL_SECTIONS.includes(toolsSection)) PANEL_SECTIONS.push(toolsSection);

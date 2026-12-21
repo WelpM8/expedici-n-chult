@@ -18,6 +18,7 @@ import { runNight } from "./day.mjs";
 import { campMagic } from "./provisions.mjs";
 import { supperExposures } from "./diseases.mjs";
 
+import { expDialog } from "./ui.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const r2 = (n) => Math.round(n * 100) / 100;
 
@@ -48,13 +49,12 @@ export function allocate(list, reserve, needs, { fullIds = null } = {}) {
 
 /** Diálogo de escasez: quién come y bebe completo y quién se arriesga con agua sin hervir. */
 async function chooseRations(list, needs, reserve) {
-  const D = foundry.applications.api.DialogV2;
   const rows = list.filter(a => needs[a.id]).map((a, i) => `<tr><td>${esc(a.name)}</td><td>${needs[a.id].water} gal · ${needs[a.id].food} lb</td>`
     + `<td><input type="checkbox" name="full" value="${a.id}"${i < list.length ? " checked" : ""}></td><td><input type="checkbox" name="raw" value="${a.id}"${reserve.raw > 0 ? " checked" : ""}></td></tr>`).join("");
-  const content = `<p>${esc(loc("Consume.ShortHint", { water: r2(reserve.water), raw: r2(reserve.raw), food: r2(reserve.food) }))}</p>`
-    + `<table class="exp-rations"><thead><tr><th></th><th>${esc(loc("Consume.Needs"))}</th><th>${esc(loc("Consume.Full"))}</th><th>${esc(loc("Consume.Raw"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
-  const answer = await D.wait({
-    window: { title: loc("Consume.ShortTitle"), icon: "fa-solid fa-scale-unbalanced" }, content, rejectClose: false,
+  const lead = loc("Consume.ShortHint", { water: r2(reserve.water), raw: r2(reserve.raw), food: r2(reserve.food) });
+  const content = `<table class="exp-rations"><thead><tr><th></th><th>${esc(loc("Consume.Needs"))}</th><th>${esc(loc("Consume.Full"))}</th><th>${esc(loc("Consume.Raw"))}</th></tr></thead><tbody>${rows}</tbody></table>`;
+  const answer = await expDialog("wait", {
+    title: loc("Consume.ShortTitle"), icon: "fa-solid fa-scale-unbalanced", lead, content, width: 520, rejectClose: false,
     buttons: [{ action: "ok", label: loc("Consume.Share"), icon: "fa-solid fa-utensils", default: true,
       callback: (ev, button) => {
         const form = button.form;

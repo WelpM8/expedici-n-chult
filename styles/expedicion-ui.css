@@ -344,8 +344,35 @@ button.xp-badge:hover { border-color: var(--xp-jade); }
 .xp-dlg th { text-align: left; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--xp-muted); padding: 6px 8px; border-bottom: 1px solid var(--xp-line-strong); }
 .xp-dlg td { padding: 6px 8px; border-bottom: 1px solid var(--xp-line); }
 .xp-dlg ul, .xp-dlg ol { margin: 0; padding-left: 20px; }
-.exp-dialog .form-footer { padding: 12px 18px 16px; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--xp-line); }
-.exp-dialog .form-footer button { flex: 0 0 auto; min-height: 34px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font: 600 13px var(--xp-body); }
+.xp-dlg .xp-dlg-lead { padding-left: 12px; border-left: 3px solid var(--xp-jade); }
+.xp-dlg .exp-warn, .xp-dlg .exp-bad { display: block; padding: 8px 12px; border-radius: var(--xp-radius); border: 1px solid color-mix(in srgb, var(--xp-amber) 45%, transparent); background: var(--xp-amber-soft); color: var(--xp-ink); font-size: 13px; }
+.xp-dlg .exp-bad { border-color: color-mix(in srgb, var(--xp-coral) 45%, transparent); background: var(--xp-coral-soft); }
+.xp-dlg .exp-muted { color: var(--xp-muted); }
+.xp-dlg :is(.exp-rations, .exp-transfer, .exp-care-table) { border: 1px solid var(--xp-line); border-radius: var(--xp-radius); border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.xp-dlg :is(.exp-rations, .exp-transfer, .exp-care-table) th { background: var(--xp-sunk); border-bottom: 1px solid var(--xp-line); }
+.xp-dlg :is(.exp-rations, .exp-transfer, .exp-care-table) td { border-bottom: 0; border-top: 1px solid var(--xp-line); }
+.xp-dlg :is(.exp-rations, .exp-transfer, .exp-care-table) tbody tr:first-child td { border-top: 0; }
+.xp-dlg :is(.exp-rations, .exp-transfer, .exp-care-table) tbody tr:hover td { background: var(--xp-jade-soft); }
+.xp-dlg :is(.exp-salve-list, .exp-clear-parts, .exp-creatures .exp-list) { display: flex; flex-direction: column; gap: 0; margin: 0; padding: 0; list-style: none; border: 1px solid var(--xp-line); border-radius: var(--xp-radius); overflow: hidden; }
+.xp-dlg :is(.exp-salve-row, .exp-clear-parts > label, .exp-creature) { min-height: 40px; padding: 6px 12px; border-radius: 0; background: none; }
+.xp-dlg :is(.exp-salve-row, .exp-clear-parts > label, .exp-creature) + :is(.exp-salve-row, label, .exp-creature) { border-top: 1px solid var(--xp-line); }
+.xp-dlg .exp-salve-row:has(input:checked), .xp-dlg .exp-clear-parts > label:has(input:checked) { background: var(--xp-jade-soft); }
+.xp-dlg .exp-salve-row { grid-template-columns: auto 32px 1fr auto; gap: 10px; }
+.xp-dlg .exp-salve-row img { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--xp-line-strong); object-position: top; }
+.xp-dlg .exp-creature a { color: var(--xp-ink); font-weight: 600; }
+.xp-dlg .exp-creature a i { color: var(--xp-jade); }
+.xp-dlg .exp-clear-parts > label { display: grid; grid-template-columns: auto 1fr; column-gap: 10px; align-items: center; }
+.xp-dlg .exp-clear-parts > label small { grid-column: 2; }
+.xp-dlg .exp-welcome li { margin: 6px 0; }
+.xp-dlg .exp-welcome li::marker { color: var(--xp-jade); font-weight: 700; }
+.xp-dlg .exp-fill-form { gap: 10px; }
+.xp-dlg .exp-fill-form .form-group { grid-template-columns: 140px 1fr; margin: 0; }
+.xp-dlg .exp-fill-form .form-group > label { color: var(--xp-muted); font-size: 13px; }
+.xp-dlg select, .xp-dlg input[type="number"] { width: 100%; }
+.xp-dlg table select, .xp-dlg table input[type="number"], .xp-dlg .exp-creature input[type="number"] { width: auto; }
+.xp-dlg .xp-code { width: 100%; min-height: 140px; padding: 8px 10px; border-radius: var(--xp-radius); border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font: 12px/1.4 ui-monospace, monospace; resize: vertical; }
+.exp-dialog .form-footer { display: flex; flex-wrap: wrap; padding: 12px 18px 16px; gap: 8px; justify-content: flex-end; border-top: 1px solid var(--xp-line); }
+.exp-dialog .form-footer button { flex: 1 1 auto; justify-content: center; min-height: 34px; padding: 6px 16px; border-radius: 8px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font: 600 13px var(--xp-body); }
 .exp-dialog .form-footer button:hover { border-color: var(--xp-jade); background: var(--xp-jade-soft); }
 .exp-dialog .form-footer button.default, .exp-dialog .form-footer button[data-default], .exp-dialog .form-footer button.xp-primary { background: var(--xp-jade); border-color: var(--xp-jade); color: var(--xp-jade-ink); }
 
