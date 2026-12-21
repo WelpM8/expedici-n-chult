@@ -341,6 +341,7 @@ const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id ==
 export function initHud() {
   Hooks.on("renderChultRegionHUD", onRenderRegionHUD);
   Hooks.on("canvasReady", () => rerender());
+  Hooks.once("ready", () => rerender());
   globalThis.window?.addEventListener?.("resize", () => rerender());
   Hooks.on("dnd5e.prepareCalendarButtons", onCalendarButtons);
   Hooks.on(`${MODULE_ID}.state`, rerender);
