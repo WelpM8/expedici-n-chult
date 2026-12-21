@@ -935,7 +935,8 @@
       "ImportOk": "Reglas importadas correctamente.",
       "ImportBad": "El archivo o JSON de reglas no es válido.",
       "ImportTitle": "Importar reglas de expedición",
-      "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json."
+      "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json.",
+      "Preset": "Preajuste"
     },
     "Hud": {
       "Zone": "Zona",
@@ -1781,7 +1782,10 @@
       "OpenCache": "Abrir alijo",
       "Launched": "Encuentro lanzado al chat: {name}",
       "GmOnly": "Solo visible para el DM (prueba)",
-      "ModHint": "Modificador de amenaza en esta tabla: +{n} al d100."
+      "ModHint": "Modificador de amenaza en esta tabla: +{n} al d100.",
+      "Where": "Dónde y cuándo",
+      "What": "Qué tirar",
+      "How": "Cómo mostrarlo"
     },
     "Remedy": {
       "Rule": "Tómalo antes de la salvación de la mañana: +1d4 a la próxima salvación contra {disease}. Sólo uno a la vez por enfermedad. Para dárselo a otro, márcalo como objetivo antes de usarlo (o dáselo desde la clínica de Heridas Graves).",

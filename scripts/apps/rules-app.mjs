@@ -6,6 +6,7 @@ import { ZONES, loc } from "../constants.mjs";
 import { DEFAULT_RULES, OFFICIAL_PATCH } from "../data/rules.mjs";
 import { getRules, getSetting, setSetting } from "../settings.mjs";
 import { setToaMeatgrinder, toaMeatgrinder } from "../toa.mjs";
+import { xpBtn, xpChip, xpFoot, xpPlaque, xpSection } from "../ui.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const { deepClone, mergeObject, getProperty, setProperty } = foundry.utils;
@@ -25,10 +26,10 @@ const chk = (name, value) => `<input type="checkbox" name="${name}"${value ? " c
 export class RulesApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-rules",
-    classes: ["expedicion", "exp-rules-app"],
+    classes: ["expedicion", "exp-rules-app", "xp-app"],
     tag: "form",
     window: { title: "EXP.Rules.Title", icon: "fa-solid fa-scale-balanced", resizable: true },
-    position: { width: 640, height: 720 },
+    position: { width: 700, height: 740 },
     form: { handler: RulesApp.#onSubmit, closeOnSubmit: false, submitOnChange: false },
     actions: {
       journal: async function () { await RulesApp.journal(); this.render(); },
@@ -82,54 +83,61 @@ export class RulesApp extends ApplicationV2 {
 
   async _renderHTML() {
     const r = getRules();
+    const mg = !!getSetting("meatgrinder");
+    const grid = (inner) => `<div class="exp-rules-grid">${inner}</div>`;
+    const field = (label, input) => `<label class="exp-rules-num"><span>${esc(label)}</span>${input}</label>`;
     const out = [];
-    out.push(`<p class="exp-hint">${esc(loc("Rules.Hint"))}</p>`);
-    out.push(`<div class="exp-rules-top"><label class="exp-check"><input type="checkbox" data-meatgrinder${getSetting("meatgrinder") ? " checked" : ""}> <strong>${esc(loc("Rules.Meatgrinder"))}</strong></label>`
-      + `<span class="exp-muted">${esc(loc(`EXP.Settings.preset.${getSetting("preset")}`.replace("EXP.", "")))}</span>`
-      + `<button type="button" class="exp-btn" data-action="journal"><i class="fa-solid fa-book"></i> ${esc(loc("Rules.Journal"))}</button>`
-      + `<button type="button" class="exp-btn" data-action="official"><i class="fa-solid fa-scroll"></i> ${esc(loc("Rules.Official"))}</button>`
-      + `<button type="button" class="exp-btn" data-action="exportRules"><i class="fa-solid fa-file-export"></i> ${esc(loc("Rules.Export"))}</button>`
-      + `<button type="button" class="exp-btn" data-action="importRules"><i class="fa-solid fa-file-import"></i> ${esc(loc("Rules.Import"))}</button></div>`);
+    // Preajuste y picadora
+    out.push(xpSection({ icon: "fa-solid fa-sliders", title: loc("Rules.Preset"), note: loc("Rules.Hint"), body:
+      `<div class="exp-rules-top"><label class="xp-check"><input type="checkbox" data-meatgrinder${mg ? " checked" : ""}> <strong>${esc(loc("Rules.Meatgrinder"))}</strong></label>`
+      + `<span class="xp-row-btns">`
+      + xpBtn({ action: "journal", icon: "fa-solid fa-book", label: loc("Rules.Journal") })
+      + xpBtn({ action: "official", icon: "fa-solid fa-scroll", label: loc("Rules.Official") })
+      + `</span></div>` }));
     // Zonas
-    const zoneRows = ZONES.filter(z => z !== "ocean").map(z => `<tr><th>${esc(loc(`Zone.${z}`))}</th>`
-      + ["nav", "forage", "hunt", "water"].map(k => `<td>${num(`zones.${z}.${k}`, r.zones[z][k], { max: 40 })}</td>`).join("") + `</tr>`).join("");
-    out.push(`<fieldset><legend>${esc(loc("Rules.Zones"))}</legend><table class="exp-rules-table"><thead><tr><th></th>`
-      + ["nav", "forage", "hunt", "water"].map(k => `<th>${esc(loc(`Rules.Col.${k}`))}</th>`).join("") + `</tr></thead><tbody>${zoneRows}</tbody></table></fieldset>`);
+    const cols = ["nav", "forage", "hunt", "water"];
+    const zoneRows = ZONES.filter(z => z !== "ocean").map(z => `<tr><th scope="row">${esc(loc(`Zone.${z}`))}</th>`
+      + cols.map(k => `<td>${num(`zones.${z}.${k}`, r.zones[z][k], { max: 40 })}</td>`).join("") + `</tr>`).join("");
+    out.push(xpSection({ icon: "fa-solid fa-map", title: loc("Rules.Zones"), body: `<table class="exp-rules-table"><thead><tr><th></th>`
+      + cols.map(k => `<th scope="col">${esc(loc(`Rules.Col.${k}`))}</th>`).join("") + `</tr></thead><tbody>${zoneRows}</tbody></table>` }));
     // Modificadores
-    out.push(`<fieldset><legend>${esc(loc("Rules.Mods"))}</legend><div class="exp-rules-grid">`
-      + Object.keys(r.mods).map(k => `<label>${esc(loc(`Rules.Mod.${k}`))}${num(`mods.${k}`, r.mods[k], { min: -20, max: 20 })}</label>`).join("") + `</div></fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-plus-minus", title: loc("Rules.Mods"), body: grid(
+      Object.keys(r.mods).map(k => field(loc(`Rules.Mod.${k}`), num(`mods.${k}`, r.mods[k], { min: -20, max: 20 }))).join("")) }));
     // Clima y agua
-    out.push(`<fieldset><legend>${esc(loc("Rules.Weather"))}</legend><div class="exp-rules-grid">`
-      + `<label>${esc(loc("Rules.Storm"))}${num("weather.storm", r.weather.storm)}</label>`
-      + `<label>${esc(loc("Rules.FogMin"))}${num("weather.fog.min", r.weather.fog.min, { min: 1, max: 21 })}</label>`
-      + ["humid", "hot", "scorching"].map(t => `<label>${esc(loc("Rules.Water", { temp: loc(`Weather.Temp.${t}`).toLowerCase() }))}${num(`water.${t}`, r.water[t], { max: 20, step: 0.5 })}</label>`).join("")
-      + `<label>${esc(loc("Rules.Food"))}${num("food", r.food, { max: 10, step: 0.25 })}</label>`
-      + `<label>${esc(loc("Rules.PerInch"))}${num("rain.perInch", r.rain.perInch, { max: 20 })}</label>`
-      + `<label>${esc(loc("Rules.CatcherMax"))}${num("rain.max", r.rain.max, { max: 100 })}</label>`
-      + `</div></fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-cloud-sun-rain", title: loc("Rules.Weather"), body: grid(
+      field(loc("Rules.Storm"), num("weather.storm", r.weather.storm))
+      + field(loc("Rules.FogMin"), num("weather.fog.min", r.weather.fog.min, { min: 1, max: 21 }))
+      + ["humid", "hot", "scorching"].map(t => field(loc("Rules.Water", { temp: loc(`Weather.Temp.${t}`).toLowerCase() }), num(`water.${t}`, r.water[t], { max: 20, step: 0.5 }))).join("")
+      + field(loc("Rules.Food"), num("food", r.food, { max: 10, step: 0.25 }))
+      + field(loc("Rules.PerInch"), num("rain.perInch", r.rain.perInch, { max: 20 }))
+      + field(loc("Rules.CatcherMax"), num("rain.max", r.rain.max, { max: 100 }))) }));
     // Encuentros
-    out.push(`<fieldset><legend>${esc(loc("Rules.Encounters"))}</legend><div class="exp-rules-grid">`
-      + `<label>${esc(loc("Rules.Target"))}${num("encounters.target", r.encounters.target, { min: 1, max: 21 })}</label>`
-      + `<label>${esc(loc("Rules.Omu"))}${num("encounters.omu", r.encounters.omu, { min: 1, max: 21 })}</label>`
-      + `<label>${esc(loc("Rules.Repeat"))}${num("encounters.repeat", r.encounters.repeat, { min: 1, max: 21 })}</label>`
-      + `<label class="exp-check">${chk("encounters.antiSaturation", r.encounters.antiSaturation)} ${esc(loc("Rules.AntiSaturation"))}</label>`
-      + `<label>${esc(loc("Rules.ExploreCache"))}${num("exploreCache", r.exploreCache, { min: 1, max: 21 })}</label>`
-      + `<label>${esc(loc("Rules.HunterNoise"))}${num("hunterNoise", r.hunterNoise, { max: 5 })}</label>`
-      + `</div></fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-paw", title: loc("Rules.Encounters"), body: grid(
+      field(loc("Rules.Target"), num("encounters.target", r.encounters.target, { min: 1, max: 21 }))
+      + field(loc("Rules.Omu"), num("encounters.omu", r.encounters.omu, { min: 1, max: 21 }))
+      + field(loc("Rules.Repeat"), num("encounters.repeat", r.encounters.repeat, { min: 1, max: 21 }))
+      + field(loc("Rules.ExploreCache"), num("exploreCache", r.exploreCache, { min: 1, max: 21 }))
+      + field(loc("Rules.HunterNoise"), num("hunterNoise", r.hunterNoise, { max: 5 }))
+      + `<label class="xp-check">${chk("encounters.antiSaturation", r.encounters.antiSaturation)} ${esc(loc("Rules.AntiSaturation"))}</label>`) }));
     // Salvaciones
-    out.push(`<fieldset><legend>${esc(loc("Rules.Saves"))}</legend><div class="exp-rules-grid">`
-      + Object.keys(r.saves).map(k => `<label>${esc(loc(`Rules.Save.${k}`))}${num(`saves.${k}`, r.saves[k], { max: 30 })}</label>`).join("") + `</div></fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-shield-heart", title: loc("Rules.Saves"), body: grid(
+      Object.keys(r.saves).map(k => field(loc(`Rules.Save.${k}`), num(`saves.${k}`, r.saves[k], { max: 30 }))).join("")) }));
     // Añadidos
-    out.push(`<fieldset><legend>${esc(loc("Rules.Extras"))}</legend><div class="exp-rules-extras">`
-      + Object.keys(r.extras).map(k => `<label class="exp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
-      + `<label class="exp-wide">${esc(loc("Rules.AssistMode"))}<select name="marchAssistMode">${["total", "profMod", "legacy", "fixed"].map(m => `<option value="${m}"${(r.marchAssistMode ?? "total") === m ? " selected" : ""}>${esc(loc(`Rules.AssistModes.${m}`))}</option>`).join("")}</select></label>`
-      + `</div></fieldset>`);
+    out.push(xpSection({ icon: "fa-solid fa-puzzle-piece", title: loc("Rules.Extras"), body: `<div class="exp-rules-extras">`
+      + Object.keys(r.extras).map(k => `<label class="xp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
+      + `<label class="xp-field is-wide">${esc(loc("Rules.AssistMode"))}<select name="marchAssistMode">${["total", "profMod", "legacy", "fixed"].map(m => `<option value="${m}"${(r.marchAssistMode ?? "total") === m ? " selected" : ""}>${esc(loc(`Rules.AssistModes.${m}`))}</option>`).join("")}</select></label>`
+      + `</div>` }));
     // Picadora
-    out.push(`<fieldset><legend>${esc(loc("Rules.Meatgrinder"))}</legend><div class="exp-rules-grid">`
-      + ["dc", "saves", "target", "omu", "exploreCache"].map(k => `<label>${esc(loc(`Rules.Mg.${k}`))}${num(`meatgrinder.${k}`, r.meatgrinder[k], { min: 0, max: 21 })}</label>`).join("")
-      + `</div></fieldset>`);
-    out.push(`<footer class="exp-actions"><button type="submit" class="exp-btn exp-primary"><i class="fa-solid fa-floppy-disk"></i> ${esc(loc("Rules.SaveButton"))}</button></footer>`);
-    return `<div class="exp-rules">${out.join("")}</div>`;
+    out.push(xpSection({ icon: "fa-solid fa-skull", title: loc("Rules.Meatgrinder"), cls: mg ? "" : "is-dim", body: grid(
+      ["dc", "saves", "target", "omu", "exploreCache"].map(k => field(loc(`Rules.Mg.${k}`), num(`meatgrinder.${k}`, r.meatgrinder[k], { min: 0, max: 21 }))).join("")) }));
+
+    const plaque = xpPlaque({ title: loc("Rules.Title"),
+      sub: [esc(loc(`Settings.preset.${getSetting("preset") === "official" ? "official" : "journal"}`))],
+      chips: mg ? xpChip({ icon: "fa-solid fa-skull", label: loc("Rules.Meatgrinder"), tone: "coral" }) : "",
+      tools: xpBtn({ action: "exportRules", icon: "fa-solid fa-file-export", label: loc("Rules.Export") })
+        + xpBtn({ action: "importRules", icon: "fa-solid fa-file-import", label: loc("Rules.Import") }) });
+    const save = `<button type="submit" class="exp-btn xp-btn xp-primary"><i class="fa-solid fa-floppy-disk" inert></i><span>${esc(loc("Rules.SaveButton"))}</span></button>`;
+    return `<div class="xp-frame exp-rules">${plaque}<div class="xp-body">${out.join("")}</div>${xpFoot({ buttons: [save] })}</div>`;
   }
 
   _replaceHTML(result, content) { const top = content.scrollTop; content.innerHTML = result; content.scrollTop = top; requestAnimationFrame(() => { content.scrollTop = top; }); }

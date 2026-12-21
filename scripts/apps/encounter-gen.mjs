@@ -7,6 +7,7 @@ import { launchManualEncounter } from "../day.mjs";
 import { tableEntries } from "../encounters.mjs";
 import { getState } from "../state.mjs";
 import { openCache } from "../tables.mjs";
+import { xpBtn, xpChip, xpFoot, xpPlaque, xpSection } from "../ui.mjs";
 import { currentZone } from "../zones.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -22,10 +23,10 @@ const FILTERS = Object.freeze([
 export class EncounterGenApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "expedicion-encounter-gen",
-    classes: ["expedicion", "exp-encgen-app"],
+    classes: ["expedicion", "exp-encgen-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.EncGen.Title", icon: "fa-solid fa-dice-d20", resizable: true },
-    position: { width: 430, height: "auto" },
+    position: { width: 520, height: "auto" },
     actions: {
       setFilter: function (_ev, target) {
         this._category = target.dataset.filter || "all";
@@ -106,9 +107,9 @@ export class EncounterGenApp extends ApplicationV2 {
     const slotOpts = ["morning", "afternoon", "night"].map(sl => opt(sl, loc(`Enc.Slot.${sl}`), this._slot)).join("");
 
     const pills = FILTERS.map(f => {
-      const active = f.id === this._category ? " active" : "";
-      return `<button type="button" class="exp-filter-pill${active}" data-action="setFilter" data-filter="${f.id}">`
-        + `<i class="${f.icon}"></i> ${esc(loc(f.label))} <span class="exp-pill-count">(${counts[f.id]})</span></button>`;
+      const on = f.id === this._category;
+      return `<button type="button" class="xp-seg${on ? " is-on" : ""}" data-action="setFilter" data-filter="${f.id}" aria-pressed="${on}">`
+        + `<i class="${f.icon}" inert></i><span>${esc(loc(f.label))}</span><span class="xp-count">${counts[f.id]}</span></button>`;
     }).join("");
 
     const entryOpts = [
@@ -116,41 +117,32 @@ export class EncounterGenApp extends ApplicationV2 {
       ...filtered.map(e => opt(e.id, `${e.range[0]}–${e.range[1]} · ${e.name}`, this._resultId))
     ].join("");
 
-    const noEntries = !filtered.length
-      ? `<p class="exp-hint"><i class="fa-solid fa-circle-info"></i> ${esc(loc("EncGen.NoEntries"))}</p>`
-      : "";
-
     const canLaunch = this._category === "cache" || filtered.length > 0;
+    const notes = [];
+    if (modifier) notes.push(`<div class="xp-note is-amber"><i class="fa-solid fa-arrow-up-right-dots" inert></i><span>${esc(loc("EncGen.ModHint", { n: modifier }))}</span></div>`);
+    if (!filtered.length) notes.push(`<div class="xp-note"><i class="fa-solid fa-circle-info" inert></i><span>${esc(loc("EncGen.NoEntries"))}</span></div>`);
     const pauseRow = isIdle
-      ? `<p class="exp-hint"><i class="fa-solid fa-flask"></i> ${esc(loc("EncGen.PauseHintIdle"))}</p>`
-      : `<label class="exp-check"><input type="checkbox" name="pauseTrip"${this._pauseTrip ? " checked" : ""}> ${esc(loc("EncGen.PauseTrip"))}</label>`;
+      ? `<div class="xp-note"><i class="fa-solid fa-flask" inert></i><span>${esc(loc("EncGen.PauseHintIdle"))}</span></div>`
+      : `<label class="xp-check"><input type="checkbox" name="pauseTrip"${this._pauseTrip ? " checked" : ""}> ${esc(loc("EncGen.PauseTrip"))}</label>`;
 
-    return `<div class="exp-encgen">
-      <div class="exp-grid">
-        <label>${esc(loc("EncGen.Zone"))}<select name="zone">${zoneOpts}</select></label>
-        <label>${esc(loc("EncGen.Threat"))}<select name="threat">${threatOpts}</select></label>
-        <label class="exp-wide">${esc(loc("EncGen.Slot"))}<select name="slot">${slotOpts}</select></label>
-      </div>
-      ${modifier ? `<p class="exp-hint"><i class="fa-solid fa-arrow-up-right-dots"></i> ${esc(loc("EncGen.ModHint", { n: modifier }))}</p>` : ""}
-      <div class="exp-encgen-block">
-        <span class="exp-encgen-label">${esc(loc("EncGen.Filter"))}</span>
-        <div class="exp-filter-pills">${pills}</div>
-      </div>
-      <label class="exp-encgen-select">${esc(loc("EncGen.Entry"))}
-        <select name="resultId"${filtered.length ? "" : " disabled"}>${entryOpts}</select>
-      </label>
-      ${noEntries}
-      <label class="exp-check"><input type="checkbox" name="gmOnly"${this._gmOnly ? " checked" : ""}> ${esc(loc("EncGen.GmOnly"))}</label>
-      ${pauseRow}
-      <div class="exp-actions">
-        <button type="button" class="exp-btn exp-primary" data-action="launch"${canLaunch ? "" : " disabled"}>
-          <i class="fa-solid fa-dice-d20"></i> ${esc(loc("EncGen.Launch"))}
-        </button>
-        <button type="button" class="exp-btn" data-action="openCacheDirect">
-          <i class="fa-solid fa-box-open"></i> ${esc(loc("EncGen.OpenCache"))}
-        </button>
-      </div>
-    </div>`;
+    const plaque = xpPlaque({ title: loc("EncGen.Title"),
+      sub: [`<i class="fa-solid fa-location-dot" inert></i>${esc(loc(`Zone.${this._zone}`))}`, esc(loc(`Enc.Slot.${this._slot}`))],
+      chips: this._threat ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${this._threat}`), tone: this._threat === "greater" ? "coral" : "amber" }) : "" });
+    const where = xpSection({ icon: "fa-solid fa-map-location-dot", title: loc("EncGen.Where"), body: `<div class="xp-fields">`
+      + `<label class="xp-field">${esc(loc("EncGen.Zone"))}<select name="zone">${zoneOpts}</select></label>`
+      + `<label class="xp-field">${esc(loc("EncGen.Threat"))}<select name="threat">${threatOpts}</select></label>`
+      + `<label class="xp-field">${esc(loc("EncGen.Slot"))}<select name="slot">${slotOpts}</select></label></div>` });
+    const what = xpSection({ icon: "fa-solid fa-dice-d20", title: loc("EncGen.What"), body:
+      `<div class="xp-segs" role="group" aria-label="${esc(loc("EncGen.Filter"))}">${pills}</div>`
+      + `<label class="xp-field is-wide">${esc(loc("EncGen.Entry"))}<select name="resultId"${filtered.length ? "" : " disabled"}>${entryOpts}</select></label>`
+      + notes.join("") });
+    const how = xpSection({ icon: "fa-solid fa-eye-slash", title: loc("EncGen.How"), body:
+      `<div class="xp-checks"><label class="xp-check"><input type="checkbox" name="gmOnly"${this._gmOnly ? " checked" : ""}> ${esc(loc("EncGen.GmOnly"))}</label>${pauseRow}</div>` });
+    const foot = xpFoot({ buttons: [
+      xpBtn({ action: "openCacheDirect", icon: "fa-solid fa-box-open", label: loc("EncGen.OpenCache") }),
+      xpBtn({ action: "launch", icon: "fa-solid fa-dice-d20", label: loc("EncGen.Launch"), primary: true, disabled: !canLaunch })
+    ] });
+    return `<div class="xp-frame exp-encgen">${plaque}<div class="xp-body">${where}${what}${how}</div>${foot}</div>`;
   }
 
   _replaceHTML(result, content) {

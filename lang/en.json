@@ -935,7 +935,8 @@
       "ImportOk": "Rules imported successfully.",
       "ImportBad": "Invalid rules JSON or file.",
       "ImportTitle": "Import expedition rules",
-      "ImportHint": "Paste the exported JSON here or choose a .json file."
+      "ImportHint": "Paste the exported JSON here or choose a .json file.",
+      "Preset": "Preset"
     },
     "Hud": {
       "Zone": "Zone",
@@ -1781,7 +1782,10 @@
       "OpenCache": "Open cache",
       "Launched": "Encounter posted to chat: {name}",
       "GmOnly": "GM-only (test mode)",
-      "ModHint": "Threat modifier on this table: +{n} to d100."
+      "ModHint": "Threat modifier on this table: +{n} to d100.",
+      "Where": "Where and when",
+      "What": "What to roll",
+      "How": "How to show it"
     },
     "Remedy": {
       "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease. To give it to someone else, target them before using it (or give it from the Grievous Wounds clinic).",
