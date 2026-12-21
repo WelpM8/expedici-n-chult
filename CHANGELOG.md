@@ -1,3 +1,13 @@
+## 1.41.0 — Ventanas y HUD rediseñados
+
+- Marco común `scripts/ui.mjs` (`xpPlaque`, `xpGuide`, `xpSection`, `xpFoot`, `xpBtn`, `xpChip`, `xpStamp`…) y `styles/expedicion-ui.css` (variables `--xp-*`, tema claro y oscuro, foco visible, movimiento reducido).
+- Panel por pestañas (`PANEL_TABS`, `defaultTab`); las secciones de otros archivos declaran `panelTab` (sin ella van a Herramientas). Rosa de hexágonos y CD/encuentro en la pestaña Día.
+- Marcha, Campamento, Generador de encuentros, Reglas, Diagnóstico y Herbolario con el marco; mismas acciones que en la 1.40.0 (pruebas `panel-frame`, `march-camp-frame`, `tool-windows-frame`, `hamund-frame`).
+- `expDialog(kind, opts)`: todos los diálogos pasan por ahí (prueba `dialogs-frame` impide `DialogV2` directo). Se quitan los `<form>` anidados de los diálogos de agua.
+- Tarjetas del chat con medallón y tonos; *Refugio y fuego* se hace con `card()` y claves `EXP.Camp.ShelterFire.*` (antes salía en español fijo y sin escapar el nombre) (prueba `chat-cards`).
+- HUD como tarjeta propia `#expedicion-hud` (`hudCardHTML`, `mountHudCard`, `clampPos`, ajuste de cliente `hudCard`); el gancho `renderChultRegionHUD` solo quita terreno y amenaza a los jugadores perdidos (prueba `hud-card`).
+- Herbolario: textos que estaban en español en el código (po, usos, CD, adicción, envenenado) pasan a `EXP.HamundUI.*`.
+
 ## 1.40.0 — Vocabulario oficial del SRD 5.1
 
 - Glosario `docs/glosario-srd.md` y atribución CC-BY-4.0 en el README.

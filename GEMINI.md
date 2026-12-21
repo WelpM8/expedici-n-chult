@@ -23,3 +23,11 @@ Este proyecto se trabaja también con Claude. Para que los dos asistentes no se 
 @./CLAUDE.md
 
 @./docs/glosario-srd.md
+
+## 7. Ventanas, diálogos y HUD (desde la 1.41.0)
+- **Toda ventana usa el marco de `scripts/ui.mjs`**: raíz `<div class="xp-frame …">`, `xpPlaque` arriba, cuerpo en `.xp-body` y acciones en `xpFoot` (un solo botón `primary` por barra). La aplicación lleva la clase `xp-app`. Estilos en `styles/expedicion-ui.css`, con variables `--xp-*` en los contenedores del módulo (nunca en `:root`).
+- **Todo diálogo pasa por `expDialog(kind, { title, icon, lead, content, buttons, width, … })`**, nunca por `DialogV2` directo (lo vigila `tests/dialogs-frame.test.mjs`). `lead` es texto (se escapa); devuelve lo mismo que `DialogV2` (`rejectClose: false` por defecto). Para probar con un `DialogV2` falso, pásalo como opción `DialogV2`.
+- **Secciones nuevas del Panel** (las de `PANEL_SECTIONS`) declaran `fn.panelTab` (`day`, `plan`, `supplies`, `party`, `tools`, `log`); sin ella van a Herramientas.
+- Las tarjetas del chat se hacen con `card()` de `scripts/chat.mjs` (nada de HTML de tarjeta a mano) y con textos traducidos.
+- El HUD es la tarjeta `#expedicion-hud` (`hudCardHTML`, `mountHudCard` en `scripts/hud.mjs`); no se añade nada al panel de Chult de la aventura salvo quitar terreno y amenaza a los jugadores perdidos. La posición y el plegado son por usuario (ajuste de cliente `hudCard`).
+- Al cambiar una ventana, comprobar que siguen todas sus acciones (`data-action`) con las pruebas `*-frame.test.mjs`.

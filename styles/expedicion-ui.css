@@ -295,6 +295,10 @@ button.xp-badge:hover { border-color: var(--xp-jade); }
 .xp-table .exp-march-tail { justify-content: flex-start; }
 .xp-table .exp-camp-march, .xp-table .exp-camp-maint { margin: 0; border-left: 0; border-radius: 0; background: none; }
 .xp-frame .exp-camp-needs { flex-direction: column; align-items: flex-start; }
+.xp-frame .exp-need-pill { padding: 3px 9px; border-radius: 999px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font-size: 12.5px; }
+.xp-frame .exp-need-pill.exp-good { border-color: color-mix(in srgb, var(--xp-jade) 50%, transparent); background: var(--xp-jade-soft); color: var(--xp-jade); }
+.xp-frame .exp-need-pill.exp-warn-pill { border-color: color-mix(in srgb, var(--xp-amber) 50%, transparent); background: var(--xp-amber-soft); color: var(--xp-amber); }
+.xp-frame .exp-need-pill.exp-bad { border-color: color-mix(in srgb, var(--xp-coral) 50%, transparent); background: var(--xp-coral-soft); color: var(--xp-coral); }
 .xp-frame .exp-camp-needs-lbl { color: var(--xp-jade); }
 .xp-section-note { margin: -4px 0 0; color: var(--xp-muted); font-size: 12.5px; max-width: 80ch; }
 

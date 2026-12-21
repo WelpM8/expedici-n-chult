@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.41.0": [
+    "<strong>Ventanas nuevas.</strong> El Panel, la Marcha, el Campamento, el Generador de encuentros, las Reglas, el Diagnóstico y el Herbolario comparten un marco: placa con el día y la zona, una línea con lo que toca ahora y una barra fija abajo con el botón de la fase siempre a la vista.",
+    "<strong>Panel por pestañas.</strong> Día, Plan, Reserva, Grupo, Herramientas y Diario; se abre solo en la que toca según la fase. En el día de viaje, la rosa de hexágonos para mover al grupo está arriba del todo.",
+    "<strong>Marcha y Campamento</strong> con la tabla del grupo alineada (actividad, resultado y guardia) y el resultado como sello verde o rojo.",
+    "<strong>Diálogos y tarjetas del chat</strong> con el mismo aspecto, en tema claro y oscuro. La tarjeta de <em>Refugio y fuego</em> ya sale en el idioma de la mesa.",
+    "<strong>HUD propio.</strong> Ya no va dentro del panel de Chult de la aventura: es una tarjeta que puedes arrastrar y plegar, y cada usuario guarda dónde la deja. El DJ tiene un botón para abrir el Panel y ve las CD del día; los jugadores, lo mismo que antes según el ajuste «HUD de jugadores»."
+  ],
   "1.40.0": [
     "<strong>Vocabulario oficial del SRD 5.1.</strong> Los textos usan los términos del manual: <em>útiles de herborista</em>, <em>útiles de envenenador</em>, <em>útiles de sanador</em>, <em>suministros de alquimista</em> y <em>cansancio</em> (antes «kit de herbolario», «botiquín de sanador», «agotamiento»…). Solo cambia el texto: las reglas y los objetos que ya tienes funcionan igual.",
     "Las dotes y oficios reconocen los útiles de herborista y las herramientas de manitas por su nombre oficial."

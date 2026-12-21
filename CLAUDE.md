@@ -30,7 +30,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Éxito en refugio:** `-3 CD` para encender el fuego.
 - **Fallo en refugio:** margen `1–4` dispara salvación de CON (`shivering`, fallo = `+1` agotamiento); margen `5+` aplica `+2` agotamiento directo al grupo.
 - **Flash Token 5e (`FlashAPI`):** `runShelterAndFireCheck()` solicita `skill: "sur"` para refugio/fuego y `rollType: "save", ability: "con"` para escalofríos.
-- **Selector de yesqueros extra:** `camp-app.mjs` (`shelterFire`) llama a `askExtraTinderboxes()` de `weather.mjs`, que usa `DialogV2.wait` cuando hay más de 1 yesquero en reserva (`0`, `+1`, `+2`). Ojo: `DialogV2.wait` devuelve el `action` del botón si su callback devuelve `null`, así que *Cancelar* se reconoce por su acción `"cancel"` (lo vigila `tests/shelter-dialog.test.mjs`).
+- **Selector de yesqueros extra:** `camp-app.mjs` (`shelterFire`) llama a `askExtraTinderboxes()` de `weather.mjs`, que usa `expDialog("wait", …)` cuando hay más de 1 yesquero en reserva (`0`, `+1`, `+2`). Ojo: `DialogV2.wait` (y por tanto `expDialog`) devuelve el `action` del botón si su callback devuelve `null`, así que *Cancelar* se reconoce por su acción `"cancel"` (lo vigila `tests/shelter-dialog.test.mjs`).
 
 ## 4. Roles de marcha y ayuda única (`scripts/day.mjs`)
 - `navHelper()` y `roleHint()` deben usar siempre `navHelpFormula()` (respetando `rules.marchAssistMode`, por defecto `total`: total de Supervivencia `+2→1d4`, `+4→1d6`, `+6→1d8`, `+8→1d10`). Otros modos: `profMod` (solo con competencia, según el modificador), `legacy` (`1d6 + BC`) y `fixed` (`1d6`).
@@ -48,3 +48,11 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - Objetos simples de equipo: descripción corta (1–2 líneas claras) con datos exactos de rareza, precio, peso y fuente.
 - Objetos con mecánicas propias, tablas o efectos especiales: explicar todas sus reglas, CDs, daños y tiradas con tarjetas estilizadas (`expCard`), sin omitir penalizadores ni excepciones.
 - `expCard({ pills, lead, body, rule, warn, source })` se llama **siempre con un objeto**; con argumentos sueltos deja la tarjeta vacía (pasó con los 23 objetos de *Amethyst Dragon* de `scripts/data/amethyst-dragon-expedition.mjs` hasta la 1.38.5; lo vigila `tests/ad-descriptions.test.mjs`).
+
+## 7. Ventanas, diálogos y HUD (desde la 1.41.0)
+- **Toda ventana usa el marco de `scripts/ui.mjs`**: raíz `<div class="xp-frame …">`, `xpPlaque` arriba, cuerpo en `.xp-body` y acciones en `xpFoot` (un solo botón `primary` por barra). La aplicación lleva la clase `xp-app`. Estilos en `styles/expedicion-ui.css`, con variables `--xp-*` en los contenedores del módulo (nunca en `:root`).
+- **Todo diálogo pasa por `expDialog(kind, { title, icon, lead, content, buttons, width, … })`**, nunca por `DialogV2` directo (lo vigila `tests/dialogs-frame.test.mjs`). `lead` es texto (se escapa); devuelve lo mismo que `DialogV2` (`rejectClose: false` por defecto). Para probar con un `DialogV2` falso, pásalo como opción `DialogV2`.
+- **Secciones nuevas del Panel** (las de `PANEL_SECTIONS`) declaran `fn.panelTab` (`day`, `plan`, `supplies`, `party`, `tools`, `log`); sin ella van a Herramientas.
+- Las tarjetas del chat se hacen con `card()` de `scripts/chat.mjs` (nada de HTML de tarjeta a mano) y con textos traducidos.
+- El HUD es la tarjeta `#expedicion-hud` (`hudCardHTML`, `mountHudCard` en `scripts/hud.mjs`); no se añade nada al panel de Chult de la aventura salvo quitar terreno y amenaza a los jugadores perdidos. La posición y el plegado son por usuario (ajuste de cliente `hudCard`).
+- Al cambiar una ventana, comprobar que siguen todas sus acciones (`data-action`) con las pruebas `*-frame.test.mjs`.
