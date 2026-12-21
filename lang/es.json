@@ -79,6 +79,10 @@
         "auto": "Automático (según Chult)",
         "on": "Activada (+2 CD)",
         "off": "Desactivada"
+      },
+      "hideToaRegion": {
+        "Name": "Ocultar el recuadro de la región de la aventura",
+        "Hint": "En el mapa de Chult, oculta el recuadro de terreno, amenaza y tiempo de encima del botón del Rastreador de Aventuras (el HUD de la expedición ya los enseña). Solo para ti."
       }
     },
     "Zone": {

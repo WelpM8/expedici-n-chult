@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.41.2": [
+    "<strong>Listas desplegables legibles:</strong> al abrir un desplegable de la expedición (roles, orientador, actividades…) la lista sale con los colores del tema, no gris claro con letra blanca.",
+    "<strong>Recuadro de la región oculto:</strong> en el mapa de Chult se oculta el recuadro de terreno, amenaza y tiempo de la aventura (el botón del Rastreador de Aventuras se queda); el HUD de la expedición ya los enseña, ahora también la amenaza. Cada usuario puede volver a verlo en los ajustes del módulo (<em>Ocultar el recuadro de la región de la aventura</em>)."
+  ],
   "1.41.1": [
     "<strong>Pestañas del Panel:</strong> pulsar Día, Reserva, Grupo, Herramientas o Diario daba un error y no cambiaba de pestaña. Arreglado.",
     "<strong>Desplegables de roles y actividades</strong> (Plan, Marcha y Campamento) a todo el ancho de su columna: ya se lee la opción entera.",

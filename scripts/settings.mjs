@@ -33,6 +33,8 @@ export function registerSettings() {
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
   reg("hudCard", { scope: "client", type: Object, default: {} });
+  reg("hideToaRegion", { name: "EXP.Settings.hideToaRegion.Name", hint: "EXP.Settings.hideToaRegion.Hint", scope: "client", config: true, type: Boolean, default: true,
+    onChange: () => { try { globalThis.canvas?.manager?.hud?.render?.(); } catch { /* sin escena de Chult */ } } });
   reg("trail", { name: "EXP.Settings.trail.Name", hint: "EXP.Settings.trail.Hint", config: true, type: String,
     choices: opts("trail", ["none", "gm", "all"]), default: "gm" });
   reg("dsnTheme", { name: "EXP.Settings.dsnTheme.Name", hint: "EXP.Settings.dsnTheme.Hint", config: true, type: Boolean, default: true });

@@ -79,6 +79,10 @@
         "auto": "Auto (follow Chult)",
         "on": "On (+2 DC)",
         "off": "Off"
+      },
+      "hideToaRegion": {
+        "Name": "Hide the adventure's region box",
+        "Hint": "On the Chult map, hides the terrain, threat and weather box above the Adventure Tracker button (the expedition HUD already shows them). Only for you."
       }
     },
     "Zone": {

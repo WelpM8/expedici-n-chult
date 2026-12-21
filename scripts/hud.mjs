@@ -151,6 +151,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
 
   const body = [];
   if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
+    + (zone.threat && !(lost && !gm) ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${zone.threat}`), tone: zone.threat === "greater" ? "coral" : "amber" }) : "")
     + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
   const wchips = weatherChips(w);
   if (wchips) body.push(`<div class="xh-chips xp-chips">${wchips}</div>`);
@@ -277,6 +278,25 @@ export function mountHudCard() {
   return el;
 }
 
+/**
+ * Oculta el recuadro de información del panel de Chult (terreno, amenaza y tiempo de la aventura), dejando el botón del
+ * Rastreador de Aventuras: se esconde todo lo que no está en el camino hasta ese botón. Sin botón, el recuadro entero.
+ */
+export function hideRegionInfo(root) {
+  const btn = root?.querySelector?.('[data-action="openTracker"]');
+  if (!btn) {
+    const box = root?.querySelector?.(".region-contents");
+    box?.classList?.add("exp-toa-hidden");
+    return Boolean(box);
+  }
+  let node = btn;
+  while (node && node !== root && node.parentElement) {
+    for (const sib of node.parentElement.children ?? []) if (sib !== node) sib.classList?.add("exp-toa-hidden");
+    node = node.parentElement;
+  }
+  return true;
+}
+
 /** Panel de Chult de la aventura: recuerda dónde está (para colocar la tarjeta encima) y, a los jugadores
  *  perdidos, les quita el terreno y la amenaza del hexágono donde están de verdad. */
 export function onRenderRegionHUD(app, html) {
@@ -284,6 +304,10 @@ export function onRenderRegionHUD(app, html) {
   if (!root?.querySelector) return;
   root.querySelectorAll?.(".exp-hud-block, .exp-hud")?.forEach?.(e => e.remove());
   if (travelFlags().lost && !game.user.isGM) root.querySelectorAll?.(".terrain-type, .threat-level")?.forEach?.(e => e.remove());
+  // Con la tarjeta de la expedición a la vista, el recuadro de la aventura sobra (repite zona, amenaza y tiempo).
+  let hide = false;
+  try { hide = !!getSetting("hideToaRegion") && hudLevel() !== "none"; } catch { /* sin ajuste */ }
+  if (hide) hideRegionInfo(root);
   try {
     const r = (app?.element ?? root).getBoundingClientRect?.();
     if (r && r.width) { regionRect = { left: r.left, top: r.top }; if (!Number.isFinite(hudCardState().left)) mountCardSoon(); }

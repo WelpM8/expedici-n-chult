@@ -25,6 +25,7 @@
   --xp-coral-soft: rgb(255 120 100 / 14%);
   --xp-shadow: 0 8px 24px rgb(0 0 0 / 45%);
   --xp-radius: 8px;
+  --xp-scheme: dark;
   --xp-title: "Modesto Condensed", "Signika", serif;
   --xp-body: "Signika", "Source Sans 3", sans-serif;
   --xp-hexgrid: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='48.5' viewBox='0 0 28 48.5'><path d='M14 0 L28 8.08 L28 24.25 L14 32.33 L0 24.25 L0 8.08 Z M14 32.33 L14 48.5' fill='none' stroke='%23b8e0c8' stroke-width='1'/></svg>");
@@ -33,6 +34,7 @@
 /* Tema claro: pergamino y tinta. */
 :not(.xp-off) .theme-light .expedicion, :not(.xp-off) .expedicion.theme-light, :not(.xp-off) .theme-light .exp-dialog, :not(.xp-off) .exp-dialog.theme-light,
 :not(.xp-off) .theme-light #expedicion-hud, :not(.xp-off) .theme-light .exp-card {
+  --xp-scheme: light;
   --xp-canopy: #f2e9d3;
   --xp-moss: #e8dcbf;
   --xp-moss-hi: #efe4c9;
@@ -164,6 +166,15 @@
 :not(.xp-off) .xp-fact-tools { display: flex; gap: 6px; }
 
 /* ---------- Campos ---------- */
+/* Lista desplegable de los select: con el esquema de color del tema (si no, Foundry la abre gris claro con letra
+   marfil) y las opciones con los colores del marco; las desactivadas, apagadas. */
+:not(.xp-off) .expedicion select, :not(.xp-off) .exp-dialog select { color-scheme: var(--xp-scheme); }
+:not(.xp-off) .expedicion select option, :not(.xp-off) .expedicion select optgroup, :not(.xp-off) .exp-dialog select option, :not(.xp-off) .exp-dialog select optgroup { background-color: var(--xp-canopy); color: var(--xp-ink); }
+:not(.xp-off) .expedicion select option:disabled, :not(.xp-off) .exp-dialog select option:disabled { color: var(--xp-muted); }
+:not(.xp-off) .expedicion select option:checked, :not(.xp-off) .exp-dialog select option:checked { background-color: color-mix(in srgb, var(--xp-jade) 28%, var(--xp-canopy)); }
+/* Recuadro de la región de la aventura oculto (ajuste «Ocultar el recuadro de la región»). */
+:not(.xp-off) .exp-toa-hidden { display: none !important; }
+
 :not(.xp-off) .expedicion .xp-frame select, :not(.xp-off) .exp-dialog select, :not(.xp-off) .expedicion .xp-frame input[type="number"], :not(.xp-off) .expedicion .xp-frame input[type="text"], :not(.xp-off) .exp-dialog input[type="number"], :not(.xp-off) .exp-dialog input[type="text"] {
   height: 32px; padding: 0 10px; border-radius: 7px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font: 14px var(--xp-body);
 }

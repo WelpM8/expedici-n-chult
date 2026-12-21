@@ -1,3 +1,9 @@
+## 1.41.2 — Desplegables y recuadro de la región
+
+- Selects con `color-scheme` del tema (`--xp-scheme`) y opciones con los colores del marco: en Foundry la lista se abría gris claro con letra marfil.
+- Ajuste de cliente `hideToaRegion` (por defecto activado): `hideRegionInfo()` oculta en el panel de Chult de la aventura todo lo que no está en el camino hasta el botón del Rastreador de Aventuras (clase `exp-toa-hidden`); si no lo encuentra, `.region-contents`. Solo si el usuario ve el HUD de la expedición.
+- HUD: ficha de amenaza junto a la zona (nada para jugadores perdidos).
+
 ## 1.41.1 — Pestañas del Panel y HUD
 
 - Panel: la acción de las pestañas se llamaba `tab`, que ApplicationV2 se reserva (va antes que las nuestras y pide un grupo: «You must pass both the tab and tab group identifier»). Ahora `showTab`. Prueba `reserved-actions` (ningún `data-action` ni acción llamada `tab`, `close` o `toggleControls`).
