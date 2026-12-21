@@ -32,6 +32,7 @@ export function registerSettings() {
   reg("hudPlayers", { name: "EXP.Settings.hudPlayers.Name", hint: "EXP.Settings.hudPlayers.Hint", config: true, type: String,
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
+  reg("hudCard", { scope: "client", type: Object, default: {} });
   reg("trail", { name: "EXP.Settings.trail.Name", hint: "EXP.Settings.trail.Hint", config: true, type: String,
     choices: opts("trail", ["none", "gm", "all"]), default: "gm" });
   reg("dsnTheme", { name: "EXP.Settings.dsnTheme.Name", hint: "EXP.Settings.dsnTheme.Hint", config: true, type: Boolean, default: true });

@@ -990,7 +990,14 @@
       "Shelter": "Shelter",
       "Fire": "Fire",
       "StreakFlooding": "Flood ({n}d)",
-      "StreakDrought": "Drought ({n}d)"
+      "StreakDrought": "Drought ({n}d)",
+      "OpenPanel": "Open the expedition panel",
+      "Collapse": "Fold the HUD",
+      "Expand": "Unfold the HUD",
+      "DragHint": "Drag to move it; it remembers where you leave it.",
+      "EncounterShort": "Encounter",
+      "DaysShort": "{n} d",
+      "LessShort": "< 1 d"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition"

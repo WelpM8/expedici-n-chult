@@ -990,7 +990,14 @@
       "Shelter": "Ref.",
       "Fire": "Fuego",
       "StreakFlooding": "Inund. ({n}d)",
-      "StreakDrought": "Sequía ({n}d)"
+      "StreakDrought": "Sequía ({n}d)",
+      "OpenPanel": "Abrir el panel de la expedición",
+      "Collapse": "Plegar el HUD",
+      "Expand": "Desplegar el HUD",
+      "DragHint": "Arrástralo para moverlo; se queda donde lo dejes.",
+      "EncounterShort": "Encuentro",
+      "DaysShort": "{n} d",
+      "LessShort": "< 1 d"
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult"

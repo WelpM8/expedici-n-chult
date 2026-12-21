@@ -1,6 +1,6 @@
 /**
- * HUD de la expedición dentro del panel de Chult de ToA (encima de la lista de jugadores), su botón del
- * Rastreador de Aventuras y el del calendario.
+ * HUD de la expedición: tarjeta propia, movible y plegable (1.41.0), que sale en el mapa de Chult encima del panel
+ * de la aventura; el botón del Rastreador de Aventuras y el del calendario.
  *
  * Qué se ve:
  *  - Todos: zona y clima completo (temperatura y niebla). Si el grupo está perdido, los jugadores no ven la zona
@@ -20,8 +20,9 @@ import { getState } from "./state.mjs";
 import { getReserve, supplyDays } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
-import { getDay, members, party, travelFlags } from "./toa.mjs";
-import { computeWeatherStreak, shelterDC, weatherEffects } from "./weather.mjs";
+import { getDay, members, party, regionScene, travelFlags } from "./toa.mjs";
+import { computeWeatherStreak, shelterDC, weatherChips, weatherEffects } from "./weather.mjs";
+import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
 import { hamundActive } from "./hamund.mjs";
@@ -44,16 +45,6 @@ function woundsOf(actor) {
     const w = game.modules.get(HG).api?.getWounds?.(actor);
     return (w?.grievous?.length ?? 0) + (w?.permanent?.length ?? 0);
   } catch { return 0; }
-}
-
-function phaseLine(s) {
-  const day = loc("Hud.Day", { day: getDay() });
-  let what;
-  if (s.phase === PHASE.TRAVEL) what = s.inPlace ? loc("Hud.InPlace") : loc("Hud.Travel", { moved: s.hexes?.moved ?? 0, allowed: s.hexes?.allowed ?? 0 });
-  else if (s.phase === PHASE.CAMP) what = loc("Phase.camp");
-  else if (s.phase === PHASE.NIGHT) what = loc("Phase.night");
-  else what = s.dawnStep > 0 ? loc("Phase.dawn") : loc("Hud.Ready");
-  return `${day} · ${what}`;
 }
 
 export { memberChip as memberChipHTML };
@@ -93,98 +84,206 @@ function memberChip(actor) {
   const herbAct = hamundActive(r) ? actor.getFlag?.(MODULE_ID, "hamundActive") : null;
   if (herbAct?.name) tips.push(loc("Hud.HerbActive", { herb: herbAct.name }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
-  return `<div class="exp-hud-member${exh >= 4 ? " exp-hud-danger" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}">`
-    + `<img src="${esc(img)}" alt="${esc(actor.name)}">`
-    + (exh ? `<span class="exp-hud-exh">${exh}</span>` : "")
-    + (wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet"></i>${wounds}</span>` : "")
-    + (heatArmor ? `<span class="exp-hud-heat"><i class="fa-solid fa-temperature-high"></i></span>` : "")
-    + (wetPowder > 0 ? `<span class="exp-hud-wet"><i class="fa-solid fa-droplet-slash"></i></span>` : "")
-    + (herbAct?.name ? `<span class="exp-hud-herb" data-herb-actor="${actor.id}" title="${esc(herbAct.name)}"><i class="fa-solid fa-seedling"></i></span>` : "")
-    + (sick.length || incub.length ? `<span class="exp-hud-sick">${sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"}${cared.includes(k) ? " exp-hud-cared" : ""}" title="${esc(sickLabel(actor, k))}"></i>`).join("")}${incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`).join("")}</span>` : "")
-    + `</div>`;
+  const icons = [
+    wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet" inert></i>${wounds}</span>` : "",
+    heatArmor ? `<span class="exp-hud-heat"><i class="fa-solid fa-temperature-high" inert></i></span>` : "",
+    wetPowder > 0 ? `<span class="exp-hud-wet"><i class="fa-solid fa-droplet-slash" inert></i></span>` : "",
+    herbAct?.name ? `<span class="exp-hud-herb" data-herb-actor="${actor.id}" title="${esc(herbAct.name)}"><i class="fa-solid fa-seedling" inert></i></span>` : "",
+    ...sick.map(k => `<i class="fa-solid ${DISEASE_ICONS[k] ?? "fa-virus"} exp-hud-sick${cared.includes(k) ? " exp-hud-cared" : ""}" title="${esc(sickLabel(actor, k))}"></i>`),
+    ...incub.map(x => `<i class="fa-solid fa-hourglass-half exp-hud-incubating" title="${esc(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }))}"></i>`)
+  ].filter(Boolean).join("");
+  const short = String(actor.name ?? "").split(/\s+/)[0];
+  return `<button type="button" class="xh-member${exh >= 4 ? " is-danger" : exh ? " is-tired" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}" aria-label="${esc(tips.join(" · "))}">`
+    + `<span class="xh-portrait"><img src="${esc(img)}" alt="">${exh ? `<span class="xh-exh">${exh}</span>` : ""}</span>`
+    + `<span class="xh-name">${esc(short)}</span>`
+    + (icons ? `<span class="xh-icons">${icons}</span>` : "")
+    + `</button>`;
 }
 
-/** HTML del bloque de la expedición para este usuario. */
-export function hudBlock() {
-  const level = hudLevel();
-  if (level === "none") return "";
-  const s = getState(), rules = getRules(), zone = currentZone();
+export const HUD_ID = "expedicion-hud";
+
+/** Posición y plegado de la tarjeta para este usuario ({ left, top, collapsed }). */
+export function hudCardState() {
+  try { return getSetting("hudCard") ?? {}; } catch { return {}; }
+}
+
+/** Mantiene la tarjeta dentro de la pantalla. */
+export function clampPos({ left = 0, top = 0 } = {}, { width = 0, height = 0 } = {}, { innerWidth = 1280, innerHeight = 720 } = {}) {
+  const clamp = (v, max) => Math.round(Math.min(Math.max(0, Number(v) || 0), Math.max(0, max)));
+  return { left: clamp(left, innerWidth - width), top: clamp(top, innerHeight - height) };
+}
+
+/** Lo que dice la cabecera: la fase del día. */
+function phaseWhat(s) {
+  if (s.phase === PHASE.TRAVEL) return s.inPlace ? loc("Hud.InPlace") : loc("Hud.Travel", { moved: s.hexes?.moved ?? 0, allowed: s.hexes?.allowed ?? 0 });
+  if (s.phase === PHASE.CAMP) return loc("Phase.camp");
+  if (s.phase === PHASE.NIGHT) return loc("Phase.night");
+  return s.dawnStep > 0 ? loc("Phase.dawn") : loc("Hud.Ready");
+}
+
+/** Casilla de la reserva: cantidad y días que da, en ámbar con un día y en coral con menos. */
+function stockTile({ icon, label, amount, days = null, extra = "", tip = "", tone = "" }) {
+  const t = tone || (days != null && days < 1 ? "coral" : days === 1 ? "amber" : "");
+  const d = days == null ? "" : loc(days < 1 ? "Hud.LessShort" : "Hud.DaysShort", { n: days });
+  const long = days == null ? "" : loc(days < 1 ? "Hud.Less" : days === 1 ? "Hud.Day1" : "Hud.Days", { n: days });
+  const name = [label, long, tip].filter(Boolean).join(" · ");
+  return `<div class="xh-stock${t ? ` is-${t}` : ""}" data-tooltip="${esc(name)}" aria-label="${esc(`${amount} ${name}`)}"><i class="${icon}" inert></i>`
+    + `<strong>${esc(amount)}</strong>${extra}${d ? `<span class="xh-stock-days">${esc(d)}</span>` : ""}</div>`;
+}
+
+/** Tarjeta del HUD para este usuario. `mode`: "full", "basic" o "none" (el DJ siempre "full"). */
+export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLevel() } = {}) {
+  if (!gm && mode === "none") return "";
+  if (gm) mode = "full";
+  const s = getState(), rules = getRules(), zone = currentZone(), w = s.weather ?? {};
   const lost = !!travelFlags().lost;
-  const hideZone = lost && !game.user.isGM;
-  const out = [];
-  if (zone) out.push(`<div class="exp-hud exp-hud-zone"><i class="fa-solid fa-location-dot"></i> <span>${esc(loc("Hud.Zone"))}: <strong>${esc(hideZone ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong></span>`
-    + (lost && game.user.isGM ? ` <span class="exp-hud-badge">${esc(loc("Panel.Lost"))}</span>` : "") + `</div>`);
-  const w = s.weather;
-  if (w?.temp) out.push(`<div class="exp-hud exp-hud-temp"><i class="fa-solid fa-temperature-half"></i> <span>${esc(loc("Hud.Temp"))}: ${esc(loc(`Weather.Temp.${w.temp}`))}${w.fog ? ` · <span class="exp-hud-fog"><i class="fa-solid fa-smog"></i> ${esc(loc("Weather.Fog"))}</span>` : ""}${w.event ? ` · <span class="exp-hud-event"><i class="fa-solid fa-cloud-bolt"></i> ${esc(loc(`Weather.Event.${w.event}`))}</span>` : ""}</span></div>`);
-  if (level === "full") {
-    out.push(`<div class="exp-hud exp-hud-phase"><i class="fa-regular fa-clock"></i> ${esc(phaseLine(s))}</div>`);
-    if (party()) {
-      const res = getReserve(), days = supplyDays(res, w ?? {}, rules);
-      const dayTxt = (d) => (d == null ? "" : ` · ${loc(d < 1 ? "Hud.Less" : d === 1 ? "Hud.Day1" : "Hud.Days", { n: d })}`);
-      const low = (d) => (d != null && d < 1 ? " exp-hud-out" : d === 1 ? " exp-hud-low" : "");
-      const repLow = days.repellent !== null && days.repellent < 2 && (res.incense ?? 0) < 2;
-      const repHtml = repLow
-        ? `<span class="exp-hud-pill ${days.repellent < 1 && !res.incense ? "exp-hud-out" : "exp-hud-low"}"><i class="fa-solid fa-spray-can"></i> ${esc(loc("Hud.RepLow", { rep: res.repellent, inc: res.incense }))}</span>`
-        : "";
-      const feedHtml = days.feed !== null
-        ? `<span class="exp-hud-pill exp-hud-feed${low(days.feed)}"><i class="fa-solid fa-wheat-awn"></i> ${esc(loc(days.feed < 1 ? "Hud.FeedOut" : days.feed < 2 ? "Hud.FeedLow" : "Hud.Feed", { n: num(res.feed), d: days.feed }))}</span>`
-        : "";
-      const tinderN = Number(res.tinderbox ?? 0);
-      const fireNeeded = !!weatherEffects(w ?? {}, rules, { meatgrinder: isMeatgrinder() }).fireDC;
-      const tinderCls = fireNeeded && tinderN <= 0 ? " exp-hud-out" : (tinderN <= 1 ? " exp-hud-low" : "");
-      const tinderHtml = (tinderN > 0 || fireNeeded)
-        ? `<span class="exp-hud-pill exp-hud-tinder${tinderCls}" data-tooltip="${esc(loc("Reserve.Hint.tinderbox"))}"><i class="fa-solid fa-fire-burner"></i> ${esc(loc("Hud.Tinderbox", { n: num(tinderN) }))}</span>`
-        : "";
-      out.push(`<div class="exp-hud exp-hud-supplies">`
-        + `<span class="exp-hud-pill exp-hud-water${low(days.water)}"><i class="fa-solid fa-droplet"></i> ${esc(loc("Hud.Water", { n: num(res.water) }))}${res.raw ? ` <span class="exp-hud-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">(+${esc(num(res.raw))})</span>` : ""}${esc(dayTxt(days.water))}</span>`
-        + `<span class="exp-hud-pill exp-hud-food${low(days.food)}"><i class="fa-solid fa-drumstick-bite"></i> ${esc(loc("Hud.Food", { n: num(res.food) }))}${esc(dayTxt(days.food))}</span>`
-        + feedHtml + repHtml + tinderHtml
-        + `</div>`);
-      const list = members();
-      if (list.length) out.push(`<div class="exp-hud exp-hud-party">${list.map(memberChip).join("")}</div>`);
+  const folded = !!hudCardState().collapsed;
+  const tools = (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-compass", tip: loc("Hud.OpenPanel") }) : "")
+    + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>`;
+  const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}"><i class="fa-solid fa-route xh-mark" inert></i>`
+    + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>${esc(phaseWhat(s))}</span></div>`
+    + `<div class="xh-tools">${tools}</div></header>`;
+  if (folded) return `<section id="${HUD_ID}" class="expedicion-hud is-collapsed" aria-label="${esc(loc("Title"))}">${head}</section>`;
+
+  const body = [];
+  const chips = [];
+  if (zone) chips.push(xpChip({ icon: "fa-solid fa-location-dot", label: lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`), tip: loc("Hud.Zone") }));
+  if (lost && gm) chips.push(xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }));
+  chips.push(weatherChips(w));
+  body.push(`<div class="xh-chips xp-chips">${chips.join("")}</div>`);
+
+  if (mode === "full" && party()) {
+    const res = getReserve(), days = supplyDays(res, w, rules);
+    const tiles = [
+      stockTile({ icon: "fa-solid fa-droplet", label: loc("Reserve.water"), amount: num(res.water), days: days.water,
+        extra: res.raw ? ` <span class="xh-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">+${esc(num(res.raw))}</span>` : "" }),
+      stockTile({ icon: "fa-solid fa-drumstick-bite", label: loc("Reserve.food"), amount: num(res.food), days: days.food })
+    ];
+    if (days.feed !== null) tiles.push(stockTile({ icon: "fa-solid fa-wheat-awn", label: loc("Reserve.feed"), amount: num(res.feed), days: days.feed }));
+    if (days.repellent !== null) {
+      const repLow = days.repellent < 2 && (res.incense ?? 0) < 2;
+      const tone = repLow ? (days.repellent < 1 && !res.incense ? "coral" : "amber") : "";
+      tiles.push(stockTile({ icon: "fa-solid fa-spray-can", label: loc("Reserve.repellent"), amount: num(res.repellent), tip: repLow ? loc("Hud.RepLow", { rep: res.repellent, inc: res.incense ?? 0 }) : "", tone }));
+      if (res.incense > 0) tiles.push(stockTile({ icon: "fa-solid fa-fire-flame-curved", label: loc("Reserve.incense"), amount: num(res.incense), tone }));
     }
+    const tinderN = Number(res.tinderbox ?? 0);
+    const fireNeeded = !!weatherEffects(w, rules, { meatgrinder: isMeatgrinder() }).fireDC;
+    if (tinderN > 0 || fireNeeded) tiles.push(stockTile({ icon: "fa-solid fa-fire-burner", label: loc("Reserve.tinderbox"), amount: num(tinderN),
+      tip: loc("Reserve.Hint.tinderbox"), tone: fireNeeded && tinderN <= 0 ? "coral" : tinderN <= 1 ? "amber" : "" }));
+    body.push(`<div class="xh-supplies">${tiles.join("")}</div>`);
+    const list = members();
+    if (list.length) body.push(`<div class="xh-party">${list.map(memberChip).join("")}</div>`);
   }
-  if (game.user.isGM && zone && zone.zone !== "ocean") {
-    const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w ?? {}, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
+
+  if (gm && zone && zone.zone !== "ocean") {
+    const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
     const parts = [["nav", "Hud.Nav"], ["forage", "Hud.Forage"], ["hunt", "Hud.Hunt"], ["water", "Hud.WaterDC"]]
-      .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? `${loc(label)} ${d.dc}` : null; }).filter(Boolean);
-    const sh = shelterDC(w ?? {}, { meatgrinder: ctx.meatgrinder });
-    const fdc = weatherEffects(w ?? {}, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
-    if (sh) parts.push(`${loc("Hud.Shelter")} ${sh}`);
-    if (fdc) parts.push(`${loc("Hud.Fire")} ${fdc}`);
+      .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? [loc(label), d.dc] : null; }).filter(Boolean);
+    const sh = shelterDC(w, { meatgrinder: ctx.meatgrinder });
+    const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
+    if (sh) parts.push([loc("Hud.Shelter"), sh]);
+    if (fdc) parts.push([loc("Hud.Fire"), fdc]);
     const streak = computeWeatherStreak(s.weatherHistory ?? []);
-    const streakTxt = streak.kind === "flooding" ? ` · ${loc("Hud.StreakFlooding", { n: streak.days })}` : streak.kind === "drought" ? ` · ${loc("Hud.StreakDrought", { n: streak.days })}` : "";
     const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
-    out.push(`<div class="exp-hud exp-hud-gm" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash"></i> ${esc(parts.join(" · "))}`
-      + ` · ${esc(loc("Hud.Encounter", { n: target }))}${esc(streakTxt)}</div>`);
+    const extra = streak.kind === "flooding" ? loc("Hud.StreakFlooding", { n: streak.days }) : streak.kind === "drought" ? loc("Hud.StreakDrought", { n: streak.days }) : "";
+    body.push(`<div class="xh-gm" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash" inert></i>`
+      + `<dl>${parts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div class="is-enc"><dt>${esc(loc("Hud.EncounterShort"))}</dt><dd>${esc(target)}+</dd></div></dl>`
+      + (extra ? `<span class="xh-streak">${esc(extra)}</span>` : "") + `</div>`);
   }
-  return out.length ? `<div class="exp-hud-block">${out.join("")}</div>` : "";
+  return `<section id="${HUD_ID}" class="expedicion-hud" aria-label="${esc(loc("Title"))}">${head}<div class="xh-body" id="${HUD_ID}-body">${body.join("")}</div></section>`;
 }
 
-/** Añade el bloque de la expedición al panel de Chult. */
+/* -------------------------------------------- */
+/*  Montaje en la pantalla                      */
+/* -------------------------------------------- */
+
+let regionRect = null;
+
+/** Dónde va la tarjeta la primera vez: encima del panel de la aventura (o de la lista de jugadores). */
+function defaultPos(el) {
+  const doc = globalThis.document;
+  const ref = regionRect ?? doc?.getElementById?.("players")?.getBoundingClientRect?.() ?? null;
+  const h = el.offsetHeight || 200;
+  return ref ? { left: ref.left, top: ref.top - h - 8 } : { left: 16, top: 120 };
+}
+
+function placeCard(el) {
+  const win = globalThis.window ?? { innerWidth: 1280, innerHeight: 720 };
+  const saved = hudCardState();
+  const pos = Number.isFinite(saved.left) && Number.isFinite(saved.top) ? saved : defaultPos(el);
+  const p = clampPos(pos, { width: el.offsetWidth, height: el.offsetHeight }, win);
+  el.style.left = `${p.left}px`;
+  el.style.top = `${p.top}px`;
+}
+
+const saveCard = (patch) => { try { return game.settings.set(MODULE_ID, "hudCard", { ...hudCardState(), ...patch }); } catch { return null; } };
+
+function wireCard(el) {
+  el.querySelector('[data-action="toggleHud"]')?.addEventListener("click", async () => {
+    await saveCard({ collapsed: !hudCardState().collapsed });
+    mountHudCard();
+  });
+  el.querySelector('[data-action="openPanel"]')?.addEventListener("click", () => globalThis.ExpedicionChult?.open?.());
+  el.querySelectorAll(".exp-hud-herb[data-herb-actor]").forEach(h => h.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    globalThis.ExpedicionChult?.openHerbalism?.(h.dataset.herbActor);
+  }));
+  el.querySelectorAll(".xh-member[data-actor-id]").forEach(m => m.addEventListener("click", () => {
+    const a = game.actors?.get?.(m.dataset.actorId);
+    if (a?.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.(true);
+  }));
+  // Arrastrar por la cabecera; se guarda al soltar.
+  const head = el.querySelector(".xh-head");
+  head?.addEventListener("pointerdown", (ev) => {
+    if (ev.button !== 0 || ev.target.closest("button")) return;
+    const start = { x: ev.clientX, y: ev.clientY, left: el.offsetLeft, top: el.offsetTop };
+    head.setPointerCapture?.(ev.pointerId);
+    el.classList.add("is-dragging");
+    const move = (e) => {
+      const p = clampPos({ left: start.left + e.clientX - start.x, top: start.top + e.clientY - start.y }, { width: el.offsetWidth, height: el.offsetHeight }, globalThis.window);
+      el.style.left = `${p.left}px`;
+      el.style.top = `${p.top}px`;
+    };
+    const up = () => {
+      head.removeEventListener("pointermove", move);
+      el.classList.remove("is-dragging");
+      saveCard({ left: el.offsetLeft, top: el.offsetTop });
+    };
+    head.addEventListener("pointermove", move);
+    head.addEventListener("pointerup", up, { once: true });
+    head.addEventListener("pointercancel", up, { once: true });
+  });
+}
+
+/** Crea, actualiza o quita la tarjeta según la escena (solo en el mapa de Chult) y el ajuste de los jugadores. */
+export function mountHudCard() {
+  const doc = globalThis.document;
+  if (!doc?.body) return null;
+  const scene = globalThis.canvas?.scene;
+  const onChult = !!scene && scene.id === regionScene()?.id;
+  const html = onChult ? hudCardHTML() : "";
+  const old = doc.getElementById(HUD_ID);
+  if (!html) { old?.remove(); return null; }
+  const tpl = doc.createElement("template");
+  tpl.innerHTML = html.trim();
+  const el = tpl.content.firstElementChild;
+  if (old) old.replaceWith(el); else doc.body.append(el);
+  wireCard(el);
+  placeCard(el);
+  return el;
+}
+
+/** Panel de Chult de la aventura: recuerda dónde está (para colocar la tarjeta encima) y, a los jugadores
+ *  perdidos, les quita el terreno y la amenaza del hexágono donde están de verdad. */
 export function onRenderRegionHUD(app, html) {
-  const root = html instanceof HTMLElement ? html : html?.[0] ?? html;
+  const root = globalThis.HTMLElement && html instanceof HTMLElement ? html : html?.[0] ?? html;
   if (!root?.querySelector) return;
-  const box = root.querySelector(".region-contents") ?? root;
-  box.querySelectorAll?.(".exp-hud-block, .exp-hud")?.forEach?.(e => e.remove());
-  // Perdidos: los jugadores no deben ver el terreno ni la amenaza del hexágono donde están de verdad.
+  root.querySelectorAll?.(".exp-hud-block, .exp-hud")?.forEach?.(e => e.remove());
   if (travelFlags().lost && !game.user.isGM) root.querySelectorAll?.(".terrain-type, .threat-level")?.forEach?.(e => e.remove());
-  const block = hudBlock();
-  if (block) {
-    box.insertAdjacentHTML("beforeend", block);
-    box.querySelectorAll?.(".exp-hud-herb[data-herb-actor]")?.forEach?.(el => {
-      el.addEventListener("click", (ev) => {
-        ev.stopPropagation();
-        globalThis.ExpedicionChult?.openHerbalism?.(el.dataset.herbActor);
-      });
-    });
-    box.querySelectorAll?.(".exp-hud-member[data-actor-id]")?.forEach?.(el => {
-      el.addEventListener("click", () => {
-        const a = game.actors?.get?.(el.dataset.actorId);
-        if (a?.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.(true);
-      });
-    });
-  }
+  try {
+    const r = (app?.element ?? root).getBoundingClientRect?.();
+    if (r && r.width) { regionRect = { left: r.left, top: r.top }; if (!Number.isFinite(hudCardState().left)) rerender(); }
+  } catch { /* sin medidas */ }
   if (getSetting("replaceTracker")) {
     const btn = root.querySelector?.('[data-action="openTracker"]');
     if (btn && !btn.dataset.expHooked) {
@@ -223,7 +322,10 @@ export function replaceTrackerMacro() {
 /*  Refresco                                    */
 /* -------------------------------------------- */
 
-const rerender = foundry.utils.debounce(() => { try { globalThis.canvas?.manager?.hud?.render?.(); } catch { /* sin escena de Chult */ } }, 100);
+const rerender = foundry.utils.debounce(() => {
+  try { mountHudCard(); } catch (err) { console.warn(`${MODULE_ID} | HUD`, err); }
+  try { if (travelFlags().lost && !game.user.isGM) globalThis.canvas?.manager?.hud?.render?.(); } catch { /* sin escena de Chult */ }
+}, 100);
 
 /** ¿Este cambio de actor afecta al HUD? (la reserva del grupo, o el cansancio de un miembro). */
 function relevantActor(actor, changes) {
@@ -238,6 +340,8 @@ const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id ==
 
 export function initHud() {
   Hooks.on("renderChultRegionHUD", onRenderRegionHUD);
+  Hooks.on("canvasReady", () => rerender());
+  globalThis.window?.addEventListener?.("resize", () => rerender());
   Hooks.on("dnd5e.prepareCalendarButtons", onCalendarButtons);
   Hooks.on(`${MODULE_ID}.state`, rerender);
   Hooks.on("updateActor", (actor, changes) => { if (relevantActor(actor, changes)) rerender(); });

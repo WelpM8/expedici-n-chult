@@ -367,6 +367,58 @@ button.xp-badge:hover { border-color: var(--xp-jade); }
 .exp-card .exp-buttons .exp-btn:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: 2px; }
 .exp-card .exp-buttons .exp-btn i { color: var(--xp-jade); }
 
+/* ---------- HUD (tarjeta propia) ---------- */
+#expedicion-hud { position: fixed; z-index: 40; left: 16px; top: 120px; width: 340px; max-width: calc(100vw - 16px); border: 1px solid var(--xp-line-strong); border-radius: 12px;
+  background: color-mix(in srgb, var(--xp-canopy) 95%, transparent); color: var(--xp-ink); font: 13px/1.35 var(--xp-body); box-shadow: var(--xp-shadow); overflow: hidden; pointer-events: auto; }
+#expedicion-hud .xh-head { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; cursor: grab; user-select: none; touch-action: none;
+  background: var(--xp-hexgrid) 0 0 / 28px 48.5px, linear-gradient(180deg, var(--xp-moss-hi), var(--xp-moss)); background-blend-mode: soft-light, normal; border-bottom: 1px solid var(--xp-line-strong); }
+#expedicion-hud.is-collapsed .xh-head { border-bottom: 0; }
+#expedicion-hud.is-dragging { opacity: .92; } #expedicion-hud.is-dragging .xh-head { cursor: grabbing; }
+#expedicion-hud .xh-mark { color: var(--xp-jade); font-size: 15px; }
+#expedicion-hud .xh-title { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; }
+#expedicion-hud .xh-title strong { font: 700 18px/1.1 var(--xp-title); white-space: nowrap; }
+#expedicion-hud .xh-title span { color: var(--xp-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#expedicion-hud .xh-tools { display: flex; gap: 4px; }
+#expedicion-hud .xh-tools button { display: grid; place-items: center; width: 28px; height: 28px; margin: 0; padding: 0; border-radius: 7px; border: 1px solid var(--xp-line-strong); background: var(--xp-sunk); color: var(--xp-ink); font-size: 12px; line-height: 1; }
+#expedicion-hud .xh-tools button:hover { border-color: var(--xp-jade); background: var(--xp-jade-soft); }
+#expedicion-hud .xh-body { display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 12px; }
+#expedicion-hud .xh-chips { gap: 4px; }
+#expedicion-hud .xh-chips .xp-chip { font-size: 12px; padding: 2px 8px; }
+#expedicion-hud .xh-supplies { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 5px; }
+#expedicion-hud .xh-stock { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 5px; padding: 5px 8px; border-radius: 8px; border: 1px solid var(--xp-line); background: var(--xp-sunk); }
+#expedicion-hud .xh-stock > i { color: var(--xp-jade); font-size: 12px; }
+#expedicion-hud .xh-stock > strong { font-size: 14px; font-variant-numeric: tabular-nums; }
+#expedicion-hud .xh-stock-days { flex-basis: 100%; font-size: 11px; color: var(--xp-muted); }
+#expedicion-hud .xh-raw { font-size: 11px; color: var(--xp-amber); }
+#expedicion-hud .xh-stock.is-amber { border-color: color-mix(in srgb, var(--xp-amber) 50%, transparent); background: var(--xp-amber-soft); }
+#expedicion-hud .xh-stock.is-amber > i, #expedicion-hud .xh-stock.is-amber .xh-stock-days { color: var(--xp-amber); }
+#expedicion-hud .xh-stock.is-coral { border-color: color-mix(in srgb, var(--xp-coral) 50%, transparent); background: var(--xp-coral-soft); }
+#expedicion-hud .xh-stock.is-coral > i, #expedicion-hud .xh-stock.is-coral .xh-stock-days { color: var(--xp-coral); font-weight: 600; }
+#expedicion-hud .xh-party { display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 4px; }
+#expedicion-hud .xh-member { display: flex; flex-direction: column; align-items: center; gap: 3px; width: auto; height: auto; margin: 0; padding: 4px 2px 5px; border: 1px solid transparent; border-radius: 8px; background: none; color: var(--xp-ink); line-height: 1.1; cursor: pointer; }
+#expedicion-hud .xh-member:hover { background: var(--xp-jade-soft); border-color: var(--xp-line); }
+#expedicion-hud .xh-member:focus-visible, #expedicion-hud .xh-tools button:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: 1px; }
+#expedicion-hud .xh-portrait { position: relative; width: 40px; height: 40px; }
+#expedicion-hud .xh-portrait img { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--xp-line-strong); object-fit: cover; object-position: top; }
+#expedicion-hud .is-tired .xh-portrait img { border-color: var(--xp-amber); }
+#expedicion-hud .is-danger .xh-portrait img { border-color: var(--xp-coral); }
+#expedicion-hud .xh-exh { position: absolute; right: -5px; bottom: -3px; min-width: 19px; height: 19px; padding: 0 4px; border-radius: 10px; display: grid; place-items: center; border: 2px solid var(--xp-canopy); background: var(--xp-amber); color: #1d1405; font: 700 11px/1 var(--xp-body); }
+#expedicion-hud .is-danger .xh-exh { background: var(--xp-coral); }
+#expedicion-hud .xh-name { max-width: 60px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11.5px; font-weight: 600; }
+#expedicion-hud .xh-icons { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; font-size: 11px; color: var(--xp-muted); }
+#expedicion-hud .xh-icons .exp-hud-sick, #expedicion-hud .xh-icons .exp-hud-wounds { color: var(--xp-coral); }
+#expedicion-hud .xh-icons .exp-hud-cared, #expedicion-hud .xh-icons .exp-hud-herb { color: var(--xp-jade); }
+#expedicion-hud .xh-icons .exp-hud-heat, #expedicion-hud .xh-icons .exp-hud-incubating { color: var(--xp-amber); }
+#expedicion-hud .xh-icons .exp-hud-herb { cursor: pointer; }
+#expedicion-hud .xh-gm { display: flex; align-items: flex-start; gap: 8px; padding: 7px 10px; border-radius: 8px; border: 1px dashed var(--xp-line-strong); background: var(--xp-sunk); font-size: 12px; }
+#expedicion-hud .xh-gm > i { margin-top: 2px; color: var(--xp-muted); }
+#expedicion-hud .xh-gm dl { display: flex; flex-wrap: wrap; gap: 3px 12px; margin: 0; }
+#expedicion-hud .xh-gm dl > div { display: flex; gap: 4px; }
+#expedicion-hud .xh-gm dt { color: var(--xp-muted); }
+#expedicion-hud .xh-gm dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+#expedicion-hud .xh-gm .is-enc dd { color: var(--xp-amber); }
+#expedicion-hud .xh-streak { color: var(--xp-amber); white-space: nowrap; }
+
 /* ---------- Diálogos ---------- */
 .exp-dialog { background: var(--xp-canopy); color: var(--xp-ink); }
 .exp-dialog .window-content { background: var(--xp-canopy); color: var(--xp-ink); padding: 0; }
