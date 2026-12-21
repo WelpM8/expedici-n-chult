@@ -20,6 +20,7 @@ import { register } from "./socket.mjs";
 import { initSaves, requestSaves, rollSave } from "./saves.mjs";
 import { resolveCamp } from "./consume.mjs";
 import { herbForageBonus, initWeatherDay, readSky } from "./weather-day.mjs";
+import { initShelterFire } from "./shelter-fire.mjs";
 import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
 import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
@@ -145,6 +146,7 @@ Hooks.once("init", () => {
 Hooks.once("ready", () => {
   initSocket();
   initCamp();
+  initShelterFire();
   initProvisions();
   initSupplies();
   initSaves();

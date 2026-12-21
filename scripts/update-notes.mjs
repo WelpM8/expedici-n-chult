@@ -8,7 +8,8 @@ export const UPDATE_NOTES = {
   "1.43.0": [
     "<strong>Salvaciones en una sola tarjeta (sin Flash):</strong> al salir, a cada jugador conectado se le abre el cuadro de salvación de dnd5e de su personaje (normal, ventaja o desventaja). Si no está, su fila espera con el botón <em>Tirar</em> para el DJ o para quien tenga permiso; el DJ tiene además <em>Tirar las que faltan</em>, de golpe.",
     "<strong>Retocar antes de aplicar:</strong> tirar ya no aplica nada. Hasta que el DJ pulse <em>Resolver</em>, cada uno puede <em>Añadir</em> un dado o un número a su tirada (inspiración bárdica, una habilidad, una dote) o <em>Repetir</em> gastando inspiración (Inspiración Heroica, So Inspired o la de dnd5e). Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día.",
-    "Desaparece el ajuste <em>Flash Token Bar automático en salvaciones</em> (generaba una segunda tirada). Flash sigue en las pruebas del campamento y de la marcha."
+    "Desaparece el ajuste <em>Flash Token Bar automático en salvaciones</em> (generaba una segunda tirada). Flash sigue en las pruebas del campamento y de la marcha.",
+    "<strong>Retocar también el campamento:</strong> la tarjeta de cada actividad (campamento y marcha) tiene <em>Añadir</em> hasta resolver el campamento; si un fallo pasa a éxito, se tira entonces lo conseguido. <em>Refugio y fuego</em> se tira con Supervivencia de dnd5e y queda por resolver, con <em>Añadir (refugio)</em>, <em>Añadir (fuego)</em> y <em>Resolver</em>; el escalofrío de un refugio fallido por poco va en la tarjeta de salvaciones y decide por todo el grupo."
   ],
   "1.42.1": [
     "<strong>Salvaciones del campamento con Flash Token Bar:</strong> el resultado se recoge también cuando el DJ tira en local por jugadores desconectados (antes podía perderse: la tarjeta no se cerraba y no se ponía el cansancio). Nunca se aplica dos veces.",

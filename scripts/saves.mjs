@@ -84,6 +84,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
       return { ...spec, dc: S.heat + mg + armorDC, disadvantage: armor, auto: p.heatAdapted ? "pass" : null };
     }
     case "storm": return { ...spec, dc: S.storm, check: true };
+    // Refugio fallido por 1–4: quien lo montó salva por todo el grupo (si falla, +1 de cansancio a todos).
+    case "shelterChill": return { ...spec, dc: (Number(S.shivering) || 11) + mg };
     // Clima vivo: ceniza o humo de incendio a ritmo rápido.
     case "smoke": return { ...spec, dc: (Number(S.smoke) || 11) + mg };
     case "leeches": return { ...spec, dc: S.leeches, advantage: sick, disadvantage: sickDis };
@@ -153,6 +155,7 @@ export function saveOutcome(x, actor = game.actors?.get?.(x.actorId)) {
     return to === 0 ? loc("Disease.Cured") : loc("Disease.StageChange", { from, to });
   }
   if (x.kind.endsWith("Cure")) return loc(x.success ? "Save.Better" : "Save.StillSick");
+  if (x.kind === "shelterChill") return x.success ? "" : loc("Save.PlusExhaustionParty");
   return x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
 }
 
@@ -219,11 +222,11 @@ function onlineOwner(actor) {
  */
 export async function requestSaves(list, ctx = saveContext()) {
   const saves = [];
-  for (const { actorId, kind } of list) {
+  for (const { actorId, kind, group } of list) {
     const spec = saveSpec(kind, game.actors.get(actorId), { ...saveContext(), ...ctx });
     if (!spec) continue;
     const auto = spec.auto ? { rolled: true, auto: true, success: spec.auto === "pass" } : { rolled: false, success: null };
-    saves.push({ actorId, kind, label: specLabel(spec), dc: spec.dc, done: false, total: null, base: null, adds: [], rerolls: 0, ...auto });
+    saves.push({ actorId, kind, label: specLabel(spec), dc: spec.dc, done: false, total: null, base: null, adds: [], rerolls: 0, ...auto, ...(group ? { group: [...group] } : {}) });
   }
   if (!saves.length) return null;
   const msg = await postCard(savesHTML(saves), { flags: { kind: "saves", saves } });
@@ -395,9 +398,12 @@ const onSaveRerolled = (p, from) => editRow(p, from, (x) => {
 });
 
 /** Aplica lo que trae una salvación (cansancio, enfermedad, avisos y diario). */
-async function applyEffects(actor, kind, success, total) {
+async function applyEffects(actor, kind, success, total, row = null) {
   await log("save", loc(success ? "Log.saveOk" : "Log.saveFail", { name: actor.name, kind: loc(`Save.${kind}`), total: total ?? "—" }));
   if (!success && EXHAUSTION_KINDS.includes(kind)) await addExhaustion(actor, 1, kind);
+  if (!success && kind === "shelterChill") {
+    for (const id of row?.group ?? [actor.id]) { const a = game.actors.get(id); if (a) await addExhaustion(a, 1, kind); }
+  }
   if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
   Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: saveSpec(kind, actor, saveContext())?.dc ?? null });
 }
@@ -418,7 +424,7 @@ export function resolveSaves(message) {
     }
     if (!todo.length) return 0;
     await message.update({ content: savesHTML(saves), [`flags.${MODULE_ID}.saves`]: saves });
-    for (const { actor, x } of todo) await applyEffects(actor, x.kind, !!x.success, x.total);
+    for (const { actor, x } of todo) await applyEffects(actor, x.kind, !!x.success, x.total, x);
     return todo.length;
   });
 }
@@ -448,13 +454,13 @@ async function onSaveResult({ actorId, kind, success, total }, from) {
   return true;
 }
 
-/** Cuadro para añadir a una tirada: fórmula y motivo. */
-async function askAdd(x) {
+/** Cuadro para añadir a una tirada: fórmula y motivo. `what`: lo que se tiró («Deshidratación», «Cazar»…). */
+export async function askRollAdd(what) {
   const content = `<div class="exp-form"><label>${esc(loc("Save.AddFormula"))}<input type="text" name="formula" placeholder="1d6" autofocus></label>`
     + `<div class="exp-quick">${["1d4", "1d6", "1d8", "1d10", "1d12", "+1", "+2", "-1"].map(f => `<button type="button" class="exp-btn exp-mini" data-quick="${f}">${f}</button>`).join("")}</div>`
     + `<label>${esc(loc("Save.AddReason"))}<input type="text" name="reason" placeholder="${esc(loc("Save.AddReasonHint"))}"></label></div>`;
   return expDialog("wait", {
-    title: loc("Save.AddTitle", { kind: loc(`Save.${x.kind}`) }), icon: "fa-solid fa-plus", lead: loc("Save.AddLead"), content,
+    title: loc("Save.AddTitle", { kind: what }), icon: "fa-solid fa-plus", lead: loc("Save.AddLead"), content,
     render: (_ev, dlg) => {
       const root = dlg?.element ?? dlg;
       for (const b of root?.querySelectorAll?.("[data-quick]") ?? []) b.addEventListener("click", () => { root.querySelector("input[name=formula]").value = b.dataset.quick; });
@@ -492,7 +498,7 @@ export function initSaves() {
       if (action === "exp-save") await rollSave(button.dataset.actor, button.dataset.kind, { messageId: message.id, index });
       else if (action === "exp-save-add") {
         const x = message.flags?.[MODULE_ID]?.saves?.[index];
-        const answer = x ? await askAdd(x) : null;
+        const answer = x ? await askRollAdd(loc(`Save.${x.kind}`)) : null;
         if (answer && typeof answer === "object") await addToSave(message.id, index, answer);
       } else if (action === "exp-save-reroll") await rerollSave(message.id, index);
       else if (action === "exp-save-pending" && game.user.isGM) await rollPending(message);

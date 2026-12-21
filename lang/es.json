@@ -417,7 +417,8 @@
       "aaWet": "La lluvia ha mojado {n} arma(s) de pólvora del grupo.",
       "weatherShift": "Cambia el tiempo: {weather}.",
       "forecastOk": "{name} lee el cielo ({skill} {total} contra CD {dc}): mañana, {weather}.",
-      "forecastFail": "{name} no consigue leer el cielo ({skill} {total} contra CD {dc})."
+      "forecastFail": "{name} no consigue leer el cielo ({skill} {total} contra CD {dc}).",
+      "shelterFire": "Refugio y fuego: {shelter}, {fire}."
     },
     "Card": {
       "Weather": {
@@ -728,8 +729,23 @@
         "TinderUsed": "−{n} gastado{s}{dc}",
         "TinderDC": " ({n} CD)",
         "TinderNone": "ninguno (+{n} CD, madera húmeda)",
-        "PartyReserve": "Reserva del grupo"
-      }
+        "PartyReserve": "Reserva del grupo",
+        "Rolled": "{total} contra CD {dc}",
+        "FireRolled": "{total} contra CD {dc} (CD {dcOk} si el refugio aguanta)",
+        "ShelterChill": "{total} contra CD {dc} — fallo · salvación de escalofrío por el grupo",
+        "AddShelter": "Añadir (refugio)",
+        "AddFire": "Añadir (fuego)",
+        "FlavorShelter": "Refugio · Supervivencia CD {dc}",
+        "FlavorFire": "Fuego · Supervivencia CD {dc}",
+        "LogOk": "refugio en pie",
+        "LogFail": "refugio fallido",
+        "LogLit": "fuego encendido",
+        "LogOut": "sin fuego",
+        "Pending": "Refugio y fuego ya está tirado y por resolver: resuélvelo desde su tarjeta (o resuelve el campamento)."
+      },
+      "AddClosed": "El campamento ya está resuelto: las tiradas ya no se pueden cambiar.",
+      "AddNothing": "Aquí no hay ninguna tirada a la que añadir.",
+      "AddCantUndo": "Un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró)."
     },
     "Activity": {
       "hunt": "Cazar",
@@ -817,7 +833,9 @@
       "NoInspiration": "A {name} no le queda inspiración.",
       "UnrolledWarn": "Quedan {n} salvaciones de la expedición sin tirar: tíralas desde su tarjeta.",
       "Cancel": "Cancelar",
-      "SubtitleResolve": "Cada jugador tira la suya y puede retocarla; el DJ resuelve la tarjeta."
+      "SubtitleResolve": "Cada jugador tira la suya y puede retocarla; el DJ resuelve la tarjeta.",
+      "shelterChill": "Escalofrío nocturno (refugio fallido)",
+      "PlusExhaustionParty": "+1 de cansancio a todo el grupo"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -1451,7 +1469,10 @@
         "exp-save-add": "Añade un dado o un número a esta tirada antes de resolverla (inspiración bárdica, una habilidad, una dote…).",
         "exp-save-reroll": "Gasta 1 de inspiración para volver a tirar; vale la nueva (más lo añadido).",
         "exp-save-pending": "Tira de golpe, sin cuadro, las salvaciones que nadie ha tirado (jugadores que no están).",
-        "exp-save-resolve": "Aplica todo lo tirado en esta tarjeta: cansancio, enfermedades, fases. Ya no se pueden cambiar las tiradas."
+        "exp-save-resolve": "Aplica todo lo tirado en esta tarjeta: cansancio, enfermedades, fases. Ya no se pueden cambiar las tiradas.",
+        "exp-act-add": "Añade un dado o un número a esta tirada antes de resolver el campamento (Guía, inspiración bárdica, una dote…). Si convierte un fallo en éxito, se tira entonces lo conseguido.",
+        "exp-sf-add": "Añade un dado o un número a esta prueba antes de resolverla (Guía, inspiración bárdica…).",
+        "exp-sf-resolve": "Aplica el refugio y el fuego: cansancio, salvación de escalofrío y CD del fuego. También se resuelve solo al resolver el campamento."
       },
       "undoStep": "El token vuelve al hexágono anterior; las tiradas ya hechas se quedan.",
       "diagnostics": "Comprueba que todo está en su sitio y arregla lo que se pueda.",
@@ -1783,7 +1804,8 @@
       "Potion": "Poción",
       "Herbs": "Hierbas",
       "HerbsUsed": "1 hierba medicinal usada (ventaja)",
-      "HerbsUsedN": "{n} hierbas medicinales usadas"
+      "HerbsUsedN": "{n} hierbas medicinales usadas",
+      "Added": "Añadido"
     },
     "Berry": {
       "Got": "{n} bayas del bien",

@@ -16,6 +16,7 @@ import { getDay, members } from "./toa.mjs";
 import { rainGallons, weatherEffects } from "./weather.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 import { applyWeatherShift, prepareForecast } from "./weather-day.mjs";
+import { resolvePendingShelterFire } from "./shelter-fire.mjs";
 
 /** Clima vivo: salvaciones de la cena por el clima (humo de ceniza o incendio, a ritmo rápido y marchando). */
 export function weatherSupperSaves(s, ids, rules = getRules()) {
@@ -81,6 +82,8 @@ async function resolveCampImpl() {
   if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
   const s = getState();
   if (s.phase !== PHASE.CAMP) throw new Error(loc("Errors.notCamp"));
+  // Refugio y fuego que quedó tirado y sin resolver: se resuelve ya (cansancio y escalofrío incluidos).
+  await resolvePendingShelterFire();
   const rules = getRules(), weather = s.weather ?? {};
   // 1. Lo conseguido y la lluvia.
   const gains = campGains(s);

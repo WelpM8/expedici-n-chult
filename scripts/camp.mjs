@@ -22,6 +22,7 @@ import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
 import { giveMpIngredient, mpRollForage, zoneToMpBiomes } from "./medica-plantarum.mjs";
 import { diseasesOf, nurseDC, sickMembers } from "./diseases.mjs";
+import { askRollAdd } from "./saves.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -265,7 +266,16 @@ async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, ski
     total += pRoll.total;
     res.potion = { key: potBonus.key, formula: potBonus.die, total: pRoll.total };
   }
-  res.total = total; res.dc = info.dc; res.success = total >= info.dc; res.nat = nat ?? null;
+  res.nat = nat ?? null;
+  return settleActivity(actor, key, res, total, { ctx, skill, info, brewTarget, brewUsesHerbs });
+}
+
+/**
+ * Éxito o fallo de una actividad con su total y, si sale, lo conseguido (tira la comida, el agua, las hierbas…).
+ * Lo usan la tirada y «Añadir» (si un añadido convierte un fallo en éxito).
+ */
+async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTarget, brewUsesHerbs }) {
+  res.total = total; res.dc = info.dc; res.success = total >= info.dc;
   if (key === "goodberry") return berryOutcome(actor, res);
   if (!res.success) return res;
   const wis = Number(actor.system?.abilities?.wis?.mod) || 0;
@@ -380,6 +390,63 @@ async function berryOutcome(actor, res) {
   const entry = await castProvision(actor.id, "goodberry", { quiet: true });
   res.goodberry = Number(entry?.food) || SOURCES.goodberry.food();
   return res;
+}
+
+/** Lo que la tirada de una actividad necesita saber para calcular lo conseguido (sin volver a tirar). */
+function activityPrep(actor, key, ctx) {
+  const s = getState();
+  const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
+  const brewTier = brewTierOf(brewTarget);
+  const info = activityDC(key, { ...ctx, brewTier });
+  const herbsAvailable = key === "brew" ? herbQty(actor) : 0;
+  const brewUsesHerbs = key === "brew" ? (brewTier === 2 ? 2 : herbsAvailable >= 1 ? 1 : 0) : 0;
+  return { ctx, s, skill: skillFor(actor, ACTIVITIES[key]), info, brewTarget, brewUsesHerbs };
+}
+
+/** Entrega lo que una actividad pone en el inventario de quien la hizo (hierbas, ingredientes, pociones). */
+async function deliverActivityItems(actor, key, result) {
+  if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
+  if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
+}
+
+/** Actividades a las que «Añadir» no tiene sentido (no es una tirada contra una CD de lo que se consigue). */
+const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp"]);
+
+/**
+ * Añadir a la tirada de una actividad (en el cliente de quien la lleva o del DJ) un dado o un número: Guía,
+ * inspiración bárdica, una dote… Mientras el campamento no se ha resuelto. Si un fallo pasa a éxito, se tira entonces
+ * lo conseguido; un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró).
+ * @param {"results"|"march"} where  actividad del campamento o de la marcha
+ */
+export async function addToActivity(actorId, where = "results", { formula = "", reason = "" } = {}) {
+  const s = getState();
+  const phaseOk = where === "march" ? [PHASE.TRAVEL, PHASE.CAMP].includes(s.phase) : s.phase === PHASE.CAMP;
+  if (!phaseOk || s.camp?.resolved) throw new Error(loc("Camp.AddClosed"));
+  const prev = s.camp?.[where]?.[actorId];
+  if (!prev || prev.total == null || prev.dc == null || NO_ADD.has(prev.key)) throw new Error(loc("Camp.AddNothing"));
+  const actor = game.actors.get(actorId);
+  if (!actor || !(game.user.isGM || actor.testUserPermission?.(game.user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
+  const f = String(formula ?? "").trim();
+  if (!f || !Roll.validate?.(f)) throw new Error(loc("Save.BadFormula"));
+  const roll = await new Roll(f).evaluate();
+  const value = Number(roll.total) || 0;
+  const total = prev.total + value;
+  if (prev.success && total < prev.dc) throw new Error(loc("Camp.AddCantUndo"));
+  await roll.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: loc("Save.AddFlavor", { name: actor.name, reason: reason || f, kind: activityLabel(actor, prev.key) }) });
+  let result = { ...foundry.utils.deepClone(prev), adds: [...(prev.adds ?? []), { formula: f, value, reason: String(reason ?? "").trim() }] };
+  if (!prev.success && total >= prev.dc) {
+    const ctx = { ...campContext(), ...(where === "march" ? { march: true } : {}) };
+    const prep = activityPrep(actor, prev.key, ctx);
+    // La CD es la de cuando se tiró (el clima o la zona pueden haber cambiado).
+    result = await settleActivity(actor, prev.key, result, total, { ...prep, info: { ...(prep.info ?? {}), dc: prev.dc } });
+    await deliverActivityItems(actor, prev.key, result);
+  } else result.total = total;
+  await asGM("campAdjust", { actorId, where, result });
+  return result;
 }
 
 /* -------------------------------------------- */
@@ -637,6 +704,18 @@ export function initCamp() {
     await recordResults({ [actorId]: result }, "march");
     return true;
   });
+  register("campAdjust", async ({ actorId, where, result }, from) => {
+    const s = getState();
+    if (s.camp?.resolved || !["results", "march"].includes(where)) throw new Error(loc("Camp.AddClosed"));
+    const actor = game.actors.get(actorId);
+    if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
+    const prev = s.camp?.[where]?.[actorId];
+    if (!prev || prev.key !== result?.key) throw new Error(loc("Camp.AddNothing"));
+    await updateState({ camp: { [where]: { [actorId]: result } } });
+    await postActivityCard(actorId, result).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
+    if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, result);
+    return true;
+  });
   register("campResult", async ({ actorId, result }, from) => {
     requireCamp();
     const actor = game.actors.get(actorId);
@@ -644,6 +723,16 @@ export function initCamp() {
     if (getState().camp.results[actorId]) throw new Error(loc("Errors.alreadyRolled"));
     await recordResults({ [actorId]: result });
     return true;
+  });
+  Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
+    if (action !== "exp-act-add") return;
+    try {
+      const { actor: actorId, where } = button?.dataset ?? {};
+      const r = getState().camp?.[where]?.[actorId];
+      const answer = r ? await askRollAdd(activityLabel(game.actors.get(actorId), r.key)) : null;
+      if (answer && typeof answer === "object") await addToActivity(actorId, where, answer);
+      else if (!r) throw new Error(loc("Camp.AddNothing"));
+    } catch (err) { ui.notifications?.warn?.(err.message); }
   });
   Hooks.on("flash-rolls-5e.rollComplete", async (data) => {
     if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return;
@@ -691,8 +780,12 @@ async function postActivityCard(actorId, r) {
   else if (r.enhancedAdv) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceAdv") });
   if (r.key === "explore" && r.success) rows.push({ label: loc("ActCard.Cache"), value: loc(r.cache ? "ActCard.CacheYes" : "ActCard.CacheNo", { d: r.find ?? "—" }) + (r.cacheAdv ? ` · ${loc("ActCard.CacheAdv")}` : "") });
   if (r.why?.length) rows.push({ label: loc("ActCard.Why"), value: loc("Why.Short", { why: r.why.join(", ") }) });
+  if (r.adds?.length) rows.push({ label: loc("ActCard.Added"), value: r.adds.map(a => `${a.reason || a.formula} (${a.value >= 0 ? "+" : ""}${a.value})`).join(", ") });
+  // «Añadir» (Guía, inspiración bárdica, una dote…) mientras no se resuelve el campamento; solo quien lleva al personaje y el DJ.
+  const buttons = NO_ADD.has(r.key) ? [] : [{ action: "exp-act-add", label: loc("Save.Add"), icon: "fa-solid fa-plus",
+    data: { actor: actorId, where: r.march ? "march" : "results", "owner-only": "" } }];
   const html = card({ icon: ACTIVITIES[r.key]?.icon ?? "fa-solid fa-dice-d20", kind: "activity", tone: r.success ? "good" : "bad",
-    title: `${actor?.name ?? "—"} · ${what}`, rows });
+    title: `${actor?.name ?? "—"} · ${what}`, rows, buttons });
   return postCard(html, { flags: { kind: "activity" } });
 }
 

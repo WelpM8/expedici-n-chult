@@ -156,6 +156,11 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
       `${B("Aviso de comida fresca:")} si sobra comida cazada, pescada o forrajeada respecto a las necesidades del grupo, aparece un aviso recordando que se estropeará al cerrar el campamento.`
     ])
+    + H2("fa-solid fa-plus", "Retocar tiradas antes de resolver")
+    + UL([
+      `${B("Actividades (campamento y marcha):")} la tarjeta de cada actividad tiene ${btn("Añadir")} para quien lleva al personaje y el DJ: un dado o un número (Guía, inspiración bárdica, una dote…). Si un fallo pasa a éxito, se tira entonces lo conseguido; un añadido no puede convertir un éxito en fallo. Vale hasta ${btn("Resolver campamento")}. Para repetir con inspiración, Inspiración Heroica pregunta al momento al tirar.`,
+      `${B("Refugio y fuego:")} se tiran con Supervivencia de quien monta el campamento (los yesqueros se gastan ya) y quedan ${B("por resolver")}. Su tarjeta tiene ${btn("Añadir (refugio)")}, ${btn("Añadir (fuego)")} y, para el DJ, ${btn("Resolver")}: refugio logrado da −3 a la CD del fuego; fallo por 5 o más, +2 de cansancio al grupo; fallo por 1–4, salvación de escalofrío de quien lo montó en la tarjeta de salvaciones (si la falla, +1 a todo el grupo). Si no se resuelve, se resuelve solo al resolver el campamento.`
+    ])
     + CALLOUT("tip", "fa-solid fa-table-list", "Ayuda integrada para jugadores", P(`Al pie de Marcha y Campamento hay un desplegable ${B("¿Qué hace cada actividad?")} con la habilidad, CD actual y recompensa de cada tarea.`))
   )],
 

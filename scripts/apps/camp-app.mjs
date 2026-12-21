@@ -18,10 +18,11 @@ import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, autoAssignWat
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
-import { getState, updateState } from "../state.mjs";
+import { getState } from "../state.mjs";
+import { rollShelterFire } from "../shelter-fire.mjs";
 import { SOURCES, askCreateWaterTarget, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
-import { askExtraTinderboxes, runShelterAndFireCheck, shelterDC, weatherChips } from "../weather.mjs";
+import { askExtraTinderboxes, shelterDC, weatherChips } from "../weather.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -63,10 +64,11 @@ export class CampApp extends ApplicationV2 {
         const reserve = getReserve();
         const extraTinderboxes = await askExtraTinderboxes({ avail: reserve?.tinderbox });
         if (extraTinderboxes === null) return null;
-        const res = await runShelterAndFireCheck({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), extraTinderboxes, reserve, onSpendReserve: (n) => changeReserve({ tinderbox: -n }), useFlash: !!flashAPI(), postChat: true });
-        // Clima vivo: si por la noche llega una turbonada, quien tiene refugio logrado no hace la prueba de tormenta.
-        if (res?.needed) await updateState({ camp: { shelter: { success: !!res.shelter?.success, fireLit: !!res.fireLit } } });
-        return res;
+        // Se tira y queda por resolver: se puede añadir (Guía, inspiración bárdica…) y el DJ lo resuelve en su tarjeta
+        // (o se resuelve solo al resolver el campamento). Al resolver se guarda el refugio para la turbonada de la noche.
+        const pending = getState().camp?.shelterFire;
+        if (pending && !pending.resolved) throw new Error(loc("Camp.ShelterFire.Pending"));
+        return rollShelterFire({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), extraTinderboxes, reserve, onSpendReserve: (n) => changeReserve({ tinderbox: -n }) });
       }),
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),
       clinic: run((ev, t) => {
