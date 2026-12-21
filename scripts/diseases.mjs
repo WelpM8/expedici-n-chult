@@ -407,6 +407,14 @@ export async function exposeFromCard(message, kind) {
 
 const blocked = new Map();
 
+/**
+ * ¿El descanso largo de esta noche no le quita cansancio? Las de la selva desde la fase 3, las sanguijuelas, quien hoy
+ * no comió lo bastante y quien ganó cansancio en el campamento o de noche (lo apunta `noteNightExhaustion`).
+ */
+export function exhaustionLocked(actor, day = getDay()) {
+  return !!(locksExhaustion(actor) || actor?.getFlag?.(MODULE_ID, "malnourished") || actor?.getFlag?.(MODULE_ID, "exhaustionNight") === day);
+}
+
 /** Repelente, salvaciones de quien ya está enfermo y guardar el cansancio que no se puede quitar. */
 async function dawnDiseases(s = getState()) {
   const list = members().filter(a => !needsProfile(a).diseaseImmune);
@@ -446,7 +454,7 @@ async function dawnDiseases(s = getState()) {
   // comió lo bastante.
   blocked.clear();
   for (const actor of members()) {
-    if (locksExhaustion(actor) || actor.getFlag?.(MODULE_ID, "malnourished")) {
+    if (exhaustionLocked(actor)) {
       blocked.set(actor.id, Number(actor.system?.attributes?.exhaustion) || 0);
     }
   }

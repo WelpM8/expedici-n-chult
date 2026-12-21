@@ -93,17 +93,19 @@ function salveDialog(list, have, already) {
 }
 
 /**
- * Al empezar el día: quién se pone ungüento. Pregunta en el modo paso a paso; en automático se lo ponen los
- * primeros que alcance la reserva. Gasta 1 aplicación por personaje (no a quien ya lo lleva puesto hoy) y pone el
+ * Al empezar el día: quién se pone ungüento. Si hay ungüento en la reserva pregunta siempre (también en el modo
+ * automático; con `ask: false`, se lo ponen los primeros que alcance la reserva). Gasta 1 aplicación por personaje (no a quien ya lo lleva puesto hoy) y pone el
  * efecto «Ungüento repelente».
  * @returns {Promise<string[]|null>} quiénes lo llevan, o null si el DM cerró la ventana (no se empieza el día)
  */
-export async function startOfDaySalve({ ask = getSetting("mode") === "step" } = {}) {
+export async function startOfDaySalve({ ask = true } = {}) {
   const list = salveCandidates();
   const already = new Set(list.filter(a => hasRepel(a, "salve")).map(a => a.id));
   const have = Math.max(0, Math.floor(getReserve().repellent));
   const auto = () => [...already, ...list.filter(a => !already.has(a.id)).slice(0, have).map(a => a.id)];
   let ids;
+  // Sin ungüento en la reserva: no hay nada que elegir, pero el DJ lo sabe (hoy nadie más va protegido).
+  if (list.length && have <= 0 && already.size < list.length) ui.notifications?.warn?.(loc("Repel.salve.NoneLeft"));
   if (!list.length || (have <= 0 && !already.size)) ids = [...already];
   else if (!ask) ids = auto();
   else {

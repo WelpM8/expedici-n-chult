@@ -8,6 +8,7 @@ import { card } from "./chat.mjs";
 import { AA, active } from "./compat.mjs";
 import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
+import { noteNightExhaustion } from "./saves.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
 import { EVENT_ICON, EVENT_TONE, SLOG_DC, TREEFALL, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
@@ -353,6 +354,7 @@ export async function runShelterAndFireCheck({ actor = null, actors = null, help
       if (t?.update) {
         const cur = Number(t.system?.attributes?.exhaustion ?? 0);
         await t.update({ "system.attributes.exhaustion": Math.min(6, cur + exhaustion) });
+        await noteNightExhaustion(t);
       }
     }
   }

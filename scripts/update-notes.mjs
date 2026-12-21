@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.42.1": [
+    "<strong>Salvaciones del campamento con Flash Token Bar:</strong> el resultado se recoge también cuando el DJ tira en local por jugadores desconectados (antes podía perderse: la tarjeta no se cerraba y no se ponía el cansancio). Nunca se aplica dos veces.",
+    "<strong>El cansancio de la noche se queda:</strong> lo que se gana en el campamento o de noche (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades) no se quita con el descanso largo de esa misma noche.",
+    "<strong>Ungüento repelente:</strong> la ventana para elegir quién se lo pone sale al empezar el día también en modo automático (antes solo paso a paso). Si no queda ungüento en la reserva, avisa al DJ."
+  ],
   "1.42.0": [
     "<strong>Clima vivo:</strong> lo que sale en el cielo cambia el viaje. Quince sucesos de Chult, según el cielo, la zona y la temperatura: monzón, crecida y corrimiento de barro (−1 hex a pie salvo Supervivencia CD 13 del orientador; la crecida empuja las canoas), rayos y árboles caídos (botón del DJ: salvación de Destreza o 2d10), enjambre de insectos (paludismo al amanecer sin ungüento), esporas y miasma (contagio en la cena), ceniza, bruma de vapor e incendio (calima: orientación y caza +2, vigías −5; humo a ritmo rápido), bochorno, espejismo, noche despejada (vigías +5 y mañana −2 a orientar), arcoíris (Inspiración) y calma chicha (mañana, tormenta).",
     "<strong>Ayer y rachas:</strong> tras una tormenta, huellas frescas (−2 a cazar); tres días de lluvia fuerte son inundación (agua −2, pesca +2) y tres de sol y calor, sequía (agua +2 y +1 galón). Salen como fichas en el HUD.",

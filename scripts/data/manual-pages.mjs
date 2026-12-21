@@ -99,12 +99,12 @@ export const MANUAL_PAGES = Object.freeze([
   ["day", "Un día en el módulo", PAGE(
     HERO("fa-solid fa-route", "Anatomía de un día de viaje", "Desde el amanecer hasta la noche, paso a paso.")
     + T(["Momento", "Qué ocurre", "Quién actúa"], [
-      [B("1. Empezar el día"), `Aplicación de ungüento repelente, clima secreto, orientación secreta (con ventaja si vuelven a un hexágono ya visitado con cartógrafo) y hexágonos del día. Hasta dar el primer paso se puede pulsar ${btn("Quedarse hoy")}.`, "DJ"],
+      [B("1. Empezar el día"), `Ventana del ungüento repelente (quién se lo pone, si queda en la reserva; si no queda, aviso al DJ), clima secreto, orientación secreta (con ventaja si vuelven a un hexágono ya visitado con cartógrafo) y hexágonos del día. Hasta dar el primer paso se puede pulsar ${btn("Quedarse hoy")}.`, "DJ"],
       [B("2. Viaje y Marcha de hoy"), `Mientras avanzan, los jugadores abren ${btn("Marcha de hoy")} para tirar su recolección (el DJ tira por ausentes/PNJs), lanzar ${B("Potenciar característica")} o ${B("Pasar sin rastro")} y beber pociones de 8 h.`, "Jugadores / DJ"],
       [B("3. Cada hexágono"), "Mover el token dispara encuentros de mañana (tras el 1.º) y tarde (tras el último), calculando Percepción pasiva de los vigías, distancia y lugares descubiertos.", "DJ"],
       [B("4. Final del viaje"), "Dibuja el rastro del día, publica la tarjeta resumen y abre automáticamente la ventana de Campamento a toda la mesa.", "DJ"],
       [B("5. Campamento"), "Cada jugador elige actividad y turno de guardia (las tiradas de marcha pendientes pueden completarse aquí). El DJ tira por los ausentes.", "Jugadores / DJ"],
-      [B("6. Resolver y Amanecer"), "Suma botín, lluvia y magia; purifica agua; reparte raciones; enciende incienso; pide salvaciones; encuentro nocturno; enfermedades, descanso largo, día +1 y diario.", "DJ"]
+      [B("6. Resolver y Amanecer"), "Suma botín, lluvia y magia; purifica agua; reparte raciones; enciende incienso; pide salvaciones; encuentro nocturno; enfermedades, descanso largo, día +1 y diario. El cansancio ganado en el campamento o de noche (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades) no se quita con ese descanso largo.", "DJ"]
     ])
     + H2("fa-solid fa-gears", "Automático o paso a paso")
     + UL([

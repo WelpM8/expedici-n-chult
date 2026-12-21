@@ -2,7 +2,7 @@
  * Salvaciones de la expedición (deshidratación, desnutrición, calor extremo, enfermedades, tormenta) y el cansancio.
  * El cansancio solo se aplica al fallar, y lo aplica el DM una sola vez por salvación.
  */
-import { MODULE_ID, loc } from "./constants.mjs";
+import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
@@ -105,8 +105,21 @@ export async function addExhaustion(actor, n = 1, source = "") {
   const next = Math.min(6, Math.max(0, cur + n));
   if (next === cur) return cur;
   await actor.update({ "system.attributes.exhaustion": next });
+  if (next > cur) await noteNightExhaustion(actor);
   await log("exhaustion", loc("Log.exhaustion", { name: actor.name, n: next, source: source ? loc(`Save.${source}`) : "" }));
   return next;
+}
+
+/**
+ * Apunta (con el día) que este personaje ganó cansancio en el campamento o de noche: el descanso largo de esa noche
+ * no se lo quita (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades…).
+ */
+export async function noteNightExhaustion(actor) {
+  let phase = null;
+  try { phase = getState().phase; } catch { phase = null; }
+  if (phase !== PHASE.CAMP && phase !== PHASE.NIGHT) return false;
+  await actor?.setFlag?.(MODULE_ID, "exhaustionNight", getDay());
+  return true;
 }
 
 /* -------------------------------------------- */
@@ -179,6 +192,46 @@ export async function requestSaves(list, ctx = saveContext()) {
   return msg;
 }
 
+/** Tarjetas de salvaciones recientes (las últimas primero). */
+const recentSaveCards = () => [...(game.messages ?? [])].reverse().slice(0, 30).filter(m => m.flags?.[MODULE_ID]?.flashGroups);
+
+/** Gancho de Flash Token Bar: resultado de una tirada de grupo pedida por la tarjeta (solo lo aplica el DM). */
+export async function onFlashRollComplete(data) {
+  if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return false;
+  const msg = recentSaveCards().find(m => m.flags[MODULE_ID].flashGroups[data.groupRollId]);
+  if (!msg) return false;
+  const grp = msg.flags[MODULE_ID].flashGroups[data.groupRollId];
+  const item = grp.items?.find(it => it.actorId === data.actorId);
+  if (!item) return false;
+  const total = Number(data.total);
+  const success = Number.isFinite(total) ? total >= grp.dc : !!data.success;
+  return onSaveResult({ actorId: data.actorId, kind: grp.kind, success, total: Number.isFinite(total) ? total : null, messageId: msg.id, index: item.index }, game.user.id);
+}
+
+/**
+ * Respaldo de Flash: una salvación (o prueba) de Constitución tirada con dnd5e cuya CD coincide con una salvación
+ * pendiente de una tarjeta pedida por Flash para ese personaje se toma como su resultado. Así no se pierde aunque
+ * Flash no avise (el DM tira en local por jugadores desconectados). El DM lo aplica una sola vez.
+ * @returns {Promise<boolean>} si era una de la tarjeta
+ */
+export async function captureSaveRoll(rolls, { ability, subject } = {}) {
+  if (ability !== "con" || !subject?.id) return false;
+  const roll = Array.isArray(rolls) ? rolls[0] : rolls;
+  const total = Number(roll?.total), target = Number(roll?.options?.target);
+  if (!Number.isFinite(total) || !Number.isFinite(target)) return false;
+  for (const msg of recentSaveCards()) {
+    const flags = msg.flags[MODULE_ID];
+    for (const grp of Object.values(flags.flashGroups)) {
+      if (Number(grp.dc) !== target) continue;
+      const item = grp.items?.find(it => it.actorId === subject.id && !flags.saves?.[it.index]?.done);
+      if (!item) continue;
+      await asGM("saveResult", { actorId: subject.id, kind: grp.kind, success: total >= target, total, messageId: msg.id, index: item.index });
+      return true;
+    }
+  }
+  return false;
+}
+
 /** Tira una salvación (en el cliente del dueño) y manda el resultado al DM. */
 export async function rollSave(actorId, kind, { messageId = null, index = null } = {}) {
   const actor = game.actors.get(actorId);
@@ -206,8 +259,20 @@ export async function rollSave(actorId, kind, { messageId = null, index = null }
   return result;
 }
 
-/** Lado del DM: aplica el resultado una sola vez. */
-async function onSaveResult({ actorId, kind, success, total, messageId, index }, from) {
+/**
+ * Lado del DM: aplica el resultado una sola vez. Los de una misma tarjeta van en fila: el de Flash y el del gancho
+ * de dnd5e pueden llegar a la vez y el segundo tiene que ver ya la salvación hecha.
+ */
+const saveQueues = new Map();
+function onSaveResult(payload, from) {
+  const key = payload?.messageId ?? `${payload?.actorId}|${payload?.kind}`;
+  const run = () => applySaveResult(payload, from);
+  const next = (saveQueues.get(key) ?? Promise.resolve()).then(run, run);
+  saveQueues.set(key, next.catch(() => null));
+  return next;
+}
+
+async function applySaveResult({ actorId, kind, success, total, messageId, index }, from) {
   const actor = game.actors.get(actorId);
   const user = game.users.get(from);
   if (!actor || !(user?.isGM || actor.testUserPermission(user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
@@ -299,18 +364,11 @@ export function initSaves() {
     else if (action === "exp-save-all" && game.user.isGM) await rollAll(message);
     else if (action === "exp-save-flash" && game.user.isGM) await requestWithFlash(message);
   });
-  Hooks.on("flash-rolls-5e.rollComplete", async (data) => {
-    if (!game.user.isGM || !data?.groupRollId || !data?.actorId) return;
-    const msgs = [...(game.messages ?? [])].reverse().slice(0, 25);
-    const msg = msgs.find(m => m.flags?.[MODULE_ID]?.flashGroups?.[data.groupRollId]);
-    if (!msg) return;
-    const grp = msg.flags[MODULE_ID].flashGroups[data.groupRollId];
-    const item = grp.items?.find(it => it.actorId === data.actorId);
-    if (!item) return;
-    const total = Number(data.total);
-    const success = Number.isFinite(total) ? total >= grp.dc : !!data.success;
-    await onSaveResult({ actorId: data.actorId, kind: grp.kind, success, total: Number.isFinite(total) ? total : null, messageId: msg.id, index: item.index }, game.user.id);
-  });
+  Hooks.on("flash-rolls-5e.rollComplete", (data) => { onFlashRollComplete(data).catch(err => console.warn(`${MODULE_ID} | Flash`, err)); });
+  // Respaldo: la tirada de dnd5e (en el cliente que tira, también el DM por un jugador desconectado).
+  for (const hook of ["dnd5e.rollSavingThrow", "dnd5e.rollAbilityCheck"]) {
+    Hooks.on(hook, (rolls, data) => { captureSaveRoll(rolls, data).catch(err => console.warn(`${MODULE_ID} | salvación`, err)); });
+  }
   Hooks.on("renderChatMessageHTML", (message, html) => {
     const root = html instanceof HTMLElement ? html : html?.[0];
     for (const b of root?.querySelectorAll?.('.exp-card [data-action="exp-save"]') ?? []) {

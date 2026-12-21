@@ -1,3 +1,10 @@
+## 1.42.1 — Salvaciones del campamento, cansancio de la noche y ungüento
+
+- **Salvaciones con Flash (`saves.mjs`):** respaldo con los ganchos de dnd5e `dnd5e.rollSavingThrow` / `dnd5e.rollAbilityCheck` (`captureSaveRoll`): una tirada de Constitución cuya CD coincide con una salvación pendiente de una tarjeta pedida por Flash para ese personaje se manda al DM como su resultado. El gancho de Flash pasa a `onFlashRollComplete()`. `onSaveResult` resuelve en fila por tarjeta (`applySaveResult`), así el segundo aviso de la misma tirada ve la salvación ya hecha y no suma otro cansancio.
+- **Cansancio de la noche:** `noteNightExhaustion(actor)` apunta `flags.expedicion-chult.exhaustionNight = día` al ganar cansancio en el campamento o de noche (`addExhaustion` y refugio fallido de `runShelterAndFireCheck`); `exhaustionLocked(actor, día)` (`diseases.mjs`) lo suma a lo que ya no se quitaba (sanguijuelas, selva desde la fase 3, desnutrición) y el descanso largo del amanecer lo respeta.
+- **Ungüento (`repellent.mjs`):** `startOfDaySalve` pregunta siempre que hay ungüento en la reserva (antes solo en el modo paso a paso); sin ungüento, aviso `Repel.salve.NoneLeft`.
+- Prueba nueva `night-exhaustion`. Manual: día (ungüento y cansancio de la noche).
+
 ## 1.42.0 — Clima vivo y compatibilidad con Heridas Graves
 
 - **`scripts/data/weather-events.mjs` (nuevo, datos puros):** `EVENTS` (15 sucesos con `when(w)`, peso, icono y tono), `rollWeatherEvent({ zone, sky, temp, fog, streak, rand })` (d20 ≥ 15 y por peso entre los posibles), `weatherMods(w, rules)` (partes de CD `nav`/`hunt`/`water`/`fish`, `watchDay`/`watchNight`, `slog`, `canoeHex`, `smoke`, `rainRaw`, `extraWater`, `supper`, `malariaAnywhere`, `herb`, `card`, `stormTomorrow`; nada con `extras.weatherEffects` apagado) y `weatherDistance()`. Única fuente de lo que hace el clima.

@@ -1679,7 +1679,8 @@
         "LogMissing": "Sin ungüento: {names}.",
         "LogNone": "Hoy nadie se pone ungüento repelente.",
         "Effect": "Ungüento repelente",
-        "EffectHint": "Protege 24 horas de los insectos normales y del mal de los temblores (no de insectos gigantes ni enjambres). La Expedición lo quita al amanecer."
+        "EffectHint": "Protege 24 horas de los insectos normales y del mal de los temblores (no de insectos gigantes ni enjambres). La Expedición lo quita al amanecer.",
+        "NoneLeft": "No queda ungüento repelente en la reserva del grupo: quien no lo lleve ya puesto va hoy sin protección."
       },
       "incense": {
         "Effect": "Incienso repelente",

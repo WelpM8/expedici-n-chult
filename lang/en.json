@@ -1679,7 +1679,8 @@
         "LogMissing": "No salve: {names}.",
         "LogNone": "Nobody puts on repellent salve today.",
         "Effect": "Repellent salve",
-        "EffectHint": "Protects for 24 hours against normal insects and shivering sickness (not giant insects or swarms). The Expedition removes it at dawn."
+        "EffectHint": "Protects for 24 hours against normal insects and shivering sickness (not giant insects or swarms). The Expedition removes it at dawn.",
+        "NoneLeft": "There is no repellent salve left in the party reserve: whoever does not already wear it is unprotected today."
       },
       "incense": {
         "Effect": "Repellent incense",
