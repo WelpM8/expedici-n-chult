@@ -31,3 +31,5 @@ Este proyecto se trabaja también con Claude. Para que los dos asistentes no se 
 - Las tarjetas del chat se hacen con `card()` de `scripts/chat.mjs` (nada de HTML de tarjeta a mano) y con textos traducidos.
 - El HUD es la tarjeta `#expedicion-hud` (`hudCardHTML`, `mountHudCard` en `scripts/hud.mjs`); no se añade nada al panel de Chult de la aventura salvo quitar terreno y amenaza a los jugadores perdidos. La posición y el plegado son por usuario (ajuste de cliente `hudCard`).
 - Al cambiar una ventana, comprobar que siguen todas sus acciones (`data-action`) con las pruebas `*-frame.test.mjs`.
+- **Cada selector de `styles/expedicion-ui.css` empieza por `:not(.xp-off) `**: sube un punto la especificidad para que el marco gane a `expedicion.css` y a la copia vieja que trae Armería y Botica (`herbolario.css`), carguen en el orden que carguen. Tras añadir reglas, `node tools/xp-scope.mjs` las prefija; `tests/css-scope.test.mjs` lo vigila.
+- Ningún texto visible fijo en el código (tampoco en tarjetas de prueba o del DJ): todo por `loc()` y `lang/*.json`.

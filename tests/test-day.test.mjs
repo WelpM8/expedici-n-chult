@@ -8,7 +8,12 @@ globalThis.foundry = {
     escapeHTML: (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]))
   }
 };
+import { readFileSync } from "node:fs";
+const flat = (o, p = "") => Object.entries(o).reduce((a, [k, v]) => { const key = p ? `${p}.${k}` : k; return v && typeof v === "object" ? Object.assign(a, flat(v, key)) : (a[key] = v, a); }, {});
+const LANG = { es: flat(JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url)))), en: flat(JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url)))) };
+const i18n = { lang: "es", localize: (k) => LANG[i18n.lang][k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), LANG[i18n.lang][k] ?? k) };
 globalThis.game = {
+  i18n,
   users: [{ id: "gm1", isGM: true }],
   settings: { get: () => undefined }
 };
@@ -57,6 +62,17 @@ const res3 = await runTestDay({ zone: "jungle", postChat: false, rand: () => 0.5
 assert.equal(res3.herbSource, "armas-ampliadas");
 assert.equal(res3.forage.herb.name, "Hierba de Prueba");
 assert.ok(res3.html.includes("Armería y Botica Ampliadas"));
+
+// 4. 1.41.0: en inglés no queda nada en español en la tarjeta (salvo los nombres de las hierbas, que son datos).
+i18n.lang = "en";
+delete globalThis.HerbolarioAlquimia;
+const resEn = await runTestDay({ zone: "deepJungle", postChat: true, rand: () => 0.9 });
+assert.ok(resEn.html.includes("Test day") && resEn.html.includes("Dry-run"), "título en inglés");
+assert.ok(!/EXP\./.test(resEn.html), "sin claves sin traducir");
+const plain = resEn.html.replace(resEn.forage.herb?.name ?? "\u0000", "");
+for (const es of ["Día de prueba", "Clima", "Orientación", "Supervivencia", "Éxito", "Fallo", "Sin encuentro", "Pronóstico", "Puentes", "Entregaría", "refugio CD", "Refugio CD", "Fuego CD", "Sin penalizaciones"]) assert.ok(!plain.includes(es), `«${es}» en inglés`);
+assert.equal(posted.speaker.alias, "Chult Expedition · Test");
+assert.match(resEn.html, /class="exp-card[^"]*" data-kind="test-day"/);
 
 console.log("TEST_DAY_OK", {
   zone: res.zone,

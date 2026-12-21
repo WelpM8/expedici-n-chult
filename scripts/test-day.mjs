@@ -4,7 +4,8 @@
  * entrega/identificación de hierbas y diagnóstico de puentes)
  * sin modificar el día actual, la reserva, los PG, los efectos ni el hexágono.
  */
-import { MODULE_ID } from "./constants.mjs";
+import { card } from "./chat.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
 import { DEFAULT_RULES } from "./data/rules.mjs";
 import { CACHE_TABLE, LOOT_EXTRA } from "./data/tables.mjs";
 import { encounterTarget } from "./encounters.mjs";
@@ -30,71 +31,14 @@ const ZONE_TO_BIOME = Object.freeze({
   ocean: "coast"
 });
 
-const SKY_LABELS = Object.freeze({
-  clear: "Despejado",
-  light: "Lluvia ligera",
-  heavy: "Lluvia intensa",
-  storm: "Tormenta tropical"
-});
-
-const TEMP_LABELS = Object.freeze({
-  humid: "Húmedo",
-  hot: "Caluroso",
-  scorching: "Abrasador"
-});
-
-const SLOT_LABELS = Object.freeze({
-  morning: "Mañana",
-  afternoon: "Tarde",
-  night: "Noche"
-});
-
-const ZONE_LABELS = Object.freeze({
-  coastalJungle: "Jungla costera",
-  jungle: "Jungla",
-  deepJungle: "Jungla profunda",
-  coast: "Costa",
-  lake: "Lago",
-  river: "Río",
-  grassland: "Pradera",
-  hill: "Colinas",
-  mountain: "Montaña",
-  swamp: "Pantano",
-  wasteland: "Yermo",
-  ruins: "Ruinas",
-  ocean: "Océano"
-});
-
-const BIOME_LABELS = Object.freeze({
-  forest: "Bosque / Jungla",
-  swamp: "Pantano",
-  coast: "Costa",
-  grassland: "Pradera",
-  mountain: "Montaña",
-  desert: "Desierto / Yermo",
-  cave: "Cueva / Ruinas",
-  arctic: "Ártico",
-  barovia: "Barovia"
-});
-
 const esc = (s) => globalThis.foundry?.utils?.escapeHTML
   ? globalThis.foundry.utils.escapeHTML(String(s ?? ""))
   : String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const rollDie = (sides, rand = Math.random) => Math.floor(rand() * sides) + 1;
 
-const SAMPLE_ENCOUNTERS = Object.freeze([
-  "Alijo abandonado", "Almiraj", "Chwinga", "Puesto del Enclave Esmeralda",
-  "Aldani", "Cazador tabaxi", "Aarakocra", "Enanos albinos", "Estatua de Ubtao",
-  "Bruma mágica", "Babuinos", "Cocodrilos", "Hombres lagarto", "Grungs",
-  "Serpiente constrictora", "Jabalíes gigantes", "Escorpiones gigantes", "Arañas gigantes",
-  "Trasgos batiri", "Velocirraptores", "Necrófagos", "Yuan-ti", "Tigre", "Simios",
-  "Jaculis", "Serpiente venenosa gigante", "Girallones", "Enredaderas asesinas",
-  "Montículo andante", "Kamadans", "Caníbales", "Eblis", "Alosaurios", "Tiranosaurio",
-  "Exploradores muertos", "Plantas raras"
-]);
-
-const pickEncounterName = (d100) => SAMPLE_ENCOUNTERS[Math.max(0, d100 - 1) % SAMPLE_ENCOUNTERS.length];
+/** Nombre de muestra para el encuentro (la tabla real se tira en el día de verdad). */
+const pickEncounterName = (d100) => { const list = loc("TestDay.Samples").split("|"); return list[Math.max(0, d100 - 1) % list.length]; };
 
 async function evalDie(formula, sides, rand, useRealRolls) {
   if (useRealRolls && typeof globalThis.Roll === "function") {
@@ -166,71 +110,68 @@ function simulateWeather(zone, rules, rand) {
   return { sky, temp, fog, event, shift, rolls };
 }
 
-/** Construye la tarjeta HTML de la simulación (solo lectura, estilo .exp-card). */
+/** Construye la tarjeta HTML de la simulación (solo lectura, con card()). */
 export function formatTestDayCard(result) {
   const w = result.weather;
-  const wParts = [SKY_LABELS[w.sky] ?? w.sky];
-  if (w.temp && w.temp !== "humid") wParts.push(TEMP_LABELS[w.temp] ?? w.temp);
-  if (w.fog) wParts.push("Niebla matinal");
-  const weatherRolls = [
-    `cielo d20=${w.rolls.sky}`,
-    w.rolls.storm != null ? `tormenta d100=${w.rolls.storm}` : null,
-    w.rolls.temp != null ? `temp d20=${w.rolls.temp}` : null,
-    w.rolls.fog != null ? `niebla d20=${w.rolls.fog}` : null
+  const wParts = [loc(`Weather.Sky.${w.sky}`)];
+  if (w.temp && w.temp !== "humid") wParts.push(loc(`Weather.Temp.${w.temp}`));
+  if (w.fog) wParts.push(loc("Weather.Fog"));
+  const small = [
+    loc("TestDay.RollSky", { n: w.rolls.sky }),
+    w.rolls.storm != null ? loc("TestDay.RollStorm", { n: w.rolls.storm }) : null,
+    w.rolls.temp != null ? loc("TestDay.RollTemp", { n: w.rolls.temp }) : null,
+    w.rolls.fog != null ? loc("TestDay.RollFog", { n: w.rolls.fog }) : null,
+    w.shift ? loc("TestDay.Shift", { slot: w.shift.slot, kind: w.shift.kind }) : null,
+    result.shelterDC ? loc("TestDay.ShelterDC", { n: result.shelterDC }) : null,
+    result.fireDC ? loc("TestDay.FireDC", { n: result.fireDC }) : null,
+    result.tinderboxReserve != null ? loc("TestDay.Tinder", { n: result.tinderboxReserve }) : null,
+    result.streak?.kind ? loc(result.streak.kind === "flooding" ? "TestDay.Flood" : "TestDay.Drought", { n: result.streak.days }) : null,
+    result.armorPrompt ? loc("TestDay.Armor") : null
   ].filter(Boolean).join(" · ");
-
-  const navTone = result.navigation.success ? "good" : "bad";
-  const navText = result.navigation.success ? "En rumbo" : "Perdidos";
-  const encLines = result.encounters.map(e => {
-    const slot = SLOT_LABELS[e.slot] ?? e.slot;
+  const okText = (ok) => loc(ok ? "TestDay.Success" : "TestDay.Failure");
+  const rows = [];
+  rows.push({ label: loc("TestDay.Weather"), html: true, value: `${esc(wParts.join(" · "))}${w.event ? ` · <strong>${esc(w.event)}</strong>` : ""}<br><small>${esc(small)}</small>` });
+  const nav = result.navigation;
+  rows.push({ label: loc("TestDay.Nav"), tone: nav.success ? "good" : "bad", html: true,
+    value: `${esc(loc("TestDay.Survival"))} d20=${nav.roll} vs ${esc(loc("HamundUI.DC", { n: nav.dc }))} · <strong>${esc(loc(nav.success ? "TestDay.OnCourse" : "TestDay.Lost"))}</strong>${nav.disadvantage ? ` <small>(${esc(loc("TestDay.Disadv"))})</small>` : ""}` });
+  for (const e of result.encounters) {
     const hit = e.triggered
-      ? `<strong>¡Encuentro!</strong> ${esc(e.encounterName ?? "Encuentro")} (d100=${e.tableRoll}) · <small>Percepción</small>`
-      : "Sin encuentro";
-    return `<div class="exp-row${e.triggered ? " exp-warn" : ""}"><dt>${esc(slot)}</dt><dd>d20=${e.roll} vs ${e.target}+ · ${hit}</dd></div>`;
-  }).join("");
-
-  const actLines = (result.activities ?? []).map(a =>
-    `<div class="exp-row exp-${a.success ? "good" : "muted"}"><dt>${esc(a.label)}</dt><dd>${esc(a.skill)} d20=${a.roll} vs CD ${a.dc} · <strong>${a.success ? "Éxito" : "Fallo"}</strong>${a.detail ? `<br><small>${esc(a.detail)}</small>` : ""}</dd></div>`
-  ).join("");
-
+      ? `<strong>${esc(loc("TestDay.Encounter"))}</strong> ${esc(e.encounterName ?? loc("TestDay.EncounterGeneric"))} (d100=${e.tableRoll}) · <small>${esc(loc("TestDay.Perception"))}</small>`
+      : esc(loc("TestDay.NoEncounter"));
+    rows.push({ label: loc(`Enc.Slot.${e.slot}`), tone: e.triggered ? "warn" : "", html: true, value: `d20=${e.roll} vs ${e.target}+ · ${hit}` });
+  }
+  for (const a of result.activities ?? []) {
+    rows.push({ label: a.label, tone: a.success ? "good" : "", html: true,
+      value: `${esc(a.skill)} d20=${a.roll} vs ${esc(loc("HamundUI.DC", { n: a.dc }))} · <strong>${esc(okText(a.success))}</strong>${a.detail ? `<br><small>${esc(a.detail)}</small>` : ""}` });
+  }
   const c = result.cache;
-  const cacheItems = (c?.items ?? []).map(it => esc(it)).join(", ");
-  const cacheHtml = c
-    ? `<div class="exp-row exp-good"><dt>Alijo (test)</dt><dd>d20=${c.roll} → <strong>${esc(c.name)}</strong>${c.extra ? ` + Extra (d10=${c.extra.roll}): <strong>${esc(c.extra.name)}</strong>` : ""}${cacheItems ? `<br><small>Entregaría: ${cacheItems}</small>` : ""}${c.hasHerb ? `<br><small>Incluye hierba de Hamund: ${esc(c.herbPreview ?? "sí")}</small>` : ""}</dd></div>`
-    : "";
-
-  const f = result.forage;
-  const herb = f.herb;
-  const idNote = result.bridges?.herbUnidentified ? " · llega sin identificar" : "";
+  if (c) {
+    const items = (c.items ?? []).join(", ");
+    rows.push({ label: loc("TestDay.CacheRow"), tone: "good", html: true,
+      value: `d20=${c.roll} → <strong>${esc(c.name)}</strong>${c.extra ? ` + Extra (d10=${c.extra.roll}): <strong>${esc(c.extra.name)}</strong>` : ""}`
+        + (items ? `<br><small>${esc(loc("TestDay.WouldGive", { items }))}</small>` : "")
+        + (c.hasHerb ? `<br><small>${esc(loc("TestDay.HerbIncluded", { herb: c.herbPreview ?? loc("TestDay.Yes") }))}</small>` : "") });
+  }
+  const f = result.forage, herb = f.herb;
   const herbInfo = herb
-    ? `${esc(herb.name)} <small>(${esc(herb.rarity ?? "common")}${herb.toxicity && herb.toxicity !== "ninguna" ? ` · tox. ${esc(herb.toxicity)}` : ""}${idNote})</small>`
+    ? `${esc(herb.name)} <small>(${esc(herb.rarity ?? "common")}${herb.toxicity && herb.toxicity !== "ninguna" ? ` · ${esc(loc("TestDay.Tox", { n: herb.toxicity }))}` : ""}${result.bridges?.herbUnidentified ? ` · ${esc(loc("TestDay.Unidentified"))}` : ""})</small>`
     : "—";
-
-  const zoneLabel = ZONE_LABELS[result.zone] ?? result.zone;
-  const biomeLabel = BIOME_LABELS[result.biome] ?? result.biome;
-  const sourceLabel = result.herbSource === "armas-ampliadas" ? "Armería y Botica Ampliadas" : "Chult (local)";
+  const source = result.herbSource === "armas-ampliadas" ? "Armería y Botica Ampliadas" : loc("TestDay.Local");
+  rows.push({ label: loc("TestDay.Herbal"), tone: f.success ? "good" : "", html: true,
+    value: `${esc(loc("TestDay.HerbSkill"))} d20=${f.roll} vs ${esc(loc("HamundUI.DC", { n: f.dc }))} · ${esc(okText(f.success))}<br><small>${loc("TestDay.Sample", { source: esc(source), herb: herbInfo })}</small>` });
+  if (result.forecast) {
+    const fc = result.forecast;
+    const what = fc.success ? loc("TestDay.Tomorrow", { sky: loc(`Weather.Sky.${fc.sky}`) + (fc.event ? ` (${fc.event})` : "") }) : loc("TestDay.Uncertain");
+    rows.push({ label: loc("TestDay.Forecast"), html: true, value: `<small>${esc(loc("TestDay.ForecastSkill"))} d20=${fc.skillTotal} vs ${esc(loc("HamundUI.DC", { n: fc.dc }))} · ${esc(what)}</small>` });
+  }
   const b = result.bridges ?? {};
-  const bridgeLine = `AA: ${b.aaActive ? "OK" : "no"} · Herbolario: ${b.herbApi ? "OK" : "local"} · HG: ${b.hgActive ? "OK" : "no"}`;
-
-  return `<div class="exp-card exp-test-day" data-kind="test-day">`
-    + `<header class="exp-card-head"><i class="fa-solid fa-flask"></i><div>`
-    + `<h3>Día de prueba</h3>`
-    + `<p>Simulación (${esc(zoneLabel)} · ${esc(biomeLabel)}) — sin cambios reales</p>`
-    + `</div></header>`
-    + `<dl class="exp-rows">`
-    + `<div class="exp-row"><dt>Clima</dt><dd>${esc(wParts.join(" · "))}${w.event ? ` · <strong>${esc(w.event)}</strong>` : ""}<br><small>${esc(weatherRolls)}${w.shift ? ` · cambio ${esc(w.shift.slot)}: ${esc(w.shift.kind)}` : ""}${result.shelterDC ? ` · refugio CD ${result.shelterDC}` : ""}${result.fireDC ? ` · fuego CD ${result.fireDC}` : ""}${result.tinderboxReserve != null ? ` · yesqueros en reserva: ${result.tinderboxReserve}` : ""}${result.streak?.kind ? ` · racha ${result.streak.kind === "flooding" ? "inundación" : "sequía"} (${result.streak.days}d)` : ""}${result.armorPrompt ? " · preguntar si se quitan armadura" : ""}</small></dd></div>`
-    + `<div class="exp-row exp-${navTone}"><dt>Orientación</dt><dd>Supervivencia d20=${result.navigation.roll} vs CD ${result.navigation.dc} · <strong>${navText}</strong>${result.navigation.disadvantage ? " <small>(desventaja)</small>" : ""}</dd></div>`
-    + encLines
-    + actLines
-    + cacheHtml
-    + `<div class="exp-row exp-${f.success ? "good" : "muted"}"><dt>Herbolario</dt><dd>Naturaleza/Sup. d20=${f.roll} vs CD ${f.dc} · ${f.success ? "Éxito" : "Fallo"}<br><small>Muestra (${esc(sourceLabel)}): ${herbInfo}</small></dd></div>`
-    + (result.forecast ? `<div class="exp-row"><dt>Pronóstico</dt><dd><small>Sup/Nat d20=${result.forecast.skillTotal} vs CD ${result.forecast.dc} · ${result.forecast.success ? `Mañana: ${esc(SKY_LABELS[result.forecast.sky] ?? result.forecast.sky)}${result.forecast.event ? ` (${esc(result.forecast.event)})` : ""}` : "Incierto"}</small></dd></div>` : "")
-    + `<div class="exp-row"><dt>Puentes</dt><dd><small>${esc(bridgeLine)}</small></dd></div>`
-    + (result.weatherBrief ? `<div class="exp-row"><dt>Checklist DJ</dt><dd><small>${esc(result.weatherBrief)}</small></dd></div>` : "")
-    + (result.skillsSummary ? `<div class="exp-row"><dt>Pruebas del día</dt><dd><small>${esc(result.skillsSummary)}</small></dd></div>` : "")
-    + `</dl>`
-    + `<div class="exp-body"><small>Dry-run: no modifica el día actual, la reserva de agua/comida, los PG ni la posición del grupo.</small></div>`
-    + `</div>`;
+  const on = (x, off = "TestDay.Off") => loc(x ? "TestDay.On" : off);
+  rows.push({ label: loc("TestDay.Bridges"), html: true, value: `<small>${esc(loc("TestDay.BridgeLine", { aa: on(b.aaActive), herb: on(b.herbApi, "TestDay.LocalShort"), hg: on(b.hgActive) }))}</small>` });
+  if (result.weatherBrief) rows.push({ label: loc("TestDay.Checklist"), html: true, value: `<small>${esc(result.weatherBrief)}</small>` });
+  if (result.skillsSummary) rows.push({ label: loc("TestDay.Skills"), html: true, value: `<small>${esc(result.skillsSummary)}</small>` });
+  return card({ icon: "fa-solid fa-flask", kind: "test-day", title: loc("TestDay.Title"),
+    subtitle: loc("TestDay.Sub", { zone: loc(`Zone.${result.zone}`), biome: loc(`Hamund.Biome.${result.biome}`) }),
+    rows, body: `<p class="exp-hint">${esc(loc("TestDay.DryRun"))}</p>` });
 }
 
 /**
@@ -282,9 +223,9 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
   const waterRoll = await evalDie("1d20", 20, rand, useRealRolls);
   const cacheSearchRoll = await evalDie("1d20", 20, rand, useRealRolls);
   const activities = [
-    { key: "hunt", label: "Caza", skill: "Supervivencia", roll: huntRoll, dc: forageDc, success: huntRoll >= forageDc, detail: huntRoll >= forageDc ? "Aporta raciones de carne fresca" : "Sin presa" },
-    { key: "water", label: "Buscar agua", skill: "Supervivencia", roll: waterRoll, dc: forageDc, success: waterRoll >= forageDc, detail: waterRoll >= forageDc ? "Encuentra fuente (hervir antes de beber)" : "Sin agua hallada" },
-    { key: "cache", label: "Explorar alijos", skill: "Percepción", roll: cacheSearchRoll, dc: 15, success: cacheSearchRoll >= 15, detail: cacheSearchRoll >= 15 ? "Detecta rastro de alijo abandonado" : "Sin alijos a la vista" }
+    { key: "hunt", label: loc("TestDay.Hunt"), skill: loc("TestDay.Survival"), roll: huntRoll, dc: forageDc, success: huntRoll >= forageDc, detail: loc(huntRoll >= forageDc ? "TestDay.HuntOk" : "TestDay.HuntFail") },
+    { key: "water", label: loc("TestDay.Water"), skill: loc("TestDay.Survival"), roll: waterRoll, dc: forageDc, success: waterRoll >= forageDc, detail: loc(waterRoll >= forageDc ? "TestDay.WaterOk" : "TestDay.WaterFail") },
+    { key: "cache", label: loc("TestDay.Cache"), skill: loc("TestDay.Perception"), roll: cacheSearchRoll, dc: 15, success: cacheSearchRoll >= 15, detail: loc(cacheSearchRoll >= 15 ? "TestDay.CacheOk" : "TestDay.CacheFail") }
   ];
 
   // Herbolario / Forrajeo de hierbas (afectado por el clima)
@@ -324,7 +265,7 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
   // Simulacro de Alijo / Cache real de CACHE_TABLE (+ LOOT_EXTRA si picadora de carne)
   const cacheRoll = await evalDie("1d20", 20, rand, useRealRolls);
   const cacheEntry = tableEntry(CACHE_TABLE, cacheRoll);
-  const cacheDrops = (cacheEntry?.drops ?? []).map(d => d.label || d.name || (d.kind === "reserve" ? "Reserva de campaña" : d.kind));
+  const cacheDrops = (cacheEntry?.drops ?? []).map(d => d.label || d.name || (d.kind === "reserve" ? loc("TestDay.ReserveDrop") : d.kind));
   const hasHerbDrop = (cacheEntry?.drops ?? []).some(d => d.source === "hamund");
   let extra = null;
   if (isMg) {
@@ -334,7 +275,7 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
   }
   const cache = {
     roll: cacheRoll,
-    name: cacheEntry?.name ?? "Alijo",
+    name: cacheEntry?.name ?? loc("TestDay.CacheDefault"),
     items: cacheDrops,
     hasHerb: hasHerbDrop,
     herbPreview: hasHerbDrop ? (herb?.name ?? null) : null,
@@ -362,14 +303,14 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
     herbSource,
     bridges,
     skillsSummary: [
-      `Orientación: Supervivencia CD ${navigation.dc}`,
-      `Caza/Agua: Supervivencia CD ${forageDc}`,
-      `Alijos: Percepción CD 15`,
-      `Hierbas: Naturaleza/Sup. CD 16 (21 rara)`,
-      encounters.some(e => e.triggered) ? "Encuentro: Percepción (sorpresa)" : null,
-      shDC ? `Refugio: Supervivencia CD ${shDC}` : null,
-      fireDC ? `Fuego: Supervivencia CD ${fireDC}` : null,
-      weather.temp === "scorching" ? "Calor abrasador: Salvación de CON CD 10" : null
+      loc("TestDay.Sk.Nav", { n: navigation.dc }),
+      loc("TestDay.Sk.Forage", { n: forageDc }),
+      loc("TestDay.Sk.Cache"),
+      loc("TestDay.Sk.Herb"),
+      encounters.some(e => e.triggered) ? loc("TestDay.Sk.Enc") : null,
+      shDC ? loc("TestDay.Sk.Shelter", { n: shDC }) : null,
+      fireDC ? loc("TestDay.Sk.Fire", { n: fireDC }) : null,
+      weather.temp === "scorching" ? loc("TestDay.Sk.Heat") : null
     ].filter(Boolean).join(" · ")
   };
 
@@ -382,7 +323,7 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
     const payload = {
       content: html,
       whisper: recipients,
-      speaker: { alias: "Expedición por Chult · Prueba" },
+      speaker: { alias: loc("TestDay.Speaker") },
       flags: { [MODULE_ID]: { testDay: true, dryRun: true } }
     };
     if (globalThis.CONST?.CHAT_MESSAGE_STYLES) payload.messageMode = "gm";

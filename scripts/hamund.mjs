@@ -3,7 +3,8 @@
  * forrajeo por bioma, recolección dirigida (Picking CD 25), uso, toxicidad opcional,
  * elaboración de tinturas y reparto en alijos/botín.
  */
-import { MODULE_ID } from "./constants.mjs";
+import { card } from "./chat.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
 import { aeChange } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
 import { buildHerbEffectData } from "./data/hamund-effects.mjs";
@@ -283,11 +284,12 @@ export async function rollHerbRandomEffect(herbId, { actor = null, postChat = tr
   const out = { herbId, name: spec?.name ?? herbId, die: table.die, value: idx + 1, text: picked.text, status: picked.status };
 
   if (postChat && globalThis.ChatMessage?.create) {
-    const footer = table.footer ? `<p class="notes" style="margin:.35rem 0 0;font-size:.85em;opacity:.85;">${table.footer}</p>` : "";
-    const statusHint = picked.status ? ` <span style="opacity:.8;">(estado: <code>${picked.status}</code>)</span>` : "";
+    const footer = table.footer ? `<p class="exp-hint">${table.footer}</p>` : "";
+    const statusHint = picked.status ? ` <small class="exp-muted">(${loc("HamundUI.Status", { s: `<code>${picked.status}</code>` })})</small>` : "";
     await globalThis.ChatMessage.create({
       speaker: actor ? globalThis.ChatMessage.getSpeaker?.({ actor }) : undefined,
-      content: `<div class="exp-card"><strong>${out.name}</strong> — ${table.title}<br/><strong>${table.die} → ${out.value}:</strong> ${out.text}${statusHint}${footer}</div>`
+      content: card({ icon: "fa-solid fa-seedling", kind: "hamund-table", title: out.name, subtitle: table.title,
+        body: `<p><strong>${table.die} → ${out.value}:</strong> ${out.text}${statusHint}</p>${footer}` })
     });
   }
   return out;

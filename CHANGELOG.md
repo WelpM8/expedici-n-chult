@@ -7,6 +7,10 @@
 - Tarjetas del chat con medallón y tonos; *Refugio y fuego* se hace con `card()` y claves `EXP.Camp.ShelterFire.*` (antes salía en español fijo y sin escapar el nombre) (prueba `chat-cards`).
 - HUD como tarjeta propia `#expedicion-hud` (`hudCardHTML`, `mountHudCard`, `clampPos`, ajuste de cliente `hudCard`); el gancho `renderChultRegionHUD` solo quita terreno y amenaza a los jugadores perdidos (prueba `hud-card`).
 - Herbolario: textos que estaban en español en el código (po, usos, CD, adicción, envenenado) pasan a `EXP.HamundUI.*`.
+- *Día de prueba*, la lista de comprobaciones del tiempo (`formatWeatherBrief`) y la tarjeta de tablas de hierbas: traducidos (`EXP.TestDay.*`, `EXP.Weather.Brief.*`), hechos con `card()`.
+- Con Armería y Botica activa, su copia vieja de las hojas de Expedición pisaba el marco (texto oscuro sobre fondo oscuro en las tarjetas del chat, filas del grupo y del plan descolocadas, letra más pequeña). Todos los selectores de `expedicion-ui.css` llevan `:not(.xp-off)` (`tools/xp-scope.mjs`, prueba `css-scope`).
+- HUD: medir el panel de Chult ya no vuelve a dibujarlo (con un jugador perdido y sin posición guardada se quedaba redibujando cada décima de segundo). Probado en navegador: arrastrar, guardar, plegar, sujetar dentro de la pantalla y quitarlo fuera del mapa de Chult.
+- Diario del Panel sin tope de 150 px y con filas separadas.
 
 ## 1.40.0 — Vocabulario oficial del SRD 5.1
 

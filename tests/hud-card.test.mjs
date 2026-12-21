@@ -56,5 +56,12 @@ partyActor.flags["dnd-tomb-annihilation"] = { lost: true };
 onRenderRegionHUD({}, root);
 assert.equal(inserted, 0, "sin bloque dentro del panel de Chult");
 assert.equal(removed, 2, "terreno y amenaza fuera");
+// Sin bucle: medir el panel de Chult no vuelve a pedir que se dibuje (antes, jugador perdido sin posición guardada → bucle).
+let renders = 0;
+globalThis.canvas = { scene: { id: "otra" }, manager: { hud: { render: () => renders++ } } };
+const rootR = { ...root, getBoundingClientRect: () => ({ left: 10, top: 500, width: 300, height: 100 }) };
+onRenderRegionHUD({}, rootR);
+await new Promise(r => setTimeout(r, 150));
+assert.equal(renders, 0, "onRenderRegionHUD no vuelve a dibujar el panel de Chult");
 delete partyActor.flags["dnd-tomb-annihilation"];
 console.log("hud-card OK");

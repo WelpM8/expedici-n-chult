@@ -387,15 +387,14 @@ export function formatWeatherBrief(w, rules, { history = [] } = {}) {
   const sh = shelterDC(w);
   const st = computeWeatherStreak(history);
   const items = [];
-  if (e.armorHeatPrompt) items.push("Preguntar armadura (calor)");
-  if (e.fireDC) items.push(`Fuego CD ${e.fireDC}`);
-  if (sh) items.push(`Refugio CD ${sh} (-3 CD fuego si éxito)`);
-  if (e.difficultTerrain) items.push("Barro: ½ hex normal o Sup CD 13 / rápido");
-  if (e.herbMod < 0) items.push(`Herbolario ${e.herbMod} CD`);
-  if (e.herbMod > 0) items.push(`Herbolario +${e.herbMod} CD`);
-  if (e.insectRisk) items.push("Insectos: usar repelente");
-  if (e.volcanicAsh) items.push("Ceniza: CON CD 11 en ritmo rápido");
-  if (st.kind === "flooding") items.push(`Racha inundación (${st.days}d): ríos +2 CD`);
-  if (st.kind === "drought") items.push(`Racha sequía (${st.days}d): agua +2 CD`);
-  return items.length ? items.join(" · ") : "Sin penalizaciones climáticas especiales";
+  if (e.armorHeatPrompt) items.push(loc("Weather.Brief.Armor"));
+  if (e.fireDC) items.push(loc("Weather.Brief.Fire", { n: e.fireDC }));
+  if (sh) items.push(loc("Weather.Brief.Shelter", { n: sh }));
+  if (e.difficultTerrain) items.push(loc("Weather.Brief.Mud"));
+  if (e.herbMod) items.push(loc("Weather.Brief.Herb", { n: e.herbMod > 0 ? `+${e.herbMod}` : e.herbMod }));
+  if (e.insectRisk) items.push(loc("Weather.Brief.Insects"));
+  if (e.volcanicAsh) items.push(loc("Weather.Brief.Ash"));
+  if (st.kind === "flooding") items.push(loc("Weather.Brief.Flood", { n: st.days }));
+  if (st.kind === "drought") items.push(loc("Weather.Brief.Drought", { n: st.days }));
+  return items.length ? items.join(" · ") : loc("Weather.Brief.None");
 }

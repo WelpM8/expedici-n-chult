@@ -282,7 +282,7 @@ export function onRenderRegionHUD(app, html) {
   if (travelFlags().lost && !game.user.isGM) root.querySelectorAll?.(".terrain-type, .threat-level")?.forEach?.(e => e.remove());
   try {
     const r = (app?.element ?? root).getBoundingClientRect?.();
-    if (r && r.width) { regionRect = { left: r.left, top: r.top }; if (!Number.isFinite(hudCardState().left)) rerender(); }
+    if (r && r.width) { regionRect = { left: r.left, top: r.top }; if (!Number.isFinite(hudCardState().left)) mountCardSoon(); }
   } catch { /* sin medidas */ }
   if (getSetting("replaceTracker")) {
     const btn = root.querySelector?.('[data-action="openTracker"]');
@@ -321,6 +321,9 @@ export function replaceTrackerMacro() {
 /* -------------------------------------------- */
 /*  Refresco                                    */
 /* -------------------------------------------- */
+
+/** Solo la tarjeta (sin volver a dibujar el panel de Chult, que es quien llama a esto). */
+const mountCardSoon = foundry.utils.debounce(() => { try { mountHudCard(); } catch (err) { console.warn(`${MODULE_ID} | HUD`, err); } }, 50);
 
 const rerender = foundry.utils.debounce(() => {
   try { mountHudCard(); } catch (err) { console.warn(`${MODULE_ID} | HUD`, err); }
