@@ -2,6 +2,7 @@
  * Ventana «Herbolario de Hamund»: forrajeo por bioma, recolección dirigida (Picking CD 25),
  * uso con toxicidad opcional, destilación de tinturas (Mona), mercader (Harry Holderhek) y catálogo A–Z.
  */
+import { herbForageBonus } from "../weather-day.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
 import { card, postCard } from "../chat.mjs";
 import { managedMessage, sharedHerbalism } from "../compat.mjs";
@@ -488,7 +489,8 @@ export class HamundApp extends ApplicationV2 {
     const actor = this._selectedActor();
     if (!actor) return ui.notifications.warn(loc("Hamund.NoActor"));
     const biome = this._selectedBiome();
-    const total = await this._rollSurvival(actor);
+    // Clima vivo: la humedad y las esporas facilitan el forrajeo; el calor extremo lo dificulta.
+    const total = await this._rollSurvival(actor) + herbForageBonus();
     const found = herbsFromForage(total, biome);
     for (const h of found) await giveHamundHerb(actor, h.id, 1);
     const medLbs = total >= 16 ? await forageMedicinalHerbs(actor) : 0;

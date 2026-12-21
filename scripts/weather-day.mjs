@@ -3,16 +3,16 @@
  * el pronóstico (se tira en secreto al llegar la noche, se puede leer el cielo una vez y al amanecer se cumple).
  * Lo que es puro (`shiftedWeather`, `squallSaves`, `forecastChip`) se puede probar sin Foundry.
  */
-import { PHASE, loc } from "./constants.mjs";
+import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
-import { weatherMods } from "./data/weather-events.mjs";
+import { TREEFALL, weatherMods } from "./data/weather-events.mjs";
 import { secretSkillRoll } from "./navigation.mjs";
 import { needsProfile, participates } from "./needs.mjs";
 import { requestSaves, saveSpec } from "./saves.mjs";
-import { getRules, isPublic } from "./settings.mjs";
+import { getRules, isMeatgrinder, isPublic } from "./settings.mjs";
 import { appendWeatherHistory, getState, log, updateState } from "./state.mjs";
 import { getDay, members } from "./toa.mjs";
-import { rollWeather, weatherLabel } from "./weather.mjs";
+import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
 import { xpChip } from "./ui.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -134,3 +134,81 @@ export function forecastChip(s, { gm = false } = {}) {
   return xpChip({ icon: "fa-solid fa-binoculars", label: ok ? label : `${label} ${loc("Forecast.Unread")}`, tone: ok ? "jade" : "", tip: loc(ok ? "Forecast.ChipTip" : "Forecast.ChipTipGM") });
 }
 
+
+/* -------------------------------------------- */
+/*  Sucesos con tarjeta: árbol caído y arcoíris */
+/* -------------------------------------------- */
+
+/** Botones del DJ en la tarjeta del clima del día (árbol caído, arcoíris). */
+export function weatherCardButtons(w, rules = getRules()) {
+  const c = weatherMods(w ?? {}, rules).card;
+  if (c === "treefall") return [{ action: "exp-treefall", label: loc("Weather.Hazard.TreefallButton"), icon: "fa-solid fa-tree", gmOnly: true }];
+  if (c === "rainbow") return [{ action: "exp-rainbow", label: loc("Weather.Hazard.RainbowButton"), icon: "fa-solid fa-rainbow", gmOnly: true }];
+  return [];
+}
+
+/** Marca la tarjeta como resuelta (una vez) y cambia su botón por el resultado. */
+async function markDone(message, action, text) {
+  if (message?.flags?.[MODULE_ID]?.hazardDone?.[action]) throw new Error(loc("Weather.Hazard.Done"));
+  await message?.setFlag?.(MODULE_ID, `hazardDone.${action}`, true);
+  if (message?.content && message.update) {
+    const done = `<span class="exp-result exp-good"><i class="fa-solid fa-check"></i> ${esc(text)}</span>`;
+    const re = new RegExp(`<button[^>]*data-action="${action}"[^>]*>[\\s\\S]*?<\\/button>`);
+    await message.update({ content: String(message.content).replace(re, done) });
+  }
+}
+
+/**
+ * Árbol caído (DJ): un miembro al azar hace una salvación de Destreza (con el diálogo de dnd5e cerrado) contra la CD
+ * (+2 en Picadora de carne); recibe 2d10 contundente, la mitad si la supera. El daño pasa por `applyDamage` (así lo ven
+ * Heridas Graves y Midi-QOL). Una vez por tarjeta.
+ */
+export async function resolveTreefall(message, { rand = Math.random } = {}) {
+  if (message?.flags?.[MODULE_ID]?.hazardDone?.["exp-treefall"]) throw new Error(loc("Weather.Hazard.Done"));
+  const list = members().filter(a => a.system?.attributes?.hp);
+  if (!list.length) throw new Error(loc("Errors.noParty"));
+  const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
+  const dc = TREEFALL.dc + (isMeatgrinder() ? 2 : 0);
+  const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false });
+  const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
+  const success = save >= dc;
+  const rolled = (await new Roll(TREEFALL.damage).evaluate()).total;
+  const damage = success ? Math.floor(rolled / 2) : rolled;
+  if (damage > 0) await actor.applyDamage?.([{ value: damage, type: TREEFALL.type }]);
+  const text = loc(success ? "Weather.Hazard.TreefallSaved" : "Weather.Hazard.TreefallHit", { name: actor.name, total: save, dc, n: damage });
+  await markDone(message, "exp-treefall", text);
+  await log("weather", text);
+  return { name: actor.name, success, save, dc, rolled, damage };
+}
+
+/** Arcoíris (DJ): Inspiración a todo el grupo. Una vez por tarjeta. */
+export async function grantRainbow(message) {
+  if (message?.flags?.[MODULE_ID]?.hazardDone?.["exp-rainbow"]) throw new Error(loc("Weather.Hazard.Done"));
+  const list = members().filter(a => a.type === "character");
+  for (const a of list) await a.update({ "system.attributes.inspiration": true });
+  const text = loc("Weather.Hazard.RainbowGiven", { names: list.map(a => a.name).join(", ") });
+  await markDone(message, "exp-rainbow", text);
+  await log("weather", text);
+  return list.map(a => a.id);
+}
+
+/**
+ * Bono del clima de hoy al forrajeo de hierbas (se suma a la tirada): la humedad y las esporas lo facilitan, el calor
+ * extremo lo dificulta. 0 si el día no ha empezado. Lo usa también el Herbolario de Armería por la API.
+ */
+export function herbForageBonus() {
+  try {
+    const w = getState().weather;
+    return w?.sky ? -weatherEffects(w, getRules()).herbMod || 0 : 0;
+  } catch { return 0; }
+}
+
+export function initWeatherDay() {
+  Hooks.on(`${MODULE_ID}.cardAction`, async (action, message) => {
+    if (!game.user?.isGM) return;
+    try {
+      if (action === "exp-treefall") await resolveTreefall(message);
+      else if (action === "exp-rainbow") await grantRainbow(message);
+    } catch (err) { ui.notifications?.warn?.(err.message); }
+  });
+}

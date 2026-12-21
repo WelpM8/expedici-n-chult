@@ -114,6 +114,38 @@ export const MANUAL_PAGES = Object.freeze([
     ])
   )],
 
+  ["weather", "El clima vivo", PAGE(
+    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["15 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
+    + H2("fa-solid fa-dice-d20", "Sucesos del día")
+    + P(`Un día de cada tres, más o menos, sale un suceso según el cielo, la zona y la temperatura. Todo lo que hacen va tras el interruptor ${B("Efectos tácticos del clima")} de las Reglas. Con ${B("Picadora de carne")}, +2 a las CD del barro, del humo y del árbol caído.`)
+    + T(["Suceso", "Cuándo", "Qué hace"], [
+      [B("Viento de monzón"), "Lluvia intensa o tormenta", "Barro: a pie, −1 hex salvo Supervivencia CD 13 del orientador. Fuego y refugio CD 15."],
+      [B("Crecida"), "Lluvia intensa o tormenta en río, lago o pantano", "A pie, barro y salvación de sanguijuelas en la cena; en canoa, +1 hex."],
+      [B("Corrimiento de barro"), "Lluvia intensa o tormenta en montaña o colinas", "Barro."],
+      [B("Rayos y árboles caídos"), "Tormenta con árboles", `Botón del DJ en la tarjeta: un miembro al azar, salvación de Destreza CD 13 o 2d10 contundente (mitad si la supera). El daño pasa por la hoja (lo ven ${B("Heridas Graves")} y Midi-QOL).`],
+      [B("Enjambre de insectos"), "Lluvia, fuera de montaña y yermo", "Sin ungüento, paludismo al amanecer en cualquier sitio."],
+      [B("Nube de esporas"), "Lluvia en selva, ruinas o pantano", "Podredumbre fúngica a todos en la cena; −2 CD a las hierbas."],
+      [B("Miasma del pantano"), "Niebla en el pantano", "Fiebre de la bruma azul a todos en la cena."],
+      [B("Ceniza volcánica"), "Despejado o llovizna en montaña, yermo o ruinas", "Calima (orientación y caza +2, vigías −5 de día); a ritmo rápido, CON CD 11 o cansancio; la lluvia recogida es agua sin hervir."],
+      [B("Bruma de vapor"), "Llovizna con calor", "Calima."],
+      [B("Incendio en la selva"), "Despejado y calor con racha de sequía", "Calima y humo a ritmo rápido; los animales que huyen compensan la caza."],
+      [B("Bochorno"), "Calor", "Salvación de calor y +1 galón de agua por persona."],
+      [B("Espejismo"), "Despejado y calor en costa, pradera, yermo o montaña", "+2 a orientación y a encontrar agua."],
+      [B("Noche despejada"), "Despejado", "Vigías nocturnos +5; mañana, orientación −2."],
+      [B("Arcoíris"), "Llovizna", "Botón del DJ: Inspiración a todo el grupo."],
+      [B("Calma chicha"), "Despejado o llovizna sin calor", "Mañana estalla una tormenta tropical."]
+    ])
+    + H2("fa-solid fa-clock-rotate-left", "Ayer, rachas y cambio de tiempo")
+    + UL([
+      `${B("Tras la tormenta:")} si ayer hubo tormenta o monzón, huellas frescas (−2 a cazar). ${B("Rumbo por las estrellas:")} tras una noche despejada, −2 a orientar.`,
+      `${B("Inundación")} (3 días de lluvia intensa o tormenta, contando hoy): −2 a encontrar agua y +2 a pescar. ${B("Sequía")} (3 días despejados con calor): +2 a encontrar agua y +1 galón por persona. Salen como ficha en el HUD.`,
+      `${B("Cambio de tiempo:")} el de la tarde llega al acampar (el campamento usa ya el tiempo nuevo para fuego, refugio, recolectores y caza); el de la noche, al resolver el campamento. Con una ${B("turbonada")}, quien no tenga el refugio logrado ni ${B("Pequeña choza de Leomund")} hace la prueba de tormenta.`
+    ])
+    + H2("fa-solid fa-binoculars", "Pronóstico")
+    + P(`Al llegar la noche se tira en secreto el clima de mañana. Con ${btn("Leer el cielo")} (Panel o HUD, una vez por noche), el mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13: si sale, la tarjeta dice el cielo de mañana y todos ven la ficha ${B("Mañana")} en el HUD. El DJ la ve siempre, marcada si nadie la ha leído. Al amanecer el clima es el pronosticado (si empiezan en la misma zona).`)
+    + CALLOUT("tip", "fa-solid fa-leaf", "Herbolario", P(`La humedad y las esporas facilitan el forrajeo de hierbas y el calor extremo lo dificulta, también en el Herbolario de ${B("Armería y Botica Ampliadas")}.`))
+  )],
+
   ["camp", "La ventana del campamento", PAGE(
     HERO("fa-solid fa-fire", "El campamento", "Organiza la noche: resumen diurno, actividades, guardias, magia y pociones.")
     + UL([

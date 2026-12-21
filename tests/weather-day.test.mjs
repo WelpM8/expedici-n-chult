@@ -112,4 +112,49 @@ assert.equal(WD.forecastChip(getState(), { gm: false }), "", "fallo: los jugador
 assert.match(WD.forecastChip(getState(), { gm: true }), /Weather\.Sky\.heavy/);
 assert.match(WD.forecastChip(getState(), { gm: true }), /Forecast\.Unread/);
 
+// 8. Tarjeta del clima: botones del DJ para el árbol caído y el arcoíris.
+assert.deepEqual(WD.weatherCardButtons({ sky: "storm", event: "treefall" }, DEFAULT_RULES).map(b => b.action), ["exp-treefall"]);
+assert.deepEqual(WD.weatherCardButtons({ sky: "light", event: "rainbow" }, DEFAULT_RULES).map(b => b.action), ["exp-rainbow"]);
+assert.deepEqual(WD.weatherCardButtons({ sky: "light" }, DEFAULT_RULES), []);
+assert.ok(WD.weatherCardButtons({ sky: "storm", event: "treefall" }, DEFAULT_RULES).every(b => b.gmOnly));
+
+// 9. Árbol caído: un miembro al azar, salvación de Destreza CD 13; falla → 2d10 contundente; la supera → la mitad.
+const dealt = [];
+for (const a of party) {
+  a.rollSavingThrow = async (cfg) => { a.lastSave = cfg; return [{ total: a.id === "ana" ? 5 : 20 }]; };
+  a.applyDamage = async (d) => { dealt.push({ id: a.id, ...d[0] }); };
+}
+const msg = { content: '<button data-action="exp-treefall">x</button>', flags: {}, setFlag: async function (m, k, v) { setProperty(this.flags, `${m}.${k}`, v); }, update: async function (u) { Object.assign(this, u); } };
+nextD20 = 7;
+let t = await WD.resolveTreefall(msg, { rand: () => 0 });          // Ana
+assert.equal(t.name, "ana"); assert.equal(t.success, false);
+assert.equal(party[0].lastSave.ability, "dex"); assert.equal(party[0].lastSave.target, 13);
+assert.equal(dealt.at(-1).type, "bludgeoning"); assert.equal(dealt.at(-1).value, t.damage);
+assert.ok(t.damage > 0);
+await assert.rejects(() => WD.resolveTreefall(msg, { rand: () => 0 }), /Weather\.Hazard\.Done/, "una vez por tarjeta");
+const msg2 = { ...msg, flags: {}, content: msg.content };
+t = await WD.resolveTreefall(msg2, { rand: () => 0.99 });            // Beto, la supera
+assert.equal(t.name, "beto"); assert.equal(t.success, true);
+assert.equal(dealt.at(-1).value, Math.floor(t.rolled / 2));
+// Picadora de carne: +2 a la CD.
+settings.set("expedicion-chult.meatgrinder", true);
+await WD.resolveTreefall({ ...msg, flags: {} }, { rand: () => 0 });
+assert.equal(party[0].lastSave.target, 15);
+settings.set("expedicion-chult.meatgrinder", false);
+
+// 10. Arcoíris: Inspiración a todo el grupo (una vez).
+const rb = { content: "", flags: {}, setFlag: msg.setFlag, update: msg.update };
+const given = await WD.grantRainbow(rb);
+assert.deepEqual(given, ["ana", "beto"]);
+assert.ok(party.every(a => a.system.attributes.inspiration === true));
+await assert.rejects(() => WD.grantRainbow(rb), /Weather\.Hazard\.Done/);
+
+// 11. Forrajeo de hierbas: lluvia fuerte −2 CD (bono +2), esporas otro −2, calor extremo +2 CD (bono −2); sin día, 0.
+await updateState({ weather: { sky: "heavy", temp: "humid", event: "spores" } });
+assert.equal(WD.herbForageBonus(), 4);
+await updateState({ weather: { sky: "clear", temp: "scorching", event: null } });
+assert.equal(WD.herbForageBonus(), -2);
+await updateState({ weather: null });
+assert.equal(WD.herbForageBonus(), 0);
+
 console.log("weather-day OK");

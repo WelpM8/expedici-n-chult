@@ -112,4 +112,21 @@ const lines = effectLines({ sky: "storm", event: "treefall", after: "stars", str
 assert.ok(lines.includes("EXP.Weather.Effect.treefall") && lines.includes("EXP.Weather.AfterEffect.stars") && lines.includes("EXP.Weather.StreakEffect.flooding"));
 assert.ok(effectLines({ sky: "heavy", event: "monsoon" }, rules).includes("EXP.Weather.Effect.difficultTerrain"));
 
+// 7. Repaso: «las llamas se apagan» solo con lluvia fuerte o ceniza (no con bruma ni humo); y con los efectos tácticos
+// apagados, la tirada no trae racha ni «tras ayer».
+assert.equal(weatherEffects({ sky: "light", event: "steamHaze" }, rules).obscured, false);
+assert.equal(weatherEffects({ sky: "clear", event: "wildfire" }, rules).obscured, false);
+assert.equal(weatherEffects({ sky: "light", event: "volcanicAsh" }, rules).obscured, true);
+{
+  const { rollWeather } = await import(pathToFileURL(path.join(ROOT, "scripts", "weather.mjs")).href);
+  globalThis.Roll = class { constructor(f) { this.formula = f; } async evaluate() { this.total = 18; return this; } };
+  game.settings.get = () => ({});
+  const hist = [{ day: 1, sky: "storm" }, { day: 2, sky: "heavy" }];
+  const on = await rollWeather({ zone: "jungle", rules, history: hist, show: false });
+  assert.equal(on.after, null, "ayer lluvia intensa: nada");
+  assert.equal(on.streak?.kind, "flooding", "tormenta, intensa y hoy intensa (d20 18)");
+  const offW = await rollWeather({ zone: "jungle", rules: off, history: [{ day: 2, sky: "storm" }, { day: 3, sky: "heavy" }], show: false });
+  assert.equal(offW.streak, null); assert.equal(offW.after, null); assert.equal(offW.event, null);
+}
+
 console.log("weather-events OK");

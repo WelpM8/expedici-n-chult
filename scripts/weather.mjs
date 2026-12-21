@@ -73,10 +73,10 @@ export async function rollWeather({ zone, rules, history = [], show = true, forc
     fog = rolls.fog >= W.fog.min;
   }
   // Racha contando hoy, y lo que dejó ayer (del historial).
-  const st = computeWeatherStreak([...(Array.isArray(history) ? history : []), { sky, temp }]);
-  const streak = st.kind ? { kind: st.kind, days: st.days } : null;
-  const after = afterOf(history);
   const tactical = extras.weatherEffects !== false;
+  const st = tactical ? computeWeatherStreak([...(Array.isArray(history) ? history : []), { sky, temp }]) : {};
+  const streak = st.kind ? { kind: st.kind, days: st.days } : null;
+  const after = tactical ? afterOf(history) : null;
   const event = tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak }) : null;
   const shift = tactical ? rollWeatherShift({ sky, temp, fog }) : null;
   return { sky, temp, fog, event, shift, streak, after, zone, rolls };
@@ -92,7 +92,7 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
   return {
     waterNeed: (rules.water[temp] ?? rules.water.humid) + m.extraWater,
     rangedHalf: RAINY.includes(w.sky),
-    obscured: heavy || m.haze,
+    obscured: heavy || w.event === "volcanicAsh",
     flamesOut: heavy,
     stormTravel: w.sky === "storm",
     navDisadvantage: w.sky === "storm",

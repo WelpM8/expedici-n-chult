@@ -271,6 +271,14 @@
       "ShiftTitle": {
         "afternoon": "Cambia el tiempo por la tarde",
         "night": "Cambia el tiempo por la noche"
+      },
+      "Hazard": {
+        "TreefallButton": "Resolver el árbol caído",
+        "TreefallHit": "Un árbol cae sobre {name} (Destreza {total} contra CD {dc}): {n} de daño contundente.",
+        "TreefallSaved": "{name} se lanza a un lado cuando cae un árbol (Destreza {total} contra CD {dc}): solo {n} de daño contundente.",
+        "RainbowButton": "Dar Inspiración al grupo",
+        "RainbowGiven": "Buen augurio: {names} ganan Inspiración.",
+        "Done": "Esto ya está resuelto."
       }
     },
     "Dir": {
@@ -1016,7 +1024,7 @@
         "diseaseFlyPox": "Enfermedad: viruela de mosca (insectos gigantes)",
         "diseaseBlinding": "Enfermedad: ceguera de la jungla (agua sucia y mordeduras)",
         "nurseSick": "Actividad «Cuidar enfermos» (ventaja en las salvaciones de enfermedad de la mañana)",
-        "weatherEffects": "Efectos tácticos del clima (armadura en calor, visibilidad, barro)",
+        "weatherEffects": "Efectos tácticos del clima (sucesos, armadura en calor, visibilidad, barro, pronóstico)",
         "aaWetPowder": "Armas Ampliadas: la lluvia intensa y tormenta mojan la pólvora",
         "hamundHerbs": "Hierbas de Hamund (247 hierbas por bioma en forrajeo y alijos)",
         "hamundToxicity": "Toxicidad de hierbas (salv. CON CD 10 + 5 × hierbas si hay otra activa)"
@@ -2172,7 +2180,8 @@
       "Unread": "(sin leer)",
       "ChipTip": "Lo que el grupo leyó anoche en el cielo.",
       "ChipTipGM": "El clima de mañana, ya tirado. Los jugadores no lo saben salvo que lean el cielo.",
-      "Button": "Leer el cielo"
+      "Button": "Leer el cielo",
+      "Came": "Como anunciaba anoche el cielo."
     }
   }
 }

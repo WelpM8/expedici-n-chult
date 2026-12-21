@@ -19,7 +19,7 @@ import { CampApp, openCamp, refreshCamp } from "./apps/camp-app.mjs";
 import { register } from "./socket.mjs";
 import { initSaves, requestSaves, rollSave } from "./saves.mjs";
 import { resolveCamp } from "./consume.mjs";
-import { readSky } from "./weather-day.mjs";
+import { herbForageBonus, initWeatherDay, readSky } from "./weather-day.mjs";
 import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
 import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
@@ -52,6 +52,8 @@ const api = {
   /** Abre el panel de la expedición (DM). */
   open: openPanel,
   openAt: openPanelAt,
+  /** Clima vivo: bono del clima de hoy al forrajeo de hierbas (lo usa el Herbolario de Armería). */
+  herbForageBonus,
   /** Abre la ventana de campamento. */
   openCamp,
   openMarch,
@@ -117,6 +119,7 @@ Hooks.once("init", () => {
   registerItemsPack();
   initDiseases();
   initDiseaseCare();
+  initWeatherDay();
   initFeats();
   initRepellent(); // después de las enfermedades: quita los efectos cuando ya se han hecho las salvaciones
   initHud();

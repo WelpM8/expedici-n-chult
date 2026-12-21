@@ -17,7 +17,7 @@ import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
 import { effectLines, weatherLabel, weatherReadAloud } from "./weather.mjs";
-import { applyWeatherShift, weatherForToday } from "./weather-day.mjs";
+import { applyWeatherShift, weatherCardButtons, weatherForToday } from "./weather-day.mjs";
 import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
@@ -716,7 +716,8 @@ async function postWeatherCard(w) {
   const rules = getRules();
   const body = readAloud(weatherReadAloud(w)) + `<ul class="exp-list">${effectLines(w, rules, { meatgrinder: isMeatgrinder() }).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
   const html = card({ icon: w.sky === "storm" ? "fa-solid fa-cloud-bolt" : w.sky === "clear" ? "fa-solid fa-sun" : "fa-solid fa-cloud-rain",
-    kind: "weather", title: loc("Card.Weather.Title", { day: getDay() }), subtitle: weatherLabel(w), body });
+    kind: "weather", title: loc("Card.Weather.Title", { day: getDay() }), subtitle: weatherLabel(w), body: (w.forecast ? `<p class="exp-hint"><i class="fa-solid fa-binoculars" inert></i> ${esc(loc("Forecast.Came"))}</p>` : "") + body,
+    buttons: weatherCardButtons(w, rules) });
   return postCard(html, { gmOnly: !isPublic("weather"), flags: { kind: "weather" } });
 }
 

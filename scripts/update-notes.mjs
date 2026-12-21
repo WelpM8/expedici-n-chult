@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.42.0": [
+    "<strong>Clima vivo:</strong> lo que sale en el cielo cambia el viaje. Quince sucesos de Chult, según el cielo, la zona y la temperatura: monzón, crecida y corrimiento de barro (−1 hex a pie salvo Supervivencia CD 13 del orientador; la crecida empuja las canoas), rayos y árboles caídos (botón del DJ: salvación de Destreza o 2d10), enjambre de insectos (paludismo al amanecer sin ungüento), esporas y miasma (contagio en la cena), ceniza, bruma de vapor e incendio (calima: orientación y caza +2, vigías −5; humo a ritmo rápido), bochorno, espejismo, noche despejada (vigías +5 y mañana −2 a orientar), arcoíris (Inspiración) y calma chicha (mañana, tormenta).",
+    "<strong>Ayer y rachas:</strong> tras una tormenta, huellas frescas (−2 a cazar); tres días de lluvia fuerte son inundación (agua −2, pesca +2) y tres de sol y calor, sequía (agua +2 y +1 galón). Salen como fichas en el HUD.",
+    "<strong>Cambio de tiempo de verdad:</strong> el de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan) y el de la noche al resolver el campamento; con una turbonada, quien no tenga refugio logrado ni choza diminuta hace la prueba de tormenta.",
+    "<strong>Pronóstico:</strong> al anochecer se tira en secreto el clima de mañana. Con <em>Leer el cielo</em> (Panel o HUD, una vez por noche) el mejor en Supervivencia o Naturaleza hace CD 13 y, si sale, todos ven la ficha <em>Mañana</em> en el HUD. Al amanecer se cumple.",
+    "<strong>Heridas Graves:</strong> un descanso largo cancelado (quien veló al grupo) ya no deja PG guardados que se restaban en el siguiente; el <em>Yelmo del Caballero Vampiro</em> y el <em>Amuleto de la Quimera</em> cuentan solos en las salvaciones contra enfermedades. La ventaja contra enfermedades (Renacidos, yelmo) vale también en la salvación de cada mañana.",
+    "El forrajeo de hierbas (también el Herbolario de Armería) usa el clima: humedad y esporas lo facilitan, el calor extremo lo dificulta. Nueva página del manual: <em>El clima vivo</em>."
+  ],
   "1.41.3": [
     "<strong>HUD de la expedición con mando:</strong> el DJ tiene en el propio HUD los botones del momento (partir, viajar al siguiente hex, terminar el viaje, refugiarse de la tormenta, pasar al campamento o a la noche…), los mismos que el pie del Panel.",
     "<strong>Más a la vista:</strong> puntos con los hexes recorridos y por recorrer del día, y las tres comprobaciones de encuentro (mañana, tarde, noche) con su resultado. Cada miembro lleva el icono de su papel (orientador, vigía, actividad del campamento, guardia), y los jugadores ven resaltado su propio personaje.",

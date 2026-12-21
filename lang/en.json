@@ -271,6 +271,14 @@
       "ShiftTitle": {
         "afternoon": "The weather changes in the afternoon",
         "night": "The weather changes at night"
+      },
+      "Hazard": {
+        "TreefallButton": "Resolve the falling tree",
+        "TreefallHit": "A tree falls on {name} (Dexterity {total} vs DC {dc}): {n} bludgeoning damage.",
+        "TreefallSaved": "{name} dives aside as a tree falls (Dexterity {total} vs DC {dc}): only {n} bludgeoning damage.",
+        "RainbowButton": "Grant Inspiration to the party",
+        "RainbowGiven": "Good omen: {names} gain Inspiration.",
+        "Done": "This has already been resolved."
       }
     },
     "Dir": {
@@ -1016,7 +1024,7 @@
         "diseaseFlyPox": "Disease: fly pox (giant insects)",
         "diseaseBlinding": "Disease: jungle blindness (dirty water and bites)",
         "nurseSick": "“Nurse the sick” activity (advantage on the morning disease saves)",
-        "weatherEffects": "Tactical weather effects (armor in heat, visibility, mud)",
+        "weatherEffects": "Tactical weather effects (weather events, armor in heat, visibility, mud, forecast)",
         "aaWetPowder": "Armas Ampliadas: heavy rain and storms wet blackpowder",
         "hamundHerbs": "Hamund's Herbs (247 biome herbs in foraging and caches)",
         "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)"
@@ -2172,7 +2180,8 @@
       "Unread": "(unread)",
       "ChipTip": "What the party read in the sky last night.",
       "ChipTipGM": "Tomorrow's weather, already rolled. The players don't know it unless they read the sky.",
-      "Button": "Read the sky"
+      "Button": "Read the sky",
+      "Came": "As the sky foretold last night."
     }
   }
 }
