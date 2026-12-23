@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.73": [
+    "<strong>El cansancio de una enfermedad se queda hasta que se cura.</strong> Cada enfermedad recuerda los niveles que dio: ni el descanso largo (tampoco el que se pide desde la hoja), ni <em>Gran Fortaleza</em>, ni la poción reconstituyente los quitan, aunque mejore de fase. El cansancio de otras causas vuelve a recuperarse con normalidad estando enfermo.",
+    "<strong>El de campamento y el de no comer</strong> siguen igual: esa noche no se recupera nada.",
+    "<strong>Al amanecer</strong>, una sola tarjeta dice quién sigue agotado y por qué enfermedad; en la clínica se ve en cada una.",
+    "<strong>Ayudantes de refugio y fuego:</strong> quitar o cambiar a un ayudante lo libera de verdad."
+  ],
   "1.50.72": [
     "<strong>Campamento, también para jugadores:</strong> elegir a quién reparar en <em>Mantenimiento</em> o qué libro de Volo leer ya funciona en el cliente del jugador (solo lo guardaba el DJ), y reparar el equipo de otro personaje lo aplica el DJ en vez de dar error de permisos.",
     "<strong>Tirar por ausentes:</strong> el refugio de un ausente monta la tarjeta de refugio y fuego, y su mantenimiento repara de verdad (antes solo salía la tirada).",

@@ -726,7 +726,7 @@ export async function identifyHamundHerb(actor, itemId, { forceGM = false } = {}
     title: loc(success ? "Hamund.IdentifySuccessTitle" : "Hamund.IdentifyFailTitle"),
     subtitle: actor.name,
     rows: [
-      { label: loc(`Skill.${skill}`), value: `${total} / CD ${dc}`, tone: success ? "good" : "bad" },
+      { label: loc(`Skill.${skill}`), value: `${total} / ${loc("Gear.DC", { n: dc })}`, tone: success ? "good" : "bad" },
       { label: loc("Hamund.HerbLabel"), value: success ? spec.name : loc("Hamund.UnknownHerb") }
     ]
   }));

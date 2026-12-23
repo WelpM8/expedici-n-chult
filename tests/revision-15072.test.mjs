@@ -150,4 +150,13 @@ assert.equal(D.exposureDC("malaria", DEFAULT_RULES), saveSpec("malaria", beto).d
 // 8. Suministros de alquimista con competencia (la clave de dnd5e es «alchemist»).
 assert.equal(C.hasAlchemyTool({ items: [], system: { tools: { alchemist: { value: 1 } } } }), true);
 
+// 9. Quitar o cambiar al ayudante del refugio lo libera de verdad (antes se quedaba como ayudante para siempre).
+const SF = await imp("shelter-fire.mjs");
+await updateState({ camp: { shelterFire: null, results: { ana: null, beto: null }, choices: { ana: "hunt", beto: "rest" } } });
+await SF.setShelterPlan({ shelterActorId: "ana", shelterHelperId: "beto" });
+assert.equal(getState().camp.assist?.beto, "__sf_shelter");
+assert.ok(!getState().camp.choices.beto, "quien ayuda deja libre su actividad");
+await SF.setShelterPlan({ shelterHelperId: null });
+assert.ok(!getState().camp.assist?.beto, "ya no ayuda");
+
 console.log("REVISION_15072_OK");

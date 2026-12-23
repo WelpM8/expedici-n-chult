@@ -980,9 +980,9 @@ export async function assignCampAssist(helperActorId, targetActorId = null) {
   const choices = { ...(s.camp?.choices ?? {}) };
   if (targetActorId && targetActorId !== helperActorId) {
     assist[helperActorId] = targetActorId;
-    delete choices[helperActorId];
+    choices[helperActorId] = null;
   } else {
-    delete assist[helperActorId];
+    assist[helperActorId] = null;
   }
   await updateState({ camp: { ...(s.camp ?? {}), assist, choices } });
 }

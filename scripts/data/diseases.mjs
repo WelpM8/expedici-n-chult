@@ -199,8 +199,6 @@ export const JUNGLE_DISEASES = Object.freeze({
 
 export const JUNGLE_KEYS = Object.freeze(Object.keys(JUNGLE_DISEASES));
 export const MAX_STAGE = 4;
-/** Desde esta fase el descanso largo no quita el cansancio. */
-export const LOCK_EXHAUSTION_FROM = 1;
 
 /** Efectos de una fase (acumulados). */
 export function stageEffects(key, stage) {

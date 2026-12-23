@@ -337,7 +337,7 @@ export class HamundApp extends ApplicationV2 {
               ${iconBadgeHtml(isTinc ? "tincture" : "herb")}
               <div>
                 <strong>${esc(displayName)}</strong>${unidTag} <small>(×${qty}${usesLeft > 1 ? `, ${esc(loc("HamundUI.Uses", { n: usesLeft }))}` : ""})</small>
-                ${spec && (!isUnid || gm) ? herbDetailsHtml(spec) : (isOtherHerb && gm ? `<p class="exp-hint">${esc(i.name)} · CD ${dcId}</p>` : `<p class="exp-hint">${esc(loc("Hamund.UnidentifiedHint", { dc: dcId }))}</p>`)}
+                ${spec && (!isUnid || gm) ? herbDetailsHtml(spec) : (isOtherHerb && gm ? `<p class="exp-hint">${esc(i.name)} · ${esc(loc("Gear.DC", { n: dcId }))}</p>` : `<p class="exp-hint">${esc(loc("Hamund.UnidentifiedHint", { dc: dcId }))}</p>`)}
               </div>
             </div>
             <div class="exp-hamund-actions">

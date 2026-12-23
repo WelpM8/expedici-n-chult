@@ -1,3 +1,12 @@
+## 1.50.73
+- **Cansancio de las enfermedades (`scripts/diseases.mjs`):** cada enfermedad apunta en su efecto los niveles que dio y esos se quedan mientras dure, aunque mejore de fase. Vale para el descanso largo de la expedición y para el pedido desde la hoja (`dnd5e.preRestCompleted`), para *Gran Fortaleza* y para la poción reconstituyente. Lo demás se recupera con normalidad: antes, estar enfermo bloqueaba todo el cansancio.
+- **Magia o DJ:** si quitan esos niveles, dejan de contar como de la enfermedad.
+- **Quien ya estaba enfermo:** cuentan los niveles de las fases por las que pasó.
+- **Tarjeta «Agotados por la enfermedad»** al amanecer (una para todo el grupo) y aviso en cada enfermedad de la clínica.
+- **Copia de seguridad:** al restaurarla, las enfermedades vuelven con su peor fase, su día y su cansancio.
+- **Ayudantes de refugio y fuego:** quitar o cambiar a un ayudante no lo liberaba (el estado se guarda fusionando y la clave borrada seguía).
+- **Interno:** quitado el camino antiguo de enfermedades sin fases; pruebas en `tests/disease-exhaustion.test.mjs`.
+
 ## 1.50.72
 - **Elecciones del campamento:** el destinatario de *Mantenimiento de equipo* y el libro de Volo se guardan por el DJ (`campPick`); antes un jugador los elegía y no se guardaba nada.
 - **Mantenimiento del equipo de otro personaje:** lo aplica el DJ (`campMaintain`) si quien repara no puede tocar esa hoja.

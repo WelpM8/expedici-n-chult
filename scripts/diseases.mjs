@@ -4,7 +4,6 @@
  */
 import { canLongRest, hasRepel } from "./repellent.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
-import { aeChange } from "./compat.mjs";
 import { DAWN_STEPS_EXTRA } from "./day.mjs";
 import { addExhaustion, isTreated, requestSaves, saveSpec } from "./saves.mjs";
 
@@ -21,7 +20,7 @@ import { getRules } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 
-/** Todas las enfermedades de Chult (las 3 del libro y las 6 de la selva), todas por fases (`staged`). */
+/** Todas las enfermedades de Chult (las 3 del libro y las de la selva), todas por fases (`staged`). */
 export const DISEASES = Object.freeze(
   Object.fromEntries(Object.entries(JUNGLE_DISEASES).map(([k, d]) => [k, { cure: `${k}Cure`, img: d.img, staged: true }]))
 );
@@ -41,8 +40,44 @@ export function diseaseStage(actor, key) {
 /** CD para no contagiarse: la misma que usa la salvación (`saveSpec`). */
 export const exposureDC = (key, rules = getRules()) => Number(rules?.saves?.[key]) || 12;
 
-/** ¿Alguna enfermedad suya impide que el descanso quite el cansancio? */
-export const locksExhaustion = (actor) => diseasesOf(actor).length > 0;
+/**
+ * Cansancio que dio una enfermedad y que se queda mientras dure (lo apunta su propio efecto, así que al curarse se
+ * suelta solo). Quien ya estaba enfermo antes de la 1.50.73 no lo tiene apuntado: vale lo que dan las fases que pasó.
+ */
+export function exhaustionFrom(actor, key) {
+  const f = effectOf(actor, key)?.flags?.[MODULE_ID];
+  if (!f) return 0;
+  if (f.exhaustion !== undefined && f.exhaustion !== null) return Math.max(0, Number(f.exhaustion) || 0);
+  const reached = Math.max(Number(f.stage) || 1, Number(f.maxStage) || 0);
+  return JUNGLE_DISEASES[key].stages.slice(0, reached).filter(s => s?.exhaustion).length;
+}
+
+const exhaustionOf = (actor) => Math.max(0, Number(actor?.system?.attributes?.exhaustion) || 0);
+
+/** Niveles de su cansancio que son de sus enfermedades: no se quitan hasta curarse (salvo con magia o a mano). */
+export const diseaseExhaustion = (actor) => Math.min(exhaustionOf(actor), diseasesOf(actor).reduce((n, k) => n + exhaustionFrom(actor, k), 0));
+
+/** Niveles que sí se pueden recuperar: los que no son de una enfermedad activa. */
+export const recoverableExhaustion = (actor) => exhaustionOf(actor) - diseaseExhaustion(actor);
+
+/** Apunta en el efecto cuánto cansancio ha dado esa enfermedad. */
+async function noteDiseaseExhaustion(actor, key, n) {
+  const ef = effectOf(actor, key);
+  if (ef) await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: ef.id, flags: { ...ef.flags, [MODULE_ID]: { ...ef.flags?.[MODULE_ID], exhaustion: Math.max(0, n) } } }]);
+}
+
+/** Gancho `updateActor` (DM): si la magia o el DJ quitan cansancio de una enfermedad, deja de contar como suyo. */
+export async function onExhaustionDrop(actor, changes, options = {}) {
+  const now = changes?.system?.attributes?.exhaustion;
+  if (now === undefined || options?.isRest || !isAuthority() || blocked.has(actor?.id)) return;
+  let extra = diseasesOf(actor).reduce((n, k) => n + exhaustionFrom(actor, k), 0) - Math.max(0, Number(now) || 0);
+  for (const key of diseasesOf(actor).reverse()) {
+    if (extra <= 0) return;
+    const had = exhaustionFrom(actor, key);
+    const cut = Math.min(had, extra);
+    if (cut) { await noteDiseaseExhaustion(actor, key, had - cut); extra -= cut; }
+  }
+}
 
 const stageName = (key, stage) => `${loc(`Save.${key}`)} (${loc("Disease.Stage", { n: stage })})`;
 
@@ -56,11 +91,14 @@ function stagedEffectData(key, stage, flags = {}) {
   };
 }
 
-/** +1 de cansancio por cada fase con `exhaustion` en la que se entra al subir. */
+/** +1 de cansancio por cada fase con `exhaustion` en la que se entra al subir. Devuelve los niveles ganados. */
 async function exhaustionForRise(actor, key, from, to) {
   let n = 0;
   for (let s = from + 1; s <= to; s++) if (JUNGLE_DISEASES[key].stages[s - 1]?.exhaustion) n++;
-  if (n) await addExhaustion(actor, n, key);
+  if (!n) return 0;
+  const before = exhaustionOf(actor);
+  await addExhaustion(actor, n, key);
+  return Math.max(0, exhaustionOf(actor) - before);
 }
 
 /**
@@ -75,10 +113,15 @@ export async function setDiseaseStage(actor, key, stage, { exhaustion = true } =
   if (target === from) return from;
   if (target === 0) { await cureDisease(actor, key); return 0; }
   const flags = ef?.flags?.[MODULE_ID] ?? {};
+  const own = ef ? exhaustionFrom(actor, key) : 0;
   const data = stagedEffectData(key, target, flags);
+  data.flags[MODULE_ID].exhaustion = own;
   if (ef) await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: ef.id, ...data }]);
   else await actor.createEmbeddedDocuments("ActiveEffect", [data]);
-  if (target > from && exhaustion) await exhaustionForRise(actor, key, from, target);
+  if (target > from && exhaustion) {
+    const gained = await exhaustionForRise(actor, key, from, target);
+    if (gained) await noteDiseaseExhaustion(actor, key, own + gained);
+  }
   if (ef) {
     const text = loc(target > from ? "Log.diseaseWorse" : "Log.diseaseBetter", { name: actor.name, disease: loc(`Save.${key}`), n: target });
     await log("disease", text);
@@ -111,6 +154,8 @@ export function incubatingOf(actor) {
 export const preventsHealing = (actor) => diseasesOf(actor).some(k => DISEASES[k].staged && stageEffects(k, diseaseStage(actor, k)).includes("noHeal"));
 
 const hpBefore = new Map();
+/** Cansancio mínimo de cada uno tras el descanso de esta noche (lo apunta el amanecer). */
+const blocked = new Map();
 const isLong = (result, config) => (result?.type ?? config?.type) === "long" || !!result?.longRest || !!config?.longRest;
 
 /**
@@ -121,8 +166,18 @@ const isLong = (result, config) => (result?.type ?? config?.type) === "long" || 
 export function onPreRest(actor, result, config) {
   if (!actor) return;
   hpBefore.delete(actor.id);
-  if (isLong(result, config) && preventsHealing(actor)) hpBefore.set(actor.id, Number(actor.system?.attributes?.hp?.value) || 0);
+  if (!isLong(result, config)) return;
+  if (preventsHealing(actor)) hpBefore.set(actor.id, Number(actor.system?.attributes?.hp?.value) || 0);
+  // El cansancio de las enfermedades (y todo, la noche en que se ganó o sin comer) no baja: vale también para el
+  // descanso largo pedido desde la hoja, no solo al amanecer de la expedición.
+  const path = "system.attributes.exhaustion";
+  const next = result?.updateData?.[path];
+  const floor = restFloor(actor);
+  if (next !== undefined && next < floor) result.updateData[path] = floor;
 }
+
+/** Cansancio con el que se queda, como poco, tras el descanso largo de esta noche. */
+export const restFloor = (actor) => (exhaustionLocked(actor) ? exhaustionOf(actor) : diseaseExhaustion(actor));
 
 /** Gancho `dnd5e.restCompleted`: deshace los PG ganados (funciona con o sin Rest Recovery). */
 export async function onRestDone(actor, result, config) {
@@ -229,39 +284,25 @@ export async function diseaseOnsets(list = members(), day = getDay()) {
 }
 
 /**
- * Contagia una enfermedad (una sola vez). Las sanguijuelas dan 1 nivel de cansancio. Las de la selva empiezan en la
- * fase `stage` (1); el paludismo antes incuba unos días sin síntomas (devuelve "incubating").
+ * Contagia una enfermedad (una sola vez). Empieza en la fase `stage` (1); el paludismo antes incuba unos días sin síntomas (devuelve "incubating").
  */
-export async function applyDisease(actor, key, { exhaustion = true, quiet = false, stage = 1, incubate = true } = {}) {
+export async function applyDisease(actor, key, { exhaustion = true, quiet = false, stage = 1, incubate = true, flags = null } = {}) {
   if (!actor || !DISEASES[key] || !isAuthority() || effectOf(actor, key)) return null;
-  if (DISEASES[key].staged) {
-    const def = JUNGLE_DISEASES[key];
-    if (incubate && def.incubation && stage === 1) {
-      if (actor.getFlag?.(MODULE_ID, `incubating.${key}`)) return "incubating";
-      const days = (await new Roll(def.incubation).evaluate()).total;
-      await actor.setFlag(MODULE_ID, `incubating.${key}`, getDay() + days);
-      // Sólo el DM lo sabe: el jugador no ve nada hasta que aparecen los síntomas.
-      await ChatMessage.create({ content: `<p><i class="fa-solid fa-mosquito"></i> ${loc("Disease.IncubatingGM", { name: actor.name, disease: loc(`Save.${key}`), days })}</p>`, whisper: game.users?.filter?.(u => u.isGM).map(u => u.id) ?? [] });
-      return "incubating";
-    }
-    await setDiseaseStage(actor, key, stage, { exhaustion });
-    if (!quiet) await note(actor, loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
-    return effectOf(actor, key);
+  const def = JUNGLE_DISEASES[key];
+  if (incubate && def.incubation && stage === 1) {
+    if (actor.getFlag?.(MODULE_ID, `incubating.${key}`)) return "incubating";
+    const days = (await new Roll(def.incubation).evaluate()).total;
+    await actor.setFlag(MODULE_ID, `incubating.${key}`, getDay() + days);
+    // Sólo el DM lo sabe: el jugador no ve nada hasta que aparecen los síntomas.
+    await ChatMessage.create({ content: `<p><i class="fa-solid fa-mosquito"></i> ${loc("Disease.IncubatingGM", { name: actor.name, disease: loc(`Save.${key}`), days })}</p>`, whisper: game.users?.filter?.(u => u.isGM).map(u => u.id) ?? [] });
+    return "incubating";
   }
-  const changes = [];
-  // Las flags de Midi-QOL van siempre (sin Midi no hacen nada); sin Midi, la desventaja la pone compat.mjs.
-  if (key === "shivering") {
-    changes.push(aeChange("flags.midi-qol.disadvantage.ability.check.all", "override", "1"),
-      aeChange("flags.midi-qol.disadvantage.attack.all", "override", "1"));
-  }
-  const [ef] = await actor.createEmbeddedDocuments("ActiveEffect", [{
-    name: loc(`Save.${key}`), img: DISEASES[key].img, changes,
-    description: `<p>${loc(`Disease.${key}`)}</p>`,
-    flags: { [MODULE_ID]: { disease: key, since: getDay() } }
-  }]);
+  await setDiseaseStage(actor, key, stage, { exhaustion });
+  // Al volver de una copia: desde cuándo, la peor fase y su cansancio, tal como estaban.
+  const ef = flags ? effectOf(actor, key) : null;
+  if (ef) await actor.updateEmbeddedDocuments("ActiveEffect", [{ _id: ef.id, flags: { ...ef.flags, [MODULE_ID]: { ...ef.flags?.[MODULE_ID], ...flags } } }]);
   if (!quiet) await note(actor, loc("Log.disease", { name: actor.name, disease: loc(`Save.${key}`) }), { contracted: true });
-  if (key === "leeches" && exhaustion) await addExhaustion(actor, 1, "leeches");
-  return ef;
+  return effectOf(actor, key);
 }
 
 /** Cura una enfermedad. El paludismo que llegó a la fase 3 deja programada una recaída (una vez). */
@@ -411,14 +452,11 @@ export async function exposeFromCard(message, kind) {
 /*  Alba                                        */
 /* -------------------------------------------- */
 
-const blocked = new Map();
-
 /**
- * ¿El descanso largo de esta noche no le quita cansancio? Quien tiene alguna enfermedad, quien hoy
- * no comió lo bastante y quien ganó cansancio en el campamento o de noche (lo apunta `noteNightExhaustion`).
+ * ¿El descanso largo de esta noche no le quita nada de cansancio? Quien hoy no comió lo bastante y quien ganó cansancio en el campamento o de noche (lo apunta `noteNightExhaustion`).
  */
 export function exhaustionLocked(actor, day = getDay()) {
-  return !!(locksExhaustion(actor) || actor?.getFlag?.(MODULE_ID, "malnourished") || actor?.getFlag?.(MODULE_ID, "exhaustionNight") === day);
+  return !!(actor?.getFlag?.(MODULE_ID, "malnourished") || actor?.getFlag?.(MODULE_ID, "exhaustionNight") === day);
 }
 
 /** Repelente, salvaciones de quien ya está enfermo y guardar el cansancio que no se puede quitar. */
@@ -456,23 +494,29 @@ async function dawnDiseases(s = getState()) {
   if (saves.length) await requestSaves(saves);
   // Paludismo que termina de incubar y recaídas (con o sin descanso).
   await diseaseOnsets(members());
-  // El descanso no quita el cansancio de las sanguijuelas, de las de la selva desde la fase 3, ni el de quien hoy no
-  // comió lo bastante.
+  // Lo que este descanso no puede quitar (por si otro módulo hace el descanso a su manera y no pasa por el gancho).
   blocked.clear();
   for (const actor of members()) {
-    if (exhaustionLocked(actor)) {
-      blocked.set(actor.id, Number(actor.system?.attributes?.exhaustion) || 0);
-    }
+    const floor = restFloor(actor);
+    if (floor > 0) blocked.set(actor.id, floor);
   }
 }
 
 async function afterLongRest() {
+  // Quien sigue agotado por su enfermedad, en una sola tarjeta.
+  const sick = [...blocked.keys()].map(id => game.actors.get(id)).filter(a => a && diseaseExhaustion(a) > 0);
   for (const [id, before] of blocked) {
     const actor = game.actors.get(id);
     const now = Number(actor?.system?.attributes?.exhaustion) || 0;
     if (actor && now < before) await actor.update({ "system.attributes.exhaustion": before });
   }
   blocked.clear();
+  if (!sick.length || !isAuthority()) return;
+  const esc = foundry.utils.escapeHTML;
+  const rows = sick.map(a => ({ label: esc(a.name), tone: "bad",
+    value: esc(loc("Disease.ExhaustionKept", { n: diseaseExhaustion(a), diseases: diseasesOf(a).filter(k => exhaustionFrom(a, k)).map(k => loc(`Save.${k}`)).join(", ") })) }));
+  await postCard(card({ icon: "fa-solid fa-bed-pulse", kind: "diseaseRest", tone: "bad", title: loc("Disease.ExhaustionKeptTitle"), rows,
+    body: `<p>${esc(loc("Disease.ExhaustionKeptBody"))}</p>` }));
 }
 
 export function initDiseases() {
@@ -484,6 +528,7 @@ export function initDiseases() {
     if (action === "exp-expose") await exposeFromCard(message, button.dataset.kind);
     else if (action === "exp-cure" && game.user.isGM) await cureFromCard(message, button.dataset.actor, button.dataset.kind);
   });
+  Hooks.on("updateActor", (actor, changes, options) => { onExhaustionDrop(actor, changes, options).catch(err => console.warn(`${MODULE_ID} | cansancio`, err)); });
   Hooks.on("dnd5e.preRestCompleted", (actor, result, config) => { try { onPreRest(actor, result, config); } catch (err) { console.warn(`${MODULE_ID} | descanso`, err); } });
   Hooks.on("dnd5e.restCompleted", (actor, result, config) => { onRestDone(actor, result, config).catch(err => console.warn(`${MODULE_ID} | descanso`, err)); });
   Hooks.on("dnd5e.postUseActivity", (activity) => { onCureSpell(activity).catch(err => console.warn(`${MODULE_ID} | curar enfermedad`, err)); });

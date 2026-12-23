@@ -36,7 +36,7 @@ export async function snapshot(reason = "") {
     at: Date.now(), reason, day: getDay(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
     hex: off ? hexKey(off) : null,
     marks: Object.fromEntries(members().map(a => [a.id, Object.fromEntries(MARK_FLAGS.map(k => [k, a.getFlag(MODULE_ID, k) ?? null]))])),
-    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key) }))),
+    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key), flags: a.effects.find(e => e.flags?.[MODULE_ID]?.disease === key)?.flags?.[MODULE_ID] ?? null }))),
     incubating: members().flatMap(a => incubatingOf(a).map(({ key, day }) => ({ actorId: a.id, key, day })))
   };
   await setSetting("snapshot", snap);
@@ -54,10 +54,10 @@ export async function restoreSnapshot() {
     const a = game.actors.get(id);
     if (a) await a.update(Object.fromEntries(Object.entries(marks).map(([k, v]) => [`flags.${MODULE_ID}.${k}`, v])));
   }
-  for (const { actorId, key, stage } of snap.diseases ?? []) {
+  for (const { actorId, key, stage, flags } of snap.diseases ?? []) {
     const a = game.actors.get(actorId);
     // Sin volver a dar el cansancio (ya está en la hoja) ni a incubar: tal como estaba, en su fase.
-    if (a && !diseasesOf(a).includes(key)) await applyDisease(a, key, { exhaustion: false, quiet: true, stage: stage || 1, incubate: false });
+    if (a && !diseasesOf(a).includes(key)) await applyDisease(a, key, { exhaustion: false, quiet: true, stage: stage || 1, incubate: false, flags });
   }
   for (const { actorId, key, day } of snap.incubating ?? []) {
     const a = game.actors.get(actorId);

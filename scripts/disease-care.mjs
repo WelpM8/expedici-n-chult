@@ -5,7 +5,7 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { DISEASES, diseaseStage, diseasesOf, incubatingOf, setDiseaseStage } from "./diseases.mjs";
+import { DISEASES, diseaseStage, diseasesOf, exhaustionFrom, incubatingOf, setDiseaseStage } from "./diseases.mjs";
 import { MAX_STAGE, isFixedStage } from "./data/diseases.mjs";
 import { REMEDIES, REMEDY_ACTIVITY_ID, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { isTreated, saveContext, saveSpec } from "./saves.mjs";
@@ -27,6 +27,7 @@ export function afflictionsFor(actor) {
     const staged = !!DISEASES[key].staged;
     const stage = staged ? diseaseStage(actor, key) : 0;
     const dc = saveSpec(DISEASES[key].cure, actor, ctx)?.dc ?? (Number(ctx.rules?.saves?.[key]) || 10);
+    const own = exhaustionFrom(actor, key);
     return {
       key,
       name: loc(`Save.${key}`),
@@ -34,7 +35,7 @@ export function afflictionsFor(actor) {
       stage, maxStage: staged ? MAX_STAGE : 0,
       dc,
       since: Number(effectOf(actor, key)?.flags?.[MODULE_ID]?.since) || null,
-      summary: esc(staged ? loc(`Disease.Stages.${key}.${stage}`) : loc(`Disease.${key}`)),
+      summary: esc([staged ? loc(`Disease.Stages.${key}.${stage}`) : loc(`Disease.${key}`), own ? loc("Disease.ExhaustionOwn", { n: own }) : ""].filter(Boolean).join(" ")),
       treated: isTreated(actor, key),
       remedy: !!actor.getFlag?.(MODULE_ID, `remedy.${key}`)
     };

@@ -116,10 +116,10 @@ await D.cureDisease(caro, "malaria");
 setDay(40); await D.diseaseOnsets([caro]);
 assert.equal(eff(caro, "malaria"), undefined, "sólo una recaída");
 
-// Desde la fase 3, el descanso no quita agotamiento (como las sanguijuelas).
-assert.equal(D.locksExhaustion(caro), false);
+// El cansancio que da la enfermedad se queda mientras dure (1.50.73).
+assert.equal(D.diseaseExhaustion(caro), 0);
 await D.applyDisease(caro, "fungal", { stage: 3 });
-assert.equal(D.locksExhaustion(caro), true);
+assert.ok(D.diseaseExhaustion(caro) > 0);
 
 // Sin Midi-QOL: la desventaja de cada fase la pone el módulo.
 const { diseaseDisadvantage } = await imp("compat.mjs");

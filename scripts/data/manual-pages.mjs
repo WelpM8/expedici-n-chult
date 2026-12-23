@@ -298,7 +298,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("El DJ")} tiene ${btn("Tirar las que faltan")} (de golpe, sin cuadro, para quien no esté) y ${btn("Resolver")}, que aplica todo lo tirado: cansancio, enfermedades, fases. Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día; si queda algo sin tirar, avisa.`
     ])
     + H2("fa-solid fa-virus", "Enfermedades de la selva (por fases)")
-    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de cansancio, y desde la fase 3 el descanso no quita el cansancio. Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
+    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de cansancio, y ese cansancio se queda mientras dure la enfermedad (el de otras causas se recupera descansando). Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
     + T(["Enfermedad", "CD", "Contagio", "Fases"], [
       [B("Paludismo"), "12", "Al amanecer, sin ungüento repelente, acampados en pantano, río, lago o costa; estirges y mosquitos.", "1 desventaja en pruebas de característica · 2 +1 cansancio · 3 no recupera PG en el descanso largo, +1 · 4 +1. Incuba 1d4+2 días sin síntomas (sólo el DJ lo sabe). Quien llega a la fase 3 puede recaer una vez, 2d6 días después de curarse."],
       [B("Disentería"), "11", "Beber agua sin hervir en pantano o río.", "1 desventaja en salvaciones de Constitución · 2 velocidad −10 pies, +1 cansancio · 3 +1 · 4 +1."],
@@ -336,13 +336,13 @@ export const MANUAL_PAGES = Object.freeze([
     HERO(
       "fa-solid fa-virus",
       "Enfermedades de Chult y remedios herbales",
-      "Las veinte enfermedades del módulo —incluidas las tres clásicas de Tomb of Annihilation— utilizan un único sistema de cuatro fases con salvación de Constitución diaria, bloqueo de cansancio durante la enfermedad y remedios herbales específicos.",
+      "Las veinte enfermedades del módulo —incluidas las tres clásicas de Tomb of Annihilation— utilizan un único sistema de cuatro fases con salvación de Constitución diaria, cansancio propio que dura lo que la enfermedad y remedios herbales específicos.",
       ["20 enfermedades", "20 remedios (+1d4)", "Cuatro fases", "Activación automática"]
     )
     + H2("fa-solid fa-scale-balanced", "Reglas generales del sistema por fases")
     + UL([
       `${B("Salvación diaria:")} cada mañana, al finalizar un descanso largo, el personaje afectado repite la tirada de salvación de ${B("Constitución")}. Si la supera, reduce la enfermedad en ${B("1 fase")} (${B("2 fases")} si la supera por 5 o más); si la falla, empeora en ${B("1 fase")} (${B("2 fases")} si la falla por 5 o más). Al llegar a la ${B("fase 0")}, el personaje se cura.`,
-      `${B("Bloqueo de cansancio:")} mientras el personaje padezca ${B("cualquier enfermedad activa")} (en cualquiera de sus fases), completar un descanso largo ${B("no elimina niveles de cansancio")}.`,
+      `${B("Cansancio de la enfermedad:")} los niveles que da una enfermedad ${B("se quedan hasta que se cura")}, aunque mejore de fase: no los quitan el descanso largo, la dote Gran Fortaleza ni la poción reconstituyente. El cansancio de otras causas (calor, sed, tormentas) sí se recupera con normalidad; solo el que se gana en el campamento o de noche espera al descanso siguiente. La magia que quita cansancio funciona con los dos.`,
       `${B("Incubación oculta:")} el ${B("paludismo")}, el ${B("dolor de huesos")}, la ${B("fiebre quebrantahuesos")}, la ${B("oncocercosis del río")} y la ${B("descamación roja")} permanecen latentes durante varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
       `${B("Recaída:")} quienes alcancen la fase 3 de ${B("paludismo")} o ${B("fiebre quebrantahuesos")} y se curen pueden sufrir una única recaída días después.`,
       `${B("Fase fija:")} al llegar a la fase 4 de ${B("ceguera de la jungla")}, ${B("putrefacción de sangre")}, ${B("podredumbre verde")}, ${B("oncocercosis del río")} o ${B("descamación roja")}, las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,
@@ -575,7 +575,7 @@ export const MANUAL_PAGES = Object.freeze([
         `${B("Diagnóstico")} ahora muestra qué calendario está activo (<em>Calendaria</em>, <em>dnd5e</em> o ambos).`
       ])],
       [tag("1.50.31–1.50.40", "rare"), UL([
-        `${B("Enfermedades por fases (20/20):")} las tres enfermedades clásicas del libro se integran al sistema de cuatro fases, se añaden once enfermedades nuevas de la selva, aumentan las CD en +2 y el descanso largo deja de eliminar cansancio mientras exista cualquier enfermedad activa.`,
+        `${B("Enfermedades por fases (20/20):")} las tres enfermedades clásicas del libro se integran al sistema de cuatro fases, se añaden once enfermedades nuevas de la selva, aumentan las CD en +2 y el cansancio que da cada una se queda hasta que se cura.`,
         `${B("Remedios y ecosistema:")} veinte remedios herbales sincronizados con ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")}, botín y alijos; integración completa con la Clínica de ${B("Heridas Graves")} (selector de fase 1 a 4 y corrección al limpiar incubaciones).`,
         `${B("Clima vivo y tarjetas:")} cuarenta y cuatro eventos climáticos conectados a las veinte enfermedades con tarjeta automática de exposición al cenar y comprobaciones en vivo en ${B("Diagnóstico")}.`,
         `${B("Manual actualizado:")} nuevas páginas completas para las veinte enfermedades y sus remedios, así como el catálogo de veintidós objetos de expedición.`

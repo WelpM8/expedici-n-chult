@@ -646,19 +646,20 @@ async function onShelterPlanSet(patch = {}, from) {
     if (!allowed) throw new Error(loc("Errors.notOwner"));
   }
 
-  // Sincronizar camp.assist y liberar la ranura de actividad nocturna del ayudante
+  // Sincronizar camp.assist y liberar la ranura de actividad nocturna del ayudante. El estado se guarda fusionando:
+  // lo que se quita va a null (borrar la clave la dejaría como estaba).
   const assist = foundry.utils.deepClone(s.camp?.assist ?? {});
   const choices = foundry.utils.deepClone(s.camp?.choices ?? {});
   for (const [id, tag] of Object.entries(assist)) {
-    if (tag === "__sf_shelter" || tag === "__sf_fire") delete assist[id];
+    if (tag === "__sf_shelter" || tag === "__sf_fire") assist[id] = null;
   }
   if (nextPlan.shelterHelperId) {
     assist[nextPlan.shelterHelperId] = "__sf_shelter";
-    if (!s.camp?.results?.[nextPlan.shelterHelperId]) delete choices[nextPlan.shelterHelperId];
+    if (!s.camp?.results?.[nextPlan.shelterHelperId]) choices[nextPlan.shelterHelperId] = null;
   }
   if (nextPlan.fireHelperId) {
     assist[nextPlan.fireHelperId] = "__sf_fire";
-    if (!s.camp?.results?.[nextPlan.fireHelperId]) delete choices[nextPlan.fireHelperId];
+    if (!s.camp?.results?.[nextPlan.fireHelperId]) choices[nextPlan.fireHelperId] = null;
   }
 
   await updateState({ camp: { shelterPlan: nextPlan, assist, choices } });

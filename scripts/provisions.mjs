@@ -19,6 +19,7 @@ import { card, postCard } from "./chat.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules, getSetting, setSetting } from "./settings.mjs";
 import { getState, log, updateState } from "./state.mjs";
+import { recoverableExhaustion } from "./diseases.mjs";
 import { changeReserve } from "./supplies.mjs";
 import { members } from "./toa.mjs";
 
@@ -403,8 +404,11 @@ export async function useExpeditionPotion(actorId, itemId, scope = "march") {
   if (qty > 1) await item.update({ "system.quantity": qty - 1 });
   else await item.delete();
   if (spec.exhaustion) {
+    // El cansancio de una enfermedad activa no se bebe: hay que curarla.
     const cur = Number(actor.system?.attributes?.exhaustion) || 0;
-    if (cur > 0) await actor.update({ "system.attributes.exhaustion": Math.max(0, cur - spec.exhaustion) });
+    const cut = Math.min(spec.exhaustion, recoverableExhaustion(actor));
+    if (cut > 0) await actor.update({ "system.attributes.exhaustion": cur - cut });
+    else if (cur > 0) ui.notifications?.warn?.(loc("Disease.ExhaustionPotion", { name: actor.name }));
   }
   return { actorId, key, spec };
 }
