@@ -1,3 +1,10 @@
+## 1.53.0
+- **Sin guía** (`extras.noGuide`, `mods.noGuide*`, `noGuideEncounter`): `noGuidePenalty` entra como una fuente más en `guideParts`/`guideNumber`. No cuenta en terreno conocido ni con un PNJ en el ajuste `guides`. Opción en el cuadro de elegir guía, el Panel y el HUD.
+- **Hierbas:** `giveShared` (`compat.mjs`) entrega con las funciones del Herbolario de Armas Ampliadas cuando está activo, para que lleven su marca. `herb-adopt.mjs` pasa las de antes al arrancar. `herbsArriveUnknown` decide si las tarjetas dicen el nombre. Sin identificar no cuentan para cocer, cataplasmas ni usarse.
+- **Arreglo:** `knownGround` (estado `ground`) sustituye a mirar `visitedHexes`, que desde la 1.51.0 daba ventaja de orientación todos los días.
+- **Arreglos:** `cancelDay` devuelve el favor de hoy; diagnóstico con el guía sin hoja; contratar o despedir pone o quita al orientador.
+- **Textos:** quitadas las formas de «vosotros» que quedaban.
+
 ## 1.52.0
 - **Favores** (`guide-favors.mjs`): uno por guía, con su momento (`favor.when`) y su descanso (`favor.rest`; un día menos con lealtad 10, uno más en la picadora de carne). El DJ los usa (HUD, Panel) o los concede desde la tarjeta que pide un jugador (`exp-guide-favor`).
 - **Vínculo** (`guide-bond.mjs`, `journey.bonds`): lealtad, gestos del día (`daySigns`, `gestureOf`), pasos de la meta y legado, por guía y sin perderse al despedirlo. Con lealtad 10 no cuenta `flaw`.

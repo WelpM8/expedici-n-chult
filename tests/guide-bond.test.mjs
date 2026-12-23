@@ -116,7 +116,7 @@ for (const k of GUIDE_KEYS) {
   for (const secret of [L[k].Secret, L[k].Goal, L[k].Goal1, L[k].LegacyName]) { assert.ok(!sheet.includes(esc(secret)) && !hud.includes(esc(secret)), `${k}: ${secret}`); assert.ok(panel.includes(esc(secret)), `${k}: falta en el Panel`); }
   assert.ok(!/Loyalty \d/.test(hud + sheet)); assert.ok(!hud.includes("--xg-fill")); assert.match(hudCardHTML({ gm: true }), /--xg-fill:70%/); assert.ok(sheet.includes(esc(L[k].FavorName)));
 }
-await V.chooseGuide(); clean(html); for (const k of GUIDE_KEYS) assert.ok(html.includes(`data-guide="${k}"`)); assert.equal((html.match(/data-guide="\w+" hidden/g) ?? []).length, GUIDE_KEYS.length - 1);
+await V.chooseGuide(); clean(html); for (const k of GUIDE_KEYS) assert.ok(html.includes(`data-guide="${k}"`)); assert.equal((html.match(/data-guide="\w+" hidden/g) ?? []).length, GUIDE_KEYS.length, "todos menos el de ahora, contando «Sin guía»");
 DV.wait = wait;
 // Un jugador lo pide; el botón es para el DJ.
 user.isGM = false; await F.askFavor(); assert.match(last().content, /data-gm-only/); await assert.rejects(F.useFavor()); user.isGM = true;

@@ -787,3 +787,9 @@
 :not(.xp-off) #expedicion-hud .xh-mood.is-jade { color: var(--xp-jade); } :not(.xp-off) #expedicion-hud .xh-mood.is-amber { color: var(--xp-amber); } :not(.xp-off) #expedicion-hud .xh-mood.is-coral { color: var(--xp-coral); }
 :not(.xp-off) #expedicion-hud .xh-sky-row { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
 :not(.xp-off) #expedicion-hud .xh-sky-row .xh-chips { margin: 0; }
+:not(.xp-off) #expedicion-hud .xh-guide.is-alone { border-style: dashed; }
+:not(.xp-off) #expedicion-hud .xh-guide.is-alone .xg-face > span { color: var(--xp-amber); background: var(--xp-amber-soft); }
+:not(.xp-off) #expedicion-hud .xh-guide.is-alone small { color: var(--xp-amber); }
+:not(.xp-off) #expedicion-hud .xh-guide div.xh-guide-who { cursor: default; }
+:not(.xp-off) .exp-guide-now.is-empty p.is-owed { color: var(--xp-amber); }
+:not(.xp-off) .exp-dialog button[hidden] { display: none; }

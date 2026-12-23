@@ -247,6 +247,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Hew Hackinstone"), "Un trago de Hew. Hasta el alba, todos tienen ventaja en las salvaciones de Constitución. No pregunten de qué está hecho. Cada 4 días.", "Suman también 1d4 a esas salvaciones.", "Ojo de minero. Ven la grieta antes de pisarla: orientación −2 CD en montañas y colinas, y refugio −2 CD."],
       [B("Faroul y Gondolo"), "¡Fíense del mapa!. Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro! Cada 2 días.", "Tiran dos dados y se quedan con el mejor.", "Una copia del mapa, sin manchas. Aprendieron a mirar donde nadie mira: explorar −3 CD."]
     ])
+    + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y encuentros de día más fáciles (−1). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
     + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega.`)
     + H2("fa-solid fa-heart", "Ánimo")
     + UL([
@@ -557,7 +558,7 @@ export const MANUAL_PAGES = Object.freeze([
         ["Sales purificadoras de coral", "150 po", "5 unidades", "Poco común. 10 galones por sobre."],
         ["Sales purificadoras de nácar", "500 po", "5 unidades", "Raro. 25 galones por concha."],
         ["Sales purificadoras de Eldath", "2500 po", "3 unidades", "Muy raro. 100 galones por lágrima."],
-        ["Sal purificadora de la primera lluvia", "12 000 po", "No se gasta", "Legendario. Toda el agua que llevéis, cada noche."],
+        ["Sal purificadora de la primera lluvia", "12 000 po", "No se gasta", "Legendario. Toda el agua que lleven, cada noche."],
         ["Machete de jungla", "75 po", "12 usos", "Reduce en 1 la CD de forrajear y explorar en campamento."],
         ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."]
       ]

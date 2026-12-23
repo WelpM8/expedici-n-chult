@@ -44,6 +44,12 @@ export async function withStaleRecovery(call, confirm, { staleMs = STALE_MS } = 
 
 export const emptyCamp = () => ({ choices: {}, brewTarget: {}, results: {}, march: {}, enhance: {}, potions: {}, marchStealth: null, campWard: {}, maint: {}, watches: [[], [], []], gains: { food: 0, water: 0, raw: 0 }, magic: [], shelter: null, shelterFire: null, shelterPlan: null, resolved: false });
 
+/**
+ * ¿Terreno conocido? Solo si han **vuelto** a ese hexágono: dormir en un sitio lo apunta como visitado, así que mirar la
+ * lista a secas daría siempre que sí.
+ */
+export const knownGround = (s, key) => !!key && s?.ground?.key === key && !!s.ground.known;
+
 export function defaultState() {
   return {
     phase: PHASE.IDLE,
@@ -65,6 +71,9 @@ export function defaultState() {
     dayStartedAt: null,
     placesSeen: [],
     visitedHexes: [],
+    /** Dónde están y si ya habían pasado por ahí antes de esta llegada: { key, known }. */
+    ground: null,
+    startGround: null,
     repel: null,
     incense: null
   };
@@ -116,7 +125,7 @@ export function appendWeatherHistory(history, weather, day) {
 export async function resetDay({ day = null } = {}) {
   const s = getState();
   const next = defaultState();
-  next.plan = s.plan; next.omu = s.omu; next.visitedHexes = s.visitedHexes ?? [];
+  next.plan = s.plan; next.omu = s.omu; next.visitedHexes = s.visitedHexes ?? []; next.ground = s.ground ?? null;
   next.weatherHistory = appendWeatherHistory(s.weatherHistory, s.weather, day ?? s.dayStartedAt ?? 0);
   // El pronóstico de mañana (clima vivo) pasa al día nuevo.
   next.forecast = s.forecast ?? null;

@@ -4,6 +4,7 @@
  * - Cuaderno de Herbolario (5 recetas estándar + descifrado d100 < 4×recetas).
  * - Elaboración sin tirada de recetas conocidas con soporte de sustituciones y etiquetas de daño/bioma.
  */
+import { giveShared } from "./compat.mjs";
 import { MODULE_ID } from "./constants.mjs";
 import { isHamundMeatgrinder } from "./settings.mjs";
 import {
@@ -56,6 +57,8 @@ export function mpRollForage(biome, total, { actor = null, rand = Math.random, m
 /** Añade unidades de un ingrediente de Medica Plantarum al inventario del actor y lo registra en «Ya lo he visto». */
 export async function giveMpIngredient(actor, ingId, qty = 1, { identified = true } = {}) {
   if (!actor || !MP_ING_BY_ID[ingId] || qty <= 0) return null;
+  const shared = await giveShared("mp", actor, ingId, qty, identified);
+  if (shared !== undefined) return shared;
   const seen = new Set(actor.getFlag?.(MODULE_ID, "mpSeen") ?? []);
   if (identified && !seen.has(ingId) && actor.setFlag) {
     seen.add(ingId);

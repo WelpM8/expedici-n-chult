@@ -222,6 +222,9 @@ assert.equal(hasApothecary(apothActor), true);
 assert.equal(apothecaryDC(apothActor), 14);
 const foragedLbs = await forageMedicinalHerbs(apothActor, { rand: () => 0.5 }); // 4 + 2 = 6 lb
 assert.equal(foragedLbs, 6);
+assert.equal(medicinalHerbsQty(apothActor), 0, "recién forrajeadas, aún no se sabe qué son");
+assert.equal((await makePoultice(apothActor)).ok, false);
+apothActor.items.find(i => i.system?.identified === false).system.identified = true;
 assert.equal(medicinalHerbsQty(apothActor), 6);
 const poult = await makePoultice(apothActor);
 assert.equal(poult.ok, true);

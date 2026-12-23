@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.53.0": [
+    "<strong>Ir sin guía ahora pesa:</strong> orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día. No cuenta donde ya habían estado. «Sin guía» es una opción más al elegir, y las cifras se cambian en las reglas.",
+    "<strong>Hierbas del forrajeo en el Herbolario de Armería y Botica:</strong> llegaban con una marca que ese módulo no leía, y no se podían identificar. Ahora llegan sin identificar y se identifican allí. Las que ya tenían se pasan solas al abrir el mundo.",
+    "<strong>Arreglo:</strong> la ventaja al orientarse por un hexágono conocido salía todos los días. Ahora solo al volver a un sitio donde ya habían estado.",
+    "<strong>Arreglos:</strong> cancelar el día devuelve el favor del guía; el diagnóstico reconoce al guía como orientador; al despedirlo, deja de orientar.",
+    "Las hierbas de los alijos también llegan sin identificar, y sin identificar no se pueden usar."
+  ],
   "1.52.0": [
     "<strong>Cada guía es único:</strong> tiene un favor que nadie más hace. Azaka rodea un encuentro o los deja sorprenderlo, Eku quita cansancio, Musharib levanta un muro para la noche, Shago los cubre con puntos de golpe temporales…",
     "<strong>La lealtad cuenta:</strong> cambia sola según cómo viajen, porque cada guía tiene sus gustos. Con 10 o más, su pega desaparece y su favor mejora.",

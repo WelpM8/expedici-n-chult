@@ -12,6 +12,9 @@ const imp = (f) => import(`../scripts/${f}.mjs`);
 const [S, Data, Seasons, Weather] = await Promise.all([imp("seasons"), imp("data/weather-events"), imp("data/seasons"), imp("weather")]);
 const { DEFAULT_RULES: rules } = await imp("data/rules");
 const { getJourney, updateJourney } = await imp("journey");
+// Ir sin guía tiene su propia prueba (herbs-shared.test.mjs): aquí, apagado.
+const noAlone = (r = rules) => { const x = structuredClone(r); x.extras.noGuide = false; return x; };
+settings.set("expedicion-chult.rules", noAlone());
 const { computeDC, DC_SOURCES } = await imp("dcs");
 const last = () => messages.at(-1)?.content ?? "";
 
@@ -179,7 +182,7 @@ const M = await imp("morale");
   const { DEFAULT_RULES } = await imp("data/rules");
   settings.set("expedicion-chult.rules", { ...structuredClone(DEFAULT_RULES), extras: { morale: false } });
   assert.equal(await M.settleMorale(good), null); assert.equal(M.moraleValue(), 0);
-  settings.set("expedicion-chult.rules", structuredClone(DEFAULT_RULES));
+  settings.set("expedicion-chult.rules", noAlone());
 }
 
 // 6. Campamentos con nombre --------------------------------------------------

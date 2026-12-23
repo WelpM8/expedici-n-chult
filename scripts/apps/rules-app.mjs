@@ -118,6 +118,7 @@ export class RulesApp extends ApplicationV2 {
       + field(loc("Rules.Omu"), num("encounters.omu", r.encounters.omu, { min: 1, max: 21 }))
       + field(loc("Rules.Repeat"), num("encounters.repeat", r.encounters.repeat, { min: 1, max: 21 }))
       + field(loc("Rules.ExploreCache"), num("exploreCache", r.exploreCache, { min: 1, max: 21 }))
+      + field(loc("Rules.NoGuideEncounter"), num("noGuideEncounter", r.noGuideEncounter, { max: 5 }))
       + field(loc("Rules.HunterNoise"), num("hunterNoise", r.hunterNoise, { max: 5 }))
       + `<label class="xp-check">${chk("encounters.antiSaturation", r.encounters.antiSaturation)} ${esc(loc("Rules.AntiSaturation"))}</label>`) }));
     // Salvaciones

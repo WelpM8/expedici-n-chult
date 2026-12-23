@@ -15,6 +15,7 @@ import { changeReserve } from "./supplies.mjs";
 import { getDay, members } from "./toa.mjs";
 import { currentZone } from "./zones.mjs";
 import { hgActive } from "./camp.mjs";
+import { herbsArriveUnknown } from "./compat.mjs";
 import { giveHamundHerb, hamundActive, pickHerbForLoot } from "./hamund.mjs";
 
 import { expDialog } from "./ui.mjs";
@@ -160,8 +161,8 @@ export async function distributeCache(c, { toActorId } = {}) {
       if (g.source === "hamund") {
         const herb = pickHerbForLoot({ rarity: g.rarity ?? "common" });
         if (herb) {
-          await giveHamundHerb(actor, herb.id, qty);
-          out.items.push({ name: herb.name, qty });
+          await giveHamundHerb(actor, herb.id, qty, { identified: false });
+          out.items.push({ name: herbsArriveUnknown() ? loc("Hamund.Unid.Herb") : herb.name, qty });
         } else out.skipped.push(label);
         continue;
       }

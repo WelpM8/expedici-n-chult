@@ -10,7 +10,7 @@ import { checkEncounter, drawEncounter, encounterCard } from "./encounters.mjs";
 import { dirLabel, distanceToday, rollNavigation, secretSkillRoll, stepParty } from "./navigation.mjs";
 import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { emit } from "./socket.mjs";
-import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
+import { exclusive, getState, knownGround, log, resetDay, updateState } from "./state.mjs";
 import { getDay, hexKey, members, moveTokenTo, partyOffset, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 import { decayGearOnDawn } from "./data/shelter-gear.mjs";
@@ -299,7 +299,7 @@ async function startDayImpl() {
     ui.notifications?.info(loc("Repel.salve.Cancelled"));
     return getState();
   }
-  await updateState({ startZone: zone.zone, startKey: zone.key, dayStartedAt: getDay(), dawnStep: 0 });
+  await updateState({ startZone: zone.zone, startKey: zone.key, startGround: s.ground ?? null, dayStartedAt: getDay(), dawnStep: 0 });
   await log("dawn", loc("Log.dawn", { day: getDay(), zone: loc(`Zone.${zone.zone}`) }));
   return advance(getSetting("mode") !== "step");
 }
@@ -413,7 +413,7 @@ async function navigate(s) {
   if (!navigator) throw new Error(loc("Errors.noNavigator"));
   const before = travelFlags().lost;
   const curHex = hexHere();
-  const revisitAdv = !!(curHex && (s.visitedHexes ?? []).includes(curHex) && getRules().extras?.cartographer !== false);
+  const revisitAdv = knownGround(s, curHex) && getRules().extras?.cartographer !== false;
   const expPot = potionSpec(activePotions(s, navigator.id).explorer?.key);
   const r = await rollNavigation({
     navigator, zone: s.startZone, pace: s.plan.pace, weather: s.weather ?? {},
@@ -479,10 +479,10 @@ export async function stepCore(dir) {
     return r;
   }
   const moved = s.hexes.moved + 1;
-  const visited = new Set(s.visitedHexes ?? []); visited.add(r.key);
+  const visited = new Set(s.visitedHexes ?? []), known = visited.has(r.key); visited.add(r.key);
   // Anegado o cortado: a pie, cruzarlo se lleva otro hexágono de los de hoy.
   const scar = scarAt(r.key), slow = means !== "canoe" && scar && scar.from < getDay() && SCARS[scar.kind].slow && s.hexes.allowed > moved;
-  await updateState({ hexes: { moved, allowed: s.hexes.allowed - (slow ? 1 : 0), path: [...(s.hexes.path ?? []), r.key] }, visitedHexes: [...visited] });
+  await updateState({ hexes: { moved, allowed: s.hexes.allowed - (slow ? 1 : 0), path: [...(s.hexes.path ?? []), r.key] }, visitedHexes: [...visited], ground: { key: r.key, known } });
   const zone = loc(`Zone.${r.zone}`);
   await log("move", lost
     ? loc("Log.moveLost", { intended: dirLabel(dir), actual: dirLabel(r.actual), zone })
@@ -510,7 +510,7 @@ async function undoStepImpl() {
   const prev = path[path.length - 2];
   const [i, j] = prev.split("-").map(Number);
   await moveTokenTo({ i, j });
-  await updateState({ hexes: { moved: s.hexes.moved - 1, path: path.slice(0, -1) } });
+  await updateState({ hexes: { moved: s.hexes.moved - 1, path: path.slice(0, -1) }, ground: path.length === 2 ? s.startGround ?? null : { key: prev, known: true } });
   await log("move", loc("Log.undoStep", { key: prev }));
   return prev;
 }
@@ -649,12 +649,14 @@ async function endTravelImpl() {
   for (const step of END_DAY_STEPS) await step(getState());
   const curHex = hexHere();
   const visited = new Set(s.visitedHexes ?? []);
+  // Si el DJ movió la ficha a mano, se mira aquí si ya habían estado.
+  const ground = curHex && s.ground?.key !== curHex ? { key: curHex, known: curHex !== s.startKey && visited.has(curHex) } : s.ground;
   if (curHex) visited.add(curHex);
   const pendingMarch = marchActivities(s).filter(x => !s.camp?.march?.[x.actor.id]);
   if (pendingMarch.length) {
     ui.notifications?.warn(loc("March.PendingWarn", { names: pendingMarch.map(x => x.actor.name).join(", ") }));
   }
-  await updateState({ phase: PHASE.CAMP, visitedHexes: [...visited] });
+  await updateState({ phase: PHASE.CAMP, visitedHexes: [...visited], ground });
   await log("end", loc("Log.end"));
   // Clima vivo: el cambio de tiempo de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan).
   await applyWeatherShift("afternoon").catch(err => console.warn(`${MODULE_ID} | cambio de tiempo`, err));

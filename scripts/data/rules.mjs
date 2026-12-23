@@ -22,7 +22,8 @@ export const DEFAULT_RULES = Object.freeze({
     ocean: z(null, null, null, null, null)
   },
   /** Modificadores a la CD (negativo = más fácil). */
-  mods: { slow: -5, fast: 5, fog: 2, cartographer: -2, rainWater: -5, heatWater: 5, scorchingForage: 2, clearNav: -2, heavyNav: 2, lightHunt: -2, fogHunt: 2 },
+  mods: { slow: -5, fast: 5, fog: 2, cartographer: -2, rainWater: -5, heatWater: 5, scorchingForage: 2, clearNav: -2, heavyNav: 2, lightHunt: -2, fogHunt: 2,
+    noGuideNav: 3, noGuideWater: 2, noGuideForage: 2 },
   weather: {
     sky: { clear: [1, 3], light: [4, 12], heavy: [13, 20] },
     storm: 25,
@@ -43,6 +44,8 @@ export const DEFAULT_RULES = Object.freeze({
   encounters: { target: 16, omu: 18, repeat: 18, antiSaturation: true },
   exploreCache: 18,
   hunterNoise: 1,
+  /** Sin guía: lo que baja el d20 a partir del cual hay encuentro de día. */
+  noGuideEncounter: 1,
   marchAssistMode: "total",
   saves: {
     dehydration: 15, dehydrationFast: 20, malnutrition: 10, heat: 10, leeches: 14, storm: 10,
@@ -60,7 +63,7 @@ export const DEFAULT_RULES = Object.freeze({
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
     diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true, nurseSick: true,
     weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true,
-    seasons: true, mapScars: true, weatherEncounters: true, morale: true, guideBond: true, namedCamps: true
+    seasons: true, mapScars: true, weatherEncounters: true, morale: true, noGuide: true, guideBond: true, namedCamps: true
   }
 });
 

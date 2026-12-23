@@ -505,16 +505,16 @@ export class HamundApp extends ApplicationV2 {
     // Clima vivo: la humedad y las esporas facilitan el forrajeo; el calor extremo lo dificulta.
     const total = await this._rollSurvival(actor) + herbForageBonus();
     const found = herbsFromForage(total, biome);
-    for (const h of found) await giveHamundHerb(actor, h.id, 1);
+    for (const h of found) await giveHamundHerb(actor, h.id, 1, { identified: false });
     const medLbs = total >= 16 ? await forageMedicinalHerbs(actor) : 0;
     const wildHm = wildHerbalMedForage(total, biome);
-    if (wildHm) await giveWildHerbalMed(actor, wildHm.id, 1);
-    const names = found.map(h => `<strong>${esc(h.name)}</strong> (${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")})`).join(", ");
+    if (wildHm) await giveWildHerbalMed(actor, wildHm.id, 1, { identified: false });
+    const names = found.map(h => `<strong>${esc(loc("Hamund.Unid.Herb"))}</strong> (${h.rarity === "rare" ? loc("Hamund.Rare") : loc("Hamund.Common")})`).join(", ");
     const msg = found.length
       ? loc("Hamund.ForageSuccess", { name: actor.name, total, herbs: names })
       : loc("Hamund.ForageFail", { name: actor.name, total });
-    const medLine = (medLbs ? `<p class="exp-hint"><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> +${medLbs} lb</p>` : "") + (wildHm ? `<p class="exp-hint"><strong>${esc(wildHm.name)}:</strong> ${esc(wildHm.summary)}</p>` : "");
-    const details = found.map(h => `<p class="exp-hint"><strong>${esc(h.name)}:</strong> ${esc(HAMUND_DESCRIPTIONS[h.id]?.effect ?? h.summary)}</p>`).join("") + medLine;
+    const medLine = (medLbs ? `<p class="exp-hint"><strong>${esc(loc("Hamund.MedHerbsLabel"))}:</strong> +${medLbs} lb</p>` : "") + (wildHm ? `<p class="exp-hint"><strong>${esc(loc("Hamund.Unid.Plant"))}</strong></p>` : "");
+    const details = medLine;
     await postCard(card({ icon: "fa-solid fa-seedling", kind: "hamund", tone: found.length ? "good" : "neutral", title: loc("Hamund.Title"), body: `<p>${msg}</p>${details}` }));
     this.render();
   }

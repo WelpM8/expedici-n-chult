@@ -224,6 +224,11 @@
         "season_dry": "Temporada seca",
         "season_rains": "Temporada de lluvias",
         "season_storms": "Temporada de tormentas"
+      },
+      "Kind": {
+        "nav": "orientación",
+        "water": "encontrar agua",
+        "forage": "forrajeo"
       }
     },
     "Weather": {
@@ -258,7 +263,7 @@
         "spores": "La lluvia despierta a los hongos: los pedos de lobo revientan a cada paso y sueltan nubes de esporas amarillas.",
         "miasma": "Del agua estancada sube una bruma azulada que huele a podrido. Alguien jura haber visto un mono azul mirándolos.",
         "steamHaze": "La llovizna se evapora nada más tocar el suelo; la selva humea como un caldero y el sendero se pierde en lo blanco.",
-        "wildfire": "Un manto de humo tapa el sol. Al norte arde la maleza seca y los animales pasan huyendo a vuestro lado.",
+        "wildfire": "Un manto de humo tapa el sol. Al norte arde la maleza seca y los animales pasan huyendo a su lado.",
         "mirage": "El aire tiembla sobre el suelo. En el horizonte brillan charcas de agua que desaparecen al acercarse.",
         "rainbow": "La llovizna atrapa la luz de la mañana y un arcoíris cruza la copa de punta a punta. Buen augurio, dicen los guías.",
         "eerieCalm": "No se mueve ni una hoja. Los pájaros callan y el aire pesa, como si la selva contuviera el aliento.",
@@ -612,7 +617,7 @@
         "PickWho": "Elige quién intentará proteger la reserva (CD {dc} · pérdida base {loss} {unit}, la mitad si supera). La tirada quedará pendiente para sumar ayudas antes de resolver.",
         "CharacterLabel": "Personaje",
         "RollButton": "Tirar Supervivencia",
-        "PendingRoll": "{name} sacó {total} frente a CD {dc} ({outcome}). Pendiente de resolver: aún podéis sumar ayudas o bonos.",
+        "PendingRoll": "{name} sacó {total} frente a CD {dc} ({outcome}). Pendiente de resolver: aún pueden sumar ayudas o bonos.",
         "HalfLoss": "mitad de pérdida",
         "FullLoss": "pérdida completa",
         "AddHelpButton": "Sumar ayuda / dado",
@@ -1219,8 +1224,8 @@
         "ShelterFail": "{total} vs CD {dc} — fallo · Escalofríos (CON) {st} vs CD {sdc}",
         "Resists": "resiste",
         "PlusOne": "+1 de cansancio",
-        "FireOk": "{total} vs CD {dc} — encendido (podéis hervir agua y secaros)",
-        "FireOut": "{total} vs CD {dc} — apagado (no podéis hervir agua: CON CD {boil}, noche fría sin hoguera)",
+        "FireOk": "{total} vs CD {dc} — encendido (pueden hervir agua y secarse)",
+        "FireOut": "{total} vs CD {dc} — apagado (no pueden hervir agua: CON CD {boil}, noche fría sin hoguera)",
         "Tinder": "Yesquero",
         "TinderUsed": "−{n} gastado{s}{dc}",
         "TinderDC": " ({n} CD)",
@@ -1360,7 +1365,8 @@
       "TalesOk": "El grupo ríe y olvida la selva un rato",
       "TalesFail": "La historia no llegó a ningún lado",
       "WorkOne": "{n} trabajo hecho",
-      "WorkMany": "{n} trabajos hechos"
+      "WorkMany": "{n} trabajos hechos",
+      "MedHerbs": "{n} lb de hierbas medicinales"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -1754,7 +1760,10 @@
         "clearNav": "Cielo despejado (orientación)",
         "heavyNav": "Lluvia intensa (orientación)",
         "lightHunt": "Lluvia ligera (cazar)",
-        "fogHunt": "Niebla matinal (cazar)"
+        "fogHunt": "Niebla matinal (cazar)",
+        "noGuideNav": "Sin guía: orientación",
+        "noGuideWater": "Sin guía: encontrar agua",
+        "noGuideForage": "Sin guía: forrajeo"
       },
       "Weather": "Clima, agua y comida",
       "Storm": "Tormenta con lluvia intensa (≤ en d100)",
@@ -1826,7 +1835,8 @@
         "weatherEncounters": "Encuentros traídos por el clima",
         "morale": "Ánimo del grupo (dado en orientación y actividades)",
         "guideBond": "Lealtad, favores y legados de los guías",
-        "namedCamps": "Campamentos con nombre y mejoras"
+        "namedCamps": "Campamentos con nombre y mejoras",
+        "noGuide": "Ir sin guía pesa (orientación, agua, forrajeo y encuentros de día)"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -1853,7 +1863,8 @@
       "ImportTitle": "Importar reglas de expedición",
       "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json.",
       "Preset": "Preajuste",
-      "SeasonDryWater": "Agua de más por persona en la temporada seca (gal)"
+      "SeasonDryWater": "Agua de más por persona en la temporada seca (gal)",
+      "NoGuideEncounter": "Sin guía: baja el d20 de encuentro de día"
     },
     "Hud": {
       "Zone": "Zona",
@@ -2194,8 +2205,8 @@
         "roll": "Tirada de hoy",
         "gets": "Qué consigue"
       },
-      "Dis": "con desventaja (sin ella si os quedáis el día)",
-      "NoDis": "sin desventaja (hoy os quedáis)",
+      "Dis": "con desventaja (sin ella si se quedan el día)",
+      "NoDis": "sin desventaja (hoy se quedan)",
       "Storm": "con desventaja por la tormenta",
       "Day": {
         "navigate": "Tira para no perderse. Lo eliges en el panel del DM.",
@@ -2226,7 +2237,7 @@
         "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo.",
         "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase.",
         "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga.",
-        "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no podéis hervir agua (CON CD indicada).",
+        "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no pueden hervir agua (CON CD indicada).",
         "maintain": "Reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de chapucero (Tinker's Tools) reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
         "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
         "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
@@ -2248,9 +2259,9 @@
       "inPlace": "Día sin viajar (tormenta, descanso, explorar un sitio): sin orientación ni movimiento.",
       "continueDay": "Sigue el día (termina el amanecer o continúa tras un encuentro).",
       "nextStep": "Hace el siguiente paso del amanecer.",
-      "shelter": "Os refugiáis: el día pasa en el sitio.",
+      "shelter": "Se refugian: el día pasa en el sitio.",
       "go": "Seguís bajo la tormenta: orientación con desventaja y, en canoa, a pie.",
-      "arrive": "Llegáis a vuestro destino a mitad del día: termina el viaje de hoy.",
+      "arrive": "Llegan a su destino a mitad del día: termina el viaje de hoy.",
       "endTravel": "Termina el viaje del día: últimos encuentros, tarjeta para todos y campamento.",
       "resolveCamp": "Suma lo conseguido, reparte agua y comida, pide las salvaciones y tira el encuentro nocturno.",
       "dawn": "Repelente, enfermedades, descanso largo, día +1 y página del diario.",
@@ -2271,8 +2282,8 @@
       "rollAbsent": "Tira las actividades de quien no está conectado.",
       "castMagic": "Lanza el conjuro con el nivel elegido: gasta el espacio y lo apunta para la cena.",
       "card": {
-        "exp-enc-play": "Lo jugáis: el día sigue parado hasta que pulses «Continuar» en el panel.",
-        "exp-enc-avoid": "Lo evitáis o no pasa a más: el día sigue.",
+        "exp-enc-play": "Lo juegan: el día sigue parado hasta que pulses «Continuar» en el panel.",
+        "exp-enc-avoid": "Lo evitan o no pasa a más: el día sigue.",
         "exp-enc-reroll": "Otra tirada en la tabla de encuentros.",
         "exp-open-cache": "Tira el alijo y reparte lo que hay.",
         "exp-open-camp": "Abre tu ventana de campamento.",
@@ -3088,7 +3099,9 @@
         "PlantDesc": "Una planta silvestre desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.",
         "Specimen": "Espécimen botánico sin identificar",
         "SpecimenDesc": "Una muestra vegetal desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla."
-      }
+      },
+      "Adopted": "{n} hierbas pasadas al Herbolario de Armería y Botica: ya se pueden identificar allí.",
+      "IdentifyFirst": "Aún no saben qué es. Identifíquenla antes en el Herbolario."
     },
     "HamundUI": {
       "Gp": "{n} po",
@@ -4000,7 +4013,20 @@
         }
       },
       "PerDay": "{gp} po al día",
-      "Close": "Cerrar"
+      "Close": "Cerrar",
+      "Without": {
+        "Label": "Sin guía",
+        "Title": "Sin guía",
+        "Free": "Gratis, en teoría",
+        "Sub": "Un mapa, un machete y mucha confianza",
+        "Go": "Ir sin guía",
+        "DC": "{what} {n} CD",
+        "Encounters": "más encuentros de día ({n})",
+        "Known": "Nadie del grupo conoce esta selva. Donde ya habían estado, no cuenta.",
+        "Here": "Por aquí ya habían pasado: hoy no les pesa ir sin guía.",
+        "Off": "En esta mesa, ir sin guía no tiene penalización.",
+        "Perk": "Nadie cobra, nadie opina y nadie guarda secretos. Los legados que ya ganaron siguen con ustedes."
+      }
     }
   }
 }

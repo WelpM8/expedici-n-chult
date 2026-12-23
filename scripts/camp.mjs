@@ -21,7 +21,7 @@ import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
 import { moraleDie } from "./morale.mjs";
 import { placeBonus } from "./place-bonus.mjs";
-import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
+import { awardInspiration, managedMessage, naturalD20, herbsArriveUnknown } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
@@ -265,11 +265,11 @@ export function disadvantageReasons(actor, { storm = false, marching = false, ti
 const hasTackle = (actor) => actor.items?.some?.(i => /(aparejos? de pesca|fishing tackle)/i.test(i.name ?? ""));
 export function herbItemOf(actor) {
   const name = loc("Camp.HerbItem");
-  return actor?.items?.find?.(i => (Number(i.system?.quantity) || 0) >= 1 && (i.name === name || /(hierbas? medicinal|medicinal herbs?)/i.test(i.name ?? ""))) ?? null;
+  return actor?.items?.find?.(i => i.system?.identified !== false && (Number(i.system?.quantity) || 0) >= 1 && (i.name === name || /(hierbas? medicinal|medicinal herbs?)/i.test(i.name ?? ""))) ?? null;
 }
 export function herbQty(actor) {
   const name = loc("Camp.HerbItem");
-  return (actor?.items ?? []).reduce((sum, i) => sum + ((i.name === name || /(hierbas? medicinal|medicinal herbs?)/i.test(i.name ?? "")) ? (Number(i.system?.quantity) || 0) : 0), 0);
+  return (actor?.items ?? []).reduce((sum, i) => sum + ((i.system?.identified !== false && (i.name === name || /(hierbas? medicinal|medicinal herbs?)/i.test(i.name ?? ""))) ? (Number(i.system?.quantity) || 0) : 0), 0);
 }
 /** ¿Lleva físicamente en el inventario útiles de herborista o suministros de alquimista? */
 export function ownsBrewTool(actor) {
@@ -902,10 +902,11 @@ export function initCamp() {
 export function gainsText(r) {
   return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.feed ? loc("Camp.Feed", { n: r.feed }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
     r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "",
-    r.hamundHerbs?.length ? loc(r.hamundHerbs.length === 1 ? "Camp.UnidHerbOne" : "Camp.UnidHerbMany", { n: r.hamundHerbs.length }) : "",
-    r.medicinalHerbs ? loc("Camp.UnidMedHerbs", { n: r.medicinalHerbs }) : "",
-    r.wildHerbalMed ? loc("Camp.UnidWildHm") : "",
-    r.mpIngredient ? loc("Camp.UnidMpIng") : "",
+    ...(herbsArriveUnknown() ? [] : [...(r.hamundHerbs ?? []), r.wildHerbalMed, r.mpIngredient].filter(Boolean).map(h => h.name)),
+    r.hamundHerbs?.length && herbsArriveUnknown() ? loc(r.hamundHerbs.length === 1 ? "Camp.UnidHerbOne" : "Camp.UnidHerbMany", { n: r.hamundHerbs.length }) : "",
+    r.medicinalHerbs ? loc(herbsArriveUnknown() ? "Camp.UnidMedHerbs" : "Camp.MedHerbs", { n: r.medicinalHerbs }) : "",
+    r.wildHerbalMed && herbsArriveUnknown() ? loc("Camp.UnidWildHm") : "",
+    r.mpIngredient && herbsArriveUnknown() ? loc("Camp.UnidMpIng") : "",
     r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
     r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : "",

@@ -4,15 +4,16 @@
  * un favor está en guide-favors.mjs, y sus ventanas, en apps/guide-view.mjs. Si tiene hoja en el mundo, orienta con ella; si
  * no, con la Supervivencia de sus datos.
  */
-import { MODULE_ID, loc } from "./constants.mjs";
+import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { GUIDES, SAY } from "./data/guides.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
 import { getJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
-import { log } from "./state.mjs";
-import { getDay, party } from "./toa.mjs";
+import { getRules, getSetting } from "./settings.mjs";
+import { getState, knownGround, log, updateState } from "./state.mjs";
+import { getDay, hexKey, party, partyOffset } from "./toa.mjs";
 import { GOAL_STEPS, GESTURES, LOYAL_AT, LOYALTY_MOVES, bondOf, bondsOn, daySigns, gestureOf, isLoyal, legacyKeys, loyaltyMax, loyaltyStart, loyaltyState, patchBond } from "./guide-bond.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -68,6 +69,9 @@ export async function hireGuide(key, terms = "advance", { fee, days, gp, charge 
   // La primera vez, a medias; si se fue sin querer saber nada, vuelve con recelo; si no, como lo dejaron.
   const bond = bondOf(key);
   await patchBond(key, { loyalty: bond.known ? bond.loyalty || 3 : loyaltyStart(), trust: bond.known ? bond.trust : 0, goal: bond.goal });
+  // Si nadie orientaba, orienta el guía.
+  const s = getState();
+  if (s.phase === PHASE.IDLE && !s.dawnStep && !navigatorOf(s.plan?.navigatorId)) await updateState({ plan: { navigatorId: guideActor(key)?.id ?? GUIDE_NAV } });
   if (total) await chargeParty(total, key, charge);
   await log("guide", loc("Guides.Log.Hired", { name: guideName(key) }));
   Hooks.callAll(`${MODULE_ID}.deed`, "hired", { a: guideName(key) });
@@ -78,6 +82,8 @@ export async function hireGuide(key, terms = "advance", { fee, days, gp, charge 
 export async function dismissGuide() {
   const g = currentGuide();
   if (!g) return false;
+  // Si orientaba él, que el DJ elija a otro.
+  if ([GUIDE_NAV, guideActor(g.key)?.id].includes(getState().plan?.navigatorId)) await updateState({ plan: { navigatorId: null } });
   await updateJourney({ guide: null });
   await log("guide", loc("Guides.Log.Left", { name: guideName(g.key) }));
   return true;
@@ -178,9 +184,35 @@ export async function goalPlace(places = []) {
 /*  Lo que aporta                               */
 /* -------------------------------------------- */
 
+/** ¿Van sin nadie que conozca la selva? Vale el guía contratado o un PNJ guía que haya puesto el DJ en el Panel. */
+export function hasGuide() {
+  if (currentGuide()) return true;
+  try { return (getSetting("guides") ?? []).some(id => game.actors.get(id)); } catch { return false; }
+}
+/** Lo que pesa ir sin guía (regla `noGuide`), como si fuera otra fuente. Donde ya habían estado no cuenta. Null si no toca. */
+export function noGuidePenalty({ anywhere = false } = {}) {
+  const rules = getRules();
+  if (rules.extras?.noGuide === false || hasGuide()) return null;
+  const off = partyOffset();
+  if (!anywhere && knownGround(getState(), off ? hexKey(off) : null)) return null;
+  const m = rules.mods ?? {}, part = (kind, value) => (Number(value) ? [{ kinds: [kind], value: Number(value) }] : []);
+  return { dc: [...part("nav", m.noGuideNav), ...part("water", m.noGuideWater), ...part("forage", m.noGuideForage)], day: -(Number(rules.noGuideEncounter) || 0) };
+}
+/** Lo mismo, dicho en una frase; "" si no toca. */
+export function noGuideText(o) {
+  const p = noGuidePenalty(o);
+  if (!p) return "";
+  const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
+  const list = p.dc.map(x => loc("Guides.Without.DC", { what: loc(`DC.Kind.${x.kinds[0]}`), n: signed(x.value) }));
+  if (p.day) list.push(loc("Guides.Without.Encounters", { n: signed(p.day) }));
+  const text = list.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
 /** Lo que cuenta hoy: su don, su pega (si aún no es leal) y los legados. `[{ def, label }]`. */
 function sources(g = currentGuide()) {
-  const out = g ? [{ def: g, label: guideName(g.key) }] : [];
+  const out = g ? [{ def: g, label: guideName(g.key) }] : [], alone = g ? null : noGuidePenalty();
+  if (alone) out.push({ def: alone, label: loc("Guides.Without.Label") });
   if (g?.flaw && !g.loyal) out.push({ def: g.flaw, label: guideName(g.key) });
   for (const k of legacyKeys()) out.push({ def: GUIDES[k].legacy, label: loc(`Guides.${k}.LegacyName`) });
   return out;

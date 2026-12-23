@@ -224,6 +224,11 @@
         "season_dry": "Dry season",
         "season_rains": "Rainy season",
         "season_storms": "Storm season"
+      },
+      "Kind": {
+        "nav": "navigation",
+        "water": "finding water",
+        "forage": "forage"
       }
     },
     "Weather": {
@@ -1360,7 +1365,8 @@
       "TalesOk": "The party laughs and forgets the jungle for a while",
       "TalesFail": "The story went nowhere",
       "WorkOne": "{n} piece of work done",
-      "WorkMany": "{n} pieces of work done"
+      "WorkMany": "{n} pieces of work done",
+      "MedHerbs": "{n} lb of medicinal herbs"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -1754,7 +1760,10 @@
         "clearNav": "Clear sky (navigation)",
         "heavyNav": "Heavy rain (navigation)",
         "lightHunt": "Light rain (hunting)",
-        "fogHunt": "Morning fog (hunting)"
+        "fogHunt": "Morning fog (hunting)",
+        "noGuideNav": "No guide: navigation",
+        "noGuideWater": "No guide: finding water",
+        "noGuideForage": "No guide: forage"
       },
       "Weather": "Weather, water and food",
       "Storm": "Storm with heavy rain (≤ on d100)",
@@ -1826,7 +1835,8 @@
         "weatherEncounters": "Encounters brought by the weather",
         "morale": "Party morale (die on navigation and activities)",
         "guideBond": "Guides' loyalty, favors, and legacies",
-        "namedCamps": "Named camps and improvements"
+        "namedCamps": "Named camps and improvements",
+        "noGuide": "Going without a guide has a cost (navigation, water, forage, and daytime encounters)"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -1853,7 +1863,8 @@
       "ImportTitle": "Import expedition rules",
       "ImportHint": "Paste the exported JSON here or choose a .json file.",
       "Preset": "Preset",
-      "SeasonDryWater": "Extra water per person in the dry season (gal)"
+      "SeasonDryWater": "Extra water per person in the dry season (gal)",
+      "NoGuideEncounter": "No guide: lowers the daytime encounter d20"
     },
     "Hud": {
       "Zone": "Zone",
@@ -3088,7 +3099,9 @@
         "PlantDesc": "An unknown wild plant. It takes a Nature or Medicine check to identify it.",
         "Specimen": "Unidentified botanical specimen",
         "SpecimenDesc": "An unknown plant sample. It takes a Nature or Medicine check to identify it."
-      }
+      },
+      "Adopted": "{n} herbs moved to the Armory and Apothecary's Herbalism window: you can now identify them there.",
+      "IdentifyFirst": "You don't know what it is yet. Identify it first in the Herbalism window."
     },
     "HamundUI": {
       "Gp": "{n} gp",
@@ -4000,7 +4013,20 @@
         }
       },
       "PerDay": "{gp} gp a day",
-      "Close": "Close"
+      "Close": "Close",
+      "Without": {
+        "Label": "No guide",
+        "Title": "No guide",
+        "Free": "Free, in theory",
+        "Sub": "A map, a machete, and a lot of confidence",
+        "Go": "Go without a guide",
+        "DC": "{what} {n} DC",
+        "Encounters": "more daytime encounters ({n})",
+        "Known": "Nobody in the party knows this jungle. It doesn't apply where you have already been.",
+        "Here": "You've been through here before: going without a guide doesn't weigh on you today.",
+        "Off": "At this table, going without a guide carries no penalty.",
+        "Perk": "Nobody charges, nobody argues, and nobody keeps secrets. The legacies you've already earned stay with you."
+      }
     }
   }
 }

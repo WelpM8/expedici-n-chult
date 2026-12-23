@@ -6,7 +6,7 @@ import { loc } from "../constants.mjs";
 import { GUIDES, GUIDE_KEYS } from "../data/guides.mjs";
 import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, bondOf, bondsOn, isLoyal, legacyKeys, loyaltyMax, loyaltyState } from "../guide-bond.mjs";
 import { favorRest, favorState } from "../guide-favors.mjs";
-import { askPayment, currentGuide, guideActor, guideDebt, guideName, guidePrice, hireGuide } from "../guides.mjs";
+import { askPayment, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText } from "../guides.mjs";
 import { getDay } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpIconBtn } from "../ui.mjs";
 
@@ -59,29 +59,47 @@ function dossierHTML(key, shown) {
     + `</details></article>`;
 }
 
+const NONE = "none";
+/** Ir sin guía: lo que pesa y lo que se quedan. */
+function aloneHTML(shown) {
+  const cost = noGuideText({ anywhere: true }), legacies = legaciesHTML();
+  return `<article class="xg-dossier" data-guide="${NONE}"${shown ? "" : " hidden"}><header><span class="xg-face is-big"><span><i class="fa-solid fa-person-walking-luggage" inert></i></span></span><div><h4>${esc(loc("Guides.Without.Title"))}</h4><p>${esc(loc("Guides.Without.Sub"))}</p></div></header>`
+    + (cost ? row("flaw", "fa-triangle-exclamation", label("Flaw"), p(`${cost}.`) + p(loc("Guides.Without.Known"), "xp-sub")) : p(loc("Guides.Without.Off")))
+    + row("gift", "fa-star", label("Perk"), p(loc("Guides.Without.Perk")))
+    + (legacies ? `<h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}` : "") + `</article>`;
+}
+
 /** Cuadro para elegir guía, por precio. Luego, si se paga por adelantado, el pago. */
 export async function chooseGuide() {
-  const now = currentGuide()?.key ?? GUIDE_KEYS[0];
+  const hired = currentGuide()?.key ?? null, now = hired ?? NONE;
   const item = (k) => `<label class="xg-item"><input type="radio" name="guide" value="${k}"${k === now ? " checked" : ""}>${guideFace(k)}<span><strong>${esc(guideName(k))}</strong><small>${esc(loc("Guides.PerDay", { gp: guidePrice(k).fee }))}</small></span></label>`;
   const list = [1, 2, 3, 4, 5].map(t => `<h4>${esc(loc(`Guides.Tier.${t}`))}</h4>${GUIDE_KEYS.filter(k => GUIDES[k].tier === t).map(item).join("")}`).join("");
+  const alone = `<label class="xg-item"><input type="radio" name="guide" value="${NONE}"${now === NONE ? " checked" : ""}><span class="xg-face"><span><i class="fa-solid fa-person-walking-luggage" inert></i></span></span><span><strong>${esc(loc("Guides.Without.Title"))}</strong><small>${esc(loc("Guides.Without.Free"))}</small></span></label>`;
   const pick = (terms) => (ev, button) => ({ key: button.form.elements.guide.value, terms });
   const answer = await expDialog("wait", {
     title: loc("Guides.Choose"), icon: "fa-solid fa-person-hiking", width: 860, lead: loc("Guides.ChooseLead"), classes: ["exp-guide-dialog"],
-    content: `<div class="xg-choose"><div class="xg-list" role="radiogroup" aria-label="${esc(loc("Guides.Choose"))}">${list}</div><div class="xg-detail">${GUIDE_KEYS.map(k => dossierHTML(k, k === now)).join("")}</div></div>`,
+    content: `<div class="xg-choose"><div class="xg-list" role="radiogroup" aria-label="${esc(loc("Guides.Choose"))}">${alone}${list}</div><div class="xg-detail">${aloneHTML(now === NONE)}${GUIDE_KEYS.map(k => dossierHTML(k, k === now)).join("")}</div></div>`,
     render: (_ev, dialog) => {
       const root = dialog?.element ?? dialog, box = root?.querySelector?.(".xg-detail");
+      // Con «Sin guía» solo vale ese botón, y con un guía, los de contratar.
+      const match = (key) => { for (const b of root?.querySelectorAll?.("button[data-action]") ?? []) if (["advance", "daily", "deal", "alone"].includes(b.dataset.action)) b.hidden = (b.dataset.action === "alone") !== (key === NONE); };
+      match(now);
       for (const radio of root?.querySelectorAll?.(".xg-list input") ?? []) radio.addEventListener("change", () => {
         for (const d of box.querySelectorAll(".xg-dossier")) d.hidden = d.dataset.guide !== radio.value;
         box.scrollTop = 0;
+        match(radio.value);
       });
     },
     buttons: [
       { action: "advance", label: loc("Guides.HireAdvance"), icon: "fa-solid fa-coins", default: true, callback: pick("advance") },
       { action: "daily", label: loc("Guides.HireDaily"), icon: "fa-solid fa-calendar-day", callback: pick("daily") },
-      { action: "deal", label: loc("Guides.HireDeal"), icon: "fa-solid fa-handshake", callback: pick("deal") }
+      { action: "deal", label: loc("Guides.HireDeal"), icon: "fa-solid fa-handshake", callback: pick("deal") },
+      { action: "alone", label: loc("Guides.Without.Go"), icon: "fa-solid fa-person-walking-luggage", callback: () => ({ key: NONE }) }
     ]
   });
   if (!answer?.key) return null;
+  // Enter con «Sin guía» marcado cae en el botón por defecto: vale lo marcado.
+  if (answer.key === NONE) { if (hired) await dismissGuide(); return null; }
   if (answer.terms !== "advance") return hireGuide(answer.key, answer.terms);
   const deal = await askPayment({ key: answer.key, ...guidePrice(answer.key), label: loc("Guides.HirePay"), lead: loc("Guides.PayLeadHire", { name: guideName(answer.key) }) });
   return deal ? hireGuide(answer.key, "advance", deal) : null;
@@ -141,11 +159,17 @@ function goalHTML(g) {
     + `<div class="xp-row-btns">${g.goal < GOAL_STEPS ? act("guideGoal", "fa-solid fa-check", loc("Guides.Loyalty.GoalDo")) : `<span class="xg-goal-ok"><i class="fa-solid fa-gem" inert></i> ${esc(loc("Guides.Loyalty.GoalDone"))}</span>`}${g.goal ? small("guideGoalUndo", "fa-solid fa-arrow-rotate-left", loc("Guides.Loyalty.GoalUndo")) : ""}</div></div>`;
 }
 
+/** Lo que les pesa ir solos hoy, o por qué hoy no. */
+function alonePenalty() {
+  const now = noGuideText(), always = noGuideText({ anywhere: true });
+  return now ? `<p class="is-owed">${esc(now)}.</p>` : always && !hasGuide() ? `<p class="xp-sub">${esc(loc("Guides.Without.Here"))}</p>` : "";
+}
+
 /** Tarjeta del guía en el Panel. `compact` (pestaña Plan): quién es, el pago y su favor. */
 export function guideCardHTML({ compact = false } = {}) {
   const g = currentGuide(), legacies = compact ? "" : legaciesHTML();
   const kept = legacies ? `<div class="xg-legacies"><h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}</div>` : "";
-  if (!g) return `<div class="exp-guide-now is-empty"><p>${esc(loc("Guides.None"))}</p>${act("guideChoose", "fa-solid fa-person-hiking", loc("Guides.Choose"))}</div>${kept}`;
+  if (!g) return `<div class="exp-guide-now is-empty"><div><p>${esc(loc("Guides.None"))}</p>${alonePenalty()}</div>${act("guideChoose", "fa-solid fa-person-hiking", loc("Guides.Choose"))}</div>${kept}`;
   const debt = guideDebt(g), on = bondsOn();
   const pay = g.deal ? loc("Guides.Working") : debt ? loc("Guides.Owes", { name: guideName(g.key), days: debt, gp: Math.round(debt * g.fee * 100) / 100 }) : loc("Guides.PaidUntil", { day: g.paidUntil ?? getDay() });
   const head = `<header class="xg-head">${guideFace(g.key, on ? { n: g.loyalty, max: loyaltyMax(), size: "big" } : { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p><p class="${debt ? "is-owed" : "xp-sub"}">${esc(pay)}</p></div>`

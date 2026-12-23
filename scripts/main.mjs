@@ -32,6 +32,7 @@ import { registerToolsSection } from "./apps/tools-section.mjs";
 import { registerJourneySection } from "./apps/journey-section.mjs";
 import { initTripMods } from "./trip-mods.mjs";
 import { initGuides } from "./guides.mjs";
+import { adoptHerbs, initHerbs } from "./herb-adopt.mjs";
 import { initGuideFavors } from "./guide-favors.mjs";
 import { initMorale } from "./morale.mjs";
 import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./combat-weather.mjs";
@@ -143,6 +144,7 @@ Hooks.once("init", () => {
   initTripMods();
   initMorale();
   initGuides();
+  initHerbs();
   initGuideFavors();
   initCombatWeather();
   initAmbience();
@@ -187,6 +189,7 @@ Hooks.once("ready", () => {
   if (game.users?.activeGM?.isSelf ?? game.user.isGM) { drawScars(); drawCamps(); }
   Hooks.on(`${MODULE_ID}.journeyChanged`, () => { refreshCamp(); if (game.users?.activeGM?.isSelf) drawScars(); });
   if (game.user.isGM) {
+    if (game.users?.activeGM?.isSelf ?? true) adoptHerbs().catch(err => console.warn(`${MODULE_ID} | hierbas`, err));
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
     if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])]).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));

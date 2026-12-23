@@ -33,10 +33,10 @@ import { forecastChip } from "./weather-day.mjs";
 import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
-import { currentGuide, guideName } from "./guides.mjs";
+import { currentGuide, guideName, noGuideText } from "./guides.mjs";
 import { bondsOn, loyaltyMax } from "./guide-bond.mjs";
 import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
-import { guideFace, openGuideSheet } from "./apps/guide-view.mjs";
+import { chooseGuide, guideFace, openGuideSheet } from "./apps/guide-view.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText } from "./morale.mjs";
 import { getJourney } from "./journey.mjs";
 import { campHere, upgradesOf } from "./named-camps.mjs";
@@ -254,7 +254,13 @@ function moodHTML() {
  */
 function guideHTML(s, { gm }) {
   const g = currentGuide();
-  if (!g) return "";
+  if (!g) {
+    // Sin guía y con la regla puesta: lo que les pesa. El DJ elige uno desde aquí.
+    const cost = noGuideText();
+    if (!cost) return "";
+    const inner = `<span class="xg-face"><span><i class="fa-solid fa-person-walking-luggage" inert></i></span></span><span class="xh-guide-text"><strong>${esc(loc("Guides.Without.Label"))}</strong><small>${esc(cost)}</small></span>`;
+    return `<div class="xh-guide is-alone" data-tooltip="${esc(loc("Guides.Without.Known"))}">${gm ? `<button type="button" class="xh-guide-who" data-guide-do="choose">${inner}</button>` : `<div class="xh-guide-who">${inner}</div>`}</div>`;
+  }
   const st = favorState(g, s, { gm }), name = guideName(g.key), on = bondsOn();
   const what = st ? (st.ready ? loc(`Guides.${g.key}.FavorName`) : st.label) : loc(`Guides.${g.key}.Title`);
   const tip = [loc(`Guides.${g.key}.Perk`), loc(`Guides.${g.key}.${g.loyal ? "FlawGone" : "Flaw"}`), gm && on ? loc("Guides.Loyalty.Title", { n: g.loyalty, max: loyaltyMax() }) : ""].filter(Boolean).join(" ");
@@ -459,6 +465,7 @@ function wireCard(el) {
     try {
       if (b.dataset.guideDo === "use") await useFavor();
       else if (b.dataset.guideDo === "ask") await askFavor();
+      else if (b.dataset.guideDo === "choose") await chooseGuide();
       else if (game.user.isGM) globalThis.ExpedicionChult?.openAt?.("journey");
       else await openGuideSheet();
     } catch (err) { ui.notifications?.warn?.(err.message); }

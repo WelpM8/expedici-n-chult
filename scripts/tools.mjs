@@ -15,7 +15,7 @@ import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTr
 import { syncDeathCurse } from "./days.mjs";
 import { clearTrails } from "./route.mjs";
 import { clearStats } from "./summary.mjs";
-import { getJourney, replaceJourney } from "./journey.mjs";
+import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
 
 /** Partes del historial que se pueden borrar. */
 export const CLEAR_PARTS = Object.freeze(["log", "diary", "cards", "trail", "day", "reserve", "marks", "diseases", "journey"]);
@@ -132,8 +132,11 @@ export async function cancelDay() {
   if (s.nav) await setTravelFlags({ lost: !!s.nav.wasLost });
   const fresh = defaultState();
   // Lo que no es de hoy se conserva: los hexágonos conocidos y el historial del clima.
-  fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log; fresh.visitedHexes = s.visitedHexes ?? []; fresh.weatherHistory = s.weatherHistory ?? [];
+  fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log; fresh.visitedHexes = s.visitedHexes ?? []; fresh.ground = s.startGround ?? null; fresh.weatherHistory = s.weatherHistory ?? [];
   await replaceState(fresh);
+  // El favor que el guía hizo hoy tampoco ha pasado.
+  const g = getJourney().guide?.id;
+  if (g && getJourney().bonds?.[g]?.favorDay === getDay()) await updateJourney({ bonds: { [g]: { favorDay: null } } });
   await log("tools", loc("Tools.Cancelled"));
   return true;
 }

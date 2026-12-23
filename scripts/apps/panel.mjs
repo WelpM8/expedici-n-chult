@@ -9,7 +9,7 @@ import * as Day from "../day.mjs";
 import { computeDC } from "../dcs.mjs";
 import { DIRECTIONS, dirLabel } from "../navigation.mjs";
 import { getRules, getSetting, isMeatgrinder, setSetting } from "../settings.mjs";
-import { getState, updateState, withStaleRecovery } from "../state.mjs";
+import { getState, updateState, withStaleRecovery, knownGround } from "../state.mjs";
 import { getDay, members, party, partyToken, setTravelFlags, toaReady, travelFlags } from "../toa.mjs";
 import { calendarKind, calendarOn, setDayTo } from "../days.mjs";
 import { HELP_FOR_PHASE, maybeWelcome, openHelp } from "../help.mjs";
@@ -58,7 +58,7 @@ export function navPreviewInfo(s, zoneInfo, rules = getRules(), meatgrinder = is
     meatgrinder
   });
   if (!info) return null;
-  const revisitAdv = !!(zoneInfo.key && (s.visitedHexes ?? []).includes(zoneInfo.key) && rules.extras?.cartographer !== false);
+  const revisitAdv = knownGround(s, zoneInfo.key) && rules.extras?.cartographer !== false;
   return { dc: info.dc, carto, revisitAdv, disadvantage: info.disadvantage, parts: info.parts };
 }
 

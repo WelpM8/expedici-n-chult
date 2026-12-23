@@ -2,6 +2,7 @@
  * Diagnóstico: comprueba todo lo que la expedición necesita y ofrece arreglar lo que se puede con un clic.
  * Cada comprobación: { id, status: "ok" | "info" | "warn" | "error", label, detail, fix }.
  */
+import { navigatorOf } from "./guides.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { AA, FTB } from "./compat.mjs";
 import { getRules, getSetting } from "./settings.mjs";
@@ -61,7 +62,7 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   const missing = missingMembers();
   out.push(row("missing", missing ? "warn" : "ok", { n: missing }, missing ? "cleanParty" : null));
   const s = getState();
-  const nav = s.plan.navigatorId ? game.actors.get(s.plan.navigatorId) : null;
+  const nav = navigatorOf(s.plan.navigatorId);
   out.push(row("navigator", nav ? "ok" : "warn", { name: nav?.name ?? "" }));
   // Reserva para hoy
   const need = list.reduce((acc, a) => { const n = needsFor(a, s.weather ?? { temp: "humid" }); if (n) { acc.water += n.water; acc.food += n.food; } return acc; }, { water: 0, food: 0 });

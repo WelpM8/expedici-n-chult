@@ -63,6 +63,23 @@ export function sharedHerbalism() {
   const api = globalThis.HerbolarioAlquimia;
   return on && typeof api?.openHerbalism === "function" ? api : null;
 }
+/**
+ * Las hierbas las entrega el Herbolario que se use: con el de Armería y Botica, sus objetos (si no, su ventana y su HUD no
+ * las ven). `identified: false` (forrajeo, alijos) lo decide su ajuste «Identificar hierbas en descansos».
+ * Devuelve lo que devuelva su función, o `undefined` si hay que hacerlo aquí.
+ */
+export async function giveShared(kind, actor, id, qty, identified) {
+  const api = sharedHerbalism(), as = { identified: identified ? true : null };
+  const give = { hamund: api?.hamund?.giveHamundHerb, wild: api?.hamund?.giveWildHerbalMed, bulk: api?.hamund?.giveMedicinalHerbs, mp: api?.medicaPlantarum?.giveMpIngredient }[kind];
+  if (typeof give !== "function") return undefined;
+  return kind === "bulk" ? give(actor, qty, as) : give(actor, id, qty, as);
+}
+/** ¿Llegan sin identificar? Con el Herbolario de Armería y Botica, lo que diga su ajuste; con el propio, sí. */
+export function herbsArriveUnknown() {
+  if (!sharedHerbalism()) return true;
+  try { return game.settings.get(AA, "requireHerbIdentification") !== false; } catch { return true; }
+}
+
 const apiOf = (id) => (active(id) ? game.modules.get(id).api ?? null : null);
 
 /**

@@ -204,7 +204,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     look: "Un farol cerrado que quema aceite de citronela con una llama pequeña y verdosa. Alumbra lo justo y perfuma demasiado. Los insectos se quedan en el borde de la luz, como si alguien hubiera trazado un círculo.",
     traits: [
       ["Luz", "Da luz brillante en un radio de 20 pies y luz tenue 20 pies más allá."],
-      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tenéis <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."]
+      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tienen <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."]
     ],
     origin: "Perfumistas del Gran Zoco"
   },
@@ -225,7 +225,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /^(?!.*(?:coral|n[aá]car|nacre|eldath)).*(?:sales (?:purificadoras|potabilizadoras)|purifying salts)/i,
     look: "Cinco sobres de un polvo gris que, al caer en el agua turbia, arrastra al fondo todo lo que no debería estar ahí. Lo que queda arriba sabe a moneda, pero no mata a nadie.",
     traits: [
-      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada sobre purifica hasta <b>5 galones</b>."]
+      ["Agua limpia sin fuego", "Si por la noche no pueden hervir el agua, cada sobre purifica hasta <b>5 galones</b>."]
     ],
     origin: "Alquimistas del barrio de los mercaderes"
   },
@@ -246,7 +246,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /sales purificadoras de coral|coral purifying salts/i,
     look: "Cinco sobres de coral rosado molido tan fino que se pega a los dedos. Los buceadores de la bahía de Chult lo recogen con la luna llena, y juran que el coral cogido en cualquier otra noche no limpia ni un cuenco. En el agua burbujea un instante y deja un regusto a mar.",
     traits: [
-      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada sobre purifica hasta <b>10 galones</b>."]
+      ["Agua limpia sin fuego", "Si por la noche no pueden hervir el agua, cada sobre purifica hasta <b>10 galones</b>."]
     ],
     origin: "Buceadores de la bahía de Chult"
   },
@@ -267,7 +267,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /sales purificadoras de n[aá]car|nacre purifying salts/i,
     look: "Cinco conchas selladas con lacre, cada una con una pizca de polvo que cambia de color según se mira. Al abrirlas en el agua, el cieno se aparta como si alguien le hubiera pedido paso. Los capitanes que bajan el río Soshenstar llevan siempre una escondida, y nunca dicen dónde.",
     traits: [
-      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada concha purifica hasta <b>25 galones</b>."]
+      ["Agua limpia sin fuego", "Si por la noche no pueden hervir el agua, cada concha purifica hasta <b>25 galones</b>."]
     ],
     origin: "Joyeros de Puerto Nyanzaru"
   },
@@ -288,7 +288,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /sales purificadoras de eldath|purifying salts of eldath/i,
     look: "Tres lágrimas de sal del tamaño de un huevo de paloma, talladas por los fieles de la Diosa de las Aguas que Cantan en un manantial que ningún mapa recoge. Siempre están húmedas. Quien se lleva una al oído oye una cascada muy lejos, y a la mayoría le da pena gastarla.",
     traits: [
-      ["Aguas en calma", "Si por la noche no podéis hervir el agua, cada lágrima purifica hasta <b>100 galones</b>: una charca entera, con sus ranas dentro y algo sorprendidas."]
+      ["Aguas en calma", "Si por la noche no pueden hervir el agua, cada lágrima purifica hasta <b>100 galones</b>: una charca entera, con sus ranas dentro y algo sorprendidas."]
     ],
     origin: "Fieles de Eldath"
   },
@@ -310,7 +310,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /sal purificadora de la primera lluvia|purifying salt of the first rain/i,
     look: "Un cristal blanco como un puño, frío incluso al mediodía. Los sacerdotes de Ubtao cuentan que cuajó con la primera lluvia que cayó sobre Chult, cuando aún no había nadie para mojarse. Se sumerge, se espera a que el agua quede quieta y se saca tan entero como entró. Más de una aldea ha ido a la guerra por él, y siempre en la estación seca.",
     traits: [
-      ["Agua de antes del mundo", "Si por la noche no podéis hervir el agua, el cristal purifica <b>toda la que llevéis</b>."],
+      ["Agua de antes del mundo", "Si por la noche no pueden hervir el agua, el cristal purifica <b>toda la que lleven</b>."],
       ["No se gasta", "El cristal no se consume al usarlo."]
     ],
     origin: "Santuarios olvidados de Ubtao"

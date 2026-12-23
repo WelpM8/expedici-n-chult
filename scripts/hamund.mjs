@@ -5,7 +5,7 @@
  */
 import { card, postCard } from "./chat.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
-import { aeChange } from "./compat.mjs";
+import { aeChange, giveShared } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
 import { buildHerbEffectData } from "./data/hamund-effects.mjs";
 import { HAMUND_DESCRIPTIONS } from "./data/hamund-descriptions.mjs";
@@ -75,6 +75,8 @@ export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|m
 export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.random, identified = true } = {}) {
   const spec = HERBS_BY_ID[herbId];
   if (!actor || !spec) return [];
+  const shared = await giveShared("hamund", actor, herbId, qty, identified);
+  if (shared !== undefined) return shared;
   const maxCharges = hasRipePickings(actor);
   const charges = spec.charges ? evalDiceFormula(spec.charges, { max: maxCharges, rand }) : 1;
   let totalQty = qty;
@@ -510,12 +512,14 @@ export function apothecaryDC(actor) {
   return 8 + prof + intMod;
 }
 
-const findMedHerbsItem = (actor) => (actor?.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? ""));
+const findMedHerbsItem = (actor) => (actor?.items ?? []).find(i => i.system?.identified !== false && (i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? "")));
 export const medicinalHerbsQty = (actor) => Number(findMedHerbsItem(actor)?.system?.quantity ?? 0);
 
 /** Entrega libras de Hierbas medicinales (5 po/lb) apilando si ya tiene. */
 export async function giveMedicinalHerbs(actor, lbs = 1, { identified = true } = {}) {
   if (!actor || lbs <= 0) return null;
+  const shared = await giveShared("bulk", actor, null, lbs, identified);
+  if (shared !== undefined) return shared;
   const existing = (actor.items ?? []).find(i =>
     (i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? ""))
     && Boolean(i.system?.identified ?? true) === Boolean(identified)
@@ -550,7 +554,7 @@ export async function forageMedicinalHerbs(actor, { rand = Math.random } = {}) {
   if (!actor || !hasApothecary(actor)) return 0;
   const wisMod = Number(actor.system?.abilities?.wis?.mod ?? Math.floor(((Number(actor.system?.abilities?.wis?.value ?? 10)) - 10) / 2));
   const lbs = Math.max(1, evalDiceFormula("1d6", { rand }) + wisMod);
-  await giveMedicinalHerbs(actor, lbs);
+  await giveMedicinalHerbs(actor, lbs, { identified: false });
   return lbs;
 }
 
@@ -655,6 +659,8 @@ export function wildHerbalMedForage(total, biome = "forest", rand = Math.random)
 export async function giveWildHerbalMed(actor, id, qty = 1, { identified = true } = {}) {
   const spec = HM_BY_ID[id];
   if (!actor || !spec) return null;
+  const shared = await giveShared("wild", actor, id, qty, identified);
+  if (shared !== undefined) return shared;
   const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMed === id && Boolean(i.system?.identified ?? true) === Boolean(identified));
   if (existing && (Number(existing.system?.uses?.max ?? 1) <= 1)) {
     await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + qty });
