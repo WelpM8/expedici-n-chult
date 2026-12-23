@@ -3,28 +3,31 @@
  * de la aventura; el botón del Rastreador de Aventuras y el del calendario.
  *
  * Qué se ve:
- *  - Todos: zona y clima completo (temperatura y niebla). Si el grupo está perdido, los jugadores no ven la zona
- *    ni el terreno y la amenaza que pone la aventura.
+ *  - Todos: el momento del día, la zona y el clima (con lo que le hace al viaje, si la tarjeta del clima es pública). Si el
+ *    grupo está perdido, los jugadores no ven la zona ni el terreno y la amenaza que pone la aventura.
  *  - Con el ajuste «completo» (por defecto), además: día y fase, la reserva con los días que da, y el grupo con su
  *    cansancio, sus enfermedades y sus heridas graves (Heridas Graves).
- *  - Solo el DM: las CD de la zona con el plan y el clima de hoy, y el d20 que pide un encuentro.
+ *  - Solo el DM: las CD de la zona con el plan y el clima de hoy (al pasar el ratón, de qué salen), y el d20 que pide un
+ *    encuentro.
+ * Plegada: el momento del día, el cielo y los avisos (`hudAlerts`).
  */
 import { cartographerMod } from "./day.mjs";
 import { ACTIVITIES } from "./camp.mjs";
 import { hudActions } from "./phase-actions.mjs";
 import { currentRoute } from "./route.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
+import { TREEFALL } from "./data/weather-events.mjs";
 import { computeDC } from "./dcs.mjs";
 import { diseaseStage, diseasesOf, incubatingOf, isTreated } from "./diseases.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
-import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { getState } from "./state.mjs";
 import { getReserve, supplyDays } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
 import { getDay, members, party, regionScene, travelFlags } from "./toa.mjs";
-import { shelterDC, weatherChips, weatherEffects } from "./weather.mjs";
+import { eventLook, shelterDC, skyLook, trendChips, weatherEffects, weatherImpacts } from "./weather.mjs";
 import { forecastChip } from "./weather-day.mjs";
 import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
@@ -167,6 +170,65 @@ function stockTile({ icon, label, amount, days = null, extra = "", tip = "", ton
     + `<span class="xh-stock-days">${esc(long || sub || label)}</span></div>`;
 }
 
+/** Los cuatro momentos del día, como un hilo bajo la cabecera: los pasados, el de ahora y los que faltan. */
+const DAY_STEPS = Object.freeze([[PHASE.IDLE, "dawn"], [PHASE.TRAVEL, "travel"], [PHASE.CAMP, "camp"], [PHASE.NIGHT, "night"]]);
+function trackHTML(s) {
+  const now = Math.max(0, DAY_STEPS.findIndex(([p]) => p === s.phase));
+  return `<div class="xh-track" role="img" aria-label="${esc(loc(`Phase.${DAY_STEPS[now][1]}`))}">`
+    + DAY_STEPS.map(([, name], i) => `<span class="${i < now ? "is-done" : i === now ? "is-now" : ""}" data-tooltip="${esc(loc(`Phase.${name}`))}"></span>`).join("") + `</div>`;
+}
+
+/**
+ * Lo urgente, de más a menos: `[{ key, icon, label, tone }]`. El viaje parado, la reserva que no llega a mañana y quien
+ * está al límite del cansancio. Un jugador ve lo mismo que en la tarjeta abierta.
+ */
+export function hudAlerts(s = getState(), { mode = "full" } = {}) {
+  const out = [];
+  const add = (key, icon, tone, data = {}) => out.push({ key, icon: `fa-solid ${icon}`, tone, label: loc(`Hud.Alert.${key}`, data) });
+  if (s.stopped === "storm") add("storm", "fa-cloud-bolt", "coral");
+  if (s.stopped === "encounter") add("encounter", "fa-paw", "amber");
+  if (mode !== "full" || !party()) return out;
+  const days = supplyDays(getReserve(), s.weather ?? {}, getRules());
+  if (days.water != null && days.water < 1) add("water", "fa-droplet", "coral");
+  if (days.food != null && days.food < 1) add("food", "fa-drumstick-bite", "coral");
+  const spent = members().filter(a => (Number(a.system?.attributes?.exhaustion) || 0) >= 4);
+  if (spent.length) add("exhausted", "fa-person-falling", "coral", { names: spent.map(a => a.name).join(", ") });
+  return out;
+}
+
+const glyph = ({ icon, label, tone }) => `<span class="xh-glyph${tone ? ` is-${tone}` : ""}" role="img" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${esc(icon)}" inert></i></span>`;
+
+/** Bloque del clima: el cielo, el suceso, lo que le hace al viaje y lo que viene. */
+function skyHTML(s, { gm, rules }) {
+  const w = s.weather ?? {};
+  if (!w.sky) return forecastRow(s, gm);
+  const open = gm || isPublic("weather");
+  const sky = skyLook(w.sky), ev = eventLook(w.event);
+  const air = [w.temp && w.temp !== "humid" ? loc(`Weather.Temp.${w.temp}`) : "", w.fog ? loc("Weather.Fog") : ""].filter(Boolean).join(", ");
+  const effect = ev && open && w.event !== "mudslide" ? loc(`Weather.Effect.${w.event}`, { dc: TREEFALL.dc + (isMeatgrinder() ? 2 : 0), damage: TREEFALL.damage }) : "";
+  const impacts = open ? weatherImpacts(w, rules, { means: s.plan?.means ?? "foot" }) : [];
+  // El cambio que aún no ha llegado (la niebla que se irá, la tormenta de la noche).
+  const sh = open && w.shift && !w.shift.applied ? w.shift : null;
+  const next = sh ? xpChip({ icon: "fa-solid fa-clock", tip: loc(`Weather.Shift.${sh.kind}`),
+    label: loc(`Hud.Shift.${sh.slot}`, { weather: sh.kind === "fogClears" ? loc("Hud.Shift.fogClears") : loc(`Weather.Sky.${sh.sky}`) }) }) : "";
+  const chips = trendChips(w) + next + forecastChip(s, { gm });
+  return `<div class="xh-sky${sky.tone ? ` is-${sky.tone}` : ""}"><span class="xh-sky-icon"><i class="${esc(sky.icon)}" inert></i></span>`
+    + `<div class="xh-sky-text"><p class="xh-sky-main"><strong>${esc(sky.label)}</strong>${air ? ` <span>${esc(air)}</span>` : ""}</p>`
+    + (ev ? `<p class="xh-event is-${esc(ev.tone)}"${effect ? ` data-tooltip="${esc(effect)}"` : ""}><i class="${esc(ev.icon)}" inert></i><span>${esc(ev.label)}</span></p>` : "")
+    + `</div>`
+    + (impacts.length ? `<ul class="xh-impacts">${impacts.map(x => `<li class="${x.tone ? `is-${x.tone}` : ""}" data-impact="${x.key}" data-tooltip="${esc(x.tip)}" aria-label="${esc(x.tip)}"><i class="${esc(x.icon)}" inert></i>${x.text ? `<b>${esc(x.text)}</b>` : ""}</li>`).join("")}</ul>` : "")
+    + `</div>` + (chips ? `<div class="xh-chips xp-chips">${chips}</div>` : "");
+}
+const forecastRow = (s, gm) => { const f = forecastChip(s, { gm }); return f ? `<div class="xh-chips xp-chips">${f}</div>` : ""; };
+
+/** Una CD del día: su valor, en ámbar si el día la sube y en jade si la baja; al pasar el ratón, de qué sale. */
+function dcCell(label, value, { parts = null, disadvantage = false } = {}) {
+  const diff = parts ? parts.slice(1).reduce((n, p) => n + p.value, 0) : 0;
+  const why = parts ? parts.map((p, i) => (i ? `${p.label} ${p.value > 0 ? "+" : "−"}${Math.abs(p.value)}` : `${p.label} ${p.value}`)).join(", ") + (disadvantage ? `, ${loc("Hud.Disadvantage")}` : "") : "";
+  const tone = diff > 0 || disadvantage ? "is-up" : diff < 0 ? "is-down" : "";
+  return `<div class="${tone}"${why ? ` data-tooltip="${esc(why)}"` : ""}><dt>${esc(label)}</dt><dd>${esc(value)}${disadvantage ? `<i class="fa-solid fa-angles-down" inert></i>` : ""}</dd></div>`;
+}
+
 /** Tarjeta del HUD para este usuario. `mode`: "full", "basic" o "none" (el DJ siempre "full"). */
 export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLevel() } = {}) {
   if (!gm && mode === "none") return "";
@@ -178,23 +240,29 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   const tools = xpIconBtn({ action: "toggleMarch", icon: "fa-solid fa-person-hiking", tip: loc("Hud.ToggleMarch") })
     + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>`;
+  const alerts = hudAlerts(s, { mode });
+  const glyphs = folded ? [...(w.sky ? [skyLook(w.sky)] : []), ...alerts] : [];
+  const glance = glyphs.map(glyph).join("");
   const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}">`
-    + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>· ${esc(phaseWhat(s))}</span>${pipsHTML(s)}</div>`
-    + `<div class="xh-tools">${tools}</div></header>`;
+    + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong>${glyphs.length > 2 ? "" : `<span>· ${esc(phaseWhat(s))}</span>`}${pipsHTML(s)}</div>`
+    + (glance ? `<div class="xh-glance">${glance}</div>` : "")
+    + `<div class="xh-tools">${tools}</div>${trackHTML(s)}</header>`;
   if (folded) return `<section id="${HUD_ID}" class="expedicion-hud is-collapsed" aria-label="${esc(loc("Title"))}">${head}</section>`;
 
   const body = [];
+  const halt = alerts.find(x => x.key === "storm" || x.key === "encounter");
+  if (halt) body.push(`<p class="xh-alert is-${halt.tone}" role="status"><i class="${halt.icon}" inert></i><span>${esc(halt.label)}</span></p>`);
   if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
     + (zone.threat && !(lost && !gm) ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${zone.threat}`), tone: zone.threat === "greater" ? "coral" : "amber" }) : "")
     + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
-  const wchips = weatherChips(w) + forecastChip(s, { gm });
-  if (wchips) body.push(`<div class="xh-chips xp-chips">${wchips}</div>`);
+  const sky = skyHTML(s, { gm, rules });
+  if (sky) body.push(sky);
 
   if (mode === "full" && party()) {
     const res = getReserve(), days = supplyDays(res, w, rules);
     const tiles = [
       tile({ icon: "fa-solid fa-droplet", label: loc("Reserve.water"), amount: num(res.water), days: days.water,
-        extra: res.raw ? ` <span class="xh-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">+${esc(num(res.raw))}</span>` : "" }),
+        extra: res.raw ? `<span class="xh-raw" data-tooltip="${esc(loc("Hud.RawHint"))}">+${esc(num(res.raw))}</span>` : "" }),
       tile({ icon: "fa-solid fa-drumstick-bite", label: loc("Reserve.food"), amount: num(res.food), days: days.food })
     ];
     if (days.feed !== null) tiles.push(tile({ icon: "fa-solid fa-wheat-awn", label: loc("Reserve.feed"), amount: num(res.feed), days: days.feed }));
@@ -209,7 +277,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     const fireNeeded = !!weatherEffects(w, rules, { meatgrinder: isMeatgrinder() }).fireDC;
     if (tinderN > 0 || fireNeeded) tiles.push(tile({ icon: "fa-solid fa-fire-burner", label: loc("Reserve.tinderbox"), amount: num(tinderN), sub: loc("Hud.TinderShort"), fill: tinderN / 3,
       tip: loc("Reserve.Hint.tinderbox"), tone: fireNeeded && tinderN <= 0 ? "coral" : tinderN <= 1 ? "amber" : "" }));
-    body.push(`<div class="xh-supplies">${tiles.join("")}</div>`);
+    // En filas completas: hasta cinco en una; seis, en dos de tres.
+    body.push(`<div class="xh-supplies" style="--xh-cols:${tiles.length > 5 ? 3 : tiles.length}">${tiles.join("")}</div>`);
     const list = members();
     if (list.length) body.push(`<div class="xh-party">${list.map(a => memberChip(a, { s, mine: !gm && !!a.isOwner })).join("")}</div>`);
   }
@@ -217,20 +286,17 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   if (gm && zone && zone.zone !== "ocean") {
     const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
     const parts = [["nav", "Hud.NavShort"], ["forage", "Hud.Forage"], ["hunt", "Hud.Hunt"], ["water", "Hud.WaterDC"]]
-      .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? [loc(label), d.dc] : null; }).filter(Boolean);
+      .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? dcCell(loc(label), d.dc, d) : null; }).filter(Boolean);
     const sh = shelterDC(w, { meatgrinder: ctx.meatgrinder });
     const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
-    if (sh) parts.push([loc("Hud.Shelter"), sh]);
-    if (fdc) parts.push([loc("Hud.Fire"), fdc]);
+    if (sh) parts.push(dcCell(loc("Hud.Shelter"), sh));
+    if (fdc) parts.push(dcCell(loc("Hud.Fire"), fdc));
     const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
-    body.push(`<div class="xh-gm" data-hud="panel" data-tab="day" role="button" tabindex="0" data-tooltip="${esc(loc("Hud.GMHint"))}"><i class="fa-solid fa-eye-slash" inert></i>`
-      + `<dl>${parts.map(([l, v]) => `<div><dt>${esc(l)}</dt><dd>${esc(v)}</dd></div>`).join("")}<div class="is-enc"><dt>${esc(loc("Hud.EncounterShort"))}</dt><dd>${esc(target)}+</dd></div>`
-      + `</dl></div>`);
-  }
-  if (gm) {
-    body.push(slotsHTML(s));
-    body.push(actionsHTML(s));
-  }
+    body.push(`<div class="xh-gm" data-hud="panel" data-tab="day" role="button" tabindex="0" data-tooltip="${esc(loc("Hud.GMHint"))}">`
+      + `<div class="xh-gm-head"><i class="fa-solid fa-eye-slash" inert></i><span>${esc(loc("Hud.TodayDCs"))}</span>${slotsHTML(s, target)}</div>`
+      + `<dl>${parts.join("")}</dl></div>`);
+  } else if (gm) body.push(slotsHTML(s));
+  if (gm) body.push(actionsHTML(s));
   return `<section id="${HUD_ID}" class="expedicion-hud" aria-label="${esc(loc("Title"))}">${head}<div class="xh-body" id="${HUD_ID}-body">${body.join("")}</div></section>`;
 }
 
@@ -245,8 +311,8 @@ function pipsHTML(s) {
 
 const SLOTS = Object.freeze([["morning", "fa-sun"], ["afternoon", "fa-cloud-sun"], ["night", "fa-moon"]]);
 
-/** Las tres comprobaciones de encuentro del día (solo el DJ): pendiente, sin encuentro o con encuentro. */
-function slotsHTML(s) {
+/** Las tres comprobaciones de encuentro del día (solo el DJ), con el d20 que piden: pendiente, sin encuentro o con encuentro. */
+function slotsHTML(s, target = null) {
   const list = s.encounters ?? [];
   const cells = SLOTS.map(([slot, icon]) => {
     const done = list.filter(e => e.slot === slot);
@@ -257,7 +323,7 @@ function slotsHTML(s) {
     return `<span class="xh-slot ${state}" data-slot="${slot}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid ${icon}" inert></i>`
       + `<i class="fa-solid ${hit ? "fa-paw" : done.length ? "fa-check" : "fa-minus"} xh-slot-mark" inert></i></span>`;
   }).join("");
-  return `<div class="xh-slots"><span class="xh-slots-label">${esc(loc("Hud.Checks"))}</span>${cells}</div>`;
+  return `<div class="xh-slots"><span class="xh-slots-label">${esc(loc("Hud.Checks"))}${target ? ` <b>${esc(target)}+</b>` : ""}</span>${cells}</div>`;
 }
 
 /** Botones del momento (como mucho dos; el principal destacado). Los ejecuta el Panel (runPanelAction). */
@@ -404,7 +470,10 @@ export function mountHudCard() {
   const tpl = doc.createElement("template");
   tpl.innerHTML = html.trim();
   const el = tpl.content.firstElementChild;
+  const scrolled = old?.querySelector?.(".xh-body")?.scrollTop ?? 0;
   if (old) old.replaceWith(el); else doc.body.append(el);
+  const box = scrolled ? el.querySelector(".xh-body") : null;
+  if (box) box.scrollTop = scrolled;
   wireCard(el);
   placeCard(el);
   return el;

@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.77": [
+    "<strong>Clima, 16 sucesos nuevos (72 en total):</strong> ola que remonta el río, granizada, columnas de aire caliente, hormigas guerreras, selva anegada, polvo de Calimshan, frío de tumba, desove de las tortugas, marea roja, fuego de las puntas, brote de setas, río de mariposas, mediodía negro, suelo que hierve, resplandor del volcán y nube de libélulas (esa noche, sin paludismo).",
+    "<strong>Catorce escenas nuevas con botón</strong> (23 en total), también para el espejismo, el rocío y la galerna. Dos pueden dar inspiración.",
+    "<strong>La sequía existe:</strong> pedía tres días despejados y calurosos seguidos y casi nunca llegaba, así que el incendio y el viento hirviente tampoco. Ahora cuenta también la llovizna con calor, y tras un día seco el calor aprieta.",
+    "<strong>HUD renovado:</strong> el momento del día en un hilo, el cielo con lo que le hace al viaje, el cambio de tiempo que viene, las CD con su porqué al pasar el ratón y avisos a la vista aunque esté plegado. Ocupa menos y nunca se sale de la pantalla.",
+    "<strong>Inquietud:</strong> la desventaja de la niebla que susurra no se aplicaba con Midi-QOL; arreglado."
+  ],
   "1.50.76": [
     "<strong>Enfermedades, hierbas y pociones con Midi-QOL:</strong> la desventaja en pruebas y salvaciones de una enfermedad (y la de varias hierbas) no se aplicaba, porque Midi-QOL retiró las claves que usaban. Ahora van con los campos propios de D&amp;D 5e, con Midi-QOL o sin él. Lo ya repartido se pone al día solo."
   ],

@@ -10,7 +10,7 @@ import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
 import { noteNightExhaustion } from "./saves.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
-import { EVENT_ICON, EVENT_TONE, SLOG_DC, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
+import { EVENT_ICON, EVENT_TONE, GEAR_WEAR_EVENTS, SLOG_DC, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
@@ -66,7 +66,9 @@ export async function rollWeather({ zone, rules, history = [], show = true, forc
   }
   let temp = "humid";
   if (extras.temperature && (sky === "clear" || sky === "light")) {
-    rolls.temp = (await rollD20({ ...dice, advantage: sky === "clear" })).total;
+    // Con el cielo despejado, o si ayer fue un día seco, el calor aprieta (ventaja): sin esto no había sequías.
+    const dryYesterday = extras.weatherEffects !== false && isDryDay((Array.isArray(history) ? history : []).at(-1));
+    rolls.temp = (await rollD20({ ...dice, advantage: sky === "clear" || dryYesterday })).total;
     temp = band(W.temp, Math.min(20, Math.max(1, rolls.temp))) ?? "humid";
   }
   let fog = false;
@@ -138,17 +140,54 @@ export function weatherLabel(w) {
 const SKY_ICON = { clear: "fa-solid fa-sun", light: "fa-solid fa-cloud-sun-rain", heavy: "fa-solid fa-cloud-showers-heavy", storm: "fa-solid fa-cloud-bolt" };
 const TEMP_ICON = { humid: "fa-solid fa-droplet", hot: "fa-solid fa-temperature-high", scorching: "fa-solid fa-temperature-full" };
 
+const skyTone = (sky) => (sky === "storm" ? "coral" : sky === "heavy" ? "amber" : "");
+/** Icono, texto y tono del cielo. */
+export const skyLook = (sky) => ({ icon: SKY_ICON[sky] ?? "fa-solid fa-cloud", label: loc(`Weather.Sky.${sky}`), tone: skyTone(sky) });
+/** Icono, texto y tono del suceso, o null. */
+export const eventLook = (event) => (event ? { icon: EVENT_ICON[event] ?? "fa-solid fa-bolt", label: loc(`Weather.Event.${event}`), tone: EVENT_TONE[event] ?? "amber" } : null);
+
+/**
+ * Lo que el clima de hoy le hace al viaje, en breve: `[{ key, icon, text, tone, tip }]`. Solo lo que afecta a cómo viajan
+ * (el barro, a pie; la corriente, en canoa). El agua por persona sale siempre.
+ */
+export function weatherImpacts(w, rules, { means = "foot" } = {}) {
+  if (!w?.sky) return [];
+  const e = weatherEffects(w, rules), m = e.mods, out = [];
+  const add = (key, icon, tone = "", text = "", data = {}) => out.push({ key, icon: `fa-solid ${icon}`, tone, text, tip: loc(`Hud.Impact.${key}`, data) });
+  const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
+  const base = rules.water?.humid ?? 2;
+  add("water", "fa-glass-water", e.waterNeed > base + 1 ? "coral" : e.waterNeed > base ? "amber" : e.waterNeed < base ? "jade" : "", String(e.waterNeed), { n: e.waterNeed });
+  if (m.slog && means === "foot") add("mud", "fa-shoe-prints", "amber", "−1");
+  if (m.canoeHex && means === "canoe") add("current", "fa-water", "jade", `+${m.canoeHex}`, { n: m.canoeHex });
+  if (m.watchDay) add("watchDay", "fa-eye", m.watchDay > 0 ? "jade" : "amber", signed(m.watchDay), { n: signed(m.watchDay) });
+  if (m.watchNight) add("watchNight", "fa-moon", m.watchNight > 0 ? "jade" : "amber", signed(m.watchNight), { n: signed(m.watchNight) });
+  if (m.smoke) add("smoke", "fa-lungs", "coral");
+  if (m.malariaAnywhere) add("mosquitoes", "fa-mosquito", "amber");
+  if (m.noMosquitoes) add("noMosquitoes", "fa-mosquito-net", "jade");
+  if (m.supper.some(x => x.who !== "foot" || means === "foot")) add("contagion", "fa-virus", "coral");
+  if (m.rainRaw) add("rainRaw", "fa-bottle-droplet", "amber");
+  if (rules.extras?.weatherEffects !== false && GEAR_WEAR_EVENTS.includes(w.event)) add("gear", "fa-screwdriver-wrench", "amber");
+  if (m.stormTomorrow) add("stormTomorrow", "fa-cloud-bolt", "amber");
+  return out;
+}
+
 /** Fichas del tiempo de hoy (cielo, temperatura, niebla y evento), con su tono: coral lo peligroso, ámbar lo que complica. */
 export function weatherChips(w) {
   if (!w) return "";
   const out = [];
-  if (w.sky) out.push(xpChip({ icon: SKY_ICON[w.sky] ?? "fa-solid fa-cloud", label: loc(`Weather.Sky.${w.sky}`), tone: w.sky === "storm" ? "coral" : w.sky === "heavy" ? "amber" : "" }));
+  if (w.sky) out.push(xpChip(skyLook(w.sky)));
   if (w.temp && w.temp !== "humid") out.push(xpChip({ icon: TEMP_ICON[w.temp], label: loc(`Weather.Temp.${w.temp}`), tone: w.temp === "scorching" ? "coral" : "" }));
   if (w.fog) out.push(xpChip({ icon: "fa-solid fa-smog", label: loc("Weather.Fog") }));
-  if (w.event) out.push(xpChip({ icon: EVENT_ICON[w.event] ?? "fa-solid fa-bolt", label: loc(`Weather.Event.${w.event}`), tone: EVENT_TONE[w.event] ?? "amber" }));
-  const streak = w.streak?.kind ?? null;
+  if (w.event) out.push(xpChip(eventLook(w.event)));
+  return out.join("") + trendChips(w);
+}
+
+/** Fichas de lo que viene de antes: la racha y lo que dejó ayer. */
+export function trendChips(w) {
+  const out = [];
+  const streak = w?.streak?.kind ?? null;
   if (streak) out.push(xpChip({ icon: streak === "flooding" ? "fa-solid fa-house-flood-water" : "fa-solid fa-sun-plant-wilt", label: loc(`Weather.Streak.${streak}`, { n: w.streak.days }), tone: "amber" }));
-  if (w.after) out.push(xpChip({ icon: w.after === "stars" ? "fa-solid fa-star" : "fa-solid fa-paw", label: loc(`Weather.After.${w.after}`), tone: "jade" }));
+  if (w?.after) out.push(xpChip({ icon: w.after === "stars" ? "fa-solid fa-star" : "fa-solid fa-paw", label: loc(`Weather.After.${w.after}`), tone: "jade" }));
   return out.join("");
 }
 
@@ -192,10 +231,13 @@ export function effectLines(w, rules, { meatgrinder: mg = false } = {}) {
   return out;
 }
 
+/** Día seco: despejado, o una llovizna que el calor seca antes de que cale. */
+export const isDryDay = (h) => h?.sky === "clear" || (h?.sky === "light" && (h?.temp === "hot" || h?.temp === "scorching"));
+
 /**
  * Analiza rachas recientes de clima (historial de `{ sky, temp }`).
  * - 3+ días de lluvia intensa/tormenta -> "flooding" (suelo saturado / inundación).
- * - 3+ días despejados y calurosos/abrasadores -> "drought" (sequía leve).
+ * - 3+ días secos (`isDryDay`) -> "drought" (sequía leve).
  */
 export function computeWeatherStreak(history = []) {
   if (!Array.isArray(history) || history.length < 3) return { kind: null, days: 0, waterMod: 0, riverMod: 0 };
@@ -204,7 +246,7 @@ export function computeWeatherStreak(history = []) {
   for (let i = recent.length - 1; i >= 0; i--) {
     const h = recent[i];
     if (h?.sky === "heavy" || h?.sky === "storm") { if (dry) break; wet++; }
-    else if (h?.sky === "clear" && (h?.temp === "hot" || h?.temp === "scorching")) { if (wet) break; dry++; }
+    else if (isDryDay(h)) { if (wet) break; dry++; }
     else break;
   }
   if (wet >= 3) return { kind: "flooding", days: wet, waterMod: -2, riverMod: 2 };

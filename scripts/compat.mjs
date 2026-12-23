@@ -99,22 +99,25 @@ export function naturalD20(roll) {
 /*  Inspiración                                 */
 /* -------------------------------------------- */
 
+/** Da 1 de inspiración sin avisar en el chat. Devuelve true si la ha dado (con la de dnd5e, no si ya la tenía). */
+export async function giveInspiration(actor) {
+  if (!actor || actor.type !== "character" || !game.user.isGM) return false;
+  const ih = apiOf(IH);
+  if (ih?.add) {
+    try { await ih.add(actor, 1, { reason: "expedition" }); return true; }
+    catch (err) { console.warn(`${MODULE_ID} | Inspiración Heroica`, err); return false; }
+  }
+  if (actor.system?.attributes?.inspiration) return false;
+  await actor.update({ "system.attributes.inspiration": true });
+  return true;
+}
+
 /**
  * Da 1 de inspiración a un personaje: la de Inspiración Heroica si está, si no la de dnd5e.
  * Solo el DM. Devuelve true si la ha dado.
  */
 export async function awardInspiration(actor, { reason = "", activity = "" } = {}) {
-  if (!actor || actor.type !== "character" || !game.user.isGM) return false;
-  const ih = apiOf(IH);
-  let given = false;
-  if (ih?.add) {
-    try { await ih.add(actor, 1, { reason: "expedition" }); given = true; }
-    catch (err) { console.warn(`${MODULE_ID} | Inspiración Heroica`, err); }
-  } else if (!actor.system?.attributes?.inspiration) {
-    await actor.update({ "system.attributes.inspiration": true });
-    given = true;
-  }
-  if (!given) return false;
+  if (!await giveInspiration(actor)) return false;
   const text = loc("Compat.Inspired", { name: actor.name, activity });
   await postCard(card({ icon: "fa-solid fa-star", kind: "inspiration", tone: "good", title: loc("Compat.InspiredTitle"),
     body: `<p>${foundry.utils.escapeHTML(text)}</p>${reason ? `<p class="exp-hint">${foundry.utils.escapeHTML(reason)}</p>` : ""}` }),

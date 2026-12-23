@@ -22,7 +22,7 @@ const full = hudCardHTML({ gm: false, mode: "full" });
 assert.ok(!/data-action="openPanel"/.test(full) && !/class="xh-gm"/.test(full), "jugador: sin CD ni Panel");
 assert.match(full, /class="xh-supplies"/);
 const basic = hudCardHTML({ gm: false, mode: "basic" });
-assert.match(basic, /Deep jungle/); assert.match(basic, /xh-chips/);
+assert.match(basic, /Deep jungle/); assert.match(basic, /xh-sky/);
 assert.ok(!/class="xh-supplies"/.test(basic), "básico: sin la reserva");
 assert.ok(!/class="xh-member/.test(basic), "básico: sin el grupo (como hoy)");
 assert.equal(hudCardHTML({ gm: false, mode: "none" }), "", "nada");
@@ -169,5 +169,64 @@ assert.ok(noBtn.children[0].hidden, "sin botón: se oculta el recuadro de la reg
   await toggleHudHidden();
   assert.equal(hudVisible(), true, "atajo otra vez: visible");
   settings.delete("expedicion-chult.hudCard");
+}
+// 1.50.77: el momento del día, el cielo con lo que le hace al viaje, avisos, y de qué sale cada CD.
+{
+  const { hudAlerts } = await import("../scripts/hud.mjs");
+  const { setState: set } = await import("./helpers/world.mjs");
+  const impacts = (h) => [...h.matchAll(/data-impact="([^"]+)"/g)].map(m => m[1]);
+  const res = partyActor.flags["expedicion-chult"].reserve, before = { ...res };
+  user.isGM = true;
+  set({ phase: "camp" });
+  let h = hudCardHTML({ gm: true });
+  assert.match(h, /class="xh-track"[^>]*aria-label="Camp[^"]*"><span class="is-done"[^>]*><\/span><span class="is-done"[^>]*><\/span><span class="is-now"/);
+  // Barro y corriente, según cómo viajen; el agua por persona, siempre.
+  const flood = { sky: "heavy", temp: "humid", fog: false, event: "swampTide" };
+  set({ phase: "travel", plan: { means: "foot" }, weather: flood });
+  h = hudCardHTML({ gm: true });
+  assert.deepEqual(impacts(h), ["water", "mud", "contagion", "gear"]);
+  assert.match(h, /class="xh-event is-coral" data-tooltip="[^"]+"/, "el suceso explica lo que hace");
+  set({ phase: "travel", plan: { means: "canoe" }, weather: flood });
+  assert.deepEqual(impacts(hudCardHTML({ gm: true })), ["water", "current", "contagion", "gear"]);
+  set({ weather: { sky: "clear", temp: "humid", fog: false, event: "dragonflies" } });
+  assert.deepEqual(impacts(hudCardHTML({ gm: true })), ["water", "noMosquitoes"]);
+  // El cambio de tiempo que aún no llega; cuando llega, desaparece.
+  set({ weather: { sky: "heavy", temp: "humid", fog: false, event: null, shift: { slot: "night", kind: "squall", sky: "storm" } } });
+  assert.match(hudCardHTML({ gm: true }), /Tonight: Tropical storm/);
+  set({ weather: { sky: "storm", temp: "humid", fog: false, event: null, shift: { slot: "night", kind: "squall", sky: "storm", applied: true } } });
+  assert.doesNotMatch(hudCardHTML({ gm: true }), /Tonight:/);
+  // Con la tarjeta del clima solo para el DJ, el jugador ve el cielo y el suceso, no lo que hacen ni lo que viene.
+  settings.set("expedicion-chult.publicCards", { weather: false });
+  set({ weather: { ...flood, shift: { slot: "night", kind: "squall", sky: "storm" } } });
+  user.isGM = false;
+  h = hudCardHTML({ gm: false, mode: "full" });
+  assert.match(h, /Swamp tide/); assert.deepEqual(impacts(h), []);
+  assert.doesNotMatch(h, /Tonight:/); assert.doesNotMatch(h, /class="xh-event[^>]*data-tooltip/);
+  settings.set("expedicion-chult.publicCards", { weather: true });
+  assert.ok(impacts(hudCardHTML({ gm: false, mode: "full" })).length);
+  user.isGM = true;
+  settings.delete("expedicion-chult.publicCards");
+  // Las CD dicen de qué salen y si el día las sube o las baja.
+  set({ phase: "travel", weather: { sky: "storm", temp: "humid", fog: false, event: null } });
+  h = hudCardHTML({ gm: true });
+  assert.match(h, /<div class="is-up" data-tooltip="[^"]*with disadvantage"><dt>Nav<\/dt>/);
+  assert.match(h, /<div class="is-down" data-tooltip="Deep jungle \d+, [^"]+−\d+[^"]*"><dt>Water<\/dt>/);
+  assert.match(h, /class="xh-slots-label">Encounters <b>\d+\+<\/b>/);
+  // Avisos: el viaje parado, siempre a la vista; plegada, también la reserva y quien está al límite.
+  Object.assign(res, { water: 1, food: 50 });
+  set({ phase: "travel", stopped: "storm" });
+  assert.deepEqual(hudAlerts().map(x => x.key), ["storm", "water", "exhausted"]);
+  assert.deepEqual(hudAlerts(undefined, { mode: "basic" }).map(x => x.key), ["storm"], "básico: sin reserva ni grupo");
+  assert.match(hudCardHTML({ gm: true }), /class="xh-alert is-coral" role="status"/);
+  settings.set("expedicion-chult.hudCard", { collapsed: true });
+  h = hudCardHTML({ gm: true });
+  assert.equal((h.match(/class="xh-glyph/g) ?? []).length, 4, "el cielo y tres avisos");
+  assert.match(h, /class="xh-track"/);
+  settings.delete("expedicion-chult.hudCard");
+  // La reserva, en filas completas.
+  assert.match(hudCardHTML({ gm: true }), /class="xh-supplies" style="--xh-cols:[345]"/);
+  for (const k of Object.keys(res)) delete res[k];
+  Object.assign(res, before);
+  set({});
 }
 console.log("hud-card OK");

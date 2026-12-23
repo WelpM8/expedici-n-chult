@@ -1,3 +1,11 @@
+## 1.50.77
+- **Clima, 16 sucesos nuevos (72)** y 14 escenas (23) en `data/weather-events.mjs`. `SCENES` admite `inspire` (inspiración a quien tira) y nombre propio de la inquietud (`Weather.Scene.<clave>.Effect`). `noMosquitoes` anula el paludismo de esa noche.
+- **Sequía:** pedía tres días despejados y calurosos y salía uno de cada mil. `isDryDay` cuenta los despejados y la llovizna con calor; tras un día seco, la temperatura se tira con ventaja. Ahora ronda el 7 % de los días, como la inundación. Los sucesos de una racha (`streak: true`) pesan el triple.
+- **Condiciones más amplias:** relámpagos secos y ola de calor también con llovizna; pozo seco, además, con sequía; incendio sin exigir calor.
+- **HUD (`scripts/hud.mjs`):** hilo del día, bloque del cielo con `weatherImpacts`, cambio de tiempo pendiente, `hudAlerts` (también plegado), CD en casillas con su desglose y la reserva en filas completas. Se limita a la altura de la ventana y conserva el desplazamiento al redibujarse.
+- **Arreglo:** la inquietud de `weather-scenes.mjs` seguía usando claves de Midi-QOL y AC5E que ya no existen; usa `rollMode`.
+- **Pruebas:** `hud-card`, `weather-events` y `weather-scenes` ampliadas.
+
 ## 1.50.76
 - **Ventaja y desventaja en efectos (`scripts/roll-modes.mjs`, igual que en Armas Ampliadas):** enfermedades, hierbas, pociones, desgaste de constructos y pesadilla de esporas usan los campos `….roll.mode` de dnd5e 6. Midi-QOL eliminó `disadvantage.ability.save/check.X`, y con Midi-QOL activo el módulo dejaba esas tiradas en sus manos: no se aplicaban.
 - **Migración** de los efectos ya repartidos al entrar el DJ.

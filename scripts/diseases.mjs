@@ -436,7 +436,8 @@ export async function supperExposures({ state = getState(), list = members(), ra
 }
 
 /** Al amanecer, sin ungüento y acampados donde hay mosquitos: salvación de paludismo. */
-export function dawnMalaria(unprotected, terrain = terrainNow(), { anywhere = false } = {}) {
+export function dawnMalaria(unprotected, terrain = terrainNow(), { anywhere = false, none = false } = {}) {
+  if (none) return [];
   return anywhere || MOSQUITO_TERRAIN.includes(terrain) ? exposureSaves("malaria", unprotected) : [];
 }
 
@@ -507,9 +508,10 @@ async function dawnDiseases(s = getState()) {
   await expireTreatments({ rested: canLongRest(s) });
   // Los mismos mosquitos, donde los hay, traen el paludismo.
   // Con enjambre de insectos, en cualquier sitio (clima vivo).
-  let anywhere = false;
-  try { anywhere = weatherMods(s.weather ?? {}, getRules()).malariaAnywhere; } catch { anywhere = false; }
-  saves.push(...dawnMalaria(unprotected, terrainNow(), { anywhere }));
+  // Con libélulas, en ninguno.
+  let mods = {};
+  try { mods = weatherMods(s.weather ?? {}, getRules()); } catch { mods = {}; }
+  saves.push(...dawnMalaria(unprotected, terrainNow(), { anywhere: !!mods.malariaAnywhere, none: !!mods.noMosquitoes }));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);

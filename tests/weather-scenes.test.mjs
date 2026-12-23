@@ -206,4 +206,34 @@ beto.updateEmbeddedDocuments = async (_t, u) => { changed = u; };
 assert.equal(await G.refreshGearDescriptions(party), 1);
 assert.match(changed[0]["system.description.value"], /Calafates/);
 
+// 8. 1.50.77: inquietud con los campos de dnd5e, inspiración, veneno y vadear lo hondo solo a pie.
+{
+  nextDie = 3;
+  const made = [];
+  for (const a of party) { a.effects = []; a.createEmbeddedDocuments = async (_t, docs) => { made.push(...docs); return docs; }; a.system.attributes.inspiration = false; }
+  ana.system.skills.rel = { total: 3 }; ana.system.skills.nat = { total: 3 }; ana.system.skills.arc = { total: 3 };
+  ana.skillTotals = [5];
+  r = await Sc.resolveScene("grave");
+  assert.equal(r.ok, false); assert.equal(made.length, 1);
+  const changes = made[0].changes ?? made[0].system.changes;
+  assert.deepEqual(changes.map(c => [c.key, c.value]), [["system.skills.prc.roll.mode", "-1"], ["system.skills.ins.roll.mode", "-1"]]);
+  ana.skillTotals = [18];
+  r = await Sc.resolveScene("grave");
+  assert.equal(r.ok, true); assert.equal(ana.system.attributes.inspiration, true); assert.match(r.text, /Inspired/);
+  ana.skillTotals = [18];
+  assert.doesNotMatch((await Sc.resolveScene("elmo")).text, /Inspired/, "ya la tenía: no se dice que la gana");
+  ana.hurt = null; ana.skillTotals = [4];
+  await Sc.resolveScene("mushrooms");
+  assert.deepEqual(ana.hurt, { value: 3, type: "poison" });
+  const food = getReserve().food;
+  ana.skillTotals = [15];
+  await Sc.resolveScene("turtles");
+  assert.equal(getReserve().food, food + 3);
+  assert.ok(actions({ sky: "heavy", event: "floodedForest", streak: { kind: "flooding", days: 3 } }, "foot").includes("exp-scene-ford"));
+  assert.ok(!actions({ sky: "heavy", event: "floodedForest", streak: { kind: "flooding", days: 3 } }, "canoe").includes("exp-scene-ford"));
+  // Con libélulas no hay paludismo ni donde siempre lo hay.
+  assert.equal(D.dawnMalaria([ana], "swamp").length, 1);
+  assert.equal(D.dawnMalaria([ana], "swamp", { none: true }).length, 0);
+}
+
 console.log("WEATHER_SCENES_OK");

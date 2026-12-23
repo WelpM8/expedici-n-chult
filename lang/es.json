@@ -179,7 +179,21 @@
         "cicadaSong": "Cigarras",
         "cloudSea": "Vista desde lo alto",
         "saltWind": "Viento salobre",
-        "washedAir": "Aire limpio"
+        "washedAir": "Aire limpio",
+        "riverBore": "Ola del río",
+        "hailstorm": "Granizada",
+        "thermals": "Columnas de aire",
+        "antMarch": "Hormigas guerreras",
+        "floodedForest": "Selva anegada",
+        "graveChill": "Frío de tumba",
+        "turtleNight": "Desove de tortugas",
+        "redTide": "Marea roja",
+        "mushroomFlush": "Brote de setas",
+        "butterflyRiver": "Río de mariposas",
+        "darkNoon": "Mediodía negro",
+        "boilingGround": "Suelo que hierve",
+        "volcanoGlow": "Resplandor del volcán",
+        "dragonflies": "Libélulas"
       }
     },
     "Weather": {
@@ -258,7 +272,23 @@
         "cloudSea": "La niebla se ha quedado abajo. Desde la altura, la selva es un mar blanco del que asoman, como islas, las cimas y las torres de las ruinas.",
         "saltWind": "Sopla del mar un viento caliente que deja sal en los labios, en las correas y en el filo de las armas.",
         "quietRain": "Llueve despacio, sin viento, una lluvia tibia que apenas suena. Por una vez, caminar bajo ella es casi un descanso.",
-        "washedAir": "La tormenta se ha llevado el bochorno. El aire está limpio, cada hoja brilla y se ven montañas que ayer no existían."
+        "washedAir": "La tormenta se ha llevado el bochorno. El aire está limpio, cada hoja brilla y se ven montañas que ayer no existían.",
+        "riverBore": "La corriente se detiene, duda y echa a andar al revés. Un rumor crece desde el mar y una ola parda, de orilla a orilla, sube el río arrancando ramas.",
+        "hailstorm": "El aire se enfría de golpe. La primera piedra de hielo rebota en una roca con un chasquido; la segunda es del tamaño de un huevo.",
+        "thermals": "El suelo devuelve el calor en columnas que hacen temblar el horizonte. Muy arriba, una docena de alas de cuero gira despacio sin batir ni una vez.",
+        "antMarch": "Primero pasan los insectos, luego las ranas, luego un roedor que ni vuelve la cabeza. Detrás, el suelo se vuelve negro y crepita como lluvia fina.",
+        "floodedForest": "El sendero entra en el agua y no vuelve a salir. Los troncos se alzan de un espejo pardo, y entre las raíces nadan peces donde ayer había helechos.",
+        "desertDust": "El viento del norte ha cruzado el Mar Brillante con el desierto a cuestas. El sol es una moneda pálida y todo cruje entre los dientes.",
+        "graveChill": "El calor se retira como si alguien hubiera abierto una puerta. No canta nada. El aliento sale blanco, y huele a tierra removida.",
+        "turtleNight": "Al caer el sol, la arena empieza a moverse. Decenas de caparazones, grandes como escudos, suben de la orilla con una paciencia antigua.",
+        "redTide": "El mar ha amanecido del color del óxido. Hay peces panza arriba en la orilla y ni una sola ave los toca.",
+        "saintElmo": "El vello se eriza. En la punta de una lanza nace una llama azul y silenciosa, luego otra en la siguiente, y nadie se atreve a hablar.",
+        "mushroomFlush": "Tras la lluvia, los troncos caídos se han cubierto de sombreros: naranjas, violetas, de un blanco que parece brillar. Ayer no había ninguno.",
+        "butterflyRiver": "Una cinta azul cruza entre los árboles a la altura de los ojos. Son mariposas, miles, y todas siguen el mismo camino.",
+        "darkNoon": "Las nubes se cierran sobre las copas y la selva se apaga. Es mediodía, y las ranas de la noche empiezan a cantar.",
+        "boilingGround": "El barro burbujea en charcos grises que huelen a huevo podrido. De una grieta sale un silbido que sube, sube, y se corta.",
+        "volcanoGlow": "Cuando oscurece, una de las montañas no lo hace. Un hilo rojo baja por su ladera y tiñe la panza de las nubes.",
+        "dragonflies": "El aire sobre el agua se llena de destellos verdes y azules. Son libélulas, y por primera vez en días nadie se da una palmada en el cuello."
       },
       "Effect": {
         "ranged": "Armas a distancia: alcance a la mitad.",
@@ -334,7 +364,23 @@
         "cloudSea": "Mar de nubes: orientación −4 CD y vigías de día +2. Desde lo alto se puede elegir un camino mejor.",
         "saltWind": "Viento salobre: +1 galón de agua, encontrar agua +2 CD y desgaste de equipo.",
         "quietRain": "Lluvia mansa: −1 galón de agua hoy (mín. 1) y hierbas −2 CD.",
-        "washedAir": "Aire limpio tras la tormenta: orientación −2 CD y vigías de día +2."
+        "washedAir": "Aire limpio tras la tormenta: orientación −2 CD y vigías de día +2.",
+        "riverBore": "Ola que remonta el río: en canoa, +1 hex si se cabalga; pesca +2 CD y vigías de día −2. Puede volcar la carga.",
+        "hailstorm": "Granizada: forrajeo +2 CD y vigías de día −2; el hielo recogido ahorra 1 galón de agua (mín. 1). Las piedras grandes hieren.",
+        "thermals": "Columnas de aire caliente: orientación −2 CD y vigías de día +2. Donde los reptiles voladores giran, suele haber agua.",
+        "antMarch": "Hormigas guerreras: los animales huyen delante de ellas (caza −2 CD), forrajeo +2 CD y vigías de noche −2. Si llegan a los víveres, se los llevan.",
+        "floodedForest": "Selva anegada: a pie, el agua frena como el barro; en canoa, +1 hex entre los árboles; pesca −2 CD y sanguijuelas al cenar para quien la vadea.",
+        "desertDust": "Polvo de Calimshan: calima (orientación y caza +2 CD, vigías de día −5) y +1 galón de agua. La lluvia lo limpia.",
+        "graveChill": "Frío de tumba: −1 galón de agua (mín. 1), caza +3 CD y vigías de noche −3. Algo sin descanso anda cerca; una plegaria puede apaciguarlo, o despertarlo.",
+        "turtleNight": "Desove de las tortugas: forrajeo −3 CD, y la playa guarda huevos para quien sepa cuáles tomar.",
+        "redTide": "Marea roja: pesca +5 CD; de noche, las olas brillan (vigías de noche +2).",
+        "saintElmo": "Fuego de las puntas: una llama azul que no quema alumbra el campamento (vigías de noche +5). Quien la entienda se lleva algo de ella.",
+        "mushroomFlush": "Brote de setas: forrajeo −3 CD y hierbas −2 CD. Las hay para llenar un saco, y las hay que envenenan.",
+        "butterflyRiver": "Río de mariposas: vuelan sobre los arroyos (encontrar agua −3 CD) y vigías de día +2.",
+        "darkNoon": "Mediodía negro: orientación +2 CD y vigías de día −5; los animales nocturnos salen (caza −2 CD). La oscuridad pesa en el ánimo.",
+        "boilingGround": "Suelo que hierve: encontrar agua +3 CD. Un chorro de vapor puede alcanzar a alguien; mañana quizá tiemble la tierra.",
+        "volcanoGlow": "Resplandor del volcán: un faro rojo en el horizonte (orientación −2 CD) y vigías de noche +3. Mañana puede caer ceniza.",
+        "dragonflies": "Nube de libélulas: devoran a los mosquitos (esta noche no hay riesgo de paludismo) y pesca −2 CD."
       },
       "Event": {
         "monsoon": "Viento de monzón",
@@ -392,7 +438,23 @@
         "cloudSea": "Mar de nubes",
         "saltWind": "Viento salobre",
         "quietRain": "Lluvia mansa",
-        "washedAir": "Aire recién lavado"
+        "washedAir": "Aire recién lavado",
+        "riverBore": "Ola que remonta el río",
+        "hailstorm": "Granizada",
+        "thermals": "Columnas de aire caliente",
+        "antMarch": "Marcha de hormigas guerreras",
+        "floodedForest": "Selva anegada",
+        "desertDust": "Polvo de Calimshan",
+        "graveChill": "Frío de tumba",
+        "turtleNight": "Desove de las tortugas",
+        "redTide": "Marea roja",
+        "saintElmo": "Fuego de las puntas",
+        "mushroomFlush": "Brote de setas",
+        "butterflyRiver": "Río de mariposas",
+        "darkNoon": "Mediodía negro",
+        "boilingGround": "Suelo que hierve",
+        "volcanoGlow": "Resplandor del volcán",
+        "dragonflies": "Nube de libélulas"
       },
       "Shift": {
         "fogClears": "Cambio por la tarde: la niebla se disipa y mejora la visibilidad.",
@@ -436,7 +498,7 @@
       },
       "StreakEffect": {
         "flooding": "Inundación ({n} días de lluvia fuerte): −2 a la CD de encontrar agua, +2 a la de pescar (agua turbia).",
-        "drought": "Sequía ({n} días despejados con calor): +2 a la CD de encontrar agua y +1 galón de agua por personaje."
+        "drought": "Sequía ({n} días secos): +2 a la CD de encontrar agua y +1 galón de agua por personaje."
       },
       "Slog": {
         "Title": "Barro en el camino",
@@ -534,7 +596,9 @@
       "Scene": {
         "Damage": "{n} de daño {type}",
         "Type": {
-          "bludgeoning": "contundente"
+          "bludgeoning": "contundente",
+          "poison": "veneno",
+          "fire": "fuego"
         },
         "HexMore": "Hoy pueden avanzar {n} hex más.",
         "HexLess": "Hoy avanzan {n} hex menos.",
@@ -566,8 +630,7 @@
           "Button": "Las voces de la niebla",
           "Ok": "Una voz llama a {name} por su nombre. No responde, y la voz se cansa.",
           "Fail": "{name} contesta a la niebla. Lo que le dicen no lo cuenta, pero ya no deja de mirar atrás.",
-          "Effect": "Inquietud: las voces de la niebla",
-          "EffectDesc": "Desventaja en las pruebas de Sabiduría (Percepción) y Sabiduría (Perspicacia) hasta terminar un descanso largo."
+          "Effect": "Inquietud: las voces de la niebla"
         },
         "tracks": {
           "Button": "Seguir a la manada",
@@ -593,6 +656,80 @@
           "Button": "Esquivar la tromba",
           "Ok": "{name} clava la pala y saca las canoas del remolino a fuerza de brazos.",
           "Fail": "La tromba alcanza a las canoas. {name} las endereza, pero la corriente se lleva parte de la carga."
+        },
+        "UnsettledDesc": "Desventaja en las pruebas de Sabiduría (Percepción) y Sabiduría (Perspicacia) hasta terminar un descanso largo.",
+        "Inspired": "gana inspiración",
+        "mirage": {
+          "Button": "Cruzar el espejismo",
+          "Ok": "{name} se fía de las sombras y no de los ojos: el lago nunca estuvo ahí.",
+          "Fail": "{name} guía hacia un lago que retrocede a cada paso. Al anochecer, era arena."
+        },
+        "dew": {
+          "Button": "Recoger el rocío",
+          "Ok": "{name} tiende lonas y capas antes del alba y las escurre en los odres.",
+          "Fail": "Cuando {name} saca las lonas, el sol ya se ha bebido el rocío."
+        },
+        "squall": {
+          "Button": "Aguantar la galerna",
+          "Ok": "{name} pone la proa a la ola y no la suelta hasta que el viento se cansa.",
+          "Fail": "Una ola barre la canoa de {name} y se lleva parte de los víveres."
+        },
+        "bore": {
+          "Button": "Cabalgar la ola",
+          "Ok": "{name} rema con la ola en vez de contra ella, y el río empuja hacia arriba.",
+          "Fail": "La ola alcanza de costado la canoa de {name} y la deja cruzada entre las ramas, medio vacía."
+        },
+        "hail": {
+          "Button": "Piedras de hielo",
+          "Ok": "{name} se cubre con el escudo, la mochila, lo que haya.",
+          "Fail": "El hielo alcanza a {name} en campo abierto."
+        },
+        "thermals": {
+          "Button": "Seguir a los que planean",
+          "Ok": "{name} mira dónde bajan a beber y encuentra una poza limpia entre las rocas.",
+          "Fail": "{name} los sigue con la vista hasta que el resplandor los borra."
+        },
+        "ants": {
+          "Button": "Apartarse de la columna",
+          "Ok": "{name} traza un círculo de ceniza alrededor de los víveres, y el río negro lo rodea.",
+          "Fail": "Cuando {name} da la voz, las hormigas ya están dentro de los sacos."
+        },
+        "ford": {
+          "Button": "Vadear lo hondo",
+          "Ok": "{name} cruza con el agua al pecho y el fardo sobre la cabeza.",
+          "Fail": "{name} pierde pie y el fardo se va flotando entre los troncos."
+        },
+        "grave": {
+          "Button": "Decir unas palabras",
+          "Ok": "{name} encuentra las palabras justas para unos muertos que nadie enterró. El calor vuelve despacio.",
+          "Fail": "{name} reza a la oscuridad y la oscuridad, por un momento, presta atención.",
+          "Effect": "Inquietud: frío de tumba"
+        },
+        "turtles": {
+          "Button": "Buscar nidos",
+          "Ok": "{name} sabe qué nidos tomar y cuáles dejar para que haya tortugas el año que viene.",
+          "Fail": "{name} cava en media docena de sitios. Las tortugas no se inmutan."
+        },
+        "elmo": {
+          "Button": "Acercar la mano",
+          "Ok": "{name} deja que la llama azul le recorra los dedos y entiende, por un instante, lo que dice.",
+          "Fail": "{name} acerca la mano y la llama se apaga con un suspiro."
+        },
+        "mushrooms": {
+          "Button": "Llenar un saco",
+          "Ok": "{name} aparta las malas a la primera y vuelve con el saco lleno.",
+          "Fail": "{name} prueba una para asegurarse. Era de las otras."
+        },
+        "darkNoon": {
+          "Button": "La oscuridad aprieta",
+          "Ok": "{name} canturrea algo de casa y sigue andando.",
+          "Fail": "{name} jura que algo camina a su lado desde que se fue la luz.",
+          "Effect": "Inquietud: el mediodía negro"
+        },
+        "geyser": {
+          "Button": "Un chorro de vapor",
+          "Ok": "{name} oye el silbido y salta a tiempo de lo peor.",
+          "Fail": "El suelo escupe agua hirviendo bajo los pies de {name}."
         }
       }
     },
@@ -1721,7 +1858,35 @@
       "SlotClear": "sin encuentro ({roll} contra {target}+)",
       "NoToken": "{name} no tiene ficha en este mapa.",
       "HiddenNote": "HUD de la expedición oculto. Pulsa el mismo atajo (Alt+H por defecto) para volver a verlo.",
-      "ToggleMarch": "Abrir / cerrar marcha de hoy"
+      "ToggleMarch": "Abrir / cerrar marcha de hoy",
+      "TodayDCs": "CD de hoy",
+      "Disadvantage": "con desventaja",
+      "Shift": {
+        "afternoon": "Por la tarde: {weather}",
+        "night": "De noche: {weather}",
+        "fogClears": "se va la niebla"
+      },
+      "Alert": {
+        "storm": "Tormenta: seguir o refugiarse",
+        "encounter": "Viaje parado por un encuentro",
+        "water": "Agua para menos de un día",
+        "food": "Comida para menos de un día",
+        "exhausted": "Al límite del cansancio: {names}"
+      },
+      "Impact": {
+        "water": "Agua por persona hoy: {n} galones",
+        "mud": "Barro: 1 hex menos, salvo que el orientador supere Supervivencia",
+        "current": "Corriente a favor: +{n} hex en canoa",
+        "watchDay": "Vigías de día: {n}",
+        "watchNight": "Vigías de noche: {n}",
+        "smoke": "Humo o ceniza: a ritmo rápido, salvación de Constitución o cansancio",
+        "mosquitoes": "Mosquitos en cualquier zona: paludismo al amanecer sin repelente",
+        "noMosquitoes": "Sin mosquitos: esta noche no hay riesgo de paludismo",
+        "contagion": "Riesgo de contagio en la cena",
+        "rainRaw": "El agua de lluvia no se puede beber sin hervir",
+        "gear": "El equipo se desgasta",
+        "stormTomorrow": "Mañana estallará una tormenta"
+      }
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult",

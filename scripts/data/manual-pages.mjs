@@ -116,7 +116,7 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["weather", "El clima vivo", PAGE(
-    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["56 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
+    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["72 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
     + H2("fa-solid fa-dice-d20", "Sucesos del día")
     + P(`Un día de cada tres, más o menos, sale un suceso según el cielo, la zona y la temperatura. No se repiten los de los últimos tres días y, tras un día de los duros, los duros salen la mitad. Todo lo que hacen va tras el interruptor ${B("Efectos tácticos del clima")} de las Reglas. Con ${B("Picadora de carne")}, +2 a las CD del barro, del humo y del árbol caído.`)
     + T(["Suceso", "Cuándo", "Qué hace"], [
@@ -129,7 +129,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Miasma del pantano"), "Niebla en el pantano", "Fiebre de la bruma azul a todos en la cena."],
       [B("Ceniza volcánica"), "Despejado o llovizna en montaña, yermo o ruinas", "Calima (orientación y caza +2, vigías −5 de día); a ritmo rápido, CON CD 11 o cansancio; la lluvia recogida es agua sin hervir."],
       [B("Bruma de vapor"), "Llovizna con calor", "Calima."],
-      [B("Incendio en la selva"), "Despejado y calor con racha de sequía", "Calima y humo a ritmo rápido; los animales que huyen compensan la caza."],
+      [B("Incendio en la selva"), "Despejado con racha de sequía, en selva o pradera", "Calima y humo a ritmo rápido; los animales que huyen compensan la caza."],
       [B("Bochorno"), "Calor", "Salvación de calor y +1 galón de agua por persona."],
       [B("Espejismo"), "Despejado y calor en costa, pradera, yermo o montaña", "+2 a orientación y a encontrar agua."],
       [B("Noche despejada"), "Despejado", "Vigías nocturnos +5; mañana, orientación −2."],
@@ -146,25 +146,48 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Mar de nubes"), "Despejado o llovizna en montaña o colinas", "Orientación −4, vigías de día +2. Botón: buscar camino desde lo alto (Percepción CD 12: +1 hex)."],
       [B("Viento salobre"), "Calor en costa u océano", "+1 galón de agua, encontrar agua +2, desgaste de equipo."],
       [B("Lluvia mansa"), "Llovizna sin calor ni niebla", "−1 galón de agua, hierbas −2."],
-      [B("Aire recién lavado"), "Despejado o llovizna tras tormenta o lluvia intensa", "Orientación −2, vigías de día +2."]
+      [B("Aire recién lavado"), "Despejado o llovizna tras tormenta o lluvia intensa", "Orientación −2, vigías de día +2."],
+      [B("Ola que remonta el río"), "Río o costa, sin tormenta", "Pesca +2, vigías de día −2; en canoa, +1 hex. En canoa, botón: cabalgarla (Atletismo CD 14 o −1 hex y 2d6 lb de comida)."],
+      [B("Granizada"), "Lluvia intensa o tormenta en montaña, colinas o pradera", "Forrajeo +2, vigías de día −2, −1 galón de agua. Botón: piedras de hielo (Destreza CD 13, 2d6 contundente, mitad si la supera). Mañana puede quedar aire limpio."],
+      [B("Columnas de aire caliente"), "Despejado y calor en montaña, colinas, costa, pradera o yermo", "Orientación −2, vigías de día +2. Botón: seguir a los que planean (Naturaleza CD 12: 2d6 galones)."],
+      [B("Marcha de hormigas guerreras"), "Despejado o llovizna en selva", "Caza −2, forrajeo +2, vigías de noche −2. Botón: apartarse (Supervivencia CD 13 o −2d6 lb de comida)."],
+      [B("Selva anegada"), "Lluvia en selva o pantano con racha de inundación", "A pie, barro y sanguijuelas en la cena; en canoa, +1 hex. Pesca −2. A pie, botón: vadear lo hondo (Atletismo CD 12 de uno al azar o −2d6 lb de comida)."],
+      [B("Polvo de Calimshan"), "Despejado en costa, océano o pradera", "Calima y +1 galón de agua. Si llueve por la tarde, se acaba."],
+      [B("Frío de tumba"), "Despejado o llovizna sin calor en ruinas, yermo, selva profunda o pantano", "Caza +3, vigías de noche −3, −1 galón de agua. Botón: decir unas palabras (Religión CD 13: inspiración; si falla, desventaja en Percepción y Perspicacia hasta el descanso largo)."],
+      [B("Desove de las tortugas"), "Despejado o llovizna en costa", "Forrajeo −3. Botón: buscar nidos (Naturaleza CD 10: 2d6 lb de comida)."],
+      [B("Marea roja"), "Calor en costa u océano", "Pesca +5, vigías de noche +2."],
+      [B("Fuego de las puntas"), "Tormenta en costa, océano, montaña, colinas o ruinas", "Vigías de noche +5. Botón: acercar la mano (Arcanos CD 13: inspiración)."],
+      [B("Brote de setas"), "Despejado o llovizna tras tormenta o lluvia intensa, en selva o pantano", "Forrajeo −3, hierbas −2. Botón: llenar un saco (Naturaleza CD 13: 2d6 lb de comida; si falla, 1d6 de veneno)."],
+      [B("Río de mariposas"), "Despejado en selva, río o colinas", "Encontrar agua −3, vigías de día +2."],
+      [B("Mediodía negro"), "Lluvia intensa o tormenta en selva", "Orientación +2, caza −2, vigías de día −5. Botón: la oscuridad aprieta (Sabiduría CD 13 de uno al azar o desventaja en Percepción y Perspicacia hasta el descanso largo)."],
+      [B("Suelo que hierve"), "Montaña, yermo o ruinas", "Encontrar agua +3. Botón: un chorro de vapor (Destreza CD 13, 2d6 de fuego, mitad si la supera). Mañana puede temblar la tierra."],
+      [B("Resplandor del volcán"), "Despejado en montaña, colinas, yermo o pradera", "Orientación −2, vigías de noche +3. Mañana puede caer ceniza."],
+      [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay paludismo. Pesca −2."]
     ])
     + H2("fa-solid fa-link", "Un día trae el siguiente")
     + UL([
-      `Los ${B("relámpagos secos")} (50 %) y el ${B("viento hirviente")} (40 %) pueden acabar en ${B("incendio")}; el ${B("temblor")}, en ${B("ceniza volcánica")} (40 %); el ${B("diluvio")}, en ${B("corrimiento de barro")} (50 %); la ${B("ola de calor")}, en ${B("pozos secos")} (40 %); la ${B("floración")}, en el ${B("paso de los gigantes")} (30 %). Solo si el cielo y la zona lo permiten.`,
+      `Los ${B("relámpagos secos")} (50 %) y el ${B("viento hirviente")} (40 %) pueden acabar en ${B("incendio")}; el ${B("temblor")}, en ${B("ceniza volcánica")} (40 %); el ${B("diluvio")}, en ${B("corrimiento de barro")} (50 %); la ${B("ola de calor")}, en ${B("pozos secos")} (40 %); la ${B("floración")}, en el ${B("paso de los gigantes")} (30 %); el ${B("suelo que hierve")}, en ${B("temblor")} (40 %); el ${B("resplandor del volcán")}, en ${B("ceniza volcánica")} (30 %); la ${B("granizada")}, en ${B("aire recién lavado")} (50 %); el ${B("monzón")}, en ${B("brote de setas")} (40 %); y la ${B("selva anegada")}, en ${B("libélulas")} (40 %). Solo si el cielo y la zona lo permiten.`,
       `Si el tiempo cambia por la tarde y el suceso ya no cabe, se acaba: la lluvia apaga el incendio y las nubes tapan las estrellas.`,
       `${B("Contagios del clima:")} un suceso con varias enfermedades expone a una sola por cena, al azar, y nadie hace más de dos salvaciones de contagio en la misma cena. Con la ${B("Picadora de carne")} no hay piedad: acechan todas las del suceso y no hay tope de salvaciones.`,
-      `El ${B("socavón")}, el ${B("corrimiento de barro")} y el ${B("incendio")} también tienen botón. Perder el rumbo en la ${B("niebla espesa")} cuesta 1 hex.`
+      `El ${B("socavón")}, el ${B("corrimiento de barro")}, el ${B("incendio")}, el ${B("espejismo")}, el ${B("rocío abundante")} y, en canoa, la ${B("galerna")} también tienen botón. Perder el rumbo en la ${B("niebla espesa")} cuesta 1 hex.`
     ])
     + H2("fa-solid fa-clock-rotate-left", "Ayer, rachas y cambio de tiempo")
     + UL([
       `${B("Tras la tormenta:")} si ayer hubo tormenta o monzón, huellas frescas (−2 a cazar). ${B("Rumbo por las estrellas:")} tras una noche despejada, −2 a orientar.`,
-      `${B("Inundación")} (3 días de lluvia intensa o tormenta, contando hoy): −2 a encontrar agua y +2 a pescar. ${B("Sequía")} (3 días despejados con calor): +2 a encontrar agua y +1 galón por persona. Salen como ficha en el HUD.`,
+      `${B("Inundación")} (3 días de lluvia intensa o tormenta, contando hoy): −2 a encontrar agua y +2 a pescar. ${B("Sequía")} (3 días secos: despejados, o de llovizna con calor): +2 a encontrar agua y +1 galón por persona. Tras un día seco, el calor aprieta: la temperatura se tira con ventaja. En una racha, los sucesos propios de ella (incendio, viento hirviente, diluvio, selva anegada) pesan el triple.`,
       `${B("Cambio de tiempo:")} el de la tarde llega al acampar (el campamento usa ya el tiempo nuevo para fuego, refugio, recolectores y caza); el de la noche, al resolver el campamento. Con una ${B("turbonada")}, quien no tenga el refugio logrado ni ${B("Pequeña choza de Leomund")} hace la prueba de tormenta.`
+    ])
+    + H2("fa-solid fa-table-cells-large", "Leerlo en el HUD")
+    + UL([
+      `Bajo el día, un ${B("hilo de cuatro tramos")} (amanecer, viaje, campamento y noche) marca el momento.`,
+      `El bloque del ${B("cielo")} dice el tiempo y el suceso; debajo, ${B("lo que le hace al viaje")}: agua por persona, barro o corriente, vigías, mosquitos, contagio, desgaste… Al pasar el ratón, cada icono se explica. Si la tarjeta del clima es solo para el DJ, los jugadores ven el cielo y el suceso, nada más.`,
+      `Las ${B("CD de hoy")} (solo el DJ) salen en ámbar si el día las sube y en verde si las baja; al pasar el ratón dicen de qué vienen. La flecha doble es desventaja.`,
+      `Plegado, deja a la vista el cielo y los ${B("avisos")}: viaje parado, agua o comida para menos de un día y quien tiene 4 niveles de cansancio o más.`
     ])
     + H2("fa-solid fa-binoculars", "Pronóstico")
     + P(`Al llegar la noche se tira en secreto el clima de mañana. Con ${btn("Leer el cielo")} (Panel o HUD, una vez por noche), el mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13: si sale, la tarjeta dice el cielo de mañana y todos ven la ficha ${B("Mañana")} en el HUD. El DJ la ve siempre, marcada si nadie la ha leído. Al amanecer el clima es el pronosticado (si empiezan en la misma zona).`)
     + CALLOUT("tip", "fa-solid fa-leaf", "Herbolario", P(`La humedad y las esporas facilitan el forrajeo de hierbas y el calor extremo lo dificulta, también en el Herbolario de ${B("Armería y Botica Ampliadas")}.`))
-    + CALLOUT("warn", "fa-solid fa-bolt", "56 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("56 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
+    + CALLOUT("warn", "fa-solid fa-bolt", "72 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("72 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
   ["camp", "La ventana del campamento", PAGE(
@@ -403,11 +426,11 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("tip", "fa-solid fa-mortar-pestle", "Integración con Heridas Graves y Armas Ampliadas", P(`Los veinte remedios están disponibles en el compendio de ${B("Expedición por Chult")}, en el módulo ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")} y dentro del generador de botín y alijos de la jungla.`))
   )],
 
-  ["gear", "Equipo de expedición (22)", PAGE(
+  ["gear", "Equipo de expedición (26)", PAGE(
     HERO(
       "fa-solid fa-backpack",
       "Equipo de refugio y supervivencia en la jungla",
-      "Veintidós objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
+      "Veintiséis objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
       ["26 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
     )
     + H2("fa-solid fa-screwdriver-wrench", "Durabilidad y consumo automático")

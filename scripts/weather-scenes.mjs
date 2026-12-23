@@ -2,8 +2,10 @@
  * Escenas del clima (1.50.74): una grieta tras el temblor, un socavón, la manada que abre camino… Un botón del DJ en la
  * tarjeta del día tira por quien toque y aplica lo que pase. Los datos están en `SCENES` (data/weather-events.mjs).
  */
+import { giveInspiration } from "./compat.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { SCENES } from "./data/weather-events.mjs";
+import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
 import { getState, updateState } from "./state.mjs";
 import { changeReserve } from "./supplies.mjs";
@@ -40,14 +42,14 @@ function pickActor(scene, rand) {
 }
 
 /** Inquietud hasta el próximo descanso largo: desventaja en Percepción y Perspicacia. */
-async function unsettle(actor) {
+async function unsettle(actor, key) {
   if ((actor.effects ?? []).some(e => !e.disabled && e.flags?.[MODULE_ID]?.sporeNightmare)) return;
-  const changes = ["prc", "ins"].flatMap(sk => ["ac5e", "midi-qol"].map(m => ({ key: `flags.${m}.disadvantage.skill.${sk}`, type: "override", value: "1" })));
+  const changes = ["prc", "ins"].flatMap(sk => rollMode(`skill:${sk}`, "dis"));
   let inSystem = false;
   try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
   await actor.createEmbeddedDocuments?.("ActiveEffect", [{
-    name: loc("Weather.Scene.whispers.Effect"), img: "icons/svg/terror.svg", origin: `${MODULE_ID}.weather`,
-    description: `<p>${loc("Weather.Scene.whispers.EffectDesc")}</p>`,
+    name: loc(`Weather.Scene.${key}.Effect`), img: "icons/svg/terror.svg", origin: `${MODULE_ID}.weather`,
+    description: `<p>${loc("Weather.Scene.UnsettledDesc")}</p>`,
     ...(inSystem ? { system: { changes } } : { changes }),
     // La misma marca que las pesadillas de las esporas: se va con el descanso largo.
     flags: { [MODULE_ID]: { sporeNightmare: true } }
@@ -83,7 +85,8 @@ export async function resolveScene(key, { rand = Math.random } = {}) {
     await changeReserve({ [res]: less ? -n : n });
     notes.push(loc(`Weather.Scene.${less ? "Lose" : "Gain"}.${res}`, { n }));
   }
-  if (what.effect) { await unsettle(actor); notes.push(loc("Weather.Scene.Unsettled")); }
+  if (what.effect) { await unsettle(actor, key); notes.push(loc("Weather.Scene.Unsettled")); }
+  if (what.inspire && await giveInspiration(actor)) notes.push(loc("Weather.Scene.Inspired"));
   const text = loc(`Weather.Scene.${key}.${ok ? "Ok" : "Fail"}`, { name: actor.name });
   return { key, ok, total, dc, actor, text: `${text} (${total} / ${loc("Gear.DC", { n: dc })})${notes.length ? ` · ${notes.join(" · ")}` : ""}` };
 }

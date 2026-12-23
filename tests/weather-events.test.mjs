@@ -155,4 +155,29 @@ assert.notEqual(E.rollWeatherEvent({ sky: "storm", zone: "ocean", recent: ["mons
 assert.equal(E.rollFollowUp("dryLightning", { sky: "clear", temp: "hot", zone: "jungle" }, () => 0.1), "wildfire");
 assert.equal(E.rollFollowUp("dryLightning", { sky: "heavy", zone: "jungle" }, () => 0.1), null, "con lluvia no arde");
 assert.equal(E.rollFollowUp("rainbow", { sky: "clear", zone: "jungle" }, () => 0), null);
+// 9. 1.50.77: dieciséis sucesos más.
+{
+  assert.equal(E.WEATHER_EVENTS.length, 72); assert.equal(Object.keys(E.SCENES).length, 23);
+  assert.ok(can("floodedForest", { sky: "heavy", zone: "jungle", streak: "flooding" }) && !can("floodedForest", { sky: "heavy", zone: "jungle" }));
+  assert.ok(can("mushroomFlush", { sky: "clear", zone: "jungle", after: "storm" }) && !can("mushroomFlush", { sky: "clear", zone: "jungle" }));
+  assert.ok(can("saintElmo", { sky: "storm", zone: "ocean" }) && !can("saintElmo", { sky: "heavy", zone: "ocean" }));
+  assert.equal(mods({ sky: "clear", event: "dragonflies" }).noMosquitoes, true);
+  assert.deepEqual(mods({ sky: "clear", event: "desertDust" }).nav, [{ key: "haze", value: 2 }]);
+  assert.equal(mods({ sky: "clear", event: "desertDust" }).smoke, false, "el polvo no es humo");
+  assert.deepEqual(weatherDistance(2, { means: "foot", mods: mods({ sky: "heavy", event: "floodedForest" }), total: 5, dc: 13 }).hexes, 1);
+  assert.equal(weatherDistance(2, { means: "canoe", mods: mods({ sky: "heavy", event: "riverBore" }) }).hexes, 3);
+  // Lo que trae el día siguiente cabe siempre con algún cielo, y no arrastra a sí mismo.
+  for (const [from, [to]] of Object.entries(E.FOLLOW_UPS)) { assert.ok(E.EVENTS[from] && E.EVENTS[to], `${from} → ${to}`); assert.notEqual(from, to); }
+  assert.equal(E.rollFollowUp("monsoon", { sky: "clear", zone: "jungle", after: "heavy" }, () => 0.1), "mushroomFlush");
+  assert.ok(E.eventEnds("desertDust", { sky: "light", temp: "hot", zone: "coast" }), "la lluvia limpia el polvo");
+  // Una llovizna que el calor seca cuenta como día seco: con solo cielo despejado y calor, la sequía no llegaba nunca.
+  const { computeWeatherStreak, isDryDay } = await imp("weather.mjs");
+  assert.ok(isDryDay({ sky: "clear", temp: "humid" }) && isDryDay({ sky: "light", temp: "hot" }) && !isDryDay({ sky: "light", temp: "humid" }) && !isDryDay({ sky: "heavy" }) && !isDryDay(null));
+  assert.equal(computeWeatherStreak([{ sky: "light", temp: "hot" }, { sky: "clear", temp: "humid" }, { sky: "light", temp: "scorching" }]).kind, "drought");
+  assert.equal(computeWeatherStreak([{ sky: "clear" }, { sky: "light", temp: "humid" }, { sky: "clear" }]).kind, null);
+  assert.ok(can("wildfire", { sky: "clear", zone: "jungle", streak: "drought" }) && !can("wildfire", { sky: "light", temp: "hot", zone: "jungle", streak: "drought" }));
+  // En ninguna zona faltan sucesos buenos: con cielo tranquilo siempre puede salir alguno.
+  for (const zone of ["coast", "lake", "river", "grassland", "hill", "coastalJungle", "jungle", "deepJungle", "swamp", "mountain", "wasteland", "ruins", "ocean"])
+    assert.ok(E.WEATHER_EVENTS.some(k => E.EVENTS[k].tone === "jade" && can(k, { sky: "clear", temp: "hot", zone })), zone);
+}
 console.log("weather-events OK");

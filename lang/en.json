@@ -179,7 +179,21 @@
         "cicadaSong": "Cicadas",
         "cloudSea": "View from above",
         "saltWind": "Salt wind",
-        "washedAir": "Clean air"
+        "washedAir": "Clean air",
+        "riverBore": "River bore",
+        "hailstorm": "Hailstorm",
+        "thermals": "Thermals",
+        "antMarch": "Army ants",
+        "floodedForest": "Drowned forest",
+        "graveChill": "Grave chill",
+        "turtleNight": "Turtle nesting",
+        "redTide": "Red tide",
+        "mushroomFlush": "Mushroom flush",
+        "butterflyRiver": "River of butterflies",
+        "darkNoon": "Black noon",
+        "boilingGround": "Boiling ground",
+        "volcanoGlow": "Volcano glow",
+        "dragonflies": "Dragonflies"
       }
     },
     "Weather": {
@@ -258,7 +272,23 @@
         "cloudSea": "The fog has stayed below. From up here the jungle is a white sea, with peaks and the towers of ruins rising from it like islands.",
         "saltWind": "A hot wind blows from the sea, leaving salt on lips, on straps, and on the edges of weapons.",
         "quietRain": "It rains slowly, without wind, a warm rain that barely makes a sound. For once, walking under it is almost a rest.",
-        "washedAir": "The storm has carried off the mugginess. The air is clean, every leaf shines, and there are mountains that didn't exist yesterday."
+        "washedAir": "The storm has carried off the mugginess. The air is clean, every leaf shines, and there are mountains that didn't exist yesterday.",
+        "riverBore": "The current stops, hesitates, and starts to run backward. A murmur swells from the sea, and a brown wave, bank to bank, climbs the river tearing branches loose.",
+        "hailstorm": "The air turns cold all at once. The first hailstone cracks off a rock; the second is the size of an egg.",
+        "thermals": "The ground gives its heat back in columns that make the horizon tremble. High above, a dozen leathery wings wheel slowly without a single beat.",
+        "antMarch": "First come the insects, then the frogs, then a rodent that doesn't even look at you. Behind them, the ground turns black and crackles like fine rain.",
+        "floodedForest": "The trail walks into the water and doesn't come out. Trunks rise from a brown mirror, and fish swim among the roots where yesterday there were ferns.",
+        "desertDust": "The north wind has crossed the Shining Sea with the desert on its back. The sun is a pale coin, and everything crunches between the teeth.",
+        "graveChill": "The heat withdraws as if someone had opened a door. Nothing sings. Your breath comes out white, and there is a smell of turned earth.",
+        "turtleNight": "As the sun goes down, the sand begins to move. Dozens of shells, big as shields, climb from the shore with ancient patience.",
+        "redTide": "The sea has woken the color of rust. Fish lie belly-up along the shore, and not one bird touches them.",
+        "saintElmo": "Hair stands on end. A silent blue flame is born on the tip of a spear, then another on the next, and nobody dares to speak.",
+        "mushroomFlush": "After the rain, the fallen trunks are covered in caps: orange, violet, a white that seems to shine. Yesterday there were none.",
+        "butterflyRiver": "A blue ribbon crosses between the trees at eye level. They are butterflies, thousands of them, all following the same road.",
+        "darkNoon": "The clouds close over the canopy and the jungle goes out like a lamp. It is noon, and the night frogs begin to sing.",
+        "boilingGround": "Mud bubbles in gray pools that smell of rotten eggs. From a crack comes a whistle that climbs, climbs, and stops short.",
+        "volcanoGlow": "When night falls, one of the mountains stays lit. A red thread runs down its slope and stains the bellies of the clouds.",
+        "dragonflies": "The air above the water fills with flashes of green and blue. They are dragonflies, and for the first time in days nobody slaps their own neck."
       },
       "Effect": {
         "ranged": "Ranged weapons: range halved.",
@@ -334,7 +364,23 @@
         "cloudSea": "Sea of clouds: navigation −4 DC and daytime watch +2. From up high, a better path can be chosen.",
         "saltWind": "Salt wind: +1 gallon of water, finding water +2 DC, and gear wear.",
         "quietRain": "Gentle rain: −1 gallon of water today (min. 1) and herbs −2 DC.",
-        "washedAir": "Clean air after the storm: navigation −2 DC and daytime watch +2."
+        "washedAir": "Clean air after the storm: navigation −2 DC and daytime watch +2.",
+        "riverBore": "Bore running upriver: by canoe, +1 hex if it is ridden; fishing +2 DC and daytime watch −2. It can tip the cargo out.",
+        "hailstorm": "Hailstorm: forage +2 DC and daytime watch −2; gathered ice saves 1 gallon of water (min. 1). The big stones hurt.",
+        "thermals": "Rising thermals: navigation −2 DC and daytime watch +2. Where the flying reptiles circle, there is usually water.",
+        "antMarch": "Army ants: animals flee before them (hunt −2 DC), forage +2 DC, and night watch −2. If they reach the food, they carry it off.",
+        "floodedForest": "Drowned forest: on foot, the water slows you like mud; by canoe, +1 hex among the trees; fishing −2 DC and throat leeches at supper for those who wade.",
+        "desertDust": "Calimshan dust: haze (navigation and hunt +2 DC, daytime watch −5) and +1 gallon of water. Rain clears it.",
+        "graveChill": "Grave chill: −1 gallon of water (min. 1), hunt +3 DC, and night watch −3. Something restless is near; a prayer may soothe it, or wake it.",
+        "turtleNight": "Turtle nesting: forage −3 DC, and the beach holds eggs for those who know which to take.",
+        "redTide": "Red tide: fishing +5 DC; at night, the waves glow (night watch +2).",
+        "saintElmo": "Corposant: a blue flame that doesn't burn lights the camp (night watch +5). Whoever understands it carries some of it away.",
+        "mushroomFlush": "Mushroom flush: forage −3 DC and herbs −2 DC. There are enough to fill a sack, and some are poisonous.",
+        "butterflyRiver": "River of butterflies: they fly above the streams (finding water −3 DC), and daytime watch +2.",
+        "darkNoon": "Black noon: navigation +2 DC and daytime watch −5; nocturnal animals come out (hunt −2 DC). The darkness weighs on the spirit.",
+        "boilingGround": "Boiling ground: finding water +3 DC. A jet of steam may catch someone; tomorrow the earth may shake.",
+        "volcanoGlow": "Volcano glow: a red beacon on the horizon (navigation −2 DC) and night watch +3. Ash may fall tomorrow.",
+        "dragonflies": "Cloud of dragonflies: they devour the mosquitoes (no malaria risk tonight), and fishing −2 DC."
       },
       "Event": {
         "monsoon": "Monsoon Winds",
@@ -392,7 +438,23 @@
         "cloudSea": "Sea of clouds",
         "saltWind": "Salt wind",
         "quietRain": "Gentle rain",
-        "washedAir": "Freshly washed air"
+        "washedAir": "Freshly washed air",
+        "riverBore": "Bore running upriver",
+        "hailstorm": "Hailstorm",
+        "thermals": "Rising thermals",
+        "antMarch": "March of the army ants",
+        "floodedForest": "Drowned forest",
+        "desertDust": "Calimshan dust",
+        "graveChill": "Grave chill",
+        "turtleNight": "Turtle nesting",
+        "redTide": "Red tide",
+        "saintElmo": "Corposant",
+        "mushroomFlush": "Mushroom flush",
+        "butterflyRiver": "River of butterflies",
+        "darkNoon": "Black noon",
+        "boilingGround": "Boiling ground",
+        "volcanoGlow": "Volcano glow",
+        "dragonflies": "Cloud of dragonflies"
       },
       "Shift": {
         "fogClears": "Afternoon shift: the fog clears and visibility improves.",
@@ -436,7 +498,7 @@
       },
       "StreakEffect": {
         "flooding": "Flooding ({n} days of heavy rain): −2 to finding water DC, +2 to fishing DC (murky water).",
-        "drought": "Drought ({n} hot, clear days): +2 to finding water DC and +1 gallon of water per character."
+        "drought": "Drought ({n} dry days): +2 to finding water DC and +1 gallon of water per character."
       },
       "Slog": {
         "Title": "Mud on the trail",
@@ -534,7 +596,9 @@
       "Scene": {
         "Damage": "{n} {type} damage",
         "Type": {
-          "bludgeoning": "bludgeoning"
+          "bludgeoning": "bludgeoning",
+          "poison": "poison",
+          "fire": "fire"
         },
         "HexMore": "They can travel {n} more hex today.",
         "HexLess": "They travel {n} fewer hex today.",
@@ -566,8 +630,7 @@
           "Button": "The voices in the fog",
           "Ok": "A voice calls {name} by name. There is no answer, and the voice grows tired.",
           "Fail": "{name} answers the fog. What it says goes untold, but the glances over the shoulder don't stop.",
-          "Effect": "Unsettled: the voices in the fog",
-          "EffectDesc": "Disadvantage on Wisdom (Perception) and Wisdom (Insight) checks until finishing a long rest."
+          "Effect": "Unsettled: the voices in the fog"
         },
         "tracks": {
           "Button": "Follow the herd",
@@ -593,6 +656,80 @@
           "Button": "Dodge the waterspout",
           "Ok": "{name} digs in the paddle and hauls the canoes out of the swirl by sheer strength.",
           "Fail": "The waterspout catches the canoes. {name} rights them, but the current takes part of the cargo."
+        },
+        "UnsettledDesc": "Disadvantage on Wisdom (Perception) and Wisdom (Insight) checks until finishing a long rest.",
+        "Inspired": "gains inspiration",
+        "mirage": {
+          "Button": "Cross the mirage",
+          "Ok": "{name} trusts the shadows over the eyes: the lake was never there.",
+          "Fail": "{name} leads the way toward a lake that retreats with every step. By dusk, it was sand."
+        },
+        "dew": {
+          "Button": "Gather the dew",
+          "Ok": "{name} spreads tarps and cloaks before dawn and wrings them into the waterskins.",
+          "Fail": "By the time {name} brings out the tarps, the sun has already drunk the dew."
+        },
+        "squall": {
+          "Button": "Ride out the squall",
+          "Ok": "{name} points the bow into the wave and holds it there until the wind tires.",
+          "Fail": "A wave sweeps over {name}'s canoe and carries off some of the food."
+        },
+        "bore": {
+          "Button": "Ride the bore",
+          "Ok": "{name} paddles with the wave instead of against it, and the river pushes upstream.",
+          "Fail": "The wave catches {name}'s canoe broadside and leaves it wedged among the branches, half empty."
+        },
+        "hail": {
+          "Button": "Stones of ice",
+          "Ok": "{name} takes cover under a shield, a pack, whatever is at hand.",
+          "Fail": "The ice catches {name} out in the open."
+        },
+        "thermals": {
+          "Button": "Follow the gliders",
+          "Ok": "{name} watches where they come down to drink and finds a clean pool among the rocks.",
+          "Fail": "{name} follows them by eye until the glare erases them."
+        },
+        "ants": {
+          "Button": "Step out of the column's way",
+          "Ok": "{name} draws a circle of ash around the food, and the black river flows around it.",
+          "Fail": "By the time {name} shouts a warning, the ants are already inside the sacks."
+        },
+        "ford": {
+          "Button": "Wade the deep stretch",
+          "Ok": "{name} crosses chest-deep with the bundle held overhead.",
+          "Fail": "{name} loses their footing, and the bundle floats away among the trunks."
+        },
+        "grave": {
+          "Button": "Say a few words",
+          "Ok": "{name} finds the right words for dead whom nobody buried. The warmth slowly returns.",
+          "Fail": "{name} prays to the darkness, and for a moment the darkness pays attention.",
+          "Effect": "Unease: grave chill"
+        },
+        "turtles": {
+          "Button": "Look for nests",
+          "Ok": "{name} knows which nests to take and which to leave so there will be turtles next year.",
+          "Fail": "{name} digs in half a dozen places. The turtles are unmoved."
+        },
+        "elmo": {
+          "Button": "Reach out a hand",
+          "Ok": "{name} lets the blue flame run along their fingers and, for an instant, understands what it says.",
+          "Fail": "{name} reaches out, and the flame goes out with a sigh."
+        },
+        "mushrooms": {
+          "Button": "Fill a sack",
+          "Ok": "{name} sorts out the bad ones at a glance and comes back with a full sack.",
+          "Fail": "{name} tastes one to be sure. It was one of the others."
+        },
+        "darkNoon": {
+          "Button": "The dark closes in",
+          "Ok": "{name} hums something from home and keeps walking.",
+          "Fail": "{name} swears something has been walking alongside since the light went.",
+          "Effect": "Unease: the black noon"
+        },
+        "geyser": {
+          "Button": "A jet of steam",
+          "Ok": "{name} hears the whistle and jumps clear of the worst.",
+          "Fail": "The ground spits boiling water under {name}'s feet."
         }
       }
     },
@@ -1721,7 +1858,35 @@
       "SlotClear": "no encounter ({roll} vs {target}+)",
       "NoToken": "{name} has no token on this map.",
       "HiddenNote": "Expedition HUD hidden. Press the same shortcut (Alt+H by default) to show it again.",
-      "ToggleMarch": "Open / close today's march"
+      "ToggleMarch": "Open / close today's march",
+      "TodayDCs": "Today's DCs",
+      "Disadvantage": "with disadvantage",
+      "Shift": {
+        "afternoon": "Afternoon: {weather}",
+        "night": "Tonight: {weather}",
+        "fogClears": "fog clears"
+      },
+      "Alert": {
+        "storm": "Storm: press on or take shelter",
+        "encounter": "Travel halted by an encounter",
+        "water": "Less than a day of water",
+        "food": "Less than a day of food",
+        "exhausted": "Near collapse from exhaustion: {names}"
+      },
+      "Impact": {
+        "water": "Water per person today: {n} gallons",
+        "mud": "Mud: 1 hex less unless the navigator succeeds on Survival",
+        "current": "Current in your favor: +{n} hex by canoe",
+        "watchDay": "Daytime watch: {n}",
+        "watchNight": "Night watch: {n}",
+        "smoke": "Smoke or ash: at a fast pace, Constitution save or exhaustion",
+        "mosquitoes": "Mosquitoes in any zone: malaria at dawn without repellent",
+        "noMosquitoes": "No mosquitoes: no malaria risk tonight",
+        "contagion": "Risk of disease at supper",
+        "rainRaw": "Rainwater isn't safe to drink unboiled",
+        "gear": "Gear wears down",
+        "stormTomorrow": "A storm will break tomorrow"
+      }
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition",
