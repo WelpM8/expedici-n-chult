@@ -3,7 +3,7 @@
  * repelente al amanecer y el cansancio que el descanso largo no quita.
  */
 import { canLongRest, hasRepel } from "./repellent.mjs";
-import { MODULE_ID, loc } from "./constants.mjs";
+import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { DAWN_STEPS_EXTRA } from "./day.mjs";
 import { addExhaustion, isTreated, requestSaves, saveSpec } from "./saves.mjs";
 
@@ -378,12 +378,15 @@ export function exposureSaves(key, actors = members()) {
 
 const terrainNow = () => { try { return currentZone()?.terrain ?? null; } catch { return null; } };
 
+/** Salvaciones de contagio que puede hacer una persona en una cena, como mucho. */
+export const MAX_SUPPER_SAVES = 2;
+
 /**
  * Contagios de la cena: disentería (agua sin hervir en pantano o río), pie de pantano (segundo día seguido mojado a
  * pie: pantano, lluvia fuerte o tormenta) y podredumbre fúngica (acampar en ruinas). Lleva la cuenta de días mojados.
  * @returns {Promise<{actorId: string, kind: string}[]>}
  */
-export async function supperExposures({ state = getState(), list = members(), rawDrinkers = [], terrain = terrainNow() } = {}) {
+export async function supperExposures({ state = getState(), list = members(), rawDrinkers = [], terrain = terrainNow(), rand = Math.random } = {}) {
   const out = [];
   const drinkers = list.filter(a => rawDrinkers.includes(a.id));
   if (STAGNANT_TERRAIN.includes(terrain)) out.push(...exposureSaves("dysentery", drinkers));
@@ -400,9 +403,18 @@ export async function supperExposures({ state = getState(), list = members(), ra
   // Clima vivo: esporas y miasma a todos; la crecida, a quien la vadea a pie.
   let rules = null;
   try { rules = getRules(); } catch { rules = {}; }
-  for (const { kind, who } of weatherMods(state.weather ?? {}, rules).supper) {
-    const targets = who === "foot" ? (onFoot ? list : []) : list;
-    for (const x of exposureSaves(kind, targets)) if (!out.some(o => o.actorId === x.actorId && o.kind === x.kind)) out.push(x);
+  // Un suceso con varias enfermedades expone a una sola por cena, al azar entre las que puedan contagiar a alguien.
+  const pool = weatherMods(state.weather ?? {}, rules).supper
+    .map(({ kind, who }) => exposureSaves(kind, who === "foot" && !onFoot ? [] : list)
+      .filter(x => !out.some(o => o.actorId === x.actorId && o.kind === x.kind)))
+    .filter(found => found.length);
+  if (pool.length) out.push(...pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]);
+  // Y nadie hace más de dos salvaciones de contagio en la misma cena (primero, lo que bebió y pisó).
+  const perActor = new Map();
+  for (let i = 0; i < out.length; i++) {
+    const n = (perActor.get(out[i].actorId) ?? 0) + 1;
+    perActor.set(out[i].actorId, n);
+    if (n > MAX_SUPPER_SAVES) out.splice(i--, 1);
   }
   if (out.length && isAuthority()) {
     const counts = new Map();
@@ -453,10 +465,17 @@ export async function exposeFromCard(message, kind) {
 /* -------------------------------------------- */
 
 /**
- * ¿El descanso largo de esta noche no le quita nada de cansancio? Quien hoy no comió lo bastante y quien ganó cansancio en el campamento o de noche (lo apunta `noteNightExhaustion`).
+ * ¿El descanso largo de esta noche no le quita nada de cansancio? Quien hoy no comió lo bastante y quien ganó cansancio esa jornada (lo apunta `noteNightExhaustion`).
  */
 export function exhaustionLocked(actor, day = getDay()) {
-  return !!(actor?.getFlag?.(MODULE_ID, "malnourished") || actor?.getFlag?.(MODULE_ID, "exhaustionNight") === day);
+  if (actor?.getFlag?.(MODULE_ID, "malnourished")) return true;
+  const gained = actor?.getFlag?.(MODULE_ID, "exhaustionNight");
+  if (gained === undefined || gained === null) return false;
+  if (gained === day) return true;
+  // Un descanso pedido a mano por la mañana, con el día ya cambiado, es todavía el de anoche.
+  let phase = null;
+  try { phase = getState().phase; } catch { phase = null; }
+  return gained === day - 1 && (phase === PHASE.IDLE || phase === PHASE.TRAVEL);
 }
 
 /** Repelente, salvaciones de quien ya está enfermo y guardar el cansancio que no se puede quitar. */

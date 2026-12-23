@@ -86,7 +86,7 @@ const rest = async () => {
   for (const f of hooks["dnd5e.preRestCompleted"]) f(ana, result, { type: "long" });
   await ana.update(result.updateData);
 };
-await updateState({ phase: "travel" });
+await updateState({ phase: "idle" });   // lo que ya traían de otros días
 
 // 1. Paludismo en fase 3 da 2 niveles; con 2 más de calor (de día), cada descanso quita uno de los de calor…
 await D.setDiseaseStage(ana, "malaria", 3);
@@ -150,5 +150,5 @@ await rest();
 assert.equal(exh(), night, "lo de esta noche no se va con este descanso");
 settings.set("dnd-tomb-annihilation.day", 21);
 await rest();
-assert.equal(exh(), night - 1, "con el siguiente, sí");
+assert.equal(exh(), night - 1, "con el de la noche siguiente, sí");
 console.log("DISEASE_EXHAUSTION_OK");

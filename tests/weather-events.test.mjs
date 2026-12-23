@@ -129,4 +129,30 @@ assert.equal(weatherEffects({ sky: "light", event: "volcanicAsh" }, rules).obscu
   assert.equal(offW.streak, null); assert.equal(offW.after, null); assert.equal(offW.event, null);
 }
 
+// 8. 1.50.74: todos los sucesos pueden salir en algún sitio (con la niebla solo donde la hay), con textos en los dos idiomas.
+{
+  const { readFileSync } = await import("node:fs");
+  const W = rules.weather, zones = ["coast", "lake", "river", "grassland", "hill", "coastalJungle", "jungle", "deepJungle", "swamp", "mountain", "wasteland", "ruins", "ocean"];
+  const reach = new Set();
+  for (const zone of zones) for (const sky of ["clear", "light", "heavy", "storm"]) for (const temp of ["clear", "light"].includes(sky) ? ["humid", "hot", "scorching"] : ["humid"])
+    for (const fog of W.fog.zones.includes(zone) && sky !== "storm" ? [false, true] : [false]) for (const streak of [null, "drought", "flooding"]) for (const after of [null, "storm", "heavy"])
+      for (const k of E.WEATHER_EVENTS) if (E.eventPossible(k, { zone, sky, temp, fog, streak, after })) reach.add(k);
+  assert.deepEqual(E.WEATHER_EVENTS.filter(k => !reach.has(k)), [], "sucesos que no pueden salir nunca");
+  const at = (o, k) => k.split(".").reduce((x, p) => x?.[p], o);
+  for (const l of ["es", "en"]) {
+    const t = JSON.parse(readFileSync(path.join(ROOT, `lang/${l}.json`), "utf8")).EXP;
+    for (const k of E.WEATHER_EVENTS) {
+      assert.ok(at(t, `Weather.Event.${k}`) && at(t, `Weather.Read.${k}`), `${l} ${k}`);
+      if (k !== "mudslide") assert.ok(at(t, `Weather.Effect.${k}`), `${l} efecto de ${k}`);
+      const m = E.weatherMods({ sky: "light", event: k }, rules);
+      for (const kind of ["nav", "hunt", "forage", "water", "fish", "explore"]) for (const x of m[kind]) assert.ok(at(t, `DC.Mod.${x.key}`), `${l} etiqueta ${x.key}`);
+    }
+    for (const k of Object.keys(E.SCENES)) for (const x of ["Button", "Ok", "Fail"]) assert.ok(at(t, `Weather.Scene.${k}.${x}`), `${l} escena ${k}.${x}`);
+  }
+}
+// Los de los últimos días no se repiten; uno puede traer el siguiente.
+assert.notEqual(E.rollWeatherEvent({ sky: "storm", zone: "ocean", recent: ["monsoon"], rand: seq(0.99, 0) }), "monsoon");
+assert.equal(E.rollFollowUp("dryLightning", { sky: "clear", temp: "hot", zone: "jungle" }, () => 0.1), "wildfire");
+assert.equal(E.rollFollowUp("dryLightning", { sky: "heavy", zone: "jungle" }, () => 0.1), null, "con lluvia no arde");
+assert.equal(E.rollFollowUp("rainbow", { sky: "clear", zone: "jungle" }, () => 0), null);
 console.log("weather-events OK");

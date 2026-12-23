@@ -105,7 +105,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("3. Cada hexágono"), "Mover el token dispara encuentros de mañana (tras el 1.º) y tarde (tras el último), calculando Percepción pasiva de los vigías, distancia y lugares descubiertos.", "DJ"],
       [B("4. Final del viaje"), "Dibuja el rastro del día, publica la tarjeta resumen y abre automáticamente la ventana de Campamento a toda la mesa.", "DJ"],
       [B("5. Campamento"), "Cada jugador elige actividad y turno de guardia (las tiradas de marcha pendientes pueden completarse aquí). El DJ tira por los ausentes.", "Jugadores / DJ"],
-      [B("6. Resolver y Amanecer"), "Suma botín, lluvia y magia; purifica agua; reparte raciones; enciende incienso; pide salvaciones; encuentro nocturno; enfermedades, descanso largo, día +1 y diario. El cansancio ganado en el campamento o de noche (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades) no se quita con ese descanso largo.", "DJ"]
+      [B("6. Resolver y Amanecer"), "Suma botín, lluvia y magia; purifica agua; reparte raciones; enciende incienso; pide salvaciones; encuentro nocturno; enfermedades, descanso largo, día +1 y diario. El cansancio ganado esa jornada (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido) no se quita con ese descanso largo, tampoco si se pide a mano a la mañana siguiente; el de las enfermedades, hasta que se curan.", "DJ"]
     ])
     + H2("fa-solid fa-gears", "Automático o paso a paso")
     + UL([
@@ -116,9 +116,9 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["weather", "El clima vivo", PAGE(
-    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["21 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
+    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["56 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
     + H2("fa-solid fa-dice-d20", "Sucesos del día")
-    + P(`Un día de cada tres, más o menos, sale un suceso según el cielo, la zona y la temperatura. Todo lo que hacen va tras el interruptor ${B("Efectos tácticos del clima")} de las Reglas. Con ${B("Picadora de carne")}, +2 a las CD del barro, del humo y del árbol caído.`)
+    + P(`Un día de cada tres, más o menos, sale un suceso según el cielo, la zona y la temperatura. No se repiten los de los últimos tres días y, tras un día de los duros, los duros salen la mitad. Todo lo que hacen va tras el interruptor ${B("Efectos tácticos del clima")} de las Reglas. Con ${B("Picadora de carne")}, +2 a las CD del barro, del humo y del árbol caído.`)
     + T(["Suceso", "Cuándo", "Qué hace"], [
       [B("Viento de monzón"), "Lluvia intensa o tormenta", "Barro: a pie, −1 hex salvo Supervivencia CD 13 del orientador. Fuego y refugio CD 15."],
       [B("Crecida"), "Lluvia intensa o tormenta en río, lago o pantano", "A pie, barro y salvación de sanguijuelas en la cena; en canoa, +1 hex."],
@@ -134,7 +134,26 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Espejismo"), "Despejado y calor en costa, pradera, yermo o montaña", "+2 a orientación y a encontrar agua."],
       [B("Noche despejada"), "Despejado", "Vigías nocturnos +5; mañana, orientación −2."],
       [B("Arcoíris"), "Llovizna", "Botón del DJ: Inspiración a todo el grupo."],
-      [B("Calma chicha"), "Despejado o llovizna sin calor", "Mañana estalla una tormenta tropical."]
+      [B("Calma chicha"), "Despejado o llovizna sin calor", "Mañana estalla una tormenta tropical."],
+      [B("Temblor de tierra"), "Montaña, colinas, yermo, ruinas o selva profunda", "Caza +2, vigías de noche −2, explorar −2. Botón: se abre una grieta (Destreza CD 13 o 2d6 contundente). Mañana puede caer ceniza."],
+      [B("Niebla que susurra"), "Niebla en selva, ruinas o pantano", "Orientación y caza +2, vigías de noche −3. Botón: las voces (Sabiduría CD 13 o desventaja en Percepción y Perspicacia hasta el descanso largo)."],
+      [B("Paso de los gigantes"), "Despejado o llovizna en pradera, selva, río o lago", "Caza −4, vigías de día −2. Botón: seguir a la manada (Supervivencia CD 13: +1 hex; si falla, −1)."],
+      [B("Lluvia de peces"), "Lluvia intensa o tormenta en río, lago, pantano o costa", "Pesca −4. Botón: recogerlos (Supervivencia CD 10: 2d6 lb de comida)."],
+      [B("Luna roja"), "Despejado", "Caza y hierbas −2, vigías de noche +2."],
+      [B("Aire frío de las cumbres"), "Lluvia en montaña o colinas", "−1 galón de agua; mal de los temblores en la cena."],
+      [B("Tromba marina"), "Lluvia intensa o tormenta en costa, océano o lago", "Orientación y pesca +3, vigías de día −5, desgaste de equipo. En canoa, botón: esquivarla (Atletismo CD 14 o −1 hex y 1d4 galones)."],
+      [B("Estruendo de cigarras"), "Calor en selva o colinas", "Caza −2, vigías −2 de día y de noche."],
+      [B("Mar de nubes"), "Despejado o llovizna en montaña o colinas", "Orientación −4, vigías de día +2. Botón: buscar camino desde lo alto (Percepción CD 12: +1 hex)."],
+      [B("Viento salobre"), "Calor en costa u océano", "+1 galón de agua, encontrar agua +2, desgaste de equipo."],
+      [B("Lluvia mansa"), "Llovizna sin calor ni niebla", "−1 galón de agua, hierbas −2."],
+      [B("Aire recién lavado"), "Despejado o llovizna tras tormenta o lluvia intensa", "Orientación −2, vigías de día +2."]
+    ])
+    + H2("fa-solid fa-link", "Un día trae el siguiente")
+    + UL([
+      `Los ${B("relámpagos secos")} (50 %) y el ${B("viento hirviente")} (40 %) pueden acabar en ${B("incendio")}; el ${B("temblor")}, en ${B("ceniza volcánica")} (40 %); el ${B("diluvio")}, en ${B("corrimiento de barro")} (50 %); la ${B("ola de calor")}, en ${B("pozos secos")} (40 %); la ${B("floración")}, en el ${B("paso de los gigantes")} (30 %). Solo si el cielo y la zona lo permiten.`,
+      `Si el tiempo cambia por la tarde y el suceso ya no cabe, se acaba: la lluvia apaga el incendio y las nubes tapan las estrellas.`,
+      `${B("Contagios del clima:")} un suceso con varias enfermedades expone a una sola por cena, al azar, y nadie hace más de dos salvaciones de contagio en la misma cena.`,
+      `El ${B("socavón")}, el ${B("corrimiento de barro")} y el ${B("incendio")} también tienen botón. Perder el rumbo en la ${B("niebla espesa")} cuesta 1 hex.`
     ])
     + H2("fa-solid fa-clock-rotate-left", "Ayer, rachas y cambio de tiempo")
     + UL([
@@ -145,7 +164,7 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-binoculars", "Pronóstico")
     + P(`Al llegar la noche se tira en secreto el clima de mañana. Con ${btn("Leer el cielo")} (Panel o HUD, una vez por noche), el mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13: si sale, la tarjeta dice el cielo de mañana y todos ven la ficha ${B("Mañana")} en el HUD. El DJ la ve siempre, marcada si nadie la ha leído. Al amanecer el clima es el pronosticado (si empiezan en la misma zona).`)
     + CALLOUT("tip", "fa-solid fa-leaf", "Herbolario", P(`La humedad y las esporas facilitan el forrajeo de hierbas y el calor extremo lo dificulta, también en el Herbolario de ${B("Armería y Botica Ampliadas")}.`))
-    + CALLOUT("warn", "fa-solid fa-bolt", "44 eventos climáticos y tarjetas interactivas", P(`El clima vivo incluye ${B("44 eventos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
+    + CALLOUT("warn", "fa-solid fa-bolt", "56 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("56 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
   ["camp", "La ventana del campamento", PAGE(
@@ -342,7 +361,7 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-scale-balanced", "Reglas generales del sistema por fases")
     + UL([
       `${B("Salvación diaria:")} cada mañana, al finalizar un descanso largo, el personaje afectado repite la tirada de salvación de ${B("Constitución")}. Si la supera, reduce la enfermedad en ${B("1 fase")} (${B("2 fases")} si la supera por 5 o más); si la falla, empeora en ${B("1 fase")} (${B("2 fases")} si la falla por 5 o más). Al llegar a la ${B("fase 0")}, el personaje se cura.`,
-      `${B("Cansancio de la enfermedad:")} los niveles que da una enfermedad ${B("se quedan hasta que se cura")}, aunque mejore de fase: no los quitan el descanso largo, la dote Gran Fortaleza ni la poción reconstituyente. El cansancio de otras causas (calor, sed, tormentas) sí se recupera con normalidad; solo el que se gana en el campamento o de noche espera al descanso siguiente. La magia que quita cansancio funciona con los dos.`,
+      `${B("Cansancio de la enfermedad:")} los niveles que da una enfermedad ${B("se quedan hasta que se cura")}, aunque mejore de fase: no los quitan el descanso largo, la dote Gran Fortaleza ni la poción reconstituyente. El cansancio de otras causas (calor, sed, tormentas) sí se recupera con normalidad; pero nunca con el descanso de la misma jornada en que se ganó: espera al siguiente. La magia que quita cansancio funciona con los dos.`,
       `${B("Incubación oculta:")} el ${B("paludismo")}, el ${B("dolor de huesos")}, la ${B("fiebre quebrantahuesos")}, la ${B("oncocercosis del río")} y la ${B("descamación roja")} permanecen latentes durante varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
       `${B("Recaída:")} quienes alcancen la fase 3 de ${B("paludismo")} o ${B("fiebre quebrantahuesos")} y se curen pueden sufrir una única recaída días después.`,
       `${B("Fase fija:")} al llegar a la fase 4 de ${B("ceguera de la jungla")}, ${B("putrefacción de sangre")}, ${B("podredumbre verde")}, ${B("oncocercosis del río")} o ${B("descamación roja")}, las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,

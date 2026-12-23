@@ -9,6 +9,7 @@
  *   módulo la añade en los ganchos de dnd5e (también con Automated Conditions 5e, que suma sus propias ventajas).
  * - Un 20 natural en el campamento da inspiración (regla añadida que se apaga).
  */
+import { spendPitchOil } from "./data/shelter-gear.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { log } from "./state.mjs";
@@ -34,10 +35,11 @@ export async function wetBlackpowderParty(actors) {
   if (!api?.setWet) return 0;
   let n = 0;
   for (const actor of actors ?? []) {
-    for (const it of actor?.items ?? []) {
-      const props = it.system?.properties;
-      const isPowder = props instanceof Set ? props.has("aaBlackpowder") : Array.isArray(props) && props.includes("aaBlackpowder");
-      if (!isPowder || it.getFlag?.(AA, "wet")) continue;
+    const isPowder = (it) => { const props = it.system?.properties; return props instanceof Set ? props.has("aaBlackpowder") : Array.isArray(props) && props.includes("aaBlackpowder"); };
+    const dry = [...(actor?.items ?? [])].filter(it => isPowder(it) && !it.getFlag?.(AA, "wet"));
+    // El aceite de brea sella toda su pólvora por hoy.
+    if (dry.length && await spendPitchOil(actor)) continue;
+    for (const it of dry) {
       const res = await api.setWet(it, true);
       if (res !== false) n++;
     }

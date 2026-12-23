@@ -1,3 +1,13 @@
+## 1.50.74
+- **Cansancio de la jornada:** el ganado de viaje, en el campamento o de noche no se quita con el descanso largo de esa noche. Tampoco con uno pedido a mano por la mañana, cuando el día ya ha cambiado (antes se escapaba por ahí). El de viaje (tormenta) antes sí se iba.
+- **Clima, 12 sucesos nuevos (56 en total)** y 9 escenas con botón (`scripts/weather-scenes.mjs`, datos en `SCENES`): daño, comida, agua, inquietud o ±1 hex hoy.
+- **Encadenados (`FOLLOW_UPS`)**, sin repetir los de los últimos tres días y con respiro tras un día duro. Si el cambio de la tarde hace imposible el suceso, se acaba.
+- **Contagios de la cena:** una enfermedad por suceso y dos salvaciones por persona como máximo.
+- **Arreglos del clima:** la *bruma cáustica* no podía salir nunca (pedía niebla donde no la hay); perder el rumbo en la *niebla espesa* no tenía consecuencia (ahora, −1 hex); el desgaste de cinco sucesos se achacaba a una inundación.
+- **Objetos de viaje:** los 22 reescritos (solo en español); se quita «En Expedición por Chult» también de útiles, pociones y remedios.
+- **Aceite de brea:** no tenía ningún efecto; ahora gasta 1 aplicación y salva arma, armadura o pólvora. **Sales purificadoras:** 5 galones por sobre. **Capa encerada y bote estanco:** sin cambios.
+- **Pruebas:** `tests/weather-scenes.test.mjs`; `weather-events` comprueba que todo suceso pueda salir y tenga sus textos.
+
 ## 1.50.73
 - **Cansancio de las enfermedades (`scripts/diseases.mjs`):** cada enfermedad apunta en su efecto los niveles que dio y esos se quedan mientras dure, aunque mejore de fase. Vale para el descanso largo de la expedición y para el pedido desde la hoja (`dnd5e.preRestCompleted`), para *Gran Fortaleza* y para la poción reconstituyente. Lo demás se recupera con normalidad: antes, estar enfermo bloqueaba todo el cansancio.
 - **Magia o DJ:** si quitan esos niveles, dejan de contar como de la enfermedad.

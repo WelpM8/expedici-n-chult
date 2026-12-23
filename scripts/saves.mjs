@@ -140,13 +140,14 @@ export async function addExhaustion(actor, n = 1, source = "") {
 }
 
 /**
- * Apunta (con el día) que este personaje ganó cansancio en el campamento o de noche: el descanso largo de esa noche
- * no se lo quita (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido, enfermedades…).
+ * Apunta (con el día) que este personaje ganó cansancio en la jornada: el descanso largo de esa noche no se lo quita
+ * (deshidratación, desnutrición, calor, humo, tormenta, refugio fallido…). Lo que se gana antes de salir (salvaciones
+ * de anoche resueltas por la mañana) no cuenta: la noche a la que pertenece ya pasó.
  */
 export async function noteNightExhaustion(actor) {
   let phase = null;
   try { phase = getState().phase; } catch { phase = null; }
-  if (phase !== PHASE.CAMP && phase !== PHASE.NIGHT) return false;
+  if (![PHASE.TRAVEL, PHASE.CAMP, PHASE.NIGHT].includes(phase)) return false;
   await actor?.setFlag?.(MODULE_ID, "exhaustionNight", getDay());
   return true;
 }

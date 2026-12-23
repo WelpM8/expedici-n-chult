@@ -22,7 +22,7 @@ import { getRules, isMeatgrinder } from "./settings.mjs";
 import { addExhaustion, askRollAdd, requestSaves } from "./saves.mjs";
 import { consumeTinderboxes, shelterDC, tinderboxCount, weatherEffects } from "./weather.mjs";
 import { adjustGearWear, gearWearInfo, isWeatherProtectedByAA } from "./weather-day.mjs";
-import { consumePitchTinder, hasCanopyHammock, inspectShelterGear } from "./data/shelter-gear.mjs";
+import { consumePitchTinder, hasCanopyHammock, inspectShelterGear, spendPitchOil } from "./data/shelter-gear.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -467,6 +467,7 @@ async function applyShelterSoakEffects(targets, margin) {
     if (!info) continue;
     const ownedItem = info.itemId ? a.items?.get?.(info.itemId) : null;
     if (ownedItem && isWeatherProtectedByAA(ownedItem)) continue;
+    if (info.itemType !== "consumable" && await spendPitchOil(a)) { notes.push(loc("Camp.ShelterFire.OilNote", { name: a.name })); continue; }
     const res = await adjustGearWear(a, 1);
     if (res?.changed) {
       worn++;
@@ -479,11 +480,10 @@ async function applyShelterSoakEffects(targets, margin) {
   if (margin >= 5 && typeof aa?.setWet === "function") {
     const wetNames = [];
     for (const a of exposed) {
-      const items = a.items?.contents ?? [];
-      for (const it of items) {
-        if (it.type !== "weapon") continue;
-        const isFirearm = it.system?.type?.value === "firearm" || it.flags?.["armas-ampliadas"]?.llFirearm || /pistol|musket|rifle|pistola|mosquete|arcabuz/i.test(it.name ?? "");
-        if (!isFirearm || isWeatherProtectedByAA(it)) continue;
+      const isFirearm = (it) => it.type === "weapon" && (it.system?.type?.value === "firearm" || it.flags?.["armas-ampliadas"]?.llFirearm || /pistol|musket|rifle|pistola|mosquete|arcabuz/i.test(it.name ?? ""));
+      const guns = (a.items?.contents ?? []).filter(it => isFirearm(it) && !isWeatherProtectedByAA(it));
+      if (guns.length && await spendPitchOil(a)) { notes.push(loc("Camp.ShelterFire.OilNote", { name: a.name })); continue; }
+      for (const it of guns) {
         const changed = await aa.setWet(it, true);
         if (changed !== false) wetNames.push(`${a.name}: ${it.name}`);
       }

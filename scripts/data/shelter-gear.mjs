@@ -1,10 +1,11 @@
 /**
  * Equipo especializado de expedición para Chult (22 ítems).
  * Se sincroniza automáticamente al compendio `objetos` (carpeta Extras) y al catálogo de Armas Ampliadas.
+ * Se escriben como en un libro de D&D (qué es, qué hace, quién lo vende), en español: por ahora no llevan versión inglesa.
  * Incluye los 3 ítems de refugio (precios ajustados) y 19 ítems nuevos de clima, navegación, supervivencia y salud de campaña.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { expCard, expList, expSubhead } from "./item-card.mjs";
+import { expCard } from "./item-card.mjs";
 
 export const SHELTER_GEAR_ITEMS = Object.freeze([
   {
@@ -21,17 +22,12 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 10,
     flag: "tarp",
     re: /lona impermeable|waterproof tarp/i,
-    lead: "Chult Waterproof Tarp · Lona encerada con resina selvática",
-    body: [
-      "<p>Una lona gruesa trenzada en Puerto Nyanzaru, sellada con cera de abeja y savia de caucho para desviar la lluvia torrencial y las turbonadas de Chult.</p>",
-      expSubhead("Ventajas en campamento"),
-      expList([
-        "<strong>−2 CD</strong> a la prueba de <em>Refugio</em> bajo lluvia intensa, tormenta o monzón.",
-        "<strong>−3 CD</strong> si el grupo además lleva <em>cuerda</em> (rope/soga).",
-        "<strong>−1 CD</strong> adicional a la prueba de <em>Fuego</em> si el refugio aguanta."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Se detecta automáticamente en el inventario de cualquier miembro del grupo al tirar <em>Refugio y fuego</em>."
+    look: "Lona de tres varas trenzada en Puerto Nyanzaru y encerada con cera de abeja y savia de caucho. Las gotas resbalan por ella como por la hoja de un platanero. Las costureras del Gran Zoco cosen en una esquina el nombre de quien la encargó, para que alguien sepa a quién devolverla.",
+    traits: [
+      ["Techo", "La CD para levantar un refugio se reduce en <b>2</b> bajo lluvia intensa, tormenta o monzón, o en <b>3</b> si el grupo lleva también cuerda para tensarla."],
+      ["Al abrigo", "Si el refugio aguanta, la CD para encender el fuego se reduce en <b>1</b>."]
+    ],
+    origin: "Costureras del Gran Zoco, Puerto Nyanzaru"
   },
   {
     _id: "expShltHammock01",
@@ -47,16 +43,12 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 12,
     flag: "hammock",
     re: /hamaca.*dosel|canopy hammock/i,
-    lead: "Canopy Hammock · Hamaca suspendida con techo impermeable y mosquitera",
-    body: [
-      "<p>Hamaca de fibra trenzada con dosel de lona desmontable y malla fina contra insectos. Permite dormir elevado sobre el suelo anegado.</p>",
-      expSubhead("Ventajas en campamento"),
-      expList([
-        "<strong>Protege al portador</strong> del desgaste por humedad cuando falla <em>Refugio</em>.",
-        "Otorga <strong>−1 CD</strong> a <em>Refugio</em> si el grupo no lleva lona ni tiendas."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Se aplica automáticamente al portador al resolver <em>Refugio y fuego</em>."
+    look: "Una hamaca de fibra trenzada con su propio tejado: un dosel de lona y una malla tan fina que no pasa ni un jején. Los guías duermen en ellas por costumbre y los forasteros por experiencia, normalmente tras la primera noche en el suelo.",
+    traits: [
+      ["Lejos del barro", "Si el refugio falla, tu equipo no se estropea por la humedad."],
+      ["Mejor que nada", "Si el grupo no lleva lona ni tiendas, la CD para levantar un refugio se reduce en <b>1</b>."]
+    ],
+    origin: "Guías de Puerto Nyanzaru"
   },
   {
     _id: "expShltPitch0001",
@@ -71,16 +63,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 3,
     flag: "pitchTinder",
     re: /yesca resinosa|pitch tinder/i,
-    lead: "Waterproof Pitch Tinder · Astillas impregnadas en cera y brea vegetal",
-    body: [
-      "<p>Atado de tres cargas de astillas secas envueltas en brea vegetal y cera de colmena que arden incluso bajo lluvia torrencial.</p>",
-      expSubhead("Ventajas en campamento"),
-      expList([
-        "<strong>−3 CD</strong> a la prueba de <em>Fuego</em> (superior al −2 CD de un yesquero extra común).",
-        "Evita la penalización de <strong>+3 CD</strong> por madera húmeda."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Consume 1 carga automáticamente al encender fuego bajo mal tiempo."
+    look: "Un atado de astillas envueltas en brea y cera de colmena. Arden con llama amarilla y mucho humo, huelen a barco viejo y no les importa que llueva.",
+    traits: [
+      ["Arde mojada", "Cuando haces la prueba para encender un fuego con mal tiempo, gastas una y la CD se reduce en <b>3</b>. La madera húmeda no te penaliza."]
+    ],
+    origin: "Calafates de la dársena"
   },
   {
     _id: "expGearCloak0001",
@@ -96,16 +83,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 10,
     flag: "waxCloak",
     re: /capa encerada|wax cloak|rubberized cloak/i,
-    lead: "Rubberized Wax Cloak · Prenda impermeable para monzón selvático",
-    body: [
-      "<p>Capa gruesa tratada con cera de palma y savia gomosa que repele el agua ácida y las lluvias persistentes de la península de Chult.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "<strong>Protege al portador</strong> del desgaste por humedad cuando falla la prueba de <em>Refugio</em>.",
-        "Ayuda a resguardar armas y ropa ligera durante la marcha bajo aguaceros."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Evita automáticamente el desgaste climático en el portador al fallar el refugio."
+    look: "Capa pesada, tratada con cera de palma y savia gomosa, que cruje al doblarse y no deja pasar el agua. Da calor, pesa y hace sudar. Nadie que haya pasado una estación de lluvias en Chult se la quita.",
+    traits: [
+      ["Todo seco debajo", "Si el refugio falla, tu equipo no se estropea por la humedad."]
+    ],
+    origin: "Curtidores de Fuerte Beluarian"
   },
   {
     _id: "expGearOil000001",
@@ -120,16 +102,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 2,
     flag: "pitchOil",
     re: /aceite de brea|pitch oil/i,
-    lead: "Waterproofing Pitch Oil · Sellante hidrofóbico para armas y pólvora",
-    body: [
-      "<p>Frasco con dos aplicaciones de aceite denso a base de brea vegetal y resina de cedro. Forma una película impermeable sobre mecanismos de chispa, aceros y vainas.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Impermeabiliza un arma de pólvora o metálica durante <strong>24 horas</strong>.",
-        "Compatible con las mecánicas de pólvora mojada de <em>Armería y Botica Ampliadas</em>."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Reconocido en el equipo de expedición; protege armas y equipo frente a la humedad en tormentas."
+    look: "Dos aplicaciones de un aceite denso de brea y resina de cedro. Deja sobre el acero y los mecanismos una película negra que el agua no atraviesa y que las manos no olvidan en una semana.",
+    traits: [
+      ["Sellar el equipo", "Cuando el clima fuera a estropear un arma o una armadura que lleves, o a mojar tu pólvora, se gasta <b>1 aplicación</b> y no ocurre."]
+    ],
+    origin: "Calafates de la dársena"
   },
   {
     _id: "expGearBoots0001",
@@ -145,15 +122,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 10,
     flag: "jungleBoots",
     re: /botas de jungla|jungle boots/i,
-    lead: "Waterproof Jungle Boots · Calzado sellado de suela alta y drenaje",
-    body: [
-      "<p>Botas altas reforzadas con cuero engrasado y suela acanalada pensadas para vadear marismas, pantanos y senderos anegados sin retener humedad.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en tiradas de salvación contra <em>Podredumbre del pantano</em> (<code>bogRot</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Otorga <strong>ventaja</strong> automática en salvaciones contra <em>pie de pantano</em> y <em>podredumbre verde</em>."
+    look: "Botas altas de cuero engrasado, con suela acanalada y dos ojales por los que sale el agua que entra. Porque entra. El secreto, dicen los rastreadores, no es que no se mojen: es que se sequen.",
+    traits: [
+      ["Pies sanos", "Tienes <b>ventaja</b> en las tiradas de salvación contra el pie de pantano y la podredumbre verde."]
+    ],
+    origin: "Zapateros del barrio del puerto"
   },
   {
     _id: "expGearNet000001",
@@ -169,15 +142,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 8,
     flag: "mosquitoNet",
     re: /mosquitero|mosquito net/i,
-    lead: "Camp Mosquito Net · Malla fina impregnada con citronela",
-    body: [
-      "<p>Red ligera de malla tupida tratada con esencias repelentes que se cuelga sobre hamacas o tiendas para aislar a quienes duermen de nubes de mosquitos.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en salvaciones contra <em>Malaria</em> y <em>Mal de los temblores</em> (<code>shivering</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Otorga <strong>ventaja</strong> automática en salvaciones contra <em>paludismo</em>, <em>fiebre quebrantahuesos</em> y contagio de <em>mal de los temblores</em>."
+    look: "Una red ligera impregnada de citronela que se cuelga sobre la cama y se remete por debajo. Tiene más remiendos que malla original, y cada remiendo es la lección de una noche.",
+    traits: [
+      ["Dormir de un tirón", "Tienes <b>ventaja</b> en las tiradas de salvación contra el paludismo y la fiebre quebrantahuesos, y también para no contagiarte del mal de los temblores."]
+    ],
+    origin: "Guías de Puerto Nyanzaru"
   },
   {
     _id: "expGearComp00001",
@@ -192,15 +161,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 1,
     flag: "obsidianCompass",
     re: /br[uú]jula de obsidiana|obsidian compass/i,
-    lead: "Obsidian Compass · Instrumento de orientación selvática de precisión",
-    body: [
-      "<p>Brújula artesanal calibrada con aguja magnetizada de obsidiana y caja de latón sellada contra la humedad.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>+2</strong> a las pruebas de <em>Navegación</em> para no perderse en la jungla o pantanos."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Herramienta de alto valor para orientadores en hexágonos densos sin visibilidad."
+    look: "La aguja es una esquirla de obsidiana de los Picos de las Llamas, montada en latón y flotando en aceite. No señala el norte: señala la montaña de la que salió. Con un poco de práctica, sirve igual y se equivoca menos.",
+    traits: [
+      ["Siempre hacia la montaña", "Cuando orientas al grupo con ella, sumas <b>2</b> a la prueba para no perderos."]
+    ],
+    origin: "Orfebres enanos de las montañas"
   },
   {
     _id: "expGearProbe0001",
@@ -216,15 +181,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 10,
     flag: "probePole",
     re: /palo de sondeo|probe pole/i,
-    lead: "Reinforced Probe Pole · Vara graduada con punta de hierro",
-    body: [
-      "<p>Vara robusta de 8 pies con punta metálica diseñada para tantear fango, raíces huecas y sumideros ocultos bajo la maleza.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Reduce en <strong>−1</strong> el umbral del d20 para encontrar un <em>alijo</em> al explorar en campamento (se acumula con la <em>Poción del buscador</em>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Se aplica automáticamente en la actividad de campamento <em>Explorar</em>."
+    look: "Ocho pies de madera dura con marcas cada palmo y una punta de hierro. Encuentra el fondo del fango, el hueco bajo las raíces y, de vez en cuando, algo que alguien escondió creyendo que nadie metería ahí un palo.",
+    traits: [
+      ["Tantear", "Cuando exploras los alrededores del campamento, encuentras un alijo con <b>1 menos</b> en el d20."]
+    ],
+    origin: "Batidores del Puño Llameante"
   },
   {
     _id: "expGearLamp00001",
@@ -240,15 +201,12 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 6,
     flag: "citronellaLamp",
     re: /l[aá]mpara de.*citronela|citronella.*lamp/i,
-    lead: "Citronella Oil Lamp · Farol cerrado con aceite aromático repelente",
-    body: [
-      "<p>Farol metálico con mecha protegida del viento que quema aceite de citronela, despejando enjambres alrededor del campamento mientras ilumina la guardia.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Ilumina 20 pies de luz brillante (40 pies tenue) y ayuda a repeler insectos portadores de <em>mal de los temblores</em>."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Otorga <strong>ventaja grupal</strong> automática en salvaciones contra <em>mal de los temblores</em>."
+    look: "Un farol cerrado que quema aceite de citronela con una llama pequeña y verdosa. Alumbra lo justo y perfuma demasiado. Los insectos se quedan en el borde de la luz, como si alguien hubiera trazado un círculo.",
+    traits: [
+      ["Luz", "Da luz brillante en un radio de 20 pies y luz tenue 20 pies más allá."],
+      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tenéis <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."]
+    ],
+    origin: "Perfumistas del Gran Zoco"
   },
   {
     _id: "expGearSalts0001",
@@ -263,15 +221,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 5,
     flag: "waterSalts",
     re: /sales purificadoras|purifying salts/i,
-    lead: "Water Purifying Salts · Reactivo mineral en polvo para agua turbia",
-    body: [
-      "<p>Cinco sobres de sales alquímicas que precipitan impurezas y eliminan parásitos de agua estancada sin necesidad de hacer fuego.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Cada dosis purifica hasta <strong>1 galón</strong> de agua sin hervir al instante, incluso con la hoguera apagada."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Permite <strong>purificar agua automáticamente sin fuego</strong> cuando la hoguera está apagada."
+    look: "Cinco sobres de un polvo gris que, al caer en el agua turbia, arrastra al fondo todo lo que no debería estar ahí. Lo que queda arriba sabe a moneda, pero no mata a nadie.",
+    traits: [
+      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada sobre purifica hasta <b>5 galones</b>."]
+    ],
+    origin: "Alquimistas del barrio de los mercaderes"
   },
   {
     _id: "expGearCharc0001",
@@ -286,15 +240,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 3,
     flag: "charcoalTabs",
     re: /carb[oó]n activado|activated charcoal/i,
-    lead: "Activated Charcoal Tablets · Tabletas absorbentes contra toxinas digestivas",
-    body: [
-      "<p>Tres tabletas de carbón vegetal muy poroso prensadas con hierbas amargas, usadas por exploradores tras beber agua sospechosa.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en tiradas de salvación contra <em>Disentería</em> y <em>Sanguijuelas</em> (<code>leeches</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Descuenta 1 carga automáticamente al otorgar ventaja contra <em>disentería</em>, <em>fiebre del veneno</em> o contagio de <em>sanguijuelas</em>."
+    look: "Tabletas negras de carbón prensado con hierbas amargas. Se tragan sin mirar, sin masticar y sin preguntar qué bebió uno la noche anterior.",
+    traits: [
+      ["Antes de que haga efecto", "Tienes <b>ventaja</b> en las tiradas de salvación contra la disentería y la fiebre del veneno, y también para no contagiarte de las sanguijuelas de la garganta. Se gasta una por tirada."]
+    ],
+    origin: "Boticarios del barrio del puerto"
   },
   {
     _id: "expGearMask00001",
@@ -310,15 +260,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 6,
     flag: "sporeMask",
     re: /m[aá]scara de esporas|spore mask/i,
-    lead: "Charcoal-Filter Spore Mask · Filtro respiratorio multicapa",
-    body: [
-      "<p>Máscara ajustada de tela encerada con un cartucho de carbón vegetal triturado y gasa húmeda que retiene esporas selváticas y humo denso.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en salvaciones contra <em>Enfermedad fúngica</em> (<code>fungal</code>) y <em>Humo / ceniza</em> (<code>smoke</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Otorga <strong>ventaja</strong> automática contra <em>podredumbre fúngica</em>, <em>pulmón de ceniza</em> y <em>humo</em>."
+    look: "Una máscara de tela encerada con un cartucho de carbón y gasa húmeda. Quien la lleva suena como si hablara dentro de una jarra y huele el mundo como si no existiera, que en ciertas ruinas es exactamente lo que se busca.",
+    traits: [
+      ["Aire filtrado", "Tienes <b>ventaja</b> en las tiradas de salvación contra la podredumbre fúngica, el pulmón de ceniza y el humo."]
+    ],
+    origin: "Alquimistas del barrio de los mercaderes"
   },
   {
     _id: "expGearSulfur001",
@@ -333,15 +279,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 3,
     flag: "sulfurBalm",
     re: /b[aá]lsamo de alquitr[aá]n|sulfur balm/i,
-    lead: "Tar and Sulfur Balm · Ungüento protector contra picaduras",
-    body: [
-      "<p>Tarro con tres dosis de pasta espesa a base de azufre molido, aceite de palma y alquitrán vegetal que sella la piel frente a moscas parásitas.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en salvaciones contra <em>Viruela de las moscas</em> (<code>flyPox</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Descuenta 1 carga automáticamente al otorgar ventaja contra <em>viruela de mosca</em> o <em>sarna de la jungla</em>."
+    look: "Una pasta amarilla de azufre, aceite de palma y alquitrán. Ninguna mosca se acerca a quien la lleva. Tampoco nadie más.",
+    traits: [
+      ["Piel sellada", "Tienes <b>ventaja</b> en las tiradas de salvación contra la viruela de mosca y la sarna de la jungla. Se gasta una dosis por tirada."]
+    ],
+    origin: "Boticarios del barrio del puerto"
   },
   {
     _id: "expGearGogg00001",
@@ -356,15 +298,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 1,
     flag: "jungleGoggles",
     re: /gafas de bronce|smoked.*goggles|jungle goggles/i,
-    lead: "Smoked Brass Goggles · Protección ocular con lentes teñidos",
-    body: [
-      "<p>Gafas herméticas con montura de bronce engrasado y cristales ahumados que protegen los ojos del polen irritante, salpicaduras fétidas y mosquitos.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en salvaciones contra <em>Enfermedad cegadora</em> (<code>blinding</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Otorga <strong>ventaja</strong> automática contra <em>ceguera de la jungla</em> y <em>oncocercosis del río</em>."
+    look: "Gafas de bronce ajustadas con una correa de cuero y cristales ahumados sobre hollín de vela. El mundo se vuelve pardo y un poco triste, pero el polen, el barro y las moscas se quedan fuera.",
+    traits: [
+      ["Ojos cubiertos", "Tienes <b>ventaja</b> en las tiradas de salvación contra la ceguera de la jungla y la oncocercosis del río."]
+    ],
+    origin: "Orfebres enanos de las montañas"
   },
   {
     _id: "expGearCamph0001",
@@ -379,15 +317,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 3,
     flag: "camphorSalve",
     re: /ung[uü]ento de alcanfor|camphor salve/i,
-    lead: "Camphor and Eucalyptus Salve · Bálsamo respiratorio aromático",
-    body: [
-      "<p>Tres aplicaciones de bálsamo mentolado que se frotan bajo la nariz y en el pecho para despejar las vías respiratorias entre brumas húmedas.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en salvaciones contra <em>Fiebre de la niebla</em> (<code>mist</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Descuenta 1 carga automáticamente al otorgar ventaja contra <em>locura del pantano</em> o contagio de <em>fiebre de la bruma azul</em>."
+    look: "Un tarrito de bálsamo que se frota bajo la nariz y en el pecho. El primer respiro hace llorar. El segundo despeja la cabeza de cualquier cosa que no sea alcanfor, incluidos los monos azules.",
+    traits: [
+      ["Cabeza despejada", "Tienes <b>ventaja</b> en las tiradas de salvación contra la locura del pantano, y también para no contagiarte de la fiebre de la bruma azul. Se gasta una aplicación por tirada."]
+    ],
+    origin: "Boticarios del barrio del puerto"
   },
   {
     _id: "expGearSunHat001",
@@ -403,15 +337,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 10,
     flag: "sunVeilHat",
     re: /sombrero de ala ancha|sun veil hat/i,
-    lead: "Wide-Brim Sun Veil Hat · Sombra portátil contra el bochorno",
-    body: [
-      "<p>Sombrero tejido de palma tratada con un velo transpirable que mantiene la cara y la nuca a la sombra durante marchas bajo el sol ecuatorial.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Reduce en <strong>−1 CD</strong> las salvaciones de <em>Calor extremo</em> y <em>Deshidratación</em> (se acumula con las <em>Sales de electrolitos</em> y pociones)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Se aplica automáticamente en las tiradas diarias de calor y sed."
+    look: "Un sombrero de palma tan ancho que exige andar de lado entre los árboles, con un velo que cubre la nuca. En Puerto Nyanzaru, quien lo lleva es alguien que piensa volver.",
+    traits: [
+      ["Sombra propia", "La CD de tus tiradas de salvación contra el calor extremo y la deshidratación se reduce en <b>1</b>."]
+    ],
+    origin: "Trenzadoras del Gran Zoco"
   },
   {
     _id: "expGearPalmS0001",
@@ -426,15 +356,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 4,
     flag: "palmSalts",
     re: /sales de electrolitos|electrolyte salts|palm salts/i,
-    lead: "Palm Electrolyte Salts · Mezcla rehidratante para el calor de Chult",
-    body: [
-      "<p>Cuatro sobres de sales minerales y azúcar de palma que se disuelven en agua tibia para reponer lo perdido por sudoración excesiva.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Reduce en <strong>−1 CD</strong> las salvaciones de <em>Deshidratación</em> y <em>Calor extremo</em> (se acumula con el <em>Sombrero de ala ancha</em>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Descuenta 1 sobre automáticamente al tirar una salvación de calor extremo o deshidratación (no se gasta si pasas en automático)."
+    look: "Cuatro sobres de sal mineral y azúcar de palma. Disueltos en agua tibia saben a sudor dulce. Los corredores de dinosaurios no salen a la pista sin uno.",
+    traits: [
+      ["Reponer lo perdido", "La CD de tus tiradas de salvación contra el calor extremo y la deshidratación se reduce en <b>1</b>, y se suma a la del sombrero de ala ancha. Se gasta un sobre por tirada."]
+    ],
+    origin: "Cuadras de las carreras de Puerto Nyanzaru"
   },
   {
     _id: "expGearHarn00001",
@@ -449,15 +375,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 1,
     flag: "stormHarness",
     re: /cintur[oó]n de anclaje|storm.*harness/i,
-    lead: "Storm Anchor Harness · Arnés reforzado para vendavales y crecidas",
-    body: [
-      "<p>Arnés de cuero doble con anillas de latón y mosquetón de acero forjado para asegurarse a árboles, canoas o cuerdas guía durante tormentas violentas.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Otorga <strong>ventaja</strong> automática en las pruebas contra <em>Tormenta</em> (<code>storm</code>)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Aplicado automáticamente en las tiradas de tormenta."
+    look: "Un arnés de cuero doble con anillas de latón y un mosquetón de acero forjado. Se cierra alrededor de un tronco, de una borda o de un compañero de confianza, por ese orden de preferencia.",
+    traits: [
+      ["Bien sujeto", "Tienes <b>ventaja</b> en las pruebas para resistir una tormenta a la intemperie."]
+    ],
+    origin: "Cordeleros de la dársena"
   },
   {
     _id: "expGearMach00001",
@@ -473,15 +395,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     maxUses: 12,
     flag: "jungleMachete",
     re: /machete de desbroce|brush machete|jungle machete/i,
-    lead: "Steel Brush Machete · Herramienta de corte para maleza densa",
-    body: [
-      "<p>Hoja ancha y curva de acero templado con empuñadura estriada de madera aceitada, pensada para abrir trochas a través de enredaderas, lianas y bambú.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "Facilita el avance y la recolección en terreno selvático espeso; ideal para exploradores y forrajeadores."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Aplica automáticamente <strong>−1 CD</strong> al forrajear o explorar en campamento."
+    look: "Hoja ancha y curva de acero templado, con una empuñadura de madera aceitada que ya no resbala. Se afila cada noche. La selva se cierra detrás en una semana, como si nadie hubiera pasado.",
+    traits: [
+      ["Abrir trocha", "Mientras alguien del grupo lo lleva, la CD para forrajear y para explorar los alrededores del campamento se reduce en <b>1</b>."]
+    ],
+    origin: "Herreros de Fuerte Beluarian"
   },
   {
     _id: "expGearGrap00001",
@@ -496,15 +414,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 1,
     flag: "boneGrapnel",
     re: /garfio de hueso|bone grapnel|cuerda encerada/i,
-    lead: "Bone Grapnel & Waxed Line · Equipo de escalada y amarre impermeable",
-    body: [
-      "<p>Garfio liviano de hueso reforzado con herrajes y 50 pies de cuerda tratada con cera para cruzar barrancos húmedos, asegurar hamacas y tensar lonas.</p>",
-      expSubhead("Ventajas en campamento"),
-      expList([
-        "<strong>Cuenta como cuerda</strong> para potenciar la <em>Lona impermeable de Chult</em> (<strong>−3 CD</strong> a <em>Refugio</em> en lugar de −2 CD)."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Se detecta automáticamente al calcular bonificadores de <em>Refugio</em>."
+    look: "Tres garras talladas en costilla de dinosaurio y 50 pies de cuerda encerada. Es más ligero que uno de hierro, no se oxida y muerde la piedra mojada donde el metal resbala.",
+    traits: [
+      ["Cuerda", "Vale por 50 pies de cuerda, también para tensar una lona impermeable."]
+    ],
+    origin: "Cordeleros de la dársena"
   },
   {
     _id: "expGearCanis0001",
@@ -519,15 +433,11 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     quantity: 1,
     flag: "dryCanister",
     re: /bote estanco|watertight.*canister|dry canister/i,
-    lead: "Watertight Supply Canister · Cilindro hermético sellado con caucho",
-    body: [
-      "<p>Contenedor cilíndrico de latón grueso con junta de goma vegetal que mantiene secas raciones, pólvora, yesca y pergaminos incluso al vadear ríos profundos.</p>",
-      expSubhead("Efecto de expedición"),
-      expList([
-        "<strong>Protege al portador</strong> del desgaste por humedad cuando falla la prueba de <em>Refugio</em>."
-      ])
-    ].join(""),
-    rule: "<strong>En Expedición por Chult:</strong> Evita automáticamente el deterioro climático de equipo al fallar el refugio."
+    look: "Un cilindro de latón con junta de goma que se cierra con media vuelta y un suspiro. Lo que entra seco sale seco, aunque entre medias haya habido un río.",
+    traits: [
+      ["Hermético", "Si el refugio falla, tu equipo no se estropea por la humedad. Además, tus demás objetos de viaje no se desgastan con el mal tiempo."]
+    ],
+    origin: "Caldereros enanos de Puerto Nyanzaru"
   }
 ]);
 
@@ -535,6 +445,9 @@ export const SHELTER_GEAR_BY_KEY = Object.freeze(Object.fromEntries(SHELTER_GEAR
 
 const matchesName = (item, re) => re.test(String(item?.name ?? ""));
 const itemsOf = (actor) => actor?.items?.contents ?? (Array.isArray(actor?.items) ? actor.items : []);
+
+/** Los objetos con usos se gastan con el mal tiempo (`decayGearOnDawn`). */
+const WEAR = "<p><strong>Desgaste.</strong> Al amanecer de un día de lluvia intensa, tormenta o tiempo dañino, uno de tus objetos de viaje pierde 1 uso. Cuando se queda sin usos, deja de servir.</p>";
 
 /** Construye un ítem Foundry dnd5e 6.1+ para cualquier objeto de equipo de expedición. */
 export function buildShelterGearItem(it, qty = null) {
@@ -559,10 +472,8 @@ export function buildShelterGearItem(it, qty = null) {
             { text: it.type === "consumable" ? "Consumible · Supervivencia" : "Equipo · Supervivencia", kind: "type", icon: "fa-solid fa-compass" },
             { text: `${it.cost} po · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} usos` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
           ],
-          lead: it.lead,
-          body: it.body,
-          rule: it.rule,
-          source: "Expedición por Chult"
+          body: `<p>${it.look}</p>${it.traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${it.maxUses ? WEAR : ""}`,
+          source: it.origin
         })
       }
     }
@@ -609,9 +520,6 @@ export const hasCitronellaLamp = (actor) => hasGearFlag(actor, "citronellaLamp",
 export const partyHasCitronellaLamp = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasCitronellaLamp(a));
 export const partyHasWaterSalts = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasWaterSalts(a));
 
-/** Nombre visible de un equipo de expedición, en el idioma de la mesa. */
-export const gearName = (def) => (String(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? def?.en : def?.name) ?? def?.name ?? "";
-
 /** Resumen compacto de equipo protector y utilitario detectado en el grupo (excluye los 3 de refugio ya mostrados). */
 export function partyGearSummary(actors = []) {
   const list = Array.isArray(actors) ? actors.filter(Boolean) : [];
@@ -620,7 +528,7 @@ export function partyGearSummary(actors = []) {
   for (const def of SHELTER_GEAR_ITEMS) {
     if (skip.has(def.key)) continue;
     const bearers = list.filter(a => hasGearFlag(a, def.flag, def.re));
-    if (bearers.length) found.push(`${gearName(def)}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
+    if (bearers.length) found.push(`${def.name}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
   }
   return found;
 }
@@ -780,4 +688,41 @@ export function inspectShelterGear(actors = []) {
     fireBonusOnHold,
     labels
   };
+}
+
+/** ¿Lo salva su aceite de brea? Gasta 1 aplicación si lleva (arma, armadura o pólvora que el clima fuera a estropear). */
+export async function spendPitchOil(actor) {
+  if (!hasPitchOil(actor)) return false;
+  return (await consumeGearUse(actor, "pitchOil", 1)).used > 0;
+}
+
+/** Galones que purifica cada sobre de sales. */
+export const SALTS_GALLONS = 5;
+
+/** Purifica agua sin hervir con las sales del grupo. @returns {Promise<{purified: number, spent: {actor: object, item: object, used: number, left: number}[]}>} */
+export async function purifyWithSalts(actors = [], raw = 0) {
+  let left = Math.max(0, Number(raw) || 0), purified = 0;
+  const spent = [];
+  for (const actor of actors) {
+    while (left > 0 && hasWaterSalts(actor)) {
+      const r = await consumeGearUse(actor, "waterSalts", Math.ceil(left / SALTS_GALLONS));
+      if (!r.used) break;
+      const g = Math.min(left, r.used * SALTS_GALLONS);
+      left -= g; purified += g;
+      spent.push({ actor, item: r.item, used: r.used, left: r.left });
+    }
+  }
+  return { purified, spent };
+}
+
+/** Pone al día la descripción de los que ya están repartidos y aún llevan el texto antiguo (nombraba al módulo). */
+export async function refreshGearDescriptions(actors = []) {
+  let n = 0;
+  for (const actor of actors) {
+    const updates = itemsOf(actor).filter(it => it?.flags?.[MODULE_ID]?.shelterGear && /En Expedici[oó]n por Chult/.test(it.system?.description?.value ?? ""))
+      .map(it => ({ it, def: findShelterGearDef(it) })).filter(x => x.def)
+      .map(({ it, def }) => ({ _id: it.id, "system.description.value": buildShelterGearItem(def).system.description.value }));
+    if (updates.length) { await actor.updateEmbeddedDocuments("Item", updates); n += updates.length; }
+  }
+  return n;
 }

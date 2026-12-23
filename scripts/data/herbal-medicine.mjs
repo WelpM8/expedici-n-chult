@@ -503,7 +503,7 @@ export function hmItemData(id, qty = 1, { customDC = null, identified = true } =
     rule: spec.ingredient
       ? `<strong>Ingrediente requerido:</strong> ${spec.ingredient}${dc ? ` · <strong>CD:</strong> ${dc}` : ""}`
       : (dc ? `<strong>CD de salvación:</strong> ${dc}` : ""),
-    source: `Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult`
+    source: `Medicina Herbal (Codex of Herbal Medicine)`
   });
 
   const activities = {};
@@ -594,8 +594,7 @@ export function hmCoreExtraDocs() {
               expSubhead("Elaboración en descanso largo"),
               "<p>Puedes invertir dinero en materias primas (1 lb por cada 50 po). Como parte de un <strong>descanso largo</strong>, usa este códice junto con unos útiles de herborista para crear una dosis de antitoxina, unos útiles de sanador, una <em>poción de curación</em> común o cualquier objeto de <em>Medicina Herbal</em> con valor base de <strong>50 po o menos</strong>, descontando la mitad de su valor en materias primas.</p>"
             ].join(""),
-            rule: "<strong>En el módulo:</strong> Se detecta automáticamente al abrir el Herbolario y en las opciones de fabricación del campamento.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
+            source: "Medicina Herbal (Codex of Herbal Medicine)"
           })
         }
       },
@@ -626,7 +625,7 @@ export function hmCoreExtraDocs() {
               "<strong>Cataplasma:</strong> con 1 minuto de trabajo y útiles de herborista, conviertes 1 lb de hierbas medicinales en un cataplasma (equivale a 1 uso de útiles de sanador)."
             ]),
             rule: "<strong>En el módulo:</strong> Activa automáticamente la creación de cataplasmas desde la Clínica de <em>Heridas Graves</em> y el escalado de CD en el Herbolario.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
+            source: "Medicina Herbal (Codex of Herbal Medicine)"
           })
         }
       },
@@ -651,7 +650,7 @@ export function hmCoreExtraDocs() {
             lead: "Medicinal Herbs · Materia prima de herbolaria",
             body: "<p>Plantas medicinales variadas recolectadas en la naturaleza. Sirven como base de fabricación para <strong>antitoxinas</strong>, <strong>pociones de curación</strong>, remedios de Chult y preparados de <em>Medicina Herbal</em>.</p>",
             rule: "<strong>Cataplasma (Boticario):</strong> Con la dote <em>Boticario</em> y 1 minuto usando útiles de herborista, 1 lb se convierte en 1 uso de útiles de sanador.",
-            source: "Medicina Herbal (Codex of Herbal Medicine) · Expedición por Chult"
+            source: "Medicina Herbal (Codex of Herbal Medicine)"
           })
         }
       },

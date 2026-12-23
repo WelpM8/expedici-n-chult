@@ -92,8 +92,7 @@ export function potionItemData(key, qty = 1) {
             { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${desc}</p>`,
-          rule: `<strong>Uso en juego:</strong> Bébela como acción (1 uso; se consume al utilizarse). El módulo aplica el efecto automáticamente en la marcha o el campamento.`,
-          source: `Expedición por Chult · Pociones de expedición`
+          rule: `<strong>Beberla:</strong> es una acción. Hace efecto durante la marcha o la acampada de ese día.`
         })
       },
       // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.

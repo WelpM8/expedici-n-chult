@@ -64,8 +64,7 @@ export function remedyItemData(disease, qty = 1) {
             { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
-          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`,
-          source: `Expedición por Chult · Enfermedades y remedios de la jungla`
+          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`
         })
       },
       // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.

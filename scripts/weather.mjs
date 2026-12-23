@@ -10,7 +10,7 @@ import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
 import { noteNightExhaustion } from "./saves.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
-import { EVENT_ICON, EVENT_TONE, SLOG_DC, TREEFALL, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
+import { EVENT_ICON, EVENT_TONE, SLOG_DC, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
@@ -79,9 +79,13 @@ export async function rollWeather({ zone, rules, history = [], show = true, forc
   const st = tactical ? computeWeatherStreak([...(Array.isArray(history) ? history : []), { sky, temp }]) : {};
   const streak = st.kind ? { kind: st.kind, days: st.days } : null;
   const after = tactical ? afterOf(history) : null;
-  const event = tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak }) : null;
+  // Lo que dejó el suceso de ayer (rayos secos → incendio…); si no, uno nuevo que no sea de los últimos días.
+  const recent = (Array.isArray(history) ? history : []).slice(-3).map(h => h?.event).filter(Boolean);
+  const yesterday = (Array.isArray(history) ? history : []).at(-1)?.event ?? null;
+  const followUp = tactical && yesterday ? rollFollowUp(yesterday, { zone, sky, temp, fog, streak, after }) : null;
+  const event = followUp ?? (tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak, after, recent }) : null);
   const shift = tactical ? rollWeatherShift({ sky, temp, fog }) : null;
-  return { sky, temp, fog, event, shift, streak, after, zone, rolls };
+  return { sky, temp, fog, event, shift, streak, after, zone, rolls, ...(followUp ? { from: yesterday } : {}) };
 }
 
 /** Efectos del clima en el juego. */
@@ -178,6 +182,7 @@ export function effectLines(w, rules, { meatgrinder: mg = false } = {}) {
   if (e.herbMod < 0) out.push(loc("Weather.Effect.herbBonus", { n: Math.abs(e.herbMod) }));
   if (e.herbMod > 0) out.push(loc("Weather.Effect.herbPenalty", { n: e.herbMod }));
   if (tactical && w.event && w.event !== "mudslide") out.push(loc(`Weather.Effect.${w.event}`, { dc: TREEFALL.dc + (mg ? 2 : 0), damage: TREEFALL.damage }));
+  if (tactical && w.from) out.push(loc("Weather.FollowUp", { event: loc(`Weather.Event.${w.from}`) }));
   if (tactical && w.after) out.push(loc(`Weather.AfterEffect.${w.after}`));
   if (tactical && w.streak?.kind) out.push(loc(`Weather.StreakEffect.${w.streak.kind}`, { n: w.streak.days }));
   if (w.shift?.kind) out.push(loc(`Weather.Shift.${w.shift.kind}`));

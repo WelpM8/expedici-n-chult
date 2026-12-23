@@ -369,6 +369,8 @@ async function runDawnStep(step) {
  */
 async function weatherOnDistance(s, hexes, means) {
   const mods = weatherMods(s.weather ?? {}, getRules());
+  // Lo que ganaron o perdieron en una escena del clima antes de salir (la manada, la niebla…).
+  hexes = Math.max(0, hexes + (Number(s.weather?.hexMod) || 0));
   if (!mods.slog && !mods.canoeHex) return hexes;
   const dc = SLOG_DC + (isMeatgrinder() ? 2 : 0);
   const navigator = actorById(s.plan.navigatorId);

@@ -4,7 +4,7 @@
 import { burnIncense, incenseRow } from "./repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { boiling, campGains } from "./camp.mjs";
-import { consumeGearUse, hasWaterSalts } from "./data/shelter-gear.mjs";
+import { purifyWithSalts } from "./data/shelter-gear.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { pickText } from "./data/texts.mjs";
 import { currentZone } from "./zones.mjs";
@@ -101,16 +101,14 @@ async function resolveCampImpl() {
   let reserve = getReserve();
   if ((boiling(s) || magic.purify) && reserve.raw > 0) {
     const boiledByFire = s.camp?.shelter?.fireLit !== false && Object.values(s.camp?.results ?? {}).some(r => r.key === "camp" && r.boil);
+    // Sin fuego ni magia, las sales: cada sobre purifica hasta 5 galones; lo que no alcance se queda sin hervir.
+    let clean = reserve.raw;
     if (!magic.purify && !boiledByFire) {
-      const saltBearer = members().find(a => hasWaterSalts(a));
-      if (saltBearer) {
-        const spent = await consumeGearUse(saltBearer, "waterSalts", 1);
-        if (spent.used > 0 && spent.item) {
-          ui.notifications?.info?.(loc("Gear.Spent", { name: saltBearer.name, item: spent.item.name, n: spent.used, left: spent.left }));
-        }
-      }
+      const salts = await purifyWithSalts(members(), reserve.raw);
+      clean = salts.purified;
+      for (const x of salts.spent) ui.notifications?.info?.(loc("Gear.Spent", { name: x.actor.name, item: x.item.name, n: x.used, left: x.left }));
     }
-    reserve = { ...reserve, water: reserve.water + reserve.raw, raw: 0 };
+    reserve = { ...reserve, water: r2(reserve.water + clean), raw: r2(reserve.raw - clean) };
     await setReserve(reserve);
   }
   // 3. Necesidades.

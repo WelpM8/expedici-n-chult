@@ -55,10 +55,14 @@ const { updateState } = await imp("state.mjs");
 const D = await imp("diseases.mjs");
 S.initSaves();   // registra «saveResult» (el DM resuelve)
 
-// 1. Cansancio ganado en el campamento o de noche: queda marcado con el día; de viaje, no.
-await updateState({ phase: "travel" });
+// 1. Cansancio ganado en la jornada (viaje, campamento o noche): queda marcado con el día. Antes de salir, no: esas
+// salvaciones son de anoche y su descanso ya pasó.
+await updateState({ phase: "idle" });
 await S.addExhaustion(ana, 1, "storm");
-assert.equal(ana.getFlag("expedicion-chult", "exhaustionNight"), undefined, "de día no");
+assert.equal(ana.getFlag("expedicion-chult", "exhaustionNight"), undefined, "antes de salir, no");
+await updateState({ phase: "travel" });
+await S.addExhaustion(beto, 1, "storm");
+assert.equal(beto.getFlag("expedicion-chult", "exhaustionNight"), 20, "de viaje, también");
 await updateState({ phase: "camp" });
 await S.addExhaustion(ana, 1, "dehydration");
 assert.equal(ana.getFlag("expedicion-chult", "exhaustionNight"), 20);
@@ -67,7 +71,12 @@ await S.addExhaustion(beto, 1, "heat");
 assert.equal(beto.getFlag("expedicion-chult", "exhaustionNight"), 20);
 // … y el descanso largo de esa noche no lo quita (también el de otras fuentes: refugio fallido).
 assert.equal(D.exhaustionLocked(ana, 20), true);
-assert.equal(D.exhaustionLocked(ana, 21), false, "al día siguiente ya no");
+assert.equal(D.exhaustionLocked(ana, 21), false, "la noche siguiente ya no");
+// Un descanso pedido a mano por la mañana, con el día ya cambiado, sigue siendo el de anoche.
+await updateState({ phase: "idle" });
+assert.equal(D.exhaustionLocked(ana, 21), true, "por la mañana no se escapa");
+assert.equal(D.exhaustionLocked(ana, 22), false);
+await updateState({ phase: "night" });
 const { runShelterAndFireCheck } = await imp("weather.mjs");
 const caro = mkActor("caro");
 await updateState({ phase: "camp" });

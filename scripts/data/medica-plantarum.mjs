@@ -355,7 +355,7 @@ export function mpIngredientItemData(ingId, qty = 1, { identified = true } = {})
             : spec.dmg.length
               ? `<strong>Uso alquímico:</strong> Reactivo elemental de sustitución en fórmulas de afinidad ${spec.dmg.map(d => DMG_ES[d] ?? d).join(", ")}.`
               : `<strong>Uso alquímico:</strong> Espécimen botánico de reserva para <em>Suministros de alquimista</em> o investigación del DJ.`,
-          source: `Medica Plantarum (v1.0) · Expedición por Chult`
+          source: `Medica Plantarum (v1.0)`
         })
       }
     },
@@ -546,7 +546,7 @@ export function mpPotionItemData(recId, qty = 1, { meatgrinder = false } = {}) {
             ])
           ].join(""),
           rule: `<strong>Uso:</strong> ${r.id === "mpPoison" ? "Aplicar como acción sobre un arma o munición (1 uso; se consume al utilizarse)." : "Beber o administrar como acción (1 uso; se consume al utilizarse)."}${dc ? ` Salvación CD ${dc}${meatgrinder ? " (+2 Picadora de carne)" : ""}.` : ""}`,
-          source: `Medica Plantarum (v1.0) · Expedición por Chult`
+          source: `Medica Plantarum (v1.0)`
         })
       }
     },

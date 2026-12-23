@@ -246,8 +246,8 @@ export function herbalToolsDocs() {
                 ]
               )
             ].join(""),
-            rule: "<strong>En Expedición por Chult:</strong> Necesario para recolectar hierbas de <em>Hamund's Herbalism</em>, preparar remedios de la jungla y elaborados de <em>Medicina Herbal</em>, usar el <em>Códice de Medicina Herbal</em> durante un descanso largo, destilar tinturas y crear <em>cataplasmas</em> (con la dote <em>Boticario</em>).",
-            source: "Manual del Jugador / Guía de Xanathar · Expedición por Chult"
+            rule: "<strong>En la jungla:</strong> con estos útiles recolectas hierbas, preparas remedios contra las enfermedades de Chult durante un descanso largo y destilas tinturas. Quien tiene la dote <em>Boticario</em> también hace cataplasmas.",
+            source: "Manual del Jugador / Guía de Xanathar"
           })
         }
       }
@@ -296,8 +296,8 @@ export function herbalToolsDocs() {
                 ]
               )
             ].join(""),
-            rule: "<strong>En Expedición por Chult:</strong> Indispensable en la pestaña <em>Medica Plantarum</em> del Herbolario para elaborar sus <strong>41 pociones</strong> (1 h por lote), <strong>deformular</strong> pociones existentes para recuperar ingredientes y destilar tinturas de <em>Hamund</em>.",
-            source: "Manual del Jugador / Guía de Xanathar · Expedición por Chult"
+            rule: "<strong>En la jungla:</strong> con estos suministros elaboras pociones a partir de plantas silvestres (1 hora por lote), descompones una poción para recuperar sus ingredientes y destilas tinturas.",
+            source: "Manual del Jugador / Guía de Xanathar"
           })
         }
       }

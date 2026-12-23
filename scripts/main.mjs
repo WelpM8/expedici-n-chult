@@ -38,6 +38,7 @@ import { runDiagnostics } from "./diagnostics.mjs";
 import { cancelDay, cleanParty, clearHistory, restoreSnapshot } from "./tools.mjs";
 import { needsProfile, setNeedOverride } from "./needs.mjs";
 import { handleCalendariaDayChange, setDayTo, syncDeathCurse } from "./days.mjs";
+import { refreshGearDescriptions } from "./data/shelter-gear.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
 import { registerColorsets } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
@@ -157,6 +158,7 @@ Hooks.once("ready", () => {
   if (game.user.isGM) {
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
+    if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])]).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));
   }
   register("openCamp", () => openCamp());
   register("openMarch", () => openMarch());

@@ -5,8 +5,8 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
-import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
-import { hasCanopyHammock } from "./data/shelter-gear.mjs";
+import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, SCENES, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, GEAR_WEAR_EVENTS, eventEnds, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
+import { hasCanopyHammock, spendPitchOil } from "./data/shelter-gear.mjs";
 import { asGM, register } from "./socket.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { secretSkillRoll } from "./navigation.mjs";
@@ -15,6 +15,7 @@ import { askRollAdd, requestSaves, saveSpec } from "./saves.mjs";
 import { getRules, isMeatgrinder, isPublic } from "./settings.mjs";
 import { appendWeatherHistory, getState, log, updateState } from "./state.mjs";
 import { getDay, members } from "./toa.mjs";
+import { adjustTodayHexes, resolveScene, sceneButton, sceneOf } from "./weather-scenes.mjs";
 import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
 import { expDialog, xpChip } from "./ui.mjs";
 
@@ -30,11 +31,14 @@ export const READ_SKY_DC = 13;
 export function shiftedWeather(w, slot) {
   const sh = w?.shift;
   if (!sh || sh.slot !== slot || sh.applied) return null;
+  const sky = sh.sky ?? w.sky, temp = sh.temp ?? w.temp;
+  // La lluvia apaga el incendio, las nubes tapan las estrellas: lo que ya no cabe con el cielo nuevo se acaba.
+  const over = !!w.event && eventEnds(w.event, { ...w, sky, temp, fog: false });
   return {
     ...w,
-    sky: sh.sky ?? w.sky,
-    temp: sh.temp ?? w.temp,
+    sky, temp,
     fog: false,
+    ...(over ? { event: null, endedEvent: w.event } : {}),
     morning: w.morning ?? { sky: w.sky, temp: w.temp ?? "humid", fog: !!w.fog },
     shift: { ...sh, applied: true }
   };
@@ -54,7 +58,8 @@ export async function applyWeatherShift(slot) {
   if (!next) return null;
   await updateState({ weather: next });
   const kind = next.shift.kind;
-  const body = readAloud(loc(`Weather.Shift.${kind}`)) + `<p>${esc(loc("Weather.ShiftNow", { weather: weatherLabel(next) }))}</p>`;
+  const body = readAloud(loc(`Weather.Shift.${kind}`)) + `<p>${esc(loc("Weather.ShiftNow", { weather: weatherLabel(next) }))}</p>`
+    + (next.endedEvent && s.weather?.event === next.endedEvent ? `<p>${esc(loc("Weather.EventEnds", { event: loc(`Weather.Event.${next.endedEvent}`) }))}</p>` : "");
   await postCard(card({ icon: slot === "night" ? "fa-solid fa-cloud-moon-rain" : "fa-solid fa-cloud-sun-rain", kind: "weather",
     title: loc(`Weather.ShiftTitle.${slot}`), subtitle: weatherLabel(next), body }), { gmOnly: !isPublic("weather"), flags: { kind: "weather" } });
   await log("weather", loc("Log.weatherShift", { weather: weatherLabel(next) }));
@@ -161,7 +166,7 @@ export function weatherCardButtons(w, rules = getRules(), { means = null } = {})
     locustPlague: { action: "exp-locust-plague", label: loc("Weather.Hazard.LocustPlagueButton"), icon: "fa-solid fa-locust", gmOnly: false },
     dryWell: { action: "exp-dry-well", label: loc("Weather.Hazard.DryWellButton"), icon: "fa-solid fa-droplet-slash", gmOnly: false }
   };
-  return keys.map(k => map[k]).filter(Boolean);
+  return keys.map(k => (SCENES[k] ? sceneButton(k) : map[k])).filter(Boolean);
 }
 
 /** Marca la tarjeta como resuelta (una vez) y cambia su botón por el resultado. */
@@ -435,7 +440,7 @@ export async function applyGearWear(message, { rand = Math.random } = {}) {
   const list = members().filter(a => a.type === "character");
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const w = getState().weather ?? {};
-  const causeKey = ["sulfurRain", "acidMist", "emberRain", "deluge", "sinkholeRain"].includes(w.event) ? w.event : "flooding";
+  const causeKey = GEAR_WEAR_EVENTS.includes(w.event) ? w.event : "flooding";
   const cause = causeKey === "flooding" ? loc("Weather.Streak.flooding", { n: w.streak?.days ?? 3 }) : loc(`Weather.Event.${causeKey}`);
   const changesKey = aeChangesKey();
   const applied = [];
@@ -459,6 +464,7 @@ export async function applyGearWear(message, { rand = Math.random } = {}) {
           protectedItems.push(`${actor.name} (${existing.itemName})`);
           continue;
         }
+        if (existing.itemType !== "consumable" && await spendPitchOil(actor)) { protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByOil")})`); continue; }
         const r = await adjustGearWear(actor, 1);
         escalated.push(`${actor.name} (${existing.itemName} · ${r.remaining}/5)`);
         continue;
@@ -473,6 +479,7 @@ export async function applyGearWear(message, { rand = Math.random } = {}) {
       protectedItems.push(`${actor.name} (${prot.name})`);
       continue;
     }
+    if (["weapon", "equipment"].includes(gear?.type) && await spendPitchOil(actor)) { protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByOil")})`); continue; }
     const itemName = gear?.name ?? loc("Weather.Hazard.GearWearGeneric");
     const itemType = gear?.type ?? null;
     const ch = gearWearChanges(itemType, 1);
@@ -563,7 +570,9 @@ export async function resolveLostInFog(message) {
   const rolls = await actor.rollSkill?.({ skill, target: dc }, { configure: false });
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
-  const text = loc(ok ? "Weather.Hazard.FogLostOk" : "Weather.Hazard.FogLostFail", { name: actor.name, total, dc });
+  // Desviarse cuesta camino: 1 hex menos hoy.
+  const lost = ok ? 0 : -(await adjustTodayHexes(-1));
+  const text = loc(ok ? "Weather.Hazard.FogLostOk" : "Weather.Hazard.FogLostFail", { name: actor.name, total, dc }) + (lost > 0 ? ` ${loc("Weather.Scene.HexLess", { n: lost })}` : "");
   await markDone(message, "exp-lost-in-fog", text);
   await log("weather", text);
   return { name: actor.name, ok, total, dc };
@@ -657,6 +666,14 @@ export function initWeatherDay() {
         return;
       }
       if (!game.user?.isGM) return;
+      const scene = sceneOf(action);
+      if (scene) {
+        if (message?.flags?.[MODULE_ID]?.hazardDone?.[action]) throw new Error(loc("Weather.Hazard.Done"));
+        const r = await resolveScene(scene);
+        await markDone(message, action, r.text);
+        await log("weather", r.text);
+        return;
+      }
       if (action === "exp-treefall") await resolveTreefall(message);
       else if (action === "exp-rainbow") await grantRainbow(message);
       else if (action === "exp-dry-cave") await resolveDryCave(message);

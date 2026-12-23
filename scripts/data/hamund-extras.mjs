@@ -23,8 +23,7 @@ export function hamundExtraDocs() {
             ],
             lead: "Tincture Master · Especialista en destilación de tinturas",
             body: "<p>Has alcanzado tal maestría en el arte de destilar hierbas en tinturas que reduces a la mitad tanto el tiempo de trabajo como el coste en oro necesarios para elaborar una tintura.</p>",
-            rule: "<strong>En el módulo:</strong> Reduce automáticamente el coste de destilación en la pestaña <em>Hamund</em> del Herbolario.",
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },
@@ -47,7 +46,7 @@ export function hamundExtraDocs() {
             lead: "Nature's Bounty · Recolección afortunada",
             body: "<p>Tu sintonía con la naturaleza hace que encuentres más hierbas allá donde vayas, casi como si la propia naturaleza intentara ayudarte.</p>",
             rule: "<strong>Efecto:</strong> Cada vez que recolectes una hierba, tira <code>1d20</code>; con un resultado de <code>20</code>, obtienes una copia adicional de la hierba recién recolectada.",
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },
@@ -86,7 +85,7 @@ export function hamundExtraDocs() {
               ]),
               "<p>Al lanzar este conjuro, designas hasta 4 criaturas voluntarias que puedas ver a 30 pies para compartir un vínculo mágico contigo. Mientras dure el conjuro, cada vez que uses una hierba sobre ti mismo, los efectos de esa hierba se duplican entre todas las criaturas que compartan el vínculo mágico contigo, siempre que se encuentren en el mismo plano de existencia.</p>"
             ].join(""),
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },
@@ -123,7 +122,7 @@ export function hamundExtraDocs() {
               "<p>Al lanzar este conjuro, de tu brazo brota una aguja hueca que puede usarse como arma natural sutil para realizar ataques sin armas que infligen <code>1d4 + modificador de Destreza</code> de daño.</p>",
               "<p>Los impactos con esta aguja sirven para aplicar rápidamente un veneno o una hierba. Como acción adicional, puedes absorber un veneno o hierba de recubrimiento; la aguja actúa como si estuviera recubierta con ese compuesto.</p>"
             ].join(""),
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },
@@ -153,7 +152,7 @@ export function hamundExtraDocs() {
             lead: "Druida, Explorador, Hechicero, Mago · S, M (una hierba consumida)",
             body: "<p>Extraes y absorbes mágicamente la esencia de una hierba que sostienes en la mano, lo que te permite usarla al instante sin importar cuánto tiempo requiera normalmente su preparación o uso.</p>",
             rule: "<strong>Restricción:</strong> Solo puede utilizarse con hierbas que afecten a tu propio cuerpo.",
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },
@@ -194,7 +193,7 @@ export function hamundExtraDocs() {
               ])
             ].join(""),
             rule: "<strong>Rasgo — Recolección madura (Ripe Pickings):</strong> Cada vez que recolectes una hierba que tenga cargas aleatorias, esa hierba empieza siempre con el número máximo de cargas posible.",
-            source: "Hamund's Herbalism Handbook · Expedición por Chult"
+            source: "Hamund's Herbalism Handbook"
           })
         }
       },

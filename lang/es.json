@@ -152,24 +152,34 @@
         "dryLightning": "Relámpagos secos",
         "sulfurRain": "Lluvia sulfurosa",
         "afterHeavy": "Tras lluvia intensa",
-        "acidMist": "bruma cáustica",
-        "heavyDew": "rocío abundante",
-        "heatwave": "ola de calor",
-        "denseFog": "niebla espesa",
-        "lightningSquall": "chubasco eléctrico",
-        "scirocco": "viento hirviente",
-        "deluge": "diluvio de fango",
-        "sinkholeRain": "socavón",
-        "locustStorm": "tormenta de langostas",
-        "dryWell": "calor abrasador",
-        "whiteoutHeat": "calima de vapor",
-        "famineBlight": "plaga fúngica",
-        "magneticSquall": "tormenta magnética",
-        "leechMonsoon": "aguacero de sanguijuelas",
-        "jungleMachete": "machete de desbroce",
-        "swampTide": "marea de pantano",
-        "blackMold": "moho negro nocturno",
-        "ashSquall": "tormenta de ceniza"
+        "acidMist": "Bruma cáustica",
+        "heavyDew": "Rocío abundante",
+        "heatwave": "Ola de calor",
+        "denseFog": "Niebla espesa",
+        "lightningSquall": "Chubasco eléctrico",
+        "scirocco": "Viento hirviente",
+        "deluge": "Diluvio de fango",
+        "sinkholeRain": "Socavón",
+        "locustStorm": "Tormenta de langostas",
+        "dryWell": "Calor abrasador",
+        "whiteoutHeat": "Calima de vapor",
+        "famineBlight": "Plaga fúngica",
+        "magneticSquall": "Tormenta magnética",
+        "leechMonsoon": "Aguacero de sanguijuelas",
+        "jungleMachete": "Machete de desbroce",
+        "swampTide": "Marea de pantano",
+        "blackMold": "Moho negro nocturno",
+        "ashSquall": "Tormenta de ceniza",
+        "earthTremor": "Temblor",
+        "whisperFog": "Niebla que susurra",
+        "giantMigration": "Paso de la manada",
+        "fishRain": "Lluvia de peces",
+        "bloodMoon": "Luna roja",
+        "waterspout": "Tromba marina",
+        "cicadaSong": "Cigarras",
+        "cloudSea": "Vista desde lo alto",
+        "saltWind": "Viento salobre",
+        "washedAir": "Aire limpio"
       }
     },
     "Weather": {
@@ -236,7 +246,19 @@
         "swampTide": "El nivel del agua sube sin aviso entre las raíces; el suelo firme desaparece bajo una corriente tibia y turbia.",
         "stiflingNight": "Ni una brizna de aire se mueve bajo el dosel. El sudor no se seca y los insectos zumban pegados a la piel.",
         "blackMold": "Una pelusa negra y húmeda se extiende en cuestión de horas sobre correas, fundas y víveres mal sellados.",
-        "ashSquall": "Nubes oscuras escupen lluvia tibia cargada de ceniza volcánica que quema los ojos y oscurece el mediodía."
+        "ashSquall": "Nubes oscuras escupen lluvia tibia cargada de ceniza volcánica que quema los ojos y oscurece el mediodía.",
+        "earthTremor": "Primero callan los pájaros. Luego el suelo da un tirón, como un animal que se sacude, y de las laderas bajan piedras sueltas. Cuando todo se detiene, hay grietas que ayer no estaban.",
+        "whisperFog": "La niebla no se mueve con el viento. Dentro se oyen voces bajas, en idiomas que nadie del grupo ha aprendido, y alguna de ellas sabe un nombre.",
+        "giantMigration": "La tierra tiembla con pasos lentos. Entre los árboles pasan cuellos largos como mástiles: una manada de saurios cruza la selva y abre a su paso un camino del ancho de una calle.",
+        "fishRain": "Algo plateado golpea las hojas, luego el barro, luego un hombro. Con la lluvia caen peces, pequeños y vivos, que boquean entre las raíces.",
+        "bloodMoon": "La luna sale roja y enorme sobre las copas. Su luz tiñe el sendero, y las flores que solo abren de noche se han abierto todas a la vez.",
+        "coldFront": "Baja de las cumbres un aire frío que nadie esperaba en Chult. El aliento hace vaho y la ropa mojada pesa como si fuera de hierro.",
+        "waterspout": "Del vientre negro de las nubes desciende una trompa de agua que gira y brama. Donde toca la superficie, el agua sube.",
+        "cicadaSong": "Con el calor despiertan las cigarras, miles, y su canto lo llena todo. Hay que gritar para hablar con quien camina al lado.",
+        "cloudSea": "La niebla se ha quedado abajo. Desde la altura, la selva es un mar blanco del que asoman, como islas, las cimas y las torres de las ruinas.",
+        "saltWind": "Sopla del mar un viento caliente que deja sal en los labios, en las correas y en el filo de las armas.",
+        "quietRain": "Llueve despacio, sin viento, una lluvia tibia que apenas suena. Por una vez, caminar bajo ella es casi un descanso.",
+        "washedAir": "La tormenta se ha llevado el bochorno. El aire está limpio, cada hoja brilla y se ven montañas que ayer no existían."
       },
       "Effect": {
         "ranged": "Armas a distancia: alcance a la mitad.",
@@ -275,31 +297,43 @@
         "tradeWind": "Brisa costera: −1 gal de agua diaria, vigías de día +2 y +1 hex en canoa.",
         "squall": "Galerna: pesca +3, orientación +2 y vigías de día −5 por el oleaje.",
         "bioluminescence": "Noche bioluminiscente: vigías de noche +3 y explorar alijos −2.",
-        "dryLightning": "Relámpagos secos: vigías de noche +2 y explorar alijos +2.",
+        "dryLightning": "Relámpagos secos: vigías de noche +2 y explorar alijos +2 CD. Mañana podría arder la maleza.",
         "sulfurRain": "Lluvia sulfurosa: agua contaminada, forrajeo +2 CD y riesgo de putrefacción de sangre a pie al cenar.",
         "coolBreeze": "Brisa fresca: −1 galón de agua hoy (mín. 1) y vigías de día +2.",
         "acidMist": "Bruma ácida: agua contaminada, orientación +2 CD, vigías de día −5 y riesgo de ceguera de la jungla al cenar.",
         "heavyDew": "Rocío abundante: buscar agua −2 CD y forrajear −1 CD.",
         "heatwave": "Ola de calor asesina: +2 galones de agua hoy, explorar y forrajear +2 CD, y salvación de calor obligatoria.",
-        "denseFog": "Niebla densa: orientación +4 CD, caza +3 CD, vigías de día −5 y riesgo de fiebre de la risa al cenar.",
+        "denseFog": "Niebla densa: orientación +4 CD, caza +3 CD, vigías de día −5 y riesgo de fiebre de la risa al cenar. Perder la referencia cuesta 1 hex.",
         "lightningSquall": "Chubasco eléctrico: barro en el camino, orientación +2 CD, vigías de día −5 y riesgo de impacto de rayo.",
         "emberRain": "Lluvia de ceniza caliente: humo, agua no potable, calima (orientación/caza +2, vigías −5) y desgaste de equipo.",
-        "scirocco": "Viento hirviente: +1 galón de agua, forrajear y buscar agua +2 CD. Riesgo de perder agua evaporada si no se asegura el campamento.",
-        "bloodSwarm": "Nube de hematófagos: riesgo de paludismo en cualquier zona, sanguijuelas y fiebre quebrantahuesos al cenar, y vigías de día −2.",
+        "scirocco": "Viento hirviente: +1 galón de agua, forrajear y buscar agua +2 CD. Riesgo de perder agua evaporada si no se asegura el campamento; mañana podría arder la maleza.",
+        "bloodSwarm": "Nube de hematófagos: riesgo de paludismo en cualquier zona, de sanguijuelas o fiebre quebrantahuesos al cenar, y vigías de día −2.",
         "deluge": "Diluvio de fango: orientación +3 CD, pesca +3 CD, corriente +1 hex en canoa, barro extremo y desgaste de equipo.",
-        "feverSpore": "Vaho de esporas febriles: riesgo de podredumbre fúngica y podredumbre verde al cenar, herbolario −2 CD, vigías de noche −3 y riesgo de pesadillas.",
-        "sinkholeRain": "Lluvia que hunde el terreno: explorar +2 CD y riesgo de sarna de la jungla a pie al cenar.",
+        "feverSpore": "Vaho de esporas febriles: riesgo de podredumbre fúngica o podredumbre verde al cenar, hierbas −2 CD, vigías de noche −3 y riesgo de pesadillas.",
+        "sinkholeRain": "Lluvia que hunde el terreno: explorar +2 CD y riesgo de sarna de la jungla a pie al cenar. El suelo puede ceder bajo alguien.",
         "deadCalmHeat": "Calma asfixiante: +1 galón de agua, vigías de día −2 y presagio de tormenta mañana.",
         "locustStorm": "Plaga voraz: orientación +2, forrajeo +4, caza +3, vigías −5, +1 gal de agua y riesgo de viruela de moscas; pueden devorar 4d8 + 10 lb de comida (la mitad si superan CD 13).",
         "dryWell": "Sequía extrema: +3 gal de agua hoy, buscar agua +4 CD, forrajeo +3 CD y orientación +2 CD; evaporan 4d8 + 10 gal de la reserva (la mitad si superan CD 14).",
         "whiteoutHeat": "Resplandor de calor extremo: orientación +3 CD, +2 gal agua, vigías de día −5 y riesgo de descamación roja al cenar.",
-        "famineBlight": "Comida echada a perder: forrajeo +4 CD, caza +2 CD y riesgo de podredumbre fúngica y dolor de huesos para todos al cenar.",
+        "famineBlight": "Comida echada a perder: forrajeo +4 CD, caza +2 CD y riesgo de podredumbre fúngica o dolor de huesos al cenar.",
         "magneticSquall": "Orientación brutal: navegación +5 CD, barro (−1 hex a pie), vigías −5 día/noche y riesgo de desgaste de equipo.",
-        "leechMonsoon": "Pestilencia en el barro: paludismo en cualquier zona, agua y forrajeo +2 CD, sanguijuelas y fiebre quebrantahuesos al cenar, y desgaste de equipo.",
-        "swampTide": "Crecida anegada: orientación +2, agua +2, barro (−1 hex a pie), +1 hex en canoa, sanguijuelas y locura del pantano al cenar (y oncocercosis del río a pie), y desgaste de equipo.",
+        "leechMonsoon": "Pestilencia en el barro: paludismo en cualquier zona, agua y forrajeo +2 CD, sanguijuelas o fiebre quebrantahuesos al cenar, y desgaste de equipo.",
+        "swampTide": "Crecida anegada: orientación y agua +2 CD, barro (−1 hex a pie), +1 hex en canoa, desgaste de equipo y, al cenar, sanguijuelas, locura del pantano u oncocercosis del río (esta, solo a pie).",
         "stiflingNight": "Noche bochornosa: +2 gal agua, vigías de noche −3, paludismo en cualquier zona y riesgo de fiebre del veneno al cenar.",
-        "blackMold": "Plaga de humedad: forrajeo +2 CD, riesgo de podredumbre fúngica y podredumbre verde al cenar, y desgaste acelerado de equipo.",
-        "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −5, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo."
+        "blackMold": "Plaga de humedad: forrajeo +2 CD, riesgo de podredumbre fúngica o podredumbre verde al cenar, y desgaste acelerado de equipo.",
+        "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −5, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo.",
+        "earthTremor": "Temblor: caza +2 CD y vigías de noche −2; las grietas dejan escondrijos a la vista (explorar −2 CD). Una puede abrirse bajo los pies de alguien.",
+        "whisperFog": "Niebla que susurra: orientación y caza +2 CD, vigías de noche −3. Las voces pueden calar en quien las escuche.",
+        "giantMigration": "Paso de los gigantes: caza −4 CD y vigías de día −2. Seguir la trocha de la manada puede ganar 1 hex, o perderlo.",
+        "fishRain": "Lluvia de peces: pesca −4 CD, y los del suelo se pueden recoger.",
+        "bloodMoon": "Luna roja: caza −2 CD, hierbas −2 CD y vigías de noche +2.",
+        "coldFront": "Aire frío: −1 galón de agua hoy (mín. 1) y riesgo de mal de los temblores al cenar.",
+        "waterspout": "Tromba marina: orientación y pesca +3 CD, vigías de día −5 y desgaste de equipo. En canoa, hay que esquivarla.",
+        "cicadaSong": "Cigarras: su canto tapa los pasos (caza −2 CD), pero también los de los demás (vigías −2 de día y de noche).",
+        "cloudSea": "Mar de nubes: orientación −4 CD y vigías de día +2. Desde lo alto se puede elegir un camino mejor.",
+        "saltWind": "Viento salobre: +1 galón de agua, encontrar agua +2 CD y desgaste de equipo.",
+        "quietRain": "Lluvia mansa: −1 galón de agua hoy (mín. 1) y hierbas −2 CD.",
+        "washedAir": "Aire limpio tras la tormenta: orientación −2 CD y vigías de día +2."
       },
       "Event": {
         "monsoon": "Viento de monzón",
@@ -345,7 +379,19 @@
         "swampTide": "Marea / crecida de pantano",
         "stiflingNight": "Noche bochornosa sin brisa",
         "blackMold": "Moho negro y termitas",
-        "ashSquall": "Tormenta de ceniza volcánica"
+        "ashSquall": "Tormenta de ceniza volcánica",
+        "earthTremor": "Temblor de tierra",
+        "whisperFog": "Niebla que susurra",
+        "giantMigration": "Paso de los gigantes",
+        "fishRain": "Lluvia de peces",
+        "bloodMoon": "Luna roja",
+        "coldFront": "Aire frío de las cumbres",
+        "waterspout": "Tromba marina",
+        "cicadaSong": "Estruendo de cigarras",
+        "cloudSea": "Mar de nubes",
+        "saltWind": "Viento salobre",
+        "quietRain": "Lluvia mansa",
+        "washedAir": "Aire recién lavado"
       },
       "Shift": {
         "fogClears": "Cambio por la tarde: la niebla se disipa y mejora la visibilidad.",
@@ -479,7 +525,74 @@
         "ResolveButton": "Resolver pérdida",
         "AlreadyPending": "Ya hay una tirada pendiente en el chat para este suceso climático.",
         "ReserveLeft": "reserva restante: {n} {unit}",
-        "Deficit": "déficit de {n} {unit} (toca cubrir con raciones personales o sufrir falta)"
+        "Deficit": "déficit de {n} {unit} (toca cubrir con raciones personales o sufrir falta)",
+        "ProtectedByOil": "sellado con aceite de brea"
+      },
+      "FollowUp": "Viene de ayer: {event}.",
+      "EventEnds": "Con el cambio se acaba: {event}.",
+      "Scene": {
+        "Damage": "{n} de daño {type}",
+        "Type": {
+          "bludgeoning": "contundente"
+        },
+        "HexMore": "Hoy pueden avanzar {n} hex más.",
+        "HexLess": "Hoy avanzan {n} hex menos.",
+        "Lose": {
+          "food": "se pierden {n} lb de comida",
+          "water": "se pierden {n} galones de agua"
+        },
+        "Gain": {
+          "food": "{n} lb de comida",
+          "water": "{n} galones de agua"
+        },
+        "Unsettled": "inquietud hasta el próximo descanso largo",
+        "crevasse": {
+          "Button": "Se abre una grieta",
+          "Ok": "{name} salta antes de que el suelo termine de abrirse, entre una lluvia de cascotes.",
+          "Fail": "El suelo se abre bajo {name}, que cae entre las rocas."
+        },
+        "sinkhole": {
+          "Button": "El suelo cede",
+          "Ok": "{name} se agarra a una raíz mientras el sendero desaparece a sus pies.",
+          "Fail": "El sendero se hunde con {name} encima."
+        },
+        "rockfall": {
+          "Button": "Ladera abajo",
+          "Ok": "{name} se pega a la pared y deja pasar lo peor del alud.",
+          "Fail": "El alud de barro y piedras arrastra a {name}."
+        },
+        "whispers": {
+          "Button": "Las voces de la niebla",
+          "Ok": "Una voz llama a {name} por su nombre. No responde, y la voz se cansa.",
+          "Fail": "{name} contesta a la niebla. Lo que le dicen no lo cuenta, pero ya no deja de mirar atrás.",
+          "Effect": "Inquietud: las voces de la niebla",
+          "EffectDesc": "Desventaja en las pruebas de Sabiduría (Percepción) y Sabiduría (Perspicacia) hasta terminar un descanso largo."
+        },
+        "tracks": {
+          "Button": "Seguir a la manada",
+          "Ok": "{name} lee el rumbo de la manada y guía al grupo por la trocha recién abierta.",
+          "Fail": "{name} sigue la trocha, que da un rodeo largo hasta un bañadero de barro."
+        },
+        "vista": {
+          "Button": "Buscar un camino desde lo alto",
+          "Ok": "{name} distingue, entre las nubes, una cresta que ahorra medio día de selva.",
+          "Fail": "{name} pasa un buen rato mirando. Es hermoso; no es útil."
+        },
+        "gatherFish": {
+          "Button": "Recoger los peces",
+          "Ok": "{name} organiza la recogida antes de que se estropeen.",
+          "Fail": "{name} llega tarde: las hormigas y los pájaros ya se han servido."
+        },
+        "firebreak": {
+          "Button": "Rodear el incendio",
+          "Ok": "{name} encuentra un arroyo y el grupo pasa por él con el fuego a los dos lados.",
+          "Fail": "El viento cambia. {name} manda dar la vuelta y sueltan carga para correr."
+        },
+        "waterspout": {
+          "Button": "Esquivar la tromba",
+          "Ok": "{name} clava la pala y saca las canoas del remolino a fuerza de brazos.",
+          "Fail": "La tromba alcanza a las canoas. {name} las endereza, pero la corriente se lleva parte de la carga."
+        }
       }
     },
     "Dir": {
@@ -1032,7 +1145,8 @@
         "DampRiskNote": "Noche húmeda o sin fuego: atención a los {w} herido(s) y {s} enfermo(s) del grupo.",
         "CookBonus": "Fuego listo: permite hervir agua y cocinar caza (reduce riesgo digestivo)",
         "WoundRisk": "Riesgo de infección por noche húmeda en heridos: {names}",
-        "WeatherNeutral": "Sin modificador de clima"
+        "WeatherNeutral": "Sin modificador de clima",
+        "OilNote": "El aceite de brea protege el equipo de {name}."
       },
       "AddClosed": "El campamento ya está resuelto: las tiradas ya no se pueden cambiar.",
       "AddNothing": "Aquí no hay ninguna tirada a la que añadir.",

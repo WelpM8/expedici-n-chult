@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.74": [
+    "<strong>El cansancio de la jornada pesa:</strong> lo que se gana ese día (calor, sed, hambre, humo, tormenta, refugio) no se va con el descanso largo de esa noche, tampoco si alguien lo pide a mano por la mañana. Empieza a recuperarse con el siguiente. La magia sí lo quita.",
+    "<strong>Clima, 12 sucesos nuevos:</strong> temblor de tierra, niebla que susurra, paso de los gigantes, lluvia de peces, luna roja, aire frío, tromba marina, cigarras, mar de nubes, viento salobre, lluvia mansa y aire recién lavado. Nueve escenas nuevas con botón, que hieren, dan comida o cambian los hexes del día.",
+    "<strong>Un día trae el siguiente:</strong> los rayos secos pueden acabar en incendio, el temblor en ceniza… y la lluvia de la tarde apaga el fuego. No se repiten los sucesos de los últimos tres días.",
+    "<strong>Contagios:</strong> el clima expone a una sola enfermedad por cena y nadie hace más de dos salvaciones de contagio en la misma.",
+    "<strong>Los 22 objetos de viaje, reescritos</strong> como objetos de un libro. Los ya repartidos se ponen al día solos.",
+    "<strong>Aceite de brea y sales purificadoras hacen lo que dicen:</strong> el aceite salva tu equipo o tu pólvora una vez por aplicación; cada sobre de sales purifica hasta 5 galones (antes, uno bastaba para toda el agua)."
+  ],
   "1.50.73": [
     "<strong>El cansancio de una enfermedad se queda hasta que se cura.</strong> Cada enfermedad recuerda los niveles que dio: ni el descanso largo (tampoco el que se pide desde la hoja), ni <em>Gran Fortaleza</em>, ni la poción reconstituyente los quitan, aunque mejore de fase. El cansancio de otras causas vuelve a recuperarse con normalidad estando enfermo.",
     "<strong>El de campamento y el de no comer</strong> siguen igual: esa noche no se recupera nada.",

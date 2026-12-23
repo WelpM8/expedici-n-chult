@@ -169,7 +169,17 @@
         "jungleMachete": "brush machete",
         "swampTide": "swamp tide",
         "blackMold": "black mold",
-        "ashSquall": "ash squall"
+        "ashSquall": "ash squall",
+        "earthTremor": "Tremor",
+        "whisperFog": "Whispering fog",
+        "giantMigration": "Passing herd",
+        "fishRain": "Rain of fish",
+        "bloodMoon": "Red moon",
+        "waterspout": "Waterspout",
+        "cicadaSong": "Cicadas",
+        "cloudSea": "View from above",
+        "saltWind": "Salt wind",
+        "washedAir": "Clean air"
       }
     },
     "Weather": {
@@ -236,7 +246,19 @@
         "swampTide": "The water rises without warning among the roots; solid ground vanishes beneath a warm, murky surge.",
         "stiflingNight": "Not a breath of air stirs beneath the canopy. Sweat refuses to dry and insects cling to every bare patch of skin.",
         "blackMold": "A damp black fuzz spreads within hours across leather straps, sheaths, and poorly sealed rations.",
-        "ashSquall": "Dark clouds spit warm rain thick with volcanic ash that stings the eyes and turns midday into dusk."
+        "ashSquall": "Dark clouds spit warm rain thick with volcanic ash that stings the eyes and turns midday into dusk.",
+        "earthTremor": "First the birds fall silent. Then the ground gives a jolt, like an animal shaking itself, and loose stones come down the slopes. When everything stops, there are cracks that weren't there yesterday.",
+        "whisperFog": "The fog doesn't move with the wind. Inside it low voices can be heard, in languages no one in the group has ever learned, and one of them knows a name.",
+        "giantMigration": "The earth trembles with slow footsteps. Necks as long as masts pass between the trees: a herd of saurians is crossing the jungle, opening a path as wide as a street.",
+        "fishRain": "Something silver strikes the leaves, then the mud, then a shoulder. Fish are falling with the rain, small and alive, gasping among the roots.",
+        "bloodMoon": "The moon rises red and enormous above the canopy. Its light stains the trail, and the flowers that open only at night have all opened at once.",
+        "coldFront": "A cold air no one expected in Chult comes down from the peaks. Breath turns to mist, and wet clothes weigh as if they were made of iron.",
+        "waterspout": "From the black belly of the clouds descends a trunk of water, spinning and roaring. Where it touches the surface, the water climbs.",
+        "cicadaSong": "The heat wakes the cicadas, thousands of them, and their song fills everything. You have to shout to the person walking beside you.",
+        "cloudSea": "The fog has stayed below. From up here the jungle is a white sea, with peaks and the towers of ruins rising from it like islands.",
+        "saltWind": "A hot wind blows from the sea, leaving salt on lips, on straps, and on the edges of weapons.",
+        "quietRain": "It rains slowly, without wind, a warm rain that barely makes a sound. For once, walking under it is almost a rest.",
+        "washedAir": "The storm has carried off the mugginess. The air is clean, every leaf shines, and there are mountains that didn't exist yesterday."
       },
       "Effect": {
         "ranged": "Ranged weapons: range halved.",
@@ -275,31 +297,43 @@
         "tradeWind": "Trade wind: −1 gal daily water, daytime watch +2, and +1 hex by canoe.",
         "squall": "Coastal squall: fishing DC +3, navigation DC +2, daytime watch −5.",
         "bioluminescence": "Bioluminescent night: night watch +3 and exploring caches DC −2.",
-        "dryLightning": "Dry lightning: night watch +2 and exploring caches DC +2.",
+        "dryLightning": "Dry lightning: night watch +2 and exploring caches +2 DC. The brush could catch fire tomorrow.",
         "sulfurRain": "Sulfur rain: tainted water, forage +2 DC, and blood rot risk on foot at supper.",
         "coolBreeze": "Cool breeze: −1 gallon of water today (min. 1) and day watch +2.",
         "acidMist": "Acid mist: tainted water, navigation +2 DC, daytime watch −5, and jungle blinding risk at supper.",
         "heavyDew": "Heavy dew: finding water −2 DC and foraging −1 DC.",
         "heatwave": "Killer heatwave: +2 gallons of water today, explore and forage +2 DC, and mandatory heat save.",
-        "denseFog": "Dense fog: navigation +4 DC, hunt +3 DC, daytime watch −5, and cackle fever risk at supper.",
+        "denseFog": "Dense fog: navigation +4 DC, hunt +3 DC, daytime watch −5, and cackle fever risk at supper. Losing the way costs 1 hex.",
         "lightningSquall": "Lightning squall: muddy slog, navigation +2 DC, day watch −5, and risk of lightning strike.",
         "emberRain": "Hot ember rain: smoke, unsafe water, haze (nav/hunt +2, watch −5), and gear wear.",
-        "scirocco": "Searing scirocco: +1 gallon of water, forage and water +2 DC. Risk of evaporated water if camp is not secured.",
-        "bloodSwarm": "Blood-feeder swarm: malaria risk in any zone, throat leeches and breakbone fever at supper, and daytime watch −2.",
+        "scirocco": "Scorching wind: +1 gallon of water, forage and find water +2 DC. Water may evaporate if the camp isn't secured; the brush could catch fire tomorrow.",
+        "bloodSwarm": "Blood-feeder swarm: malaria risk in any zone, throat leeches or breakbone fever at supper, and daytime watch −2.",
         "deluge": "Mud deluge: navigation +3 DC, fishing +3 DC, canoe current +1 hex, severe slog, and gear wear.",
-        "feverSpore": "Fever spore haze: fungal rot and green rot risk at supper, herbalism −2 DC, night watch −3, and nightmare risk.",
-        "sinkholeRain": "Sinkhole rain: explore +2 DC, and jungle scab risk on foot at supper.",
+        "feverSpore": "Fever spore haze: fungal rot or green rot risk at supper, herbs −2 DC, night watch −3, and nightmare risk.",
+        "sinkholeRain": "Sinkhole rain: explore +2 DC and jungle scab risk on foot at supper. The ground may give way beneath someone.",
         "deadCalmHeat": "Suffocating dead calm: +1 gallon of water, day watch −2, and storm omen for tomorrow.",
         "locustStorm": "Voracious swarm: navigation +2, forage +4, hunt +3, day watch −5, +1 gal water, fly pox risk; may devour 4d8 + 10 lb of food (half on DC 13 save).",
         "dryWell": "Extreme drought: +3 gal water today, find water +4 DC, forage +3 DC, navigation +2 DC; evaporates 4d8 + 10 gal from reserve (half on DC 14 save).",
         "whiteoutHeat": "Whiteout heat: navigation +3 DC, +2 gal water, daytime watch −5, and red slough risk at supper.",
-        "famineBlight": "Spoiled provisions: forage +4 DC, hunt +2 DC, and fungal rot and bone ache risk for everyone at supper.",
+        "famineBlight": "Spoiled provisions: forage +4 DC, hunt +2 DC, and fungal rot or bone ache risk at supper.",
         "magneticSquall": "Brutal orientation: navigation +5 DC, mud (−1 hex on foot), day/night watch −5, and gear wear risk.",
-        "leechMonsoon": "Pestilent mire: malaria in any zone, water and forage +2 DC, throat leeches and breakbone fever at supper, and gear wear.",
-        "swampTide": "Flooded tide: navigation +2, water +2, mud (−1 hex on foot), +1 hex by canoe, throat leeches and swamp madness at supper (plus river blindness on foot), and gear wear.",
+        "leechMonsoon": "Pestilent mire: malaria in any zone, water and forage +2 DC, throat leeches or breakbone fever at supper, and gear wear.",
+        "swampTide": "Flooded tide: navigation and water +2 DC, mud (−1 hex on foot), +1 hex by canoe, gear wear, and at supper throat leeches, swamp madness, or river blindness (the last only on foot).",
         "stiflingNight": "Stifling night: +2 gal water, night watch −3, malaria in any zone, and venom fever risk at supper.",
-        "blackMold": "Damp blight: forage +2 DC, fungal rot and green rot risk at supper, and accelerated gear wear.",
-        "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −5, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear."
+        "blackMold": "Damp blight: forage +2 DC, fungal rot or green rot risk at supper, and accelerated gear wear.",
+        "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −5, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear.",
+        "earthTremor": "Tremor: hunt +2 DC and night watch −2; the cracks lay hiding places bare (explore −2 DC). One may open beneath someone's feet.",
+        "whisperFog": "Whispering fog: navigation and hunt +2 DC, night watch −3. The voices can get under a listener's skin.",
+        "giantMigration": "Passage of giants: hunt −4 DC and daytime watch −2. Following the herd's track can gain 1 hex, or lose it.",
+        "fishRain": "Rain of fish: fishing −4 DC, and those on the ground can be gathered.",
+        "bloodMoon": "Red moon: hunt −2 DC, herbs −2 DC, and night watch +2.",
+        "coldFront": "Cold air: −1 gallon of water today (min. 1) and shivering sickness risk at supper.",
+        "waterspout": "Waterspout: navigation and fishing +3 DC, daytime watch −5, and gear wear. By canoe, it has to be dodged.",
+        "cicadaSong": "Cicadas: their song covers footsteps (hunt −2 DC), but everyone else's too (watch −2 by day and night).",
+        "cloudSea": "Sea of clouds: navigation −4 DC and daytime watch +2. From up high, a better path can be chosen.",
+        "saltWind": "Salt wind: +1 gallon of water, finding water +2 DC, and gear wear.",
+        "quietRain": "Gentle rain: −1 gallon of water today (min. 1) and herbs −2 DC.",
+        "washedAir": "Clean air after the storm: navigation −2 DC and daytime watch +2."
       },
       "Event": {
         "monsoon": "Monsoon Winds",
@@ -345,7 +379,19 @@
         "swampTide": "Swamp tide surge",
         "stiflingNight": "Stifling windless night",
         "blackMold": "Black mold and termites",
-        "ashSquall": "Volcanic ash squall"
+        "ashSquall": "Volcanic ash squall",
+        "earthTremor": "Earth tremor",
+        "whisperFog": "Whispering fog",
+        "giantMigration": "Passage of giants",
+        "fishRain": "Rain of fish",
+        "bloodMoon": "Red moon",
+        "coldFront": "Cold air from the peaks",
+        "waterspout": "Waterspout",
+        "cicadaSong": "Cicada roar",
+        "cloudSea": "Sea of clouds",
+        "saltWind": "Salt wind",
+        "quietRain": "Gentle rain",
+        "washedAir": "Freshly washed air"
       },
       "Shift": {
         "fogClears": "Afternoon shift: the fog clears and visibility improves.",
@@ -479,7 +525,74 @@
         "ResolveButton": "Resolve loss",
         "AlreadyPending": "There is already a pending roll in chat for this weather event.",
         "ReserveLeft": "remaining reserve: {n} {unit}",
-        "Deficit": "shortfall of {n} {unit} (cover with personal rations or suffer deprivation)"
+        "Deficit": "shortfall of {n} {unit} (cover with personal rations or suffer deprivation)",
+        "ProtectedByOil": "sealed with pitch oil"
+      },
+      "FollowUp": "Follows from yesterday: {event}.",
+      "EventEnds": "The change puts an end to: {event}.",
+      "Scene": {
+        "Damage": "{n} {type} damage",
+        "Type": {
+          "bludgeoning": "bludgeoning"
+        },
+        "HexMore": "They can travel {n} more hex today.",
+        "HexLess": "They travel {n} fewer hex today.",
+        "Lose": {
+          "food": "{n} lb. of food lost",
+          "water": "{n} gallons of water lost"
+        },
+        "Gain": {
+          "food": "{n} lb. of food",
+          "water": "{n} gallons of water"
+        },
+        "Unsettled": "unsettled until the next long rest",
+        "crevasse": {
+          "Button": "A crack opens",
+          "Ok": "{name} leaps before the ground finishes opening, amid a shower of rubble.",
+          "Fail": "The ground opens beneath {name}, who falls among the rocks."
+        },
+        "sinkhole": {
+          "Button": "The ground gives way",
+          "Ok": "{name} grabs a root as the trail vanishes underfoot.",
+          "Fail": "The trail caves in with {name} on it."
+        },
+        "rockfall": {
+          "Button": "Down the slope",
+          "Ok": "{name} hugs the wall and lets the worst of the slide go by.",
+          "Fail": "The slide of mud and stones sweeps {name} away."
+        },
+        "whispers": {
+          "Button": "The voices in the fog",
+          "Ok": "A voice calls {name} by name. There is no answer, and the voice grows tired.",
+          "Fail": "{name} answers the fog. What it says goes untold, but the glances over the shoulder don't stop.",
+          "Effect": "Unsettled: the voices in the fog",
+          "EffectDesc": "Disadvantage on Wisdom (Perception) and Wisdom (Insight) checks until finishing a long rest."
+        },
+        "tracks": {
+          "Button": "Follow the herd",
+          "Ok": "{name} reads the herd's course and guides the group along the freshly opened track.",
+          "Fail": "{name} follows the track, which takes a long detour to a mud wallow."
+        },
+        "vista": {
+          "Button": "Look for a path from above",
+          "Ok": "{name} makes out, among the clouds, a ridge that saves half a day of jungle.",
+          "Fail": "{name} spends a good while looking. It is beautiful; it isn't useful."
+        },
+        "gatherFish": {
+          "Button": "Gather the fish",
+          "Ok": "{name} organizes the gathering before they spoil.",
+          "Fail": "{name} is too late: the ants and the birds have already helped themselves."
+        },
+        "firebreak": {
+          "Button": "Skirt the wildfire",
+          "Ok": "{name} finds a stream, and the group walks through it with fire on both sides.",
+          "Fail": "The wind shifts. {name} calls the retreat, and they drop cargo to run."
+        },
+        "waterspout": {
+          "Button": "Dodge the waterspout",
+          "Ok": "{name} digs in the paddle and hauls the canoes out of the swirl by sheer strength.",
+          "Fail": "The waterspout catches the canoes. {name} rights them, but the current takes part of the cargo."
+        }
       }
     },
     "Dir": {
@@ -1032,7 +1145,8 @@
         "DampRiskNote": "Damp or fireless night: watch the party's {w} wound(s) and {s} sick member(s).",
         "CookBonus": "Fire ready: can boil water and cook game (reduces digestive risk)",
         "WoundRisk": "Damp-night infection risk for wounded: {names}",
-        "WeatherNeutral": "No weather modifier"
+        "WeatherNeutral": "No weather modifier",
+        "OilNote": "Pitch oil protects {name}'s gear."
       },
       "AddClosed": "The camp has already been resolved: the rolls can no longer be changed.",
       "AddNothing": "There is no roll here to add to.",
