@@ -50,7 +50,7 @@ assert.deepEqual(m.nav, [{ key: "haze", value: 2 }]);
 assert.deepEqual(m.hunt, [{ key: "haze", value: 2 }]);
 assert.equal(m.watchDay, -5); assert.equal(m.smoke, true); assert.equal(m.rainRaw, true);
 m = mods({ sky: "clear", temp: "scorching", event: "wildfire", streak: { kind: "drought", days: 3 } });
-assert.deepEqual(m.hunt.map(p => p.key).sort(), ["flee", "haze"]);
+assert.deepEqual(m.hunt.map(p => p.key).sort(), ["flee"]);
 assert.ok(m.water.some(p => p.key === "drought" && p.value === 2));
 assert.equal(m.extraWater, 1, "sequía: +1 galón");
 m = mods({ sky: "clear", event: "starryNight" });
@@ -123,7 +123,7 @@ assert.equal(weatherEffects({ sky: "light", event: "volcanicAsh" }, rules).obscu
   game.settings.get = () => ({});
   const hist = [{ day: 1, sky: "storm" }, { day: 2, sky: "heavy" }];
   const on = await rollWeather({ zone: "jungle", rules, history: hist, show: false });
-  assert.equal(on.after, null, "ayer lluvia intensa: nada");
+  assert.equal(on.after, "heavy", "ayer lluvia intensa: deja rastro heavy");
   assert.equal(on.streak?.kind, "flooding", "tormenta, intensa y hoy intensa (d20 18)");
   const offW = await rollWeather({ zone: "jungle", rules: off, history: [{ day: 2, sky: "storm" }, { day: 3, sky: "heavy" }], show: false });
   assert.equal(offW.streak, null); assert.equal(offW.after, null); assert.equal(offW.event, null);

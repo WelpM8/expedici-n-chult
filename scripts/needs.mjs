@@ -41,6 +41,10 @@ const RULES = Object.freeze([
   },
   { // Paladín (Salud divina) y monje (Pureza de cuerpo): inmunes a las enfermedades.
     ids: ["divine-health", "purity-of-body"], re: /(divine health|salud divina|purity of body|pureza (del|de) cuerpo|pureza corporal)/i, diseaseImmune: true
+  },
+  { // Dote Gran Fortaleza: ventaja vs cansancio/enfermedades y mitad de comida/agua.
+    ids: ["gran-fortaleza", "great-fortitude"], re: /^\s*(gran fortaleza|great fortitude)\b/i,
+    diseaseAdvantage: true, exhaustionAdvantage: true, halfNeeds: true
   }
 ]);
 
@@ -66,8 +70,8 @@ const worn = (item) => {
  * @returns {{food: boolean, water: boolean, diseaseImmune: boolean, diseaseAdvantage: boolean, diseaseDisadvantage: boolean, exhaustionImmune: boolean, heatAdapted: boolean, sources: Record<string, string[]>}}
  */
 export function detectNeeds(actor) {
-  const out = { food: true, water: true, diseaseImmune: false, diseaseAdvantage: false, diseaseDisadvantage: false, exhaustionImmune: false, heatAdapted: false, acts: true };
-  const sources = { food: [], water: [], diseaseImmune: [], diseaseAdvantage: [], diseaseDisadvantage: [], exhaustionImmune: [], heatAdapted: [], acts: [] };
+  const out = { food: true, water: true, diseaseImmune: false, diseaseAdvantage: false, diseaseDisadvantage: false, exhaustionImmune: false, exhaustionAdvantage: false, halfNeeds: false, heatAdapted: false, acts: true };
+  const sources = { food: [], water: [], diseaseImmune: [], diseaseAdvantage: [], diseaseDisadvantage: [], exhaustionImmune: [], exhaustionAdvantage: [], halfNeeds: [], heatAdapted: [], acts: [] };
   const mark = (key, value, why) => { out[key] = value; sources[key].push(why); };
   if (!actor) return { ...out, sources };
   const type = creatureType(actor);
@@ -103,7 +107,7 @@ export function detectNeeds(actor) {
     for (const rule of RULES) {
       if (!(rule.ids.includes(id) || rule.re.test(item.name ?? ""))) continue;
       if (rule.equipped && !worn(item)) continue;
-      for (const key of ["food", "water", "diseaseImmune", "diseaseAdvantage", "diseaseDisadvantage"]) if (key in rule) mark(key, rule[key], item.name);
+      for (const key of ["food", "water", "diseaseImmune", "diseaseAdvantage", "diseaseDisadvantage", "exhaustionAdvantage", "halfNeeds"]) if (key in rule) mark(key, rule[key], item.name);
     }
   }
   return { ...out, sources };

@@ -8,6 +8,8 @@ import { PANEL_SECTIONS } from "./apps/panel.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
+import { getState } from "./state.mjs";
+import { activePotions, potionSpec } from "./data/potions.mjs";
 import { members, party } from "./toa.mjs";
 import { xpIconBtn, xpBtn, xpSection } from "./ui.mjs";
 import { weatherEffects } from "./weather.mjs";
@@ -70,7 +72,11 @@ export function needsFor(actor, weather, rules = getRules()) {
     const big = mult > 1 ? mult : 1;
     need = { water: water * big, food: rules.food * big };
   }
-  return { water: p.water ? need.water : 0, food: p.food ? need.food : 0 };
+  const accEntry = activePotions(getState(), actor.id)?.acclimate;
+  const accPot = accEntry?.key ? potionSpec(accEntry.key) : null;
+  const foodMult = p.halfNeeds ? 0.5 : 1;
+  const waterMult = (p.halfNeeds || accPot?.halfWater) ? 0.5 : 1;
+  return { water: p.water ? round(need.water * waterMult) : 0, food: p.food ? round(need.food * foodMult) : 0 };
 }
 
 /** Días que da la reserva para todo el grupo con el clima de hoy (agua, comida, forraje, repelente). */

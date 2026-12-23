@@ -22,6 +22,7 @@ export function afterOf(history = []) {
   if (!y) return null;
   if (y.sky === "storm" || y.event === "monsoon") return "storm";
   if (y.event === "starryNight") return "stars";
+  if (y.sky === "heavy") return "heavy";
   return null;
 }
 
@@ -88,10 +89,10 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
   const temp = rules.extras?.temperature ? (w.temp ?? "humid") : "humid";
   const heavy = w.sky === "heavy" || w.sky === "storm";
   const monsoon = w.event === "monsoon";
-  const oppressive = w.event === "oppressiveHeat";
+  const oppressive = w.event === "oppressiveHeat" || w.event === "heatwave";
   const m = weatherMods(w, rules);
   return {
-    waterNeed: (rules.water[temp] ?? rules.water.humid) + m.extraWater,
+    waterNeed: Math.max(1, (rules.water[temp] ?? rules.water.humid) + m.extraWater),
     rangedHalf: RAINY.includes(w.sky),
     obscured: heavy || w.event === "volcanicAsh",
     flamesOut: heavy,
@@ -385,8 +386,12 @@ export function formatWeatherBrief(w, rules, { history = [] } = {}) {
   if (sh) items.push(loc("Weather.Brief.Shelter", { n: sh }));
   if (e.mods.slog) items.push(loc("Weather.Brief.Mud"));
   if (e.herbMod) items.push(loc("Weather.Brief.Herb", { n: e.herbMod > 0 ? `+${e.herbMod}` : e.herbMod }));
-  if (e.insectRisk) items.push(loc("Weather.Brief.Insects"));
+  if (e.insectRisk || w?.event === "bloodSwarm") items.push(loc("Weather.Brief.Insects"));
+  if (w?.event === "feverSpore") items.push(loc("Weather.Brief.Spores"));
   if (e.volcanicAsh) items.push(loc("Weather.Brief.Ash"));
+  if (e.mods.rainRaw) items.push(loc("Weather.Brief.RainRaw"));
+  if (e.mods.canoeHex > 0) items.push(loc("Weather.Brief.Current", { n: e.mods.canoeHex }));
+  if (e.mods.stormTomorrow) items.push(loc("Weather.Brief.StormTomorrow"));
   if (st.kind === "flooding") items.push(loc("Weather.Brief.Flood", { n: st.days }));
   if (st.kind === "drought") items.push(loc("Weather.Brief.Drought", { n: st.days }));
   return items.length ? items.join(" · ") : loc("Weather.Brief.None");

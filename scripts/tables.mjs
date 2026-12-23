@@ -236,16 +236,30 @@ function announceOpened(c, { to, finderId, messageId }) {
 }
 
 /** Aviso al DM de que alguien encontró un alijo. */
-async function announceCache(finderId) {
-  const html = card({ icon: "fa-solid fa-box-open", kind: "cache", title: loc("Cache.Found"), subtitle: game.actors.get(finderId)?.name ?? "",
-    body: `<p>${esc(loc("Cache.FoundHint"))}</p>`,
-    buttons: [{ action: "exp-open-cache", label: loc("Cache.Open"), icon: "fa-solid fa-box-open", gmOnly: true, data: { actor: finderId ?? "" } }] });
+async function announceCache(finderId, result = null) {
+  const isDouble = !!result?.bonusCache;
+  const html = card({ icon: "fa-solid fa-box-open", kind: "cache", title: loc("Cache.Found") + (isDouble ? " ×2" : ""), subtitle: game.actors.get(finderId)?.name ?? "",
+    body: `<p>${esc(loc("Cache.FoundHint"))}${isDouble ? ` <strong>(${esc(loc("ActCard.CacheDouble"))})</strong>` : ""}</p>`,
+    buttons: [{ action: "exp-open-cache", label: isDouble ? `${loc("Cache.Open")} ×2` : loc("Cache.Open"), icon: "fa-solid fa-box-open", gmOnly: true, data: { actor: finderId ?? "", count: isDouble ? "2" : "1" } }] });
   return postCard(html, { gmOnly: true, flags: { kind: "cache" } });
 }
 
 export function initTables() {
-  Hooks.on(`${MODULE_ID}.campCache`, (actorId) => announceCache(actorId));
+  Hooks.on(`${MODULE_ID}.campCache`, (actorId, result) => announceCache(actorId, result));
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
-    if (action === "exp-open-cache" && game.user.isGM) await openCache({ finderId: button.dataset.actor || null });
+    if (action === "exp-open-cache" && game.user.isGM) {
+      const count = Math.max(1, Number(button.dataset.count) || 1);
+      for (let i = 0; i < count; i++) {
+        await openCache({ finderId: button.dataset.actor || null });
+      }
+    } else if (action === "exp-aa-loot" && game.user.isGM) {
+      const aa = globalThis.ArmasAmpliadas;
+      if (typeof aa?.openLoot === "function") {
+        aa.openLoot();
+        ui.notifications?.info?.(loc("Enc.AALootOpened"));
+      } else {
+        ui.notifications?.warn?.(loc("Enc.AALootMissing"));
+      }
+    }
   });
 }

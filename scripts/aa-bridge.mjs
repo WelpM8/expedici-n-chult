@@ -11,6 +11,7 @@ import { HERBAL_MEDICINE_ITEMS, HM_BY_ID, hmItemData } from "./data/herbal-medic
 import { MP_INGREDIENTS, MP_ING_BY_ID, MP_RECIPES, MP_REC_BY_ID, mpIngredientItemData, mpPotionItemData } from "./data/medica-plantarum.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
+import { SHELTER_GEAR_ITEMS, SHELTER_GEAR_BY_KEY, buildShelterGearItem } from "./data/shelter-gear.mjs";
 
 const MP_RARITY_COST = { common: 25, uncommon: 75, rare: 200, veryRare: 500, legendary: 1500 };
 
@@ -137,6 +138,23 @@ export function chultCatalogEntries() {
     });
   }
 
+  for (const sg of SHELTER_GEAR_ITEMS) {
+    out.push({
+      id: `ec_shlt_${sg.key}`,
+      rawId: sg.key,
+      source: "chult",
+      chultKind: "shelterGear",
+      book: "expedicionChult",
+      cat: "gear",
+      es: sg.name,
+      en: sg.en,
+      rarity: "common",
+      cost: sg.cost,
+      tags: ["expedition", "shelter"],
+      img: sg.img
+    });
+  }
+
   _cacheLang = lang;
   _cacheList = Object.freeze(out);
   return _cacheList;
@@ -174,6 +192,10 @@ export function buildChultCatalogItem(id, qty = 1, { meatgrinder = null } = {}) 
   if (id.startsWith("ec_rem_")) {
     const raw = id.slice(7);
     return REMEDIES[raw] ? remedyItemData(raw, q) : null;
+  }
+  if (id.startsWith("ec_shlt_")) {
+    const raw = id.slice(8);
+    return SHELTER_GEAR_BY_KEY[raw] ? buildShelterGearItem(SHELTER_GEAR_BY_KEY[raw], q) : null;
   }
   return null;
 }

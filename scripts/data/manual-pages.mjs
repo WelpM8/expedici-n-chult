@@ -66,6 +66,7 @@ export const MANUAL_PAGES = Object.freeze([
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
       `Configura las reglas en Ajustes → ${B("Reglas de la expedición")} (por defecto las del módulo; también disponible el preajuste ${btn("Solo reglas oficiales")}).`
     ])
+    + CALLOUT("tip", "fa-solid fa-calendar-days", "Calendario (Calendaria y dnd5e)", P(`Si usas ${B("Calendaria")} o el calendario integrado de ${B("dnd5e")}, ${btn("Amanecer")} avanza automáticamente hasta la ${B("Hora de amanecer")} configurada en Ajustes (por defecto <code>06:00</code>; si desactivas <em>Ajustar el reloj a la hora de amanecer</em>, suma un día completo de <code>86 400 s</code>). Además envía <code>advanceTime: false</code> en el descanso largo grupal para evitar dobles avances si tienes activa la opción <em>Advance time on rest</em> de Calendaria. En ${btn("Corregir el día")} puedes marcar la casilla opcional para mover también la fecha del calendario activo.`))
     + CALLOUT("warn", "fa-solid fa-flask", "Compendio de pociones y manual", P(`El DJ responsable sincroniza automáticamente los compendios ${B("Manual y reglas")} y ${B("Objetos y pociones")} al entrar al mundo. Si quieres editar una página o poción, arrástrala a tu mundo.`))
   )],
 
@@ -87,7 +88,7 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`Cada jugador elige su rol en ${btn("Marcha de hoy")} antes de ${btn("Empezar el día")} (quien no elija, vigila). El orientador se fija en el panel.`)
     + T(["Rol", "Límite", "Efecto durante el viaje"], [
       [B("Vigila"), "Varios", "Su Percepción pasiva detecta emboscadas diurnas (si no hay vigías, los encuentros diurnos muestran un aviso)."],
-      [B("Ayuda al orientador"), "Uno", "Suma 1d6 (+ competencia si es competente en Supervivencia) a la tirada del orientador. No cansa."],
+      [B("Ayuda al orientador"), "Uno", "Suma un dado escalable según Supervivencia (configurable en Reglas: por defecto +2/+3→1d4, +4/+5→1d6, +6/+7→1d8, +8+→1d10) a la tirada del orientador. No cansa."],
       [B("Cartografía"), "Uno", "Baja −2 la CD de orientación, más su competencia (o ×2 con pericia) en Supervivencia y −1 extra con útiles de cartógrafo. No cansa."],
       [B("Forrajea / Caza / Agua / Alijos / Hierbas"), "Uno cada una", "Se tiran durante el viaje en «Marcha de hoy» (con desventaja por moverse). Cansan para la actividad nocturna."],
       [B("Ayuda en actividad de día"), "Uno por tarea", "Asiste a un recolector con un dado escalable (por defecto según bono total de habilidad: +2/+3→1d4, +4/+5→1d6, +6/+7→1d8, +8+→1d10). Configurable en Reglas."],
@@ -100,7 +101,7 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-route", "Anatomía de un día de viaje", "Desde el amanecer hasta la noche, paso a paso.")
     + T(["Momento", "Qué ocurre", "Quién actúa"], [
       [B("1. Empezar el día"), `Ventana del ungüento repelente (quién se lo pone, si queda en la reserva; si no queda, aviso al DJ), clima secreto, orientación secreta (con ventaja si vuelven a un hexágono ya visitado con cartógrafo) y hexágonos del día. Hasta dar el primer paso se puede pulsar ${btn("Quedarse hoy")}.`, "DJ"],
-      [B("2. Viaje y Marcha de hoy"), `Mientras avanzan, los jugadores abren ${btn("Marcha de hoy")} para tirar su recolección (el DJ tira por ausentes/PNJs), lanzar ${B("Potenciar característica")} o ${B("Pasar sin rastro")} y beber pociones de 8 h.`, "Jugadores / DJ"],
+      [B("2. Viaje y Marcha de hoy"), `Al empezar el viaje se abre sola ${btn("Marcha de hoy")} con los botones listos para tirar (el DJ tira por ausentes/PNJs), lanzar ${B("Potenciar característica")} o ${B("Pasar sin rastro")} y beber pociones de 8 h. Al acampar, la marcha queda en solo lectura.`, "Jugadores / DJ"],
       [B("3. Cada hexágono"), "Mover el token dispara encuentros de mañana (tras el 1.º) y tarde (tras el último), calculando Percepción pasiva de los vigías, distancia y lugares descubiertos.", "DJ"],
       [B("4. Final del viaje"), "Dibuja el rastro del día, publica la tarjeta resumen y abre automáticamente la ventana de Campamento a toda la mesa.", "DJ"],
       [B("5. Campamento"), "Cada jugador elige actividad y turno de guardia (las tiradas de marcha pendientes pueden completarse aquí). El DJ tira por los ausentes.", "Jugadores / DJ"],
@@ -115,7 +116,7 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["weather", "El clima vivo", PAGE(
-    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["15 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
+    HERO("fa-solid fa-cloud-bolt", "El clima vivo", "Cada día de Chult trae su cielo, y lo que sale cambia el viaje: CD, vigías, hexágonos, agua, salvaciones y enfermedades.", ["21 sucesos", "Cambio de tarde y noche", "Rachas", "Pronóstico"])
     + H2("fa-solid fa-dice-d20", "Sucesos del día")
     + P(`Un día de cada tres, más o menos, sale un suceso según el cielo, la zona y la temperatura. Todo lo que hacen va tras el interruptor ${B("Efectos tácticos del clima")} de las Reglas. Con ${B("Picadora de carne")}, +2 a las CD del barro, del humo y del árbol caído.`)
     + T(["Suceso", "Cuándo", "Qué hace"], [
@@ -144,6 +145,7 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-binoculars", "Pronóstico")
     + P(`Al llegar la noche se tira en secreto el clima de mañana. Con ${btn("Leer el cielo")} (Panel o HUD, una vez por noche), el mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13: si sale, la tarjeta dice el cielo de mañana y todos ven la ficha ${B("Mañana")} en el HUD. El DJ la ve siempre, marcada si nadie la ha leído. Al amanecer el clima es el pronosticado (si empiezan en la misma zona).`)
     + CALLOUT("tip", "fa-solid fa-leaf", "Herbolario", P(`La humedad y las esporas facilitan el forrajeo de hierbas y el calor extremo lo dificulta, también en el Herbolario de ${B("Armería y Botica Ampliadas")}.`))
+    + CALLOUT("warn", "fa-solid fa-bolt", "44 eventos climáticos y tarjetas interactivas", P(`El clima vivo incluye ${B("44 eventos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
   ["camp", "La ventana del campamento", PAGE(
@@ -330,6 +332,102 @@ export const MANUAL_PAGES = Object.freeze([
     ]))
   )],
 
+  ["diseases", "Enfermedades y remedios (20)", PAGE(
+    HERO(
+      "fa-solid fa-virus",
+      "Enfermedades de Chult y remedios herbales",
+      "Las veinte enfermedades del módulo —incluidas las tres clásicas de Tomb of Annihilation— utilizan un único sistema de cuatro fases con salvación de Constitución diaria, bloqueo de cansancio durante la enfermedad y remedios herbales específicos.",
+      ["20 enfermedades", "20 remedios (+1d4)", "Cuatro fases", "Activación automática"]
+    )
+    + H2("fa-solid fa-scale-balanced", "Reglas generales del sistema por fases")
+    + UL([
+      `${B("Salvación diaria:")} cada mañana, al finalizar un descanso largo, el personaje afectado repite la tirada de salvación de ${B("Constitución")}. Si la supera, reduce la enfermedad en ${B("1 fase")} (${B("2 fases")} si la supera por 5 o más); si la falla, empeora en ${B("1 fase")} (${B("2 fases")} si la falla por 5 o más). Al llegar a la ${B("fase 0")}, el personaje se cura.`,
+      `${B("Bloqueo de cansancio:")} mientras el personaje padezca ${B("cualquier enfermedad activa")} (en cualquiera de sus fases), completar un descanso largo ${B("no elimina niveles de cansancio")}.`,
+      `${B("Incubación oculta:")} el ${B("paludismo")}, el ${B("dolor de huesos")}, la ${B("fiebre quebrantahuesos")}, la ${B("oncocercosis del río")} y la ${B("descamación roja")} permanecen latentes durante varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
+      `${B("Recaída:")} quienes alcancen la fase 3 de ${B("paludismo")} o ${B("fiebre quebrantahuesos")} y se curen pueden sufrir una única recaída días después.`,
+      `${B("Fase fija:")} al llegar a la fase 4 de ${B("ceguera de la jungla")}, ${B("putrefacción de sangre")}, ${B("podredumbre verde")}, ${B("oncocercosis del río")} o ${B("descamación roja")}, las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,
+      `${B("Modo Picadora de carne:")} añade ${B("+2 a todas las clases de dificultad")} de enfermedad, tanto en el contagio inicial como en las salvaciones matutinas.`
+    ])
+    + H2("fa-solid fa-triangle-exclamation", "Vías de contagio")
+    + GRID([
+      ["fa-solid fa-sun", "1. Al amanecer", P("Quien inicie la jornada sin ungüento repelente se expone al mal de los temblores y, en pantanos, ríos, lagos, costas o durante plagas de insectos, al paludismo.")],
+      ["fa-solid fa-cloud-showers-heavy", "2. Terreno, agua y clima", P("Beber agua sin hervir, marchar varios días empapado, acampar en ruinas o sufrir eventos climáticos concretos genera una tarjeta de exposición al cenar con las CD y el número de afectados.")],
+      ["fa-solid fa-skull", "3. Encuentros", P("Las tarjetas de encuentro incluyen el botón <em>Exponer</em> cuando la criatura o el peligro transmite una enfermedad específica.")],
+      ["fa-solid fa-user-doctor", "4. Clínica (control del DJ)", P("En la pestaña <em>Aflicciones</em> de la Clínica de Heridas Graves, el DJ puede aplicar cualquiera de las veinte enfermedades eligiendo su fase inicial (1 a 4) y si debe incubar.")]
+    ])
+    + H2("fa-solid fa-table", "Referencia completa de enfermedades y remedios")
+    + T(
+      ["Enfermedad", "CD (Normal / Picadora de carne)", "Remedio (+1d4 a la salvación)", "Evolución especial", "Origen automático"],
+      [
+        ["Mal de los temblores", "13 / 15", "Tónico de jengibre (10 po)", "Estándar", "Amanecer sin repelente"],
+        ["Sanguijuelas de la garganta", "14 / 16", "Gárgaras de sal y vinagre (5 po)", "Estándar", "Agua sin hervir, crecidas o plagas"],
+        ["Fiebre de la bruma azul", "15 / 17", "Infusión de loto azul (10 po)", "Estándar", "Bruma mágica o encuentros"],
+        ["Paludismo", "14 / 16", "Corteza amarga (10 po)", "Incuba 1d4+2 días; recae desde fase 3", "Amanecer sin repelente"],
+        ["Disentería", "13 / 15", "Sales de rehidratación (5 po)", "Estándar", "Agua estancada sin hervir"],
+        ["Pie de pantano", "12 / 14", "Polvos secantes (5 po)", "Estándar", "Segundo día consecutivo mojado a pie"],
+        ["Podredumbre fúngica", "15 / 17", "Inhalación de hierbas (10 po)", "Estándar", "Ruinas, esporas o moho negro"],
+        ["Viruela de mosca", "13 / 15", "Ungüento de pústulas (10 po)", "Estándar", "Tormenta de langostas"],
+        ["Ceguera de la jungla", "14 / 16", "Colirio de la selva (10 po)", "Fase 4 fija (solo magia)", "Bruma ácida"],
+        ["Putrefacción de sangre", "14 / 16", "Bálsamo cauterizante (15 po)", "Fase 4 fija (solo magia)", "Lluvia sulfurosa (a pie)"],
+        ["Fiebre de la risa", "15 / 17", "Brebaje de valeriana (15 po)", "Estándar", "Niebla densa"],
+        ["Dolor de huesos", "13 / 15", "Cataplasma de sauce (10 po)", "Incuba 1d3 días", "Plaga de hambruna"],
+        ["Podredumbre verde", "14 / 16", "Pasta de ceniza y cal (15 po)", "Fase 4 fija (solo magia)", "Vaho de esporas o moho negro"],
+        ["Fiebre quebrantahuesos", "13 / 15", "Infusión de hoja de papaya (10 po)", "Incuba 1d3+1 días; recae desde fase 3", "Enjambre o monzón de sanguijuelas"],
+        ["Fiebre del veneno", "15 / 17", "Infusión de bezoar (20 po)", "Estándar", "Noche bochornosa"],
+        ["Sarna de la jungla", "12 / 14", "Aceite de neem y alquitrán (10 po)", "Estándar", "Lluvia que hunde el terreno (a pie)"],
+        ["Oncocercosis del río", "14 / 16", "Lavado de manzanilla (15 po)", "Incuba 1d4 días; fase 4 fija (solo magia)", "Marea de pantano (a pie)"],
+        ["Pulmón de ceniza", "14 / 16", "Jarabe de miel y menta (15 po)", "Estándar", "Turbonada de ceniza"],
+        ["Descamación roja", "16 / 18", "Tónico de sangre de dragón (25 po)", "Incuba 1d3 días; fase 4 fija (solo magia)", "Resplandor de calor extremo"],
+        ["Locura del pantano", "15 / 17", "Cocimiento de salvia (15 po)", "Estándar", "Marea de pantano"]
+      ]
+    )
+    + CALLOUT("tip", "fa-solid fa-mortar-pestle", "Integración con Heridas Graves y Armas Ampliadas", P(`Los veinte remedios están disponibles en el compendio de ${B("Expedición por Chult")}, en el módulo ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")} y dentro del generador de botín y alijos de la jungla.`))
+  )],
+
+  ["gear", "Equipo de expedición (22)", PAGE(
+    HERO(
+      "fa-solid fa-backpack",
+      "Equipo de refugio y supervivencia en la jungla",
+      "Veintidós objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
+      ["22 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
+    )
+    + H2("fa-solid fa-screwdriver-wrench", "Durabilidad y consumo automático")
+    + UL([
+      `${B("Desgaste por usos:")} diez piezas vulnerables disponen de un contador de durabilidad de entre 6 y 12 usos. Al agotarse, el objeto se considera roto y deja de otorgar su beneficio hasta que se repare o sustituya.`,
+      `${B("Protección contra humedad:")} el ${B("bote estanco")} resguarda al portador frente al deterioro climático diario en jornadas de lluvia fuerte o tormenta.`,
+      `${B("Consumibles inteligentes:")} el bálsamo de azufre, el ungüento de alcanfor, el carbón activado y las sales de palma se descuentan automáticamente al realizar la tirada de salvación correspondiente. Nunca se gastan si el personaje supera la prueba de forma automática.`,
+      `${B("Purificación sin hoguera:")} las ${B("sales potabilizadoras")} permiten potabilizar agua al momento cuando no se dispone de fuego ni de magia, descontando una unidad de forma automática.`
+    ])
+    + H2("fa-solid fa-table", "Catálogo de equipo de expedición")
+    + T(
+      ["Objeto", "Precio", "Durabilidad / cantidad", "Efecto automático en expedición"],
+      [
+        ["Lona encerada de Chult", "120 po", "10 usos", "Otorga bonificador al refugio (requiere cuerda o rezón de hueso)."],
+        ["Hamaca de dosel", "110 po", "12 usos", "Evita el desgaste climático al fallar el refugio."],
+        ["Yesca de brea", "60 po", "3 unidades", "Consume 1 unidad al encender fuego bajo mal tiempo."],
+        ["Capa encerada", "75 po", "10 usos", "Evita el desgaste climático en el portador."],
+        ["Bote estanco", "150 po", "Sin desgaste", "Protege el equipo del deterioro por humedad y mal tiempo."],
+        ["Aceite de brea", "45 po", "2 unidades", "Protege armas y equipo frente a la humedad en tormentas."],
+        ["Arnés de tormenta", "125 po", "Sin desgaste", "Ventaja en las tiradas provocadas por tormentas."],
+        ["Sombrero con velo solar", "90 po", "10 usos", "Reduce en 1 la CD de calor extremo y deshidratación."],
+        ["Sales de palma", "65 po", "4 unidades", "Reduce en 1 la CD de calor extremo y deshidratación (se consume automáticamente)."],
+        ["Botas de jungla", "90 po", "10 usos", "Ventaja contra pie de pantano y podredumbre verde."],
+        ["Mosquitero", "85 po", "8 usos", "Ventaja contra paludismo, fiebre quebrantahuesos y mal de los temblores."],
+        ["Máscara de esporas", "110 po", "6 usos", "Ventaja contra podredumbre fúngica, pulmón de ceniza y humo."],
+        ["Gafas de bronce ahumado", "120 po", "Sin desgaste", "Ventaja contra ceguera de la jungla y oncocercosis del río."],
+        ["Bálsamo de azufre", "75 po", "3 unidades", "Ventaja contra viruela de mosca y sarna de la jungla (se consume automáticamente)."],
+        ["Ungüento de alcanfor", "70 po", "3 unidades", "Ventaja contra locura del pantano y fiebre de la bruma azul (se consume automáticamente)."],
+        ["Carbón activado", "55 po", "3 unidades", "Ventaja contra disentería, fiebre del veneno y sanguijuelas (se consume automáticamente)."],
+        ["Brújula de obsidiana", "250 po", "Sin desgaste", "Bonificador +2 a las pruebas de orientación (mostrado en la tarjeta de navegación)."],
+        ["Vara de sondeo", "55 po", "10 usos", "Reduce en 1 el umbral de d20 para hallar alijos al explorar."],
+        ["Lámpara de citronela", "80 po", "6 usos", "Ventaja para todo el grupo contra el mal de los temblores."],
+        ["Sales potabilizadoras", "65 po", "5 unidades", "Purifica agua sin hoguera ni magia (se consume automáticamente)."],
+        ["Machete de jungla", "75 po", "12 usos", "Reduce en 1 la CD de forrajear y explorar en campamento."],
+        ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."]
+      ]
+    )
+  )],
+
   ["days", "Días y Maldición de la Muerte", PAGE(
     H2("fa-solid fa-skull", "Corregir el día")
     + UL([
@@ -357,6 +455,12 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Borrar el historial…"), "Limpia registro, diario o tarjetas del chat (reversible con «Restaurar»)."],
       [B("Limpiar miembros inexistentes"), "Elimina referencias rotas en el grupo principal si se borró un actor."]
     ])
+    + CALLOUT("tip", "fa-solid fa-stethoscope", "Nuevas comprobaciones en Diagnóstico", UL([
+      `${B("Equipo de refugio y expedición (22/22):")} verifica que todos los ítems estén en el compendio de objetos.`,
+      `${B("Remedios de la selva (20/20):")} verifica los 20 remedios sincronizados (con botón Reparar).`,
+      `${B("Enfermedades por fases (20/20):")} valida CDs y traducciones de fases 1–4.`,
+      `${B("Eventos climáticos (44/44)")}, ${B("CDs modulares")} y ${B("Equipo activo del grupo")}.`
+    ]))
   )],
 
   ["modules", "Con otros módulos", PAGE(
@@ -443,9 +547,39 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-clock-rotate-left",
       "Historial de actualizaciones",
       "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.23.2", "v1.23.1", "v1.23.0", "v1.22.11", "v1.22.10", "v1.22.9", "v1.22.8", "v1.22.7", "v1.22.6", "v1.22.5", "v1.22.4", "v1.22.3", "v1.22.2", "v1.22.1", "v1.22.0", "v1.21.6", "v1.21.5", "v1.21.4", "v1.21.3", "v1.21.2", "v1.21.1", "v1.21.0", "v1.20.7", "v1.20.6", "v1.20.5", "v1.20.4", "v1.20.3", "v1.20.2", "v1.20.1", "v1.20.0", "v1.19.3", "v1.19.2", "v1.19.1", "v1.19.0"]
+      ["v1.50.47", "v1.50.46", "v1.50.45", "v1.50.44", "v1.50.43", "v1.50.42", "v1.50.41", "v1.50.40", "v1.23.2", "v1.23.1", "v1.23.0", "v1.22.11", "v1.22.10", "v1.22.9", "v1.22.8", "v1.22.7", "v1.22.6", "v1.22.5", "v1.22.4", "v1.22.3", "v1.22.2", "v1.22.1", "v1.22.0", "v1.21.6", "v1.21.5", "v1.21.4", "v1.21.3", "v1.21.2", "v1.21.1", "v1.21.0", "v1.20.7", "v1.20.6", "v1.20.5", "v1.20.4", "v1.20.3", "v1.20.2", "v1.20.1", "v1.20.0", "v1.19.3", "v1.19.2", "v1.19.1", "v1.19.0"]
     )
     + T(["Versión", "Novedades principales"], [
+      [tag("1.50.47", "rare"), UL([
+        `${B("Clima sincronizado con Calendaria:")} nuevo ajuste ${B("Sincronizar clima con Calendaria")} (activado por defecto) que envía el clima diario (<code>clear</code>, <code>drizzle</code>, <code>rain</code>, <code>thunderstorm</code> o <code>fog</code>) a <code>CALENDARIA.api.setWeather()</code>.`,
+        `${B("Corrección y pruebas:")} corregida la detección de modo <em>Picadora</em> en la tarjeta de exposición a enfermedades (<code>scripts/diseases.mjs</code>) y ampliadas las pruebas de calendario y enfermedades.`
+      ])],
+      [tag("1.50.46", "rare"), UL([
+        `${B("Pulido general y pruebas:")} corregido el término oficial SRD <em>Cansancio febril</em> en <code>lang/es.json</code> y actualizadas las 8 baterías de pruebas que aún comprobaban cifras anteriores a <code>v1.50</code> (20 remedios, 515 objetos en compendio, +2 a las CD, fases del mal de los temblores, dengue en estirges e incendio sin calima duplicada).`
+      ])],
+      [tag("1.50.45", "rare"), UL([
+        `${B("Escucha opcional de Calendaria:")} nuevo ajuste ${B("Sincronizar día cuando cambia Calendaria")} (apagado por defecto) que escucha <code>calendaria.dayChange</code> e ignora los cambios iniciados por ${btn("Amanecer")} o ${btn("Corregir el día")}.`,
+        `${B("Diagnóstico y pruebas:")} nueva fila de aviso si <em>Advance time on rest</em> está activo en Calendaria, pruebas unitarias en <code>tests/calendar-calendaria.test.mjs</code> y <code>README.md</code> actualizado a <code>v1.50</code>.`
+      ])],
+      [tag("1.50.44", "rare"), UL([
+        `${B("Sincronización a hora fija de amanecer:")} nuevos ajustes ${B("Ajustar el reloj a la hora de amanecer")} (activado por defecto) y ${B("Hora de amanecer")} (<code>0</code>–<code>23</code>, por defecto <code>06:00</code>). Al pulsar ${btn("Amanecer")}, el reloj de ${B("Calendaria")} o <code>dnd5e</code> avanza justo hasta esa hora sin retroceder ni saltar días.`
+      ])],
+      [tag("1.50.43", "rare"), UL([
+        `${B("Pulido de integración con Calendaria:")} el editor ${btn("Corregir el día")} muestra ahora el nombre del calendario activo junto a la casilla opcional; ${btn("Amanecer")} y el editor protegen <code>game.time.advance(...)</code> frente a errores de ganchos externos para no desincronizar la Maldición de la Muerte; y el manual documenta la compatibilidad en <em>Antes de empezar</em>.`
+      ])],
+      [tag("1.50.42", "rare"), UL([
+        `${B("Seguridad contra doble avance con Calendaria (v1.4.14):")} el descanso largo grupal del botón ${btn("Amanecer")} ahora envía <code>advanceTime: false</code> en cada personaje para evitar que Calendaria adelante el reloj varias veces seguidas si tienes activada su opción <em>Advance time on rest</em>.`
+      ])],
+      [tag("1.50.41", "rare"), UL([
+        `${B("Compatibilidad directa con Calendaria:")} el botón ${btn("Amanecer")} y el editor de días avanzan el calendario automáticamente (<code>game.time.advance(86400)</code>) incluso si el calendario propio de <code>dnd5e</code> está desactivado, evitando desincronizar el contador de días de la expedición.`,
+        `${B("Diagnóstico")} ahora muestra qué calendario está activo (<em>Calendaria</em>, <em>dnd5e</em> o ambos).`
+      ])],
+      [tag("1.50.31–1.50.40", "rare"), UL([
+        `${B("Enfermedades por fases (20/20):")} las tres enfermedades clásicas del libro se integran al sistema de cuatro fases, se añaden once enfermedades nuevas de la selva, aumentan las CD en +2 y el descanso largo deja de eliminar cansancio mientras exista cualquier enfermedad activa.`,
+        `${B("Remedios y ecosistema:")} veinte remedios herbales sincronizados con ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")}, botín y alijos; integración completa con la Clínica de ${B("Heridas Graves")} (selector de fase 1 a 4 y corrección al limpiar incubaciones).`,
+        `${B("Clima vivo y tarjetas:")} cuarenta y cuatro eventos climáticos conectados a las veinte enfermedades con tarjeta automática de exposición al cenar y comprobaciones en vivo en ${B("Diagnóstico")}.`,
+        `${B("Manual actualizado:")} nuevas páginas completas para las veinte enfermedades y sus remedios, así como el catálogo de veintidós objetos de expedición.`
+      ])],
       [tag("1.23.2", "rare"), UL([
         `${B("Pulido 371/371:")} corregido <code>[object Object]</code> en sustitutos de 3 pociones de <em>Medica Plantarum</em> y completadas las tarjetas de los 6 extras de <em>Hamund</em>.`
       ])],
@@ -672,6 +806,9 @@ export const MANUAL_PAGES = Object.freeze([
       "await ExpedicionChult.diagnostics();    // lista de comprobaciones",
       "await ExpedicionChult.undoStep();       // deshace el último hexágono",
       "await ExpedicionChult.summary();        // tarjeta y página de resumen",
+      "ExpedicionChult.diseaseKeys();          // lista de las 20 enfermedades",
+      "await ExpedicionChult.applyDisease(actor, 'malaria', { stage: 1, incubate: true });",
+      "await ExpedicionChult.cureDisease(actor, 'malaria');",
       "Hooks.on(\"expedicion-chult.newDay\", (day) => {});"
     ].join("\n"))
     + CALLOUT("tip", "fa-solid fa-plug", "Hooks disponibles", UL([

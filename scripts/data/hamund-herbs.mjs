@@ -546,7 +546,7 @@ export function herbIconFor(h) {
 }
 
 /** Construye los datos de ítem Foundry dnd5e 6.1+ para una hierba de Hamund (o su tintura). */
-export function herbItemData(id, qty = 1, { charges = null, tincture = false } = {}) {
+export function herbItemData(id, qty = 1, { charges = null, tincture = false, identified = true } = {}) {
   const h = HERBS_BY_ID[id];
   if (!h) return null;
   const maxUses = charges ?? (() => {
@@ -633,6 +633,13 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false } =
     img: tincture ? "icons/svg/regen.svg" : herbIconFor(h),
     system: {
       type: { value: tincture ? "potion" : "trinket" },
+      identified: !!identified,
+      ...(!identified ? {
+        unidentified: {
+          name: "Hierba desconocida",
+          description: "<p>Planta silvestre recolectada en Chult. Aún no ha sido identificada.</p>"
+        }
+      } : {}),
       rarity: herbRarityLabel(h.rarity),
       quantity: qty,
       weight: { value: 0.25, units: "lb" },

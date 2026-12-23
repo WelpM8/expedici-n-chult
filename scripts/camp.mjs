@@ -1,3 +1,4 @@
+import { hasJungleMachete, hasProbePole, partyHasWaterSalts } from "./data/shelter-gear.mjs";
 /**
  * Campamento: actividades al final del día, sus tiradas y lo que consiguen. Cada jugador tira lo suyo;
  * el DM guarda los resultados y tira por los ausentes.
@@ -23,6 +24,10 @@ import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWi
 import { giveMpIngredient, mpRollForage, zoneToMpBiomes } from "./medica-plantarum.mjs";
 import { diseasesOf, nurseDC, sickMembers } from "./diseases.mjs";
 import { askRollAdd } from "./saves.mjs";
+import { rollShelterFire } from "./shelter-fire.mjs";
+import { changeReserve, getReserve } from "./supplies.mjs";
+import { askExtraTinderboxes, shelterDC, weatherEffects } from "./weather.mjs";
+import { adjustGearWear, clearGearWear, gearWearInfo, hasTinkersTools, wornMembers } from "./weather-day.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -45,11 +50,16 @@ export const ACTIVITIES = Object.freeze({
   tend: { icon: "fa-solid fa-kit-medical", skill: null, dc: null, hg: true },
   // Cuidar enfermos: Medicina contra la CD más alta de las enfermedades del grupo; éxito → ventaja en sus salvaciones de mañana.
   nurse: { icon: "fa-solid fa-user-nurse", skill: "med", dc: "nurse", extra: "nurseSick", sick: true },
+  // Mantenimiento de equipo: sólo aparece si alguien lleva el efecto de desgaste climático.
+  maintain: { icon: "fa-solid fa-screwdriver-wrench", skill: "sur", dc: "maintain", wear: true },
+  // Leer un libro de Volo (Heridas Graves): avanza 1 día de estudio sin tirada; al completarse otorga su beneficio y se consume.
+  read: { icon: "fa-solid fa-book-skull", skill: null, dc: null, hg: true, requires: "voloBook" },
   rest: { icon: "fa-solid fa-bed", skill: null, dc: null }
 });
 
-export const BREW_OPTIONS = Object.freeze(["restorative_1", "explorer_1", "watcher_1"]);
-export const BREW_TIER2_OPTIONS = Object.freeze(["restorative_2", "explorer_2", "watcher_2"]);
+export const BREW_OPTIONS = Object.freeze(["restorative_1", "explorer_1", "watcher_1", "seeker_1", "shelterer_1", "acclimate_1"]);
+export const BREW_TIER2_OPTIONS = Object.freeze(["restorative_2", "explorer_2", "watcher_2", "seeker_2", "shelterer_2", "acclimate_2"]);
+export const BREW_TIER3_OPTIONS = Object.freeze(["restorative_3", "explorer_3", "watcher_3", "seeker_3", "shelterer_3", "acclimate_3"]);
 export function partyWoundSummary(list = members()) {
   const api = game.modules?.get?.("heridas-graves")?.api;
   if (!api?.getWounds) return { total: 0, firstPatient: null, details: [] };
@@ -91,6 +101,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.hg && !hgActive()) return false;
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
+    if (a.wear && !wornMembers().length) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
     if ((key === "forage" || key === "forageFeed") && pace === "fast" && travelled) return false;
     return true;
@@ -98,6 +109,25 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
 }
 
 /** CD de una actividad hoy (null si no lleva tirada). */
+
+/** Destinatario de la actividad «Mantenimiento de equipo»: el elegido, si sigue desgastado; si no, el propio actor o el primero. */
+export function wearTargetOf(actor, s = getState()) {
+  const worn = wornMembers();
+  if (!worn.length) return null;
+  const chosenId = s?.camp?.wearTarget?.[actor?.id] ?? null;
+  return (chosenId && worn.find(a => a.id === chosenId))
+    ?? (actor && worn.find(a => a.id === actor.id))
+    ?? worn[0]
+    ?? null;
+}
+
+/** Guarda a qué personaje reparará `actorId` en «Mantenimiento de equipo». */
+export async function setWearTarget(actorId, targetId) {
+  const s = getState();
+  const prev = s?.camp?.wearTarget ?? {};
+  await updateState({ camp: { wearTarget: { ...prev, [actorId]: targetId || null } } });
+}
+
 export function activityDC(key, ctx) {
   const a = ACTIVITIES[key];
   if (a?.dc === "nurse") {
@@ -106,14 +136,76 @@ export function activityDC(key, ctx) {
     const dc = nurseDC(ctx?.rules ?? getRules());
     return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.nurse"), value: dc }] } : null;
   }
-  return a?.dc ? computeDC(a.dc, ctx) : null;
+  if (a?.dc === "maintain") {
+    const mg = ctx?.meatgrinder ? 2 : 0;
+    const target = wearTargetOf(ctx?.actor ?? null);
+    const lvl = target ? (gearWearInfo(target)?.level ?? 1) : 1;
+    const base = lvl >= 5 ? 17 : lvl >= 3 ? 14 : 12;
+    const dc = base + mg;
+    return { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.maintain"), value: dc }] };
+  }
+  if (a?.dc === "shelter") {
+    const mg = !!ctx?.meatgrinder;
+    const w = ctx?.weather ?? {};
+    const rules = ctx?.rules ?? getRules();
+    const dc = shelterDC(w, { meatgrinder: mg }) ?? weatherEffects(w, rules, { meatgrinder: mg }).fireDC;
+    return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.shelter"), value: dc }] } : null;
+  }
+  const out = a?.dc ? computeDC(a.dc, ctx) : null;
+  if (out && (key === "forage" || key === "forageFeed" || key === "explore") && members().some(m => hasJungleMachete(m))) {
+    out.dc = Math.max(5, out.dc - 1);
+    out.parts = [...(out.parts ?? []), { label: loc("DC.Mod.jungleMachete"), value: -1 }];
+  }
+  return out;
 }
 
 /** ¿Puede hacer hoy la actividad «Bayas del bien»? (conjuro preparado y algún espacio o forma de lanzarlo) */
 export const berryReady = (actor) => sourcesOf(actor).some(s => s.key === "goodberry" && s.ready && s.options.length);
 
 /** Lo que pide cada actividad «personal» (conjuro o dote). */
-const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor) };
+/** Libros de Volo (Heridas Graves) que lleva el actor y aún pueden estudiarse. */
+export function voloBooksOf(actor) {
+  const fn = globalThis.HeridasGraves?.afflictions?.voloBooks;
+  return typeof fn === "function" && actor ? (fn(actor) ?? []) : [];
+}
+
+/** Libro de Volo elegido para leer en este campamento (o el primero estudiable). */
+export function readTargetOf(actor, s = getState()) {
+  const books = voloBooksOf(actor);
+  if (!books.length) return null;
+  const chosenKey = s?.camp?.readTarget?.[actor?.id] ?? null;
+  return (chosenKey && books.find(b => b.key === chosenKey)) ?? books[0] ?? null;
+}
+
+/** Guarda qué libro de Volo leerá `actorId` en el campamento. */
+export async function setReadTarget(actorId, bookKey) {
+  const s = getState();
+  const prev = s?.camp?.readTarget ?? {};
+  await updateState({ camp: { readTarget: { ...prev, [actorId]: bookKey || null } } });
+}
+
+/** Avanza 1 día de estudio en el libro de Volo elegido para `actor` y devuelve el resultado de campamento. */
+async function runReadActivity(actor, s = getState()) {
+  const studyFn = globalThis.HeridasGraves?.afflictions?.studyVoloBook;
+  const target = readTargetOf(actor, s);
+  if (typeof studyFn !== "function" || !target) throw new Error(loc("Errors.noVoloBook"));
+  const res = await studyFn(actor, target.key);
+  if (!res) throw new Error(loc("Errors.noVoloBook"));
+  return {
+    key: "read",
+    success: true,
+    readBook: {
+      key: res.key,
+      short: target.short,
+      days: res.days,
+      total: res.total,
+      mastered: !!res.mastered,
+      reward: target.reward
+    }
+  };
+}
+
+const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor), voloBook: (actor) => voloBooksOf(actor).length > 0 };
 export const canDo = (actor, key) => !ACTIVITIES[key]?.requires || !!REQUIRES[ACTIVITIES[key].requires]?.(actor);
 
 /** Las actividades de hoy que puede elegir este personaje (las de conjuro o dote, sólo si las tiene). */
@@ -163,10 +255,18 @@ export function herbQty(actor) {
   const name = loc("Camp.HerbItem");
   return (actor?.items ?? []).reduce((sum, i) => sum + ((i.name === name || /(hierbas? medicinal|medicinal herbs?)/i.test(i.name ?? "")) ? (Number(i.system?.quantity) || 0) : 0), 0);
 }
+/** ¿Lleva físicamente en el inventario útiles de herborista o suministros de alquimista? */
+export function ownsBrewTool(actor) {
+  if (!actor) return false;
+  return (actor.items ?? []).some(i => i.type === "tool" && /(herbal|herbol|herbor|alchem|alquim)/i.test(i.name ?? ""));
+}
+/** ¿Ya realizó una actividad en la fase de marcha hoy? (Preparar pociones exige no haber hecho marcha.) */
+export const didMarchActivity = (actor, state = getState()) => !!(actor?.id && state?.camp?.march?.[actor.id]);
+
 export function hasAlchemyTool(actor) {
   if (!actor) return false;
   if ((Number(actor.system?.tools?.herb?.value) || 0) >= 1 || (Number(actor.system?.tools?.alch?.value) || 0) >= 1) return true;
-  return (actor.items ?? []).some(i => i.type === "tool" && /(herbal|herbol|alchem|alquim)/i.test(i.name ?? "") && (Number(i.system?.proficient) || 0) >= 1);
+  return (actor.items ?? []).some(i => i.type === "tool" && /(herbal|herbol|herbor|alchem|alquim)/i.test(i.name ?? "") && (Number(i.system?.proficient) || 0) >= 1);
 }
 /** Prefijo de los remedios en «Preparar pociones» (`remedy:malaria`). */
 export const REMEDY_BREW = "remedy:";
@@ -183,8 +283,26 @@ export function brewRemedyOptions(list = members()) {
 }
 
 export function brewOptionsFor(actor, ctx = campContext()) {
+  const st = ctx.state ?? getState();
+  const baseOk = ownsBrewTool(actor) && !didMarchActivity(actor, st);
+  if (!baseOk) return [];
   const canTier2 = ctx.rules?.extras?.campBrewTier2 !== false && hasAlchemyTool(actor) && herbQty(actor) >= 2;
   return [...BREW_OPTIONS, ...brewRemedyOptions(), ...(canTier2 ? BREW_TIER2_OPTIONS : [])];
+}
+
+/** Motivo localizado por el que una poción está bloqueada en «Preparar poción» (o null si está disponible). */
+export function brewMissingReason(actor, key, ctx = campContext()) {
+  if (BREW_TIER3_OPTIONS.includes(key)) return loc("Camp.BrewReqTier3");
+  const st = ctx.state ?? getState();
+  const miss = [];
+  if (!ownsBrewTool(actor)) miss.push(loc("Camp.BrewReqOwnTool"));
+  if (didMarchActivity(actor, st)) miss.push(loc("Camp.BrewReqNoMarch"));
+  if (BREW_TIER2_OPTIONS.includes(key)) {
+    if (ctx.rules?.extras?.campBrewTier2 === false) return loc("Camp.BrewReqRuleOff");
+    if (!hasAlchemyTool(actor)) miss.push(loc("Camp.BrewReqTool"));
+    if (herbQty(actor) < 2) miss.push(loc("Camp.BrewReqHerbs", { n: herbQty(actor) }));
+  }
+  return miss.length ? miss.join(", ") : null;
 }
 
 /** Nivel de lo que se prepara: las pociones normales (`_2`) son de nivel 2; las menores y los remedios, de nivel 1. */
@@ -213,7 +331,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const s = getState();
   const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
   const brewTier = brewTierOf(brewTarget);
-  const info = activityDC(key, { ...ctx, brewTier });
+  const info = activityDC(key, { ...ctx, brewTier, actor });
   if (key === "camp" && !info) return { ...res, boil: true };
   if (key === "nurse" && hgCare()) return { ...res, hg: true };
   if (!a.skill || !info) return res;
@@ -302,10 +420,19 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
   else if (key === "findWater") { const g = await yieldRoll(`2d6 + ${wis}`); if (rainy) res.water = g; else res.raw = g; }
   else if (key === "camp") res.boil = true;
   else if (key === "explore") {
-    res.cacheAdv = Number(actor.system?.skills?.[skill]?.value) >= 1;
+    const seekerEntry = activePotions(ctx.state ?? getState(), actor.id)?.seeker;
+    const seeker = seekerEntry?.key ? potionSpec(seekerEntry.key) : null;
+    const baseAdv = Number(actor.system?.skills?.[skill]?.value) >= 1;
+    const extraFromAdv = !!(baseAdv && seeker?.bonusCacheOnAdv);
+    const probeBonus = hasProbePole(actor) ? 1 : 0;
+    const cacheMod = (Number(seeker?.cacheMod) || 0) + (extraFromAdv ? 1 : 0) + probeBonus;
+    res.cacheAdv = baseAdv || !!seeker?.cacheAdv;
     const d = await yieldRoll(res.cacheAdv ? "2d20kh" : "1d20");
-    const need = ctx.meatgrinder ? ctx.rules.meatgrinder.exploreCache : ctx.rules.exploreCache;
-    res.cache = d >= need; res.find = d;
+    const baseNeed = ctx.meatgrinder ? ctx.rules.meatgrinder.exploreCache : ctx.rules.exploreCache;
+    const need = Math.max(2, baseNeed - cacheMod);
+    res.cache = d >= need; res.find = d; res.cacheNeed = need;
+    if (cacheMod > 0) res.seekerBonus = cacheMod;
+    if (extraFromAdv && res.cache) res.bonusCache = true;
   } else if (key === "herbs") res.herbs = await yieldRoll("1d4");
   else if (key === "brew") { res.brewed = brewTarget; res.usedHerbs = brewUsesHerbs; }
   return res;
@@ -337,15 +464,15 @@ function activityPrep(actor, key, ctx) {
 /** Entrega lo que una actividad pone en el inventario de quien la hizo (hierbas, ingredientes, pociones). */
 async function deliverActivityItems(actor, key, result) {
   if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1, { identified: false });
+  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs, { identified: false });
+  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1, { identified: false });
+  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1, { identified: false });
   if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
 }
 
 /** Actividades a las que «Añadir» no tiene sentido (no es una tirada contra una CD de lo que se consigue). */
-const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp"]);
+const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp", "maintain", "shelter", "read"]);
 
 /**
  * Añadir a la tirada de una actividad (en el cliente de quien la lleva o del DJ) un dado o un número: Guía,
@@ -353,9 +480,9 @@ const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp"]);
  * lo conseguido; un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró).
  * @param {"results"|"march"} where  actividad del campamento o de la marcha
  */
-export async function addToActivity(actorId, where = "results", { formula = "", reason = "" } = {}) {
+export async function addToActivity(actorId, where = "results", { formula = "", reason = "", messageId = null } = {}) {
   const s = getState();
-  const phaseOk = where === "march" ? [PHASE.TRAVEL, PHASE.CAMP].includes(s.phase) : s.phase === PHASE.CAMP;
+  const phaseOk = where === "march" ? s.phase === PHASE.TRAVEL : s.phase === PHASE.CAMP;
   if (!phaseOk || s.camp?.resolved) throw new Error(loc("Camp.AddClosed"));
   const prev = s.camp?.[where]?.[actorId];
   if (!prev || prev.total == null || prev.dc == null || NO_ADD.has(prev.key)) throw new Error(loc("Camp.AddNothing"));
@@ -376,7 +503,7 @@ export async function addToActivity(actorId, where = "results", { formula = "", 
     result = await settleActivity(actor, prev.key, result, total, { ...prep, info: { ...(prep.info ?? {}), dc: prev.dc } });
     await deliverActivityItems(actor, prev.key, result);
   } else result.total = total;
-  await asGM("campAdjust", { actorId, where, result });
+  await asGM("campAdjust", { actorId, where, result, messageId: messageId ?? prev.messageId ?? null });
   return result;
 }
 
@@ -390,7 +517,7 @@ const owns = (actor, userId) => {
 };
 
 function requireCamp() { if (getState().phase !== PHASE.CAMP) throw new Error(loc("Errors.notCamp")); }
-function requireTravelOrCamp() { if (![PHASE.TRAVEL, PHASE.CAMP].includes(getState().phase)) throw new Error(loc("Errors.notDayOrCamp")); }
+function requireTravel() { if (getState().phase !== PHASE.TRAVEL) throw new Error(loc("Errors.notTraveling")); }
 
 /** Elige la actividad de un personaje (su dueño o el DM). */
 export async function setChoice(actorId, key) {
@@ -436,6 +563,7 @@ export const marchKeyOf = (state, actorId) => marchActivities(state).find(x => x
 
 /** El jugador tira la actividad de día de su personaje (con desventaja si viajaron) y se la manda al DM. */
 export async function rollMarch(actorId) {
+  requireTravel();
   const actor = game.actors.get(actorId);
   const s = getState();
   if (!actor?.isOwner) throw new Error(loc("Errors.notOwner"));
@@ -444,12 +572,7 @@ export async function rollMarch(actorId) {
   if (s.camp.march?.[actorId]) throw new Error(loc("Errors.alreadyRolled"));
   const result = await rollActivity(actor, key, { ...campContext(), march: true });
   await asGM("campMarch", { actorId, result });
-  if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
-  if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
+  await deliverActivityItems(actor, key, result);
   return result;
 }
 
@@ -461,13 +584,83 @@ export async function rollMine(actorId) {
   const key = s.camp.choices[actorId];
   if (!key) throw new Error(loc("Errors.noChoice"));
   if (s.camp.results[actorId]) throw new Error(loc("Errors.alreadyRolled"));
+  if (key !== "shelter" && key !== "camp" && shelterDC(s.weather ?? {}, { meatgrinder: isMeatgrinder() }) && !s.camp?.shelterFire?.resolved) {
+    ui.notifications?.warn?.(loc("Camp.ShelterFire.RollOtherWarn"));
+  }
+  if (key === "shelter") {
+    const pending = s.camp?.shelterFire;
+    if (pending && !pending.resolved) throw new Error(loc("Camp.ShelterFire.Pending"));
+    const reserve = getReserve();
+    const plan = s.camp?.shelterPlan ?? null;
+    const extraTinderboxes = plan ? Math.max(0, Math.min(2, Number(plan.extraTinderboxes) || 0)) : await askExtraTinderboxes({ avail: reserve?.tinderbox });
+    if (extraTinderboxes === null) return null;
+    const w = s.weather ?? {};
+    const mg = isMeatgrinder();
+    const party = members();
+    const dcInfo = activityDC("shelter", campContext());
+    if (dcInfo) {
+      const sfRes = await rollShelterFire({
+        actor,
+        shelterHelperId: plan?.shelterHelperId ?? null,
+        fireHelperId: plan?.fireHelperId ?? null,
+        actors: party.length ? party : [actor],
+        weather: w,
+        rules: getRules(),
+        meatgrinder: mg,
+        extraTinderboxes,
+        reserve,
+        onSpendReserve: (n) => changeReserve({ tinderbox: -n })
+      });
+      if (sfRes?.cancelled) return null;
+    }
+    const result = { key: "shelter", success: true, shelterCard: !!dcInfo, dc: dcInfo?.dc ?? null };
+    await asGM("campResult", { actorId, result });
+    return result;
+  }
+  if (key === "read") {
+    const result = await runReadActivity(actor, s);
+    await asGM("campResult", { actorId, result });
+    return result;
+  }
   const result = await rollActivity(actor, key, campContext());
+  if (key === "maintain") {
+    const target = wearTargetOf(actor);
+    if (target) {
+      const info = gearWearInfo(target);
+      const hasTools = hasTinkersTools(actor);
+      if (info && info.level >= 5 && !hasTools) {
+        result.success = false;
+        result.maintained = { name: target.name, item: info.itemName, needsTools: true, remaining: info.level };
+      } else if (result.success) {
+        const cw = await clearGearWear(target, hasTools && info && info.level <= 2 ? 2 : 1);
+        if (cw.cleared) result.maintained = { name: target.name, item: cw.itemName, remaining: cw.remaining };
+        const aa = globalThis.ArmasAmpliadas;
+        if (hasTools && aa) {
+          const items = target.items?.contents ?? (Array.isArray(target.items) ? target.items : []);
+          if (typeof aa.llFixMalfunction === "function") {
+            const jammed = items.find(it => it.type === "weapon" && (it.flags?.["armas-ampliadas"]?.malfunction || it.flags?.["armas-ampliadas"]?.llMalfunction || it.flags?.["armas-ampliadas"]?.jammed));
+            if (jammed) {
+              await aa.llFixMalfunction(jammed);
+              result.repairedGun = jammed.name;
+            }
+          }
+          if (!result.repairedGun && typeof aa.repair === "function") {
+            const brokenGun = items.find(it => it.type === "weapon" && it.flags?.["armas-ampliadas"]?.broken);
+            if (brokenGun) {
+              const repaired = await aa.repair(actor, brokenGun);
+              if (repaired) result.repairedGun = brokenGun.name;
+              else result.repairFailedGun = brokenGun.name;
+            }
+          }
+        }
+      } else if (info && info.level >= 3 && info.level < 5 && !hasTools) {
+        const worse = await adjustGearWear(target, 1);
+        result.maintained = { name: target.name, item: info.itemName, worsened: true, broke: worse.broke, remaining: worse.remaining };
+      }
+    }
+  }
   await asGM("campResult", { actorId, result });
-  if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
+  await deliverActivityItems(actor, key, result);
   if (key === "tend") {
     const { firstPatient } = partyWoundSummary();
     openHGClinic(firstPatient ? { healer: actor, patient: firstPatient, tab: "wounds" } : { healer: actor });
@@ -480,18 +673,14 @@ export async function rollMine(actorId) {
 export async function rollMarchAbsent() {
   if (!isAuthority()) throw new Error(loc("Errors.gmOnly"));
   const s = getState(), ctx = campContext();
-  if (![PHASE.TRAVEL, PHASE.CAMP].includes(s.phase)) throw new Error(loc("Errors.notDayOrCamp"));
+  if (s.phase !== PHASE.TRAVEL) throw new Error(loc("Errors.notTraveling"));
   const march = {};
   for (const { actor, key } of marchActivities(s)) {
     if (s.camp.march?.[actor.id]) continue;
     const online = game.users.some(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
     if (online) continue;
     march[actor.id] = await rollActivity(actor, key, { ...ctx, march: true });
-    if (key === "herbs" && march[actor.id].herbs) await giveHerbs(actor, march[actor.id].herbs);
-    if (march[actor.id].hamundHerbs?.length) for (const h of march[actor.id].hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (march[actor.id].medicinalHerbs) await giveMedicinalHerbs(actor, march[actor.id].medicinalHerbs);
-  if (march[actor.id].wildHerbalMed) await giveWildHerbalMed(actor, march[actor.id].wildHerbalMed.id, 1);
-    if (march[actor.id].mpIngredient) await giveMpIngredient(actor, march[actor.id].mpIngredient.id, 1);
+    await deliverActivityItems(actor, key, march[actor.id]);
   }
   if (Object.keys(march).length) await recordResults(march, "march");
   return march;
@@ -510,41 +699,23 @@ export function marchGains(state = getState()) {
 export async function rollForAbsent() {
   if (!isAuthority()) throw new Error(loc("Errors.gmOnly"));
   const s = getState(), ctx = campContext();
+  if (s.phase !== PHASE.CAMP) throw new Error(loc("Errors.notCamp"));
   const out = {};
   for (const actor of members()) {
     const key = s.camp.choices[actor.id];
     if (!key || s.camp.results[actor.id]) continue;
     const online = game.users.some(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
     if (online) continue;
+    if (key === "read") {
+      out[actor.id] = await runReadActivity(actor, s);
+      continue;
+    }
     const result = await rollActivity(actor, key, ctx);
     out[actor.id] = result;
-    if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-    if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
-  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs);
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1);
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1);
-    if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
+    await deliverActivityItems(actor, key, result);
   }
   if (Object.keys(out).length) await recordResults(out);
-  // Y las actividades de día de quienes no están.
-  const march = {};
-  for (const { actor, key } of marchActivities(s)) {
-    if (s.camp.march?.[actor.id]) continue;
-    const online = game.users.some(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
-    if (online) continue;
-    march[actor.id] = await rollActivity(actor, key, { ...ctx, march: true });
-    if (key === "herbs" && march[actor.id].herbs) await giveHerbs(actor, march[actor.id].herbs);
-    if (march[actor.id].hamundHerbs?.length) for (const h of march[actor.id].hamundHerbs) await giveHamundHerb(actor, h.id, 1);
-  if (march[actor.id].medicinalHerbs) await giveMedicinalHerbs(actor, march[actor.id].medicinalHerbs);
-  if (march[actor.id].wildHerbalMed) await giveWildHerbalMed(actor, march[actor.id].wildHerbalMed.id, 1);
-    if (march[actor.id].mpIngredient) await giveMpIngredient(actor, march[actor.id].mpIngredient.id, 1);
-  }
-  if (Object.keys(march).length) await recordResults(march, "march");
-  return { ...out, ...Object.fromEntries(Object.entries(march).map(([k, v]) => [`march:${k}`, v])) };
+  return out;
 }
 
 /** Entrega la poción menor destilada en el campamento (y gasta 1 hierba medicinal si se usó). */
@@ -601,7 +772,7 @@ export function initCamp() {
     const s = getState();
     if (s.camp.results[actorId]) throw new Error(loc("Errors.alreadyRolled"));
     if (key && !availableActivities(campContext()).includes(key)) throw new Error(loc("Errors.notAvailable"));
-    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : "Errors.noBerrySpell"));
+    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : "Errors.noBerrySpell"));
     await updateState({ camp: { choices: { [actorId]: key || null } } });
     return true;
   });
@@ -626,7 +797,7 @@ export function initCamp() {
     return true;
   });
   register("campMarch", async ({ actorId, result }, from) => {
-    requireTravelOrCamp();
+    requireTravel();
     const actor = game.actors.get(actorId);
     if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
     const s = getState();
@@ -635,16 +806,19 @@ export function initCamp() {
     await recordResults({ [actorId]: result }, "march");
     return true;
   });
-  register("campAdjust", async ({ actorId, where, result }, from) => {
+  register("campAdjust", async ({ actorId, where, result, messageId = null }, from) => {
     const s = getState();
-    if (s.camp?.resolved || !["results", "march"].includes(where)) throw new Error(loc("Camp.AddClosed"));
+    const phaseOk = where === "march" ? s.phase === PHASE.TRAVEL : s.phase === PHASE.CAMP;
+    if (!phaseOk || s.camp?.resolved || !["results", "march"].includes(where)) throw new Error(loc("Camp.AddClosed"));
     const actor = game.actors.get(actorId);
     if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
     const prev = s.camp?.[where]?.[actorId];
     if (!prev || prev.key !== result?.key) throw new Error(loc("Camp.AddNothing"));
-    await updateState({ camp: { [where]: { [actorId]: result } } });
-    await postActivityCard(actorId, result).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
-    if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, result);
+    const targetMsgId = messageId ?? prev.messageId ?? result?.messageId ?? null;
+    const saved = targetMsgId ? { ...result, messageId: targetMsgId } : result;
+    await updateState({ camp: { [where]: { [actorId]: saved } } });
+    await postActivityCard(actorId, saved, { messageId: targetMsgId }).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
+    if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, saved);
     return true;
   });
   register("campResult", async ({ actorId, result }, from) => {
@@ -661,7 +835,7 @@ export function initCamp() {
       const { actor: actorId, where } = button?.dataset ?? {};
       const r = getState().camp?.[where]?.[actorId];
       const answer = r ? await askRollAdd(activityLabel(game.actors.get(actorId), r.key)) : null;
-      if (answer && typeof answer === "object") await addToActivity(actorId, where, answer);
+      if (answer && typeof answer === "object") await addToActivity(actorId, where, { ...answer, messageId: message?.id ?? null });
       else if (!r) throw new Error(loc("Camp.AddNothing"));
     } catch (err) { ui.notifications?.warn?.(err.message); }
   });
@@ -670,14 +844,22 @@ export function initCamp() {
 /** Lo conseguido en una actividad, en texto («9 lb de comida, 3 gal sin hervir»), o «» si nada. */
 export function gainsText(r) {
   return [r.food ? loc("Camp.Food", { n: r.food }) : "", r.feed ? loc("Camp.Feed", { n: r.feed }) : "", r.water ? loc("Camp.Water", { n: r.water }) : "", r.raw ? loc("Camp.Raw", { n: r.raw }) : "",
-    r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "", r.hamundHerbs?.length ? r.hamundHerbs.map(h => h.name).join(", ") : "", r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
+    r.herbs ? loc("Camp.Herbs", { n: r.herbs }) : "",
+    r.hamundHerbs?.length ? loc(r.hamundHerbs.length === 1 ? "Camp.UnidHerbOne" : "Camp.UnidHerbMany", { n: r.hamundHerbs.length }) : "",
+    r.medicinalHerbs ? loc("Camp.UnidMedHerbs", { n: r.medicinalHerbs }) : "",
+    r.wildHerbalMed ? loc("Camp.UnidWildHm") : "",
+    r.mpIngredient ? loc("Camp.UnidMpIng") : "",
+    r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
-    r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : ""].filter(Boolean).join(", ");
+    r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : "",
+    r.key === "maintain" ? loc(r.maintained?.needsTools ? "Camp.MaintainNeedsTools" : r.maintained?.broke ? "Camp.MaintainBroke" : r.maintained?.worsened ? "Camp.MaintainWorsened" : r.maintained ? (r.maintained.remaining ? "Camp.MaintainedStep" : "Camp.MaintainedClean") : "Camp.NotMaintained", { name: r.maintained?.name ?? "", item: r.maintained?.item ?? "", lvl: r.maintained?.remaining ?? "" }) : "",
+    r.repairedGun ? loc("Camp.MaintainRepairedGun", { gun: r.repairedGun }) : "",
+    r.repairFailedGun ? loc("Camp.MaintainRepairFailedGun", { gun: r.repairFailedGun }) : "",
+    r.readBook ? loc(r.readBook.mastered ? "Camp.ReadMastered" : "Camp.ReadProgress", { book: r.readBook.short, days: r.readBook.days, total: r.readBook.total, reward: r.readBook.reward ?? "" }) : ""].filter(Boolean).join(", ");
 }
 
-/** Tarjeta para todos con el resultado de una tirada de actividad (de día o de noche). */
-async function postActivityCard(actorId, r) {
-  if (r?.total == null) return null;
+/** HTML de la tarjeta de una tirada de actividad (de día o de noche). */
+function activityCardHTML(actorId, r) {
   const actor = game.actors.get(actorId);
   const what = r.march ? loc(`Camp.MarchWhat.${r.key}`) : activityLabel(actor, r.key);
   const rows = [
@@ -689,21 +871,37 @@ async function postActivityCard(actorId, r) {
   if (r.usedHerbs) rows.push({ label: loc("ActCard.Herbs"), value: loc(Number(r.usedHerbs) > 1 ? "ActCard.HerbsUsedN" : "ActCard.HerbsUsed", { n: Number(r.usedHerbs) || 1 }) });
   if (r.enhancedCancel) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceCancel") });
   else if (r.enhancedAdv) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceAdv") });
-  if (r.key === "explore" && r.success) rows.push({ label: loc("ActCard.Cache"), value: loc(r.cache ? "ActCard.CacheYes" : "ActCard.CacheNo", { d: r.find ?? "—" }) + (r.cacheAdv ? ` · ${loc("ActCard.CacheAdv")}` : "") });
+  if (r.key === "explore" && r.success) rows.push({ label: loc("ActCard.Cache"), value: loc(r.cache ? "ActCard.CacheYes" : "ActCard.CacheNo", { d: r.find ?? "—" }) + (r.cacheNeed ? ` (${r.cacheNeed}+)` : "") + (r.cacheAdv ? ` · ${loc("ActCard.CacheAdv")}` : "") + (r.bonusCache ? ` · ${loc("ActCard.CacheDouble")}` : "") });
   if (r.why?.length) rows.push({ label: loc("ActCard.Why"), value: loc("Why.Short", { why: r.why.join(", ") }) });
   if (r.adds?.length) rows.push({ label: loc("ActCard.Added"), value: r.adds.map(a => `${a.reason || a.formula} (${a.value >= 0 ? "+" : ""}${a.value})`).join(", ") });
   // «Añadir» (Guía, inspiración bárdica, una dote…) mientras no se resuelve el campamento; solo quien lleva al personaje y el DJ.
   const buttons = NO_ADD.has(r.key) ? [] : [{ action: "exp-act-add", label: loc("Save.Add"), icon: "fa-solid fa-plus",
     data: { actor: actorId, where: r.march ? "march" : "results", "owner-only": "" } }];
-  const html = card({ icon: ACTIVITIES[r.key]?.icon ?? "fa-solid fa-dice-d20", kind: "activity", tone: r.success ? "good" : "bad",
+  return card({ icon: ACTIVITIES[r.key]?.icon ?? "fa-solid fa-dice-d20", kind: "activity", tone: r.success ? "good" : "bad",
     title: `${actor?.name ?? "—"} · ${what}`, rows, buttons });
+}
+
+/** Publica una tarjeta de actividad nueva o actualiza en el sitio la existente (`messageId`). */
+async function postActivityCard(actorId, r, { messageId = null } = {}) {
+  if (r?.total == null) return null;
+  const html = activityCardHTML(actorId, r);
+  const existing = messageId ? game.messages?.get?.(messageId) : null;
+  if (existing?.update) {
+    await existing.update({ content: html });
+    return existing;
+  }
   return postCard(html, { flags: { kind: "activity" } });
 }
 
 /** Lado del DM: guarda los resultados, anuncia los alijos y premia los 20 naturales. */
 async function recordResults(results, where = "results") {
   await updateState({ camp: { [where]: results } });
-  for (const [actorId, result] of Object.entries(results)) await postActivityCard(actorId, result).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
+  const msgUpdates = {};
+  for (const [actorId, result] of Object.entries(results)) {
+    const msg = await postActivityCard(actorId, result).catch(err => { console.warn(`${MODULE_ID} | tarjeta de actividad`, err); return null; });
+    if (msg?.id) msgUpdates[actorId] = { ...result, messageId: msg.id };
+  }
+  if (Object.keys(msgUpdates).length) await updateState({ camp: { [where]: msgUpdates } });
   // Cocinar (Chef o Ambrosía): la tanda de la noche, en el inventario del cocinero.
   if (where === "results") for (const [actorId, result] of Object.entries(results)) {
     if (result.key === "cook") await cookTreats(game.actors.get(actorId), "night").catch(err => console.warn(`${MODULE_ID} | cocinar`, err));
@@ -727,7 +925,7 @@ export function campGains(state = getState()) {
 }
 
 /** ¿Alguien hierve el agua esta noche? */
-export const boiling = (state = getState()) => Object.values(state.camp.results ?? {}).some(r => r.key === "camp" && r.boil);
+export const boiling = (state = getState()) => (state.camp?.shelter?.fireLit !== false && Object.values(state.camp.results ?? {}).some(r => r.key === "camp" && r.boil)) || partyHasWaterSalts(members());
 
 /** Cazadores con éxito o no (todos hacen ruido). */
 export const hunters = (state = getState()) => Object.entries(state.camp.choices ?? {}).filter(([, k]) => k === "hunt").length;

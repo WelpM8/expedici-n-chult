@@ -11,7 +11,7 @@ import { DIRECTIONS, dirLabel } from "../navigation.mjs";
 import { getRules, getSetting, isMeatgrinder, setSetting } from "../settings.mjs";
 import { getState, updateState, withStaleRecovery } from "../state.mjs";
 import { getDay, members, party, partyToken, setTravelFlags, toaReady, travelFlags } from "../toa.mjs";
-import { calendarOn, setDayTo } from "../days.mjs";
+import { calendarKind, calendarOn, setDayTo } from "../days.mjs";
 import { HELP_FOR_PHASE, maybeWelcome, openHelp } from "../help.mjs";
 import { openEncounterGen } from "./encounter-gen.mjs";
 import { runTestDay } from "../test-day.mjs";
@@ -214,7 +214,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       + xpIconBtn({ action: "dayStep", icon: "fa-solid fa-minus", tip: loc("Tip.dayMinus"), data: { delta: -1 } })
       + `<input type="number" name="exp-day" value="${getDay()}" min="0" step="1">`
       + xpIconBtn({ action: "dayStep", icon: "fa-solid fa-plus", tip: loc("Tip.dayPlus"), data: { delta: 1 } })
-      + (calendarOn() ? `<label class="xp-check"><input type="checkbox" name="exp-day-cal"> ${esc(loc("Days.Calendar"))}</label>` : "")
+      + (calendarOn() ? `<label class="xp-check"><input type="checkbox" name="exp-day-cal"> ${esc(loc("Days.Calendar"))}${calendarKind() ? ` <span class="xp-muted">(${esc(calendarKind())})</span>` : ""}</label>` : "")
       + xpBtn({ action: "applyDay", icon: "fa-solid fa-check", label: loc("Days.Apply"), tip: loc("Tip.applyDay"), primary: true })
       + `</div>`;
   }

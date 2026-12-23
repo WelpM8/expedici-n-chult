@@ -42,7 +42,7 @@ export async function withStaleRecovery(call, confirm, { staleMs = STALE_MS } = 
   }
 }
 
-export const emptyCamp = () => ({ choices: {}, brewTarget: {}, results: {}, march: {}, enhance: {}, potions: {}, marchStealth: null, campWard: {}, maint: {}, watches: [[], [], []], gains: { food: 0, water: 0, raw: 0 }, magic: [], shelter: null, shelterFire: null, resolved: false });
+export const emptyCamp = () => ({ choices: {}, brewTarget: {}, results: {}, march: {}, enhance: {}, potions: {}, marchStealth: null, campWard: {}, maint: {}, watches: [[], [], []], gains: { food: 0, water: 0, raw: 0 }, magic: [], shelter: null, shelterFire: null, shelterPlan: null, resolved: false });
 
 export function defaultState() {
   return {

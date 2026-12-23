@@ -1,7 +1,7 @@
 /**
  * Expedición por Chult — el día de viaje por Chult con un botón por fase.
  */
-import { openMarch, refreshMarch } from "./apps/march-app.mjs";
+import { openMarch, refreshMarch, toggleMarch } from "./apps/march-app.mjs";
 import { initMarch } from "./march.mjs";
 import { initRepellent } from "./repellent.mjs";
 import { initFeats } from "./feats.mjs";
@@ -21,7 +21,7 @@ import { initSaves, requestSaves, rollSave } from "./saves.mjs";
 import { resolveCamp } from "./consume.mjs";
 import { herbForageBonus, initWeatherDay, readSky } from "./weather-day.mjs";
 import { initShelterFire } from "./shelter-fire.mjs";
-import { applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
+import { DISEASES, applyDisease, cureDisease, diseasesOf, initDiseases } from "./diseases.mjs";
 import { initDiseaseCare } from "./disease-care.mjs";
 import { ensureTables, initTables, openCache, rollCache } from "./tables.mjs";
 import { RulesApp, openRules } from "./apps/rules-app.mjs";
@@ -37,7 +37,7 @@ import { dayStats, postSummary } from "./summary.mjs";
 import { runDiagnostics } from "./diagnostics.mjs";
 import { cancelDay, cleanParty, clearHistory, restoreSnapshot } from "./tools.mjs";
 import { needsProfile, setNeedOverride } from "./needs.mjs";
-import { setDayTo, syncDeathCurse } from "./days.mjs";
+import { handleCalendariaDayChange, setDayTo, syncDeathCurse } from "./days.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
 import { registerColorsets } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
@@ -58,6 +58,8 @@ const api = {
   /** Abre la ventana de campamento. */
   openCamp,
   openMarch,
+  toggleMarch,
+  diseaseKeys: () => Object.keys(DISEASES),
   startDay: Day.startDay,
   endTravel: Day.endTravel,
   dawn: Day.dawn,
@@ -163,7 +165,7 @@ Hooks.once("ready", () => {
 });
 
 Hooks.on(`${MODULE_ID}.state`, () => { refreshPanel(); refreshCamp(); refreshMarch(); });
-Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) { refreshPanel(); refreshCamp(); } });
+Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) { refreshPanel(); refreshCamp(); refreshMarch(); } });
 Hooks.on(`${MODULE_ID}.openMarch`, () => openMarch());
 Hooks.on(`${MODULE_ID}.openCamp`, () => openCamp());
 Hooks.on(`${MODULE_ID}.openCampLocal`, () => openCamp());
@@ -198,3 +200,4 @@ Hooks.on("deleteActiveEffect", (effect) => {
 });
 
 Hooks.on("dnd5e.restCompleted", (actor, data) => { if (data?.longRest && actor?.isOwner) Hamund.resetHamundLongRest(actor); });
+Hooks.on("calendaria.dayChange", () => { void handleCalendariaDayChange(); });

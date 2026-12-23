@@ -9,6 +9,33 @@
  * "speed:<n>" (pies; negativo), "blinded", "noHeal" (no recupera PG en el descanso largo; lo aplica el DM).
  */
 export const JUNGLE_DISEASES = Object.freeze({
+  shivering: {
+    icon: "fa-snowflake", img: "icons/magic/water/snowflake-ice-blue.webp",
+    stages: [
+      { effects: ["checkDis", "attackDis"] },
+      { exhaustion: true, effects: ["noHeal"] },
+      { exhaustion: true, effects: ["speed:-10"] },
+      { exhaustion: true, effects: ["saveDis:con"] }
+    ]
+  },
+  leeches: {
+    icon: "fa-worm", img: "icons/creatures/invertebrates/worm-red.webp",
+    stages: [
+      { exhaustion: true, effects: ["skillDis:prc"] },
+      { exhaustion: true, effects: ["saveDis:con"] },
+      { exhaustion: true, effects: ["noHeal"] },
+      { exhaustion: true, effects: ["checkDis", "speed:-10"] }
+    ]
+  },
+  mist: {
+    icon: "fa-smog", img: "icons/magic/air/fog-gas-smoke-blue.webp",
+    stages: [
+      { effects: ["skillDis:ins", "skillDis:prc"] },
+      { exhaustion: true, effects: ["checkDis:wis", "checkDis:int"] },
+      { exhaustion: true, effects: ["attackDis"] },
+      { exhaustion: true, effects: ["saveDis:wis", "noHeal"] }
+    ]
+  },
   malaria: {
     icon: "fa-mosquito", img: "icons/svg/degen.svg", toggle: "diseaseMalaria",
     incubation: "1d4+2", relapse: { fromStage: 3, after: "2d6" },
@@ -50,9 +77,9 @@ export const JUNGLE_DISEASES = Object.freeze({
     icon: "fa-bugs", img: "icons/svg/acid.svg", toggle: "diseaseFlyPox",
     stages: [
       { effects: ["checkDis:str", "saveDis:str"] },
-      {},
-      { exhaustion: true },
-      { exhaustion: true }
+      { exhaustion: true, effects: ["checkDis:cha", "speed:-5"] },
+      { exhaustion: true, effects: ["noHeal", "speed:-10"] },
+      { exhaustion: true, effects: ["saveDis:con", "attackDis"] }
     ]
   },
   blinding: {
@@ -63,13 +90,117 @@ export const JUNGLE_DISEASES = Object.freeze({
       { exhaustion: true, effects: ["blinded"] },
       { fixed: true }
     ]
+  },
+  bloodRot: {
+    icon: "fa-droplet", img: "icons/svg/blood.svg", toggle: "diseaseBloodRot",
+    stages: [
+      { effects: ["noHeal"] },
+      { exhaustion: true, effects: ["saveDis:con"] },
+      { exhaustion: true, effects: ["speed:-10", "checkDis:str"] },
+      { exhaustion: true, effects: ["attackDis"], fixed: true }
+    ]
+  },
+  cackleFever: {
+    icon: "fa-face-grin-tears", img: "icons/svg/terror.svg", toggle: "diseaseCackleFever",
+    stages: [
+      { effects: ["skillDis:ste", "checkDis:cha"] },
+      { exhaustion: true, effects: ["checkDis:wis", "saveDis:wis"] },
+      { exhaustion: true, effects: ["attackDis"] },
+      { exhaustion: true, effects: ["saveDis:con", "noHeal"] }
+    ]
+  },
+  boneAche: {
+    icon: "fa-bone", img: "icons/svg/bones.svg", toggle: "diseaseBoneAche",
+    incubation: "1d3",
+    stages: [
+      { effects: ["speed:-5", "checkDis:dex"] },
+      { exhaustion: true, effects: ["speed:-10", "saveDis:dex"] },
+      { exhaustion: true, effects: ["attackDis", "checkDis:str"] },
+      { exhaustion: true, effects: ["speed:-15", "noHeal"] }
+    ]
+  },
+  greenRot: {
+    icon: "fa-seedling", img: "icons/svg/oak.svg", toggle: "diseaseGreenRot",
+    stages: [
+      { effects: ["speed:-5", "skillDis:acr"] },
+      { exhaustion: true, effects: ["speed:-10", "checkDis:dex"] },
+      { exhaustion: true, effects: ["noHeal", "saveDis:dex"] },
+      { exhaustion: true, effects: ["attackDis"], fixed: true }
+    ]
+  },
+  dengue: {
+    icon: "fa-temperature-high", img: "icons/svg/fire.svg", toggle: "diseaseDengue",
+    incubation: "1d3+1", relapse: { fromStage: 3, after: "2d4" },
+    stages: [
+      { effects: ["checkDis:con"] },
+      { exhaustion: true, effects: ["speed:-5", "skillDis:ath"] },
+      { exhaustion: true, effects: ["noHeal", "saveDis:con"] },
+      { exhaustion: true, effects: ["checkDis", "attackDis"] }
+    ]
+  },
+  venomFever: {
+    icon: "fa-staff-snake", img: "icons/svg/poison.svg", toggle: "diseaseVenomFever",
+    stages: [
+      { effects: ["saveDis:con"] },
+      { exhaustion: true, effects: ["skillDis:prc", "checkDis:str"] },
+      { exhaustion: true, effects: ["attackDis", "noHeal"] },
+      { exhaustion: true, effects: ["blinded", "speed:-10"] }
+    ]
+  },
+  jungleScab: {
+    icon: "fa-hand-dots", img: "icons/svg/net.svg", toggle: "diseaseJungleScab",
+    stages: [
+      { effects: ["skillDis:ste", "skillDis:slt"] },
+      { exhaustion: true, effects: ["checkDis:cha"] },
+      { exhaustion: true, effects: ["checkDis:dex", "speed:-5"] },
+      { exhaustion: true, effects: ["noHeal", "saveDis:con"] }
+    ]
+  },
+  riverBlind: {
+    icon: "fa-water", img: "icons/svg/eye.svg", toggle: "diseaseRiverBlind",
+    incubation: "1d4",
+    stages: [
+      { effects: ["skillDis:prc", "skillDis:inv"] },
+      { exhaustion: true, effects: ["checkDis:wis"] },
+      { exhaustion: true, effects: ["blinded"] },
+      { exhaustion: true, effects: ["noHeal"], fixed: true }
+    ]
+  },
+  ashLung: {
+    icon: "fa-lungs", img: "icons/svg/poison.svg", toggle: "diseaseAshLung",
+    incubation: "1d3",
+    stages: [
+      { effects: ["skillDis:ath", "skillDis:ste"] },
+      { exhaustion: true, effects: ["saveDis:con"] },
+      { exhaustion: true, effects: ["speed:-10", "noHeal"] },
+      { exhaustion: true, effects: ["checkDis", "saveDis:str"] }
+    ]
+  },
+  redSlough: {
+    icon: "fa-skull-crossbones", img: "icons/svg/skull.svg", toggle: "diseaseRedSlough",
+    incubation: "1d3",
+    stages: [
+      { effects: ["noHeal", "checkDis:con"] },
+      { exhaustion: true, effects: ["saveDis:con", "speed:-5"] },
+      { exhaustion: true, effects: ["attackDis", "checkDis:str"] },
+      { exhaustion: true, effects: ["blinded", "speed:-15"], fixed: true }
+    ]
+  },
+  swampMadness: {
+    icon: "fa-brain", img: "icons/svg/daze.svg", toggle: "diseaseSwampMadness",
+    stages: [
+      { effects: ["skillDis:ins", "skillDis:sur"] },
+      { exhaustion: true, effects: ["checkDis:wis", "checkDis:int"] },
+      { exhaustion: true, effects: ["saveDis:wis", "attackDis"] },
+      { exhaustion: true, effects: ["checkDis", "noHeal"] }
+    ]
   }
 });
 
 export const JUNGLE_KEYS = Object.freeze(Object.keys(JUNGLE_DISEASES));
 export const MAX_STAGE = 4;
 /** Desde esta fase el descanso largo no quita el cansancio. */
-export const LOCK_EXHAUSTION_FROM = 3;
+export const LOCK_EXHAUSTION_FROM = 1;
 
 /** Efectos de una fase (acumulados). */
 export function stageEffects(key, stage) {
@@ -129,6 +260,7 @@ export function stageChanges(key, stage, modes = null) {
     else if (type === "saveDis") midi(`ability.save.${arg}`);
     else if (type === "skillDis") midi(`skill.${arg}`);
     else if (type === "speed") changes.push(makeChange("system.attributes.movement.speeds.walk", "add", Number(arg) || 0, modes));
+    else if (type === "attackDis") midi("attack.all");
     else if (type === "blinded") statuses.push("blinded");
   }
   return { changes, statuses };
@@ -140,7 +272,18 @@ export const ENCOUNTER_EXPOSURE = Object.freeze({
   malaria: ["mosquito", "stirge", "estirge"],
   fungal: ["vegepygmy", "vegepigmeo", "myconid", "micónido", "miconido", "yellow musk", "almizcle amarillo", "violet fungus", "hongo violeta", "shrieker", "chillón", "fungus", "hongo", "spore", "espora"],
   blinding: ["crocodile", "cocodrilo", "giant frog", "rana gigante", "giant toad", "sapo gigante", "bullywug", "hombre rana", "zombie", "zombi"],
-  mist: ["mad monkey mist", "bruma loca", "bruma mágica", "bruma magica", "bruma azul"]
+  mist: ["mad monkey mist", "bruma loca", "bruma mágica", "bruma magica", "bruma azul"],
+  bloodRot: ["ghoul", "necrófago", "ghast", "wight", "troll", "dinosaur", "dinosaurio", "allosaurus", "raptor", "tyrannosaurus", "velociraptor", "deinonychus", "batiri", "goblin"],
+  cackleFever: ["yuan-ti", "hag", "bruja", "medusa", "gargoyle", "gárgola", "cultist", "cultista", "mad", "loco"],
+  boneAche: ["skeleton", "esqueleto", "wraith", "espectro", "specter", "mummy", "momia", "banshee", "ruin"],
+  greenRot: ["shambling", "montículo", "vine", "enredadera", "blight", "marchito", "assassin vine", "mantrap", "plant", "planta", "dryad"],
+  dengue: ["mosquito", "stirge", "estirge", "enjambre", "swarm of"],
+  venomFever: ["snake", "serpiente", "viper", "víbora", "cobra", "scorpion", "escorpión", "spider", "araña", "centipede", "ciempiés", "yuan-ti"],
+  jungleScab: ["boar", "jabalí", "ape", "simio", "monkey", "mono", "baboon", "babuino", "hyena", "hiena", "gnoll"],
+  riverBlind: ["river", "río", "crocodile", "cocodrilo", "quipper", "piraña", "hippo", "lizardfolk", "hombre lagarto"],
+  ashLung: ["firenewt", "mephit", "mefit", "elemental", "volcano", "volcán", "ash", "ceniza", "magma", "smoke", "humo"],
+  redSlough: ["troll", "hydra", "hidra", "catoblepas", "basilisk", "basilisco", "grung", "batiri"],
+  swampMadness: ["hag", "bruja", "will-o", "fuego fatuo", "shambling", "black dragon", "dragón negro", "bullywug", "mud", "barro"]
 });
 
 /** Enfermedades a las que expone un encuentro por su nombre. */

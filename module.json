@@ -2,7 +2,7 @@
   "id": "expedicion-chult",
   "title": "Expedición por Chult",
   "description": "El día de viaje por Chult con un botón por fase: clima con temperatura y niebla, orientación secreta, brújula de hexágonos, zonas con su CD (jungla costera, jungla, jungla profunda…), encuentros con quién los detecta, «Final del viaje del día», campamento para los jugadores (cazar, pescar, forrajear, buscar agua, explorar), reserva de agua y comida, salvaciones que aplican el cansancio solo al fallar, enfermedades, día +1 y diario automático. Modo picadora de carne. Magia y objetos de agua y comida, necesidades de cada miembro (constructos, inmunidades), editor de días con la Maldición de la Muerte, herramientas de historial y compendio con el manual y las reglas. Usa el mapa y los ajustes de Tomb of Annihilation sin tocarlos. Si Armería y Botica Ampliadas está activo, Chult delega el catálogo y panel de herbolario a ese módulo y aporta automáticamente la zona del hexágono.",
-  "version": "1.43.0",
+  "version": "1.50.71",
   "authors": [
     {
       "name": "Tu mesa"
@@ -19,7 +19,7 @@
         "type": "system",
         "compatibility": {
           "minimum": "5.3.3",
-          "verified": "6.1.1"
+          "verified": "6.1.2"
         }
       }
     ],
@@ -40,6 +40,11 @@
         "id": "heridas-graves",
         "type": "module",
         "reason": "Actividades «Recolectar hierbas» y «Atender heridos», sus objetos en los alijos y, desde la 3.9, las enfermedades tratadas en su clínica."
+      },
+      {
+        "id": "armas-ampliadas",
+        "type": "module",
+        "reason": "Opcional: herbolario unificado, armas de pólvora que se mojan con la lluvia y recordatorios de mantenimiento por clima."
       }
     ]
   },

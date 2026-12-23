@@ -76,7 +76,7 @@ assert.equal(C.hgCare(), false);
 assert.equal(C.registerWithHG(), false);
 await D.applyDisease(ana, "dysentery");
 await D.setDiseaseStage(ana, "dysentery", 2);
-assert.equal(camp.activityDC("nurse", { zone: "jungle", rules }).dc, 11, "sin HG: tirada de grupo");
+assert.equal(camp.activityDC("nurse", { zone: "jungle", rules }).dc, 13, "sin HG: tirada de grupo");
 assert.equal(hgLogged.length, 0);
 
 // 2. Con Heridas Graves: se registra como proveedor y lista las enfermedades con fase, CD y día.
@@ -89,13 +89,13 @@ const [dys] = provider.list(ana);
 assert.equal(dys.key, "dysentery");
 assert.equal(dys.stage, 2);
 assert.equal(dys.maxStage, 4);
-assert.equal(dys.dc, 11);
+assert.equal(dys.dc, 13);
 assert.equal(dys.since, 10);
 assert.equal(dys.treated, false);
 assert.ok(dys.summary.includes("Disease.Stages.dysentery.2"));
 const [shiv] = provider.list(beto);
 assert.equal(shiv.key, "shivering");
-assert.equal(shiv.maxStage, 0, "las del libro no tienen fases");
+assert.equal(shiv.maxStage, 4, "mal de los temblores tiene 4 fases");
 assert.deepEqual(provider.list(caro), []);
 
 // 3. Con HG, «Cuidar enfermos» no tira en grupo: se trata a cada enfermo en la clínica.
@@ -123,8 +123,8 @@ assert.equal(D.diseaseStage(caro, "fungal"), 2);
 assert.equal(provider.list(caro)[0].treated, true);
 // En las del libro no hay fase que bajar: se queda en ventaja.
 out = await provider.treat(beto, "shivering", { result: "improve", total: 30, dc: 10, healerName: "Ana" });
-assert.equal(out.result, "advantage");
-assert.equal(S.saveSpec("shiveringCure", beto, { rules }).advantage, true);
+assert.equal(out.result, "improve");
+assert.equal(S.saveSpec("shiveringCure", beto, { rules }).advantage, false);
 // Fallar no deja nada.
 await D.applyDisease(caro, "malaria", { incubate: false });
 out = await provider.treat(caro, "malaria", { result: "botch", total: 3, dc: 12, healerName: "Ana" });
@@ -137,13 +137,13 @@ assert.equal(D.diseaseStage(ana, "blinding"), 0, "de fase 1 a curada");
 
 // 6. Remedios de la selva: uno por enfermedad, con su bandera, para fabricar en HG.
 const remedies = provider.remedies();
-assert.equal(remedies.length, 9, "seis de la selva y tres del libro (1.16.0)");
+assert.equal(remedies.length, 20, "20 enfermedades");
 const bark = remedies.find(r => r.data.flags[MOD].remedy === "malaria");
 assert.ok(bark);
 assert.equal(bark.data.type, "consumable");
 assert.ok(bark.data.system.price.value > 0);
 assert.ok(bark.data.system.activities[C.REMEDY_ACTIVITY_ID]);
-assert.deepEqual(new Set(remedies.map(r => r.data.flags[MOD].remedy)), new Set(["malaria", "dysentery", "bogRot", "fungal", "flyPox", "blinding", "shivering", "leeches", "mist"]));
+assert.deepEqual(new Set(remedies.map(r => r.data.flags[MOD].remedy)), new Set(["ashLung","blinding","bloodRot","bogRot","boneAche","cackleFever","dengue","dysentery","flyPox","fungal","greenRot","jungleScab","leeches","malaria","mist","redSlough","riverBlind","shivering","swampMadness","venomFever"]));
 
 // 7. Tomar un remedio: +1d4 a la próxima salvación de esa enfermedad. Sin la enfermedad, no se gasta.
 const item = { id: "r1", name: "Corteza", actor: caro, flags: { [MOD]: { remedy: "malaria" } }, system: { quantity: 2 } };

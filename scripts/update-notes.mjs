@@ -5,6 +5,69 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.71": [
+    "<strong>Pulido en <em>Leer libro de Volo</em>:</strong> ahora <em>Tirar por ausentes</em> (<code>rollForAbsent</code>) también avanza el libro de Volo correctamente usando el mismo helper <code>runReadActivity</code>.",
+  ],
+  "1.50.70": [
+    "<strong>Nueva actividad de campamento — Leer libro de Volo:</strong> si un personaje lleva un libro estudiable de <em>Heridas Graves</em>, puede elegir <em>Leer libro de Volo</em> en el campamento para avanzar 1 día de estudio (con selector si lleva varios y chip de progreso).",
+  ],
+  "1.50.69": [
+    "<strong>Sinergia con la dote <em>Herborista (Volo)</em>:</strong> al identificar plantas sin identificar en el Herbolario (<code>identifyHamundHerb</code>), los personajes que hayan completado el <em>Códice Botánico de Volo</em> en Heridas Graves reciben automáticamente <code>−1 CD</code> (mínimo CD 5)."
+  ],
+
+  "1.50.68": [
+    "<strong>3 correcciones de consola e incubación:</strong> sustituido el icono inexistente <code>icons/svg/smoke.svg</code> (404) en <em>Pulmón de ceniza</em> por <code>icons/svg/poison.svg</code>; <code>ensureFolders()</code> ahora desbloquea temporalmente el compendio antes de crear o renombrar carpetas; y la opción <em>Incubar</em> ahora funciona correctamente en <em>Pulmón de ceniza</em> y cualquier enfermedad escalonada (<code>1d3</code> días si no tenía fórmula propia)."
+  ],
+
+  "1.50.67": [
+    "<strong>Vigilia médica sincronizada con Heridas Graves:</strong> si un sanador lleva el efecto de vigilia (<code>flags.heridas-graves.vigil</code>) tras atender a todo el grupo (<code>treatParty</code>), su fila en el Campamento muestra ahora el aviso <em>Vigilia médica (sin descanso)</em>."
+  ],
+
+  "1.50.66": [
+    "<strong>Chip de clima en vivo, cocina con fuego y riesgo de infección:</strong> la cabecera de <em>1. Refugio / 2. Fuego</em> ahora muestra el clima actual y su impacto exacto en la CD; encender el fuego añade aviso de agua hervida/cocina segura; y si fallan tanto el refugio como el fuego habiendo heridos graves (Heridas Graves), registra el riesgo de infección por noche húmeda."
+  ],
+
+  "1.50.65": [
+    "<strong>Reparación de armas rotas en Campamento y sincronización de especímenes:</strong> <em>Mantenimiento</em> con herramientas de chapucero ahora también intenta reparar armas de fuego rotas (<code>broken</code>) de Armas y Armaduras Ampliadas con su regla oficial (<code>ArmasAmpliadas.repair</code>: CD 10 + fallo, o aceite de armero), e informa el resultado en el resumen. Además, el forrajeo de <em>Medica Plantarum</em> ahora une la lista de especímenes ya vistos (<code>mpSeen</code>) con Armas y Armaduras Ampliadas, y se eliminó un <code>console.log</code> sobrante en <code>items-pack.mjs</code>."
+  ],
+
+  "1.50.64": [
+    "<strong>Integración cerrada con Armas Ampliadas y Heridas Graves:</strong> encender <em>2. Fuego</em> ahora seca automáticamente las armas de pólvora mojadas (<code>ArmasAmpliadas.setWet(it, false)</code>); <em>Mantenimiento</em> con herramientas de chapucero repara atascos de armas de fuego (<code>llFixMalfunction</code>); la cabecera del Campamento incluye atajo a <em>La Forja</em> si está activo; y si el refugio o el fuego fallan con heridos o enfermos, aparece un aviso de noche húmeda."
+  ],
+
+  "1.50.63": [
+    "<strong>Rareza escalada en los 20 remedios de enfermedades:</strong> ahora <code>remedyItemData()</code> asigna la rareza según su coste/gravedad en lugar de dejar todos en <em>common</em>: 5 po → <em>common</em> (CD 12 / 2 h en Heridas Graves), 10–15 po → <em>uncommon</em> (CD 15 / 6 h), 20–25 po → <em>rare</em> (CD 18 / 12 h)."
+  ],
+
+  "1.50.62": [
+    "<strong>Tarjeta de forrajeo y Herbolario completos para plantas sin identificar:</strong> <code>gainsText()</code> ahora anuncia también las <em>hierbas medicinales genéricas</em>, <em>plantas medicinales silvestres</em> y <em>especímenes botánicos</em> sin identificar (sin revelar el nombre). La pestaña de inventario del Herbolario muestra los 4 tipos sin identificar con sus botones de <em>Identificar</em> y <em>Revelar</em>."
+  ],
+
+  "1.50.61": [
+    "<strong>Todas las hierbas del forrajeo sin identificar:</strong> además de las hierbas de Hamund, ahora también las <em>hierbas medicinales genéricas</em>, las plantas de <em>Medicina Herbaria silvestre</em> y los ingredientes de <em>Medica Plantarum</em> se entregan con <code>identified: false</code> al forrajear, se apilan por separado de las identificadas y se identifican con el mismo flujo de <code>identifyHamundHerb()</code> (Naturaleza o Medicina)."
+  ],
+
+  "1.50.60": [
+    "<strong>Refugio y fuego en línea (sin ventana emergente):</strong> ahora son dos pasos separados y ordenados (<em>1. Refugio</em> y <em>2. Fuego</em>) directamente arriba del panel de Campamento, con selectores de encargado, yesqueros y CD recalculada en vivo.",
+    "<strong>Ayudante en Refugio y Fuego:</strong> cualquiera puede ayudar aportando su dado escalado (<code>1d4</code>–<code>1d10</code> según Supervivencia) a cambio de ceder su actividad de campamento esa noche. La tarjeta de chat muestra el pill de ayuda antes y después de tirar, y conserva el botón de <em>Resolver</em> para que el DJ confirme.",
+    "<strong>Pulida general:</strong> aviso <em>Esperando a &lt;Nombre&gt;</em> en pasos de otros jugadores, indicador de advertencia en Fuego si falló el Refugio, etiqueta de <em>Poción del refugio</em> localizada (ES/EN) y respeto de <code>shelterPlan</code> en el respaldo de <code>rollMine</code>."
+  ],
+
+  "1.45.0": [
+    "<strong>Mini-escenas del clima:</strong> nuevos botones en la tarjeta del clima para el DJ — <em>Buscar refugio seco</em> (−3 CD a refugio y fuego), <em>Sortear el remolino</em> (solo en canoa con crecida) y <em>Colmena alterada</em> (jungla con insectos, daño de veneno vía <code>applyDamage</code>).",
+    "<strong>Desgaste climático en equipo:</strong> con <em>Lluvia sulfurosa</em> o racha de inundación, el DJ puede marcar a los personajes con el efecto <em>Equipo: requiere mantenimiento</em> (con nota para <em>Armería y Botica</em> si está activo)."
+  ],
+  "1.44.1": [
+    "<strong>Tarjetas de actividad actualizadas en el sitio:</strong> al pulsar <em>+ Añadir</em> en una tarjeta de marcha o campamento, se actualiza esa misma tarjeta en el chat (pasando de fallo rojo a éxito verde) en lugar de dejar la tarjeta vieja arriba y crear otra nueva abajo."
+  ],
+  "1.44.0": [
+    "<strong>Clima vivo ampliado (21 sucesos):</strong> nuevos sucesos para selva, costa, océano, pantano y páramo — <em>Floración de la selva</em>, <em>Brisa costera</em>, <em>Galerna</em>, <em>Noche bioluminiscente</em>, <em>Relámpagos secos</em> y <em>Lluvia sulfurosa</em> — más efecto <em>tras lluvia intensa</em> (pesca +2, caza −2).",
+    "<strong>CDs mejor equilibradas:</strong> el incendio ahora da caza −2 neto (antes +2 y −2 se anulaban), <code>forage</code> y <code>explore</code> reaccionan al clima vivo, el agua extra tiene tope (−1 a +2 gal) y las CDs del viaje tienen piso mínimo 5."
+  ],
+  "1.43.1": [
+    "<strong>Marcha y campamento separados:</strong> las tiradas de marcha ahora solo se tiran y ajustan durante el viaje (<code>PHASE.TRAVEL</code>). Al iniciar la marcha del día se abre <em>Marcha de hoy</em> a todos con los botones de tirar listos.",
+    "<strong>Campamento limpio:</strong> la ventana de campamento muestra lo ya conseguido en la marcha en solo lectura (o <em>Sin tirar en la marcha</em>) y <em>Tirar ausentes</em> ya no mezcla actividades de marcha con las de campamento. Si queda alguien sin tirar marcha al acampar, el DJ recibe un aviso."
+  ],
   "1.43.0": [
     "<strong>Salvaciones en una sola tarjeta (sin Flash):</strong> al salir, a cada jugador conectado se le abre el cuadro de salvación de dnd5e de su personaje (normal, ventaja o desventaja). Si no está, su fila espera con el botón <em>Tirar</em> para el DJ o para quien tenga permiso; el DJ tiene además <em>Tirar las que faltan</em>, de golpe.",
     "<strong>Retocar antes de aplicar:</strong> tirar ya no aplica nada. Hasta que el DJ pulse <em>Resolver</em>, cada uno puede <em>Añadir</em> un dado o un número a su tirada (inspiración bárdica, una habilidad, una dote) o <em>Repetir</em> gastando inspiración (Inspiración Heroica, So Inspired o la de dnd5e). Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día.",

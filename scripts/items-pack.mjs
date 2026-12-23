@@ -16,6 +16,7 @@ import { hamundExtraDocs } from "./data/hamund-extras.mjs";
 import { HERBAL_MEDICINE_ITEMS, hmItemData, hmCoreExtraDocs } from "./data/herbal-medicine.mjs";
 import { MP_INGREDIENTS, MP_RECIPES, mpIngredientItemData, mpPotionItemData } from "./data/medica-plantarum.mjs";
 import { AD_EXP_ITEMS, ad_expItemData } from "./data/amethyst-dragon-expedition.mjs";
+import { shelterGearDocs } from "./data/shelter-gear.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
 
@@ -31,7 +32,16 @@ const POTION_IDS = Object.freeze({
   watcher_3: "expPotWatch00003",
   restorative_1: "expPotRestor0001",
   restorative_2: "expPotRestor0002",
-  restorative_3: "expPotRestor0003"
+  restorative_3: "expPotRestor0003",
+  seeker_1: "expPotSeeker0001",
+  seeker_2: "expPotSeeker0002",
+  seeker_3: "expPotSeeker0003",
+  shelterer_1: "expPotShltr00001",
+  shelterer_2: "expPotShltr00002",
+  shelterer_3: "expPotShltr00003",
+  acclimate_1: "expPotAcclm00001",
+  acclimate_2: "expPotAcclm00002",
+  acclimate_3: "expPotAcclm00003"
 });
 
 const REMEDY_IDS = Object.freeze({
@@ -43,7 +53,18 @@ const REMEDY_IDS = Object.freeze({
   blinding: "expRemedyBlind01",
   shivering: "expRemedyShiver1",
   leeches: "expRemedyLeech01",
-  mist: "expRemedyMist001"
+  mist: "expRemedyMist001",
+  bloodRot: "expRemedyBloodR1",
+  cackleFever: "expRemedyCackle1",
+  boneAche: "expRemedyBoneAc1",
+  greenRot: "expRemedyGreenR1",
+  dengue: "expRemedyDengue1",
+  venomFever: "expRemedyVenomF1",
+  jungleScab: "expRemedyJScab01",
+  riverBlind: "expRemedyRiverB1",
+  ashLung: "expRemedyAshLun1",
+  redSlough: "expRemedyRedSlo1",
+  swampMadness: "expRemedySwampM1"
 });
 
 const FOLDER_DEFS = Object.freeze([
@@ -92,8 +113,12 @@ async function ensureFolders(pack, folders) {
     const existing = new Map((pack.folders.contents ?? [...pack.folders]).map(f => [f.id, f]));
     const create = folders.filter(f => !existing.has(f._id));
     const rename = folders.filter(f => existing.has(f._id) && existing.get(f._id).name !== f.name).map(f => ({ _id: f._id, name: f.name }));
-    if (create.length) await FolderCls.createDocuments(create, { pack: pack.collection, keepId: true });
-    if (rename.length) await FolderCls.updateDocuments(rename, { pack: pack.collection });
+    if (create.length || rename.length) {
+      await withUnlocked(pack, async () => {
+        if (create.length) await FolderCls.createDocuments(create, { pack: pack.collection, keepId: true });
+        if (rename.length) await FolderCls.updateDocuments(rename, { pack: pack.collection });
+      });
+    }
     return true;
   } catch (err) {
     console.warn(`${MODULE_ID} | carpetas del compendio`, err);
@@ -288,6 +313,7 @@ export const itemDocs = () => [
   ...hamundExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...hmCoreExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...AD_EXP_ITEMS.map(d => ({ ...ad_expItemData(d, MODULE_ID), folder: FOLDER_ID_BY_KEY.extras })),
+  ...shelterGearDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...herbalToolsDocs(),
   ...herbalMedicineDocs(),
   ...mpIngredientDocs(),
@@ -322,7 +348,6 @@ export async function syncItemsPack({ force = false } = {}) {
       if (ids.length) await cls.deleteDocuments(ids, { pack: pack.collection });
       await cls.createDocuments(docs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
     });
-    console.log(`${MODULE_ID} | objetos actualizados: ${docs.length} (${folders.length} carpetas)`);
     return "updated";
   })();
   try { return await running; } finally { running = null; }

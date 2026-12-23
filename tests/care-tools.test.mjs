@@ -109,7 +109,7 @@ let rows = T.careRows();
 const dys = rows.find(r => r.actorId === "ana" && r.key === "dysentery");
 assert.deepEqual({ staged: dys.staged, stage: dys.stage, treated: dys.treated, remedy: dys.remedy }, { staged: true, stage: 2, treated: false, remedy: true });
 const shiv = rows.find(r => r.actorId === "beto" && r.key === "shivering");
-assert.equal(shiv.staged, false);
+assert.equal(shiv.staged, true);
 assert.equal(rows.some(r => r.actorId === "caro"), false, "sólo los enfermos");
 
 const exhBefore = ana.system.attributes.exhaustion;

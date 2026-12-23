@@ -1,3 +1,5 @@
+import { consumeGearUse, hasCamphorSalve, hasCharcoalTabs, hasJungleBoots, hasJungleGoggles, hasMosquitoNet, hasPalmSalts, hasSporeMask, hasStormHarness, hasSulfurBalm, hasSunVeilHat, partyHasCitronellaLamp } from "./data/shelter-gear.mjs";
+import { activePotions, potionSpec } from "./data/potions.mjs";
 /**
  * Salvaciones de la expedición (deshidratación, desnutrición, calor extremo, enfermedades, tormenta) y el cansancio.
  * El cansancio solo se aplica al fallar, y lo aplica el DM una sola vez por salvación.
@@ -57,7 +59,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   // Enfermedades de la selva: contagio (con su interruptor) y salvación de cada mañana (`<clave>Cure`, siempre).
   const jungle = JUNGLE_DISEASES[kind] ? kind : kind.endsWith("Cure") && JUNGLE_DISEASES[kind.slice(0, -4)] ? kind.slice(0, -4) : null;
   if (jungle) {
-    if (jungle === kind && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
+    if (jungle === kind && JUNGLE_DISEASES[jungle].toggle && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
     const dc = Number(S[jungle]) || 12;
     const cure = jungle !== kind;
     const nursed = cure && !!actor.getFlag?.(MODULE_ID, "nursed");
@@ -65,7 +67,22 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     const treated = cure && isTreated(actor, jungle);
     const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
     // Ventaja o desventaja «contra enfermedades» (rasgos y objetos): en el contagio y en la salvación de cada mañana.
-    return { kind, ability: "con", dc, advantage: !!p.diseaseAdvantage || nursed || treated || antiplague, disadvantage: !!p.diseaseDisadvantage, auto: null, check: false, nursed, treated, remedy };
+    const consumedGear = [];
+    const useCharc = (["dysentery", "venomFever"].includes(jungle) || (jungle === "leeches" && !cure)) && hasCharcoalTabs(actor);
+    const useCamph = (jungle === "swampMadness" || (jungle === "mist" && !cure)) && hasCamphorSalve(actor);
+    const useSulf = ["flyPox", "jungleScab"].includes(jungle) && hasSulfurBalm(actor);
+    if (useCharc) consumedGear.push("charcoalTabs");
+    if (useCamph) consumedGear.push("camphorSalve");
+    if (useSulf) consumedGear.push("sulfurBalm");
+    const gearAdv = (["bogRot", "greenRot"].includes(jungle) && hasJungleBoots(actor))
+      || (["malaria", "dengue"].includes(jungle) && hasMosquitoNet(actor))
+      || (jungle === "shivering" && !cure && (naturalArmor(actor) || hasMosquitoNet(actor) || partyHasCitronellaLamp(members())))
+      || useCharc
+      || useCamph
+      || (["fungal", "ashLung"].includes(jungle) && hasSporeMask(actor))
+      || useSulf
+      || (["blinding", "riverBlind"].includes(jungle) && hasJungleGoggles(actor));
+    return { kind, ability: "con", dc, advantage: !!p.diseaseAdvantage || nursed || treated || antiplague || gearAdv, disadvantage: !!p.diseaseDisadvantage, auto: null, check: false, nursed, treated, remedy, consumedGear };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   const sick = kind in DISEASE_KINDS && (p.diseaseAdvantage || antiplague);
@@ -73,30 +90,41 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   switch (kind) {
     case "dehydration":
       if (!p.water || traitHas(actor, "ci", "dehydration")) return null;
-      return { ...spec, dc: (pace === "fast" ? S.dehydrationFast : S.dehydration) + mg, disadvantage: heavyArmor(actor) };
+      {
+        const accEntry = activePotions(getState(), actor.id)?.acclimate;
+        const acc = accEntry?.key ? potionSpec(accEntry.key) : null;
+        const auto = acc?.heatAuto ? "pass" : null;
+        const useSalts = !auto && hasPalmSalts(actor);
+        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0);
+        const consumedGear = useSalts ? ["palmSalts"] : [];
+        return { ...spec, dc: Math.max(5, (pace === "fast" ? S.dehydrationFast : S.dehydration) + mg - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv), disadvantage: heavyArmor(actor), auto, consumedGear };
+      }
     case "malnutrition":
       if (!p.food) return null;
-      return { ...spec, dc: S.malnutrition + mg, auto: (Number(actor.getFlag?.(MODULE_ID, "daysUnfed")) || 0) >= 5 ? "fail" : null };
+      return { ...spec, dc: S.malnutrition + mg, advantage: !!p.exhaustionAdvantage, auto: (Number(actor.getFlag?.(MODULE_ID, "daysUnfed")) || 0) >= 5 ? "fail" : null };
     case "heat": {
       if (!p.water) return null;
       const armor = heavyArmor(actor);
       const armorDC = armor && rules.extras?.weatherEffects !== false ? 2 : 0;
-      return { ...spec, dc: S.heat + mg + armorDC, disadvantage: armor, auto: p.heatAdapted ? "pass" : null };
+      {
+        const accEntry = activePotions(getState(), actor.id)?.acclimate;
+        const acc = accEntry?.key ? potionSpec(accEntry.key) : null;
+        const auto = (p.heatAdapted || acc?.heatAuto) ? "pass" : null;
+        const useSalts = !auto && hasPalmSalts(actor);
+        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0);
+        const consumedGear = useSalts ? ["palmSalts"] : [];
+        return { ...spec, dc: Math.max(5, S.heat + mg + armorDC - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv), disadvantage: armor, auto, consumedGear };
+      }
     }
-    case "storm": return { ...spec, dc: S.storm, check: true };
+    case "storm": return { ...spec, dc: S.storm, advantage: hasStormHarness(actor), check: true };
     // Refugio fallido por 1–4: quien lo montó salva por todo el grupo (si falla, +1 de cansancio a todos).
-    case "shelterChill": return { ...spec, dc: (Number(S.shivering) || 11) + mg };
-    // Clima vivo: ceniza o humo de incendio a ritmo rápido.
-    case "smoke": return { ...spec, dc: (Number(S.smoke) || 11) + mg };
-    case "leeches": return { ...spec, dc: S.leeches, advantage: sick, disadvantage: sickDis };
-    case "shivering": return { ...spec, dc: S.shivering, advantage: naturalArmor(actor) || sick, disadvantage: sickDis };
-    case "mist": return { ...spec, dc: S.mist, advantage: sick, disadvantage: sickDis };
-    case "shiveringCure": case "leechesCure": case "mistCure": {
-      const key = kind.slice(0, -4);
-      const treated = isTreated(actor, key);
-      const remedy = !!actor.getFlag?.(MODULE_ID, `remedy.${key}`);
-      return { ...spec, dc: S[key], advantage: !!actor.getFlag?.(MODULE_ID, "nursed") || treated || antiplague || !!p.diseaseAdvantage, disadvantage: sickDis, treated, remedy };
+    case "shelterChill": {
+      const shEntry = activePotions(getState(), actor.id)?.shelterer;
+      const shPot = shEntry?.key ? potionSpec(shEntry.key) : null;
+      return { ...spec, dc: (Number(S.shivering) || 11) + mg, advantage: !!(p.exhaustionAdvantage || shPot?.chillAdv), auto: shPot?.chillImmune ? "pass" : null };
     }
+    // Clima vivo: ceniza o humo de incendio a ritmo rápido.
+    case "smoke": return { ...spec, dc: (Number(S.smoke) || 11) + mg, advantage: !!(p.exhaustionAdvantage || hasSporeMask(actor)) };
     default: return null;
   }
 }
@@ -308,6 +336,18 @@ export async function rollSave(actorId, kind, { messageId = null, index = null, 
     res = await rollWith(actor, spec, { configure: !fast, flavor: loc("Save.Flavor", { kind: loc(`Save.${kind}`), dc: spec.dc }) });
     if (!res) return null;
   }
+  if (!spec.auto && spec.consumedGear?.length && (actor?.isOwner || game.user?.isGM)) {
+    for (const flag of spec.consumedGear) {
+      try {
+        const spent = await consumeGearUse(actor, flag, 1);
+        if (spent.used > 0 && spent.item) {
+          ui.notifications?.info?.(spent.broken ? `${actor.name}: ${spent.item.name} agotado / roto (0 usos restantes)` : `${actor.name}: ${spent.item.name} −${spent.used} (quedan ${spent.left})`);
+        }
+      } catch (err) {
+        console.warn(`${MODULE_ID} | no se pudo descontar ${flag}`, err);
+      }
+    }
+  }
   const result = { actorId, kind, total: res.total, mode: res.mode, auto: spec.auto ?? null, messageId, index };
   if (messageId == null) {
     // Sin tarjeta (tiradas sueltas): se aplica en el momento, como siempre.
@@ -342,7 +382,11 @@ export async function rerollSave(messageId, index) {
 /** DM: tira de golpe (sin cuadro) las salvaciones de la tarjeta que nadie ha tirado. */
 export async function rollPending(message) {
   const saves = message?.flags?.[MODULE_ID]?.saves ?? [];
-  await Promise.all(saves.map((x, i) => (x.rolled || x.done ? null : rollSave(x.actorId, x.kind, { messageId: message.id, index: i, fast: true }))));
+  for (let i = 0; i < saves.length; i++) {
+    const x = saves[i];
+    if (x.rolled || x.done) continue;
+    await rollSave(x.actorId, x.kind, { messageId: message.id, index: i, fast: true });
+  }
 }
 
 /* -------------------------------------------- */
@@ -405,7 +449,7 @@ async function applyEffects(actor, kind, success, total, row = null) {
     for (const id of row?.group ?? [actor.id]) { const a = game.actors.get(id); if (a) await addExhaustion(a, 1, kind); }
   }
   if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
-  Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: saveSpec(kind, actor, saveContext())?.dc ?? null });
+  Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: row?.dc ?? saveSpec(kind, actor, saveContext())?.dc ?? null });
 }
 
 /** DM: resuelve las salvaciones tiradas de la tarjeta (una sola vez cada una). Devuelve cuántas. */

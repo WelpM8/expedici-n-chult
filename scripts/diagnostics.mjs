@@ -4,7 +4,7 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { AA, FTB } from "./compat.mjs";
-import { getSetting } from "./settings.mjs";
+import { getRules, getSetting } from "./settings.mjs";
 import { STALE_MS, forceUnlock, getState, isBusy, lockAge } from "./state.mjs";
 import { getReserve, needsFor } from "./supplies.mjs";
 import { members, party, partyToken, regionScene, toaReady } from "./toa.mjs";
@@ -13,8 +13,12 @@ import { pauseRestRecovery, restRecoveryClash } from "./provisions.mjs";
 import { ensureTables } from "./tables.mjs";
 import { syncManual } from "./manual.mjs";
 import { ITEMS_PACK, itemDocs, syncItemsPack } from "./items-pack.mjs";
-import { calendarOn } from "./days.mjs";
+import { calendariaAdvanceTimeOnRest, calendarKind, calendarOn } from "./days.mjs";
 import { hgCare } from "./hg-bridge.mjs";
+import { SHELTER_GEAR_ITEMS, partyGearSummary } from "./data/shelter-gear.mjs";
+import { WEATHER_EVENTS } from "./data/weather-events.mjs";
+import { JUNGLE_DISEASES } from "./data/diseases.mjs";
+import { REMEDIES } from "./data/remedies.mjs";
 
 /** Puerto Nyanzaru en la rejilla de Chult (donde se coloca el token si falta). */
 const PORT_NYANZARU = Object.freeze({ i: 45, j: 63 });
@@ -79,7 +83,49 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   out.push(row("hg", "info", { on: !active("heridas-graves") ? loc("Diag.no") : hgCare() ? loc("Diag.hgCare") : loc("Diag.hgOld") }));
   out.push(row("aa", "info", { on: active(AA) ? loc("Diag.aaOn") : loc("Diag.no") }));
   out.push(row("ftb", "info", { on: active(FTB) ? loc("Diag.ftbIdle") : loc("Diag.no") }));
-  out.push(row("calendar", "info", { on: calendarOn() ? loc("Diag.yes") : loc("Diag.no") }));
+  const calKind = calendarKind();
+  out.push(row("calendar", "info", { on: calendarOn() ? `${loc("Diag.yes")} (${calKind})` : loc("Diag.no") }));
+  if (calKind?.includes("Calendaria")) {
+    const restAdv = calendariaAdvanceTimeOnRest();
+    out.push(row("calendariaRest", restAdv ? "warn" : "ok"));
+  }
+  // Comprobaciones de contenido nuevo (equipo, climas y CDs modulares)
+  const objPack = game.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
+  const objIdx = objPack ? await objPack.getIndex?.().catch(() => null) : null;
+  const idxNames = objIdx ? new Set([...(objIdx.values?.() ?? objIdx)].map(e => e.name)) : new Set();
+  const gearSynced = SHELTER_GEAR_ITEMS.filter(it => idxNames.has(it.name)).length;
+  out.push(row("shelterGear", gearSynced === SHELTER_GEAR_ITEMS.length ? "ok" : "warn", { n: gearSynced, total: SHELTER_GEAR_ITEMS.length }, gearSynced < SHELTER_GEAR_ITEMS.length ? "objetos" : null));
+
+  const remKeys = Object.keys(REMEDIES);
+  const remSynced = remKeys.filter(k => idxNames.has(loc(`Remedy.${k}.Name`))).length;
+  out.push(row("remedies", remSynced === remKeys.length ? "ok" : "warn", { n: remSynced, total: remKeys.length }, remSynced < remKeys.length ? "objetos" : null));
+
+  const missingEv = WEATHER_EVENTS.filter(ev => {
+    const hasEv = game.i18n?.has?.(`EXP.Weather.Event.${ev}`);
+    const hasRead = game.i18n?.has?.(`EXP.Weather.Read.${ev}`);
+    const hasEff = ev === "mudslide" || game.i18n?.has?.(`EXP.Weather.Effect.${ev}`);
+    return !(hasEv && hasRead && hasEff);
+  }).length;
+  out.push(row("weatherEvents", missingEv === 0 ? "ok" : "warn", { n: WEATHER_EVENTS.length - missingEv, total: WEATHER_EVENTS.length, missing: missingEv }));
+
+  const rs = getRules()?.saves ?? {};
+  const needDcs = ["locustPlague", "dryWell", "secureCamp"];
+  const dcsOk = needDcs.filter(k => Number.isFinite(Number(rs[k]))).length;
+  out.push(row("modularSaves", dcsOk === needDcs.length ? "ok" : "warn", { n: dcsOk, total: needDcs.length }));
+
+  const disKeys = Object.keys(JUNGLE_DISEASES);
+  const disOk = disKeys.filter(k =>
+    Number.isFinite(Number(rs[k])) &&
+    game.i18n?.has?.(`EXP.Save.${k}`) &&
+    game.i18n?.has?.(`EXP.Save.${k}Cure`) &&
+    game.i18n?.has?.(`EXP.Disease.${k}`) &&
+    [1, 2, 3, 4].every(n => game.i18n?.has?.(`EXP.Disease.Stages.${k}.${n}`))
+  ).length;
+  out.push(row("diseases", disOk === disKeys.length ? "ok" : "warn", { n: disOk, total: disKeys.length }));
+
+  const activeGear = partyGearSummary(list);
+  out.push(row("partyGear", "info", { n: activeGear.length, list: activeGear.length ? activeGear.join(", ") : loc("Diag.none") }));
+
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));
   return out;
 }

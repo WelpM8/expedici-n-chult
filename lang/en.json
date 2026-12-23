@@ -83,6 +83,22 @@
       "hudCombatFold": {
         "Name": "Fold the HUD during combat",
         "Hint": "When a combat starts on this scene the HUD folds; when it ends it opens again (unless you folded it yourself). Only for you."
+      },
+      "dawnSyncTime": {
+        "Name": "Align clock to dawn hour",
+        "Hint": "When clicking Dawn with Calendaria or the dnd5e calendar active, the clock advances right to the configured hour (if that hour has already passed, it advances to the next morning)."
+      },
+      "dawnHour": {
+        "Name": "Dawn hour",
+        "Hint": "Exact hour (0–23) each Dawn starts at when clock alignment is enabled. Default: 6 (06:00)."
+      },
+      "calendariaSyncDay": {
+        "Name": "Sync day when Calendaria changes",
+        "Hint": "Optional (off by default). When advancing a day directly from Calendaria's MiniCal/BigCal, adds +1 to the expedition day and Death Curse. Ignores changes made by Dawn or Correct the day."
+      },
+      "calendariaSyncWeather": {
+        "Name": "Sync weather with Calendaria",
+        "Hint": "When rolling or editing Chult's daily weather, also updates Calendaria's visual weather preset (clear, drizzle, rain, thunderstorm, or fog)."
       }
     },
     "Zone": {
@@ -106,7 +122,9 @@
         "explore": "Explore the surroundings",
         "boil": "Keep the fire going in the rain",
         "brew": "Camp alchemy",
-        "nurse": "Party's worst disease"
+        "nurse": "Party's worst disease",
+        "maintain": "Gear maintenance",
+        "shelter": "Shelter & fire"
       },
       "Mod": {
         "slow": "Slow pace",
@@ -127,7 +145,31 @@
         "afterStorm": "Fresh tracks",
         "flee": "Fleeing game",
         "flooding": "Flooding",
-        "drought": "Drought"
+        "drought": "Drought",
+        "jungleBloom": "Jungle bloom",
+        "squall": "Squall",
+        "bioluminescence": "Bioluminescence",
+        "dryLightning": "Dry lightning",
+        "sulfurRain": "Sulfur rain",
+        "afterHeavy": "After heavy rain",
+        "acidMist": "caustic mist",
+        "heavyDew": "heavy dew",
+        "heatwave": "heatwave",
+        "denseFog": "dense fog",
+        "lightningSquall": "lightning squall",
+        "scirocco": "scirocco",
+        "deluge": "mud deluge",
+        "sinkholeRain": "sinkhole",
+        "locustStorm": "locust storm",
+        "dryWell": "scorching dry well",
+        "whiteoutHeat": "steam whiteout",
+        "famineBlight": "famine blight",
+        "magneticSquall": "magnetic squall",
+        "leechMonsoon": "leech monsoon",
+        "jungleMachete": "brush machete",
+        "swampTide": "swamp tide",
+        "blackMold": "black mold",
+        "ashSquall": "ash squall"
       }
     },
     "Weather": {
@@ -165,7 +207,36 @@
         "wildfire": "A pall of smoke covers the sun. To the north the dry undergrowth burns, and frightened animals flee past you.",
         "mirage": "The air quivers over the ground. Pools of water shine on the horizon and vanish as you approach.",
         "rainbow": "The drizzle catches the morning light and a rainbow spans the canopy from end to end. A good omen, the guides say.",
-        "eerieCalm": "Not a leaf moves. The birds have gone quiet and the air feels heavy, as if the jungle were holding its breath."
+        "eerieCalm": "Not a leaf moves. The birds have gone quiet and the air feels heavy, as if the jungle were holding its breath.",
+        "jungleBloom": "The canopy erupts in blossoms of impossible colors, filling the humid air with a sweet, heavy fragrance.",
+        "tradeWind": "A steady breeze rolls in from the sea, easing the muggy heat and rustling the leaves in a calm rhythm.",
+        "squall": "Black clouds race across the coastal horizon as violent gusts whip up salt spray and churning waves.",
+        "bioluminescence": "As dusk falls, fungi and moss ignite with faint blue glows that outline the edges of the trail.",
+        "dryLightning": "Dry lightning tears across the clear sky without a drop of rain, making the hot air hum with tension.",
+        "sulfurRain": "The rain falls warm and sharp with the stench of sulfur, stinging throats and tarnishing exposed metal.",
+        "coolBreeze": "A cool draft drifts between the trunks, offering welcome relief from the oppressive jungle heat.",
+        "acidMist": "A thick, biting mist rises from cracks in the ground, stinging the eyes and dulling bare blades.",
+        "heavyDew": "At dawn, every leaf and cobweb glistens with dew so heavy it drips like a gentle shower.",
+        "heatwave": "The sun beats straight down from a cloudless sky; the air shimmers over the ground and every breath burns.",
+        "denseFog": "A warm, milky fog swallows the trunks only paces away, shrinking the jungle into a blinding white wall.",
+        "lightningSquall": "The sky turns black in an instant as lightning splits the canopy with thunder that rattles your ribs.",
+        "emberRain": "Warm ash and tiny glowing embers drift down from the volcanic peaks, fouling the water and stinging bare skin.",
+        "scirocco": "Dry, scorching gusts sweep the terrain, whipping up dust and parching lips, waterskins, and canvas.",
+        "bloodSwarm": "A relentless drone fills the brush: dark clouds of mosquitoes and biting flies dive at any exposed skin.",
+        "deluge": "Rain falls like a solid curtain, turning every trail into a roaring slide of red mud and slick roots.",
+        "feverSpore": "Humid vapor carries pale, sweet-smelling motes from rotting fungi; waking and dreaming blur together.",
+        "sinkholeRain": "Weighted down by soaked earth, a stretch of trail collapses with a dull crack into a pit of churning mud.",
+        "deadCalmHeat": "Not a single leaf stirs; humidity clings like a hot blanket while a violent storm gathers on the horizon.",
+        "locustStorm": "A roaring black wall of locusts sweeps through the canopy, striking leather and crawling into every open pack for grain and meat.",
+        "dryWell": "The air burns like a furnace mouth. Pools have cracked dry, and even the water inside your skins seems to shrink under the glare.",
+        "whiteoutHeat": "Heat lifts thick curtains of white steam over the jungle; even nearby canopies vanish and every breath feels twice as heavy.",
+        "famineBlight": "A slimy gray film coats roots, fruit, and berries; nearly everything edible rots before your fingers touch it.",
+        "magneticSquall": "The sky closes into an unnatural black laced with violet lightning; metal needles quiver and keeping your bearings becomes a nightmare.",
+        "leechMonsoon": "The downpour falls thick with mud and tiny black parasites dropping from branches onto collars and boots.",
+        "swampTide": "The water rises without warning among the roots; solid ground vanishes beneath a warm, murky surge.",
+        "stiflingNight": "Not a breath of air stirs beneath the canopy. Sweat refuses to dry and insects cling to every bare patch of skin.",
+        "blackMold": "A damp black fuzz spreads within hours across leather straps, sheaths, and poorly sealed rations.",
+        "ashSquall": "Dark clouds spit warm rain thick with volcanic ash that stings the eyes and turns midday into dusk."
       },
       "Effect": {
         "ranged": "Ranged weapons: range halved.",
@@ -199,7 +270,36 @@
         "oppressiveHeat": "Oppressive heat: +1 gallon of water per character.",
         "mirage": "Mirage: +2 to navigation and finding water DCs.",
         "rainbow": "Rainbow: a good omen. The DM can grant Inspiration to the party from its card.",
-        "eerieCalm": "Eerie calm: tomorrow a tropical storm will break."
+        "eerieCalm": "Eerie calm: tomorrow a tropical storm will break.",
+        "jungleBloom": "Jungle bloom: forage DC −2 and +2 to herbalism checks.",
+        "tradeWind": "Trade wind: −1 gal daily water, daytime watch +2, and +1 hex by canoe.",
+        "squall": "Coastal squall: fishing DC +3, navigation DC +2, daytime watch −5.",
+        "bioluminescence": "Bioluminescent night: night watch +3 and exploring caches DC −2.",
+        "dryLightning": "Dry lightning: night watch +2 and exploring caches DC +2.",
+        "sulfurRain": "Sulfur rain: tainted water, forage +2 DC, and blood rot risk on foot at supper.",
+        "coolBreeze": "Cool breeze: −1 gallon of water today (min. 1) and day watch +2.",
+        "acidMist": "Acid mist: tainted water, navigation +2 DC, daytime watch −5, and jungle blinding risk at supper.",
+        "heavyDew": "Heavy dew: finding water −2 DC and foraging −1 DC.",
+        "heatwave": "Killer heatwave: +2 gallons of water today, explore and forage +2 DC, and mandatory heat save.",
+        "denseFog": "Dense fog: navigation +4 DC, hunt +3 DC, daytime watch −5, and cackle fever risk at supper.",
+        "lightningSquall": "Lightning squall: muddy slog, navigation +2 DC, day watch −5, and risk of lightning strike.",
+        "emberRain": "Hot ember rain: smoke, unsafe water, haze (nav/hunt +2, watch −5), and gear wear.",
+        "scirocco": "Searing scirocco: +1 gallon of water, forage and water +2 DC. Risk of evaporated water if camp is not secured.",
+        "bloodSwarm": "Blood-feeder swarm: malaria risk in any zone, throat leeches and breakbone fever at supper, and daytime watch −2.",
+        "deluge": "Mud deluge: navigation +3 DC, fishing +3 DC, canoe current +1 hex, severe slog, and gear wear.",
+        "feverSpore": "Fever spore haze: fungal rot and green rot risk at supper, herbalism −2 DC, night watch −3, and nightmare risk.",
+        "sinkholeRain": "Sinkhole rain: explore +2 DC, and jungle scab risk on foot at supper.",
+        "deadCalmHeat": "Suffocating dead calm: +1 gallon of water, day watch −2, and storm omen for tomorrow.",
+        "locustStorm": "Voracious swarm: navigation +2, forage +4, hunt +3, day watch −5, +1 gal water, fly pox risk; may devour 4d8 + 10 lb of food (half on DC 13 save).",
+        "dryWell": "Extreme drought: +3 gal water today, find water +4 DC, forage +3 DC, navigation +2 DC; evaporates 4d8 + 10 gal from reserve (half on DC 14 save).",
+        "whiteoutHeat": "Whiteout heat: navigation +3 DC, +2 gal water, daytime watch −5, and red slough risk at supper.",
+        "famineBlight": "Spoiled provisions: forage +4 DC, hunt +2 DC, and fungal rot and bone ache risk for everyone at supper.",
+        "magneticSquall": "Brutal orientation: navigation +5 DC, mud (−1 hex on foot), day/night watch −5, and gear wear risk.",
+        "leechMonsoon": "Pestilent mire: malaria in any zone, water and forage +2 DC, throat leeches and breakbone fever at supper, and gear wear.",
+        "swampTide": "Flooded tide: navigation +2, water +2, mud (−1 hex on foot), +1 hex by canoe, throat leeches and swamp madness at supper (plus river blindness on foot), and gear wear.",
+        "stiflingNight": "Stifling night: +2 gal water, night watch −3, malaria in any zone, and venom fever risk at supper.",
+        "blackMold": "Damp blight: forage +2 DC, fungal rot and green rot risk at supper, and accelerated gear wear.",
+        "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −5, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear."
       },
       "Event": {
         "monsoon": "Monsoon Winds",
@@ -216,7 +316,36 @@
         "wildfire": "Jungle Wildfire",
         "mirage": "Mirage",
         "rainbow": "Rainbow",
-        "eerieCalm": "Eerie Calm"
+        "eerieCalm": "Eerie Calm",
+        "jungleBloom": "Jungle Bloom",
+        "tradeWind": "Trade Wind",
+        "squall": "Coastal Squall",
+        "bioluminescence": "Bioluminescent Night",
+        "dryLightning": "Dry Lightning",
+        "sulfurRain": "Sulfur Rain",
+        "coolBreeze": "Cool canopy breeze",
+        "acidMist": "Caustic mist",
+        "heavyDew": "Heavy morning dew",
+        "heatwave": "Killer heatwave",
+        "denseFog": "Dense jungle fog",
+        "lightningSquall": "Tropical lightning squall",
+        "emberRain": "Hot ember rain",
+        "scirocco": "Searing scirocco",
+        "bloodSwarm": "Blood-drinking swarm",
+        "deluge": "Mud deluge",
+        "feverSpore": "Fever-spore haze",
+        "sinkholeRain": "Collapsed sinkhole",
+        "deadCalmHeat": "Suffocating dead calm",
+        "locustStorm": "Locust storm",
+        "dryWell": "Scorching heat (dry wells)",
+        "whiteoutHeat": "Suffocating steam whiteout",
+        "famineBlight": "Fungal crop blight",
+        "magneticSquall": "Black-sky magnetic squall",
+        "leechMonsoon": "Leech monsoon",
+        "swampTide": "Swamp tide surge",
+        "stiflingNight": "Stifling windless night",
+        "blackMold": "Black mold and termites",
+        "ashSquall": "Volcanic ash squall"
       },
       "Shift": {
         "fogClears": "Afternoon shift: the fog clears and visibility improves.",
@@ -238,15 +367,21 @@
         "Ash": "Ash: CON DC 11 at fast pace",
         "Flood": "Flood streak ({n}d): water −2 DC, fishing +2 DC",
         "Drought": "Drought streak ({n}d): water +2 DC, +1 gallon",
-        "None": "No special weather penalties"
+        "None": "No special weather penalties",
+        "RainRaw": "Unsafe water",
+        "Current": "Current +{n} hex",
+        "StormTomorrow": "Storm tomorrow",
+        "Spores": "Fever spores"
       },
       "After": {
         "storm": "After the storm",
-        "stars": "Starlit bearings"
+        "stars": "Starlit bearings",
+        "heavy": "After Heavy Rain"
       },
       "AfterEffect": {
         "storm": "After the storm: fresh tracks in the mud (−2 to hunting DC).",
-        "stars": "Starlit bearings: last night the navigator took bearings by the stars (−2 to navigation DC)."
+        "stars": "Starlit bearings: last night the navigator took bearings by the stars (−2 to navigation DC).",
+        "heavy": "After yesterday's heavy rain: murky rivers (fishing DC +2) and fresh tracks in the mud (hunting DC −2)."
       },
       "Streak": {
         "flooding": "Flooding ({n} days)",
@@ -274,7 +409,77 @@
         "TreefallSaved": "{name} dives aside as a tree falls (Dexterity {total} vs DC {dc}): only {n} bludgeoning damage.",
         "RainbowButton": "Grant Inspiration to the party",
         "RainbowGiven": "Good omen: {names} gain Inspiration.",
-        "Done": "This has already been resolved."
+        "Done": "This has already been resolved.",
+        "DryCaveButton": "Find dry shelter",
+        "DryCaveOk": "{name} finds a dry cave/ruin ({total} / DC {dc}): −3 DC to shelter and fire tonight.",
+        "DryCaveFail": "{name} finds no dry shelter ({total} / DC {dc}).",
+        "WhirlpoolButton": "Navigate whirlpool",
+        "WhirlpoolCanoeOnly": "The whirlpool only applies when the party travels by canoe.",
+        "WhirlpoolOk": "{name} steadies the canoe ({total} / DC {dc}): no supplies lost.",
+        "WhirlpoolFail": "{name} loses control in the whirlpool ({total} / DC {dc}): lost {lost}.",
+        "WhirlpoolFood": "{n} lb of rations",
+        "WhirlpoolWater": "{n} gal of clean water",
+        "BeeHiveButton": "Disturbed hive",
+        "BeeHiveSaved": "{name} resists the stings ({total} / DC {dc}): {n} poison damage.",
+        "BeeHiveHit": "{name} is swarmed by the hive ({total} / DC {dc}): {n} poison damage.",
+        "GearWearButton": "Flag gear maintenance",
+        "GearWearEffect": "Gear: needs maintenance",
+        "GearWearDesc": "Affected by {cause}. Item: {item} (level {level}/5 · {pen}). Maintain gear in camp (tinker's tools recommended at higher levels).",
+        "GearWearApplied": "Maintenance effect applied to: {names}.",
+        "GearWearAlready": "All characters already have the weather-wear effect active.",
+        "GearWearAA": "(Also check equipment maintenance in Armory & Apothecary).",
+        "WindfallButton": "Gather windfall fruit",
+        "WindfallOk": "{name} gathers fresh fruit ({total}/{dc}): +{n} days of rations.",
+        "WindfallFail": "{name} finds no edible fruit ({total}/{dc}).",
+        "LightningButton": "Lightning strike",
+        "LightningSaved": "{name} dodges part of the bolt ({total}/{dc}): takes {n} lightning damage.",
+        "LightningHit": "{name} is struck by lightning ({total}/{dc}): takes {n} lightning damage.",
+        "FogLostButton": "Hold course in the fog",
+        "FogLostOk": "{name} guides the party through the dense fog ({total}/{dc}): staying on course.",
+        "FogLostFail": "{name} loses bearings in the fog ({total}/{dc}): the party drifts off-course and loses time.",
+        "SecureCampButton": "Secure the camp",
+        "SecureCampOk": "{name} secures tents and waterskins against the gusts ({total}/{dc}).",
+        "SecureCampFail": "{name} fails to secure the camp ({total}/{dc}): {n} gallons of water evaporate.",
+        "SporeNightmareButton": "Resist fever spores",
+        "SporeNightmareOk": "{name} keeps a clear head on watch ({total}/{dc}).",
+        "SporeNightmareFail": "{name} suffers spore visions ({total}/{dc}): Perception disadvantage applied.",
+        "GearWearGeneric": "gear",
+        "GearWearTier": {
+          "Worn": "Worn (1/5): {item}",
+          "Damaged": "Damaged (2/5): {item}",
+          "Heavy": "Heavily damaged (3/5): {item}",
+          "Critical": "Critical (4/5): {item}",
+          "Broken": "Broken / Ruined (5/5): {item}"
+        },
+        "GearWearEscalated": "Wear worsened: {names}.",
+        "SporeNightmareEffect": "Fever spores: Perception disadvantage",
+        "SporeNightmareDesc": "Lingering visions from fever spores. Disadvantage on Wisdom (Perception) checks until rested or cleansed.",
+        "GearWearWeaponPen": "−{n} to weapon attack and damage",
+        "GearWearArmorPen": "−{n} to AC",
+        "GearWearPotionPen": "{pct}% chance to fail when used (1d100)",
+        "PotionCheckTitle": "Weather-worn potion",
+        "PotionSpoiled": "d100: {roll} (fail ≤ {chance}%) → {item} has spoiled and fails to work!",
+        "PotionWorked": "d100: {roll} (fail ≤ {chance}%) → {item} still works.",
+        "GearWearAACrit": "Critical wear (4–5/5): use repair or forge in Armas y Botica Ampliadas (ArmasAmpliadas.repair).",
+        "GearWearProtected": "Protected by coating: {names}.",
+        "ProtectedByGear": "protected by waterproof gear",
+        "LocustPlagueButton": "Protect rations (locusts)",
+        "LocustPlagueSaved": "{name} secured most of the rations ({total} vs DC {dc}): the locusts devoured only half ({n} lb of {raw} lb).",
+        "LocustPlagueHit": "The locusts tore through the packs ({name}: {total} vs DC {dc}) and devoured {n} lb of food from the reserve.",
+        "DryWellButton": "Shield water (evaporation)",
+        "DryWellSaved": "{name} sealed and shaded the waterskins ({total} vs DC {dc}): only half evaporated ({n} gal of {raw} gal).",
+        "DryWellHit": "The scorching heat dried the containers ({name}: {total} vs DC {dc}): {n} gal of water evaporated from the reserve.",
+        "PickWho": "Choose who will attempt to protect the reserve (DC {dc} · base loss {loss} {unit}, half on success). The roll stays pending so others can add help before resolving.",
+        "CharacterLabel": "Character",
+        "RollButton": "Roll Survival",
+        "PendingRoll": "{name} rolled {total} against DC {dc} ({outcome}). Pending resolution: others can still add help or bonuses.",
+        "HalfLoss": "half loss",
+        "FullLoss": "full loss",
+        "AddHelpButton": "Add help / die",
+        "ResolveButton": "Resolve loss",
+        "AlreadyPending": "There is already a pending roll in chat for this weather event.",
+        "ReserveLeft": "remaining reserve: {n} {unit}",
+        "Deficit": "shortfall of {n} {unit} (cover with personal rations or suffer deprivation)"
       }
     },
     "Dir": {
@@ -322,7 +527,9 @@
       "assistNoLeader": "Nobody is doing that activity today.",
       "notDayOrCamp": "Can only be rolled during the march or at camp.",
       "noSlot": "No spell slot or use left to cast it.",
-      "noItem": "That potion isn't in the inventory."
+      "noItem": "That potion isn't in the inventory.",
+      "noMessage": "That card message could not be found.",
+      "noVoloBook": "This character does not carry any Volo book that can still be studied."
     },
     "Enc": {
       "NoTable": "Encounter table not found",
@@ -369,7 +576,9 @@
       },
       "AALoot": "Loot (Armas Ampliadas)",
       "AAMissing": "Expanded Weapons & Armor module is not active.",
-      "WeatherWatch": "{label}: {n} to the lookouts' passive Perception."
+      "WeatherWatch": "{label}: {n} to the lookouts' passive Perception.",
+      "AALootOpened": "Opened Armas y Botica Ampliadas loot generator.",
+      "AALootMissing": "Armas y Botica Ampliadas loot generator was not found (ArmasAmpliadas.openLoot)."
     },
     "Log": {
       "dawn": "Day {day} dawns in {zone}.",
@@ -418,7 +627,10 @@
       "weatherShift": "The weather changes: {weather}.",
       "forecastOk": "{name} reads the sky ({skill} {total} vs DC {dc}): tomorrow, {weather}.",
       "forecastFail": "{name} cannot read the sky ({skill} {total} vs DC {dc}).",
-      "shelterFire": "Shelter & fire: {shelter}, {fire}."
+      "shelterFire": "Shelter & fire: {shelter}, {fire}.",
+      "gearDecay": "Daily harsh-weather wear: {list}",
+      "gearBroken": "BROKEN",
+      "gearLeft": "{n} uses"
     },
     "Card": {
       "Weather": {
@@ -641,7 +853,7 @@
       "Brewed": "1× {name}",
       "BrewHerbs": "With herbs (advantage)",
       "BrewHerbsHint": "Uses 1 medicinal herb from inventory to roll with advantage (consumed on success).",
-      "BrewTier2": "Tool + 2 herbs",
+      "BrewTier2": "Tier 2 (requires alchemy prof. + 2 herbs)",
       "BrewTier2Hint": "Requires proficiency with herbalism kit or alchemist's supplies and spends 2 medicinal herbs on success.",
       "WatchEmptyWarn": "No watchers assigned to watch shift {shifts} before resolving camp.",
       "WoundsOne": "1 wound in party",
@@ -701,7 +913,6 @@
       "ColActivity": "Activity",
       "ColResult": "Result",
       "ColWatch": "Watch",
-      "FlashNone": "No pending rolls to request via Flash Token Bar.",
       "AutoWatches": "Auto-assign",
       "ShelterFire": {
         "Button": "Shelter & fire",
@@ -724,7 +935,7 @@
         "Resists": "resists",
         "PlusOne": "+1 exhaustion",
         "FireOk": "{total} vs DC {dc} — lit (you can boil water and dry off)",
-        "FireOut": "{total} vs DC {dc} — out (raw water: CON DC {boil})",
+        "FireOut": "{total} vs DC {dc} — out (cannot boil water: CON DC {boil}, cold camp without fire)",
         "Tinder": "Tinderbox",
         "TinderUsed": "−{n} spent{dc}",
         "TinderDC": " ({n} DC)",
@@ -741,11 +952,125 @@
         "LogFail": "shelter fails",
         "LogLit": "fire lit",
         "LogOut": "no fire",
-        "Pending": "Shelter & fire is already rolled and waiting: resolve it from its card (or resolve the camp)."
+        "Pending": "Shelter & fire is already rolled and waiting: resolve it from its card (or resolve the camp).",
+        "FirstBanner": "Priority before other activities: bad weather today (Shelter DC {dc}). Success: −3 DC to fire and squall protection. Fail by 1–4: CON save (chill) or +1 exhaustion. Fail by 5+: +2 exhaustion. No fire: cannot boil water.",
+        "PendingBanner": "Shelter & fire rolled and awaiting resolution in chat: resolve it before closing camp.",
+        "ResolveMissing": "No pending state was found for this shelter & fire card (if a player rolled it before v1.50.6, it wasn't saved). Re-roll it to resolve.",
+        "AlreadyResolved": "This shelter & fire roll has already been resolved.",
+        "Gear": "Shelter gear",
+        "PitchUsed": "Waterproof pitch tinder used ({dc} DC)",
+        "Consequences": "Consequences",
+        "SoakedNote": "Camp soaked",
+        "ExhTwo": "+2 exhaustion to party",
+        "NoBoilNote": "No fire: water cannot be boiled",
+        "WearNote": "{name}: {item} +1 wear ({lvl}/5)",
+        "WetGuns": "{n} firearm(s) soaked",
+        "GearDetected": "Gear: {list}",
+        "PickBothHint": "You can assign one character to build the Shelter and another to light the Fire (or the same character for both).",
+        "ShelterActor": "Who builds the Shelter",
+        "FireActor": "Who lights the Fire",
+        "RollOtherWarn": "Notice: harsh weather applies today and Shelter & Fire is not resolved yet. Consider resolving it first.",
+        "StatusPending": "Pending",
+        "StatusOk": "Success",
+        "StatusFail": "Fail",
+        "StatusBad": "Bad failure",
+        "StatusLit": "Lit",
+        "StatusOut": "Out",
+        "ShelterOkShort": "Holds (−3 fire DC)",
+        "ShelterBadShort": "Bad failure (−{m}) · +2 exh.",
+        "ShelterChillShort": "Fail · chill save",
+        "FireOkShort": "Lit · can boil",
+        "FireOutShort": "Out · cannot boil",
+        "IfHoldsShort": "if holds",
+        "ShelterBonusApplied": "shelter bonus applied",
+        "RollShelter": "Roll shelter",
+        "RollFire": "Roll fire",
+        "AddShort": "+ Bonus",
+        "ResolveWait": "Resolve (rolls pending)",
+        "StillMissing": "Still waiting on: {what}.",
+        "SubtitleWaiting": "Each player rolls their check",
+        "SubtitleDone": "Resolved",
+        "PitchPlanned": "Pitch tinder ({dc} DC)",
+        "TinderPlanned": "{n} tinderbox{s} on roll{dc}",
+        "SendToPlayers": "Send to players",
+        "RollNowGM": "Roll now (GM)",
+        "PendingRollsBanner": "Shelter & fire card posted to chat: waiting for players to roll.",
+        "SecTitle": "1. Shelter & 2. Fire",
+        "StepShelter": "Shelter (first)",
+        "ShelterHint": "Survival · If it holds, makes lighting the fire easier",
+        "StepFire": "Fire (after shelter)",
+        "StepAfterShelter": "Do this after Shelter (−3 DC if it holds)",
+        "StepShelterOk": "Shelter held: {bonus} DC applied to fire",
+        "StepShelterFail": "Shelter failed: no cover bonus to fire",
+        "TinderNormal": "1 tinderbox (normal)",
+        "TinderPlus1": "+1 extra tinderbox (−2 DC)",
+        "TinderPlus2": "+2 extra tinderboxes (−4 DC)",
+        "TinderPitch": "Pitch tinder (−3 DC)",
+        "TinderNoneShort": "No tinderbox (+3 DC)",
+        "ResolveBtn": "Resolve Shelter & Fire",
+        "SendCardBtn": "Send to chat",
+        "SentToChat": "Shelter & Fire card sent to chat.",
+        "LeadLabel": "Lead",
+        "HelperLabel": "Helper (uses activity)",
+        "NoHelper": "No helper",
+        "HelperChip": "{name} helps (+{die})",
+        "HelperCostsHint": "A helper adds a scaled die (1d4–1d10 from Survival) and gives up their camp activity tonight.",
+        "HelperCostsAct": "Gives up tonight's camp activity",
+        "HelpingShelter": "Helping Shelter (+{die})",
+        "HelpingFire": "Helping Fire (+{die})",
+        "ClearHelper": "Remove helper",
+        "HelpFlavor": "{name} helps with {part} ({formula})",
+        "HelpReason": "{name} helps",
+        "TinderLabel": "Tinderboxes",
+        "TinderAvail": "Reserve: {n}",
+        "ProgressCount": "{n}/2 rolled",
+        "ProgressReady": "Ready to resolve",
+        "PotionShelter": "Shelter potion ({mod} DC)",
+        "WaitingFor": "Waiting for {name}",
+        "DriedGuns": "{n} black-powder weapon(s) dried by the fire",
+        "DampRiskNote": "Damp or fireless night: watch the party's {w} wound(s) and {s} sick member(s).",
+        "CookBonus": "Fire ready: can boil water and cook game (reduces digestive risk)",
+        "WoundRisk": "Damp-night infection risk for wounded: {names}",
+        "WeatherNeutral": "No weather modifier"
       },
       "AddClosed": "The camp has already been resolved: the rolls can no longer be changed.",
       "AddNothing": "There is no roll here to add to.",
-      "AddCantUndo": "An addition can't turn a success into a failure (what was gained has already been rolled)."
+      "AddCantUndo": "An addition can't turn a success into a failure (what was gained has already been rolled).",
+      "MarchSkipped": "Not rolled on the march",
+      "MaintainedClean": "{name}: {item} cleaned and ready",
+      "MaintainedStep": "{name}: wear on {item} reduced ({lvl}/5)",
+      "NotMaintained": "Gear still requires maintenance",
+      "MaintainNeedsTools": "Tinker's tools required to repair {item} (5/5)",
+      "MaintainWorsened": "Failed repair without tools! {item} worsens to {lvl}/5",
+      "MaintainBroke": "Failed repair without tools! {item} has broken (5/5)",
+      "WearOne": "1 worn item",
+      "WearMany": "{n} worn items",
+      "HasTinkers": "Tinker's",
+      "HasTinkersHint": "Carrying tinker's tools: repairs 2 levels at 1–2/5 and can salvage broken gear (5/5).",
+      "WatchMultiNormal": "{name} is on {n} watches: interrupts their long rest (max 2 h light activity).",
+      "WatchMultiGF": "{name} is on {n} watches: interrupts their long rest, but Great Fortitude shields them from sleep exhaustion.",
+      "BrewTier1": "Tier 1 (requires tool + no march activity)",
+      "BrewTier3": "Tier 3 (loot / caches / rare book)",
+      "BrewReqTool": "alchemy/herbalism prof.",
+      "BrewReqHerbs": "2 herbs (have {n})",
+      "BrewReqRuleOff": "rule disabled",
+      "BrewReqTier3": "loot / cache / rare book only",
+      "BrewReqOwnTool": "tool in inventory",
+      "BrewReqNoMarch": "no march activity today",
+      "GearSummary": "Active party gear: {list}",
+      "UnidHerbOne": "1 unidentified herb",
+      "UnidHerbMany": "{n} unidentified herbs",
+      "UnidMedHerbs": "{n} lb unidentified herbs",
+      "UnidWildHm": "1 unidentified medicinal plant",
+      "UnidMpIng": "1 unidentified botanical specimen",
+      "OpenForge": "Open The Forge (Armas Ampliadas)",
+      "MaintainRepairedGun": "repaired firearm ({gun})",
+      "MaintainRepairFailedGun": "failed to repair {gun}",
+      "VigilNoRest": "Medical vigil (no rest)",
+      "VigilNoRestTip": "On vigil after treating the party ({n} patients) in Heridas Graves: will not gain a long rest tonight.",
+      "ReadProgress": "Studied {book} ({days}/{total})",
+      "ReadMastered": "Completed {book}! Gains {reward}",
+      "ReadHint": "Advances 1 day of study in this book. On completion it is consumed and grants: {reward}."
     },
     "Activity": {
       "hunt": "Hunt",
@@ -763,7 +1088,9 @@
       "brew": "Brew minor potion",
       "nurse": "Nurse the sick",
       "forageFeed": "Forage animal feed",
-      "shelter": "Shelter & fire"
+      "shelter": "Shelter & fire",
+      "maintain": "Gear maintenance",
+      "read": "Read Volo's book"
     },
     "Skill": {
       "sur": "Survival",
@@ -834,7 +1161,29 @@
       "Cancel": "Cancel",
       "SubtitleResolve": "Each player rolls theirs and can adjust it; the DM resolves the card.",
       "shelterChill": "Night chill (failed shelter)",
-      "PlusExhaustionParty": "+1 exhaustion to the whole party"
+      "PlusExhaustionParty": "+1 exhaustion to the whole party",
+      "bloodRot": "Blood rot",
+      "bloodRotCure": "Blood rot (repeat)",
+      "cackleFever": "Cackle fever",
+      "cackleFeverCure": "Cackle fever (repeat)",
+      "boneAche": "Bone ache",
+      "boneAcheCure": "Bone ache (repeat)",
+      "greenRot": "Green rot",
+      "greenRotCure": "Green rot (repeat)",
+      "dengue": "Breakbone fever",
+      "dengueCure": "Breakbone fever (repeat)",
+      "venomFever": "Venom fever",
+      "venomFeverCure": "Venom fever (repeat)",
+      "jungleScab": "Jungle scab",
+      "jungleScabCure": "Jungle scab (repeat)",
+      "riverBlind": "River blindness",
+      "riverBlindCure": "River blindness (repeat)",
+      "ashLung": "Ash lung",
+      "ashLungCure": "Ash lung (repeat)",
+      "redSlough": "Red slough",
+      "redSloughCure": "Red slough (repeat)",
+      "swampMadness": "Swamp madness",
+      "swampMadnessCure": "Swamp madness (repeat)"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -881,53 +1230,137 @@
       "NoIncenseLog": "No incense tonight: no long rest."
     },
     "Disease": {
-      "shivering": "Shivering sickness: blurred vision and shivering. Regains only half the hit points from Hit Dice, regains none on a long rest and has disadvantage on ability checks and attack rolls. Repeats the DC 11 Constitution save at the end of each long rest; on a success it is cured.",
-      "leeches": "Throat leeches: swollen throat and trouble breathing. Its exhaustion level cannot be removed while it lasts. Repeats the DC 12 Constitution save at the end of each long rest: on a failure +1 level, on a success −1 level, cured when it drops below 1.",
-      "mist": "Mad monkey fever: hallucinations of blue monkeys. Repeats the DC 13 Constitution save every 24 hours; on a success it is cured.",
-      "malaria": "Malaria: fevers that come and go, chills and sweats. Spread by mosquitoes in swamps, rivers and coasts; it incubates a few days without symptoms, and anyone who reaches stage 3 may relapse once some days after being cured. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "dysentery": "Dysentery: cramps and diarrhea from drinking unboiled stagnant water. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "bogRot": "Swamp foot: sores from spending days with wet feet. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "fungal": "Fungal rot: spores take root in the lungs; dry cough and shortness of breath. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "flyPox": "Fly pox: pustules from giant insect bites; the muscles weaken. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
-      "blinding": "Jungle blindness: inflamed eyes from dirty water or bites; at the last stage the blindness no longer goes away without magic. Each morning after a long rest, repeat the Constitution save: on a success drop one stage (two if you beat it by 5 or more); on a failure rise one (two if you miss by 5 or more). At stage 0 you are cured. From stage 3 on, rest does not remove exhaustion.",
+      "shivering": "Shivering sickness: Blurred vision, violent chills, and uncontrollable tremors. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "leeches": "Throat leeches: Parasites lodged in the airways that make swallowing and breathing difficult. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "mist": "Mad monkey fever: Feverish delirium and hallucinations of blue monkeys caused by magical mists. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "malaria": "Malaria: Cyclic fevers, chills, and sweats transmitted by mosquitoes in swamps, rivers, and coasts. Incubates for a few days without symptoms and can relapse once if it reached stage 3. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "dysentery": "Dysentery: Cramps and acute diarrhea from drinking unboiled stagnant water. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "bogRot": "Swamp foot: Blistered feet and macerated tissue from marching for days with soaked footwear. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "fungal": "Fungal rot: Spores that root in the lungs causing dry cough and shortness of breath. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "flyPox": "Fly pox: Purulent pustules and muscle weakness from giant insect bites. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "blinding": "Jungle blindness: Inflamed eyes from dirty water or bites; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
       "Stage": "Stage {n}",
       "IncubatingGM": "{name} has contracted {disease}: it incubates for {days} days without symptoms (only you know).",
       "Stages": {
         "malaria": {
-          "1": "Disadvantage on ability checks.",
-          "2": "As above, and +1 exhaustion.",
-          "3": "Also regains no HP on a long rest; +1 exhaustion. Once cured, may relapse.",
+          "1": "Intermittent fever: disadvantage on ability checks.",
+          "2": "Persistent chills: +1 exhaustion.",
+          "3": "Fever exhaustion: cannot regain HP on a long rest; +1 exhaustion. May relapse if cured.",
           "4": "Bedridden with fever: +1 exhaustion."
         },
         "dysentery": {
-          "1": "Disadvantage on Constitution saving throws.",
-          "2": "Speed −10 feet; +1 exhaustion.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Digestive dehydration: disadvantage on Constitution saving throws.",
+          "2": "Abdominal weakness: speed −10 ft; +1 exhaustion.",
+          "3": "Severe dehydration: +1 exhaustion.",
+          "4": "Intestinal collapse: +1 exhaustion."
         },
         "bogRot": {
-          "1": "Speed −5 feet.",
-          "2": "Speed −10 feet.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Early blisters: speed −5 ft.",
+          "2": "Foot infection: speed −10 ft.",
+          "3": "Local fever: +1 exhaustion.",
+          "4": "Advanced necrosis: +1 exhaustion."
         },
         "fungal": {
-          "1": "Disadvantage on Stealth (the cough).",
-          "2": "Disadvantage on Constitution saving throws; +1 exhaustion.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Persistent cough: disadvantage on Stealth.",
+          "2": "Congested lungs: disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "Severe breathlessness: +1 exhaustion.",
+          "4": "Fungal lung invasion: +1 exhaustion."
         },
         "flyPox": {
-          "1": "Disadvantage on Strength checks and saving throws.",
-          "2": "The pustules spread.",
-          "3": "+1 exhaustion.",
-          "4": "+1 exhaustion."
+          "1": "Muscle weakness: disadvantage on Strength checks and saving throws.",
+          "2": "Spreading pustules: disadvantage on Charisma checks and speed −5 ft; +1 exhaustion.",
+          "3": "Systemic infection: cannot regain HP on a long rest and speed −10 ft; +1 exhaustion.",
+          "4": "Septic collapse: disadvantage on Constitution saving throws and attack rolls; +1 exhaustion."
         },
         "blinding": {
-          "1": "Disadvantage on Perception.",
-          "2": "+1 exhaustion.",
-          "3": "Blinded; +1 exhaustion.",
-          "4": "Permanently blinded: saves no longer lower it; only magic (lesser or greater restoration, heal…) cures it."
+          "1": "Irritated vision: disadvantage on Perception.",
+          "2": "Ocular infection: +1 exhaustion.",
+          "3": "Loss of vision: Blinded; +1 exhaustion.",
+          "4": "Permanent blindness. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "shivering": {
+          "1": "Early tremors: disadvantage on ability checks and attack rolls.",
+          "2": "Cold fever: cannot regain HP on a long rest; +1 exhaustion.",
+          "3": "Severe numbness: speed −10 ft; +1 exhaustion.",
+          "4": "Acute convulsions: disadvantage on Constitution saving throws; +1 exhaustion."
+        },
+        "leeches": {
+          "1": "Choking and ringing ears: disadvantage on Perception; +1 exhaustion.",
+          "2": "Swollen throat: disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "Progressive asphyxiation: cannot regain HP on a long rest; +1 exhaustion.",
+          "4": "Respiratory collapse: disadvantage on all ability checks and speed −10 ft; +1 exhaustion."
+        },
+        "mist": {
+          "1": "Mild hallucinations: disadvantage on Insight and Perception.",
+          "2": "Clouded mind: disadvantage on Wisdom and Intelligence checks; +1 exhaustion.",
+          "3": "Violent delirium: disadvantage on attack rolls; +1 exhaustion.",
+          "4": "Acute brain fever: disadvantage on Wisdom saving throws and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "bloodRot": {
+          "1": "Festering wound: cannot regain HP on a long rest.",
+          "2": "Early sepsis: disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "Deep infection: speed −10 ft and disadvantage on Strength checks; +1 exhaustion.",
+          "4": "Severe septicemia: disadvantage on attack rolls; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "cackleFever": {
+          "1": "Involuntary laughter: disadvantage on Stealth and Charisma checks.",
+          "2": "Fractured mind: disadvantage on Wisdom checks and saving throws; +1 exhaustion.",
+          "3": "Uncontrollable spasms: disadvantage on attack rolls; +1 exhaustion.",
+          "4": "Nervous collapse: disadvantage on Constitution saving throws and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "boneAche": {
+          "1": "Stiff joints: speed −5 ft and disadvantage on Dexterity checks.",
+          "2": "Acute bone pain: speed −10 ft and disadvantage on Dexterity saving throws; +1 exhaustion.",
+          "3": "Temporary atrophy: disadvantage on attack rolls and Strength checks; +1 exhaustion.",
+          "4": "Joint prostration: speed −15 ft and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "greenRot": {
+          "1": "Surface stiffness: speed −5 ft and disadvantage on Acrobatics.",
+          "2": "Subcutaneous tendrils: speed −10 ft and disadvantage on Dexterity checks; +1 exhaustion.",
+          "3": "Invasive growth: cannot regain HP on a long rest and disadvantage on Dexterity saving throws; +1 exhaustion.",
+          "4": "Total rooting: disadvantage on attack rolls; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "dengue": {
+          "1": "Sudden fever: disadvantage on Constitution checks.",
+          "2": "Intense muscle pain: speed −5 ft and disadvantage on Athletics; +1 exhaustion.",
+          "3": "Critical stage: cannot regain HP on a long rest and disadvantage on Constitution saving throws; +1 exhaustion. May relapse if cured.",
+          "4": "Tropical collapse: disadvantage on all ability checks and attack rolls; +1 exhaustion."
+        },
+        "venomFever": {
+          "1": "Tainted blood: disadvantage on Constitution saving throws.",
+          "2": "Tremor and dizziness: disadvantage on Perception and Strength checks; +1 exhaustion.",
+          "3": "Toxic fever: disadvantage on attack rolls and cannot regain HP on a long rest; +1 exhaustion.",
+          "4": "Acute neurotoxicity: Blinded and speed −10 ft; +1 exhaustion."
+        },
+        "jungleScab": {
+          "1": "Constant itching: disadvantage on Stealth and Sleight of Hand.",
+          "2": "Inflamed skin: disadvantage on Charisma checks; +1 exhaustion.",
+          "3": "Infected sores: disadvantage on Dexterity checks and speed −5 ft; +1 exhaustion.",
+          "4": "Severe skin infection: cannot regain HP on a long rest and disadvantage on Constitution saving throws; +1 exhaustion."
+        },
+        "riverBlind": {
+          "1": "Tearing and burning: disadvantage on Perception and Investigation.",
+          "2": "Clouded sight: disadvantage on Wisdom checks; +1 exhaustion.",
+          "3": "Advanced infection: Blinded; +1 exhaustion.",
+          "4": "Severe ocular damage: cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "ashLung": {
+          "1": "Choking cough: disadvantage on Athletics and Stealth.",
+          "2": "Ash congestion: disadvantage on Constitution saving throws; +1 exhaustion.",
+          "3": "Respiratory failure: speed −10 ft and cannot regain HP on a long rest; +1 exhaustion.",
+          "4": "Severe asphyxiation: disadvantage on all ability checks and Strength saving throws; +1 exhaustion."
+        },
+        "redSlough": {
+          "1": "Mild bleeding: cannot regain HP on a long rest and disadvantage on Constitution checks.",
+          "2": "Blood loss: disadvantage on Constitution saving throws and speed −5 ft; +1 exhaustion.",
+          "3": "Circulatory collapse: disadvantage on attack rolls and Strength checks; +1 exhaustion.",
+          "4": "Critical hemorrhage: Blinded and speed −15 ft; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "swampMadness": {
+          "1": "Mild disorientation: disadvantage on Insight and Survival.",
+          "2": "Rising paranoia: disadvantage on Wisdom and Intelligence checks; +1 exhaustion.",
+          "3": "Feverish confusion: disadvantage on Wisdom saving throws and attack rolls; +1 exhaustion.",
+          "4": "Deep delirium: disadvantage on all ability checks and cannot regain HP on a long rest; +1 exhaustion."
         }
       },
       "Expose": "Expose: {disease}",
@@ -941,7 +1374,22 @@
       "CureIntro": "{caster} uses {spell}. Choose what it cures:",
       "CureButton": "{disease} ({name})",
       "CuredBy": "{name} is cured.",
-      "All": "all their diseases"
+      "All": "all their diseases",
+      "IncubatingClinicSummary": "Incubating without symptoms (GM only). Symptoms begin on day {day} (in {days} d).",
+      "bloodRot": "Blood rot: Septic infection in deep wounds that prevents healing; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "cackleFever": "Cackle fever: Nervous delirium triggering uncontrollable laughter that drains the mind. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "boneAche": "Bone ache: Joint fever that stiffens and breaks one's strength. Incubates for a few days without symptoms. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "greenRot": "Green rot: Parasitic spores and tendrils rooting under damp skin; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "dengue": "Breakbone fever: Violent tropical fever transmitted by daytime mosquitoes. Incubates for a few days without symptoms and can relapse once if it reached stage 3. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "venomFever": "Venom fever: Lingering toxins boiling in the blood after venomous bites or stings. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "jungleScab": "Jungle scab: Mites and larvae beneath the skin causing maddening itching. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "riverBlind": "River blindness: Blackfly parasites from the rapids attacking the eyes. Incubates for a few days without symptoms; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "ashLung": "Ash lung: Volcanic ash and toxic smoke lodged in the lungs. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "redSlough": "Red slough: Lethal hemorrhagic fever of the deep jungle causing bleeding through the pores. Incubates for a few days without symptoms; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "swampMadness": "Swamp madness: Brain fever caused by fetid vapors and putrid marsh waters. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. While afflicted, a long rest does not remove exhaustion.",
+      "ExposureCardTitle": "Disease exposure",
+      "ExposureCardIntro": "Today's terrain, water, or weather exposes the party to the following diseases at supper:",
+      "ExposureCount": "{n} PC(s)"
     },
     "Cache": {
       "Title": "Cache",
@@ -982,7 +1430,10 @@
         "fungal": "Fungal rot",
         "flyPox": "Fly pox",
         "blinding": "Jungle blindness",
-        "smoke": "Ash and smoke (fast pace)"
+        "smoke": "Ash and smoke (fast pace)",
+        "locustPlague": "Locust storm (protect rations)",
+        "dryWell": "Scorching heat (shield water)",
+        "secureCamp": "Secure camp (boiling wind)"
       },
       "Saved": "Rules saved.",
       "Zones": "DCs by zone",
@@ -1059,7 +1510,18 @@
         "weatherEffects": "Tactical weather effects (weather events, armor in heat, visibility, mud, forecast)",
         "aaWetPowder": "Armas Ampliadas: heavy rain and storms wet blackpowder",
         "hamundHerbs": "Hamund's Herbs (247 biome herbs in foraging and caches)",
-        "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)"
+        "hamundToxicity": "Herb toxicity (CON save DC 10 + 5 × herbs if another is active)",
+        "diseaseBloodRot": "Disease: blood rot (wounds and undead)",
+        "diseaseCackleFever": "Disease: cackle fever (ruins and delirium)",
+        "diseaseBoneAche": "Disease: bone ache (undead and ruins)",
+        "diseaseGreenRot": "Disease: green rot (plants and moss)",
+        "diseaseDengue": "Disease: breakbone fever (mosquitoes)",
+        "diseaseVenomFever": "Disease: venom fever (snakes and insects)",
+        "diseaseJungleScab": "Disease: jungle scab (mites and beasts)",
+        "diseaseRiverBlind": "Disease: river blindness (blackfly)",
+        "diseaseAshLung": "Disease: ash lung (smoke and volcanic ash)",
+        "diseaseRedSlough": "Disease: red slough (hemorrhagic fever)",
+        "diseaseSwampMadness": "Disease: swamp madness (mire vapors)"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -1137,7 +1599,8 @@
       "SlotPending": "not rolled yet",
       "SlotClear": "no encounter ({roll} vs {target}+)",
       "NoToken": "{name} has no token on this map.",
-      "HiddenNote": "Expedition HUD hidden. Press the same shortcut (Alt+H by default) to show it again."
+      "HiddenNote": "Expedition HUD hidden. Press the same shortcut (Alt+H by default) to show it again.",
+      "ToggleMarch": "Open / close today's march"
     },
     "Keybindings": {
       "Open": "Open the Chult Expedition",
@@ -1280,7 +1743,12 @@
         "count": "only counted (stays)",
         "incense": "1 block = 1 night",
         "feed": "its pounds (10 per unit if weightless)",
-        "tinderbox": "Moved to the group reserve for lighting campfires."
+        "tinderbox": "Moved to the group reserve for lighting campfires.",
+        "shelterTarp": "shelter gear (−2 DC; −3 with rope)",
+        "shelterHammock": "shields bearer from wet wear on failed shelter",
+        "pitchTinder": "waterproof tinder (−3 DC to fire)",
+        "tent": "camping tent (−1 DC; −2 if enough for party)",
+        "expeditionGear": "expedition gear ({cost} gp) · stays on sheet and triggers automatically"
       },
       "Totals": "In total: {food} lb of food, {water} gal of water, {repellent} repellent, {catchers} rain catchers, {canoes} canoes.",
       "Load": "Load the ticked ones",
@@ -1339,7 +1807,7 @@
         "day": "back to dawn, keeps the plan (doesn't move the party)",
         "reserve": "water, food, repellent… to zero",
         "marks": "each one's days without food and malnutrition",
-        "diseases": "shivering, leeches and mist fever (exhaustion stays)",
+        "diseases": "active and incubating diseases on the whole party (exhaustion stays)",
         "trail": "the paths drawn on the Chult map"
       },
       "Cleared": "History cleared: {parts}.",
@@ -1362,7 +1830,11 @@
         "Nobody": "Nobody in the party is sick.",
         "Done": "Care corrected: {n}.",
         "ByGM": "the GM"
-      }
+      },
+      "ClearDiseases": "Clear diseases",
+      "ClearDiseasesTitle": "Clear party diseases",
+      "ClearDiseasesHint": "Cures all active diseases and clears any incubating diseases across the whole party (a backup is saved first). Existing exhaustion stays.",
+      "ClearDiseasesDone": "Diseases cleared: {cured} active and {incubating} incubating."
     },
     "Guide": {
       "setup": "The party or its token on the Chult Map is missing: open Tools → Diagnostics to see what's missing.",
@@ -1416,7 +1888,10 @@
         "brew": "1 lesser potion (DC 12, advantage with 1 herb) or regular (DC 15 with tools and 2 herbs). Without the Grievous Wounds clinic, also the remedy for each disease in the party (like a lesser potion).",
         "nurse": "Medicine against the DC of the party's worst disease. Success: tomorrow the sick roll their disease saves with advantage. Only if someone is sick.",
         "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage.",
-        "forageFeed": "2d6 + Wis lb of feed for mounts and pack animals."
+        "forageFeed": "2d6 + Wis lb of feed for mounts and pack animals.",
+        "shelter": "Under heavy rain, storm, or monsoon, resolve this first. Shelter: success gives −3 DC to fire and squall protection; fail by 1–4 triggers a CON save or +1 exhaustion; fail by 5+ gives +2 exhaustion. Fire: if out, you cannot boil water (listed CON DC).",
+        "maintain": "Reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
+        "read": "Advances 1 day of study in a Volo book from Heridas Graves with no roll required. Upon completing the required days, it grants its benefit and is consumed."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
@@ -1490,7 +1965,8 @@
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
       "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
       "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose.",
-      "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night)."
+      "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night).",
+      "clearDiseases": "Cures all active diseases and clears incubating ones across the party (saves a backup)."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -1591,7 +2067,7 @@
         "info": "Active: {on}."
       },
       "calendar": {
-        "label": "dnd5e calendar",
+        "label": "Calendar (dnd5e / Calendaria)",
         "info": "Active: {on}."
       },
       "mode": {
@@ -1621,7 +2097,42 @@
       "aaOn": "active (Chult caches & loot integrated)",
       "ftb": "Flash Token Bar 5e",
       "ftbOn": "active (save requests integrated)",
-      "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)"
+      "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)",
+      "none": "none",
+      "shelterGear": {
+        "label": "Expedition gear (22 items)",
+        "ok": "{n}/{total} items synced in the compendium.",
+        "warn": "Only {n}/{total} items found. Click fix to resync."
+      },
+      "weatherEvents": {
+        "label": "Weather events (44)",
+        "ok": "{n}/{total} weather events loaded with name, read-aloud, and effect.",
+        "warn": "Missing texts in {missing} weather events ({n}/{total} complete)."
+      },
+      "modularSaves": {
+        "label": "New modular DCs",
+        "ok": "{n}/{total} DCs active in Rules (locusts, dry wells, secure camp).",
+        "warn": "Only {n}/{total} DCs configured."
+      },
+      "partyGear": {
+        "label": "Active party gear",
+        "info": "{n} detected: {list}"
+      },
+      "diseases": {
+        "label": "Staged diseases",
+        "ok": "{n}/{total} diseases complete (DC and stages 1–4).",
+        "warn": "Only {n}/{total} diseases complete; check DCs or translations."
+      },
+      "remedies": {
+        "label": "Jungle remedies",
+        "ok": "{n}/{total} remedies synced in the items compendium.",
+        "warn": "Only {n}/{total} remedies in the compendium. Use Repair to sync them."
+      },
+      "calendariaRest": {
+        "label": "Calendaria: advance time on rest",
+        "warn": "“Advance time on rest” is enabled in Calendaria. Dawn is already protected with advanceTime: false, but a manual long rest from a character sheet will advance the clock without incrementing the expedition day.",
+        "ok": "Disabled: manual rests will not desync the clock from the expedition."
+      }
     },
     "Route": {
       "Label": "Destination",
@@ -1767,7 +2278,8 @@
       "StatusNoWatch": "No watchers assigned",
       "StatusNoSurprise": "No surprise",
       "ColRole": "March role",
-      "SecParty": "The party on the march"
+      "SecParty": "The party on the march",
+      "PendingWarn": "Unrolled march activities before camping: {names}. They can no longer be rolled from camp."
     },
     "Why": {
       "storm": "storm",
@@ -1803,7 +2315,8 @@
       "Herbs": "Herbs",
       "HerbsUsed": "1 medicinal herb used (advantage)",
       "HerbsUsedN": "{n} medicinal herbs used",
-      "Added": "Added"
+      "Added": "Added",
+      "CacheDouble": "double cache (Superior Seeker)"
     },
     "Berry": {
       "Got": "{n} goodberries",
@@ -1932,6 +2445,51 @@
         "Name": "Greater Restorative Potion",
         "Short": "No fatigue +1d6",
         "Desc": "Clears daytime fatigue, adds +1d6 at camp, and reduces 1 level of exhaustion."
+      },
+      "seeker_1": {
+        "Name": "Seeker's Potion (lesser)",
+        "Short": "Seeker (caches −2)",
+        "Desc": "For 8 hours, lowers the d20 threshold needed to find a cache when exploring by 2 (e.g., 15+ becomes 13+)."
+      },
+      "seeker_2": {
+        "Name": "Seeker's Potion",
+        "Short": "Seeker (caches −3)",
+        "Desc": "For 8 hours, lowers the d20 threshold needed to find a cache when exploring by 3 (e.g., 15+ becomes 12+)."
+      },
+      "seeker_3": {
+        "Name": "Seeker's Potion (superior)",
+        "Short": "Seeker (caches −5 + adv.)",
+        "Desc": "For 8 hours, lowers the d20 cache threshold by 5 and grants advantage. If you already had advantage (proficiency or Meatgrinder), lowers by an extra −1 (−6 total) and grants a double cache find."
+      },
+      "shelterer_1": {
+        "Name": "Shelterer's Potion (lesser)",
+        "Short": "Shelter (−2 DC)",
+        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks in bad weather by 2."
+      },
+      "shelterer_2": {
+        "Name": "Shelterer's Potion",
+        "Short": "Shelter (−3 DC)",
+        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks by 3 and helps resist night chill."
+      },
+      "shelterer_3": {
+        "Name": "Shelterer's Potion (superior)",
+        "Short": "Shelter (−5 DC)",
+        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks by 5 and shields you from night chill."
+      },
+      "acclimate_1": {
+        "Name": "Cold-Blood Potion (lesser)",
+        "Short": "Cold-Blood (−2 DC)",
+        "Desc": "For 8 hours, lowers the DC of your heat and dehydration saving throws by 2."
+      },
+      "acclimate_2": {
+        "Name": "Cold-Blood Potion",
+        "Short": "Cold-Blood (adv.)",
+        "Desc": "For 8 hours, grants advantage on heat and dehydration saving throws."
+      },
+      "acclimate_3": {
+        "Name": "Cold-Blood Potion (superior)",
+        "Short": "Cold-Blood (auto-pass)",
+        "Desc": "For 8 hours, you automatically succeed on extreme heat and dehydration saving throws."
       }
     },
     "Badge": {
@@ -2003,6 +2561,50 @@
       "mist": {
         "Name": "Blue lotus tea",
         "Desc": "Dried blue lotus petals from the lakes of Chult. Clears the head of the mist fever."
+      },
+      "bloodRot": {
+        "Name": "Cauterizing salve",
+        "Desc": "Red copal resin mixed with warm ash and honey. Seals festering wounds and slows blood rot."
+      },
+      "cackleFever": {
+        "Name": "Valerian draught",
+        "Desc": "Bitter extract of valerian root and linden leaf. Calms the spasms and uncontrolled laughter of cackle fever."
+      },
+      "boneAche": {
+        "Name": "Willow poultice",
+        "Desc": "Boiled willow bark bound with warm clay around the joints. Eases bone ache."
+      },
+      "greenRot": {
+        "Name": "Ash and lime paste",
+        "Desc": "Alkaline paste that burns off surface tendrils without harming healthy skin. Fights green rot."
+      },
+      "dengue": {
+        "Name": "Papaya leaf tea",
+        "Desc": "Bitter green decoction used by Chultan guides to break breakbone fever."
+      },
+      "venomFever": {
+        "Name": "Bezoar infusion",
+        "Desc": "Powdered bezoar stone steeped in warm wine and bitter herbs. Helps purge venom fever."
+      },
+      "jungleScab": {
+        "Name": "Neem tar oil",
+        "Desc": "Thick, pungent oil that suffocates burrowing mites and soothes jungle scab."
+      },
+      "riverBlind": {
+        "Name": "Chamomile eye wash",
+        "Desc": "Twice-strained infusion for rinsing the eyelids and fighting river blindness."
+      },
+      "ashLung": {
+        "Name": "Honey-mint syrup",
+        "Desc": "Warm wild honey with crushed mint leaves. Clears airways choked by ash lung."
+      },
+      "redSlough": {
+        "Name": "Dragon's blood tonic",
+        "Desc": "Concentrated scarlet sap from a rare deep-jungle tree. Slows the hemorrhaging of red slough."
+      },
+      "swampMadness": {
+        "Name": "Sage clarity brew",
+        "Desc": "White sage, rosemary, and lotus root simmered slowly. Clears the mind of swamp madness."
       }
     },
     "Hamund": {
@@ -2123,7 +2725,15 @@
         "FilterAll": "All formulas",
         "FilterKnown": "In my notebook"
       },
-      "EmptyCatalog": "No matching entries found for that filter."
+      "EmptyCatalog": "No matching entries found for that filter.",
+      "UnknownHerb": "Unknown herb",
+      "UnidentifiedTag": "Unidentified",
+      "UnidentifiedHint": "Collected herb not yet identified (Nature or Medicine DC {dc}).",
+      "IdentifyBtn": "Identify",
+      "RevealBtn": "Reveal",
+      "IdentifySuccessTitle": "Herb identified",
+      "IdentifyFailTitle": "Not identified",
+      "HerbLabel": "Herb"
     },
     "HamundUI": {
       "Gp": "{n} gp",

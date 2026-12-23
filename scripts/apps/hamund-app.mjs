@@ -27,6 +27,7 @@ import {
   wildHerbalMedForage,
   clearActiveHerb,
   giveHamundHerb,
+  identifyHamundHerb,
   harryPrice,
   herbStatus,
   herbsFromForage,
@@ -96,6 +97,7 @@ export class HamundApp extends ApplicationV2 {
       forageRoll: async function () { await this._doForage(); },
       pickRoll: async function () { await this._doPick(); },
       useHerb: async function (_ev, t) { await this._doUse(t.dataset.itemId); },
+      identifyHerb: async function (_ev, t) { const a = this._selectedActor(); if (a) { await identifyHamundHerb(a, t.dataset.itemId, { forceGM: t.dataset.gm === "1" }); this.render(); } },
       brewHerb: async function (_ev, t) { await this._doBrew(t.dataset.itemId, t.dataset.mona === "1"); },
       buyHerb: async function (_ev, t) { await this._doBuy(t.dataset.herbId); },
       giveHerb: async function (_ev, t) { await this._doGive(t.dataset.herbId); },
@@ -311,7 +313,11 @@ export class HamundApp extends ApplicationV2 {
       const active = actor?.getFlag(MODULE_ID, "hamundActive");
       const used = Number(actor?.getFlag(MODULE_ID, "hamundHerbsUsed") ?? 0);
       const toxOn = !!getRules()?.extras?.hamundToxicity;
-      const items = (actor?.items ?? []).filter(i => i.flags?.[MODULE_ID]?.hamundHerb);
+      const items = (actor?.items ?? []).filter(i => {
+        const fl = i.flags?.[MODULE_ID] ?? {};
+        if (fl.hamundHerb) return true;
+        return i.system?.identified === false && (fl.herbalMed || fl.mpIngredient || fl.herbalMedExtra === "medicinalHerbs");
+      });
       const rows = items.length
         ? items.map(i => {
           const f = i.flags[MODULE_ID];
@@ -321,18 +327,25 @@ export class HamundApp extends ApplicationV2 {
           const monaCost = tinctureCost(f.hamundHerb, { actor, mona: true });
           const qty = Number(i.system?.quantity ?? 1);
           const usesLeft = Math.max(0, Number(i.system?.uses?.max ?? 1) - Number(i.system?.uses?.spent ?? 0));
+          const isUnid = i.system?.identified === false;
+          const displayName = isUnid && !gm ? (i.system?.unidentified?.name || loc("Hamund.UnknownHerb")) : i.name;
+          const unidTag = isUnid ? ` <span class="exp-tag">${esc(loc("Hamund.UnidentifiedTag"))}</span>` : "";
+          const isOtherHerb = !f.hamundHerb;
+          const dcId = isOtherHerb ? (f.mpIngredient ? 13 : f.herbalMedExtra === "medicinalHerbs" ? 10 : 12) : (spec?.rarity === "rare" ? 15 : 12);
           return `<li class="exp-hamund-item">
             <div class="exp-hamund-head-row">
               ${iconBadgeHtml(isTinc ? "tincture" : "herb")}
               <div>
-                <strong>${esc(i.name)}</strong> <small>(×${qty}${usesLeft > 1 ? `, ${esc(loc("HamundUI.Uses", { n: usesLeft }))}` : ""})</small>
-                ${spec ? herbDetailsHtml(spec) : ""}
+                <strong>${esc(displayName)}</strong>${unidTag} <small>(×${qty}${usesLeft > 1 ? `, ${esc(loc("HamundUI.Uses", { n: usesLeft }))}` : ""})</small>
+                ${spec && (!isUnid || gm) ? herbDetailsHtml(spec) : (isOtherHerb && gm ? `<p class="exp-hint">${esc(i.name)} · CD ${dcId}</p>` : `<p class="exp-hint">${esc(loc("Hamund.UnidentifiedHint", { dc: dcId }))}</p>`)}
               </div>
             </div>
             <div class="exp-hamund-actions">
-              <button type="button" class="exp-btn exp-mini" data-action="useHerb" data-item-id="${esc(i.id)}">${esc(loc("Hamund.UseBtn"))}</button>
+              ${isUnid
+                ? `<button type="button" class="exp-btn exp-mini" data-action="identifyHerb" data-item-id="${esc(i.id)}" data-gm="0"><i class="fa-solid fa-magnifying-glass"></i> ${esc(loc("Hamund.IdentifyBtn"))}</button>${gm ? ` <button type="button" class="exp-btn exp-mini" data-action="identifyHerb" data-item-id="${esc(i.id)}" data-gm="1"><i class="fa-solid fa-eye"></i> ${esc(loc("Hamund.RevealBtn"))}</button>` : ""}`
+                : `<button type="button" class="exp-btn exp-mini" data-action="useHerb" data-item-id="${esc(i.id)}">${esc(loc("Hamund.UseBtn"))}</button>
               ${!isTinc ? `<button type="button" class="exp-btn exp-mini" data-action="brewHerb" data-item-id="${esc(i.id)}" data-mona="0" title="${esc(loc("Hamund.BrewHint", { cost }))}">${esc(loc("Hamund.BrewBtn", { cost }))}</button>
-              ${gm ? `<button type="button" class="exp-btn exp-mini" data-action="brewHerb" data-item-id="${esc(i.id)}" data-mona="1" title="${esc(loc("Hamund.MonaHint", { cost: monaCost }))}">${esc(loc("Hamund.MonaBtn", { cost: monaCost }))}</button>` : ""}` : ""}
+              ${gm ? `<button type="button" class="exp-btn exp-mini" data-action="brewHerb" data-item-id="${esc(i.id)}" data-mona="1" title="${esc(loc("Hamund.MonaHint", { cost: monaCost }))}">${esc(loc("Hamund.MonaBtn", { cost: monaCost }))}</button>` : ""}` : ""}`}
             </div>
           </li>`;
         }).join("")

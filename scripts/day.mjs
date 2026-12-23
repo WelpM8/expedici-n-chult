@@ -2,7 +2,7 @@
  * Orquestador del día: amanecer (clima, orientación, distancia), viaje con la brújula y encuentros,
  * y «Final del viaje del día». Solo lo ejecuta el DM.
  */
-import { ACTIVITIES, MARCH_KEYS, activityDC, campContext, marchAvailable } from "./camp.mjs";
+import { ACTIVITIES, MARCH_KEYS, activityDC, campContext, marchActivities, marchAvailable } from "./camp.mjs";
 import { participates } from "./needs.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
@@ -13,6 +13,7 @@ import { emit } from "./socket.mjs";
 import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
 import { getDay, hexKey, members, moveTokenTo, partyToken, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
+import { decayGearOnDawn } from "./data/shelter-gear.mjs";
 import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
@@ -28,6 +29,7 @@ import { resolvePendingSaves } from "./saves.mjs";
 import { recordDay, statsFromState, writeSummaryPage } from "./summary.mjs";
 
 import { expDialog } from "./ui.mjs";
+import { calendarOn, dawnAdvanceSeconds, settleCalendar, syncCalendariaWeather, withCalendarGuard } from "./days.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const requireGM = () => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); };
 const actorById = (id) => (id ? game.actors.get(id) : null);
@@ -301,6 +303,8 @@ async function dayInPlaceImpl() {
   // Si ya se tiró la orientación, quedarse deshace el «perdidos» que hubiera puesto: no han salido.
   if (s.nav) await setTravelFlags({ lost: !!s.nav.wasLost });
   await updateState({ inPlace: true, stopped: null, nav: null, dawnStep: DAWN_STEPS.length, phase: PHASE.TRAVEL, hexes: { allowed: 0, moved: 0 } });
+  emit("openMarch", {}, "all");
+  Hooks.callAll(`${MODULE_ID}.openMarch`);
   return log("inPlace", loc("Log.inPlace"));
 }
 
@@ -324,12 +328,18 @@ async function runDawnStep(step) {
     const rules = getRules();
     // El clima pronosticado anoche (si es de hoy y de esta zona) o uno nuevo.
     const w = await weatherForToday({ zone: s.startZone, rules, history: s.weatherHistory ?? [] });
-    await setSky(w.sky);
+    await setSky(w.sky); await syncCalendariaWeather(w);
     await postWeatherCard(w);
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
     if ((w.sky === "heavy" || w.sky === "storm") && rules.extras?.aaWetPowder !== false) {
       const wetN = await wetBlackpowderParty(members());
       if (wetN > 0) await log("weather", loc("Log.aaWet", { n: wetN }));
+    }
+    const decayed = await decayGearOnDawn(members(), { sky: w.sky, event: w.event });
+    if (decayed.length) {
+      const txt = decayed.map(d => `${d.actorName}: ${d.itemName} (${d.broken ? loc("Log.gearBroken") : loc("Log.gearLeft", { n: d.left })})`).join(" · ");
+      await log("weather", loc("Log.gearDecay", { list: txt }));
+      ui.notifications?.warn?.(loc("Log.gearDecay", { list: txt }));
     }
     await updateState({ weather: w, dawnStep: 1, stopped: w.sky === "storm" && !s.inPlace ? "storm" : null });
     return;
@@ -347,6 +357,8 @@ async function runDawnStep(step) {
       allowed = await weatherOnDistance(s, allowed, means);
     }
     await updateState({ hexes: { allowed, moved: 0, path: [s.startKey].filter(Boolean) }, phase: PHASE.TRAVEL, dawnStep: 3 });
+    emit("openMarch", {}, "all");
+    Hooks.callAll(`${MODULE_ID}.openMarch`);
     return log("distance", loc("Log.distance", { n: allowed }) + (roll ? ` (1d4: ${roll})` : ""));
   }
 }
@@ -594,6 +606,10 @@ async function endTravelImpl() {
   const curHex = hexKey(partyToken());
   const visited = new Set(s.visitedHexes ?? []);
   if (curHex) visited.add(curHex);
+  const pendingMarch = marchActivities(s).filter(x => !s.camp?.march?.[x.actor.id]);
+  if (pendingMarch.length) {
+    ui.notifications?.warn(loc("March.PendingWarn", { names: pendingMarch.map(x => x.actor.name).join(", ") }));
+  }
   await updateState({ phase: PHASE.CAMP, visitedHexes: [...visited] });
   await log("end", loc("Log.end"));
   // Clima vivo: el cambio de tiempo de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan).
@@ -641,10 +657,21 @@ async function dawnImpl() {
   const day = getDay(), newDay = day + 1;
   await writeDayPage(getState(), day);
   try { await recordDay(statsFromState(getState(), day)); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
-  // Con calendario, la aventura suma el día en su gancho de updateWorldTime, que nadie espera:
-  // el día nuevo se calcula aquí en vez de leerlo.
-  if (game.settings.get("dnd5e", "calendarConfig")?.enabled) await game.time.advance(86400);
-  else await setDay(newDay);
+  // Con calendario (dnd5e o Calendaria), avanzar el tiempo del mundo un día completo (86 400 s).
+  // Esperamos brevemente por si el gancho updateWorldTime de ToA actualiza el contador; si no, lo fijamos aquí.
+  if (calendarOn()) {
+    try {
+      await withCalendarGuard(async () => {
+        await game.time.advance(dawnAdvanceSeconds());
+        await settleCalendar(day);
+      });
+    } catch (err) {
+      console.warn(`${MODULE_ID} | calendario`, err);
+    }
+    if (getDay() !== newDay) await setDay(newDay);
+  } else {
+    await setDay(newDay);
+  }
   await resetDay({ day });
   await log("dawn", loc("Log.newDay", { day: newDay }));
   await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never" });
@@ -666,7 +693,7 @@ async function longRest({ allowed = true } = {}) {
     if (!ok) return false;
   }
   for (const actor of members()) {
-    try { await actor.longRest?.({ dialog: false, chat: true, newDay: true }); } catch (err) { console.warn(`${MODULE_ID} | descanso largo`, err); }
+    try { await actor.longRest?.({ dialog: false, chat: true, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso largo`, err); }
   }
   Hooks.callAll(`${MODULE_ID}.longRest`);
   return true;
@@ -688,7 +715,7 @@ async function postDawnCard(prevDay, newDay, { noRest = false } = {}) {
 export async function setWeather(patch) {
   requireGM();
   const w = { ...(getState().weather ?? { sky: "light", temp: "humid", fog: false }), ...patch, manual: true };
-  await setSky(w.sky);
+  await setSky(w.sky); await syncCalendariaWeather(w);
   await updateState({ weather: w });
   return log("weather", loc("Log.weatherManual", { weather: weatherLabel(w) }));
 }
@@ -732,7 +759,7 @@ async function postNavCard(nav) {
     { label: loc("Card.Nav.DC"), value: `${nav.dc ?? "—"}${nav.parts?.length ? ` (${nav.parts.map(p => `${p.label} ${p.value >= 0 && p !== nav.parts[0] ? "+" : ""}${p.value}`).join(", ")})` : ""}` },
     ...(nav.help ? [{ label: loc("Card.Nav.Help"), value: `${nav.help.name}: ${nav.help.formula} = ${nav.help.total}` }] : []),
     ...(nav.potion ? [{ label: loc("Card.Nav.Potion"), value: `${loc(`Potion.${nav.potion.key}.Name`)} (${nav.potion.formula}) = +${nav.potion.total}` }] : []),
-    { label: loc("Card.Nav.Result"), value: `${nav.total ?? "—"}${nav.disadvantage ? ` · ${loc("Card.Nav.Disadvantage")}` : ""}` },
+    { label: loc("Card.Nav.Result"), value: `${nav.total ?? "—"}${nav.disadvantage ? ` · ${loc("Card.Nav.Disadvantage")}` : ""}${nav.compass ? ` · +${nav.compass} Brújula de obsidiana` : ""}` },
     { label: loc("Card.Nav.State"), value: loc(nav.success ? (nav.wasLost ? "Card.Nav.Found" : "Card.Nav.Ok") : "Card.Nav.Lost"), tone: nav.success ? "good" : "bad" }
   ];
   const html = card({ icon: "fa-solid fa-compass", kind: "navigation", title: loc("Card.Nav.Title"), rows });

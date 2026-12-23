@@ -1,3 +1,197 @@
+## 1.50.71
+- **Pulido en *Leer libro de Volo* (`scripts/camp.mjs`):** extraído `runReadActivity(actor, s)` para que *Tirar por ausentes* (`rollForAbsent`) también avance el libro de Volo en lugar de caer en `rollActivity`.
+
+## 1.50.70
+- **Nueva actividad de campamento *Leer libro de Volo* (`read`):** aparece automáticamente cuando *Heridas Graves* (`3.19.32+`) está activo y el personaje lleva un libro estudiable de Volo. Permite elegir libro si lleva varios, muestra chip de progreso (`días/total`) y al confirmar avanza 1 día de estudio sin tirada (y consume el libro al completarlo).
+
+## 1.50.69
+- **Sinergia con la dote *Herborista (Volo)* (`scripts/hamund.mjs`):** `identifyHamundHerb()` aplica automáticamente `−1 CD` (mínimo CD 5) si el actor lleva el rasgo `flags.heridas-graves.voloFeat === "volosHerbalistFeat"`.
+
+## 1.50.68
+- **Icono 404 en *Pulmón de ceniza*:** sustituido `icons/svg/smoke.svg` por `icons/svg/poison.svg`.
+- **Carpetas en compendio bloqueado:** `ensureFolders()` ahora usa `withUnlocked(pack, ...)` solo cuando necesita crear o renombrar carpetas, eliminando el error `You may not create documents in the locked compendium`.
+- **Incubación real en enfermedades:** añadida `incubation: "1d3"` a *Pulmón de ceniza* y fallback `"1d3"` en `applyDisease()` cuando el DJ marca `incubate: true`.
+
+## 1.50.67
+- **Vigilia médica sincronizada con Heridas Graves:** si un sanador lleva el efecto de vigilia (`flags.heridas-graves.vigil`) tras atender a todo el grupo (`treatParty`), su fila en `CampApp` muestra el distintivo *Vigilia médica (sin descanso)* con el número de pacientes en el tooltip.
+
+## 1.50.66
+- **Chip de clima en vivo, cocina con fuego y riesgo de infección:** la cabecera de *1. Refugio / 2. Fuego* muestra el clima actual y su modificador exacto de CD; encender el fuego añade aviso de agua hervida y cocina segura; y si fallan tanto el refugio como el fuego habiendo personajes con heridas graves (`HeridasGraves.getWounds`), se registra el riesgo de infección por noche húmeda.
+
+## 1.50.65
+- **Reparación de armas rotas en Campamento y sincronización `mpSeen`:** *Mantenimiento* con herramientas de chapucero intenta reparar armas de fuego rotas (`broken`) con `ArmasAmpliadas.repair` (CD 10 + fallo, +2 MG, o aceite de armero) e informa el resultado en `gainsText()`; *Medica Plantarum* une la lista `mpSeen` con Armas y Armaduras Ampliadas al forrajear; eliminado `console.log` sobrante en `scripts/items-pack.mjs`.
+
+## 1.50.64
+- **Integración cerrada con Armas Ampliadas y Heridas Graves:** *2. Fuego* seca armas de pólvora mojadas (`ArmasAmpliadas.setWet(it, false)`); *Mantenimiento* repara atascos (`llFixMalfunction`); atajo a *La Forja* en cabecera del Campamento; y aviso de noche húmeda con heridos o enfermos.
+
+## 1.50.63
+- **Rareza escalada en los 20 remedios de enfermedades:** `remedyItemData()` asigna rareza según coste/gravedad (`5 po → common`, `10–15 po → uncommon`, `20–25 po → rare`).
+
+## 1.50.61–1.50.62
+- **Todas las hierbas del forrajeo sin identificar:** las 4 vías de forrajeo entregan ítems con `identified: false`, `gainsText()` los anuncia sin revelar su nombre y el Herbolario muestra botones de *Identificar* y *Revelar*.
+
+## 1.50.57–1.50.60
+- **Refugio y fuego en línea (sin popup) + dado de ayuda escalado:** pasos *1. Refugio* y *2. Fuego* dentro de `CampApp`, selectores inline, yesqueros, CD recalculada en vivo y dado de ayuda `1d4`–`1d10` sincronizado con la tabla *Grupo*.
+
+## 1.50.53
+- **Corrección crítica en `identifyHamundHerb`:** añadido `postCard` al import de `./chat.mjs` en `scripts/hamund.mjs` (evita `ReferenceError: postCard is not defined` al pulsar **Identificar** o **Revelar** en el Herbolario).
+
+## 1.50.52
+- **Identificación de hierbas de Hamund en 1 clic:** el Herbolario ahora oculta el nombre y efecto de las hierbas con `system.identified === false` a los jugadores (mostrando «Hierba desconocida») y añade los botones **Identificar** (tirada de Naturaleza o Medicina, CD 12 común / CD 15 rara, marcando `identified: true` al superar) y **Revelar** (solo DJ).
+
+## 1.50.51
+- **Iconos de remedios sin 404:** sustituidos los 4 iconos `.webp` ausentes en `scripts/data/remedies.mjs` (*Bálsamo cauterizante*, *Beberaje de valeriana*, *Jarabe de miel y menta* y *Tónico de sangre de dragón*) por iconos `icons/svg/*.svg` nativos de Foundry.
+
+## 1.50.50
+- **Pulido integral y suite al 33/33:**
+  - Migrados los 2 últimos diálogos directos `DialogV2` (`scripts/apps/camp-app.mjs` y `scripts/weather-day.mjs`) al wrapper estilizado `expDialog`.
+  - Renombradas las clases CSS `.exp-sf-bonus-list` / `.exp-sf-bonus-pill` en `scripts/shelter-fire.mjs` y `styles/expedicion-ui.css` para no colisionar con el nombre de acción `exp-sf-add`.
+  - Eliminada la cita literal al término antiguo no-SRD en `scripts/data/manual-pages.mjs`.
+  - Actualizadas las 5 aserciones desfasadas en `tests/` (`brew-remedies`, `disease-hg`, `diseases`, `hamund`, `weather-events`). Suite completa en **33/33**.
+
+## 1.50.49
+- **Forrajeo — hierbas sin identificar:** Las hierbas de Hamund obtenidas al forrajear ahora se entregan **sin identificar** (`identified: false`, nombre visible «Hierba desconocida») y no se apilan sobre hierbas ya identificadas. La tarjeta pública del chat muestra «N hierba(s) sin identificar» en lugar de revelar el nombre real.
+- **Compatibilidad Foundry v14:** Eliminado el acceso al getter deprecado `TableResult#documentCollection` en `scripts/encounters.mjs`.
+
+## 1.50.48
+- **Refugio y fuego (tiradas por jugador):** Al pulsar «Refugio y fuego» en el campamento, el DJ puede **Enviar a jugadores** una tarjeta al chat donde cada dueño tira su propia prueba (**Tirar refugio** / **Tirar fuego**, botones `owner-only`, con respaldo del DJ para ausentes), o seguir usando **Tirar ahora (DJ)**.
+- **CD del fuego en vivo:** En cuanto se tira Refugio y aguanta, la tarjeta baja inmediatamente la CD del fuego (−3 CD + bono de lona si aplica) antes de tirar o resolver Fuego.
+- **Rediseño visual:** Tarjeta de chat de Refugio y fuego estructurada por bloques con pills de estado, puntuación grande vs CD, chips de equipo/yesqueros y banner de campamento con indicadores de estado. Barra de tarea de marcha más limpia y compacta.
+
+## 1.50.47
+- **Sincronización de clima hacia Calendaria (`scripts/days.mjs`, `scripts/day.mjs`, `scripts/settings.mjs`)**: nuevo ajuste **Sincronizar clima con Calendaria** (activo por defecto) que envía `clear`, `drizzle`, `rain`, `thunderstorm` o `fog` a `CALENDARIA.api.setWeather()`.
+- **Corrección en tarjeta de exposición (`scripts/diseases.mjs`)**: lee `meatgrinder` correctamente en vez de comparar `mode === "meatgrinder"`.
+- **Pruebas**: añadidas pruebas de `calendariaWeatherPreset()` / `syncCalendariaWeather()` y actualizadas aserciones antiguas en `disease-care-polish`, `disease-hg` y `hamund`.
+
+## 1.50.46
+- **Pulido SRD (`lang/es.json`)**: sustituido *Agotamiento febril* por el término oficial **Cansancio febril** en la fase 3 del paludismo (validado por `tests/srd-tools.test.mjs`).
+- **Batería de pruebas al día (`tests/`)**: actualizadas las 8 pruebas desfasadas respecto a las reglas `v1.50` (`brew-remedies`, `care-tools`, `disease-care-polish`, `hamund`, `disease-hg`, `diseases-care`, `diseases`, `weather-events`).
+
+## 1.50.45
+- **Escucha opcional de `calendaria.dayChange` (`scripts/days.mjs`, `scripts/main.mjs`, `scripts/settings.mjs`)**: nuevo ajuste **Sincronizar día cuando cambia Calendaria** (apagado por defecto) protegido con `withCalendarGuard()` para evitar dobles incrementos al pulsar **Amanecer** o **Corregir el día**.
+- **Aviso en Diagnóstico (`scripts/diagnostics.mjs`)**: muestra si *Advance time on rest* está activo en Calendaria (y qué implica para descansos largos manuales).
+- **Pruebas y documentación (`tests/calendar-calendaria.test.mjs`, `README.md`)**: nueva batería unitaria de calendario/amanecer y `README.md` actualizado con la línea `v1.50`.
+
+## 1.50.44
+- **Sincronización a hora fija de amanecer (`scripts/days.mjs`, `scripts/day.mjs`, `scripts/settings.mjs`)**: nuevos ajustes **Ajustar el reloj a la hora de amanecer** (activo por defecto) y **Hora de amanecer** (`0`–`23`, por defecto `06:00`). Al pulsar **Amanecer**, el calendario activo (**Calendaria** o `dnd5e`) avanza exactamente hasta esa hora usando `dawnAdvanceSeconds()`, respetando las duraciones personalizadas del calendario.
+
+## 1.50.43
+- **Pulido de integración con Calendaria (`scripts/apps/panel.mjs`, `scripts/days.mjs`, `scripts/day.mjs`, `scripts/data/manual-pages.mjs`)**: el editor **Corregir el día** indica ahora qué calendario está activo junto a su casilla opcional; **Amanecer** y `setDayTo()` protegen `game.time.advance(...)` con `try/catch` para evitar desincronizar el contador de días ante errores de ganchos externos; y el manual documenta la integración en **Antes de empezar** y mejora el formato de las entradas `1.50.41`–`1.50.43`.
+
+## 1.50.42
+- **Prevención de doble avance con Calendaria v1.4.14 (`scripts/day.mjs`)**: el descanso largo grupal de **Amanecer** pasa `advanceTime: false` en cada personaje para evitar que los ganchos `dnd5e.preLongRest` / `dnd5e.longRest` de Calendaria adelanten el reloj varias veces si está activa su opción *Advance time on rest*.
+
+## 1.50.41
+- **Compatibilidad directa con Calendaria (`scripts/days.mjs`, `scripts/day.mjs`, `scripts/diagnostics.mjs`)**: detecta **Calendaria** aunque desactive `dnd5e.calendarConfig.enabled` en `ready`, avanza el día con `game.time.advance(86400)` en **Amanecer** y en **Corregir el día**, y muestra el calendario activo en **Diagnóstico**.
+
+## 1.50.31–1.50.40
+- Sistema unificado de 20 enfermedades por 4 fases (+2 a las CD, descanso largo bloqueado mientras haya una enfermedad activa), 20 remedios herbales sincronizados con **Armas Ampliadas**, integración con la Clínica de **Heridas Graves**, 44 eventos climáticos vinculados con tarjeta de exposición, comprobaciones en vivo en **Diagnóstico** y actualización completa del manual.
+
+## 1.50.5
+- **Borrar historial ahora también borra enfermedades en incubación**: `clearHistory({ diseases: true })` ahora elimina `flags.expedicion-chult.incubating` en todo el grupo (y `snapshot()`/`restoreSnapshot()` las guardan y restauran).
+- **Botón dedicado «Limpiar enfermedades» en Herramientas**: aparece automáticamente cuando hay alguna enfermedad activa o en incubación en el grupo, pide confirmación y limpia ambas con copia de seguridad previa (`clearAllDiseases()`).
+
+## 1.50.4
+- **Sinergia de desgaste climático con recubrimientos de Armas Ampliadas**: `applyGearWear()` y `pickVulnerableGear()` ahora detectan objetos protegidos por recubrimientos hidrófugos activos (`waterproofing` de *Locked & Loaded*, *Musgo de aleta* / *Trampa de merrow* de *Hamund* o *Aceite de pescador* de *Monster Hunter's Weapon Oils*) para evitar que sufran o escalen el desgaste climático.
+
+## 1.50.3
+- **Enfermedades en incubación visibles solo para el DJ en la clínica de Heridas Graves**: `afflictionsFor()` ahora incluye las enfermedades en incubación (`flags.expedicion-chult.incubating`) cuando `game.user.isGM` es verdadero, con días restantes y día de aparición; los jugadores nunca las ven.
+- **Compatibilidad dnd5e 6.1.2 (desgaste de armas)**: `gearWearChanges()` usa `system.rolls.attack.{mwak,rwak}.bonus` en lugar de `system.bonuses.{mwak,rwak}.attack` para eliminar el aviso de depreciación en consola.
+
+## 1.50.2 — Aviso prioritario y guía clara de «Refugio y fuego» y «Mantenimiento»
+
+- **Banner de prioridad en Campamento (`scripts/apps/camp-app.mjs`):** con mal tiempo (lluvia intensa, tormenta o monzón), aparece arriba del todo un aviso explicando las consecuencias exactas de *Refugio y fuego* (con botón directo para lanzarlo, aviso si está pendiente en el chat o chapitas de estado una vez resuelto).
+- **Guía de actividades (`lang/es.json`, `lang/en.json`):** añadidas las descripciones faltantes `EXP.Guide.Act.shelter` y `EXP.Guide.Act.maintain` en el desplegable *¿Qué hace cada actividad?*.
+- **Tarjeta de fuego apagado más clara:** `Camp.ShelterFire.FireOut` ahora indica explícitamente que no se puede hervir agua y recuerda la noche fría sin hoguera.
+
+## 1.50.1 — Conexión real entre la fila «Refugio y fuego» y su botón
+
+- **Actividad `shelter` conectada (`scripts/camp.mjs`):** `activityDC("shelter")` ahora devuelve la CD real de `shelterDC()` / `weatherEffects().fireDC` (en vez de `null` / *No roll*), y al pulsar *Tirar* en la fila del personaje se lanza directamente `rollShelterFire()` con ese personaje, preguntando por yesqueros extra y creando la tarjeta interactiva.
+- **Botón inferior sincronizado (`scripts/apps/camp-app.mjs`):** el botón *Refugio y fuego* de la barra inferior ahora elige primero al miembro que seleccionó esa actividad en Campamento (en lugar del primer personaje de la lista de Actores) y usa `members()` como grupo.
+- **Detalle corregido en `maintain` (`scripts/camp.mjs`):** el resultado `result.maintained` ahora se calcula *antes* de enviar `campResult` para que la tarjeta del chat muestre siempre el estado de la reparación.
+
+## 1.50.0 — Panel de desgaste y selector de aliado en Campamento
+
+- **Chapitas de desgaste y *Tinker's Tools* (`scripts/apps/camp-app.mjs`):** al elegir *Mantenimiento de equipo*, la fila muestra cuántos personajes tienen equipo desgastado (con tooltip detallando personaje, objeto y nivel `1/5`–`5/5`) y un distintivo verde si el actor lleva herramientas de chapucero.
+- **Selector de aliado objetivo (`data-wear-target`, `scripts/camp.mjs`):** cuando hay 2+ personajes desgastados, puedes elegir a qué aliado reparar directamente desde la ventana de Campamento (`setWearTarget` / `wearTargetOf`).
+- **Resumen del DJ ampliado (`scripts/weather.mjs`):** `formatWeatherBrief()` ahora también incluye `bloodSwarm` (insectos) y `feverSpore` (esporas febriles).
+- **Aviso crítico con *Armería y Botica Ampliadas* (`scripts/weather-day.mjs`):** al escalar equipo a `4–5/5`, recuerda usar la reparación/forja de `ArmasAmpliadas.repair` cuando el módulo está activo.
+
+## 1.49.1 — Autolimpieza de desgaste y esporas, y CD exacta en Mantenimiento
+
+- **CD de `maintain` coherente (`scripts/camp.mjs`):** `activityPrep()` ahora pasa `actor` a `activityDC()` para que la CD de *Mantenimiento de equipo* corresponda primero al desgaste del propio personaje que tira (igual que al resolver la actividad).
+- **Autolimpieza de objetos borrados/consumidos (`scripts/weather-day.mjs`):** nuevo hook `deleteItem` que elimina el efecto `weatherWear` si el arma, armadura o poción afectada se borra o consume; y `applyGearWear()` reemplaza efectos huérfanos cuyo `itemId` ya no exista.
+- **Limpieza automática de `sporeNightmare` (`scripts/weather-day.mjs`):** `dnd5e.restCompleted` retira la desventaja en Percepción al completar un descanso largo.
+
+## 1.49.0 — Desgaste climático de 5 niveles con penalizadores reales y Tinker's Tools
+
+- **5 niveles de desgaste (`1/5`–`5/5` en `scripts/weather-day.mjs`):** *Desgastado*, *Dañado*, *Muy dañado*, *Al límite* y *Roto / Arruinado*.
+- **Penalizadores mecánicos reales apilables (`gearWearChanges()`):**
+  - **Armas (`weapon`):** `−1` por nivel a ataque y daño (`mwak`/`rwak`).
+  - **Armaduras/Equipo (`equipment`):** `−1` por nivel a la CA (`system.attributes.ac.bonus`).
+  - **Pociones (`consumable` / `potion`):** probabilidad de fallo `1d100` al usarlas (`15% / 30% / 50% / 70% / 90%`) vía hook `dnd5e.preUseActivity`.
+- **Herramientas de chapucero (`hasTinkersTools()`) en `maintain` (`scripts/camp.mjs`):**
+  - Niveles `1–2` (CD 12): con herramientas repara **2 niveles** de golpe.
+  - Niveles `3–4` (CD 14): sin herramientas, **fallar empeora `+1` nivel** (riesgo de romper el objeto).
+  - Nivel `5/5` (CD 17): **requiere herramientas** para intentar repararlo en campamento.
+
+## 1.48.0 — Desgaste real por objeto, Mantenimiento y efecto de esporas
+
+- **Desgaste climático dirigido (`scripts/weather-day.mjs`):** `applyGearWear()` ahora elige un **arma, armadura/equipo o poción real** del personaje (ignorando comida, agua, raciones y contenedores, y priorizando armas/armaduras equipadas). Escala automáticamente en 3 niveles: `1/3 Desgaste` → `2/3 Dañado` → `3/3 Arruinado`.
+- **Nueva actividad de campamento `maintain` (`scripts/camp.mjs`):** *Mantenimiento de equipo* (Supervivencia CD 12, +2 en *Picadora de carne*). Sólo aparece cuando algún miembro del grupo tiene un efecto activo de desgaste climático y reduce/elimina el efecto al tener éxito (`clearGearWear()`).
+- **Esporas febriles automatizadas (`sporeNightmare`):** al fallar la salvación de Sabiduría ahora crea un `ActiveEffect` real compatible con **AC5e y Midi-QOL** que aplica desventaja en pruebas de Percepción (`flags.ac5e.disadvantage.skill.prc`, `flags.midi-qol.disadvantage.skill.prc`).
+
+## 1.47.0 — Clima salvaje de Chult (10 sucesos extremos y 4 mini-escenas)
+
+- **10 nuevos sucesos agresivos (24 → 34 en `scripts/data/weather-events.mjs`):** `heatwave` (*Ola de calor asesina*), `denseFog` (*Niebla espesa de la jungla*), `lightningSquall` (*Chubasco eléctrico tropical*), `emberRain` (*Lluvia de ceniza caliente*), `scirocco` (*Viento hirviente*), `bloodSwarm` (*Nube de hematófagos*), `deluge` (*Diluvio de fango*), `feverSpore` (*Vaho de esporas febriles*), `sinkholeRain` (*Socavón en la senda*) y `deadCalmHeat` (*Calma asfixiante*).
+- **4 nuevas mini-escenas interactivas del DJ (`scripts/weather-day.mjs`):**
+  - `lightningStrike`: prioriza a un personaje con armadura media/pesada; salvación de Destreza CD 14 (+2 Picadora) o `2d8` relámpago (`applyDamage`).
+  - `lostInFog`: Supervivencia o Percepción CD 14 (+2 Picadora) para mantener el rumbo en la niebla espesa.
+  - `secureCamp`: Supervivencia o Atletismo CD 13 (+2 Picadora) o se evaporan `1d4` galones de agua de la reserva.
+  - `sporeNightmare`: salvación de Sabiduría CD 13 (+2 Picadora) contra visiones en la guardia.
+- **Límite de agua ampliado:** `extraWater` ahora permite hasta `+3` galones diarios en combinaciones extremas (`heatwave` + `drought`).
+- **Calor extremo conectado:** `heatwave` activa `heatSave` y aviso de armadura igual que `oppressiveHeat`.
+
+## 1.46.0 — Pulido de clima vivo, textos faltantes y compatibilidad v14/dnd5e 6.1.2
+
+- **Textos en voz alta faltantes corregidos (`lang/es.json`, `lang/en.json`):** añadidos los 6 textos `EXP.Weather.Read.*` que faltaban (`jungleBloom`, `tradeWind`, `squall`, `bioluminescence`, `dryLightning`, `sulfurRain`), evitando que las tarjetas de clima mostraran la clave sin traducir.
+- **3 nuevos sucesos climáticos (21 → 24):** `coolBreeze` (*Brisa fresca del dosel*), `acidMist` (*Bruma cáustica*) y `heavyDew` (*Rocío abundante*), con sus efectos en `weatherMods()`, `computeDC()` y avisos de lectura.
+- **Nueva micro-escena interactiva (`windfallFruit`):** tras una tormenta (`after === "storm"`) o durante `jungleBloom`, el DJ dispone del botón *Recolectar fruta caída* (Supervivencia CD 11, +2 en *Picadora de carne*) para sumar `+1d4` días de raciones a la reserva del grupo.
+- **Desgaste de equipo y resumen del DJ pulidos:** `applyGearWear()` ahora también se activa con `acidMist`, muestra el número de días de `flooding` correctamente y usa `changes` / `system.changes` según el esquema de Foundry v14; `formatWeatherBrief()` ahora incluye `RainRaw`, `Current` y `StormTomorrow`.
+- **Compatibilidad (`module.json`):** actualizado `verified` de `dnd5e` a `6.1.2` y añadido `armas-ampliadas` como recomendación opcional (integración verificada con `armas-ampliadas` v2.7.13 y `heridas-graves` v3.19.1).
+
+## 1.45.0 — Mini-escenas interactivas del clima y desgaste de equipo
+
+- **Tres mini-escenas con botón del DJ (`weather-events.mjs`, `weather-day.mjs`, `shelter-fire.mjs`):**
+  - *Cueva o ruina seca* (`dryCave`, montaña/ruinas con lluvia intensa/tormenta): Supervivencia CD 12 (+2 en Picadora de carne) → `camp.dryCave = true` baja −3 CD a refugio y fuego esta noche.
+  - *Remolino en el río* (`whirlpool`, **solo en canoa** con `flashFlood`): Atletismo/Destreza CD 13 (+2 en Picadora) o pierde `1d4` lb de raciones o galones de agua potable de la reserva.
+  - *Colmena alterada* (`beeHive`, jungla con `insects`): salvación de CON CD 12 (+2 en Picadora) o `2d6` de daño de veneno (mitad si supera), pasando por `applyDamage`.
+- **Efecto de desgaste en equipo (`applyGearWear`):** bajo `sulfurRain` o racha `flooding`, el DJ puede aplicar un `ActiveEffect` (*Equipo: requiere mantenimiento*, `flags.expedicion-chult.weatherWear`) a los personajes sin él; si *Armería y Botica* está activo, añade un recordatorio para revisar su mantenimiento.
+- **Textos ES/EN:** añadidas las 18 claves `EXP.Weather.Hazard.*`.
+
+## 1.44.1 — Tarjetas de actividad actualizadas en el sitio
+
+- **Sin tarjetas duplicadas al usar «Añadir» (`camp.mjs`):** `postActivityCard` guarda el `messageId` de la tarjeta original en el estado y `campAdjust` ahora actualiza esa misma tarjeta en el chat (`existing.update(...)`) en vez de crear una segunda tarjeta debajo. Así el fallo rojo pasa directamente a éxito verde en el mismo mensaje, igual que en salvaciones y *Refugio y fuego*.
+
+## 1.44.0 — Clima vivo ampliado (21 sucesos) y equilibrio de CDs
+
+- **Seis sucesos nuevos (`weather-events.mjs`, ES/EN):** *Floración de la selva* (`jungleBloom`: `forage −2`, `herb −2`), *Brisa costera* (`tradeWind`: `−1 gal`, `watchDay +2`, `canoeHex +1`), *Galerna* (`squall`: `fish +3`, `nav +2`, `watchDay −5`), *Noche bioluminiscente* (`bioluminescence`: `watchNight +3`, `explore −2`), *Relámpagos secos* (`dryLightning`: `watchNight +2`, `explore +2`) y *Lluvia sulfurosa* (`sulfurRain`: lluvia sin hervir, `forage +2`).
+- **Nuevo efecto «tras ayer» (`weather.mjs`, `weather-events.mjs`):** `after: "heavy"` tras un día de lluvia intensa (`fish +2` por ríos turbios, `hunt −2` por huellas frescas en el barro).
+- **Equilibrio de CDs (`weather-events.mjs`, `dcs.mjs`, `weather.mjs`):**
+  - En `wildfire`, `haze` ya no suma `hunt +2` para no anular `flee: -2` (queda caza `−2` neto y orientación `+2`).
+  - `weatherMods` y `computeDC` ahora también cubren `forage` y `explore`.
+  - Piso mínimo `CD 5` en `computeDC()` y tope `[-1, +2]` en `extraWater` (`waterNeed` mínimo `1 gal`).
+
+## 1.43.1 — Separación estricta de tiradas de marcha y campamento
+
+- **Marcha solo en `PHASE.TRAVEL` (`march-app.mjs`, `camp.mjs`):** `rolling` en `MarchApp`, `rollMarch`, `rollMarchAbsent`, `campMarch`, `addToActivity(..., "march")` y `campAdjust(..., "march")` ahora exigen `PHASE.TRAVEL` y no permiten tirar ni modificar actividades de marcha durante `PHASE.CAMP`.
+- **Campamento solo para campamento (`camp-app.mjs`, `camp.mjs`):** `#marchHTML` en `CampApp` queda en modo solo lectura (muestra el resultado tirado durante la marcha o *Sin tirar en la marcha* sin botón `rollMarch`), se elimina la acción `rollMarch` de `CampApp` y `rollForAbsent()` ya no tira actividades de marcha al pulsar *Tirar ausentes* en el campamento.
+- **Apertura inmediata al iniciar el viaje (`day.mjs`):** al entrar en `PHASE.TRAVEL` (`runDawnStep("distance")` y `dayInPlaceImpl`), el módulo emite `openMarch` a todos los clientes para que la ventana *Marcha de hoy* aparezca con los botones *Tirar* ya activos (antes solo se abría en `PHASE.IDLE` al amanecer).
+- **Aviso al acampar (`day.mjs`):** `endTravelImpl` avisa al DJ si quedaron actividades de marcha sin tirar antes de pasar a `PHASE.CAMP`.
+- **Corrección de botín duplicado (`camp.mjs`):** `rollForAbsent()` tenía duplicado el bloque de entrega de hierbas/ingredientes (Hamund, hierbas medicinales, remedio silvestre e ingrediente MP), entregando el doble a ausentes/PNJs. Ahora `rollMarch`, `rollMine`, `rollMarchAbsent` y `rollForAbsent` reutilizan `deliverActivityItems()`, y `rollForAbsent()` valida `PHASE.CAMP`.
+- **Salvaciones (`saves.mjs`, `lang`):** añadida la clave faltante `EXP.Errors.noMessage` (usada en `rowFor()`), y el gancho `saveResolved` ahora prioriza la CD guardada en la tarjeta (`row.dc`) por si el clima o la armadura cambiaron después de pedirla.
+- **Textos ES/EN:** añadidas `EXP.Camp.MarchSkipped`, `EXP.March.PendingWarn` y `EXP.Errors.noMessage`.
+
 ## 1.43.0 — Salvaciones en una sola tarjeta, con retoques y «Resolver»
 
 - **`saves.mjs`:** la tarjeta (`savesHTML`, ahora exportada) tiene filas sin tirar, tiradas (`rolled`, por resolver: `base`, `adds`, `rerolls`, `mode`, `dc`) y resueltas (`done`). `requestSaves` manda a cada jugador conectado dueño (`promptSaves`, por socket) el cuadro de dnd5e de sus filas; lo automático sale ya tirado. `rollSave` apunta sin aplicar (`saveRolled`); `addToSave` (dado o número con motivo, lo ve el chat, `saveAdjust`), `rerollSave` (gasta inspiración, misma ventaja o desventaja, sin cuadro, `saveRerolled`), `rollPending` (DM, de golpe y sin cuadro), `resolveSaves` (DM, aplica una vez: cansancio, enfermedad, `saveResolved`) y `resolvePendingSaves` (al amanecer y al empezar el día; avisa de lo que nadie tiró). Todo lo de una tarjeta va en fila por mensaje. Sin tarjeta, `rollSave` aplica en el momento (`saveResult`).

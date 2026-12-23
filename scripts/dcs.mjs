@@ -59,9 +59,9 @@ export function computeDC(kind, { zone, pace = "normal", weather = {}, cartograp
   }
   if ((kind === "hunt" || kind === "fish") && storm && extras.stormForage) disadvantage = true;
   // Clima vivo: sucesos, lo que dejó ayer y las rachas (calima, espejismo, estrellas, huellas frescas, inundación, sequía).
-  if (["nav", "hunt", "water", "fish"].includes(kind)) for (const p of weatherMods(weather, rules)[kind]) add(p.key, p.value);
+  if (["nav", "hunt", "forage", "water", "fish", "explore"].includes(kind)) for (const p of weatherMods(weather, rules)[kind]) add(p.key, p.value);
   if (meatgrinder) add("meatgrinder", rules.meatgrinder.dc);
 
-  const dc = Math.max(0, parts.reduce((s, p) => s + p.value, 0));
+  const dc = Math.max(5, parts.reduce((s, p) => s + p.value, 0));
   return { dc, advantage: false, disadvantage, parts };
 }

@@ -5,7 +5,9 @@
 import { expDialog, xpBtn, xpSection } from "../ui.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { getState } from "../state.mjs";
-import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
+import { CLEAR_PARTS, applyCare, cancelDay, careRows, cleanParty, clearAllDiseases, clearHistory, getSnapshot, missingMembers, restoreSnapshot } from "../tools.mjs";
+import { diseasesOf, incubatingOf } from "../diseases.mjs";
+import { members } from "../toa.mjs";
 import { MAX_STAGE } from "../data/diseases.mjs";
 import { PANEL_SECTIONS } from "./panel.mjs";
 import { openDiagnostics } from "./diagnostics-app.mjs";
@@ -32,7 +34,8 @@ export function toolsSection() {
     btn("clearHistory", "fa-solid fa-eraser", loc("Tools.Clear")),
     snap ? btn("restoreSnapshot", "fa-solid fa-clock-rotate-left", loc("Tools.Restore", { when: new Date(snap.at).toLocaleString(game.i18n.lang) })) : "",
     missing ? btn("cleanParty", "fa-solid fa-user-xmark", loc("Tools.Clean", { n: missing })) : "",
-    careRows().length ? btn("careTools", "fa-solid fa-user-nurse", loc("Tools.Care.Title")) : ""
+    careRows().length ? btn("careTools", "fa-solid fa-user-nurse", loc("Tools.Care.Title")) : "",
+    members().some(a => diseasesOf(a).length || incubatingOf(a).length) ? btn("clearDiseases", "fa-solid fa-virus-slash", loc("Tools.ClearDiseases")) : ""
   ].filter(Boolean).join("");
   const test = game.user?.isGM ? xpBtn({ action: "testDay", icon: "fa-solid fa-flask", label: loc("Panel.TestDay"), tip: loc("Tip.testDay") }) : "";
   return xpSection({ icon: "fa-solid fa-toolbox", title: loc("Tools.Title"), body: `<div class="xp-tool-grid">${parts}${test}</div>` });
@@ -95,6 +98,7 @@ export function registerToolsSection() {
       else if (key === "restoreSnapshot") { if (await confirm(loc("Tools.RestoreTitle"), loc("Tools.RestoreHint"))) await restoreSnapshot(); }
       else if (key === "cleanParty") await cleanParty();
       else if (key === "careTools") await careDialog();
+      else if (key === "clearDiseases") { if (await confirm(loc("Tools.ClearDiseasesTitle"), loc("Tools.ClearDiseasesHint"))) { const r = await clearAllDiseases(); ui.notifications.info(loc("Tools.ClearDiseasesDone", { cured: r.cured, incubating: r.clearedIncubating })); } }
       else if (key === "herbalism") openHerbalism();
       else if (key === "diagnostics") openDiagnostics();
       else if (key === "summary") await postSummary();

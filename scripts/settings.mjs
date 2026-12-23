@@ -28,6 +28,10 @@ export function registerSettings() {
   reg("incenseRest", { name: "EXP.Settings.incenseRest.Name", hint: "EXP.Settings.incenseRest.Hint", config: true, type: Boolean, default: true });
   reg("longRest", { name: "EXP.Settings.longRest.Name", hint: "EXP.Settings.longRest.Hint", config: true, type: String,
     choices: opts("longRest", ["ask", "always", "never"]), default: "ask" });
+  reg("dawnSyncTime", { name: "EXP.Settings.dawnSyncTime.Name", hint: "EXP.Settings.dawnSyncTime.Hint", config: true, type: Boolean, default: true });
+  reg("dawnHour", { name: "EXP.Settings.dawnHour.Name", hint: "EXP.Settings.dawnHour.Hint", config: true, type: Number, range: { min: 0, max: 23, step: 1 }, default: 6 });
+  reg("calendariaSyncDay", { name: "EXP.Settings.calendariaSyncDay.Name", hint: "EXP.Settings.calendariaSyncDay.Hint", config: true, type: Boolean, default: false });
+  reg("calendariaSyncWeather", { name: "EXP.Settings.calendariaSyncWeather.Name", hint: "EXP.Settings.calendariaSyncWeather.Hint", config: true, type: Boolean, default: true });
   reg("hudPlayers", { name: "EXP.Settings.hudPlayers.Name", hint: "EXP.Settings.hudPlayers.Hint", config: true, type: String,
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });

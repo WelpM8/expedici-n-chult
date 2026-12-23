@@ -13,7 +13,16 @@ export const EXPEDITION_POTIONS = Object.freeze({
   watcher_3: { key: "watcher_3", kind: "watcher", tier: 3, rarity: "rare", passive: 5, noPenalty: true, noSurprise: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-blue.webp" },
   restorative_1: { key: "restorative_1", kind: "restorative", tier: 1, rarity: "common", clearTired: true, price: 25, img: "icons/svg/heal.svg" },
   restorative_2: { key: "restorative_2", kind: "restorative", tier: 2, rarity: "uncommon", clearTired: true, die: "1d4", price: 75, img: "icons/consumables/potions/potion-bottle-corked-labeled-orange.webp" },
-  restorative_3: { key: "restorative_3", kind: "restorative", tier: 3, rarity: "rare", clearTired: true, die: "1d6", exhaustion: 1, price: 250, img: "icons/consumables/potions/potion-flask-corked-orange.webp" }
+  restorative_3: { key: "restorative_3", kind: "restorative", tier: 3, rarity: "rare", clearTired: true, die: "1d6", exhaustion: 1, price: 250, img: "icons/consumables/potions/potion-flask-corked-orange.webp" },
+  seeker_1: { key: "seeker_1", kind: "seeker", tier: 1, rarity: "common", cacheMod: 2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-labeled-yellow.webp" },
+  seeker_2: { key: "seeker_2", kind: "seeker", tier: 2, rarity: "uncommon", cacheMod: 3, price: 75, img: "icons/consumables/potions/potion-flask-corked-yellow.webp" },
+  seeker_3: { key: "seeker_3", kind: "seeker", tier: 3, rarity: "rare", cacheMod: 5, cacheAdv: true, bonusCacheOnAdv: true, price: 250, img: "icons/consumables/potions/potion-flask-corked-gold.webp" },
+  shelterer_1: { key: "shelterer_1", kind: "shelterer", tier: 1, rarity: "common", shelterDCMod: -2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-brown.webp" },
+  shelterer_2: { key: "shelterer_2", kind: "shelterer", tier: 2, rarity: "uncommon", shelterDCMod: -3, chillAdv: true, price: 75, img: "icons/consumables/potions/potion-flask-corked-brown.webp" },
+  shelterer_3: { key: "shelterer_3", kind: "shelterer", tier: 3, rarity: "rare", shelterDCMod: -5, chillImmune: true, price: 250, img: "icons/consumables/potions/potion-bottle-corked-red.webp" },
+  acclimate_1: { key: "acclimate_1", kind: "acclimate", tier: 1, rarity: "common", heatBonus: 2, price: 25, img: "icons/consumables/potions/potion-bottle-corked-teal.webp" },
+  acclimate_2: { key: "acclimate_2", kind: "acclimate", tier: 2, rarity: "uncommon", heatAdv: true, price: 75, img: "icons/consumables/potions/potion-flask-corked-teal.webp" },
+  acclimate_3: { key: "acclimate_3", kind: "acclimate", tier: 3, rarity: "rare", heatAuto: true, halfWater: true, price: 250, img: "icons/consumables/potions/potion-bottle-corked-cyan.webp" }
 });
 
 export const potionSpec = (key) => EXPEDITION_POTIONS[key] ?? null;
@@ -53,6 +62,9 @@ export function potionKeyOf(item) {
   if (/explorer|explorador/.test(name)) return /superior|rare|rara/.test(name) ? "explorer_3" : /menor|lesser|common|com[uú]n/.test(name) ? "explorer_1" : "explorer_2";
   if (/watcher|vig[ií]a/.test(name)) return /superior|rare|rara/.test(name) ? "watcher_3" : /menor|lesser|common|com[uú]n/.test(name) ? "watcher_1" : "watcher_2";
   if (/restorative|reconstituyente/.test(name)) return /superior|rare|rara/.test(name) ? "restorative_3" : /menor|lesser|common|com[uú]n/.test(name) ? "restorative_1" : "restorative_2";
+  if (/seeker|buscador|tesoro|treasure/.test(name)) return /superior|rare|rara/.test(name) ? "seeker_3" : /menor|lesser|common|com[uú]n/.test(name) ? "seeker_1" : "seeker_2";
+  if (/shelterer|refugio|campamento/.test(name)) return /superior|rare|rara/.test(name) ? "shelterer_3" : /menor|lesser|common|com[uú]n/.test(name) ? "shelterer_1" : "shelterer_2";
+  if (/acclimate|aclimat|termorregul|sangre fr[ií]a/.test(name)) return /superior|rare|rara/.test(name) ? "acclimate_3" : /menor|lesser|common|com[uú]n/.test(name) ? "acclimate_1" : "acclimate_2";
   return null;
 }
 

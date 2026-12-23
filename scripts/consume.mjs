@@ -4,6 +4,7 @@
 import { burnIncense, incenseRow } from "./repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { boiling, campGains } from "./camp.mjs";
+import { consumeGearUse, hasWaterSalts } from "./data/shelter-gear.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { pickText } from "./data/texts.mjs";
 import { currentZone } from "./zones.mjs";
@@ -98,7 +99,20 @@ async function resolveCampImpl() {
   await changeReserve({ food: gains.food - freshFood + magic.food, water: gains.water + (rainRaw ? 0 : rain) + magic.water, raw: gains.raw + (rainRaw ? rain : 0), feed: gains.feed });
   // 2. Hervir o purificar.
   let reserve = getReserve();
-  if ((boiling(s) || magic.purify) && reserve.raw > 0) { reserve = { ...reserve, water: reserve.water + reserve.raw, raw: 0 }; await setReserve(reserve); }
+  if ((boiling(s) || magic.purify) && reserve.raw > 0) {
+    const boiledByFire = s.camp?.shelter?.fireLit !== false && Object.values(s.camp?.results ?? {}).some(r => r.key === "camp" && r.boil);
+    if (!magic.purify && !boiledByFire) {
+      const saltBearer = members().find(a => hasWaterSalts(a));
+      if (saltBearer) {
+        const spent = await consumeGearUse(saltBearer, "waterSalts", 1);
+        if (spent.used > 0 && spent.item) {
+          ui.notifications?.info?.(`${saltBearer.name}: ${spent.item.name} −${spent.used} (quedan ${spent.left})`);
+        }
+      }
+    }
+    reserve = { ...reserve, water: reserve.water + reserve.raw, raw: 0 };
+    await setReserve(reserve);
+  }
   // 3. Necesidades.
   const list = members();
   const needs = Object.fromEntries(list.map(a => [a.id, needsFor(a, weather, rules)]).filter(([, n]) => n));

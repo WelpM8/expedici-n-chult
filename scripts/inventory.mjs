@@ -19,6 +19,7 @@ import { getReserve, setReserve } from "./supplies.mjs";
 import { members } from "./toa.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
+import { findShelterGearDef, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
 
 import { expDialog } from "./ui.mjs";
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -91,6 +92,12 @@ export function scanInventories() {
       if (!q) continue;
       const base = { actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, qty: q };
       if (CATCHER.test(item.name ?? "")) { rows.push({ ...base, kind: "catchers", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
+      if (isShelterTarp(item)) { rows.push({ ...base, kind: "shelterTarp", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.shelterTarp") }); continue; }
+      if (isCanopyHammock(item)) { rows.push({ ...base, kind: "shelterHammock", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.shelterHammock") }); continue; }
+      if (isPitchTinder(item)) { rows.push({ ...base, kind: "pitchTinder", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.pitchTinder") }); continue; }
+      if (isTentItem(item)) { rows.push({ ...base, kind: "tent", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.tent") }); continue; }
+      const expDef = findShelterGearDef(item);
+      if (expDef) { rows.push({ ...base, kind: `gear:${expDef.key}`, amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.expeditionGear", { cost: expDef.cost }) }); continue; }
       if (CANOE.test(item.name ?? "")) { rows.push({ ...base, kind: "canoes", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
       if (TINDERBOX.test(item.name ?? "")) { rows.push({ ...base, kind: "tinderbox", amount: q, unit: "", action: "move", rule: loc("Transfer.Rule.tinderbox") }); continue; }
       if (FEED.test(item.name ?? "")) { rows.push({ ...base, kind: "feed", amount: r2(q * (weightOf(item) || 10)), unit: "lb", action: "move", rule: loc("Transfer.Rule.feed") }); continue; }

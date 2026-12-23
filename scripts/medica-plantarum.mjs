@@ -47,27 +47,27 @@ export function mpForageCandidates(biome, total, { seenIds = [], meatgrinder = i
 
 /** Selecciona 1 ingrediente aleatorio del bioma según la tirada de Naturaleza. */
 export function mpRollForage(biome, total, { actor = null, rand = Math.random, meatgrinder = isHamundMeatgrinder() } = {}) {
-  const seenIds = actor?.getFlag?.(MODULE_ID, "mpSeen") ?? [];
+  const seenIds = [...new Set([...(actor?.getFlag?.(MODULE_ID, "mpSeen") ?? []), ...(actor?.getFlag?.("armas-ampliadas", "mpSeen") ?? [])])];
   const pool = mpForageCandidates(biome, total, { seenIds, meatgrinder });
   if (!pool.length) return null;
   return pool[Math.floor(rand() * pool.length)];
 }
 
 /** Añade unidades de un ingrediente de Medica Plantarum al inventario del actor y lo registra en «Ya lo he visto». */
-export async function giveMpIngredient(actor, ingId, qty = 1) {
+export async function giveMpIngredient(actor, ingId, qty = 1, { identified = true } = {}) {
   if (!actor || !MP_ING_BY_ID[ingId] || qty <= 0) return null;
   const seen = new Set(actor.getFlag?.(MODULE_ID, "mpSeen") ?? []);
-  if (!seen.has(ingId) && actor.setFlag) {
+  if (identified && !seen.has(ingId) && actor.setFlag) {
     seen.add(ingId);
     await actor.setFlag(MODULE_ID, "mpSeen", [...seen]);
   }
-  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.mpIngredient === ingId);
+  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.mpIngredient === ingId && Boolean(i.system?.identified ?? true) === Boolean(identified));
   if (existing) {
     const cur = Number(existing.system?.quantity ?? 0);
     await existing.update({ "system.quantity": cur + qty });
     return existing;
   }
-  const data = mpIngredientItemData(ingId, qty);
+  const data = mpIngredientItemData(ingId, qty, { identified });
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created?.[0] ?? null;
 }

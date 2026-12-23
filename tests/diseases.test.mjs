@@ -59,7 +59,7 @@ assert.deepEqual(stageEffects("bogRot", 2), ["speed:-10"], "la velocidad: manda 
 assert.deepEqual(stageChanges("blinding", 3).statuses, ["blinded"]);
 assert.ok(stageChanges("flyPox", 1).changes.some(c => c.key === "flags.midi-qol.disadvantage.ability.save.str"));
 assert.ok(stageChanges("bogRot", 1).changes.some(c => c.key === "system.attributes.movement.speeds.walk" && c.value === "-5"));
-assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["flyPox", "malaria"]);
+assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["dengue", "flyPox", "malaria"]);
 assert.deepEqual(exposuresFor("Vegepigmeos"), ["fungal"]);
 assert.deepEqual(exposuresFor("Tiranosaurio"), []);
 
@@ -177,7 +177,7 @@ settings.set("expedicion-chult.rules", rules);
 r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
 assert.deepEqual(r, [], "hongos apagados");
 assert.deepEqual(D.exposureButtons("Vegepigmeos", rules), []);
-assert.deepEqual(D.exposureButtons("Estirges", rules).map(b => b.data.kind).sort(), ["flyPox", "malaria"]);
+assert.deepEqual(D.exposureButtons("Estirges", rules).map(b => b.data.kind).sort(), ["dengue", "flyPox", "malaria"]);
 assert.deepEqual(D.exposureButtons("Bruma loca", rules).map(b => b.data.kind), ["mist"], "también la bruma azul del libro");
 
 // Botón «Exponer»: una vez por tarjeta y enfermedad.

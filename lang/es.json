@@ -83,6 +83,22 @@
       "hudCombatFold": {
         "Name": "Plegar el HUD en combate",
         "Hint": "Al empezar un combate en esta escena el HUD se pliega; al acabar se vuelve a abrir (salvo que lo plegaras tú). Solo para ti."
+      },
+      "dawnSyncTime": {
+        "Name": "Ajustar el reloj a la hora de amanecer",
+        "Hint": "Al pulsar Amanecer con Calendaria o el calendario de dnd5e activo, el reloj avanza justo hasta la hora configurada (si ya pasó esa hora, salta al amanecer del día siguiente)."
+      },
+      "dawnHour": {
+        "Name": "Hora de amanecer",
+        "Hint": "Hora exacta (0–23) a la que arranca cada Amanecer cuando el ajuste anterior está activado. Por defecto: 6 (06:00)."
+      },
+      "calendariaSyncDay": {
+        "Name": "Sincronizar día cuando cambia Calendaria",
+        "Hint": "Opcional (apagado por defecto). Si avanzas un día directamente desde MiniCal/BigCal de Calendaria, suma +1 al día de la expedición y a la Maldición de la Muerte. Ignora los cambios hechos por Amanecer o Corregir el día."
+      },
+      "calendariaSyncWeather": {
+        "Name": "Sincronizar clima con Calendaria",
+        "Hint": "Al generar o editar el clima diario de Chult, actualiza también el clima visual de Calendaria (clear, drizzle, rain, thunderstorm o fog)."
       }
     },
     "Zone": {
@@ -106,7 +122,9 @@
         "explore": "Explorar los alrededores",
         "boil": "Mantener el fuego bajo la lluvia",
         "brew": "Alquimia de campamento",
-        "nurse": "Enfermedad más grave del grupo"
+        "nurse": "Enfermedad más grave del grupo",
+        "maintain": "Mantenimiento de equipo",
+        "shelter": "Refugio y fuego"
       },
       "Mod": {
         "slow": "Ritmo lento",
@@ -127,7 +145,31 @@
         "afterStorm": "Huellas frescas",
         "flee": "Animales huyendo",
         "flooding": "Inundación",
-        "drought": "Sequía"
+        "drought": "Sequía",
+        "jungleBloom": "Floración",
+        "squall": "Galerna",
+        "bioluminescence": "Bioluminiscencia",
+        "dryLightning": "Relámpagos secos",
+        "sulfurRain": "Lluvia sulfurosa",
+        "afterHeavy": "Tras lluvia intensa",
+        "acidMist": "bruma cáustica",
+        "heavyDew": "rocío abundante",
+        "heatwave": "ola de calor",
+        "denseFog": "niebla espesa",
+        "lightningSquall": "chubasco eléctrico",
+        "scirocco": "viento hirviente",
+        "deluge": "diluvio de fango",
+        "sinkholeRain": "socavón",
+        "locustStorm": "tormenta de langostas",
+        "dryWell": "calor abrasador",
+        "whiteoutHeat": "calima de vapor",
+        "famineBlight": "plaga fúngica",
+        "magneticSquall": "tormenta magnética",
+        "leechMonsoon": "aguacero de sanguijuelas",
+        "jungleMachete": "machete de desbroce",
+        "swampTide": "marea de pantano",
+        "blackMold": "moho negro nocturno",
+        "ashSquall": "tormenta de ceniza"
       }
     },
     "Weather": {
@@ -165,7 +207,36 @@
         "wildfire": "Un manto de humo tapa el sol. Al norte arde la maleza seca y los animales pasan huyendo a vuestro lado.",
         "mirage": "El aire tiembla sobre el suelo. En el horizonte brillan charcas de agua que desaparecen al acercarse.",
         "rainbow": "La llovizna atrapa la luz de la mañana y un arcoíris cruza la copa de punta a punta. Buen augurio, dicen los guías.",
-        "eerieCalm": "No se mueve ni una hoja. Los pájaros callan y el aire pesa, como si la selva contuviera el aliento."
+        "eerieCalm": "No se mueve ni una hoja. Los pájaros callan y el aire pesa, como si la selva contuviera el aliento.",
+        "jungleBloom": "Las copas estallan en flores de colores imposibles y un aroma dulce flota bajo el dosel húmedo.",
+        "tradeWind": "Una brisa constante llega del mar, aliviando el bochorno y empujando el follaje en un murmullo acompasado.",
+        "squall": "Nubes negras avanzan sobre el horizonte marino y ráfagas violentas levantan espuma y rocío salado.",
+        "bioluminescence": "Al caer la noche, hongos y musgos se encienden con destellos azulados que dibujan los contornos del sendero.",
+        "dryLightning": "Relámpagos secos rasgan el cielo despejado sin una gota de lluvia, haciendo vibrar el aire caliente.",
+        "sulfurRain": "Las gotas caen tibias y con un olor acre a azufre que irrita la garganta y mancha el metal expuesto.",
+        "coolBreeze": "Una corriente fresca desciende entre los troncos y ofrece un respiro inesperado del calor sofocante.",
+        "acidMist": "Una bruma espesa y picante brota de las grietas del suelo; su vaho escuece en los ojos y empaña las hojas.",
+        "heavyDew": "Al amanecer, cada hoja y telaraña brilla empapada de un rocío tan abundante que gotea como llovizna.",
+        "heatwave": "El sol cae a plomo sin una sola nube; el aire tiembla sobre el suelo y cada respiro quema la garganta.",
+        "denseFog": "Una niebla lechosa y tibia se traga los troncos a pocos pasos; la jungla parece encogerse hasta volverse un muro blanco.",
+        "lightningSquall": "El cielo se vuelve negro de golpe y los relámpagos parten el dosel con estruendos que hacen temblar el pecho.",
+        "emberRain": "Ceniza tibia y diminutas pavesas descienden desde las alturas volcánicas, manchando el agua y escociendo en la piel.",
+        "scirocco": "Ráfagas secas y ardientes barren el terreno, levantando polvo y resecando labios, cantimploras y lonas.",
+        "bloodSwarm": "Un zumbido constante llena la espesura: nubes oscuras de mosquitos y tábanos se lanzan sobre cualquier piel descubierta.",
+        "deluge": "El agua cae como una cortina espesa que convierte cada sendero en un torrente de lodo rojo y raíces traicioneras.",
+        "feverSpore": "El vapor húmedo arrastra motas pálidas y dulzonas desde los hongos podridos; cuesta distinguir el sueño de la vigilia.",
+        "sinkholeRain": "Bajo el peso del agua acumulada, un tramo de suelo cede con un crujido sordo y abre una sima de barro.",
+        "deadCalmHeat": "Ni una hoja se mueve; la humedad se pega a la ropa como una manta caliente mientras algo grande se acumula en el horizonte.",
+        "locustStorm": "Un muro negro de langostas ruge sobre la copa de los árboles; golpean el cuero y se cuelan en cada bolsa abierta buscando grano y carne.",
+        "dryWell": "El aire arde como la boca de un horno. Los charcos están resquebrajados y hasta el agua dentro de los odres parece menguar al sol.",
+        "whiteoutHeat": "El calor levanta cortinas espesas de vapor blanco sobre la selva; no se ven ni las copas cercanas y cada paso cuesta el doble.",
+        "famineBlight": "Una película viscosa grisácea cubre raíces, frutos y bayas; casi todo lo recolectable está podrido antes de tocarlo.",
+        "magneticSquall": "El cielo se cierra en un negro antinatural con relámpagos violetas; las agujas de metal tiemblan y la orientación se vuelve una pesadilla.",
+        "leechMonsoon": "La lluvia cae cargada de fango y pequeños parásitos negros que resbalan desde las ramas hacia los cuellos y las botas.",
+        "swampTide": "El nivel del agua sube sin aviso entre las raíces; el suelo firme desaparece bajo una corriente tibia y turbia.",
+        "stiflingNight": "Ni una brizna de aire se mueve bajo el dosel. El sudor no se seca y los insectos zumban pegados a la piel.",
+        "blackMold": "Una pelusa negra y húmeda se extiende en cuestión de horas sobre correas, fundas y víveres mal sellados.",
+        "ashSquall": "Nubes oscuras escupen lluvia tibia cargada de ceniza volcánica que quema los ojos y oscurece el mediodía."
       },
       "Effect": {
         "ranged": "Armas a distancia: alcance a la mitad.",
@@ -199,7 +270,36 @@
         "oppressiveHeat": "Bochorno: +1 galón de agua por personaje.",
         "mirage": "Espejismo: +2 a las CD de orientación y de encontrar agua.",
         "rainbow": "Arcoíris: buen augurio. El DJ puede dar Inspiración al grupo desde su tarjeta.",
-        "eerieCalm": "Calma chicha: mañana estallará una tormenta tropical."
+        "eerieCalm": "Calma chicha: mañana estallará una tormenta tropical.",
+        "jungleBloom": "Floración de la selva: forrajeo −2 y hierbas +2 a la tirada.",
+        "tradeWind": "Brisa costera: −1 gal de agua diaria, vigías de día +2 y +1 hex en canoa.",
+        "squall": "Galerna: pesca +3, orientación +2 y vigías de día −5 por el oleaje.",
+        "bioluminescence": "Noche bioluminiscente: vigías de noche +3 y explorar alijos −2.",
+        "dryLightning": "Relámpagos secos: vigías de noche +2 y explorar alijos +2.",
+        "sulfurRain": "Lluvia sulfurosa: agua contaminada, forrajeo +2 CD y riesgo de putrefacción de sangre a pie al cenar.",
+        "coolBreeze": "Brisa fresca: −1 galón de agua hoy (mín. 1) y vigías de día +2.",
+        "acidMist": "Bruma ácida: agua contaminada, orientación +2 CD, vigías de día −5 y riesgo de ceguera de la jungla al cenar.",
+        "heavyDew": "Rocío abundante: buscar agua −2 CD y forrajear −1 CD.",
+        "heatwave": "Ola de calor asesina: +2 galones de agua hoy, explorar y forrajear +2 CD, y salvación de calor obligatoria.",
+        "denseFog": "Niebla densa: orientación +4 CD, caza +3 CD, vigías de día −5 y riesgo de fiebre de la risa al cenar.",
+        "lightningSquall": "Chubasco eléctrico: barro en el camino, orientación +2 CD, vigías de día −5 y riesgo de impacto de rayo.",
+        "emberRain": "Lluvia de ceniza caliente: humo, agua no potable, calima (orientación/caza +2, vigías −5) y desgaste de equipo.",
+        "scirocco": "Viento hirviente: +1 galón de agua, forrajear y buscar agua +2 CD. Riesgo de perder agua evaporada si no se asegura el campamento.",
+        "bloodSwarm": "Nube de hematófagos: riesgo de paludismo en cualquier zona, sanguijuelas y fiebre quebrantahuesos al cenar, y vigías de día −2.",
+        "deluge": "Diluvio de fango: orientación +3 CD, pesca +3 CD, corriente +1 hex en canoa, barro extremo y desgaste de equipo.",
+        "feverSpore": "Vaho de esporas febriles: riesgo de podredumbre fúngica y podredumbre verde al cenar, herbolario −2 CD, vigías de noche −3 y riesgo de pesadillas.",
+        "sinkholeRain": "Lluvia que hunde el terreno: explorar +2 CD y riesgo de sarna de la jungla a pie al cenar.",
+        "deadCalmHeat": "Calma asfixiante: +1 galón de agua, vigías de día −2 y presagio de tormenta mañana.",
+        "locustStorm": "Plaga voraz: orientación +2, forrajeo +4, caza +3, vigías −5, +1 gal de agua y riesgo de viruela de moscas; pueden devorar 4d8 + 10 lb de comida (la mitad si superan CD 13).",
+        "dryWell": "Sequía extrema: +3 gal de agua hoy, buscar agua +4 CD, forrajeo +3 CD y orientación +2 CD; evaporan 4d8 + 10 gal de la reserva (la mitad si superan CD 14).",
+        "whiteoutHeat": "Resplandor de calor extremo: orientación +3 CD, +2 gal agua, vigías de día −5 y riesgo de descamación roja al cenar.",
+        "famineBlight": "Comida echada a perder: forrajeo +4 CD, caza +2 CD y riesgo de podredumbre fúngica y dolor de huesos para todos al cenar.",
+        "magneticSquall": "Orientación brutal: navegación +5 CD, barro (−1 hex a pie), vigías −5 día/noche y riesgo de desgaste de equipo.",
+        "leechMonsoon": "Pestilencia en el barro: paludismo en cualquier zona, agua y forrajeo +2 CD, sanguijuelas y fiebre quebrantahuesos al cenar, y desgaste de equipo.",
+        "swampTide": "Crecida anegada: orientación +2, agua +2, barro (−1 hex a pie), +1 hex en canoa, sanguijuelas y locura del pantano al cenar (y oncocercosis del río a pie), y desgaste de equipo.",
+        "stiflingNight": "Noche bochornosa: +2 gal agua, vigías de noche −3, paludismo en cualquier zona y riesgo de fiebre del veneno al cenar.",
+        "blackMold": "Plaga de humedad: forrajeo +2 CD, riesgo de podredumbre fúngica y podredumbre verde al cenar, y desgaste acelerado de equipo.",
+        "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −5, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo."
       },
       "Event": {
         "monsoon": "Viento de monzón",
@@ -216,7 +316,36 @@
         "wildfire": "Incendio en la selva",
         "mirage": "Espejismo",
         "rainbow": "Arcoíris",
-        "eerieCalm": "Calma chicha"
+        "eerieCalm": "Calma chicha",
+        "jungleBloom": "Floración de la selva",
+        "tradeWind": "Brisa costera",
+        "squall": "Galerna",
+        "bioluminescence": "Noche bioluminiscente",
+        "dryLightning": "Relámpagos secos",
+        "sulfurRain": "Lluvia sulfurosa",
+        "coolBreeze": "Brisa fresca del dosel",
+        "acidMist": "Bruma cáustica",
+        "heavyDew": "Rocío abundante",
+        "heatwave": "Ola de calor asesina",
+        "denseFog": "Niebla espesa de la jungla",
+        "lightningSquall": "Chubasco eléctrico tropical",
+        "emberRain": "Lluvia de ceniza caliente",
+        "scirocco": "Viento hirviente",
+        "bloodSwarm": "Nube de hematófagos",
+        "deluge": "Diluvio de fango",
+        "feverSpore": "Vaho de esporas febriles",
+        "sinkholeRain": "Socavón en la senda",
+        "deadCalmHeat": "Calma asfixiante",
+        "locustStorm": "Tormenta de langostas",
+        "dryWell": "Calor abrasador (pozos secos)",
+        "whiteoutHeat": "Calima de vapor sofocante",
+        "famineBlight": "Plaga fúngica en frutos",
+        "magneticSquall": "Tormenta magnética de cielo negro",
+        "leechMonsoon": "Aguacero de sanguijuelas",
+        "swampTide": "Marea / crecida de pantano",
+        "stiflingNight": "Noche bochornosa sin brisa",
+        "blackMold": "Moho negro y termitas",
+        "ashSquall": "Tormenta de ceniza volcánica"
       },
       "Shift": {
         "fogClears": "Cambio por la tarde: la niebla se disipa y mejora la visibilidad.",
@@ -238,15 +367,21 @@
         "Ash": "Ceniza: CON CD 11 a ritmo rápido",
         "Flood": "Racha de inundación ({n}d): agua −2 CD, pesca +2 CD",
         "Drought": "Racha de sequía ({n}d): agua +2 CD, +1 galón",
-        "None": "Sin penalizaciones climáticas especiales"
+        "None": "Sin penalizaciones climáticas especiales",
+        "RainRaw": "Agua no potable",
+        "Current": "Corriente +{n} hex",
+        "StormTomorrow": "Tormenta mañana",
+        "Spores": "Esporas febriles"
       },
       "After": {
         "storm": "Tras la tormenta",
-        "stars": "Rumbo por las estrellas"
+        "stars": "Rumbo por las estrellas",
+        "heavy": "Tras lluvia intensa"
       },
       "AfterEffect": {
         "storm": "Tras la tormenta: huellas frescas en el barro (−2 a la CD de cazar).",
-        "stars": "Rumbo por las estrellas: anoche el orientador tomó referencias (−2 a la CD de orientación)."
+        "stars": "Rumbo por las estrellas: anoche el orientador tomó referencias (−2 a la CD de orientación).",
+        "heavy": "Tras la lluvia de ayer: ríos turbios (pesca +2) y huellas frescas en el barro (caza −2)."
       },
       "Streak": {
         "flooding": "Inundación ({n} días)",
@@ -274,7 +409,77 @@
         "TreefallSaved": "{name} se lanza a un lado cuando cae un árbol (Destreza {total} contra CD {dc}): solo {n} de daño contundente.",
         "RainbowButton": "Dar Inspiración al grupo",
         "RainbowGiven": "Buen augurio: {names} ganan Inspiración.",
-        "Done": "Esto ya está resuelto."
+        "Done": "Esto ya está resuelto.",
+        "DryCaveButton": "Buscar refugio seco",
+        "DryCaveOk": "{name} encuentra una cueva/ruina seca ({total} / CD {dc}): −3 CD a refugio y fuego esta noche.",
+        "DryCaveFail": "{name} no encuentra refugio seco ({total} / CD {dc}).",
+        "WhirlpoolButton": "Sortear el remolino",
+        "WhirlpoolCanoeOnly": "El remolino solo aplica cuando el grupo viaja en canoa.",
+        "WhirlpoolOk": "{name} controla la canoa ({total} / CD {dc}): sin pérdidas.",
+        "WhirlpoolFail": "{name} pierde el control en el remolino ({total} / CD {dc}): se pierden {lost}.",
+        "WhirlpoolFood": "{n} lb de raciones",
+        "WhirlpoolWater": "{n} gal de agua potable",
+        "BeeHiveButton": "Colmena alterada",
+        "BeeHiveSaved": "{name} resiste las picaduras ({total} / CD {dc}): {n} de daño de veneno.",
+        "BeeHiveHit": "{name} sufre la colmena ({total} / CD {dc}): {n} de daño de veneno.",
+        "GearWearButton": "Marcar desgaste en equipo",
+        "GearWearEffect": "Equipo: requiere mantenimiento",
+        "GearWearDesc": "Afectado por {cause}. Objeto: {item} (nivel {level}/5 · {pen}). Mantén tu equipo en campamento (herramientas de chapucero recomendadas en niveles altos).",
+        "GearWearApplied": "Efecto de mantenimiento añadido a: {names}.",
+        "GearWearAlready": "Todos los personajes ya tenían marcado el desgaste climático.",
+        "GearWearAA": "(Revisa también el mantenimiento de equipo en Armería y Botica).",
+        "WindfallButton": "Recolectar fruta caída",
+        "WindfallOk": "{name} encuentra fruta fresca ({total}/{dc}): +{n} días de raciones.",
+        "WindfallFail": "{name} no encuentra fruta aprovechable ({total}/{dc}).",
+        "LightningButton": "Impacto de rayo",
+        "LightningSaved": "{name} esquiva parte de la descarga ({total}/{dc}): recibe {n} de daño por relámpago.",
+        "LightningHit": "{name} es alcanzado por el rayo ({total}/{dc}): recibe {n} de daño por relámpago.",
+        "FogLostButton": "Mantener el rumbo en la niebla",
+        "FogLostOk": "{name} guía al grupo entre la niebla espesa ({total}/{dc}): siguen el rumbo.",
+        "FogLostFail": "{name} pierde la referencia en la niebla ({total}/{dc}): el grupo se desvía y pierde tiempo.",
+        "SecureCampButton": "Asegurar el campamento",
+        "SecureCampOk": "{name} asegura toldos y odres frente al viento ({total}/{dc}).",
+        "SecureCampFail": "{name} no logra asegurar el campamento ({total}/{dc}): se evaporan {n} galones de agua.",
+        "SporeNightmareButton": "Resistir esporas febriles",
+        "SporeNightmareOk": "{name} mantiene la mente despejada durante la guardia ({total}/{dc}).",
+        "SporeNightmareFail": "{name} sufre visiones por las esporas ({total}/{dc}): desventaja en Percepción aplicada.",
+        "GearWearGeneric": "equipo",
+        "GearWearTier": {
+          "Worn": "Desgaste (1/5): {item}",
+          "Damaged": "Dañado (2/5): {item}",
+          "Heavy": "Muy dañado (3/5): {item}",
+          "Critical": "Al límite (4/5): {item}",
+          "Broken": "Roto / Arruinado (5/5): {item}"
+        },
+        "GearWearEscalated": "Desgaste agravado: {names}.",
+        "SporeNightmareEffect": "Esporas febriles: desventaja en Percepción",
+        "SporeNightmareDesc": "Visiones residuales de las esporas febriles. Desventaja en pruebas de Sabiduría (Percepción) hasta descansar o limpiarse.",
+        "GearWearWeaponPen": "−{n} al ataque y daño con armas",
+        "GearWearArmorPen": "−{n} a la CA",
+        "GearWearPotionPen": "{pct} % de fallo al usarla (1d100)",
+        "PotionCheckTitle": "Poción desgastada por el clima",
+        "PotionSpoiled": "d100: {roll} (fallo ≤ {chance} %) → ¡{item} se ha estropeado y no surte efecto!",
+        "PotionWorked": "d100: {roll} (fallo ≤ {chance} %) → {item} sigue funcionando.",
+        "GearWearAACrit": "Nivel crítico (4–5/5): usa la reparación o forja de Armería y Botica Ampliadas (ArmasAmpliadas.repair).",
+        "GearWearProtected": "Protegido por recubrimiento: {names}.",
+        "ProtectedByGear": "protegido por equipo impermeable",
+        "LocustPlagueButton": "Proteger víveres (langostas)",
+        "LocustPlagueSaved": "{name} aseguró casi todos los víveres ({total} vs CD {dc}): las langostas solo devoraron la mitad ({n} lb de {raw} lb).",
+        "LocustPlagueHit": "Las langostas arrasaron las alforjas ({name}: {total} vs CD {dc}) y devoraron {n} lb de comida de la reserva.",
+        "DryWellButton": "Resguardar agua (evaporación)",
+        "DryWellSaved": "{name} selló y resguardó los odres a la sombra ({total} vs CD {dc}): solo se evaporó la mitad ({n} gal de {raw} gal).",
+        "DryWellHit": "El calor abrasador reventó y secó los recipientes ({name}: {total} vs CD {dc}): se evaporaron {n} gal de agua de la reserva.",
+        "PickWho": "Elige quién intentará proteger la reserva (CD {dc} · pérdida base {loss} {unit}, la mitad si supera). La tirada quedará pendiente para sumar ayudas antes de resolver.",
+        "CharacterLabel": "Personaje",
+        "RollButton": "Tirar Supervivencia",
+        "PendingRoll": "{name} sacó {total} frente a CD {dc} ({outcome}). Pendiente de resolver: aún podéis sumar ayudas o bonos.",
+        "HalfLoss": "mitad de pérdida",
+        "FullLoss": "pérdida completa",
+        "AddHelpButton": "Sumar ayuda / dado",
+        "ResolveButton": "Resolver pérdida",
+        "AlreadyPending": "Ya hay una tirada pendiente en el chat para este suceso climático.",
+        "ReserveLeft": "reserva restante: {n} {unit}",
+        "Deficit": "déficit de {n} {unit} (toca cubrir con raciones personales o sufrir falta)"
       }
     },
     "Dir": {
@@ -322,7 +527,9 @@
       "assistNoLeader": "No hay nadie haciendo esa actividad hoy.",
       "notDayOrCamp": "Sólo se puede tirar durante la marcha o en el campamento.",
       "noSlot": "No queda ningún espacio de conjuro o uso disponible para lanzarlo.",
-      "noItem": "No encuentro esa poción en el inventario."
+      "noItem": "No encuentro esa poción en el inventario.",
+      "noMessage": "No se encontró el mensaje de esa tarjeta.",
+      "noVoloBook": "Este personaje no lleva ningún libro de Volo que pueda seguir estudiando."
     },
     "Enc": {
       "NoTable": "No se encuentra la tabla de encuentros",
@@ -369,7 +576,9 @@
       },
       "AALoot": "Botín (Armas Ampliadas)",
       "AAMissing": "El módulo Armas y Armaduras Ampliadas no está activo.",
-      "WeatherWatch": "{label}: {n} a la Percepción pasiva de los vigías."
+      "WeatherWatch": "{label}: {n} a la Percepción pasiva de los vigías.",
+      "AALootOpened": "Generador de botín de Armería y Botica Ampliadas abierto.",
+      "AALootMissing": "No se encontró Armería y Botica Ampliadas (ArmasAmpliadas.openLoot)."
     },
     "Log": {
       "dawn": "Amanece el día {day} en {zone}.",
@@ -418,7 +627,10 @@
       "weatherShift": "Cambia el tiempo: {weather}.",
       "forecastOk": "{name} lee el cielo ({skill} {total} contra CD {dc}): mañana, {weather}.",
       "forecastFail": "{name} no consigue leer el cielo ({skill} {total} contra CD {dc}).",
-      "shelterFire": "Refugio y fuego: {shelter}, {fire}."
+      "shelterFire": "Refugio y fuego: {shelter}, {fire}.",
+      "gearDecay": "Desgaste diario por clima duro: {list}",
+      "gearBroken": "ROTO",
+      "gearLeft": "{n} usos"
     },
     "Card": {
       "Weather": {
@@ -641,7 +853,7 @@
       "Brewed": "1× {name}",
       "BrewHerbs": "Con hierbas (ventaja)",
       "BrewHerbsHint": "Usa 1 hierba medicinal del inventario para tirar con ventaja (se gasta si tiene éxito).",
-      "BrewTier2": "Útil + 2 hierbas",
+      "BrewTier2": "Nivel 2 (requiere comp. alquimia + 2 hierbas)",
       "BrewTier2Hint": "Requiere competencia con útiles de herborista o alquimista y gasta 2 hierbas medicinales al tener éxito.",
       "WatchEmptyWarn": "Faltan vigías en el turno {shifts} antes de resolver el campamento.",
       "WoundsOne": "1 herida en el grupo",
@@ -701,7 +913,6 @@
       "ColActivity": "Actividad",
       "ColResult": "Resultado",
       "ColWatch": "Guardia",
-      "FlashNone": "No hay tiradas pendientes que pedir con Flash Token Bar.",
       "AutoWatches": "Auto-asignar",
       "ShelterFire": {
         "Button": "Refugio y fuego",
@@ -724,7 +935,7 @@
         "Resists": "resiste",
         "PlusOne": "+1 de cansancio",
         "FireOk": "{total} vs CD {dc} — encendido (podéis hervir agua y secaros)",
-        "FireOut": "{total} vs CD {dc} — apagado (agua sin hervir: CON CD {boil})",
+        "FireOut": "{total} vs CD {dc} — apagado (no podéis hervir agua: CON CD {boil}, noche fría sin hoguera)",
         "Tinder": "Yesquero",
         "TinderUsed": "−{n} gastado{s}{dc}",
         "TinderDC": " ({n} CD)",
@@ -741,11 +952,125 @@
         "LogFail": "refugio fallido",
         "LogLit": "fuego encendido",
         "LogOut": "sin fuego",
-        "Pending": "Refugio y fuego ya está tirado y por resolver: resuélvelo desde su tarjeta (o resuelve el campamento)."
+        "Pending": "Refugio y fuego ya está tirado y por resolver: resuélvelo desde su tarjeta (o resuelve el campamento).",
+        "FirstBanner": "Prioridad antes del resto: hoy hay mal tiempo (Refugio CD {dc}). Éxito: −3 CD al fuego y protección ante turbonadas. Fallo 1–4: salvación de CON (escalofríos) o +1 cansancio. Fallo 5+: +2 cansancio. Sin fuego: no podéis hervir agua.",
+        "PendingBanner": "Refugio y fuego tirado y pendiente de resolver en el chat: resuélvelo antes de cerrar el campamento.",
+        "ResolveMissing": "No se encontró el estado pendiente de esta tarjeta de refugio y fuego (si la tiró un jugador antes de v1.50.6, no se guardó). Vuelve a tirarla para poder resolverla.",
+        "AlreadyResolved": "Esta tirada de refugio y fuego ya estaba resuelta.",
+        "Gear": "Equipo de refugio",
+        "PitchUsed": "Yesca resinosa usada ({dc} CD, impermeable)",
+        "Consequences": "Consecuencias",
+        "SoakedNote": "Campamento empapado",
+        "ExhTwo": "+2 de cansancio al grupo",
+        "NoBoilNote": "Sin fuego: no se puede hervir agua",
+        "WearNote": "{name}: {item} +1 desgaste ({lvl}/5)",
+        "WetGuns": "{n} arma(s) de pólvora mojada(s)",
+        "GearDetected": "Equipo: {list}",
+        "PickBothHint": "Puedes asignar un personaje distinto para montar el Refugio y otro para encender el Fuego (o el mismo para ambos).",
+        "ShelterActor": "Quién monta el Refugio",
+        "FireActor": "Quién enciende el Fuego",
+        "RollOtherWarn": "Aviso: hoy toca mal tiempo y Refugio y fuego aún no está resuelto. Conviene resolverlo primero.",
+        "StatusPending": "Pendiente",
+        "StatusOk": "Éxito",
+        "StatusFail": "Fallo",
+        "StatusBad": "Fallo grave",
+        "StatusLit": "Encendido",
+        "StatusOut": "Apagado",
+        "ShelterOkShort": "Aguanta (−3 CD fuego)",
+        "ShelterBadShort": "Fallo grave (−{m}) · +2 cansancio",
+        "ShelterChillShort": "Fallo · salvación escalofrío",
+        "FireOkShort": "Encendido · hervir OK",
+        "FireOutShort": "Apagado · no hervir",
+        "IfHoldsShort": "si aguanta",
+        "ShelterBonusApplied": "bono refugio aplicado",
+        "RollShelter": "Tirar refugio",
+        "RollFire": "Tirar fuego",
+        "AddShort": "+ Bono",
+        "ResolveWait": "Resolver (faltan tiradas)",
+        "StillMissing": "Aún falta tirar: {what}.",
+        "SubtitleWaiting": "Cada jugador tira su prueba",
+        "SubtitleDone": "Resuelto",
+        "PitchPlanned": "Yesca resinosa ({dc} CD)",
+        "TinderPlanned": "{n} yesquero{s} al tirar{dc}",
+        "SendToPlayers": "Enviar a jugadores",
+        "RollNowGM": "Tirar ahora (DJ)",
+        "PendingRollsBanner": "Tarjeta de Refugio y fuego enviada al chat: esperando las tiradas de los jugadores.",
+        "SecTitle": "1. Refugio y 2. Fuego",
+        "StepShelter": "Refugio (primero)",
+        "ShelterHint": "Supervivencia · Si aguanta, facilita encender el fuego",
+        "StepFire": "Fuego (después del refugio)",
+        "StepAfterShelter": "Hazlo después del Refugio (−3 CD si aguanta)",
+        "StepShelterOk": "Refugio aguantó: {bonus} CD aplicado al fuego",
+        "StepShelterFail": "Refugio falló: sin bono de cobertura al fuego",
+        "TinderNormal": "1 yesquero (normal)",
+        "TinderPlus1": "+1 yesquero extra (−2 CD)",
+        "TinderPlus2": "+2 yesqueros extra (−4 CD)",
+        "TinderPitch": "Yesca resinosa (−3 CD)",
+        "TinderNoneShort": "Sin yesquero (+3 CD)",
+        "ResolveBtn": "Resolver Refugio y Fuego",
+        "SendCardBtn": "Enviar al chat",
+        "SentToChat": "Tarjeta de Refugio y Fuego enviada al chat.",
+        "LeadLabel": "Encargado",
+        "HelperLabel": "Ayudante (sin actividad)",
+        "NoHelper": "Sin ayudante",
+        "HelperChip": "Ayuda de {name} (+{die})",
+        "HelperCostsHint": "Quien ayude suma su dado escalado (1d4–1d10 según Supervivencia) y cede su actividad de campamento de esta noche.",
+        "HelperCostsAct": "Cede su actividad de campamento de esta noche",
+        "HelpingShelter": "Ayudando en Refugio (+{die})",
+        "HelpingFire": "Ayudando en Fuego (+{die})",
+        "ClearHelper": "Quitar ayuda",
+        "HelpFlavor": "Ayuda de {name} en {part} ({formula})",
+        "HelpReason": "Ayuda de {name}",
+        "TinderLabel": "Yesqueros",
+        "TinderAvail": "Reserva: {n}",
+        "ProgressCount": "{n}/2 tiradas",
+        "ProgressReady": "Listo para resolver",
+        "PotionShelter": "Poción del refugio ({mod} CD)",
+        "WaitingFor": "Esperando a {name}",
+        "DriedGuns": "{n} arma(s) de pólvora secada(s) junto al fuego",
+        "DampRiskNote": "Noche húmeda o sin fuego: atención a los {w} herido(s) y {s} enfermo(s) del grupo.",
+        "CookBonus": "Fuego listo: permite hervir agua y cocinar caza (reduce riesgo digestivo)",
+        "WoundRisk": "Riesgo de infección por noche húmeda en heridos: {names}",
+        "WeatherNeutral": "Sin modificador de clima"
       },
       "AddClosed": "El campamento ya está resuelto: las tiradas ya no se pueden cambiar.",
       "AddNothing": "Aquí no hay ninguna tirada a la que añadir.",
-      "AddCantUndo": "Un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró)."
+      "AddCantUndo": "Un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró).",
+      "MarchSkipped": "Sin tirar en la marcha",
+      "MaintainedClean": "{name}: {item} limpio y listo",
+      "MaintainedStep": "{name}: desgaste de {item} reducido ({lvl}/5)",
+      "NotMaintained": "El equipo sigue requiriendo mantenimiento",
+      "MaintainNeedsTools": "Hace falta herramientas de chapucero para reparar {item} (5/5)",
+      "MaintainWorsened": "¡Reparación fallida sin herramientas! {item} empeora a {lvl}/5",
+      "MaintainBroke": "¡Reparación fallida sin herramientas! {item} se ha roto (5/5)",
+      "WearOne": "1 equipo desgastado",
+      "WearMany": "{n} equipos desgastados",
+      "HasTinkers": "Chapucero",
+      "HasTinkersHint": "Llevas herramientas de chapucero: reparas 2 niveles en 1–2/5 y puedes reparar equipo roto (5/5).",
+      "WatchMultiNormal": "{name} hace {n} guardias: interrumpe su descanso largo (máx. 2 h de actividad ligera).",
+      "WatchMultiGF": "{name} hace {n} guardias: interrumpe su descanso largo, pero Gran Fortaleza lo cubre contra el cansancio por no dormir.",
+      "BrewTier1": "Nivel 1 (requiere herramienta + sin marcha hoy)",
+      "BrewTier3": "Nivel 3 (botín / alijos / libro raro)",
+      "BrewReqTool": "comp. alquimia/herborista",
+      "BrewReqHerbs": "2 hierbas (tienes {n})",
+      "BrewReqRuleOff": "regla desactivada",
+      "BrewReqTier3": "solo botín / alijo / libro raro",
+      "BrewReqOwnTool": "herramienta en inventario",
+      "BrewReqNoMarch": "no haber hecho actividad en marcha",
+      "GearSummary": "Equipo activo del grupo: {list}",
+      "UnidHerbOne": "1 hierba sin identificar",
+      "UnidHerbMany": "{n} hierbas sin identificar",
+      "UnidMedHerbs": "{n} lb de hierbas sin identificar",
+      "UnidWildHm": "1 planta medicinal sin identificar",
+      "UnidMpIng": "1 espécimen botánico sin identificar",
+      "OpenForge": "Abrir La Forja (Armas Ampliadas)",
+      "MaintainRepairedGun": "arma reparada ({gun})",
+      "MaintainRepairFailedGun": "no se pudo reparar {gun}",
+      "VigilNoRest": "Vigilia médica (sin descanso)",
+      "VigilNoRestTip": "En vigilia por atender al grupo ({n} pacientes) en Heridas Graves: no obtendrá descanso largo esta noche.",
+      "ReadProgress": "Estudiado {book} ({days}/{total})",
+      "ReadMastered": "¡Completado {book}! Obtiene {reward}",
+      "ReadHint": "Avanza 1 día de estudio en este libro. Al completarlo se consume y otorga: {reward}."
     },
     "Activity": {
       "hunt": "Cazar",
@@ -763,7 +1088,9 @@
       "brew": "Destilar poción menor",
       "nurse": "Cuidar enfermos",
       "forageFeed": "Buscar pienso",
-      "shelter": "Refugio y fuego"
+      "shelter": "Refugio y fuego",
+      "maintain": "Mantenimiento de equipo",
+      "read": "Leer libro de Volo"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -834,7 +1161,29 @@
       "Cancel": "Cancelar",
       "SubtitleResolve": "Cada jugador tira la suya y puede retocarla; el DJ resuelve la tarjeta.",
       "shelterChill": "Escalofrío nocturno (refugio fallido)",
-      "PlusExhaustionParty": "+1 de cansancio a todo el grupo"
+      "PlusExhaustionParty": "+1 de cansancio a todo el grupo",
+      "bloodRot": "Putrefacción de sangre",
+      "bloodRotCure": "Putrefacción de sangre (repetición)",
+      "cackleFever": "Fiebre de la risa",
+      "cackleFeverCure": "Fiebre de la risa (repetición)",
+      "boneAche": "Dolor de huesos",
+      "boneAcheCure": "Dolor de huesos (repetición)",
+      "greenRot": "Podredumbre verde",
+      "greenRotCure": "Podredumbre verde (repetición)",
+      "dengue": "Fiebre quebrantahuesos",
+      "dengueCure": "Fiebre quebrantahuesos (repetición)",
+      "venomFever": "Fiebre del veneno",
+      "venomFeverCure": "Fiebre del veneno (repetición)",
+      "jungleScab": "Sarna de la jungla",
+      "jungleScabCure": "Sarna de la jungla (repetición)",
+      "riverBlind": "Oncocercosis del río",
+      "riverBlindCure": "Oncocercosis del río (repetición)",
+      "ashLung": "Pulmón de ceniza",
+      "ashLungCure": "Pulmón de ceniza (repetición)",
+      "redSlough": "Descamación roja",
+      "redSloughCure": "Descamación roja (repetición)",
+      "swampMadness": "Locura del pantano",
+      "swampMadnessCure": "Locura del pantano (repetición)"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -881,53 +1230,137 @@
       "NoIncenseLog": "Sin incienso esta noche: no hay descanso largo."
     },
     "Disease": {
-      "shivering": "Mal de los temblores: visión borrosa y temblores. Recupera solo la mitad de PG al gastar Dados de Golpe, no recupera PG en un descanso largo y tiene desventaja en las pruebas de característica y las tiradas de ataque. Al final de cada descanso largo repite la salvación de Constitución CD 11; si la supera, se cura.",
-      "leeches": "Sanguijuelas de la garganta: garganta inflamada y dificultad para respirar. Su nivel de cansancio no se quita mientras dure. Al final de cada descanso largo repite la salvación de Constitución CD 12: si falla, +1 nivel; si la supera, −1 nivel, y se cura al bajar de 1.",
-      "mist": "Fiebre de la bruma azul: alucinaciones de monos azules. Repite la salvación de Constitución CD 13 cada 24 horas; si la supera, se cura.",
-      "malaria": "Paludismo: fiebres que van y vienen, escalofríos y sudores. Lo transmiten los mosquitos de pantanos, ríos y costas; incuba unos días sin síntomas, y quien llega a la fase 3 puede recaer una vez días después de curarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "dysentery": "Disentería: retortijones y diarrea por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "bogRot": "Pie de pantano: pies llagados por pasar días con ellos mojados. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "fungal": "Podredumbre fúngica: esporas que arraigan en los pulmones; tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "flyPox": "Viruela de mosca: pústulas por picaduras de insectos gigantes; los músculos se debilitan. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
-      "blinding": "Ceguera de la jungla: ojos inflamados por agua sucia o mordeduras; en la última fase la ceguera ya no se va sin magia. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera baja una fase (dos si la supera por 5 o más); si la falla sube una (dos si falla por 5 o más). En fase 0 se cura. Desde la fase 3, el descanso no quita el cansancio.",
+      "shivering": "Mal de los temblores: Visión borrosa, escalofríos violentos y temblores incontrolables. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "leeches": "Sanguijuelas de la garganta: Parásitos alojados en las vías respiratorias que dificultan tragar y respirar. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "mist": "Fiebre de la bruma azul: Delirio febril y alucinaciones de monos azules provocados por brumas mágicas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "malaria": "Paludismo: Fiebres cíclicas, escalofríos y sudores transmitidos por mosquitos de pantanos, ríos y costas. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "dysentery": "Disentería: Retortijones y diarrea aguda por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "bogRot": "Pie de pantano: Pies llagados y tejido macerado por caminar varios días con el calzado empapado. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "fungal": "Podredumbre fúngica: Esporas que arraigan en los pulmones causando tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "flyPox": "Viruela de mosca: Pústulas purulentas y debilidad muscular por picaduras de insectos gigantes. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "blinding": "Ceguera de la jungla: Ojos inflamados por agua sucia o mordeduras; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
       "Stage": "Fase {n}",
-      "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (sólo lo sabes tú).",
+      "IncubatingGM": "{name} ha contraído {disease}: incuba {days} días sin síntomas (solo lo sabes tú).",
       "Stages": {
         "malaria": {
-          "1": "Desventaja en las pruebas de característica.",
-          "2": "Igual, y +1 de cansancio.",
-          "3": "Además no recupera PG en el descanso largo; +1 de cansancio. Si se cura, puede recaer.",
+          "1": "Fiebre intermitente: desventaja en pruebas de característica.",
+          "2": "Escalofríos persistentes: +1 de cansancio.",
+          "3": "Cansancio febril: no recupera PG en el descanso largo; +1 de cansancio. Si se cura, puede recaer.",
           "4": "Postrado por la fiebre: +1 de cansancio."
         },
         "dysentery": {
-          "1": "Desventaja en las salvaciones de Constitución.",
-          "2": "Velocidad −10 pies; +1 de cansancio.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Deshidratación digestiva: desventaja en salvaciones de Constitución.",
+          "2": "Debilidad abdominal: velocidad −10 pies; +1 de cansancio.",
+          "3": "Deshidratación severa: +1 de cansancio.",
+          "4": "Colapso intestinal: +1 de cansancio."
         },
         "bogRot": {
-          "1": "Velocidad −5 pies.",
-          "2": "Velocidad −10 pies.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Llagas iniciales: velocidad −5 pies.",
+          "2": "Infección plantar: velocidad −10 pies.",
+          "3": "Fiebre local: +1 de cansancio.",
+          "4": "Necrosis avanzada: +1 de cansancio."
         },
         "fungal": {
-          "1": "Desventaja en Sigilo (la tos).",
-          "2": "Desventaja en las salvaciones de Constitución; +1 de cansancio.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Tos persistente: desventaja en Sigilo.",
+          "2": "Pulmones congestionados: desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "3": "Falta de aire grave: +1 de cansancio.",
+          "4": "Invasión fúngica pulmonar: +1 de cansancio."
         },
         "flyPox": {
-          "1": "Desventaja en las pruebas y salvaciones de Fuerza.",
-          "2": "Las pústulas se extienden.",
-          "3": "+1 de cansancio.",
-          "4": "+1 de cansancio."
+          "1": "Debilidad muscular: desventaja en pruebas y salvaciones de Fuerza.",
+          "2": "Pústulas purulentas: desventaja en pruebas de Carisma y velocidad −5 pies; +1 de cansancio.",
+          "3": "Infección sistémica: no recupera PG en el descanso largo y velocidad −10 pies; +1 de cansancio.",
+          "4": "Colapso séptico: desventaja en salvaciones de Constitución y tiradas de ataque; +1 de cansancio."
         },
         "blinding": {
-          "1": "Desventaja en Percepción.",
-          "2": "+1 de cansancio.",
-          "3": "Cegado; +1 de cansancio.",
-          "4": "Cegado para siempre: ya no baja con salvaciones; sólo la magia (restablecimiento menor o mayor, sanar…) lo cura."
+          "1": "Vista irritada: desventaja en Percepción.",
+          "2": "Infección ocular: +1 de cansancio.",
+          "3": "Pérdida de visión: Cegado; +1 de cansancio.",
+          "4": "Ceguera permanente. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "shivering": {
+          "1": "Temblores iniciales: desventaja en pruebas de característica y tiradas de ataque.",
+          "2": "Fiebre fría: no recupera PG en el descanso largo; +1 de cansancio.",
+          "3": "Entumecimiento severo: velocidad −10 pies; +1 de cansancio.",
+          "4": "Convulsiones agudas: desventaja en salvaciones de Constitución; +1 de cansancio."
+        },
+        "leeches": {
+          "1": "Ahogo y zumbido: desventaja en Percepción; +1 de cansancio.",
+          "2": "Garganta inflamada: desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "3": "Asfixia progresiva: no recupera PG en el descanso largo; +1 de cansancio.",
+          "4": "Colapso respiratorio: desventaja en todas las pruebas de característica y velocidad −10 pies; +1 de cansancio."
+        },
+        "mist": {
+          "1": "Alucinaciones leves: desventaja en Perspicacia y Percepción.",
+          "2": "Mente nublada: desventaja en pruebas de Sabiduría e Inteligencia; +1 de cansancio.",
+          "3": "Delirio violento: desventaja en tiradas de ataque; +1 de cansancio.",
+          "4": "Fiebre cerebral aguda: desventaja en salvaciones de Sabiduría y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "bloodRot": {
+          "1": "Herida supurante: no recupera PG en el descanso largo.",
+          "2": "Sepsis naciente: desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "3": "Infección profunda: velocidad −10 pies y desventaja en pruebas de Fuerza; +1 de cansancio.",
+          "4": "Septicemia grave: desventaja en tiradas de ataque; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "cackleFever": {
+          "1": "Risas involuntarias: desventaja en Sigilo y pruebas de Carisma.",
+          "2": "Mente quebrada: desventaja en pruebas y salvaciones de Sabiduría; +1 de cansancio.",
+          "3": "Espasmos incontrolables: desventaja en tiradas de ataque; +1 de cansancio.",
+          "4": "Colapso nervioso: desventaja en salvaciones de Constitución y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "boneAche": {
+          "1": "Articulaciones rígidas: velocidad −5 pies y desventaja en pruebas de Destreza.",
+          "2": "Dolor óseo agudo: velocidad −10 pies y desventaja en salvaciones de Destreza; +1 de cansancio.",
+          "3": "Atrofia temporal: desventaja en tiradas de ataque y pruebas de Fuerza; +1 de cansancio.",
+          "4": "Postración articular: velocidad −15 pies y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "greenRot": {
+          "1": "Rigidez superficial: velocidad −5 pies y desventaja en Acrobacias.",
+          "2": "Zarcillos subcutáneos: velocidad −10 pies y desventaja en pruebas de Destreza; +1 de cansancio.",
+          "3": "Brote invasivo: no recupera PG en el descanso largo y desventaja en salvaciones de Destreza; +1 de cansancio.",
+          "4": "Enraizamiento total: desventaja en tiradas de ataque; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "dengue": {
+          "1": "Fiebre súbita: desventaja en pruebas de Constitución.",
+          "2": "Dolor muscular intenso: velocidad −5 pies y desventaja en Atletismo; +1 de cansancio.",
+          "3": "Fase crítica: no recupera PG en el descanso largo y desventaja en salvaciones de Constitución; +1 de cansancio. Si se cura, puede recaer.",
+          "4": "Colapso tropical: desventaja en todas las pruebas de característica y tiradas de ataque; +1 de cansancio."
+        },
+        "venomFever": {
+          "1": "Sangre intoxicada: desventaja en salvaciones de Constitución.",
+          "2": "Temblor y mareo: desventaja en Percepción y pruebas de Fuerza; +1 de cansancio.",
+          "3": "Fiebre tóxica: desventaja en tiradas de ataque y no recupera PG en el descanso largo; +1 de cansancio.",
+          "4": "Neurotoxicidad aguda: Cegado y velocidad −10 pies; +1 de cansancio."
+        },
+        "jungleScab": {
+          "1": "Picazón constante: desventaja en Sigilo y Juego de Manos.",
+          "2": "Piel inflamada: desventaja en pruebas de Carisma; +1 de cansancio.",
+          "3": "Llagas infectadas: desventaja en pruebas de Destreza y velocidad −5 pies; +1 de cansancio.",
+          "4": "Infección cutánea severa: no recupera PG en el descanso largo y desventaja en salvaciones de Constitución; +1 de cansancio."
+        },
+        "riverBlind": {
+          "1": "Lagrimeo y ardor: desventaja en Percepción e Investigación.",
+          "2": "Visión turbia: desventaja en pruebas de Sabiduría; +1 de cansancio.",
+          "3": "Infección avanzada: Cegado; +1 de cansancio.",
+          "4": "Daño ocular severo: no recupera PG en el descanso largo; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "ashLung": {
+          "1": "Tos ahogada: desventaja en Atletismo y Sigilo.",
+          "2": "Congestión de ceniza: desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "3": "Insuficiencia respiratoria: velocidad −10 pies y no recupera PG en el descanso largo; +1 de cansancio.",
+          "4": "Asfixia severa: desventaja en todas las pruebas de característica y en salvaciones de Fuerza; +1 de cansancio."
+        },
+        "redSlough": {
+          "1": "Hemorragia leve: no recupera PG en el descanso largo y desventaja en pruebas de Constitución.",
+          "2": "Pérdida de sangre: desventaja en salvaciones de Constitución y velocidad −5 pies; +1 de cansancio.",
+          "3": "Colapso circulatorio: desventaja en tiradas de ataque y pruebas de Fuerza; +1 de cansancio.",
+          "4": "Hemorragia crítica: Cegado y velocidad −15 pies; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "swampMadness": {
+          "1": "Desorientación leve: desventaja en Perspicacia y Supervivencia.",
+          "2": "Paranoia creciente: desventaja en pruebas de Sabiduría e Inteligencia; +1 de cansancio.",
+          "3": "Confusión febril: desventaja en salvaciones de Sabiduría y tiradas de ataque; +1 de cansancio.",
+          "4": "Delirio profundo: desventaja en todas las pruebas de característica y no recupera PG en el descanso largo; +1 de cansancio."
         }
       },
       "Expose": "Exponer: {disease}",
@@ -941,7 +1374,22 @@
       "CureIntro": "{caster} usa {spell}. Elige qué cura:",
       "CureButton": "{disease} ({name})",
       "CuredBy": "{name} queda curado.",
-      "All": "todas sus enfermedades"
+      "All": "todas sus enfermedades",
+      "IncubatingClinicSummary": "Incubando sin síntomas (solo visible para el DJ). Los síntomas empezarán el día {day} (en {days} d).",
+      "bloodRot": "Putrefacción de sangre: Infección séptica en heridas profundas que impide cicatrizar; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "cackleFever": "Fiebre de la risa: Delirio nervioso que arranca carcajadas descontroladas y agota la mente. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "boneAche": "Dolor de huesos: Fiebre articular que entumece y quiebra las fuerzas. Incuba unos días sin síntomas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "greenRot": "Podredumbre verde: Esporas y zarcillos parásitos que arraigan bajo la piel húmeda; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "dengue": "Fiebre quebrantahuesos: Fiebre tropical violenta transmitida por mosquitos diurnos. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "venomFever": "Fiebre del veneno: Toxinas residuales que hierven en la sangre tras picaduras o mordeduras venenosas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "jungleScab": "Sarna de la jungla: Ácaros y larvas bajo la piel que provocan un escozor enloquecedor. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "riverBlind": "Oncocercosis del río: Parásitos de la mosca negra de los rápidos que atacan los ojos. Incuba unos días sin síntomas; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "ashLung": "Pulmón de ceniza: Partículas volcánicas y humo tóxico adheridos a los pulmones. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "redSlough": "Descamación roja: Fiebre hemorrágica letal de la selva profunda que hace sangrar por los poros. Incuba unos días sin síntomas; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "swampMadness": "Locura del pantano: Fiebre cerebral provocada por vapores fétidos y aguas putrefactas de ciénaga. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. Mientras esté enfermo, el descanso largo no quita el cansancio.",
+      "ExposureCardTitle": "Exposición a enfermedades",
+      "ExposureCardIntro": "El terreno, el agua o el clima de hoy exponen al grupo a las siguientes enfermedades al cenar:",
+      "ExposureCount": "{n} PJ"
     },
     "Cache": {
       "Title": "Alijo",
@@ -982,7 +1430,10 @@
         "fungal": "Podredumbre fúngica",
         "flyPox": "Viruela de mosca",
         "blinding": "Ceguera de la jungla",
-        "smoke": "Ceniza y humo (ritmo rápido)"
+        "smoke": "Ceniza y humo (ritmo rápido)",
+        "locustPlague": "Tormenta de langostas (proteger víveres)",
+        "dryWell": "Calor abrasador (resguardar agua)",
+        "secureCamp": "Asegurar campamento (viento hirviente)"
       },
       "Saved": "Reglas guardadas.",
       "Zones": "CD por zona",
@@ -1059,7 +1510,18 @@
         "weatherEffects": "Efectos tácticos del clima (sucesos, armadura en calor, visibilidad, barro, pronóstico)",
         "aaWetPowder": "Armas Ampliadas: la lluvia intensa y tormenta mojan la pólvora",
         "hamundHerbs": "Hierbas de Hamund (247 hierbas por bioma en forrajeo y alijos)",
-        "hamundToxicity": "Toxicidad de hierbas (salv. CON CD 10 + 5 × hierbas si hay otra activa)"
+        "hamundToxicity": "Toxicidad de hierbas (salv. CON CD 10 + 5 × hierbas si hay otra activa)",
+        "diseaseBloodRot": "Enfermedad: putrefacción de sangre (heridas y no-muertos)",
+        "diseaseCackleFever": "Enfermedad: fiebre de la risa (ruinas y delirio)",
+        "diseaseBoneAche": "Enfermedad: dolor de huesos (no-muertos y ruinas)",
+        "diseaseGreenRot": "Enfermedad: podredumbre verde (plantas y musgos)",
+        "diseaseDengue": "Enfermedad: fiebre quebrantahuesos (mosquitos)",
+        "diseaseVenomFever": "Enfermedad: fiebre del veneno (serpientes e insectos)",
+        "diseaseJungleScab": "Enfermedad: sarna de la jungla (ácaros y bestias)",
+        "diseaseRiverBlind": "Enfermedad: oncocercosis del río (mosca negra)",
+        "diseaseAshLung": "Enfermedad: pulmón de ceniza (humo y ceniza volcánica)",
+        "diseaseRedSlough": "Enfermedad: descamación roja (fiebre hemorrágica)",
+        "diseaseSwampMadness": "Enfermedad: locura del pantano (vapores de ciénaga)"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -1137,7 +1599,8 @@
       "SlotPending": "aún sin tirar",
       "SlotClear": "sin encuentro ({roll} contra {target}+)",
       "NoToken": "{name} no tiene ficha en este mapa.",
-      "HiddenNote": "HUD de la expedición oculto. Pulsa el mismo atajo (Alt+H por defecto) para volver a verlo."
+      "HiddenNote": "HUD de la expedición oculto. Pulsa el mismo atajo (Alt+H por defecto) para volver a verlo.",
+      "ToggleMarch": "Abrir / cerrar marcha de hoy"
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult",
@@ -1280,7 +1743,12 @@
         "count": "sólo se cuenta (se queda)",
         "incense": "1 bloque = 1 noche",
         "feed": "sus libras (10 por unidad si no pesa)",
-        "tinderbox": "Se mueven a la reserva común del grupo para encender fuegos."
+        "tinderbox": "Se mueven a la reserva común del grupo para encender fuegos.",
+        "shelterTarp": "equipo de refugio (−2 CD; −3 con cuerda)",
+        "shelterHammock": "protege del desgaste por humedad al fallar refugio",
+        "pitchTinder": "yesca impermeable (−3 CD al fuego)",
+        "tent": "tienda de campaña (−1 CD; −2 si cubren al grupo)",
+        "expeditionGear": "equipo de expedición ({cost} po) · se queda en la hoja y actúa solo"
       },
       "Totals": "En total: {food} lb de comida, {water} gal de agua, {repellent} de repelente, {catchers} recolectores, {canoes} canoas.",
       "Load": "Cargar lo marcado",
@@ -1339,7 +1807,7 @@
         "day": "vuelve al amanecer y conserva el plan (no mueve el grupo)",
         "reserve": "agua, comida, repelente… a cero",
         "marks": "días sin comer y desnutrición de cada uno",
-        "diseases": "temblores, sanguijuelas y fiebre de la niebla (el cansancio se queda)",
+        "diseases": "enfermedades activas y en incubación de todo el grupo (el cansancio se queda)",
         "trail": "los caminos dibujados en el mapa de Chult"
       },
       "Cleared": "Historial borrado: {parts}.",
@@ -1362,7 +1830,11 @@
         "Nobody": "Nadie del grupo está enfermo.",
         "Done": "Cuidados corregidos: {n}.",
         "ByGM": "el DJ"
-      }
+      },
+      "ClearDiseases": "Limpiar enfermedades",
+      "ClearDiseasesTitle": "Limpiar enfermedades del grupo",
+      "ClearDiseasesHint": "Cura todas las enfermedades activas y borra las que estén incubando en todos los miembros del grupo (se guarda antes una copia de seguridad). El cansancio ya aplicado se queda.",
+      "ClearDiseasesDone": "Enfermedades limpiadas: {cured} activas y {incubating} en incubación."
     },
     "Guide": {
       "setup": "Falta el grupo o su token en el Mapa de Chult: abre Herramientas → Diagnóstico para ver qué falta.",
@@ -1416,7 +1888,10 @@
         "brew": "1 poción menor (CD 12, ventaja con 1 hierba) o normal (CD 15 con útiles y 2 hierbas). Sin la clínica de Heridas Graves, también el remedio de cada enfermedad del grupo (como una poción menor).",
         "nurse": "Medicina contra la CD de la enfermedad más grave del grupo. Éxito: mañana los enfermos tiran sus salvaciones de enfermedad con ventaja. Sólo si alguien está enfermo.",
         "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase.",
-        "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga."
+        "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga.",
+        "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no podéis hervir agua (CON CD indicada).",
+        "maintain": "Reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de chapucero (Tinker's Tools) reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
+        "read": "Avanza 1 día de estudio en un libro de Volo de Heridas Graves sin necesidad de tirada. Al completar los días necesarios, otorga su beneficio y el libro se consume."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
@@ -1490,7 +1965,8 @@
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
       "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
       "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes.",
-      "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche)."
+      "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche).",
+      "clearDiseases": "Cura todas las enfermedades activas y borra las que estén incubando en el grupo (guarda copia de seguridad)."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -1591,7 +2067,7 @@
         "info": "Activo: {on}."
       },
       "calendar": {
-        "label": "Calendario de dnd5e",
+        "label": "Calendario (dnd5e / Calendaria)",
         "info": "Activo: {on}."
       },
       "mode": {
@@ -1621,7 +2097,42 @@
       "aaOn": "activo (alijos y botín de Chult integrados)",
       "ftb": "Flash Token Bar 5e",
       "ftbOn": "activo (peticiones de salvación integradas)",
-      "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)"
+      "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)",
+      "none": "ninguno",
+      "shelterGear": {
+        "label": "Equipo de expedición (22 ítems)",
+        "ok": "{n}/{total} objetos sincronizados en el compendio.",
+        "warn": "Solo {n}/{total} objetos encontrados. Pulsa arreglar para resincronizar."
+      },
+      "weatherEvents": {
+        "label": "Sucesos climáticos (44)",
+        "ok": "{n}/{total} climas con nombre, lectura y efecto cargados.",
+        "warn": "Faltan textos en {missing} climas ({n}/{total} completos)."
+      },
+      "modularSaves": {
+        "label": "CDs modulares nuevos",
+        "ok": "{n}/{total} CDs activas en Reglas (langostas, pozos secos, campamento).",
+        "warn": "Solo {n}/{total} CDs configuradas."
+      },
+      "partyGear": {
+        "label": "Equipo activo en el grupo",
+        "info": "{n} detectados: {list}"
+      },
+      "diseases": {
+        "label": "Enfermedades por fases",
+        "ok": "{n}/{total} enfermedades completas (CD y fases 1–4).",
+        "warn": "Solo {n}/{total} enfermedades completas; revisa las CD o traducciones."
+      },
+      "remedies": {
+        "label": "Remedios de la selva",
+        "ok": "{n}/{total} remedios sincronizados en el compendio de objetos.",
+        "warn": "Solo {n}/{total} remedios en el compendio. Usa Reparar para sincronizarlos."
+      },
+      "calendariaRest": {
+        "label": "Calendaria: avanzar tiempo al descansar",
+        "warn": "«Advance time on rest» está activo en Calendaria. Amanecer ya está protegido con advanceTime: false, pero un descanso largo manual desde la hoja adelantará el reloj sin sumar el día de expedición.",
+        "ok": "Desactivado: los descansos manuales no desincronizan el reloj con la expedición."
+      }
     },
     "Route": {
       "Label": "Destino",
@@ -1767,7 +2278,8 @@
       "StatusNoWatch": "Sin vigías asignados",
       "StatusNoSurprise": "Sin sorpresa",
       "ColRole": "Rol en la marcha",
-      "SecParty": "El grupo en marcha"
+      "SecParty": "El grupo en marcha",
+      "PendingWarn": "Actividades de marcha sin tirar antes de acampar: {names}. Ya no podrán tirarse desde el campamento."
     },
     "Why": {
       "storm": "tormenta",
@@ -1803,7 +2315,8 @@
       "Herbs": "Hierbas",
       "HerbsUsed": "1 hierba medicinal usada (ventaja)",
       "HerbsUsedN": "{n} hierbas medicinales usadas",
-      "Added": "Añadido"
+      "Added": "Añadido",
+      "CacheDouble": "alijo doble (Buscador superior)"
     },
     "Berry": {
       "Got": "{n} bayas del bien",
@@ -1932,6 +2445,51 @@
         "Name": "Poción reconstituyente (superior)",
         "Short": "Sin cansancio +1d6",
         "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de cansancio."
+      },
+      "seeker_1": {
+        "Name": "Poción del buscador (menor)",
+        "Short": "Buscador (alijos −2)",
+        "Desc": "Durante 8 horas, reduce en 2 el número necesario en el d20 para encontrar un alijo al explorar (p. ej. de 15+ a 13+)."
+      },
+      "seeker_2": {
+        "Name": "Poción del buscador",
+        "Short": "Buscador (alijos −3)",
+        "Desc": "Durante 8 horas, reduce en 3 el número necesario en el d20 para encontrar un alijo al explorar (p. ej. de 15+ a 12+)."
+      },
+      "seeker_3": {
+        "Name": "Poción del buscador (superior)",
+        "Short": "Buscador (alijos −5 + vent.)",
+        "Desc": "Durante 8 horas, reduce en 5 el umbral del d20 para encontrar un alijo al explorar y otorga ventaja. Si ya tenías ventaja (competencia o Picadora), reduce −1 extra (−6 total) y duplica el hallazgo."
+      },
+      "shelterer_1": {
+        "Name": "Poción del refugio (menor)",
+        "Short": "Refugio (−2 CD)",
+        "Desc": "Durante 8 horas, reduce en 2 la CD de tus pruebas de Refugio y fuego bajo mal tiempo."
+      },
+      "shelterer_2": {
+        "Name": "Poción del refugio",
+        "Short": "Refugio (−3 CD)",
+        "Desc": "Durante 8 horas, reduce en 3 la CD de tus pruebas de Refugio y fuego y ayuda contra escalofríos."
+      },
+      "shelterer_3": {
+        "Name": "Poción del refugio (superior)",
+        "Short": "Refugio (−5 CD)",
+        "Desc": "Durante 8 horas, reduce en 5 la CD de tus pruebas de Refugio y fuego e inmuniza contra el frío nocturno."
+      },
+      "acclimate_1": {
+        "Name": "Poción de sangre fría (menor)",
+        "Short": "Sangre fría (−2 CD)",
+        "Desc": "Durante 8 horas, reduce en 2 la CD de tus salvaciones contra calor y deshidratación."
+      },
+      "acclimate_2": {
+        "Name": "Poción de sangre fría",
+        "Short": "Sangre fría (ventaja)",
+        "Desc": "Durante 8 horas, otorga ventaja en tus salvaciones contra calor extremo y deshidratación."
+      },
+      "acclimate_3": {
+        "Name": "Poción de sangre fría (superior)",
+        "Short": "Sangre fría (inmune)",
+        "Desc": "Durante 8 horas, superas automáticamente las salvaciones contra calor extremo y deshidratación."
       }
     },
     "Badge": {
@@ -2003,6 +2561,50 @@
       "mist": {
         "Name": "Infusión de loto azul",
         "Desc": "Pétalos secos de loto azul de los lagos de Chult. Despeja la cabeza de la fiebre de la bruma."
+      },
+      "bloodRot": {
+        "Name": "Bálsamo cauterizante",
+        "Desc": "Resina roja de copal mezclada con ceniza caliente y miel. Sella heridas supurantes y frena la putrefacción de sangre."
+      },
+      "cackleFever": {
+        "Name": "Brebaje de valeriana",
+        "Desc": "Extracto amargo de raíz de valeriana y hoja de tilo. Calma los espasmos y la risa descontrolada de la fiebre."
+      },
+      "boneAche": {
+        "Name": "Cataplasma de sauce",
+        "Desc": "Corteza de sauce hervida con arcilla tibia para vendar las articulaciones. Alivia el dolor de huesos."
+      },
+      "greenRot": {
+        "Name": "Pasta de ceniza y cal",
+        "Desc": "Mezcla alcalina que quema los zarcillos superficiales sin dañar la piel sana. Combate la podredumbre verde."
+      },
+      "dengue": {
+        "Name": "Infusión de hoja de papaya",
+        "Desc": "Cocimiento verde amargo usado por los guías de Chult para frenar la fiebre quebrantahuesos."
+      },
+      "venomFever": {
+        "Name": "Infusión de bezoar",
+        "Desc": "Polvo de piedra estomacal disuelto en vino tibio con hierbas amargas. Ayuda a purgar la fiebre del veneno."
+      },
+      "jungleScab": {
+        "Name": "Aceite de neem y alquitrán",
+        "Desc": "Aceite espeso de olor fuerte que ahoga los ácaros bajo la piel y alivia la sarna de la jungla."
+      },
+      "riverBlind": {
+        "Name": "Lavado de manzanilla",
+        "Desc": "Infusión colada dos veces en paño limpio para lavar los párpados y combatir la oncocercosis del río."
+      },
+      "ashLung": {
+        "Name": "Jarabe de miel y menta",
+        "Desc": "Miel silvestre tibia con hojas de menta machacadas. Abre los bronquios congestionados por el pulmón de ceniza."
+      },
+      "redSlough": {
+        "Name": "Tónico de sangre de dragón",
+        "Desc": "Savia escarlata muy concentrada de un árbol raro de la selva profunda. Detiene el sangrado de la descamación roja."
+      },
+      "swampMadness": {
+        "Name": "Cocimiento de salvia",
+        "Desc": "Salvia blanca, romero y raíz de loto hervidos a fuego lento. Despeja la mente de la locura del pantano."
       }
     },
     "Hamund": {
@@ -2123,7 +2725,15 @@
         "FilterAll": "Todas las fórmulas",
         "FilterKnown": "En mi cuaderno"
       },
-      "EmptyCatalog": "No se encontraron resultados con ese filtro."
+      "EmptyCatalog": "No se encontraron resultados con ese filtro.",
+      "UnknownHerb": "Hierba desconocida",
+      "UnidentifiedTag": "Sin identificar",
+      "UnidentifiedHint": "Planta recolectada aún sin identificar (Naturaleza o Medicina CD {dc}).",
+      "IdentifyBtn": "Identificar",
+      "RevealBtn": "Revelar",
+      "IdentifySuccessTitle": "Hierba identificada",
+      "IdentifyFailTitle": "No identificada",
+      "HerbLabel": "Hierba"
     },
     "HamundUI": {
       "Gp": "{n} po",

@@ -13,27 +13,43 @@ import { partyContainers, waterCapacity } from "../inventory.mjs";
 import { incenseCampHTML, incenseRule, salveCandidates, setIncense, wantsIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
-import { ACTIVITIES, activityDC, availableActivities, REMEDY_BREW, autoAssignWatches, brewLabel, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMarch, rollMine, setBrewTarget, setChoice, setWatch } from "../camp.mjs";
+import { ACTIVITIES, activityDC, availableActivities, BREW_OPTIONS, BREW_TIER2_OPTIONS, BREW_TIER3_OPTIONS, REMEDY_BREW, autoAssignWatches, brewLabel, brewMissingReason, brewOptionsFor, brewTargetOf, brewTierOf, campContext, activitiesFor, activityLabel, campGains, disadvantageReasons, gainsText, herbQty, hgActive, marchActivities, openSickClinic, marchGains, partyWoundSummary, rollForAbsent, rollMine, setBrewTarget, setReadTarget, readTargetOf, voloBooksOf, setWearTarget, wearTargetOf, setChoice, setWatch } from "../camp.mjs";
 import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
+import { gearWearInfo, hasTinkersTools, wornMembers } from "../weather-day.mjs";
 import { getState } from "../state.mjs";
-import { rollShelterFire } from "../shelter-fire.mjs";
+import { addToShelterFire, buildPendingState, isPartRolled, liveFireDC, postShelterFireRequest, resolveShelterFire, rollShelterFirePart, setShelterPlan, sfHelpDie, shelterOutcome, totalOf } from "../shelter-fire.mjs";
+import { askRollAdd } from "../saves.mjs";
 import { SOURCES, askCreateWaterTarget, castProvision, castTravelSpell, potionItemsOf, sourcesOf, travelSpellSourcesOf, useExpeditionPotion } from "../provisions.mjs";
 import { getDay, members, travelFlags } from "../toa.mjs";
-import { askExtraTinderboxes, shelterDC, weatherChips } from "../weather.mjs";
+import { shelterDC, weatherChips } from "../weather.mjs";
+import { inspectShelterGear, partyGearSummary } from "../data/shelter-gear.mjs";
+import { hasGreatFortitude } from "../feats.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** Opciones de «Preparar pociones»: pociones y, si los hay, remedios en su propio grupo. */
-function brewSelectOptions(keys, selected) {
+function brewSelectOptions(keys, selected, actor = null, ctx = null) {
   const opt = (k) => `<option value="${k}"${k === selected ? " selected" : ""}>${esc(brewLabel(k))}</option>`;
-  const potions = keys.filter(k => !k.startsWith(REMEDY_BREW));
+  const tier1 = BREW_OPTIONS.map(k => {
+    if (keys.includes(k)) return opt(k);
+    const reason = brewMissingReason(actor, k, ctx ?? campContext());
+    return `<option value="${k}" disabled>🔒 ${esc(brewLabel(k))} (${esc(reason ?? "")})</option>`;
+  });
   const remedies = keys.filter(k => k.startsWith(REMEDY_BREW));
-  if (!remedies.length) return potions.map(opt).join("");
-  return `<optgroup label="${esc(loc("Camp.BrewPotions"))}">${potions.map(opt).join("")}</optgroup>`
-    + `<optgroup label="${esc(loc("Camp.BrewRemedies"))}">${remedies.map(opt).join("")}</optgroup>`;
+  const tier2 = BREW_TIER2_OPTIONS.map(k => {
+    if (keys.includes(k)) return opt(k);
+    const reason = brewMissingReason(actor, k, ctx ?? campContext());
+    return `<option value="${k}" disabled>🔒 ${esc(brewLabel(k))} (${esc(reason ?? "")})</option>`;
+  });
+  const tier3 = BREW_TIER3_OPTIONS.map(k => `<option value="${k}" disabled>🔒 ${esc(brewLabel(k))} (${esc(loc("Camp.BrewReqTier3"))})</option>`);
+  let out = `<optgroup label="${esc(loc("Camp.BrewTier1"))}">${tier1.join("")}</optgroup>`;
+  if (remedies.length) out += `<optgroup label="${esc(loc("Camp.BrewRemedies"))}">${remedies.map(opt).join("")}</optgroup>`;
+  out += `<optgroup label="${esc(loc("Camp.BrewTier2"))}">${tier2.join("")}</optgroup>`;
+  out += `<optgroup label="${esc(loc("Camp.BrewTier3"))}">${tier3.join("")}</optgroup>`;
+  return out;
 }
 const SKILL = { sur: "sur", best: "prcInv", med: "med", natmed: "natMed" };
 
@@ -52,21 +68,74 @@ export class CampApp extends ApplicationV2 {
     position: { width: 760, height: 680 },
     actions: {
       roll: run((ev, t) => rollMine(t.dataset.actor)),
-      rollMarch: run((ev, t) => rollMarch(t.dataset.actor)),
       rollAbsent: run(() => rollForAbsent()),
       autoWatches: run(() => autoAssignWatches()),
-      shelterFire: run(async () => {
-        const w = game.settings.get(MODULE_ID, "state")?.weather ?? {};
-        const actor = canvas?.tokens?.controlled?.[0]?.actor ?? game.user?.character ?? game.actors?.find?.(a => a.type === "character") ?? null;
-        const party = (game.actors?.contents ?? []).filter(a => a.type === "character");
-        const reserve = getReserve();
-        const extraTinderboxes = await askExtraTinderboxes({ avail: reserve?.tinderbox });
-        if (extraTinderboxes === null) return null;
-        // Se tira y queda por resolver: se puede añadir (Guía, inspiración bárdica…) y el DJ lo resuelve en su tarjeta
-        // (o se resuelve solo al resolver el campamento). Al resolver se guarda el refugio para la turbonada de la noche.
-        const pending = getState().camp?.shelterFire;
-        if (pending && !pending.resolved) throw new Error(loc("Camp.ShelterFire.Pending"));
-        return rollShelterFire({ actor, actors: party.length ? party : (actor ? [actor] : []), weather: w, rules: getRules(), meatgrinder: isMeatgrinder(), extraTinderboxes, reserve, onSpendReserve: (n) => changeReserve({ tinderbox: -n }) });
+      shelterFire: run(async function () {
+        const s = getState();
+        const pending = s.camp?.shelterFire;
+        if (pending && !pending.resolved) {
+          ui.notifications?.info?.(loc("Camp.ShelterFire.Pending"));
+          return pending;
+        }
+        const party = members();
+        const sel = this.#sfSelection(s, party);
+        if (!sel.shelterActor) throw new Error(loc("Errors.noParty"));
+        const payload = {
+          actor: sel.shelterActor,
+          fireActor: sel.fireActor ?? sel.shelterActor,
+          shelterHelperId: sel.shelterHelperId,
+          fireHelperId: sel.fireHelperId,
+          actors: party.length ? party : [sel.shelterActor],
+          weather: s.weather ?? {},
+          rules: getRules(),
+          meatgrinder: isMeatgrinder(),
+          extraTinderboxes: sel.extraTinderboxes,
+          reserve: getReserve(),
+          onSpendReserve: (n) => changeReserve({ tinderbox: -n })
+        };
+        const sent = await postShelterFireRequest(payload);
+        if (sent?.messageId) ui.notifications?.info?.(loc("Camp.ShelterFire.SentToChat"));
+        return sent;
+      }),
+      rollSfPart: run(async function (ev, t) {
+        const part = t.dataset.part;
+        const s = getState();
+        let pending = s.camp?.shelterFire;
+        if (!pending || pending.resolved) {
+          const party = members();
+          const sel = this.#sfSelection(s, party);
+          if (!sel.shelterActor) throw new Error(loc("Errors.noParty"));
+          pending = await postShelterFireRequest({
+            actor: sel.shelterActor,
+            fireActor: sel.fireActor ?? sel.shelterActor,
+            shelterHelperId: sel.shelterHelperId,
+            fireHelperId: sel.fireHelperId,
+            actors: party.length ? party : [sel.shelterActor],
+            weather: s.weather ?? {},
+            rules: getRules(),
+            meatgrinder: isMeatgrinder(),
+            extraTinderboxes: sel.extraTinderboxes,
+            reserve: getReserve(),
+            onSpendReserve: (n) => changeReserve({ tinderbox: -n })
+          });
+          if (!pending || pending.needed === false) return pending;
+        }
+        return rollShelterFirePart(part);
+      }),
+      addSfPart: run(async (ev, t) => {
+        const part = t.dataset.part;
+        const answer = await askRollAdd(loc(`Camp.ShelterFire.${part === "shelter" ? "Shelter" : "Fire"}`));
+        if (answer && typeof answer === "object") return addToShelterFire(part, answer);
+        return null;
+      }),
+      resolveSf: run(async () => {
+        if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
+        return resolveShelterFire({ notify: true });
+      }),
+      clearSfHelper: run(async (ev, t) => {
+        const part = t.dataset.part;
+        const patch = part === "fire" ? { fireHelperId: null } : { shelterHelperId: null };
+        return setShelterPlan(patch);
       }),
       resolve: run(() => Hooks.callAll(`${MODULE_ID}.panelAction`, "resolveCamp")),
       clinic: run((ev, t) => {
@@ -94,7 +163,8 @@ export class CampApp extends ApplicationV2 {
       }),
       usePotion: run((ev, t) => useExpeditionPotion(t.dataset.actor, t.dataset.item, "camp")),
       fillWater: run(function () { return this.#openFillWaterDialog(); }),
-      openHerbalism: () => openHerbalism()
+      openHerbalism: () => openHerbalism(),
+      openForge: () => globalThis.ArmasAmpliadas?.openForge?.(members().find(a => a.isOwner) ?? members()[0] ?? null)
     }
   };
 
@@ -109,12 +179,18 @@ export class CampApp extends ApplicationV2 {
     const acts = availableActivities(ctx);
     const march = new Map(marchActivities(s).map(x => [x.actor.id, x.key]));
     // Cada uno ve las de hoy; «Bayas del bien», sólo quien puede lanzarlo (y la que ya eligió, aunque ya no pueda).
-    const actsFor = (actor) => { const own = activitiesFor(actor, acts), key = s.camp.choices[actor.id]; return key && !own.includes(key) ? [...own, key] : own; };
+    const sfActive = !!shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() });
+    const actsFor = (actor) => {
+      const base = sfActive ? acts.filter(k => k !== "shelter") : acts;
+      const own = activitiesFor(actor, base), key = s.camp.choices[actor.id];
+      return key && !own.includes(key) ? [...own, key] : own;
+    };
     const out = [];
     const herbTool = hamundActive(ctx.rules) ? xpIconBtn({ action: "openHerbalism", icon: "fa-solid fa-seedling", tip: loc("Hamund.Title") }) : "";
+    const forgeTool = typeof globalThis.ArmasAmpliadas?.openForge === "function" ? xpIconBtn({ action: "openForge", icon: "fa-solid fa-hammer", tip: loc("Camp.OpenForge") }) : "";
     const plaque = xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: loc("Camp.Title"),
       sub: [`<i class="fa-solid fa-location-dot" inert></i>${esc(lost && !gm ? loc("Zone.unknown") : loc(`Zone.${ctx.zone}`))}`],
-      chips: weatherChips(s.weather), tools: herbTool });
+      chips: weatherChips(s.weather), tools: `${forgeTool}${herbTool}` });
     const guide = !open ? xpGuide({ icon: "fa-solid fa-lock", text: loc(s.camp.resolved ? "Camp.Resolved" : "Camp.Closed") })
       : xpGuide({ icon: "fa-solid fa-circle-info", text: loc(gm ? "Guide.campGM" : "Guide.campPlayer") });
     const mg = marchGains(s);
@@ -126,6 +202,27 @@ export class CampApp extends ApplicationV2 {
     const rows = members().map(actor => {
       if (!participates(actor)) return `<div class="xp-tr is-out exp-camp-row exp-camp-out"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`
         + `<span class="xp-sub" data-tooltip="${esc(loc("Camp.OutHint"))}">${esc(loc("Camp.Out"))}</span><span></span><span></span></div>` + this.#maintHTML(actor, s, open, gm);
+      const assistTag = s.camp?.assist?.[actor.id];
+      if (assistTag === "__sf_shelter" || assistTag === "__sf_fire") {
+        const part = assistTag === "__sf_fire" ? "fire" : "shelter";
+        const sf = s.camp?.shelterFire;
+        const partRolled = sf && !sf.resolved ? isPartRolled(sf[part]) : !!sf?.resolved;
+        const mod = Number(actor.system?.skills?.sur?.total) || 0;
+        const die = sfHelpDie(mod);
+        const shift = s.camp.watches.findIndex(w => w.includes(actor.id));
+        const watch = open && (gm || actor.isOwner)
+          ? `<select data-watch="${actor.id}" class="exp-watch">${["", "0", "1", "2"].map(v => `<option value="${v}"${String(shift) === v || (v === "" && shift < 0) ? " selected" : ""}>${esc(v === "" ? loc("Camp.NoWatch") : loc("Camp.Shift", { n: Number(v) + 1 }))}</option>`).join("")}</select>`
+          : (shift >= 0 ? `<span class="exp-muted">${esc(loc("Camp.Shift", { n: shift + 1 }))}</span>` : "");
+        const canClear = open && !partRolled && (gm || actor.isOwner);
+        const label = loc(part === "fire" ? "Camp.ShelterFire.HelpingFire" : "Camp.ShelterFire.HelpingShelter", { die });
+        const clearBtn = canClear ? ` <button type="button" class="exp-icon exp-sf-clear-btn" data-action="clearSfHelper" data-part="${part}" data-tooltip="${esc(loc("Camp.ShelterFire.ClearHelper"))}"><i class="fa-solid fa-xmark"></i></button>` : "";
+        return `<div class="xp-tr exp-camp-row is-done exp-sf-helping-row"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`
+          + `<div class="xp-cell exp-camp-act"><span class="exp-result exp-good"><i class="fa-solid fa-handshake-angle"></i> ${esc(label)}</span>${clearBtn}<small class="xp-sub">${esc(loc("Camp.ShelterFire.HelperCostsAct"))}</small></div>`
+          + `<div class="xp-cell exp-camp-res"><span class="xp-stamp is-ok"><i class="fa-solid fa-handshake-angle" inert></i> ${esc(die)}</span></div>`
+          + `<div class="xp-cell exp-camp-watch">${watch}</div></div>`
+          + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx) : "")
+          + this.#maintHTML(actor, s, open, gm);
+      }
       const key = s.camp.choices[actor.id] ?? "";
       const result = s.camp.results[actor.id];
       const canEdit = open && (gm || actor.isOwner) && !result;
@@ -135,7 +232,7 @@ export class CampApp extends ApplicationV2 {
         : `<span class="exp-activity">${key ? `<i class="${ACTIVITIES[key].icon}"></i> ${esc(activityLabel(actor, key))}` : `<span class="exp-muted">${esc(loc("Camp.NoChoice"))}</span>`}</span>`;
       const brewTarget = key === "brew" ? brewTargetOf(actor.id, s, actor, ctx) : null;
       const brewTier = brewTierOf(brewTarget);
-      const dc = key ? activityDC(key, { ...ctx, brewTier }) : null;
+      const dc = key ? activityDC(key, { ...ctx, brewTier, actor }) : null;
       const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
       const restSpec = potionSpec(pots.restorative?.key);
       const watchSpec = potionSpec(pots.watcher?.key);
@@ -145,7 +242,7 @@ export class CampApp extends ApplicationV2 {
       const dcLabel = dc ? `${loc(`Skill.${SKILL[ACTIVITIES[key].skill] ?? "sur"}`)} ${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc}${why.length ? ` · ${loc("Why.Short", { why: why.join(", ") })}` : ""}` : (key ? loc("Camp.NoRoll") : "");
       const brewOpts = key === "brew" ? brewOptionsFor(actor, ctx) : [];
       const brewSel = key === "brew" && canEdit
-        ? ` <select data-brew="${actor.id}">${brewSelectOptions(brewOpts, brewTarget)}</select>`
+        ? ` <select data-brew="${actor.id}">${brewSelectOptions(brewOpts, brewTarget, actor, ctx)}</select>`
         : "";
       const brewHerbs = key === "brew"
         ? (brewTier === 2
@@ -166,13 +263,48 @@ export class CampApp extends ApplicationV2 {
       const sickChip = sickN
         ? `<span class="exp-result exp-bad" data-tooltip="${esc(loc("Camp.SickHint"))}"><i class="fa-solid fa-virus"></i> ${esc(loc(sickN === 1 ? "Camp.SickOne" : "Camp.SickMany", { n: sickN }))}</span>`
         : "";
+      const vigilFlag = (actor.effects ?? []).find(e => e.flags?.["heridas-graves"]?.vigil)?.flags?.["heridas-graves"]?.vigil ?? null;
+      const vigilChip = vigilFlag
+        ? `<span class="exp-result exp-bad" data-tooltip="${esc(loc("Camp.VigilNoRestTip", { n: vigilFlag.patients ?? 1 }))}"><i class="fa-solid fa-moon"></i> ${esc(loc("Camp.VigilNoRest"))}</span>`
+        : "";
+      const wornList = key === "maintain" ? wornMembers() : [];
+      const curWearTarget = key === "maintain" ? wearTargetOf(actor, s) : null;
+      const wearSel = key === "maintain" && canEdit && wornList.length > 1
+        ? ` <select data-wear-target="${actor.id}">${wornList.map(w => {
+            const wi = gearWearInfo(w);
+            return `<option value="${w.id}"${w.id === curWearTarget?.id ? " selected" : ""}>${esc(w.name)} (${esc(wi?.itemName ?? "—")} · ${wi?.level ?? 1}/5)</option>`;
+          }).join("")}</select>`
+        : "";
+      const wearChip = key === "maintain" && wornList.length
+        ? (() => {
+            const tip = wornList.map(w => {
+              const wi = gearWearInfo(w);
+              return `${w.name}: ${wi?.itemName ?? "—"} (${wi?.level ?? 1}/5)`;
+            }).join(" | ");
+            const tools = hasTinkersTools(actor)
+              ? ` <span class="exp-result exp-good" data-tooltip="${esc(loc("Camp.HasTinkersHint"))}"><i class="fa-solid fa-toolbox"></i> ${esc(loc("Camp.HasTinkers"))}</span>`
+              : "";
+            return `<span class="exp-result exp-bad" data-tooltip="${esc(tip)}"><i class="fa-solid fa-screwdriver-wrench"></i> ${esc(loc(wornList.length === 1 ? "Camp.WearOne" : "Camp.WearMany", { n: wornList.length }))}</span>${tools}`;
+          })()
+        : "";
+      const readBooks = key === "read" ? voloBooksOf(actor) : [];
+      const curReadTarget = key === "read" ? readTargetOf(actor, s) : null;
+      const readSel = key === "read" && canEdit && readBooks.length > 1
+        ? ` <select data-read-target="${actor.id}">${readBooks.map(b => `<option value="${esc(b.key)}"${b.key === curReadTarget?.key ? " selected" : ""}>${esc(b.short)} (${b.days}/${b.total})</option>`).join("")}</select>`
+        : "";
+      const readChip = key === "read" && curReadTarget
+        ? `<span class="exp-result exp-good" data-tooltip="${esc(loc("Camp.ReadHint", { reward: curReadTarget.reward ?? "" }))}"><i class="fa-solid fa-book-skull"></i> ${esc(curReadTarget.short)} (${curReadTarget.days}/${curReadTarget.total})</span>`
+        : "";
       const potChips = [
         restSpec ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${restSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${restSpec.key}.Short`))}</span>` : "",
         watchSpec ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${watchSpec.key}.Desc`))}"><i class="fa-solid fa-eye"></i> ${esc(loc(`Potion.${watchSpec.key}.Short`))}</span>` : "",
         expSpec?.tier >= 3 ? `<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${expSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${expSpec.key}.Short`))}</span>` : "",
         brewHerbs,
         tendChip,
-        sickChip
+        sickChip,
+        vigilChip,
+        wearChip,
+        readChip
       ].filter(Boolean).join(" ");
       let tail = "";
       if (result) tail = this.#resultChip(result);
@@ -183,8 +315,8 @@ export class CampApp extends ApplicationV2 {
         ? `<select data-watch="${actor.id}" class="exp-watch">${["", "0", "1", "2"].map(v => `<option value="${v}"${String(shift) === v || (v === "" && shift < 0) ? " selected" : ""}>${esc(v === "" ? loc("Camp.NoWatch") : loc("Camp.Shift", { n: Number(v) + 1 }))}</option>`).join("")}</select>`
         : (shift >= 0 ? `<span class="exp-muted">${esc(loc("Camp.Shift", { n: shift + 1 }))}</span>` : "");
       return `<div class="xp-tr exp-camp-row${result ? " is-done done" : ""}"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span>`
-        + `<div class="xp-cell exp-camp-act">${sel}${brewSel}<small class="xp-sub">${esc(dcLabel)}</small>${potChips ? ` <span class="exp-camp-chips">${potChips}</span>` : ""}</div><div class="xp-cell exp-camp-res">${tail}</div><div class="xp-cell exp-camp-watch">${watch}</div></div>`
-        + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx, open) : "")
+        + `<div class="xp-cell exp-camp-act">${sel}${brewSel}${wearSel}${readSel}<small class="xp-sub">${esc(dcLabel)}</small>${potChips ? ` <span class="exp-camp-chips">${potChips}</span>` : ""}</div><div class="xp-cell exp-camp-res">${tail}</div><div class="xp-cell exp-camp-watch">${watch}</div></div>`
+        + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx) : "")
         + this.#maintHTML(actor, s, open, gm);
     });
     out.push(xpSection({ icon: "fa-solid fa-users", title: loc("Camp.SecParty"), body:
@@ -198,6 +330,17 @@ export class CampApp extends ApplicationV2 {
     out.push(xpSection({ icon: "fa-solid fa-moon", title: loc("Camp.SecNight"), tools: autoWatchBtn, body:
       `<div class="xp-chips exp-camp-watches">${shifts.map((t, i) => xpChip({ icon: "fa-solid fa-eye", label: t, tone: s.camp.watches[i]?.length ? "" : "coral" })).join("")}</div>`
       + (emptyShifts.length ? `<div class="xp-note is-coral"><i class="fa-solid fa-eye-slash" inert></i><span>${esc(loc("Camp.WatchEmptyWarn", { shifts: emptyShifts.join(", ") }))}</span></div>` : "")
+      + (() => {
+        const counts = {};
+        for (const shift of (s.camp.watches ?? [])) for (const id of shift) counts[id] = (counts[id] || 0) + 1;
+        const multi = Object.entries(counts).filter(([, n]) => n >= 2).map(([id, n]) => {
+          const a = game.actors.get(id);
+          if (!a) return null;
+          const gf = hasGreatFortitude(a);
+          return loc(gf ? "Camp.WatchMultiGF" : "Camp.WatchMultiNormal", { name: a.name, n });
+        }).filter(Boolean);
+        return multi.length ? `<div class="xp-note is-amber"><i class="fa-solid fa-moon" inert></i><span>${esc(multi.join(" · "))}</span></div>` : "";
+      })()
       + incenseCampHTML(s, { gm, open }) }));
 
     out.push(this.#potionsHTML(s, ctx, open, gm));
@@ -214,7 +357,7 @@ export class CampApp extends ApplicationV2 {
     }
     let pendingWarn = "", pendingFoot = "";
     if (gm && open) {
-      const pending = members().filter(a => participates(a) && !s.camp.results[a.id]).length;
+      const pending = members().filter(a => participates(a) && !s.camp.results[a.id] && s.camp?.assist?.[a.id] !== "__sf_shelter" && s.camp?.assist?.[a.id] !== "__sf_fire").length;
       if (pending > 0) pendingFoot = `<span class="exp-camp-pending"><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc(pending === 1 ? "Camp.PendingOne" : "Camp.PendingMany", { n: pending }))}</span>`;
     }
     const buttons = [];
@@ -227,7 +370,8 @@ export class CampApp extends ApplicationV2 {
       + `<p class="exp-camp-gains"><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.Gains", { food: g.food, water: g.water, raw: g.raw }))}${g.feed ? ` · ${esc(loc("Camp.GainsFeed", { n: g.feed }))}` : ""}${magicNote}${g.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`
       + freshWarn + pendingWarn }));
     out.push(activityGuideHTML("camp", ctx));
-    return `<div class="xp-frame exp-camp">${plaque}${guide}<div class="xp-body">${out.join("")}</div>${buttons.length ? xpFoot({ left: pendingFoot, buttons }) : ""}</div>`;
+    const shelterBanner = this.#shelterBannerHTML(s, ctx, open, gm);
+    return `<div class="xp-frame exp-camp">${plaque}${guide}<div class="xp-body">${shelterBanner}${out.join("")}</div>${buttons.length ? xpFoot({ left: pendingFoot, buttons }) : ""}</div>`;
 
   }
 
@@ -236,7 +380,7 @@ export class CampApp extends ApplicationV2 {
     const rows = [];
     for (const actor of members()) {
       if (!gm && !actor.isOwner) continue;
-      for (const p of potionItemsOf(actor, ["watcher", "restorative"])) {
+      for (const p of potionItemsOf(actor, ["watcher", "restorative", "seeker", "shelterer", "acclimate"])) {
         const active = activePotions(s, actor.id)[p.spec.kind];
         const qty = Number(p.item.system?.quantity) || 1;
         let tail;
@@ -289,15 +433,14 @@ export class CampApp extends ApplicationV2 {
       + (done ? `<p class="exp-magic-today"><strong>${esc(loc("Magic.Today"))}:</strong></p><ul class="exp-magic-done">${done}</ul>` : "") });
   }
 
-  /** Línea del forrajeo en marcha (regla añadida): tirada con desventaja o su resultado. */
-  #marchHTML(actor, key, s, ctx, open) {
+  /** Línea del forrajeo en marcha (solo lectura en el campamento: las tiradas de marcha se resuelven durante el día). */
+  #marchHTML(actor, key, s, ctx) {
     const result = s.camp.march?.[actor.id];
     const dc = activityDC(key, ctx);
     const skill = ACTIVITIES[key]?.skill === "best" ? "prcInv" : (ACTIVITIES[key]?.skill ?? "sur");
-    let tail = "";
-    if (result) tail = this.#resultChip(result);
-    else if (open && actor.isOwner && (!game.user.isGM || !actor.hasPlayerOwner))
-      tail = `<button type="button" class="exp-btn exp-mini" data-action="rollMarch" data-actor="${actor.id}" data-tooltip="${esc(loc("Tip.rollMarch"))}"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.Roll"))}</button>`;
+    const tail = result
+      ? this.#resultChip(result)
+      : `<span class="exp-muted">${esc(loc("Camp.MarchSkipped"))}</span>`;
     const how = loc(ctx.travelled ? "Camp.MarchHow.dis" : "Camp.MarchHow.free");
     return `<div class="exp-camp-march"><i class="${ACTIVITIES[key]?.icon ?? "fa-solid fa-leaf"}"></i><span>${esc(loc("Camp.March", { name: actor.name, what: loc(`Camp.MarchWhat.${key}`), how }))}${dc ? ` <small class="exp-muted">· ${esc(loc(`Skill.${skill}`))} ${(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD"} ${dc.dc}</small>` : ""}</span>${tail}</div>`;
   }
@@ -320,6 +463,206 @@ export class CampApp extends ApplicationV2 {
   }
 
 
+
+
+  #sfSelection(s, party = members()) {
+    const chars = party.filter(a => a.type === "character");
+    const pool = chars.length ? chars : party;
+    const sorted = [...pool].sort((a, b) => (Number(b.system?.skills?.sur?.total) || 0) - (Number(a.system?.skills?.sur?.total) || 0));
+    const sf = s.camp?.shelterFire && !s.camp.shelterFire.resolved ? s.camp.shelterFire : null;
+    const plan = s.camp?.shelterPlan ?? {};
+    const shelterId = sf?.actorId ?? plan.shelterActorId ?? pool.find(a => s.camp?.choices?.[a.id] === "shelter")?.id ?? sorted[0]?.id ?? null;
+    const shelterActor = pool.find(a => a.id === shelterId) ?? sorted[0] ?? null;
+    const fireId = sf?.fireActorId ?? plan.fireActorId ?? pool.find(a => a.id !== shelterActor?.id && s.camp?.choices?.[a.id] === "camp")?.id ?? sorted.find(a => a.id !== shelterActor?.id)?.id ?? shelterActor?.id ?? null;
+    const fireActor = pool.find(a => a.id === fireId) ?? shelterActor ?? null;
+    let shelterHelperId = sf?.shelter?.helperId ?? plan.shelterHelperId ?? null;
+    let fireHelperId = sf?.fire?.helperId ?? plan.fireHelperId ?? null;
+    if (shelterHelperId === shelterActor?.id || !pool.some(a => a.id === shelterHelperId)) shelterHelperId = null;
+    if (fireHelperId === fireActor?.id || fireHelperId === shelterHelperId || !pool.some(a => a.id === fireHelperId)) fireHelperId = null;
+    const extraTinderboxes = Math.max(0, Math.min(2, Number(plan.extraTinderboxes) || 0));
+    return { pool: sorted, shelterActor, fireActor, shelterHelperId, fireHelperId, extraTinderboxes };
+  }
+
+  #shelterBannerHTML(s, ctx, open, gm) {
+    const shDC = shelterDC(ctx.weather, { meatgrinder: isMeatgrinder() });
+    if (!shDC) return "";
+    const sf = s.camp?.shelterFire;
+    const res = s.camp?.shelter;
+    if (res && sf?.resolved) {
+      const shBadge = res.success
+        ? `<span class="exp-result exp-good"><i class="fa-solid fa-tent"></i> ${esc(loc("Camp.ShelterFire.LogOk"))}</span>`
+        : `<span class="exp-result exp-bad"><i class="fa-solid fa-tent"></i> ${esc(loc("Camp.ShelterFire.LogFail"))}</span>`;
+      const fireBadge = res.fireLit
+        ? `<span class="exp-result exp-good"><i class="fa-solid fa-fire"></i> ${esc(loc("Camp.ShelterFire.LogLit"))}</span>`
+        : `<span class="exp-result exp-bad"><i class="fa-solid fa-fire-flame-simple"></i> ${esc(loc("Camp.ShelterFire.LogOut"))}</span>`;
+      const cons = (sf.consequences ?? []).filter(Boolean);
+      const consLine = cons.length ? ` <span class="exp-sf-cons-inline">${esc(cons.join(" · "))}</span>` : "";
+      const hasRisk = !res.success || !res.fireLit;
+      const woundedN = hasRisk ? partyWoundSummary().total : 0;
+      const sickN = hasRisk ? sickMembers().length : 0;
+      const riskNote = (hasRisk && (woundedN > 0 || sickN > 0))
+        ? `<div class="xp-note is-amber"><i class="fa-solid fa-kit-medical" inert></i><span>${esc(loc("Camp.ShelterFire.DampRiskNote", { w: woundedN, s: sickN }))}</span></div>`
+        : "";
+      return `<div class="xp-note"><i class="fa-solid fa-tent" inert></i><span>${shBadge} ${fireBadge}${consLine}</span></div>${riskNote}`;
+    }
+
+    const party = members();
+    const sel = this.#sfSelection(s, party);
+    const reserve = getReserve();
+    const pending = sf && !sf.resolved ? sf : null;
+    const preview = pending
+      ? { p: pending, gear: inspectShelterGear(party), tinderPlan: pending.tinderPlan }
+      : buildPendingState({
+          actor: sel.shelterActor,
+          fireActor: sel.fireActor,
+          shelterHelperId: sel.shelterHelperId,
+          fireHelperId: sel.fireHelperId,
+          actors: party,
+          weather: ctx.weather,
+          rules: ctx.rules,
+          meatgrinder: isMeatgrinder(),
+          extraTinderboxes: sel.extraTinderboxes,
+          reserve
+        });
+    const p = preview?.p ?? null;
+    if (!p) return "";
+
+    const dcWord = (globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? "DC" : "CD";
+    const shRolled = isPartRolled(p.shelter);
+    const fireRolled = isPartRolled(p.fire);
+    const shOk = shelterOutcome(p);
+    const shTotal = totalOf(p.shelter);
+    const fireTotal = totalOf(p.fire);
+    const curFireDC = liveFireDC(p);
+
+    const opts = (selectedId) => sel.pool.map(a => {
+      const b = Number(a.system?.skills?.sur?.total) || 0;
+      return `<option value="${a.id}"${a.id === selectedId ? " selected" : ""}>${esc(a.name)} (${b >= 0 ? "+" : ""}${b})</option>`;
+    }).join("");
+
+    const helperOpts = (excludeId, otherHelperId, selectedId) => {
+      const list = sel.pool.filter(a => a.id !== excludeId && a.id !== otherHelperId);
+      const items = list.map(a => {
+        const b = Number(a.system?.skills?.sur?.total) || 0;
+        const die = sfHelpDie(b);
+        return `<option value="${a.id}"${a.id === selectedId ? " selected" : ""}>${esc(a.name)} (${b >= 0 ? "+" : ""}${b} · +${die})</option>`;
+      }).join("");
+      return `<option value="">${esc(loc("Camp.ShelterFire.NoHelper"))}</option>${items}`;
+    };
+
+    const canAssignSh = open && !shRolled && (gm || sel.pool.some(a => a.isOwner));
+    const canAssignFire = open && !fireRolled && (gm || sel.pool.some(a => a.isOwner));
+    const canRollSh = open && !shRolled && (gm || !!sel.shelterActor?.isOwner);
+    const canRollFire = open && !fireRolled && (gm || !!sel.fireActor?.isOwner);
+    const canAddSh = open && pending && shRolled && (gm || !!sel.shelterActor?.isOwner);
+    const canAddFire = open && pending && fireRolled && (gm || !!sel.fireActor?.isOwner);
+
+    const shTone = !shRolled ? "" : (shOk ? "is-good" : (p.shelter.dc - shTotal >= 5 ? "is-bad" : "is-warn"));
+    const shBadge = !shRolled
+      ? `<span class="exp-result exp-pending-pill">${esc(dcWord)} ${p.shelter.dc}</span>`
+      : `<span class="exp-result ${shOk ? "exp-good" : "exp-bad"}"><i class="fa-solid ${shOk ? "fa-check" : "fa-xmark"}"></i> ${shTotal}/${dcWord} ${p.shelter.dc}</span>`;
+    const fireBadge = !fireRolled
+      ? `<span class="exp-result exp-pending-pill">${esc(dcWord)} ${curFireDC}</span>`
+      : `<span class="exp-result ${fireTotal >= curFireDC ? "exp-good" : "exp-bad"}"><i class="fa-solid ${fireTotal >= curFireDC ? "fa-check" : "fa-xmark"}"></i> ${fireTotal}/${dcWord} ${curFireDC}</span>`;
+
+    const shGearHint = preview.gear?.labels?.length ? ` · ${loc("Camp.ShelterFire.GearDetected", { list: preview.gear.labels.join(", ") })}` : "";
+    const fireDepHint = shOk === true
+      ? loc("Camp.ShelterFire.StepShelterOk", { bonus: -3 + (Number(p.fireBonusOnHold) || 0) })
+      : shOk === false
+        ? loc("Camp.ShelterFire.StepShelterFail")
+        : loc("Camp.ShelterFire.StepAfterShelter");
+
+    const tp = preview.tinderPlan;
+    const availTinder = Number(reserve?.tinderbox ?? 0);
+    const tinderSel = canAssignFire && tp?.mode !== "pitch" && tp?.mode !== "wet"
+      ? `<div class="exp-sf-field"><label>${esc(loc("Camp.ShelterFire.TinderLabel"))}${availTinder > 0 ? ` <small>(${esc(loc("Camp.ShelterFire.TinderAvail", { n: availTinder }))})</small>` : ""}</label><select data-sf-tinder class="exp-sf-tinder-sel">`
+        + `<option value="0"${sel.extraTinderboxes === 0 ? " selected" : ""}>${esc(loc("Camp.ShelterFire.TinderNormal"))}</option>`
+        + `<option value="1"${sel.extraTinderboxes === 1 ? " selected" : ""}>${esc(loc("Camp.ShelterFire.TinderPlus1"))}</option>`
+        + `<option value="2"${sel.extraTinderboxes === 2 ? " selected" : ""}>${esc(loc("Camp.ShelterFire.TinderPlus2"))}</option>`
+        + `</select></div>`
+      : (tp?.mode === "pitch"
+        ? `<span class="exp-result exp-good"><i class="fa-solid fa-fire-flame-curved"></i> ${esc(loc("Camp.ShelterFire.TinderPitch"))}</span>`
+        : tp?.mode === "wet"
+          ? `<span class="exp-result exp-bad"><i class="fa-solid fa-droplet"></i> ${esc(loc("Camp.ShelterFire.TinderNoneShort"))}</span>`
+          : "");
+
+    const shHelperActor = sel.shelterHelperId ? game.actors.get(sel.shelterHelperId) : null;
+    const fireHelperActor = sel.fireHelperId ? game.actors.get(sel.fireHelperId) : null;
+    const shHelperCtrl = canAssignSh
+      ? `<div class="exp-sf-field"><label><i class="fa-solid fa-handshake-angle" inert></i> ${esc(loc("Camp.ShelterFire.HelperLabel"))}</label><select data-sf-helper="shelter">${helperOpts(sel.shelterActor?.id, sel.fireHelperId, sel.shelterHelperId)}</select></div>`
+      : (shHelperActor ? `<span class="exp-result exp-good"><i class="fa-solid fa-handshake-angle"></i> ${esc(loc("Camp.ShelterFire.HelperChip", { name: shHelperActor.name, die: sfHelpDie(Number(shHelperActor.system?.skills?.sur?.total) || 0) }))}</span>` : "");
+    const fireHelperCtrl = canAssignFire
+      ? `<div class="exp-sf-field"><label><i class="fa-solid fa-handshake-angle" inert></i> ${esc(loc("Camp.ShelterFire.HelperLabel"))}</label><select data-sf-helper="fire">${helperOpts(sel.fireActor?.id, sel.shelterHelperId, sel.fireHelperId)}</select></div>`
+      : (fireHelperActor ? `<span class="exp-result exp-good"><i class="fa-solid fa-handshake-angle"></i> ${esc(loc("Camp.ShelterFire.HelperChip", { name: fireHelperActor.name, die: sfHelpDie(Number(fireHelperActor.system?.skills?.sur?.total) || 0) }))}</span>` : "");
+
+    const shActions = [
+      canRollSh ? `<button type="button" class="exp-btn exp-mini is-primary" data-action="rollSfPart" data-part="shelter"><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.ShelterFire.RollShelter"))}</button>`
+        : (open && !shRolled && sel.shelterActor ? `<span class="exp-sf-wait-who"><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Camp.ShelterFire.WaitingFor", { name: sel.shelterActor.name }))}</span>` : ""),
+      canAddSh ? `<button type="button" class="exp-btn exp-mini" data-action="addSfPart" data-part="shelter"><i class="fa-solid fa-plus"></i> ${esc(loc("Camp.ShelterFire.AddShort"))}</button>` : ""
+    ].filter(Boolean).join(" ");
+
+    const fireActions = [
+      canRollFire ? `<button type="button" class="exp-btn exp-mini${shRolled ? " is-primary" : ""}" data-action="rollSfPart" data-part="fire"${!shRolled ? ` data-tooltip="${esc(loc("Camp.ShelterFire.StepAfterShelter"))}"` : ""}><i class="fa-solid fa-dice-d20"></i> ${esc(loc("Camp.ShelterFire.RollFire"))}</button>`
+        : (open && !fireRolled && sel.fireActor ? `<span class="exp-sf-wait-who"><i class="fa-solid fa-hourglass-half" inert></i> ${esc(loc("Camp.ShelterFire.WaitingFor", { name: sel.fireActor.name }))}</span>` : ""),
+      canAddFire ? `<button type="button" class="exp-btn exp-mini" data-action="addSfPart" data-part="fire"><i class="fa-solid fa-plus"></i> ${esc(loc("Camp.ShelterFire.AddShort"))}</button>` : ""
+    ].filter(Boolean).join(" ");
+
+    const wLabel = ctx.weather?.label ?? (ctx.weather?.id ? loc(`Weather.${ctx.weather.id}`) : "");
+    const wMods = [];
+    const shMod = Number(p.shelter?.dcParts?.find?.(x => x.source === "weather")?.value ?? 0);
+    const fiMod = Number(p.fire?.dcParts?.find?.(x => x.source === "weather")?.value ?? 0);
+    if (shMod) wMods.push(`${shMod > 0 ? "+" : ""}${shMod} ${dcWord} ${loc("Camp.ShelterFire.StepShelter")}`);
+    if (fiMod) wMods.push(`${fiMod > 0 ? "+" : ""}${fiMod} ${dcWord} ${loc("Camp.ShelterFire.StepFire")}`);
+    const weatherChip = wLabel
+      ? `<span class="exp-result exp-sf-weather" data-tooltip="${esc(wMods.length ? wMods.join(" · ") : loc("Camp.ShelterFire.WeatherNeutral"))}"><i class="fa-solid fa-cloud-rain" inert></i> ${esc(wLabel)}${wMods.length ? ` (${esc(wMods.join(" · "))})` : ""}</span>`
+      : "";
+    const doneCount = (shRolled ? 1 : 0) + (fireRolled ? 1 : 0);
+    const bothRolled = doneCount === 2;
+    const progressChip = `<span class="exp-result ${bothRolled ? "exp-good" : "exp-pending-pill"}">${esc(loc(bothRolled ? "Camp.ShelterFire.ProgressReady" : "Camp.ShelterFire.ProgressCount", { n: doneCount }))}</span>`;
+    const tools = `${weatherChip}${progressChip}${gm && open
+      ? (bothRolled
+          ? xpBtn({ action: "resolveSf", icon: "fa-solid fa-check-double", label: loc("Camp.ShelterFire.ResolveBtn"), primary: true })
+          : (!pending ? xpBtn({ action: "shelterFire", icon: "fa-solid fa-paper-plane", label: loc("Camp.ShelterFire.SendCardBtn") }) : ""))
+      : ""}`;
+
+    const extraGear = partyGearSummary(party);
+    const extraLine = extraGear.length ? `<div class="exp-sf-extra-gear"><i class="fa-solid fa-backpack" inert></i><span>${esc(loc("Camp.GearSummary", { list: extraGear.join(" · ") }))}</span></div>` : "";
+    const helpNote = (canAssignSh || canAssignFire)
+      ? `<div class="exp-sf-help-note"><i class="fa-solid fa-circle-info" inert></i><span>${esc(loc("Camp.ShelterFire.HelperCostsHint"))}</span></div>`
+      : "";
+
+    const body = `<div class="exp-sf-panel">`
+      + `<div class="exp-sf-step ${shTone}" data-sf-step="shelter">`
+      +   `<div class="exp-sf-step-head">`
+      +     `<span class="exp-sf-step-num">1</span>`
+      +     `<div class="exp-sf-step-title"><strong><i class="fa-solid fa-tent" inert></i> ${esc(loc("Camp.ShelterFire.StepShelter"))}</strong><small>${esc(loc("Camp.ShelterFire.ShelterHint") + shGearHint)}</small></div>`
+      +     shBadge
+      +   `</div>`
+      +   `<div class="exp-sf-step-controls">`
+      +     (canAssignSh ? `<div class="exp-sf-field"><label>${esc(loc("Camp.ShelterFire.LeadLabel"))}</label><select data-sf-actor="shelter">${opts(sel.shelterActor?.id)}</select></div>` : `<span class="exp-sf-who-ro"><strong>${esc(sel.shelterActor?.name ?? "—")}</strong></span>`)
+      +     shHelperCtrl
+      +     `<div class="exp-sf-step-actions">${shActions}</div>`
+      +   `</div>`
+      + `</div>`
+      + `<div class="exp-sf-step ${!shRolled ? "is-next" : (fireRolled ? (fireTotal >= curFireDC ? "is-good" : "is-bad") : "")}" data-sf-step="fire">`
+      +   `<div class="exp-sf-step-head">`
+      +     `<span class="exp-sf-step-num">2</span>`
+      +     `<div class="exp-sf-step-title"><strong><i class="fa-solid fa-fire" inert></i> ${esc(loc("Camp.ShelterFire.StepFire"))}</strong><small class="${shOk === true ? "is-good" : (shOk === false ? "is-warn" : "")}">${esc(fireDepHint)}</small></div>`
+      +     fireBadge
+      +   `</div>`
+      +   `<div class="exp-sf-step-controls">`
+      +     (canAssignFire ? `<div class="exp-sf-field"><label>${esc(loc("Camp.ShelterFire.LeadLabel"))}</label><select data-sf-actor="fire">${opts(sel.fireActor?.id)}</select></div>` : `<span class="exp-sf-who-ro"><strong>${esc(sel.fireActor?.name ?? "—")}</strong></span>`)
+      +     fireHelperCtrl
+      +     tinderSel
+      +     `<div class="exp-sf-step-actions">${fireActions}</div>`
+      +   `</div>`
+      + `</div>`
+      + helpNote
+      + extraLine
+      + `</div>`;
+
+    return xpSection({ icon: "fa-solid fa-tent", title: loc("Camp.ShelterFire.SecTitle"), cls: "exp-sf-section", tools, body });
+  }
 
   #sickWarnHTML(s, open, gm) {
     if (!open) return "";
@@ -463,10 +806,11 @@ export class CampApp extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
-    const top = content.scrollTop;
+    const scroller = () => content.querySelector(".xp-body") ?? content;
+    const top = scroller().scrollTop;
     content.innerHTML = result;
-    content.scrollTop = top;
-    requestAnimationFrame(() => { content.scrollTop = top; });
+    scroller().scrollTop = top;
+    requestAnimationFrame(() => { scroller().scrollTop = top; });
   }
 
   _onRender() {
@@ -480,6 +824,14 @@ export class CampApp extends ApplicationV2 {
       try { await setBrewTarget(sel.dataset.brew, sel.value); } catch (err) { ui.notifications.error(err.message); }
       this.render();
     }));
+    el.querySelectorAll("[data-read-target]").forEach(sel => sel.addEventListener("change", async () => {
+      try { await setReadTarget(sel.dataset.readTarget, sel.value); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    }));
+    el.querySelectorAll("[data-wear-target]").forEach(sel => sel.addEventListener("change", async () => {
+      try { await setWearTarget(sel.dataset.wearTarget, sel.value); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    }));
     el.querySelector("[data-incense]")?.addEventListener("change", async (ev) => {
       try { await setIncense(ev.currentTarget.checked); } catch (err) { ui.notifications.error(err.message); }
       this.render();
@@ -488,6 +840,20 @@ export class CampApp extends ApplicationV2 {
       try { await setMaintainer(sel.dataset.maint, sel.value || null); } catch (err) { ui.notifications.error(err.message); }
       this.render();
     }));
+    el.querySelectorAll("[data-sf-actor]").forEach(sel => sel.addEventListener("change", async () => {
+      const patch = sel.dataset.sfActor === "fire" ? { fireActorId: sel.value || null } : { shelterActorId: sel.value || null };
+      try { await setShelterPlan(patch); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    }));
+    el.querySelectorAll("[data-sf-helper]").forEach(sel => sel.addEventListener("change", async () => {
+      const patch = sel.dataset.sfHelper === "fire" ? { fireHelperId: sel.value || null } : { shelterHelperId: sel.value || null };
+      try { await setShelterPlan(patch); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    }));
+    el.querySelector("[data-sf-tinder]")?.addEventListener("change", async (ev) => {
+      try { await setShelterPlan({ extraTinderboxes: Number(ev.currentTarget.value) || 0 }); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    });
     el.querySelectorAll("[data-watch]").forEach(sel => sel.addEventListener("change", async () => {
       try { await setWatch(sel.dataset.watch, sel.value === "" ? null : Number(sel.value)); } catch (err) { ui.notifications.error(err.message); }
       this.render();

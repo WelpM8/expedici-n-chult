@@ -311,7 +311,7 @@ const DMG_ES = {
 };
 
 /** Datos de ítem Foundry dnd5e 6.1+ para un ingrediente de Medica Plantarum. */
-export function mpIngredientItemData(ingId, qty = 1) {
+export function mpIngredientItemData(ingId, qty = 1, { identified = true } = {}) {
   const spec = MP_ING_BY_ID[ingId];
   if (!spec) return null;
   const biomesText = Object.entries(spec.biomes ?? {})
@@ -326,6 +326,11 @@ export function mpIngredientItemData(ingId, qty = 1) {
     img: spec.img,
     system: {
       quantity: qty,
+      identified: Boolean(identified),
+      unidentified: {
+        name: "Espécimen botánico sin identificar",
+        description: "<p>Una muestra vegetal desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.</p>"
+      },
       weight: { value: 0.1, units: "lb" },
       price: { value: 1, denomination: "gp" },
       description: {
@@ -372,7 +377,7 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     changes: [
       aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1"),
-      aeChange("flags.automated-conditions-5e.check.advantage.int", "override", "1"),
+      aeChange("flags.ac5e.advantage.ability.check.int", "override", "1"),
       aeChange("flags.midi-qol.advantage.tool.tinker", "override", "1")
     ]
   },
@@ -403,10 +408,10 @@ const MP_EFFECT_SPECS = {
   mpHeroism: {
     sec: 3600,
     changes: [
-      aeChange("system.bonuses.mwak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.rwak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.msak.attack", "add", "+1d4"),
-      aeChange("system.bonuses.rsak.attack", "add", "+1d4"),
+      aeChange("system.rolls.attack.mwak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.rwak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.msak.bonus", "add", "+1d4"),
+      aeChange("system.rolls.attack.rsak.bonus", "add", "+1d4"),
       aeChange("system.bonuses.abilities.save", "add", "+1d4")
     ]
   },
@@ -423,10 +428,10 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     flags: { [MODULE_ID]: { hmLuckyCatOnEnd: true } },
     changes: [
-      aeChange("system.bonuses.mwak.attack", "add", "+3"),
-      aeChange("system.bonuses.rwak.attack", "add", "+3"),
-      aeChange("system.bonuses.msak.attack", "add", "+3"),
-      aeChange("system.bonuses.rsak.attack", "add", "+3"),
+      aeChange("system.rolls.attack.mwak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.rwak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.msak.bonus", "add", "+3"),
+      aeChange("system.rolls.attack.rsak.bonus", "add", "+3"),
       aeChange("system.bonuses.abilities.check", "add", "+3"),
       aeChange("system.bonuses.abilities.save", "add", "+3")
     ]

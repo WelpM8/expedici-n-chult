@@ -32,7 +32,36 @@ export const EVENTS = Object.freeze({
   mirage: { icon: "fa-solid fa-eye-low-vision", tone: "amber", weight: 2, when: (w) => w.sky === "clear" && has(HOT, w.temp) && has(["coast", "grassland", "wasteland", "mountain"], w.zone) },
   starryNight: { icon: "fa-solid fa-star", tone: "jade", weight: 3, when: (w) => w.sky === "clear" },
   rainbow: { icon: "fa-solid fa-rainbow", tone: "jade", weight: 1, when: (w) => w.sky === "light" },
-  eerieCalm: { icon: "fa-solid fa-wind", tone: "amber", weight: 1, when: (w) => has(["clear", "light"], w.sky) && (w.temp ?? "humid") === "humid" }
+  eerieCalm: { icon: "fa-solid fa-wind", tone: "amber", weight: 1, when: (w) => has(["clear", "light"], w.sky) && (w.temp ?? "humid") === "humid" },
+  jungleBloom: { icon: "fa-solid fa-seedling", tone: "jade", weight: 2, when: (w) => has(["clear", "light"], w.sky) && has(JUNGLE, w.zone) },
+  tradeWind: { icon: "fa-solid fa-wind", tone: "jade", weight: 3, when: (w) => has(["clear", "light"], w.sky) && has(["coast", "ocean", "grassland"], w.zone) },
+  squall: { icon: "fa-solid fa-water", tone: "coral", weight: 3, when: (w) => has(WET, w.sky) && has(["coast", "ocean"], w.zone) },
+  bioluminescence: { icon: "fa-solid fa-sparkles", tone: "jade", weight: 2, when: (w) => has(["clear", "light"], w.sky) && has(["deepJungle", "swamp", "river"], w.zone) },
+  dryLightning: { icon: "fa-solid fa-bolt", tone: "amber", weight: 2, when: (w) => w.sky === "clear" && has(HOT, w.temp) && has(["wasteland", "grassland", "mountain"], w.zone) },
+  sulfurRain: { icon: "fa-solid fa-cloud-rain", tone: "amber", weight: 2, when: (w) => has(RAIN, w.sky) && has(["mountain", "wasteland"], w.zone) },
+  coolBreeze: { icon: "fa-solid fa-wind", tone: "jade", weight: 2, when: (w) => has(["clear", "light"], w.sky) && w.temp === "hot" && has([...JUNGLE, "hill", "coast"], w.zone) },
+  acidMist: { icon: "fa-solid fa-skull-crossbones", tone: "coral", weight: 2, when: (w) => !!w.fog && has(["mountain", "wasteland", "ruins"], w.zone) },
+  heavyDew: { icon: "fa-solid fa-droplet", tone: "jade", weight: 2, when: (w) => w.sky === "clear" && (w.temp ?? "humid") === "humid" && has([...JUNGLE, "grassland", "swamp"], w.zone) },
+  heatwave: { icon: "fa-solid fa-temperature-arrow-up", tone: "coral", weight: 2, when: (w) => w.sky === "clear" && w.temp === "scorching" },
+  denseFog: { icon: "fa-solid fa-smog", tone: "coral", weight: 2, when: (w) => !!w.fog && has([...JUNGLE, "swamp", "river", "ruins"], w.zone) },
+  lightningSquall: { icon: "fa-solid fa-bolt-lightning", tone: "coral", weight: 2, when: (w) => w.sky === "storm" && has([...JUNGLE, "mountain", "coast", "ocean", "hill"], w.zone) },
+  emberRain: { icon: "fa-solid fa-fire-flame-curved", tone: "coral", weight: 2, when: (w) => has(["clear", "light"], w.sky) && has(HOT, w.temp) && has(["mountain", "wasteland", "ruins"], w.zone) },
+  scirocco: { icon: "fa-solid fa-wind", tone: "coral", weight: 2, when: (w) => w.sky === "clear" && has(HOT, w.temp) && (w.streak?.kind ?? w.streak) === "drought" },
+  bloodSwarm: { icon: "fa-solid fa-bugs", tone: "coral", weight: 2, when: (w) => has(RAIN, w.sky) && has(["deepJungle", "swamp"], w.zone) },
+  deluge: { icon: "fa-solid fa-cloud-showers-water", tone: "coral", weight: 2, when: (w) => w.sky === "storm" && (w.streak?.kind ?? w.streak) === "flooding" },
+  feverSpore: { icon: "fa-solid fa-lungs-virus", tone: "coral", weight: 2, when: (w) => has(RAIN, w.sky) && has(["deepJungle", "ruins", "swamp"], w.zone) },
+  sinkholeRain: { icon: "fa-solid fa-person-falling-burst", tone: "coral", weight: 1, when: (w) => has(WET, w.sky) && has([...JUNGLE, "hill", "ruins", "mountain"], w.zone) },
+  deadCalmHeat: { icon: "fa-solid fa-temperature-full", tone: "amber", weight: 2, when: (w) => w.sky === "clear" && has(HOT, w.temp) && has([...JUNGLE, "swamp", "lake"], w.zone) },
+  locustStorm: { icon: "fa-solid fa-locust", tone: "coral", weight: 2, when: (w) => has(["clear", "light", "heavy"], w.sky) && has(HOT, w.temp) && has([...JUNGLE, "grassland", "swamp", "hill"], w.zone) },
+  dryWell: { icon: "fa-solid fa-droplet-slash", tone: "coral", weight: 2, when: (w) => w.sky === "clear" && w.temp === "scorching" },
+  whiteoutHeat: { icon: "fa-solid fa-smog", tone: "amber", weight: 2, when: (w) => has(HOT, w.temp) && (!!w.fog || w.sky === "light") && has([...JUNGLE, "swamp", "river", "lake"], w.zone) },
+  famineBlight: { icon: "fa-solid fa-wheat-awn-circle-exclamation", tone: "coral", weight: 2, when: (w) => has([...RAIN, "storm"], w.sky) && has([...JUNGLE, "swamp", "grassland", "hill"], w.zone) },
+  magneticSquall: { icon: "fa-solid fa-bolt-lightning", tone: "coral", weight: 1, when: (w) => w.sky === "storm" && has([...JUNGLE, "mountain", "ruins", "coast", "ocean"], w.zone) },
+  leechMonsoon: { icon: "fa-solid fa-biohazard", tone: "coral", weight: 2, when: (w) => has(WET, w.sky) && has(["swamp", "river", "lake", "deepJungle"], w.zone) },
+  swampTide: { icon: "fa-solid fa-water", tone: "coral", weight: 2, when: (w) => has(WET, w.sky) && has(["swamp", "coast", "river", "lake"], w.zone) },
+  stiflingNight: { icon: "fa-solid fa-temperature-arrow-up", tone: "amber", weight: 2, when: (w) => has(HOT, w.temp) && has(["clear", "light"], w.sky) },
+  blackMold: { icon: "fa-solid fa-virus", tone: "coral", weight: 2, when: (w) => has(["light", "heavy", "storm"], w.sky) && has([...JUNGLE, "swamp", "ruins"], w.zone) },
+  ashSquall: { icon: "fa-solid fa-volcano", tone: "coral", weight: 1, when: (w) => has(["storm", "heavy"], w.sky) && has(["mountain", "wasteland", "ruins", "deepJungle"], w.zone) }
 });
 
 export const WEATHER_EVENTS = Object.freeze(Object.keys(EVENTS));
@@ -56,15 +85,35 @@ export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid
 }
 
 /** Sucesos que tapan la vista (calima): orientación y caza +2, vigías −5 de día. */
-export const HAZE_EVENTS = Object.freeze(["volcanicAsh", "steamHaze", "wildfire"]);
+export const HAZE_EVENTS = Object.freeze(["volcanicAsh", "steamHaze", "wildfire", "emberRain", "ashSquall"]);
 /** Sucesos con humo o ceniza: a ritmo rápido, salvación de Constitución o cansancio. */
-export const SMOKE_EVENTS = Object.freeze(["volcanicAsh", "wildfire"]);
+export const SMOKE_EVENTS = Object.freeze(["volcanicAsh", "wildfire", "emberRain", "ashSquall"]);
 /** Sucesos que embarran el camino: a pie, −1 hex salvo Supervivencia del orientador. */
-export const SLOG_EVENTS = Object.freeze(["monsoon", "flashFlood", "mudslide"]);
+export const SLOG_EVENTS = Object.freeze(["monsoon", "flashFlood", "mudslide", "lightningSquall", "deluge", "sinkholeRain", "magneticSquall", "leechMonsoon", "swampTide"]);
 /** CD de Supervivencia para no perder el hex en el barro (+2 en Picadora de carne). */
 export const SLOG_DC = 13;
 /** CD del árbol caído (Destreza) y su daño. */
 export const TREEFALL = Object.freeze({ dc: 13, damage: "2d10", type: "bludgeoning" });
+/** Cueva o ruina seca: prueba de Supervivencia/Percepción para bajar −3 CD a refugio y fuego. */
+export const DRY_CAVE = Object.freeze({ dc: 12, bonus: -3 });
+/** Remolino en el río (solo en canoa con crecida): Atletismo/Destreza o perder 1d4 de raciones o agua. */
+export const WHIRLPOOL = Object.freeze({ dc: 13, loss: "1d4" });
+/** Colmena alterada (jungla con enjambre de insectos): salvación de CON o 2d6 de veneno (mitad si supera). */
+export const BEE_HIVE = Object.freeze({ dc: 12, damage: "2d6", type: "poison" });
+/** Fruta caída tras tormenta o floración: Supervivencia para ganar +1d4 días de raciones. */
+export const WINDFALL_FRUIT = Object.freeze({ dc: 11, bonus: "1d4" });
+/** Rayo en chubasco eléctrico: salvación de Destreza (prioriza armadura metálica) o 2d8 relámpago. */
+export const LIGHTNING_STRIKE = Object.freeze({ dc: 14, damage: "2d8", type: "lightning" });
+/** Pérdida de pista en niebla espesa: Supervivencia o Percepción. */
+export const LOST_IN_FOG = Object.freeze({ dc: 14 });
+/** Asegurar el campamento ante viento hirviente: Supervivencia o Atletismo o perder 1d4 de agua. */
+export const SECURE_CAMP = Object.freeze({ dc: 13, loss: "1d4" });
+/** Pesadillas por esporas febriles: salvación de Sabiduría durante la guardia. */
+export const SPORE_NIGHTMARE = Object.freeze({ dc: 13 });
+/** Plaga de langostas: Supervivencia CD 13 para proteger víveres o devoran 4d8 + 10 lb de comida. */
+export const LOCUST_PLAGUE = Object.freeze({ dc: 13, loss: "4d8+10" });
+/** Evaporación extrema: Supervivencia CD 14 para sellar/sombrear odres o se pierden 4d8 + 10 gal de agua. */
+export const DRY_WELL = Object.freeze({ dc: 14, loss: "4d8+10" });
 
 /** Racha del clima como texto (`"flooding"`, `"drought"`) o null. */
 const streakOf = (w) => (typeof w?.streak === "string" ? w.streak : w?.streak?.kind) ?? null;
@@ -74,30 +123,67 @@ const streakOf = (w) => (typeof w?.streak === "string" ? w.streak : w?.streak?.k
  * (etiqueta `DC.Mod.<key>`).
  */
 export function weatherMods(w = {}, rules = {}) {
-  const out = { nav: [], hunt: [], water: [], fish: [], watchDay: 0, watchNight: 0, slog: false, canoeHex: 0, smoke: false, rainRaw: false,
+  const out = { nav: [], hunt: [], forage: [], water: [], fish: [], explore: [], watchDay: 0, watchNight: 0, slog: false, canoeHex: 0, smoke: false, rainRaw: false,
     extraWater: 0, supper: [], malariaAnywhere: false, herb: 0, card: null, stormTomorrow: false, haze: false };
   if (rules?.extras?.weatherEffects === false || !w) return out;
   const ev = w.event ?? null;
   const add = (list, key, value) => out[list].push({ key, value });
-  if (HAZE_EVENTS.includes(ev)) { out.haze = true; add("nav", "haze", 2); add("hunt", "haze", 2); out.watchDay = -5; }
+  if (HAZE_EVENTS.includes(ev)) {
+    out.haze = true;
+    add("nav", "haze", 2);
+    // En un incendio, los animales huyen: no se suma la penalización de calima a caza para no anular `flee`.
+    if (ev !== "wildfire") add("hunt", "haze", 2);
+    out.watchDay -= 5;
+  }
   if (SMOKE_EVENTS.includes(ev)) out.smoke = true;
   if (ev === "volcanicAsh") out.rainRaw = true;
   if (ev === "wildfire") add("hunt", "flee", -2);
   if (ev === "mirage") { add("nav", "mirage", 2); add("water", "mirage", 2); }
   if (SLOG_EVENTS.includes(ev)) out.slog = true;
-  if (ev === "flashFlood") { out.canoeHex = 1; out.supper.push({ kind: "leeches", who: "foot" }); }
+  if (ev === "flashFlood") { out.canoeHex += 1; out.supper.push({ kind: "leeches", who: "foot" }); }
   if (ev === "spores") { out.supper.push({ kind: "fungal", who: "all" }); out.herb -= 2; }
   if (ev === "miasma") out.supper.push({ kind: "mist", who: "all" });
   if (ev === "insects") out.malariaAnywhere = true;
   if (ev === "oppressiveHeat") out.extraWater += 1;
-  if (ev === "starryNight") out.watchNight = 5;
+  if (ev === "starryNight") out.watchNight += 5;
   if (ev === "treefall" || ev === "rainbow") out.card = ev;
   if (ev === "eerieCalm") out.stormTomorrow = true;
+  if (ev === "jungleBloom") { add("forage", "jungleBloom", -2); out.herb -= 2; }
+  if (ev === "tradeWind") { out.extraWater -= 1; out.watchDay += 2; out.canoeHex += 1; }
+  if (ev === "squall") { add("fish", "squall", 3); add("nav", "squall", 2); out.watchDay -= 5; }
+  if (ev === "bioluminescence") { out.watchNight += 3; add("explore", "bioluminescence", -2); }
+  if (ev === "dryLightning") { out.watchNight += 2; add("explore", "dryLightning", 2); }
+  if (ev === "sulfurRain") { out.rainRaw = true; add("forage", "sulfurRain", 2); out.supper.push({ kind: "bloodRot", who: "foot" }); }
+  if (ev === "coolBreeze") { out.extraWater -= 1; out.watchDay += 2; }
+  if (ev === "acidMist") { out.rainRaw = true; add("nav", "acidMist", 2); out.watchDay -= 5; out.supper.push({ kind: "blinding", who: "all" }); }
+  if (ev === "heavyDew") { add("water", "heavyDew", -2); add("forage", "heavyDew", -1); }
+  if (ev === "heatwave") { out.extraWater += 2; add("explore", "heatwave", 2); add("forage", "heatwave", 2); }
+  if (ev === "denseFog") { out.haze = true; add("nav", "denseFog", 4); add("hunt", "denseFog", 3); out.watchDay -= 5; out.supper.push({ kind: "cackleFever", who: "all" }); }
+  if (ev === "lightningSquall") { add("nav", "lightningSquall", 2); out.watchDay -= 5; }
+  if (ev === "emberRain") { out.rainRaw = true; }
+  if (ev === "scirocco") { out.extraWater += 1; add("forage", "scirocco", 2); add("water", "scirocco", 2); }
+  if (ev === "bloodSwarm") { out.malariaAnywhere = true; out.supper.push({ kind: "leeches", who: "all" }, { kind: "dengue", who: "all" }); out.watchDay -= 2; }
+  if (ev === "deluge") { out.canoeHex += 1; add("nav", "deluge", 3); add("fish", "deluge", 3); }
+  if (ev === "feverSpore") { out.supper.push({ kind: "fungal", who: "all" }, { kind: "greenRot", who: "all" }); out.herb -= 2; out.watchNight -= 3; }
+  if (ev === "sinkholeRain") { add("explore", "sinkholeRain", 2); out.supper.push({ kind: "jungleScab", who: "foot" }); }
+  if (ev === "deadCalmHeat") { out.extraWater += 1; out.watchDay -= 2; out.stormTomorrow = true; }
+  if (ev === "locustStorm") { out.haze = true; add("nav", "locustStorm", 2); add("forage", "locustStorm", 4); add("hunt", "locustStorm", 3); out.watchDay -= 5; out.extraWater += 1; out.supper.push({ kind: "flyPox", who: "all" }); }
+  if (ev === "dryWell") { out.extraWater += 3; add("water", "dryWell", 4); add("forage", "dryWell", 3); add("nav", "dryWell", 2); }
+  if (ev === "whiteoutHeat") { out.haze = true; add("nav", "whiteoutHeat", 3); out.extraWater += 2; out.watchDay -= 5; out.supper.push({ kind: "redSlough", who: "all" }); }
+  if (ev === "famineBlight") { add("forage", "famineBlight", 4); add("hunt", "famineBlight", 2); out.supper.push({ kind: "fungal", who: "all" }, { kind: "boneAche", who: "all" }); }
+  if (ev === "magneticSquall") { add("nav", "magneticSquall", 5); out.watchDay -= 5; out.watchNight -= 5; }
+  if (ev === "leechMonsoon") { out.malariaAnywhere = true; add("water", "leechMonsoon", 2); add("forage", "leechMonsoon", 2); out.supper.push({ kind: "leeches", who: "all" }, { kind: "dengue", who: "all" }); }
+  if (ev === "swampTide") { add("nav", "swampTide", 2); add("water", "swampTide", 2); out.canoeHex += 1; out.supper.push({ kind: "leeches", who: "all" }, { kind: "swampMadness", who: "all" }, { kind: "riverBlind", who: "foot" }); }
+  if (ev === "stiflingNight") { out.extraWater += 2; out.watchNight -= 3; out.malariaAnywhere = true; out.supper.push({ kind: "venomFever", who: "all" }); }
+  if (ev === "blackMold") { add("forage", "blackMold", 2); out.herb -= 2; out.supper.push({ kind: "fungal", who: "all" }, { kind: "greenRot", who: "all" }); }
+  if (ev === "ashSquall") { out.rainRaw = true; add("nav", "ashSquall", 4); add("hunt", "ashSquall", 3); out.watchDay -= 5; out.extraWater += 1; out.supper.push({ kind: "ashLung", who: "all" }); }
   if (w.after === "stars") add("nav", "stars", -2);
   if (w.after === "storm") add("hunt", "afterStorm", -2);
+  if (w.after === "heavy") { add("fish", "afterHeavy", 2); add("hunt", "afterHeavy", -2); }
   const streak = streakOf(w);
   if (streak === "flooding") { add("water", "flooding", -2); add("fish", "flooding", 2); }
   if (streak === "drought") { add("water", "drought", 2); out.extraWater += 1; }
+  out.extraWater = Math.min(5, Math.max(-1, out.extraWater));
   return out;
 }
 
@@ -106,6 +192,26 @@ export function weatherMods(w = {}, rules = {}) {
  * Supervivencia del orientador (`total`) no llega a `dc`. Sin hexes no hay barro que tirar.
  * @returns {{hexes: number, slog: {dc: number, total: number|null, ok: boolean}|null, current?: number}}
  */
+/** Mini-escenas / botones interactivos del DJ aplicables al clima actual. */
+export function weatherHazardKeys(w = {}, rules = {}, { means = "foot" } = {}) {
+  if (rules?.extras?.weatherEffects === false || !w) return [];
+  const keys = [];
+  const ev = w.event ?? null;
+  if (ev === "treefall" || ev === "rainbow") keys.push(ev);
+  if (has(WET, w.sky) && has(["mountain", "ruins"], w.zone)) keys.push("dryCave");
+  if ((ev === "flashFlood" || ev === "deluge") && means === "canoe") keys.push("whirlpool");
+  if (ev === "insects" && has(JUNGLE, w.zone)) keys.push("beeHive");
+  if (ev === "sulfurRain" || ev === "acidMist" || ev === "emberRain" || ev === "deluge" || ev === "sinkholeRain" || ev === "magneticSquall" || ev === "leechMonsoon" || ev === "swampTide" || ev === "blackMold" || ev === "ashSquall" || streakOf(w) === "flooding") keys.push("gearWear");
+  if (w.after === "storm" || ev === "jungleBloom") keys.push("windfallFruit");
+  if (ev === "lightningSquall") keys.push("lightningStrike");
+  if (ev === "denseFog") keys.push("lostInFog");
+  if (ev === "scirocco") keys.push("secureCamp");
+  if (ev === "feverSpore") keys.push("sporeNightmare");
+  if (ev === "locustStorm") keys.push("locustPlague");
+  if (ev === "dryWell") keys.push("dryWell");
+  return keys;
+}
+
 export function weatherDistance(hexes, { means = "foot", mods = {}, total = null, dc = SLOG_DC } = {}) {
   const n = Math.max(0, Number(hexes) || 0);
   if (means === "canoe") return mods.canoeHex ? { hexes: n + mods.canoeHex, slog: null, current: mods.canoeHex } : { hexes: n, slog: null };

@@ -8,6 +8,7 @@ import { managedMessage, messageMode } from "./compat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hexData, hexKey, moveTokenTo, neighbor, partyOffset, setTravelFlags } from "./toa.mjs";
 import { zoneOfHex } from "./zones.mjs";
+import { hasObsidianCompass } from "./data/shelter-gear.mjs";
 
 /** Claves de la brújula en el orden del 1d6: N, NE, SE, S, SO, NO. */
 export const DIRECTIONS = Object.freeze(["N", "NE", "SE", "S", "SW", "NW"]);
@@ -87,9 +88,11 @@ export async function rollNavigation({ navigator, zone, pace = "normal", weather
     total += p;
     potionBonus = { key: explorerPotion.key, formula: explorerPotion.die, total: p };
   }
+  const compassBonus = hasObsidianCompass(navigator) ? 2 : 0;
+  if (compassBonus) total += compassBonus;
   const success = total >= info.dc;
   await setTravelFlags({ lost: !success });
-  return { dc: info.dc, total, success, roll, disadvantage, parts: info.parts, help: helped, potion: potionBonus };
+  return { dc: info.dc, total, success, roll, disadvantage, parts: info.parts, help: helped, potion: potionBonus, compass: compassBonus };
 }
 
 /**

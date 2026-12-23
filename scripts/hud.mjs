@@ -175,7 +175,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   const lost = !!travelFlags().lost;
   const tile = (o) => stockTile({ ...o, link: gm });
   const folded = !!hudCardState().collapsed;
-  const tools = (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
+  const tools = xpIconBtn({ action: "toggleMarch", icon: "fa-solid fa-person-hiking", tip: loc("Hud.ToggleMarch") })
+    + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>`;
   const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}">`
     + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>· ${esc(phaseWhat(s))}</span>${pipsHTML(s)}</div>`
@@ -329,6 +330,7 @@ function wireCard(el) {
     await saveCard({ collapsed: !hudCardState().collapsed, autoFolded: false });
     mountHudCard();
   });
+  el.querySelector('[data-action="toggleMarch"]')?.addEventListener("click", () => globalThis.ExpedicionChult?.toggleMarch?.());
   el.querySelector('[data-action="openPanel"]')?.addEventListener("click", () => globalThis.ExpedicionChult?.open?.());
   el.querySelectorAll(".exp-hud-herb[data-herb-actor]").forEach(h => h.addEventListener("click", (ev) => {
     ev.stopPropagation();
@@ -339,7 +341,7 @@ function wireCard(el) {
     if (!a) return;
     // Mayúsculas + clic: selecciona su ficha en el mapa (si la tiene); clic: abre su hoja.
     if (ev.shiftKey) { selectActorToken(a); return; }
-    if (a.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.(true);
+    if (a.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.({ force: true });
   }));
   // Accesos del DJ: botones del momento (los ejecuta el Panel) y casillas que abren el Panel en su pestaña.
   const go = async (t) => {

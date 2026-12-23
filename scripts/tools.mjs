@@ -9,7 +9,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { defaultState, getState, log, replaceState, updateState } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
-import { DISEASES, applyDisease, cureDisease, diseaseStage, diseasesOf, isTreated, setDiseaseStage } from "./diseases.mjs";
+import { DISEASES, applyDisease, cureDisease, diseaseStage, diseasesOf, incubatingOf, isTreated, setDiseaseStage } from "./diseases.mjs";
 import { isAuthority } from "./socket.mjs";
 import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTravelFlags, travelFlags } from "./toa.mjs";
 import { syncDeathCurse } from "./days.mjs";
@@ -36,7 +36,8 @@ export async function snapshot(reason = "") {
     at: Date.now(), reason, day: getDay(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
     hex: off ? hexKey(off) : null,
     marks: Object.fromEntries(members().map(a => [a.id, Object.fromEntries(MARK_FLAGS.map(k => [k, a.getFlag(MODULE_ID, k) ?? null]))])),
-    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key) })))
+    diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key) }))),
+    incubating: members().flatMap(a => incubatingOf(a).map(({ key, day }) => ({ actorId: a.id, key, day })))
   };
   await setSetting("snapshot", snap);
   return snap;
@@ -57,6 +58,10 @@ export async function restoreSnapshot() {
     const a = game.actors.get(actorId);
     // Sin volver a dar el cansancio (ya está en la hoja) ni a incubar: tal como estaba, en su fase.
     if (a && !diseasesOf(a).includes(key)) await applyDisease(a, key, { exhaustion: false, quiet: true, stage: stage || 1, incubate: false });
+  }
+  for (const { actorId, key, day } of snap.incubating ?? []) {
+    const a = game.actors.get(actorId);
+    if (a && !diseasesOf(a).includes(key) && Number(day) > 0) await a.setFlag(MODULE_ID, `incubating.${key}`, Number(day));
   }
   await setTravelFlags({ lost: !!snap.lost });
   if (snap.hex) await moveTokenTo(keyToOffset(snap.hex));
@@ -79,7 +84,12 @@ export async function clearHistory(parts = {}) {
   if (!Object.values(want).some(Boolean)) return want;
   await snapshot("clear");
   // Primero lo que deja rastro en el registro; el registro y el día, al final.
-  if (want.diseases) for (const a of members()) for (const key of diseasesOf(a)) await cureDisease(a, key);
+  if (want.diseases) {
+    for (const a of members()) {
+      for (const key of diseasesOf(a)) await cureDisease(a, key);
+      if (a.getFlag?.(MODULE_ID, "incubating")) await a.unsetFlag?.(MODULE_ID, "incubating");
+    }
+  }
   if (want.marks) for (const a of members()) await a.update(Object.fromEntries(MARK_FLAGS.map(k => [`flags.${MODULE_ID}.${k}`, k === "daysUnfed" ? 0 : false])));
   if (want.reserve) await setReserve({});
   if (want.trail) await clearTrails();
@@ -193,4 +203,24 @@ export async function applyCare(changes = []) {
   }
   if (changed) await log("disease", loc("Log.careEdited", { n: changed }));
   return changed;
+}
+
+/** Limpia todas las enfermedades activas y en incubación de todo el grupo (guarda antes una copia). */
+export async function clearAllDiseases() {
+  requireGM();
+  await snapshot("clearDiseases");
+  let cured = 0;
+  let clearedIncubating = 0;
+  for (const a of members()) {
+    for (const key of diseasesOf(a)) {
+      if (await cureDisease(a, key)) cured += 1;
+    }
+    const incub = incubatingOf(a);
+    if (incub.length || a.getFlag?.(MODULE_ID, "incubating")) {
+      await a.unsetFlag?.(MODULE_ID, "incubating");
+      clearedIncubating += incub.length || 1;
+    }
+  }
+  await log("tools", loc("Tools.ClearDiseasesDone", { cured, incubating: clearedIncubating }));
+  return { cured, clearedIncubating };
 }

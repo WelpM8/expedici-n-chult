@@ -289,7 +289,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   spellbane: {
     seconds: 6 * H,
-    changes: () => [aeChange("flags.ac5e.advantage.saves.magic", "override", "1")]
+    changes: () => [aeChange("flags.ac5e.advantage.save.all", "override", "isSpell || item?.type === 'spell'")]
   },
   aadarna: { seconds: 1 * H, changes: () => [] },
 
@@ -334,11 +334,11 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   // ── A Botanical Guide to Barovia (efectos automatizados) ──
   screamvine: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.ac5e.advantage.saves.disease", "override", "1")]
+    changes: () => [aeChange("flags.ac5e.advantage.save.con", "override", "/disease|enferm/i.test(activity?.name ?? item?.name ?? '')")]
   },
   woodcress: {
     seconds: 2 * H,
-    changes: () => [aeChange("flags.ac5e.disadvantage.saves.charmed", "override", "1")]
+    changes: () => [aeChange("flags.ac5e.disadvantage.save.wis", "override", "/charm|hechiz/i.test(activity?.name ?? item?.name ?? '')")]
   },
   daydreamerPeony: { seconds: 1 * M, changes: () => [] },
 

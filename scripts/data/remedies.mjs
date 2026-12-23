@@ -20,7 +20,19 @@ export const REMEDIES = Object.freeze({
   // Las tres del libro.
   shivering: { key: "gingerTonic", img: "icons/svg/heal.svg", type: "potion", price: 10 },
   leeches: { key: "saltGargle", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 5 },
-  mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 }
+  mist: { key: "blueLotusTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 },
+  // Las 11 nuevas de Chult.
+  bloodRot: { key: "cauterizingSalve", img: "icons/svg/blood.svg", type: "trinket", price: 15 },
+  cackleFever: { key: "valerianDraught", img: "icons/svg/daze.svg", type: "potion", price: 15 },
+  boneAche: { key: "willowPoultice", img: "icons/consumables/plants/leaf-herb-green.webp", type: "trinket", price: 10 },
+  greenRot: { key: "ashVinePaste", img: "icons/commodities/materials/liquid-green.webp", type: "trinket", price: 15 },
+  dengue: { key: "papayaLeafTea", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "potion", price: 10 },
+  venomFever: { key: "bezoarInfusion", img: "icons/consumables/potions/potion-flask-corked-green.webp", type: "potion", price: 20 },
+  jungleScab: { key: "neemTarOil", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
+  riverBlind: { key: "chamomileWash", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 15 },
+  ashLung: { key: "honeyMintSyrup", img: "icons/svg/regen.svg", type: "potion", price: 15 },
+  redSlough: { key: "dragonBloodTonic", img: "icons/svg/heal.svg", type: "potion", price: 25 },
+  swampMadness: { key: "sageClarityBrew", img: "icons/consumables/potions/potion-bottle-corked-blue.webp", type: "potion", price: 15 }
 });
 
 /** Enfermedad que trata un objeto (por su bandera), o null. */
@@ -39,7 +51,7 @@ export function remedyItemData(disease, qty = 1) {
     img: r.img,
     system: {
       type: { value: r.type },
-      rarity: "common",
+      rarity: r.rarity ?? (r.price >= 20 ? "rare" : r.price >= 10 ? "uncommon" : "common"),
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
       price: { value: r.price, denomination: "gp" },

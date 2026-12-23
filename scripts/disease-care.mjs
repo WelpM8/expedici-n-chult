@@ -5,7 +5,7 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { DISEASES, diseaseStage, diseasesOf, setDiseaseStage } from "./diseases.mjs";
+import { DISEASES, diseaseStage, diseasesOf, incubatingOf, setDiseaseStage } from "./diseases.mjs";
 import { MAX_STAGE, isFixedStage } from "./data/diseases.mjs";
 import { REMEDIES, REMEDY_ACTIVITY_ID, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { isTreated, saveContext, saveSpec } from "./saves.mjs";
@@ -19,10 +19,11 @@ export { REMEDY_ACTIVITY_ID, hgCare };
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const effectOf = (actor, key) => actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.disease === key) ?? null;
 
-/** Enfermedades de un actor, como las muestra la clínica de HG. */
+/** Enfermedades de un actor, como las muestra la clínica de HG (las que incuban solo para el DJ). */
 export function afflictionsFor(actor) {
   const ctx = saveContext();
-  return diseasesOf(actor).map(key => {
+  const activeKeys = diseasesOf(actor);
+  const out = activeKeys.map(key => {
     const staged = !!DISEASES[key].staged;
     const stage = staged ? diseaseStage(actor, key) : 0;
     const dc = saveSpec(DISEASES[key].cure, actor, ctx)?.dc ?? (Number(ctx.rules?.saves?.[key]) || 10);
@@ -38,6 +39,30 @@ export function afflictionsFor(actor) {
       remedy: !!actor.getFlag?.(MODULE_ID, `remedy.${key}`)
     };
   });
+  if (globalThis.game?.user?.isGM) {
+    const today = getDay();
+    for (const { key, day } of incubatingOf(actor)) {
+      if (activeKeys.includes(key) || !DISEASES[key]) continue;
+      const dc = saveSpec(DISEASES[key].cure, actor, ctx)?.dc ?? (Number(ctx.rules?.saves?.[key]) || 10);
+      const daysLeft = Math.max(0, day - today);
+      out.push({
+        key: `incubating:${key}`,
+        name: loc(`Save.${key}`),
+        img: DISEASES[key].img,
+        stage: 0, maxStage: 0,
+        dc,
+        since: null,
+        incubating: true,
+        gmOnly: true,
+        onsetDay: day,
+        daysLeft,
+        summary: esc(loc("Disease.IncubatingClinicSummary", { day, days: daysLeft })),
+        treated: false,
+        remedy: false
+      });
+    }
+  }
+  return out;
 }
 
 /**

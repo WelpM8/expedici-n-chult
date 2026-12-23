@@ -80,6 +80,8 @@ export class MarchApp extends ApplicationV2 {
       chips.push(`<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${expSpec.key}.Desc`))}"><i class="fa-solid fa-flask"></i> ${esc(loc(`Potion.${expSpec.key}.Short`))}</span>`);
     }
     const watchSpec = potionSpec(pots.watcher?.key);
+    const accSpec = potionSpec(pots.acclimate?.key);
+    if (accSpec) chips.push(`<span class="exp-chip exp-good" title="${esc(loc(`Potion.${accSpec.key}.Desc`))}"><i class="fa-solid fa-temperature-low" inert></i> ${esc(loc(`Potion.${accSpec.key}.Short`))}</span>`);
     if (watchSpec) {
       chips.push(`<span class="exp-result exp-good" data-tooltip="${esc(loc(`Potion.${watchSpec.key}.Desc`))}"><i class="fa-solid fa-eye"></i> ${esc(loc(`Potion.${watchSpec.key}.Short`))}</span>`);
     }
@@ -91,7 +93,7 @@ export class MarchApp extends ApplicationV2 {
     const rows = [];
     for (const actor of members()) {
       if (!gm && !actor.isOwner) continue;
-      for (const p of potionItemsOf(actor, ["explorer", "watcher"])) {
+      for (const p of potionItemsOf(actor, ["explorer", "watcher", "acclimate"])) {
         const active = activePotions(s, actor.id)[p.spec.kind];
         const qty = Number(p.item.system?.quantity) || 1;
         let tail;
@@ -157,7 +159,7 @@ export class MarchApp extends ApplicationV2 {
     const gm = game.user.isGM;
     const lost = travelFlags().lost;
     const open = s.phase === PHASE.IDLE && !s.dawnStep;
-    const rolling = s.phase === PHASE.TRAVEL || s.phase === PHASE.CAMP;
+    const rolling = s.phase === PHASE.TRAVEL;
     const zone = currentZone();
     const zoneTxt = zone ? (lost && !gm ? loc("Zone.unknown") : loc(`Zone.${zone.zone}`)) : "—";
     const mg = isMeatgrinder();
@@ -218,10 +220,11 @@ export class MarchApp extends ApplicationV2 {
   }
 
   _replaceHTML(result, content) {
-    const top = content.scrollTop;
+    const scroller = () => content.querySelector(".xp-body") ?? content;
+    const top = scroller().scrollTop;
     content.innerHTML = result;
-    content.scrollTop = top;
-    requestAnimationFrame(() => { content.scrollTop = top; });
+    scroller().scrollTop = top;
+    requestAnimationFrame(() => { scroller().scrollTop = top; });
   }
 
   _onRender() {
@@ -237,6 +240,11 @@ let app = null;
 export function openMarch() {
   app ??= new MarchApp();
   return app.render({ force: true });
+}
+/** Abre o cierra la ventana «Marcha de hoy». */
+export function toggleMarch() {
+  if (app?.rendered) return app.close();
+  return openMarch();
 }
 export function refreshMarch() { if (app?.rendered) app.render(); }
 export { MODULE_ID };

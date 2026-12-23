@@ -3,7 +3,7 @@
  * forrajeo por bioma, recolección dirigida (Picking CD 25), uso, toxicidad opcional,
  * elaboración de tinturas y reparto en alijos/botín.
  */
-import { card } from "./chat.mjs";
+import { card, postCard } from "./chat.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { aeChange } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
@@ -71,7 +71,7 @@ export const hasNaturesBounty = (actor) => hasFeature(actor, /nature'?s bounty|g
 export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|maestría en tinturas|tinctureMaster/i);
 
 /** Entrega una hierba de Hamund a un actor, evaluando cargas iniciales y dotes/rasgos. */
-export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.random } = {}) {
+export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.random, identified = true } = {}) {
   const spec = HERBS_BY_ID[herbId];
   if (!actor || !spec) return [];
   const maxCharges = hasRipePickings(actor);
@@ -81,13 +81,13 @@ export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.rando
   if (hasNaturesBounty(actor) && Math.floor(rand() * 20) + 1 === 20) totalQty += 1;
 
   if (!spec.charges) {
-    const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.hamundHerb === herbId && !i.flags?.[MODULE_ID]?.tincture);
+    const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.hamundHerb === herbId && !i.flags?.[MODULE_ID]?.tincture && Boolean(i.system?.identified ?? true) === Boolean(identified));
     if (existing) {
       await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + totalQty });
       return [existing];
     }
   }
-  const data = herbItemData(herbId, totalQty, { charges });
+  const data = herbItemData(herbId, totalQty, { charges, identified });
   if (!data) return [];
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created;
@@ -513,16 +513,32 @@ const findMedHerbsItem = (actor) => (actor?.items ?? []).find(i => i.flags?.[MOD
 export const medicinalHerbsQty = (actor) => Number(findMedHerbsItem(actor)?.system?.quantity ?? 0);
 
 /** Entrega libras de Hierbas medicinales (5 po/lb) apilando si ya tiene. */
-export async function giveMedicinalHerbs(actor, lbs = 1) {
+export async function giveMedicinalHerbs(actor, lbs = 1, { identified = true } = {}) {
   if (!actor || lbs <= 0) return null;
-  const existing = findMedHerbsItem(actor);
+  const existing = (actor.items ?? []).find(i =>
+    (i.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs" || /hierbas medicinales|medicinal herbs/i.test(i.name ?? ""))
+    && Boolean(i.system?.identified ?? true) === Boolean(identified)
+  );
   if (existing) {
     await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 0) + lbs });
     return existing;
   }
   const tpl = hmCoreExtraDocs().find(d => d.flags?.[MODULE_ID]?.herbalMedExtra === "medicinalHerbs");
   if (!tpl) return null;
-  const doc = { ...tpl, system: { ...tpl.system, quantity: lbs } };
+  const doc = {
+    ...tpl,
+    system: {
+      ...tpl.system,
+      quantity: lbs,
+      identified: Boolean(identified),
+      ...(identified ? {} : {
+        unidentified: {
+          name: "Hierbas silvestres sin identificar",
+          description: "<p>Hierbas recolectadas por identificar (prueba de Naturaleza o Medicina).</p>"
+        }
+      })
+    }
+  };
   delete doc._id;
   const created = await actor.createEmbeddedDocuments("Item", [doc]);
   return created?.[0] ?? null;
@@ -635,17 +651,84 @@ export function wildHerbalMedForage(total, biome = "forest", rand = Math.random)
 }
 
 /** Entrega 1 planta silvestre de Herbal Medicine (apilando si ya tiene). */
-export async function giveWildHerbalMed(actor, id, qty = 1) {
+export async function giveWildHerbalMed(actor, id, qty = 1, { identified = true } = {}) {
   const spec = HM_BY_ID[id];
   if (!actor || !spec) return null;
-  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMed === id);
+  const existing = (actor.items ?? []).find(i => i.flags?.[MODULE_ID]?.herbalMed === id && Boolean(i.system?.identified ?? true) === Boolean(identified));
   if (existing && (Number(existing.system?.uses?.max ?? 1) <= 1)) {
     await existing.update({ "system.quantity": Number(existing.system?.quantity ?? 1) + qty });
     return existing;
   }
-  const data = hmItemData(id, qty, { customDC: apothecaryDC(actor) });
+  const data = hmItemData(id, qty, { customDC: apothecaryDC(actor), identified });
   const created = await actor.createEmbeddedDocuments("Item", [data]);
   return created?.[0] ?? null;
 }
 
 export { HAMUND_DESCRIPTIONS, HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, HERBAL_MEDICINE_ITEMS, HM_BY_ID, zoneToHerbBiomes };
+
+/** Identifica una hierba de Hamund sin identificar (Naturaleza o Medicina, la mejor). CD 12 común, CD 15 rara. */
+export async function identifyHamundHerb(actor, itemId, { forceGM = false } = {}) {
+  if (!actor) return null;
+  const item = actor.items?.get?.(itemId) ?? (actor.items ?? []).find(i => i.id === itemId);
+  if (!item) return null;
+  const fl = item.flags?.[MODULE_ID] ?? {};
+  let spec = null;
+  let dc = 12;
+  if (fl.hamundHerb && HERBS_BY_ID[fl.hamundHerb]) {
+    spec = HERBS_BY_ID[fl.hamundHerb];
+    dc = spec.rarity === "rare" ? 15 : 12;
+  } else if (fl.herbalMed && HM_BY_ID[fl.herbalMed]) {
+    spec = HM_BY_ID[fl.herbalMed];
+    dc = 12;
+  } else if (fl.mpIngredient) {
+    spec = { name: item.name, rarity: "common" };
+    dc = 13;
+  } else if (fl.herbalMedExtra === "medicinalHerbs") {
+    spec = { name: item.name, rarity: "common" };
+    dc = 10;
+  }
+  if (!spec) return null;
+  if (item.system?.identified !== false) return { already: true, name: spec.name };
+
+  if (forceGM && game.user?.isGM) {
+    await item.update({ "system.identified": true });
+    await postCard(card({
+      icon: "fa-solid fa-magnifying-glass",
+      kind: "hamund-identify",
+      tone: "good",
+      title: loc("Hamund.IdentifySuccessTitle"),
+      subtitle: actor.name,
+      rows: [{ label: loc("Hamund.HerbLabel"), value: spec.name, tone: "good" }]
+    }));
+    return { success: true, name: spec.name, forced: true };
+  }
+
+  const natMod = Number(actor.system?.skills?.nat?.total ?? actor.system?.abilities?.int?.mod ?? 0);
+  const medMod = Number(actor.system?.skills?.med?.total ?? actor.system?.abilities?.wis?.mod ?? 0);
+  const hasVoloHerbalist = (actor.items ?? []).some(i => i.flags?.["heridas-graves"]?.voloFeat === "volosHerbalistFeat");
+  if (hasVoloHerbalist) dc = Math.max(5, dc - 1);
+  const skill = medMod > natMod ? "med" : "nat";
+  const mod = skill === "med" ? medMod : natMod;
+  let total;
+  if (typeof actor.rollSkill === "function") {
+    const rolls = await actor.rollSkill({ skill, target: dc }, { configure: true });
+    if (!rolls || (Array.isArray(rolls) && !rolls.length)) return null;
+    total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total ?? 0);
+  } else {
+    total = Number((await new Roll(`1d20 + ${mod}`).evaluate()).total);
+  }
+  const success = total >= dc;
+  if (success) await item.update({ "system.identified": true });
+  await postCard(card({
+    icon: "fa-solid fa-magnifying-glass",
+    kind: "hamund-identify",
+    tone: success ? "good" : "warn",
+    title: loc(success ? "Hamund.IdentifySuccessTitle" : "Hamund.IdentifyFailTitle"),
+    subtitle: actor.name,
+    rows: [
+      { label: loc(`Skill.${skill}`), value: `${total} / CD ${dc}`, tone: success ? "good" : "bad" },
+      { label: loc("Hamund.HerbLabel"), value: success ? spec.name : loc("Hamund.UnknownHerb") }
+    ]
+  }));
+  return { success, total, dc, skill, name: success ? spec.name : null };
+}

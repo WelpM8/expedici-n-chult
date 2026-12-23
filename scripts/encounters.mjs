@@ -72,9 +72,11 @@ export function resultInfo(r) {
   if (!r) return null;
   const rawDesc = r.description !== undefined ? (r.description ?? "") : (r.text ?? "");
   const embedUuid = extractEmbedUuid(rawDesc);
-  let uuid = (r.documentUuid !== undefined
+  const srcCol = r._source?.documentCollection;
+  const srcId = r._source?.documentId ?? r.documentId;
+  let uuid = (r.documentUuid !== undefined && r.documentUuid !== null
     ? r.documentUuid
-    : (r.documentCollection && r.documentId ? `${r.documentCollection}.${r.documentId}` : null)) ?? embedUuid;
+    : (r.uuid && r.type !== "text" ? r.uuid : (srcCol && srcId ? `${srcCol}.${srcId}` : null))) ?? embedUuid;
   let name = String(r.name ?? "").trim();
   if (!name) {
     if (rawDesc.includes("dmgRanEncDeadExp")) {

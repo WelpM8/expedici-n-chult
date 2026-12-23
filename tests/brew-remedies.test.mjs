@@ -45,6 +45,7 @@ function mkActor(id) {
 }
 const party = ["ana", "beto", "caro"].map(mkActor);
 const [ana, beto, caro] = party;
+caro.items = [{ id: "herbkit", name: "Kit de herborista", type: "tool", system: { type: { baseItem: "herb" }, proficient: 1, quantity: 1 } }];
 settings.set("dnd5e.primaryParty", { actor: { system: { members: party.map(actor => ({ actor })) } } });
 game.actors = { get: (id) => party.find(a => a.id === id), contents: party };
 const { DEFAULT_RULES } = await imp("data/rules.mjs");
@@ -84,7 +85,7 @@ for (const k of ["shivering", "leeches", "mist"]) {
   assert.equal(data.flags[MOD].remedy, k);
   assert.ok(data.name.includes(`Remedy.${k}.Name`));
 }
-assert.equal(Object.keys(REMEDIES).length, 9);
+assert.equal(Object.keys(REMEDIES).length, 20);
 
 // 2. Su +1d4 llega a la salvación de cada mañana de esas enfermedades.
 await D.applyDisease(ana, "shivering");
@@ -98,6 +99,7 @@ assert.equal(!!ana.getFlag(MOD, "remedy.shivering"), false, "la salvación lo ga
 
 // 3. Sin Heridas Graves, «Preparar pociones» ofrece el remedio de cada enfermedad que hay en el grupo.
 withHG(false);
+caro.items.push({ id: "herbkit", name: "Kit de herborista", type: "tool", system: { type: { baseItem: "herb" }, proficient: 1, quantity: 1 } });
 let opts = camp.brewOptionsFor(caro, ctx);
 assert.ok(opts.includes("remedy:shivering"));
 assert.ok(opts.includes("remedy:leeches"));

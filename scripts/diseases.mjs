@@ -21,13 +21,10 @@ import { getRules } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 
-/** Las tres del libro (efecto fijo) y las de la selva (por fases, `staged`). */
-export const DISEASES = Object.freeze({
-  shivering: { cure: "shiveringCure", img: "icons/magic/water/snowflake-ice-blue.webp" },
-  leeches: { cure: "leechesCure", img: "icons/creatures/invertebrates/worm-red.webp" },
-  mist: { cure: "mistCure", img: "icons/magic/air/fog-gas-smoke-blue.webp" },
-  ...Object.fromEntries(Object.entries(JUNGLE_DISEASES).map(([k, d]) => [k, { cure: `${k}Cure`, img: d.img, staged: true }]))
-});
+/** Todas las enfermedades de Chult (las 3 del libro y las 6 de la selva), todas por fases (`staged`). */
+export const DISEASES = Object.freeze(
+  Object.fromEntries(Object.entries(JUNGLE_DISEASES).map(([k, d]) => [k, { cure: `${k}Cure`, img: d.img, staged: true }]))
+);
 
 const effectOf = (actor, key) => actor?.effects?.find?.(e => e.flags?.[MODULE_ID]?.disease === key) ?? null;
 
@@ -42,7 +39,7 @@ export function diseaseStage(actor, key) {
 }
 
 /** ¿Alguna enfermedad suya impide que el descanso quite el cansancio? */
-export const locksExhaustion = (actor) => diseasesOf(actor).some(k => k === "leeches" || (DISEASES[k].staged && diseaseStage(actor, k) >= LOCK_EXHAUSTION_FROM));
+export const locksExhaustion = (actor) => diseasesOf(actor).length > 0;
 
 const stageName = (key, stage) => `${loc(`Save.${key}`)} (${loc("Disease.Stage", { n: stage })})`;
 
@@ -108,7 +105,7 @@ export function incubatingOf(actor) {
 /* -------------------------------------------- */
 
 /** ¿Alguna enfermedad le impide recuperar PG en el descanso largo? (mal de los temblores; paludismo desde la fase 3) */
-export const preventsHealing = (actor) => diseasesOf(actor).some(k => k === "shivering" || (DISEASES[k].staged && stageEffects(k, diseaseStage(actor, k)).includes("noHeal")));
+export const preventsHealing = (actor) => diseasesOf(actor).some(k => DISEASES[k].staged && stageEffects(k, diseaseStage(actor, k)).includes("noHeal"));
 
 const hpBefore = new Map();
 const isLong = (result, config) => (result?.type ?? config?.type) === "long" || !!result?.longRest || !!config?.longRest;
@@ -321,14 +318,6 @@ export async function resolveDiseaseSave(actor, kind, success, result = {}) {
   const staged = kind.endsWith("Cure") ? kind.slice(0, -4) : null;
   if (staged && DISEASES[staged]) await clearCare(actor, staged);
   if (staged && DISEASES[staged]?.staged) return advanceDisease(actor, staged, { success, total: result.total ?? null, dc: result.dc ?? null });
-  if (kind === "shiveringCure" && success) return cureDisease(actor, "shivering");
-  if (kind === "mistCure" && success) return cureDisease(actor, "mist");
-  if (kind === "leechesCure") {
-    const exh = Number(actor.system?.attributes?.exhaustion) || 0;
-    if (!success) return addExhaustion(actor, 1, "leeches");
-    if (exh - 1 < 1) { await actor.update({ "system.attributes.exhaustion": Math.max(0, exh - 1) }); return cureDisease(actor, "leeches"); }
-    return actor.update({ "system.attributes.exhaustion": exh - 1 });
-  }
 }
 
 /* -------------------------------------------- */
@@ -371,6 +360,22 @@ export async function supperExposures({ state = getState(), list = members(), ra
     const targets = who === "foot" ? (onFoot ? list : []) : list;
     for (const x of exposureSaves(kind, targets)) if (!out.some(o => o.actorId === x.actorId && o.kind === x.kind)) out.push(x);
   }
+  if (out.length && isAuthority()) {
+    const counts = new Map();
+    for (const x of out) counts.set(x.kind, (counts.get(x.kind) || 0) + 1);
+    const items = [...counts.entries()].map(([k, n]) => {
+      let mg = false; try { mg = !!globalThis.game?.settings?.get?.(MODULE_ID, "meatgrinder"); } catch { mg = false; }
+      const dc = (Number(rules?.saves?.[k]) || 12) + (mg ? (Number(rules?.meatgrinder?.saves ?? 2) || 2) : 0);
+      return `<li><strong>${foundry.utils.escapeHTML(loc(`Save.${k}`))}</strong> (CD ${dc}) — ${loc("Disease.ExposureCount", { n })}</li>`;
+    }).join("");
+    await postCard(card({
+      icon: "fa-solid fa-virus",
+      kind: "diseaseExposure",
+      tone: "warn",
+      title: loc("Disease.ExposureCardTitle"),
+      body: `<p>${foundry.utils.escapeHTML(loc("Disease.ExposureCardIntro"))}</p><ul>${items}</ul>`
+    }));
+  }
   return out;
 }
 
@@ -383,7 +388,7 @@ export function dawnMalaria(unprotected, terrain = terrainNow(), { anywhere = fa
 export function exposureButtons(name, rules = null) {
   if (!rules) { try { rules = getRules(); } catch { rules = {}; } }
   return exposuresFor(name)
-    .filter(k => !JUNGLE_DISEASES[k] || rules.extras?.[JUNGLE_DISEASES[k].toggle] !== false)
+    .filter(k => !JUNGLE_DISEASES[k]?.toggle || rules.extras?.[JUNGLE_DISEASES[k].toggle] !== false)
     .map(k => ({ action: "exp-expose", label: loc("Disease.Expose", { disease: loc(`Save.${k}`) }), icon: "fa-solid fa-virus", gmOnly: true, data: { kind: k } }));
 }
 

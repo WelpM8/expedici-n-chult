@@ -5,7 +5,9 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 - **Foundry VTT** 13–14 · **dnd5e** 5.3.3–6.1.1 (reglas de 2014)
 - **Requiere** el módulo oficial *Tomb of Annihilation* (`dnd-tomb-annihilation`).
 - **Recomendados**: Heridas Graves e Inspiración Heroica (con la suerte de Afortunado dentro). Compatible con Midi-QOL, DAE, AC5e, Dice So Nice, Tidy 5e y Rest Recovery.
-- **Manuales y objetos**: incluye los compendios **Expedición por Chult · Manual y reglas** y **Expedición por Chult · Objetos y pociones** (9 pociones de expedición, 9 remedios de la selva y las 168 hierbas + dotes, conjuros y trasfondo de *Hamund's Herbalism Handbook*).
+- **Manuales y objetos**: incluye los compendios **Expedición por Chult · Manual y reglas** y **Expedición por Chult · Objetos y pociones** (9 pociones de expedición, **20 remedios** herbales de la selva y las 168 hierbas + dotes, conjuros y trasfondo de *Hamund's Herbalism Handbook*).
+- **Enfermedades (v1.50+)**: sistema unificado de **20 enfermedades de la selva en 4 fases** (+2 a las CD, descanso largo bloqueado mientras haya cualquier enfermedad activa), vinculadas a 44 eventos climáticos y a la Clínica de *Heridas Graves*.
+- **Calendaria (v1.50.41+)**: compatible directamente con **Calendaria** (aunque desactive el calendario de `dnd5e`). **Amanecer** avanza automáticamente hasta la **Hora de amanecer** configurable (por defecto `06:00`), envía `advanceTime: false` para evitar dobles avances con *Advance time on rest*, ofrece escucha opcional de `calendaria.dayChange` (apagada por defecto) y avisa en **Diagnóstico** si *Advance time on rest* está activo.
 
 ## Instalar
 

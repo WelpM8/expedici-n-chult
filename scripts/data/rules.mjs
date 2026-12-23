@@ -43,9 +43,12 @@ export const DEFAULT_RULES = Object.freeze({
   hunterNoise: 1,
   marchAssistMode: "total",
   saves: {
-    dehydration: 15, dehydrationFast: 20, malnutrition: 10, heat: 10, leeches: 12, storm: 10,
-    shivering: 11, mist: 13, boil: 12, explore: 15, smoke: 11,
-    malaria: 12, dysentery: 11, bogRot: 10, fungal: 13, flyPox: 11, blinding: 12
+    dehydration: 15, dehydrationFast: 20, malnutrition: 10, heat: 10, leeches: 14, storm: 10,
+    shivering: 13, mist: 15, boil: 12, explore: 15, smoke: 11,
+    malaria: 14, dysentery: 13, bogRot: 12, fungal: 15, flyPox: 13, blinding: 14,
+    bloodRot: 14, cackleFever: 15, boneAche: 13,
+    greenRot: 14, dengue: 13, venomFever: 15, jungleScab: 12, riverBlind: 14, ashLung: 14, redSlough: 16, swampMadness: 15,
+    locustPlague: 13, dryWell: 14, secureCamp: 13
   },
   meatgrinder: { dc: 2, saves: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },
   /** Reglas añadidas que el preajuste oficial apaga. */
@@ -53,7 +56,7 @@ export const DEFAULT_RULES = Object.freeze({
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
-    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, nurseSick: true,
+    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true, nurseSick: true,
     weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true
   }
 });

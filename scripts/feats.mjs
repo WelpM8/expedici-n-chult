@@ -26,7 +26,8 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const FEATS = Object.freeze({
   chef: { ids: ["chef"], re: /^\s*(chef|cociner[oa])\s*$/i },
   ambrosia: { ids: ["ambrosia", "ambrosía"], re: /^\s*ambros[ií]a\b/i },
-  maintenance: { ids: ["mantenimiento", "maintenance"], re: /^\s*(mantenimiento|maintenance)\b/i }
+  maintenance: { ids: ["mantenimiento", "maintenance"], re: /^\s*(mantenimiento|maintenance)\b/i },
+  greatFortitude: { ids: ["gran-fortaleza", "great-fortitude"], re: /^\s*(gran fortaleza|great fortitude)\b/i }
 });
 
 /** Herramientas: clave de dnd5e (`system.tools` y `system.type.baseItem`) y nombres en la hoja. */
@@ -78,6 +79,8 @@ export function cookOf(actor) {
 
 /** ¿Este constructo necesita mantenimiento en cada descanso largo? */
 export const needsMaintenance = (actor) => featsOn() && hasFeat(actor, "maintenance");
+/** ¿Tiene la dote Gran Fortaleza? (ventaja vs cansancio/venenos/enfermedades, mitad comida/agua, mejor descanso). */
+export const hasGreatFortitude = (actor) => featsOn() && hasFeat(actor, "greatFortitude");
 
 /** ¿Puede `who` hacerle el mantenimiento a `construct`? (competente con herramientas de herrero, carpintero u hojalatero, suyas o del constructo) */
 export function canMaintain(who, construct) {
@@ -420,7 +423,25 @@ const dawnSpoil = () => spoilTreats("dawn", "camp");
 /** Al acabar el viaje: se estropean las del alba. */
 const campSpoil = () => spoilTreats("camp");
 
+/** Aplica los beneficios de Gran Fortaleza al terminar un descanso largo (all HD + −1 cansancio extra). */
+async function onGreatFortitudeRest(actor, result) {
+  if (!actor || !actor.isOwner || !hasGreatFortitude(actor)) return;
+  if (result?.longRest) {
+    const exh = Math.max(0, Number(actor.system?.attributes?.exhaustion) || 0);
+    if (exh > 0) await actor.update({ "system.attributes.exhaustion": exh - 1 });
+    // Recupera todos los Dados de Golpe gastados (en lugar de la mitad habitual).
+    for (const item of actor.items ?? []) {
+      if (item.type !== "class") continue;
+      const spent = Number(item.system?.hd?.spent ?? 0);
+      if (spent > 0) await item.update({ "system.hd.spent": 0 });
+    }
+  }
+}
+
 export function initFeats() {
+  Hooks.on("dnd5e.restCompleted", (actor, result) => {
+    onGreatFortitudeRest(actor, result).catch(err => console.warn(`${MODULE_ID} | gran fortaleza`, err));
+  });
   if (!DAWN_STEPS_EXTRA.includes(dawnSpoil)) DAWN_STEPS_EXTRA.push(dawnSpoil);
   if (!DAWN_AFTER_REST.includes(dawnTreats)) DAWN_AFTER_REST.push(dawnTreats);
   if (!DAWN_STEPS_EXTRA.includes(maintBefore)) DAWN_STEPS_EXTRA.push(maintBefore);

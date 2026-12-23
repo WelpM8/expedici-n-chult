@@ -122,7 +122,7 @@ assert.deepEqual(D.incubatingOf(ana), [{ key: "malaria", day: 14 }]);
 const camp = await imp("camp.mjs");
 const rules = structuredClone(DEFAULT_RULES);
 assert.ok(camp.availableActivities({ zone: "jungle", pace: "normal", travelled: true, rules }).includes("nurse"), "hay enfermos: se ofrece");
-assert.equal(camp.activityDC("nurse", { zone: "jungle", rules }).dc, 12, "paludismo 12 (beto) > nada más");
+assert.equal(camp.activityDC("nurse", { zone: "jungle", rules }).dc, 14, "paludismo 14 (beto) > nada más");
 for (const a of party) a.effects.length = 0;
 assert.ok(!camp.availableActivities({ zone: "jungle", pace: "normal", travelled: true, rules }).includes("nurse"), "nadie enfermo: no");
 await D.applyDisease(beto, "fungal", { stage: 1 });

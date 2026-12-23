@@ -177,7 +177,6 @@ function diseaseEffects(actor) {
   for (const e of actor?.effects ?? []) {
     const f = e.flags?.[MODULE_ID];
     if (!f?.disease || e.disabled) continue;
-    if (f.disease === "shivering") { out.add("checkDis"); out.add("attackDis"); continue; }
     if (JUNGLE_DISEASES[f.disease]) for (const x of stageEffects(f.disease, Number(f.stage) || 1)) out.add(x);
   }
   return out;
@@ -238,7 +237,7 @@ export function initCompat() {
   Hooks.on("dnd5e.preRollSkill", disadvantageHook("skill"));
   Hooks.on("dnd5e.preRollSavingThrow", disadvantageHook("save"));
   Hooks.on("dnd5e.preRollAttack", disadvantageHook("attack"));
-  Hooks.on("dnd5e.preRollAttackV2", disadvantageHook("attack"));
+  Hooks.on("dnd5e.preRollAttack", disadvantageHook("attack"));
   Hooks.on("dnd5e.postBuildAbilityCheckRollConfig", disadvantageHook("check"));
   Hooks.on("dnd5e.postBuildSkillRollConfig", disadvantageHook("skill"));
   Hooks.on("dnd5e.postBuildSavingThrowRollConfig", disadvantageHook("save"));

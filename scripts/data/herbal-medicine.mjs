@@ -485,7 +485,7 @@ export const HERBAL_MEDICINE_ITEMS = Object.freeze([
 export const HM_BY_ID = Object.freeze(Object.fromEntries(HERBAL_MEDICINE_ITEMS.map(x => [x.id, x])));
 
 /** Construye los datos de Item dnd5e para un objeto de Herbal Medicine. */
-export function hmItemData(id, qty = 1, { customDC = null } = {}) {
+export function hmItemData(id, qty = 1, { customDC = null, identified = true } = {}) {
   const spec = HM_BY_ID[id];
   if (!spec) return null;
   const uses = Number(spec.uses ?? 1) || 1;
@@ -551,6 +551,11 @@ export function hmItemData(id, qty = 1, { customDC = null } = {}) {
     system: {
       type: { value: "potion" },
       quantity: qty,
+      identified: Boolean(identified),
+      unidentified: {
+        name: "Planta medicinal sin identificar",
+        description: "<p>Una planta silvestre desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.</p>"
+      },
       weight: { value: spec.weight, units: "lb" },
       price: { value: spec.price, denomination: "gp" },
       uses: { max: String(uses), spent: 0, autoDestroy: true },
