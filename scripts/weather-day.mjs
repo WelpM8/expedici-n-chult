@@ -8,16 +8,15 @@ import { card, postCard, readAloud } from "./chat.mjs";
 import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
 import { hasCanopyHammock } from "./data/shelter-gear.mjs";
 import { asGM, register } from "./socket.mjs";
-import { askRollAdd } from "./saves.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { secretSkillRoll } from "./navigation.mjs";
 import { needsProfile, participates } from "./needs.mjs";
-import { requestSaves, saveSpec } from "./saves.mjs";
+import { askRollAdd, requestSaves, saveSpec } from "./saves.mjs";
 import { getRules, isMeatgrinder, isPublic } from "./settings.mjs";
 import { appendWeatherHistory, getState, log, updateState } from "./state.mjs";
 import { getDay, members } from "./toa.mjs";
 import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
-import { xpChip } from "./ui.mjs";
+import { expDialog, xpChip } from "./ui.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 /** CD para leer el cielo (Supervivencia o Naturaleza). */
@@ -690,7 +689,13 @@ export function initWeatherDay() {
       title: loc("Weather.Hazard.PotionCheckTitle"),
       subtitle: `${actor.name} · ${item.name} (${info.level}/5)`,
       body: `<p>${esc(loc(spoiled ? "Weather.Hazard.PotionSpoiled" : "Weather.Hazard.PotionWorked", { roll, chance, item: item.name, name: actor.name }))}</p>`
-    }), { gmOnly: !isPublic("weather"), flags: { kind: "weather" } }).catch(() => {});
+    }), { flags: { kind: "weather" } }).catch(() => {});
+    if (!spoiled) return;
+    // Estropeada: se gasta una y no hace efecto (se corta el uso de la actividad).
+    const left = (Number(item.system?.quantity) || 1) - 1;
+    Promise.resolve(left > 0 ? item.update({ "system.quantity": left }) : item.delete())
+      .catch(err => console.warn(`${MODULE_ID} | poción estropeada`, err));
+    return false;
   });
 
   // Si se borra o consume el objeto afectado por desgaste, limpia automáticamente su efecto.

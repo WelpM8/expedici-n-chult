@@ -647,7 +647,8 @@
         "Found": "They know where they are again",
         "Lost": "Lost (don't tell them)",
         "Help": "Help",
-        "Potion": "Potion"
+        "Potion": "Potion",
+        "Compass": "+{n} Obsidian compass"
       },
       "End": {
         "Title": "End of the day's travel",
@@ -2733,7 +2734,17 @@
       "RevealBtn": "Reveal",
       "IdentifySuccessTitle": "Herb identified",
       "IdentifyFailTitle": "Not identified",
-      "HerbLabel": "Herb"
+      "HerbLabel": "Herb",
+      "Unid": {
+        "Herb": "Unknown herb",
+        "HerbDesc": "A wild plant gathered in Chult. It has not been identified yet.",
+        "Herbs": "Unidentified wild herbs",
+        "HerbsDesc": "Gathered herbs waiting to be identified (Nature or Medicine check).",
+        "Plant": "Unidentified medicinal plant",
+        "PlantDesc": "An unknown wild plant. It takes a Nature or Medicine check to identify it.",
+        "Specimen": "Unidentified botanical specimen",
+        "SpecimenDesc": "An unknown plant sample. It takes a Nature or Medicine check to identify it."
+      }
     },
     "HamundUI": {
       "Gp": "{n} gp",
@@ -2831,6 +2842,17 @@
       "ChipTipGM": "Tomorrow's weather, already rolled. The players don't know it unless they read the sky.",
       "Button": "Read the sky",
       "Came": "As the sky foretold last night."
+    },
+    "Gear": {
+      "DC": "DC {n}",
+      "Spent": "{name}: {item} −{n} ({left} left)",
+      "Broken": "{name}: {item} is used up",
+      "Tarp": "{item} (−2 DC)",
+      "TarpRope": "{item} + rope (−3 DC)",
+      "Tent": "Tent ×{n} ({dc} DC)",
+      "TentFew": "Tent ×{n} ({dc} DC, not enough)",
+      "Hammock": "Canopy hammock (−1 DC)",
+      "PitchTinder": "Pitch tinder (−3 DC fire)"
     }
   }
 }

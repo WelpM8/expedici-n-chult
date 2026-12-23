@@ -3,7 +3,7 @@
  * Se sincroniza automáticamente al compendio `objetos` (carpeta Extras) y al catálogo de Armas Ampliadas.
  * Incluye los 3 ítems de refugio (precios ajustados) y 19 ítems nuevos de clima, navegación, supervivencia y salud de campaña.
  */
-import { MODULE_ID } from "../constants.mjs";
+import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, expList, expSubhead } from "./item-card.mjs";
 
 export const SHELTER_GEAR_ITEMS = Object.freeze([
@@ -609,6 +609,9 @@ export const hasCitronellaLamp = (actor) => hasGearFlag(actor, "citronellaLamp",
 export const partyHasCitronellaLamp = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasCitronellaLamp(a));
 export const partyHasWaterSalts = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasWaterSalts(a));
 
+/** Nombre visible de un equipo de expedición, en el idioma de la mesa. */
+export const gearName = (def) => (String(globalThis.game?.i18n?.lang ?? "es").startsWith("en") ? def?.en : def?.name) ?? def?.name ?? "";
+
 /** Resumen compacto de equipo protector y utilitario detectado en el grupo (excluye los 3 de refugio ya mostrados). */
 export function partyGearSummary(actors = []) {
   const list = Array.isArray(actors) ? actors.filter(Boolean) : [];
@@ -617,7 +620,7 @@ export function partyGearSummary(actors = []) {
   for (const def of SHELTER_GEAR_ITEMS) {
     if (skip.has(def.key)) continue;
     const bearers = list.filter(a => hasGearFlag(a, def.flag, def.re));
-    if (bearers.length) found.push(`${def.name}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
+    if (bearers.length) found.push(`${gearName(def)}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
   }
   return found;
 }
@@ -732,7 +735,8 @@ export function inspectShelterGear(actors = []) {
       const q = Math.max(0, Number(it?.system?.quantity ?? 0));
       if (q > 0 && isTentItem(it)) tentCount += q;
     }
-    if (hasCanopyHammock(actor) && actor.id) hammockIds.push(actor.id);
+    // Solo la hamaca de verdad: la capa encerada y el bote estanco protegen a quien los lleva, pero no son refugio.
+    if (actor.id && hasGearFlag(actor, "hammock", /hamaca.*dosel|canopy hammock/i)) hammockIds.push(actor.id);
     if (!pitchTinderItem) {
       const pt = findPitchTinder(actor);
       if (pt) {
@@ -749,19 +753,19 @@ export function inspectShelterGear(actors = []) {
   if (tarp) {
     shelterBonus += hasRope ? -3 : -2;
     fireBonusOnHold = -1;
-    labels.push(hasRope ? `${tarp.name} + cuerda (−3 CD)` : `${tarp.name} (−2 CD)`);
+    labels.push(hasRope ? loc("Gear.TarpRope", { item: tarp.name }) : loc("Gear.Tarp", { item: tarp.name }));
   }
   if (tentCount > 0) {
     const enough = charCount > 0 && tentCount * 2 >= charCount;
     const tb = enough ? -2 : -1;
     shelterBonus += tb;
-    labels.push(enough ? `Tienda ×${tentCount} (${tb} CD)` : `Tienda ×${tentCount} (${tb} CD, insuficiente)`);
+    labels.push(loc(enough ? "Gear.Tent" : "Gear.TentFew", { n: tentCount, dc: tb }));
   }
   if (!tarp && tentCount === 0 && hammockIds.length) {
     shelterBonus += -1;
-    labels.push("Hamaca con dosel (−1 CD)");
+    labels.push(loc("Gear.Hammock"));
   }
-  if (pitchTinderItem) labels.push("Yesca resinosa (−3 CD fuego)");
+  if (pitchTinderItem) labels.push(loc("Gear.PitchTinder"));
 
   shelterBonus = Math.max(-5, shelterBonus);
 

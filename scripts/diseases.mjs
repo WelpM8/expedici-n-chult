@@ -14,7 +14,7 @@ import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
-import { JUNGLE_DISEASES, LOCK_EXHAUSTION_FROM, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, cureSourceOf, exposuresFor, nextStage, stageChanges, stageEffects } from "./data/diseases.mjs";
+import { JUNGLE_DISEASES, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, cureSourceOf, exposuresFor, nextStage, stageChanges, stageEffects } from "./data/diseases.mjs";
 import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
 import { getRules } from "./settings.mjs";
@@ -37,6 +37,9 @@ export function diseaseStage(actor, key) {
   if (!ef) return 0;
   return DISEASES[key]?.staged ? Number(ef.flags?.[MODULE_ID]?.stage) || 1 : 1;
 }
+
+/** CD para no contagiarse: la misma que usa la salvación (`saveSpec`). */
+export const exposureDC = (key, rules = getRules()) => Number(rules?.saves?.[key]) || 12;
 
 /** ¿Alguna enfermedad suya impide que el descanso quite el cansancio? */
 export const locksExhaustion = (actor) => diseasesOf(actor).length > 0;
@@ -364,9 +367,7 @@ export async function supperExposures({ state = getState(), list = members(), ra
     const counts = new Map();
     for (const x of out) counts.set(x.kind, (counts.get(x.kind) || 0) + 1);
     const items = [...counts.entries()].map(([k, n]) => {
-      let mg = false; try { mg = !!globalThis.game?.settings?.get?.(MODULE_ID, "meatgrinder"); } catch { mg = false; }
-      const dc = (Number(rules?.saves?.[k]) || 12) + (mg ? (Number(rules?.meatgrinder?.saves ?? 2) || 2) : 0);
-      return `<li><strong>${foundry.utils.escapeHTML(loc(`Save.${k}`))}</strong> (CD ${dc}) — ${loc("Disease.ExposureCount", { n })}</li>`;
+      return `<li><strong>${foundry.utils.escapeHTML(loc(`Save.${k}`))}</strong> (${loc("Gear.DC", { n: exposureDC(k, rules) })}) — ${loc("Disease.ExposureCount", { n })}</li>`;
     }).join("");
     await postCard(card({
       icon: "fa-solid fa-virus",
@@ -413,7 +414,7 @@ export async function exposeFromCard(message, kind) {
 const blocked = new Map();
 
 /**
- * ¿El descanso largo de esta noche no le quita cansancio? Las de la selva desde la fase 3, las sanguijuelas, quien hoy
+ * ¿El descanso largo de esta noche no le quita cansancio? Quien tiene alguna enfermedad, quien hoy
  * no comió lo bastante y quien ganó cansancio en el campamento o de noche (lo apunta `noteNightExhaustion`).
  */
 export function exhaustionLocked(actor, day = getDay()) {

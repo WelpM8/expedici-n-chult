@@ -12,7 +12,7 @@ import { aeChange } from "./compat.mjs";
 import { DAWN_AFTER_REST, DAWN_STEPS_EXTRA, END_DAY_STEPS } from "./day.mjs";
 import { getSetting } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
-import { cureDisease, diseasesOf } from "./diseases.mjs";
+import { cureDisease, diseasesOf, exhaustionLocked } from "./diseases.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { participates } from "./needs.mjs";
 import { members } from "./toa.mjs";
@@ -424,11 +424,12 @@ const dawnSpoil = () => spoilTreats("dawn", "camp");
 const campSpoil = () => spoilTreats("camp");
 
 /** Aplica los beneficios de Gran Fortaleza al terminar un descanso largo (all HD + −1 cansancio extra). */
-async function onGreatFortitudeRest(actor, result) {
+export async function onGreatFortitudeRest(actor, result) {
   if (!actor || !actor.isOwner || !hasGreatFortitude(actor)) return;
   if (result?.longRest) {
     const exh = Math.max(0, Number(actor.system?.attributes?.exhaustion) || 0);
-    if (exh > 0) await actor.update({ "system.attributes.exhaustion": exh - 1 });
+    // El cansancio que esta noche no se quita con el descanso (enfermedad, desnutrición, ganado en el campamento) sigue ahí.
+    if (exh > 0 && !exhaustionLocked(actor)) await actor.update({ "system.attributes.exhaustion": exh - 1 });
     // Recupera todos los Dados de Golpe gastados (en lugar de la mitad habitual).
     for (const item of actor.items ?? []) {
       if (item.type !== "class") continue;

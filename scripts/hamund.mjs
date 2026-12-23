@@ -533,8 +533,8 @@ export async function giveMedicinalHerbs(actor, lbs = 1, { identified = true } =
       identified: Boolean(identified),
       ...(identified ? {} : {
         unidentified: {
-          name: "Hierbas silvestres sin identificar",
-          description: "<p>Hierbas recolectadas por identificar (prueba de Naturaleza o Medicina).</p>"
+          name: loc("Hamund.Unid.Herbs"),
+          description: `<p>${loc("Hamund.Unid.HerbsDesc")}</p>`
         }
       })
     }

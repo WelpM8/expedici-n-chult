@@ -647,7 +647,8 @@
         "Found": "Vuelven a saber dónde están",
         "Lost": "Perdidos (no se lo digas)",
         "Help": "Ayuda",
-        "Potion": "Poción"
+        "Potion": "Poción",
+        "Compass": "+{n} Brújula de obsidiana"
       },
       "End": {
         "Title": "Final del viaje del día",
@@ -2733,7 +2734,17 @@
       "RevealBtn": "Revelar",
       "IdentifySuccessTitle": "Hierba identificada",
       "IdentifyFailTitle": "No identificada",
-      "HerbLabel": "Hierba"
+      "HerbLabel": "Hierba",
+      "Unid": {
+        "Herb": "Hierba desconocida",
+        "HerbDesc": "Planta silvestre recolectada en Chult. Aún no ha sido identificada.",
+        "Herbs": "Hierbas silvestres sin identificar",
+        "HerbsDesc": "Hierbas recolectadas por identificar (prueba de Naturaleza o Medicina).",
+        "Plant": "Planta medicinal sin identificar",
+        "PlantDesc": "Una planta silvestre desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.",
+        "Specimen": "Espécimen botánico sin identificar",
+        "SpecimenDesc": "Una muestra vegetal desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla."
+      }
     },
     "HamundUI": {
       "Gp": "{n} po",
@@ -2831,6 +2842,17 @@
       "ChipTipGM": "El clima de mañana, ya tirado. Los jugadores no lo saben salvo que lean el cielo.",
       "Button": "Leer el cielo",
       "Came": "Como anunciaba anoche el cielo."
+    },
+    "Gear": {
+      "DC": "CD {n}",
+      "Spent": "{name}: {item} −{n} (quedan {left})",
+      "Broken": "{name}: {item} se ha agotado",
+      "Tarp": "{item} (−2 CD)",
+      "TarpRope": "{item} + cuerda (−3 CD)",
+      "Tent": "Tienda ×{n} ({dc} CD)",
+      "TentFew": "Tienda ×{n} ({dc} CD, insuficiente)",
+      "Hammock": "Hamaca con dosel (−1 CD)",
+      "PitchTinder": "Yesca resinosa (−3 CD fuego)"
     }
   }
 }

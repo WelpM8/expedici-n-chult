@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.72": [
+    "<strong>Campamento, también para jugadores:</strong> elegir a quién reparar en <em>Mantenimiento</em> o qué libro de Volo leer ya funciona en el cliente del jugador (solo lo guardaba el DJ), y reparar el equipo de otro personaje lo aplica el DJ en vez de dar error de permisos.",
+    "<strong>Tirar por ausentes:</strong> el refugio de un ausente monta la tarjeta de refugio y fuego, y su mantenimiento repara de verdad (antes solo salía la tirada).",
+    "<strong>Plaga de langostas y pozo seco:</strong> sus botones vuelven a abrir el cuadro (daban error).",
+    "<strong>Poción estropeada por el clima:</strong> si falla la tirada, se gasta y no hace efecto. El resultado lo ve todo el mundo.",
+    "<strong>Gran Fortaleza</strong> ya no quita el cansancio que esa noche no se puede quitar (campamento, enfermedad, desnutrición).",
+    "<strong>Aviso de contagio:</strong> muestra la misma CD que pide la salvación, también con Picadora de carne."
+  ],
   "1.50.71": [
     "<strong>Pulido en <em>Leer libro de Volo</em>:</strong> ahora <em>Tirar por ausentes</em> (<code>rollForAbsent</code>) también avanza el libro de Volo correctamente usando el mismo helper <code>runReadActivity</code>.",
   ],

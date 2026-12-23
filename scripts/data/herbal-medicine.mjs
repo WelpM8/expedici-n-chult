@@ -2,7 +2,7 @@
  * Datos completos de «Herbal Medicine» (Códice de Medicina Herbal, dote Boticario,
  * Hierbas medicinales y 34 objetos herbales consumibles) en español e integrados con Hamund.
  */
-import { MODULE_ID } from "../constants.mjs";
+import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 
 export const HERBAL_MEDICINE_ITEMS = Object.freeze([
@@ -553,8 +553,8 @@ export function hmItemData(id, qty = 1, { customDC = null, identified = true } =
       quantity: qty,
       identified: Boolean(identified),
       unidentified: {
-        name: "Planta medicinal sin identificar",
-        description: "<p>Una planta silvestre desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.</p>"
+        name: loc("Hamund.Unid.Plant"),
+        description: `<p>${loc("Hamund.Unid.PlantDesc")}</p>`
       },
       weight: { value: spec.weight, units: "lb" },
       price: { value: spec.price, denomination: "gp" },

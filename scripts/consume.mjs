@@ -106,7 +106,7 @@ async function resolveCampImpl() {
       if (saltBearer) {
         const spent = await consumeGearUse(saltBearer, "waterSalts", 1);
         if (spent.used > 0 && spent.item) {
-          ui.notifications?.info?.(`${saltBearer.name}: ${spent.item.name} −${spent.used} (quedan ${spent.left})`);
+          ui.notifications?.info?.(loc("Gear.Spent", { name: saltBearer.name, item: spent.item.name, n: spent.used, left: spent.left }));
         }
       }
     }

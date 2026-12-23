@@ -1,3 +1,16 @@
+## 1.50.72
+- **Elecciones del campamento:** el destinatario de *Mantenimiento de equipo* y el libro de Volo se guardan por el DJ (`campPick`); antes un jugador los elegía y no se guardaba nada.
+- **Mantenimiento del equipo de otro personaje:** lo aplica el DJ (`campMaintain`) si quien repara no puede tocar esa hoja.
+- **Tirar por ausentes:** *Refugio* deja la tarjeta de refugio y fuego, y *Mantenimiento* repara de verdad.
+- **Plaga de langostas y pozo seco:** faltaba importar `expDialog` y los botones daban error.
+- **Poción estropeada por el clima:** se gasta una y se corta su uso; antes avisaba y funcionaba igual.
+- **Gran Fortaleza:** respeta el cansancio que esa noche no se puede quitar.
+- **Aviso de contagio:** la CD es la de la salvación (con Picadora mostraba +2 de más).
+- **Preparar pociones:** se reconoce la competencia con suministros de alquimista (la clave de dnd5e es `alchemist`).
+- **Refugio:** la capa encerada y el bote estanco ya no cuentan como hamaca (−1 CD); siguen protegiendo a quien los lleva.
+- **Textos:** el equipo de refugio, los usos gastados, la brújula de obsidiana y las plantas sin identificar salen en el idioma de la mesa.
+- **Interno:** quitado un gancho de ataque duplicado; pruebas nuevas en `tests/revision-15072.test.mjs` y la suite general al día.
+
 ## 1.50.71
 - **Pulido en *Leer libro de Volo* (`scripts/camp.mjs`):** extraído `runReadActivity(actor, s)` para que *Tirar por ausentes* (`rollForAbsent`) también avance el libro de Volo en lugar de caer en `rollActivity`.
 

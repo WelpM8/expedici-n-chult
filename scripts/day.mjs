@@ -759,7 +759,7 @@ async function postNavCard(nav) {
     { label: loc("Card.Nav.DC"), value: `${nav.dc ?? "—"}${nav.parts?.length ? ` (${nav.parts.map(p => `${p.label} ${p.value >= 0 && p !== nav.parts[0] ? "+" : ""}${p.value}`).join(", ")})` : ""}` },
     ...(nav.help ? [{ label: loc("Card.Nav.Help"), value: `${nav.help.name}: ${nav.help.formula} = ${nav.help.total}` }] : []),
     ...(nav.potion ? [{ label: loc("Card.Nav.Potion"), value: `${loc(`Potion.${nav.potion.key}.Name`)} (${nav.potion.formula}) = +${nav.potion.total}` }] : []),
-    { label: loc("Card.Nav.Result"), value: `${nav.total ?? "—"}${nav.disadvantage ? ` · ${loc("Card.Nav.Disadvantage")}` : ""}${nav.compass ? ` · +${nav.compass} Brújula de obsidiana` : ""}` },
+    { label: loc("Card.Nav.Result"), value: `${nav.total ?? "—"}${nav.disadvantage ? ` · ${loc("Card.Nav.Disadvantage")}` : ""}${nav.compass ? ` · ${loc("Card.Nav.Compass", { n: nav.compass })}` : ""}` },
     { label: loc("Card.Nav.State"), value: loc(nav.success ? (nav.wasLost ? "Card.Nav.Found" : "Card.Nav.Ok") : "Card.Nav.Lost"), tone: nav.success ? "good" : "bad" }
   ];
   const html = card({ icon: "fa-solid fa-compass", kind: "navigation", title: loc("Card.Nav.Title"), rows });

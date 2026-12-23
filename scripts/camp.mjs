@@ -1,8 +1,8 @@
-import { hasJungleMachete, hasProbePole, partyHasWaterSalts } from "./data/shelter-gear.mjs";
 /**
  * Campamento: actividades al final del día, sus tiradas y lo que consiguen. Cada jugador tira lo suyo;
  * el DM guarda los resultados y tira por los ausentes.
  */
+import { hasJungleMachete, hasProbePole, partyHasWaterSalts } from "./data/shelter-gear.mjs";
 import { SOURCES, castProvision, sourcesOf } from "./provisions.mjs";
 import { cookOf, cookTreats, featsOn } from "./feats.mjs";
 import { card, postCard } from "./chat.mjs";
@@ -123,9 +123,7 @@ export function wearTargetOf(actor, s = getState()) {
 
 /** Guarda a qué personaje reparará `actorId` en «Mantenimiento de equipo». */
 export async function setWearTarget(actorId, targetId) {
-  const s = getState();
-  const prev = s?.camp?.wearTarget ?? {};
-  await updateState({ camp: { wearTarget: { ...prev, [actorId]: targetId || null } } });
+  return asGM("campPick", { actorId, slot: "wearTarget", value: targetId || null });
 }
 
 export function activityDC(key, ctx) {
@@ -179,9 +177,7 @@ export function readTargetOf(actor, s = getState()) {
 
 /** Guarda qué libro de Volo leerá `actorId` en el campamento. */
 export async function setReadTarget(actorId, bookKey) {
-  const s = getState();
-  const prev = s?.camp?.readTarget ?? {};
-  await updateState({ camp: { readTarget: { ...prev, [actorId]: bookKey || null } } });
+  return asGM("campPick", { actorId, slot: "readTarget", value: bookKey || null });
 }
 
 /** Avanza 1 día de estudio en el libro de Volo elegido para `actor` y devuelve el resultado de campamento. */
@@ -265,7 +261,7 @@ export const didMarchActivity = (actor, state = getState()) => !!(actor?.id && s
 
 export function hasAlchemyTool(actor) {
   if (!actor) return false;
-  if ((Number(actor.system?.tools?.herb?.value) || 0) >= 1 || (Number(actor.system?.tools?.alch?.value) || 0) >= 1) return true;
+  if ((Number(actor.system?.tools?.herb?.value) || 0) >= 1 || (Number(actor.system?.tools?.alchemist?.value) || 0) >= 1) return true;
   return (actor.items ?? []).some(i => i.type === "tool" && /(herbal|herbol|herbor|alchem|alquim)/i.test(i.name ?? "") && (Number(i.system?.proficient) || 0) >= 1);
 }
 /** Prefijo de los remedios en «Preparar pociones» (`remedy:malaria`). */
@@ -576,6 +572,69 @@ export async function rollMarch(actorId) {
   return result;
 }
 
+/** «Refugio» de un personaje: tira refugio y fuego con el plan del campamento. Null si se cierra el cuadro. */
+async function runShelterActivity(actor, s = getState()) {
+  const pending = s.camp?.shelterFire;
+  if (pending && !pending.resolved) throw new Error(loc("Camp.ShelterFire.Pending"));
+  const reserve = getReserve();
+  const plan = s.camp?.shelterPlan ?? null;
+  const extraTinderboxes = plan ? Math.max(0, Math.min(2, Number(plan.extraTinderboxes) || 0)) : await askExtraTinderboxes({ avail: reserve?.tinderbox });
+  if (extraTinderboxes === null) return null;
+  const party = members();
+  const dcInfo = activityDC("shelter", campContext());
+  if (dcInfo) {
+    const sfRes = await rollShelterFire({
+      actor,
+      shelterHelperId: plan?.shelterHelperId ?? null,
+      fireHelperId: plan?.fireHelperId ?? null,
+      actors: party.length ? party : [actor],
+      weather: s.weather ?? {},
+      rules: getRules(),
+      meatgrinder: isMeatgrinder(),
+      extraTinderboxes,
+      reserve,
+      onSpendReserve: (n) => changeReserve({ tinderbox: -n })
+    });
+    if (sfRes?.cancelled) return null;
+  }
+  return { key: "shelter", success: true, shelterCard: !!dcInfo, dc: dcInfo?.dc ?? null };
+}
+
+/** Aplica el mantenimiento al objeto desgastado de `target` y devuelve lo que se añade al resultado de la actividad. */
+async function applyMaintenance(actor, target, success) {
+  const out = {};
+  const info = gearWearInfo(target);
+  if (!info) return out;
+  const hasTools = hasTinkersTools(actor);
+  if (info.level >= 5 && !hasTools) {
+    return { success: false, maintained: { name: target.name, item: info.itemName, needsTools: true, remaining: info.level } };
+  }
+  if (success) {
+    const cw = await clearGearWear(target, hasTools && info.level <= 2 ? 2 : 1);
+    if (cw.cleared) out.maintained = { name: target.name, item: cw.itemName, remaining: cw.remaining };
+    const aa = globalThis.ArmasAmpliadas;
+    if (!hasTools || !aa) return out;
+    const guns = (target.items?.contents ?? (Array.isArray(target.items) ? target.items : [])).filter(it => it.type === "weapon");
+    const flagsOf = (it) => it.flags?.["armas-ampliadas"] ?? {};
+    const jammed = typeof aa.llFixMalfunction === "function" ? guns.find(it => flagsOf(it).malfunction || flagsOf(it).llMalfunction || flagsOf(it).jammed) : null;
+    if (jammed) { await aa.llFixMalfunction(jammed); out.repairedGun = jammed.name; return out; }
+    const broken = typeof aa.repair === "function" ? guns.find(it => flagsOf(it).broken) : null;
+    if (broken) out[await aa.repair(actor, broken) ? "repairedGun" : "repairFailedGun"] = broken.name;
+  } else if (info.level >= 3 && !hasTools) {
+    const worse = await adjustGearWear(target, 1);
+    out.maintained = { name: target.name, item: info.itemName, worsened: true, broke: worse.broke, remaining: worse.remaining };
+  }
+  return out;
+}
+
+/** Mantenimiento de `actor`: lo hace su cliente si puede tocar al destinatario; si es de otro jugador, lo aplica el DJ. */
+async function runMaintenance(actor, success) {
+  const target = wearTargetOf(actor);
+  if (!target) return {};
+  if (target.isOwner) return applyMaintenance(actor, target, success);
+  return asGM("campMaintain", { actorId: actor.id, targetId: target.id, success: !!success }, 60000);
+}
+
 /** El jugador tira la actividad de su personaje y se la manda al DM. */
 export async function rollMine(actorId) {
   const actor = game.actors.get(actorId);
@@ -588,32 +647,8 @@ export async function rollMine(actorId) {
     ui.notifications?.warn?.(loc("Camp.ShelterFire.RollOtherWarn"));
   }
   if (key === "shelter") {
-    const pending = s.camp?.shelterFire;
-    if (pending && !pending.resolved) throw new Error(loc("Camp.ShelterFire.Pending"));
-    const reserve = getReserve();
-    const plan = s.camp?.shelterPlan ?? null;
-    const extraTinderboxes = plan ? Math.max(0, Math.min(2, Number(plan.extraTinderboxes) || 0)) : await askExtraTinderboxes({ avail: reserve?.tinderbox });
-    if (extraTinderboxes === null) return null;
-    const w = s.weather ?? {};
-    const mg = isMeatgrinder();
-    const party = members();
-    const dcInfo = activityDC("shelter", campContext());
-    if (dcInfo) {
-      const sfRes = await rollShelterFire({
-        actor,
-        shelterHelperId: plan?.shelterHelperId ?? null,
-        fireHelperId: plan?.fireHelperId ?? null,
-        actors: party.length ? party : [actor],
-        weather: w,
-        rules: getRules(),
-        meatgrinder: mg,
-        extraTinderboxes,
-        reserve,
-        onSpendReserve: (n) => changeReserve({ tinderbox: -n })
-      });
-      if (sfRes?.cancelled) return null;
-    }
-    const result = { key: "shelter", success: true, shelterCard: !!dcInfo, dc: dcInfo?.dc ?? null };
+    const result = await runShelterActivity(actor, s);
+    if (!result) return null;
     await asGM("campResult", { actorId, result });
     return result;
   }
@@ -623,42 +658,7 @@ export async function rollMine(actorId) {
     return result;
   }
   const result = await rollActivity(actor, key, campContext());
-  if (key === "maintain") {
-    const target = wearTargetOf(actor);
-    if (target) {
-      const info = gearWearInfo(target);
-      const hasTools = hasTinkersTools(actor);
-      if (info && info.level >= 5 && !hasTools) {
-        result.success = false;
-        result.maintained = { name: target.name, item: info.itemName, needsTools: true, remaining: info.level };
-      } else if (result.success) {
-        const cw = await clearGearWear(target, hasTools && info && info.level <= 2 ? 2 : 1);
-        if (cw.cleared) result.maintained = { name: target.name, item: cw.itemName, remaining: cw.remaining };
-        const aa = globalThis.ArmasAmpliadas;
-        if (hasTools && aa) {
-          const items = target.items?.contents ?? (Array.isArray(target.items) ? target.items : []);
-          if (typeof aa.llFixMalfunction === "function") {
-            const jammed = items.find(it => it.type === "weapon" && (it.flags?.["armas-ampliadas"]?.malfunction || it.flags?.["armas-ampliadas"]?.llMalfunction || it.flags?.["armas-ampliadas"]?.jammed));
-            if (jammed) {
-              await aa.llFixMalfunction(jammed);
-              result.repairedGun = jammed.name;
-            }
-          }
-          if (!result.repairedGun && typeof aa.repair === "function") {
-            const brokenGun = items.find(it => it.type === "weapon" && it.flags?.["armas-ampliadas"]?.broken);
-            if (brokenGun) {
-              const repaired = await aa.repair(actor, brokenGun);
-              if (repaired) result.repairedGun = brokenGun.name;
-              else result.repairFailedGun = brokenGun.name;
-            }
-          }
-        }
-      } else if (info && info.level >= 3 && info.level < 5 && !hasTools) {
-        const worse = await adjustGearWear(target, 1);
-        result.maintained = { name: target.name, item: info.itemName, worsened: true, broke: worse.broke, remaining: worse.remaining };
-      }
-    }
-  }
+  if (key === "maintain") Object.assign(result, await runMaintenance(actor, result.success));
   await asGM("campResult", { actorId, result });
   await deliverActivityItems(actor, key, result);
   if (key === "tend") {
@@ -710,7 +710,14 @@ export async function rollForAbsent() {
       out[actor.id] = await runReadActivity(actor, s);
       continue;
     }
+    if (key === "shelter") {
+      const pending = getState().camp?.shelterFire;
+      const shelter = pending && !pending.resolved ? null : await runShelterActivity(actor, s);
+      if (shelter) out[actor.id] = shelter;
+      continue;
+    }
     const result = await rollActivity(actor, key, ctx);
+    if (key === "maintain") Object.assign(result, await runMaintenance(actor, result.success));
     out[actor.id] = result;
     await deliverActivityItems(actor, key, result);
   }
@@ -763,6 +770,26 @@ export function initCamp() {
     if (getState().camp.results[actorId]) throw new Error(loc("Errors.alreadyRolled"));
     await updateState({ camp: { brewTarget: { [actorId]: key } } });
     return true;
+  });
+  // Destinatario del mantenimiento o libro que se lee: lo guarda el DJ (los jugadores no pueden escribir el estado).
+  register("campPick", async ({ actorId, slot, value }, from) => {
+    requireCamp();
+    const actor = game.actors.get(actorId);
+    if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
+    if (!["wearTarget", "readTarget"].includes(slot)) throw new Error(loc("Errors.notAvailable"));
+    if (getState().camp.results?.[actorId]) throw new Error(loc("Errors.alreadyRolled"));
+    await updateState({ camp: { [slot]: { [actorId]: value ?? null } } });
+    return true;
+  });
+  register("campMaintain", async ({ actorId, targetId, success }, from) => {
+    requireCamp();
+    const s = getState();
+    const actor = game.actors.get(actorId);
+    const target = wornMembers().find(a => a.id === targetId);
+    if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
+    if (!target || s.camp.choices?.[actorId] !== "maintain") throw new Error(loc("Errors.notAvailable"));
+    if (s.camp.results?.[actorId]) throw new Error(loc("Errors.alreadyRolled"));
+    return applyMaintenance(actor, target, !!success);
   });
   register("campChoice", async ({ actorId, key }, from) => {
     requireCamp();

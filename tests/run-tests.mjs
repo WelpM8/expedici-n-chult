@@ -51,8 +51,8 @@ globalThis.game = {
   settings: { settings: new Map(), get: () => ({}), set: async () => {} },
   packs: new Map([
     ["expedicion-chult.manual", { getIndex: async () => new Map([["1", {}]]) }],
-    // 9 pociones + 9 remedios (1.16.0)
-    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 473 }, (_, i) => [String(i), {}])) }]
+    // de sobra para todo lo que genera el módulo (se compara con itemDocs)
+    ["expedicion-chult.objetos", { getIndex: async () => new Map(Array.from({ length: 2000 }, (_, i) => [String(i), {}])) }]
   ]),
   actors: { find: () => null, get: () => null, filter: () => [] },
   tables: { get: () => null }
@@ -73,26 +73,30 @@ assert.equal(computeDC("brew", { zone: "jungle", rules: DEFAULT_RULES, meatgrind
 
 // 5. Potions & Brew Options
 const { EXPEDITION_POTIONS, potionItemData, potionKeyOf } = await import("../scripts/data/potions.mjs");
-assert.equal(Object.keys(EXPEDITION_POTIONS).length, 9);
+assert.equal(Object.keys(EXPEDITION_POTIONS).length, 18);
 for (const k of Object.keys(EXPEDITION_POTIONS)) {
   const item = potionItemData(k, 1);
   assert.equal(potionKeyOf(item), k);
 }
 
 const { brewOptionsFor, hasAlchemyTool, herbQty } = await import("../scripts/camp.mjs");
-const basicActor = { items: [{ name: "Hierbas medicinales", system: { quantity: 1 } }], system: { tools: {} } };
+const herbKit = { type: "tool", name: "Útiles de herborista", system: {} };
+const basicActor = { items: [{ name: "Hierbas medicinales", system: { quantity: 1 } }, herbKit], system: { tools: {} } };
 assert.equal(herbQty(basicActor), 1);
 assert.equal(hasAlchemyTool(basicActor), false);
-assert.equal(brewOptionsFor(basicActor, { rules: DEFAULT_RULES }).length, 3);
+assert.equal(brewOptionsFor(basicActor, { rules: DEFAULT_RULES }).length, 6);
+// Sin los útiles encima, o si ya hizo algo de día, no se puede preparar nada.
+assert.equal(brewOptionsFor({ ...basicActor, items: [basicActor.items[0]] }, { rules: DEFAULT_RULES }).length, 0);
+assert.equal(brewOptionsFor({ ...basicActor, id: "x" }, { rules: DEFAULT_RULES, state: { camp: { march: { x: { key: "hunt" } } } } }).length, 0);
 
 const alchActor = {
-  items: [{ name: "Hierbas medicinales", system: { quantity: 2 } }],
+  items: [{ name: "Hierbas medicinales", system: { quantity: 2 } }, herbKit],
   system: { tools: { herb: { value: 1 } } }
 };
 assert.equal(herbQty(alchActor), 2);
 assert.equal(hasAlchemyTool(alchActor), true);
-assert.equal(brewOptionsFor(alchActor, { rules: DEFAULT_RULES }).length, 6);
-assert.equal(brewOptionsFor(alchActor, { rules: { ...DEFAULT_RULES, extras: { ...DEFAULT_RULES.extras, campBrewTier2: false } } }).length, 3);
+assert.equal(brewOptionsFor(alchActor, { rules: DEFAULT_RULES }).length, 12);
+assert.equal(brewOptionsFor(alchActor, { rules: { ...DEFAULT_RULES, extras: { ...DEFAULT_RULES.extras, campBrewTier2: false } } }).length, 6);
 
 // 6. Nav preview
 const { navPreviewInfo } = await import("../scripts/apps/panel.mjs");
@@ -379,9 +383,9 @@ globalThis.game.modules = new Map();
 
 // 3. Pruebas por separado (cada una monta sus propios simulacros de Foundry).
 const { spawnSync } = await import("node:child_process");
-for (const f of ["ui-frame.test.mjs", "panel-frame.test.mjs", "march-camp-frame.test.mjs", "tool-windows-frame.test.mjs", "dialogs-frame.test.mjs", "chat-cards.test.mjs", "hud-card.test.mjs", "hamund-frame.test.mjs", "css-scope.test.mjs", "reserved-actions.test.mjs", "srd-tools.test.mjs", "cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs", "brew-remedies.test.mjs", "care-tools.test.mjs", "hamund.test.mjs", "boot-main.test.mjs", "test-day.test.mjs", "ad-descriptions.test.mjs", "shared-herbalism.test.mjs", "shelter-dialog.test.mjs", "weather-history.test.mjs", "weather-events.test.mjs", "weather-day.test.mjs", "night-exhaustion.test.mjs", "save-flow.test.mjs", "camp-adjust.test.mjs"]) {
+for (const f of ["calendar-calendaria.test.mjs", "revision-15072.test.mjs", "ui-frame.test.mjs", "panel-frame.test.mjs", "march-camp-frame.test.mjs", "tool-windows-frame.test.mjs", "dialogs-frame.test.mjs", "chat-cards.test.mjs", "hud-card.test.mjs", "hamund-frame.test.mjs", "css-scope.test.mjs", "reserved-actions.test.mjs", "srd-tools.test.mjs", "cache-hook.test.mjs", "pack-lock.test.mjs", "potions.test.mjs", "diseases.test.mjs", "diseases-care.test.mjs", "disease-hg.test.mjs", "disease-care-polish.test.mjs", "brew-remedies.test.mjs", "care-tools.test.mjs", "hamund.test.mjs", "boot-main.test.mjs", "test-day.test.mjs", "ad-descriptions.test.mjs", "shared-herbalism.test.mjs", "shelter-dialog.test.mjs", "weather-history.test.mjs", "weather-events.test.mjs", "weather-day.test.mjs", "night-exhaustion.test.mjs", "save-flow.test.mjs", "camp-adjust.test.mjs"]) {
   const r = spawnSync(process.execPath, [path.join(root, "tests", f)], { cwd: root, encoding: "utf8" });
   assert.equal(r.status, 0, `${f} falló:\n${r.stdout}${r.stderr}`);
 }
 
-console.log(`TESTS_OK (${esKeys.size} i18n keys, 9 potions, encounter-gen, cache hook, pack lock & potions from the sheet verified)`);
+console.log(`TESTS_OK (${esKeys.size} i18n keys, 18 potions, encounter-gen, cache hook, pack lock & potions from the sheet verified)`);

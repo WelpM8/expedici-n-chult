@@ -2,7 +2,7 @@
  * Catálogo completo de hierbas de Hamund's Herbalism Handbook, Plants & Fungi of the Realms y The Barovian Plant Companion (247 hierbas en 9 biomas; 91 en Barovia)
  * con tablas de recolección (d6 común / 2d8 rara), mapeo a zonas de Chult y generador de ítems dnd5e 6.1+.
  */
-import { MODULE_ID } from "../constants.mjs";
+import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
 import { HAMUND_DESCRIPTIONS } from "./hamund-descriptions.mjs";
 
@@ -636,8 +636,8 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false, id
       identified: !!identified,
       ...(!identified ? {
         unidentified: {
-          name: "Hierba desconocida",
-          description: "<p>Planta silvestre recolectada en Chult. Aún no ha sido identificada.</p>"
+          name: loc("Hamund.Unid.Herb"),
+          description: `<p>${loc("Hamund.Unid.HerbDesc")}</p>`
         }
       } : {}),
       rarity: herbRarityLabel(h.rarity),

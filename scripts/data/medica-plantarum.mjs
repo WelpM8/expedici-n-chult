@@ -4,7 +4,7 @@
  * - 39 fórmulas de pociones (33 básicas de 5e + 6 homebrew, incluidas las 5 recetas estándar).
  * - Generador de ítems dnd5e 6.1+ (sin rutas de iconos rotas).
  */
-import { MODULE_ID } from "../constants.mjs";
+import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 import { aeChange } from "../compat.mjs";
 
@@ -328,8 +328,8 @@ export function mpIngredientItemData(ingId, qty = 1, { identified = true } = {})
       quantity: qty,
       identified: Boolean(identified),
       unidentified: {
-        name: "Espécimen botánico sin identificar",
-        description: "<p>Una muestra vegetal desconocida. Requiere una prueba de Naturaleza o Medicina para identificarla.</p>"
+        name: loc("Hamund.Unid.Specimen"),
+        description: `<p>${loc("Hamund.Unid.SpecimenDesc")}</p>`
       },
       weight: { value: 0.1, units: "lb" },
       price: { value: 1, denomination: "gp" },
