@@ -147,10 +147,22 @@ ana.setFlag("expedicion-chult", "wetDays", 3);
 const many = await supper({ sky: "heavy", event: "swampTide" }, { terrain: "swamp", rawDrinkers: ["ana"], rand: () => 0 });
 assert.deepEqual(many.map(x => x.kind), ["dysentery", "bogRot"], "primero lo que bebió y pisó");
 
+// Con la Picadora de carne: todas las del suceso y sin tope de salvaciones.
+settings.set("expedicion-chult.meatgrinder", true);
+{
+  const swarm = await supper({ sky: "light", event: "bloodSwarm" }, { rand: () => 0 });
+  assert.deepEqual(swarm.map(x => x.kind).sort(), ["dengue", "leeches"]);
+  ana.setFlag("expedicion-chult", "wetDays", 3);
+  const every = await supper({ sky: "heavy", event: "swampTide" }, { terrain: "swamp", rawDrinkers: ["ana"], rand: () => 0 });
+  assert.ok(every.length > D.MAX_SUPPER_SAVES + 1, `sin tope: ${every.map(x => x.kind)}`);
+  assert.equal(new Set(every.map(x => x.kind)).size, every.length, "ninguna repetida");
+}
+settings.set("expedicion-chult.meatgrinder", false);
+
 // 7. Objetos de viaje: como en un libro (sin nombrar módulos ni automatismos) y hacen lo que dicen.
 const G = await imp("data/shelter-gear.mjs");
 const docs = G.shelterGearDocs();
-assert.equal(docs.length, 22);
+assert.equal(docs.length, 26);
 for (const d of docs) {
   const text = d.system.description.value;
   assert.doesNotMatch(text, /m[oó]dulo|Expedici[oó]n por Chult|autom[aá]tic|<code>|Ampliadas|undefined/i, d.name);
@@ -162,6 +174,28 @@ let pure = await G.purifyWithSalts(party, 12);
 assert.equal(pure.purified, 12); assert.equal(salts.system.quantity, 2, "12 galones: 3 sobres");
 pure = await G.purifyWithSalts(party, 30);
 assert.equal(pure.purified, 10, "con 2 sobres, 10 galones; el resto sigue sin hervir");
+// Por rarezas: cada una limpia más, se gastan primero las corrientes y la legendaria no se gasta.
+{
+  const caro = { id: "caro", name: "Caro", items: [] };
+  const tiers = G.SHELTER_GEAR_ITEMS.filter(d => d.gallons);
+  assert.deepEqual(tiers.map(d => d.rarity), ["common", "uncommon", "rare", "veryRare", "legendary"]);
+  assert.ok(tiers.every((d, i) => !i || (d.gallons > tiers[i - 1].gallons && d.cost > tiers[i - 1].cost)), "más rara, más galones");
+  for (const d of tiers) {
+    const doc = G.buildShelterGearItem(d);
+    assert.equal(G.findShelterGearDef({ name: d.name, flags: {} }), d, `se reconoce por el nombre: ${d.name}`);
+    assert.equal(G.findShelterGearDef(doc), d);
+    assert.equal(doc.system.rarity, d.rarity);
+  }
+  const nacre = give(caro, "waterSaltsNacre"), common = give(caro, "waterSalts"), coral = give(caro, "waterSaltsCoral");
+  assert.equal((await G.purifyWithSalts([caro], 20)).purified, 20);
+  assert.deepEqual([common, coral, nacre].map(i => i.system.quantity), [1, 5, 5]);
+  assert.equal((await G.purifyWithSalts([caro], 80)).purified, 80);
+  assert.deepEqual([common, coral, nacre].map(i => i.system.quantity), [0, 0, 4], "5 + 50 + 25");
+  const rain = give(caro, "waterSaltsFirstRain");
+  const all = await G.purifyWithSalts([caro], 500);
+  assert.equal(all.purified, 500); assert.equal(all.spent.length, 0);
+  assert.deepEqual([nacre, rain].map(i => i.system.quantity), [4, 1], "la primera lluvia no se gasta ni deja gastar las otras");
+}
 const oil = give(beto, "pitchOil");
 assert.equal(await G.spendPitchOil(beto), true); assert.equal(oil.system.quantity, 1);
 assert.equal(await G.spendPitchOil(ana), false);

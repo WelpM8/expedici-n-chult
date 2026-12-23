@@ -101,7 +101,7 @@ async function resolveCampImpl() {
   let reserve = getReserve();
   if ((boiling(s) || magic.purify) && reserve.raw > 0) {
     const boiledByFire = s.camp?.shelter?.fireLit !== false && Object.values(s.camp?.results ?? {}).some(r => r.key === "camp" && r.boil);
-    // Sin fuego ni magia, las sales: cada sobre purifica hasta 5 galones; lo que no alcance se queda sin hervir.
+    // Sin fuego ni magia, las sales: cada sobre purifica más o menos según su rareza; lo que no alcance se queda sin hervir.
     let clean = reserve.raw;
     if (!magic.purify && !boiledByFire) {
       const salts = await purifyWithSalts(members(), reserve.raw);

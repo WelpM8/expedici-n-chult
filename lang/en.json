@@ -328,6 +328,7 @@
         "fishRain": "Rain of fish: fishing −4 DC, and those on the ground can be gathered.",
         "bloodMoon": "Red moon: hunt −2 DC, herbs −2 DC, and night watch +2.",
         "coldFront": "Cold air: −1 gallon of water today (min. 1) and shivering sickness risk at supper.",
+        "supperAll": "Meatgrinder: all of those diseases threaten tonight, not just one.",
         "waterspout": "Waterspout: navigation and fishing +3 DC, daytime watch −5, and gear wear. By canoe, it has to be dodged.",
         "cicadaSong": "Cicadas: their song covers footsteps (hunt −2 DC), but everyone else's too (watch −2 by day and night).",
         "cloudSea": "Sea of clouds: navigation −4 DC and daytime watch +2. From up high, a better path can be chosen.",
@@ -2220,7 +2221,7 @@
       "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)",
       "none": "none",
       "shelterGear": {
-        "label": "Expedition gear (22 items)",
+        "label": "Expedition gear (26 items)",
         "ok": "{n}/{total} items synced in the compendium.",
         "warn": "Only {n}/{total} items found. Click fix to resync."
       },

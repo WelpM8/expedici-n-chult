@@ -24,7 +24,7 @@ globalThis.ChatMessage = { create: async (d) => d };
 globalThis.foundry = { utils: { escapeHTML: (s) => String(s ?? ""), mergeObject, deepClone: (o) => structuredClone(o), setProperty, getProperty, randomID: () => Math.random().toString(36).slice(2, 18) },
   applications: { api: { ApplicationV2: class {}, HandlebarsApplicationMixin: (B) => B, DialogV2: { wait: async () => null } } } };
 globalThis.CONFIG = { DND5E: {} };
-const settings = new Map([["expedicion-chult.state", {}], ["dnd-tomb-annihilation.day", 10]]);
+const settings = new Map([["expedicion-chult.meatgrinder", false], ["expedicion-chult.state", {}], ["dnd-tomb-annihilation.day", 10]]);
 globalThis.game = {
   user: { id: "gm", isGM: true, isActiveGM: true }, users: { activeGM: null, filter: () => [] },
   i18n: { lang: "es", localize: (k) => k, format: (k, d) => `${k} ${JSON.stringify(d ?? {})}`, has: () => true },

@@ -148,7 +148,7 @@ export function chultCatalogEntries() {
       cat: "gear",
       es: sg.name,
       en: sg.en,
-      rarity: "common",
+      rarity: sg.rarity ?? "common",
       cost: sg.cost,
       tags: ["expedition", "shelter"],
       img: sg.img

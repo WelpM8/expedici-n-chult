@@ -16,7 +16,7 @@ import { getDay, members } from "./toa.mjs";
 import { JUNGLE_DISEASES, MAX_STAGE, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, cureSourceOf, exposuresFor, nextStage, stageChanges, stageEffects } from "./data/diseases.mjs";
 import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
-import { getRules } from "./settings.mjs";
+import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 
@@ -403,15 +403,17 @@ export async function supperExposures({ state = getState(), list = members(), ra
   // Clima vivo: esporas y miasma a todos; la crecida, a quien la vadea a pie.
   let rules = null;
   try { rules = getRules(); } catch { rules = {}; }
-  // Un suceso con varias enfermedades expone a una sola por cena, al azar entre las que puedan contagiar a alguien.
+  // Un suceso con varias enfermedades expone a una sola por cena, al azar entre las que puedan contagiar a alguien, y
+  // nadie hace más de dos salvaciones (primero, lo que bebió y pisó). Con la Picadora de carne, a todas y sin tope.
+  const merciless = isMeatgrinder();
   const pool = weatherMods(state.weather ?? {}, rules).supper
     .map(({ kind, who }) => exposureSaves(kind, who === "foot" && !onFoot ? [] : list)
       .filter(x => !out.some(o => o.actorId === x.actorId && o.kind === x.kind)))
     .filter(found => found.length);
-  if (pool.length) out.push(...pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]);
-  // Y nadie hace más de dos salvaciones de contagio en la misma cena (primero, lo que bebió y pisó).
+  if (merciless) out.push(...pool.flat());
+  else if (pool.length) out.push(...pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))]);
   const perActor = new Map();
-  for (let i = 0; i < out.length; i++) {
+  for (let i = 0; !merciless && i < out.length; i++) {
     const n = (perActor.get(out[i].actorId) ?? 0) + 1;
     perActor.set(out[i].actorId, n);
     if (n > MAX_SUPPER_SAVES) out.splice(i--, 1);

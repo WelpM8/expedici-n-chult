@@ -328,6 +328,7 @@
         "fishRain": "Lluvia de peces: pesca −4 CD, y los del suelo se pueden recoger.",
         "bloodMoon": "Luna roja: caza −2 CD, hierbas −2 CD y vigías de noche +2.",
         "coldFront": "Aire frío: −1 galón de agua hoy (mín. 1) y riesgo de mal de los temblores al cenar.",
+        "supperAll": "Picadora de carne: esta noche acechan todas esas enfermedades, no solo una.",
         "waterspout": "Tromba marina: orientación y pesca +3 CD, vigías de día −5 y desgaste de equipo. En canoa, hay que esquivarla.",
         "cicadaSong": "Cigarras: su canto tapa los pasos (caza −2 CD), pero también los de los demás (vigías −2 de día y de noche).",
         "cloudSea": "Mar de nubes: orientación −4 CD y vigías de día +2. Desde lo alto se puede elegir un camino mejor.",
@@ -2220,7 +2221,7 @@
       "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)",
       "none": "ninguno",
       "shelterGear": {
-        "label": "Equipo de expedición (22 ítems)",
+        "label": "Equipo de expedición (26 ítems)",
         "ok": "{n}/{total} objetos sincronizados en el compendio.",
         "warn": "Solo {n}/{total} objetos encontrados. Pulsa arreglar para resincronizar."
       },

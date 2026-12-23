@@ -1,11 +1,11 @@
 /**
- * Equipo especializado de expedición para Chult (22 ítems).
+ * Equipo especializado de expedición para Chult (26 ítems).
  * Se sincroniza automáticamente al compendio `objetos` (carpeta Extras) y al catálogo de Armas Ampliadas.
  * Se escriben como en un libro de D&D (qué es, qué hace, quién lo vende), en español: por ahora no llevan versión inglesa.
- * Incluye los 3 ítems de refugio (precios ajustados) y 19 ítems nuevos de clima, navegación, supervivencia y salud de campaña.
+ * Incluye los 3 ítems de refugio (precios ajustados) y 23 ítems de clima, navegación, supervivencia y salud de campaña.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { expCard } from "./item-card.mjs";
+import { expCard, rarityPill } from "./item-card.mjs";
 
 export const SHELTER_GEAR_ITEMS = Object.freeze([
   {
@@ -219,13 +219,101 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     cost: 65,
     weight: 0.5,
     quantity: 5,
+    rarity: "common",
+    gallons: 5,
     flag: "waterSalts",
-    re: /sales purificadoras|purifying salts/i,
+    re: /^(?!.*(?:coral|n[aá]car|nacre|eldath)).*(?:sales (?:purificadoras|potabilizadoras)|purifying salts)/i,
     look: "Cinco sobres de un polvo gris que, al caer en el agua turbia, arrastra al fondo todo lo que no debería estar ahí. Lo que queda arriba sabe a moneda, pero no mata a nadie.",
     traits: [
       ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada sobre purifica hasta <b>5 galones</b>."]
     ],
     origin: "Alquimistas del barrio de los mercaderes"
+  },
+  {
+    _id: "expGearSalts0002",
+    key: "waterSaltsCoral",
+    name: "Sales purificadoras de coral",
+    en: "Coral Purifying Salts",
+    type: "consumable",
+    subtype: "potion",
+    img: "icons/commodities/materials/bowl-powder-pink.webp",
+    cost: 150,
+    weight: 0.5,
+    quantity: 5,
+    rarity: "uncommon",
+    gallons: 10,
+    flag: "waterSaltsCoral",
+    re: /sales purificadoras de coral|coral purifying salts/i,
+    look: "Cinco sobres de coral rosado molido tan fino que se pega a los dedos. Los buceadores de la bahía de Chult lo recogen con la luna llena, y juran que el coral cogido en cualquier otra noche no limpia ni un cuenco. En el agua burbujea un instante y deja un regusto a mar.",
+    traits: [
+      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada sobre purifica hasta <b>10 galones</b>."]
+    ],
+    origin: "Buceadores de la bahía de Chult"
+  },
+  {
+    _id: "expGearSalts0003",
+    key: "waterSaltsNacre",
+    name: "Sales purificadoras de nácar",
+    en: "Nacre Purifying Salts",
+    type: "consumable",
+    subtype: "potion",
+    img: "icons/commodities/gems/pearl-natural.webp",
+    cost: 500,
+    weight: 0.5,
+    quantity: 5,
+    rarity: "rare",
+    gallons: 25,
+    flag: "waterSaltsNacre",
+    re: /sales purificadoras de n[aá]car|nacre purifying salts/i,
+    look: "Cinco conchas selladas con lacre, cada una con una pizca de polvo que cambia de color según se mira. Al abrirlas en el agua, el cieno se aparta como si alguien le hubiera pedido paso. Los capitanes que bajan el río Soshenstar llevan siempre una escondida, y nunca dicen dónde.",
+    traits: [
+      ["Agua limpia sin fuego", "Si por la noche no podéis hervir el agua, cada concha purifica hasta <b>25 galones</b>."]
+    ],
+    origin: "Joyeros de Puerto Nyanzaru"
+  },
+  {
+    _id: "expGearSalts0004",
+    key: "waterSaltsEldath",
+    name: "Sales purificadoras de Eldath",
+    en: "Purifying Salts of Eldath",
+    type: "consumable",
+    subtype: "potion",
+    img: "icons/commodities/gems/pearl-water.webp",
+    cost: 2500,
+    weight: 0.5,
+    quantity: 3,
+    rarity: "veryRare",
+    gallons: 100,
+    flag: "waterSaltsEldath",
+    re: /sales purificadoras de eldath|purifying salts of eldath/i,
+    look: "Tres lágrimas de sal del tamaño de un huevo de paloma, talladas por los fieles de la Diosa de las Aguas que Cantan en un manantial que ningún mapa recoge. Siempre están húmedas. Quien se lleva una al oído oye una cascada muy lejos, y a la mayoría le da pena gastarla.",
+    traits: [
+      ["Aguas en calma", "Si por la noche no podéis hervir el agua, cada lágrima purifica hasta <b>100 galones</b>: una charca entera, con sus ranas dentro y algo sorprendidas."]
+    ],
+    origin: "Fieles de Eldath"
+  },
+  {
+    _id: "expGearSalts0005",
+    key: "waterSaltsFirstRain",
+    name: "Sal purificadora de la primera lluvia",
+    en: "Purifying Salt of the First Rain",
+    type: "consumable",
+    subtype: "potion",
+    img: "icons/commodities/gems/powder-raw-white.webp",
+    cost: 12000,
+    weight: 1,
+    quantity: 1,
+    rarity: "legendary",
+    gallons: 100000,
+    endless: true,
+    flag: "waterSaltsFirstRain",
+    re: /sal purificadora de la primera lluvia|purifying salt of the first rain/i,
+    look: "Un cristal blanco como un puño, frío incluso al mediodía. Los sacerdotes de Ubtao cuentan que cuajó con la primera lluvia que cayó sobre Chult, cuando aún no había nadie para mojarse. Se sumerge, se espera a que el agua quede quieta y se saca tan entero como entró. Más de una aldea ha ido a la guerra por él, y siempre en la estación seca.",
+    traits: [
+      ["Agua de antes del mundo", "Si por la noche no podéis hervir el agua, el cristal purifica <b>toda la que llevéis</b>."],
+      ["No se gasta", "El cristal no se consume al usarlo."]
+    ],
+    origin: "Santuarios olvidados de Ubtao"
   },
   {
     _id: "expGearCharc0001",
@@ -460,6 +548,8 @@ export function buildShelterGearItem(it, qty = null) {
     ownership: { default: 2 },
     flags: { [MODULE_ID]: { shelterGear: it.flag } },
     system: {
+      ...(it.rarity ? { rarity: it.rarity } : {}),
+      ...(it.rarity && it.rarity !== "common" ? { properties: ["mgc"] } : {}),
       quantity: Math.max(1, Number(qty ?? it.quantity) || 1),
       weight: { value: it.weight, units: "lb" },
       price: { value: it.cost, denomination: "gp" },
@@ -469,6 +559,7 @@ export function buildShelterGearItem(it, qty = null) {
       description: {
         value: expCard({
           pills: [
+            rarityPill(it.rarity),
             { text: it.type === "consumable" ? "Consumible · Supervivencia" : "Equipo · Supervivencia", kind: "type", icon: "fa-solid fa-compass" },
             { text: `${it.cost} po · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} usos` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
           ],
@@ -514,7 +605,9 @@ export const hasStormHarness = (actor) => hasGearFlag(actor, "stormHarness", /ci
 export const hasBoneGrapnel = (actor) => hasGearFlag(actor, "boneGrapnel", /garfio de hueso|bone grapnel|cuerda encerada/i);
 export const hasDryCanister = (actor) => hasGearFlag(actor, "dryCanister", /bote estanco|watertight.*canister|dry canister/i);
 export const hasJungleMachete = (actor) => hasGearFlag(actor, "jungleMachete", /machete de desbroce|brush machete|jungle machete/i);
-export const hasWaterSalts = (actor) => hasGearFlag(actor, "waterSalts", /sales purificadoras|purifying salts/i);
+/** Sales de cualquier rareza que le quedan, con los galones de cada sobre (`def.gallons`). */
+const saltsOf = (actor) => itemsOf(actor).map(item => ({ actor, item, def: findShelterGearDef(item) })).filter(x => x.def?.gallons && gearRemaining(x.item) > 0);
+export const hasWaterSalts = (actor) => saltsOf(actor).length > 0;
 export const hasPitchOil = (actor) => hasGearFlag(actor, "pitchOil", /aceite de brea|pitch oil/i);
 export const hasCitronellaLamp = (actor) => hasGearFlag(actor, "citronellaLamp", /l[aá]mpara de.*citronela|citronella.*lamp/i);
 export const partyHasCitronellaLamp = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasCitronellaLamp(a));
@@ -559,8 +652,10 @@ export function findGearByFlag(actor, flag) {
 }
 
 /** Descuenta `n` usos de un equipo duradero (`system.uses.spent`) o cargas de un consumible (`system.quantity`). */
-export async function consumeGearUse(actor, flag, n = 1) {
-  const it = findGearByFlag(actor, flag);
+export const consumeGearUse = (actor, flag, n = 1) => consumeItemUse(findGearByFlag(actor, flag), n);
+
+/** Lo mismo, con el objeto ya elegido. */
+async function consumeItemUse(it, n = 1) {
   if (!it || !it.update || n <= 0) return { item: null, used: 0, left: 0, broken: false };
   const max = Number(it.system?.uses?.max) || 0;
   if (max > 0) {
@@ -696,21 +791,23 @@ export async function spendPitchOil(actor) {
   return (await consumeGearUse(actor, "pitchOil", 1)).used > 0;
 }
 
-/** Galones que purifica cada sobre de sales. */
-export const SALTS_GALLONS = 5;
-
-/** Purifica agua sin hervir con las sales del grupo. @returns {Promise<{purified: number, spent: {actor: object, item: object, used: number, left: number}[]}>} */
+/**
+ * Purifica agua sin hervir con las sales del grupo. Primero lo que no se gasta (el cristal de la primera lluvia) y luego
+ * las más corrientes: las raras, solo si las otras no alcanzan.
+ * @returns {Promise<{purified: number, spent: {actor: object, item: object, used: number, left: number}[]}>}
+ */
 export async function purifyWithSalts(actors = [], raw = 0) {
   let left = Math.max(0, Number(raw) || 0), purified = 0;
   const spent = [];
-  for (const actor of actors) {
-    while (left > 0 && hasWaterSalts(actor)) {
-      const r = await consumeGearUse(actor, "waterSalts", Math.ceil(left / SALTS_GALLONS));
-      if (!r.used) break;
-      const g = Math.min(left, r.used * SALTS_GALLONS);
-      left -= g; purified += g;
-      spent.push({ actor, item: r.item, used: r.used, left: r.left });
-    }
+  const salts = actors.flatMap(saltsOf).sort((a, b) => (b.def.endless ? 1 : 0) - (a.def.endless ? 1 : 0) || a.def.gallons - b.def.gallons);
+  for (const { actor, item, def } of salts) {
+    if (left <= 0) break;
+    if (def.endless) { purified += left; left = 0; break; }
+    const r = await consumeItemUse(item, Math.ceil(left / def.gallons));
+    if (!r.used) continue;
+    const g = Math.min(left, r.used * def.gallons);
+    left -= g; purified += g;
+    spent.push({ actor, item: r.item, used: r.used, left: r.left });
   }
   return { purified, spent };
 }

@@ -152,7 +152,7 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `Los ${B("relámpagos secos")} (50 %) y el ${B("viento hirviente")} (40 %) pueden acabar en ${B("incendio")}; el ${B("temblor")}, en ${B("ceniza volcánica")} (40 %); el ${B("diluvio")}, en ${B("corrimiento de barro")} (50 %); la ${B("ola de calor")}, en ${B("pozos secos")} (40 %); la ${B("floración")}, en el ${B("paso de los gigantes")} (30 %). Solo si el cielo y la zona lo permiten.`,
       `Si el tiempo cambia por la tarde y el suceso ya no cabe, se acaba: la lluvia apaga el incendio y las nubes tapan las estrellas.`,
-      `${B("Contagios del clima:")} un suceso con varias enfermedades expone a una sola por cena, al azar, y nadie hace más de dos salvaciones de contagio en la misma cena.`,
+      `${B("Contagios del clima:")} un suceso con varias enfermedades expone a una sola por cena, al azar, y nadie hace más de dos salvaciones de contagio en la misma cena. Con la ${B("Picadora de carne")} no hay piedad: acechan todas las del suceso y no hay tope de salvaciones.`,
       `El ${B("socavón")}, el ${B("corrimiento de barro")} y el ${B("incendio")} también tienen botón. Perder el rumbo en la ${B("niebla espesa")} cuesta 1 hex.`
     ])
     + H2("fa-solid fa-clock-rotate-left", "Ayer, rachas y cambio de tiempo")
@@ -365,7 +365,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Incubación oculta:")} el ${B("paludismo")}, el ${B("dolor de huesos")}, la ${B("fiebre quebrantahuesos")}, la ${B("oncocercosis del río")} y la ${B("descamación roja")} permanecen latentes durante varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
       `${B("Recaída:")} quienes alcancen la fase 3 de ${B("paludismo")} o ${B("fiebre quebrantahuesos")} y se curen pueden sufrir una única recaída días después.`,
       `${B("Fase fija:")} al llegar a la fase 4 de ${B("ceguera de la jungla")}, ${B("putrefacción de sangre")}, ${B("podredumbre verde")}, ${B("oncocercosis del río")} o ${B("descamación roja")}, las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,
-      `${B("Modo Picadora de carne:")} añade ${B("+2 a todas las clases de dificultad")} de enfermedad, tanto en el contagio inicial como en las salvaciones matutinas.`
+      `${B("Modo Picadora de carne:")} añade ${B("+2 a todas las clases de dificultad")} de enfermedad, tanto en el contagio inicial como en las salvaciones matutinas. En la cena, el clima expone a todas las enfermedades del suceso, no solo a una, y sin tope de salvaciones por persona.`
     ])
     + H2("fa-solid fa-triangle-exclamation", "Vías de contagio")
     + GRID([
@@ -408,14 +408,14 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-backpack",
       "Equipo de refugio y supervivencia en la jungla",
       "Veintidós objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
-      ["22 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
+      ["26 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
     )
     + H2("fa-solid fa-screwdriver-wrench", "Durabilidad y consumo automático")
     + UL([
       `${B("Desgaste por usos:")} diez piezas vulnerables disponen de un contador de durabilidad de entre 6 y 12 usos. Al agotarse, el objeto se considera roto y deja de otorgar su beneficio hasta que se repare o sustituya.`,
       `${B("Protección contra humedad:")} el ${B("bote estanco")} resguarda al portador frente al deterioro climático diario en jornadas de lluvia fuerte o tormenta.`,
       `${B("Consumibles inteligentes:")} el bálsamo de azufre, el ungüento de alcanfor, el carbón activado y las sales de palma se descuentan automáticamente al realizar la tirada de salvación correspondiente. Nunca se gastan si el personaje supera la prueba de forma automática.`,
-      `${B("Purificación sin hoguera:")} las ${B("sales potabilizadoras")} permiten potabilizar agua al momento cuando no se dispone de fuego ni de magia, descontando una unidad de forma automática.`
+      `${B("Purificación sin hoguera:")} las ${B("sales purificadoras")} limpian el agua de la noche cuando no hay fuego ni magia. Cuanto más raras, más galones por unidad; se gastan primero las corrientes y solo las que hagan falta.`
     ])
     + H2("fa-solid fa-table", "Catálogo de equipo de expedición")
     + T(
@@ -440,7 +440,11 @@ export const MANUAL_PAGES = Object.freeze([
         ["Brújula de obsidiana", "250 po", "Sin desgaste", "Bonificador +2 a las pruebas de orientación (mostrado en la tarjeta de navegación)."],
         ["Vara de sondeo", "55 po", "10 usos", "Reduce en 1 el umbral de d20 para hallar alijos al explorar."],
         ["Lámpara de citronela", "80 po", "6 usos", "Ventaja para todo el grupo contra el mal de los temblores."],
-        ["Sales potabilizadoras", "65 po", "5 unidades", "Purifica agua sin hoguera ni magia (se consume automáticamente)."],
+        ["Sales purificadoras de agua", "65 po", "5 unidades", "Común. 5 galones por sobre."],
+        ["Sales purificadoras de coral", "150 po", "5 unidades", "Poco común. 10 galones por sobre."],
+        ["Sales purificadoras de nácar", "500 po", "5 unidades", "Raro. 25 galones por concha."],
+        ["Sales purificadoras de Eldath", "2500 po", "3 unidades", "Muy raro. 100 galones por lágrima."],
+        ["Sal purificadora de la primera lluvia", "12 000 po", "No se gasta", "Legendario. Toda el agua que llevéis, cada noche."],
         ["Machete de jungla", "75 po", "12 usos", "Reduce en 1 la CD de forrajear y explorar en campamento."],
         ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."]
       ]

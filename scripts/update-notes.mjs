@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.75": [
+    "<strong>Picadora de carne, sin piedad en la cena:</strong> el clima expone a todas las enfermedades del suceso y no hay tope de salvaciones de contagio. Sin ella, todo sigue igual: una sola por cena y dos salvaciones por persona como mucho.",
+    "<strong>Sales purificadoras de cinco rarezas:</strong> comunes (5 galones por sobre), de coral (10), de nácar (25), de Eldath (100) y la sal de la primera lluvia, legendaria, que limpia toda el agua y no se gasta. Se usan primero las corrientes. Están en el compendio, la tienda y el botín."
+  ],
   "1.50.74": [
     "<strong>El cansancio de la jornada pesa:</strong> lo que se gana ese día (calor, sed, hambre, humo, tormenta, refugio) no se va con el descanso largo de esa noche, tampoco si alguien lo pide a mano por la mañana. Empieza a recuperarse con el siguiente. La magia sí lo quita.",
     "<strong>Clima, 12 sucesos nuevos:</strong> temblor de tierra, niebla que susurra, paso de los gigantes, lluvia de peces, luna roja, aire frío, tromba marina, cigarras, mar de nubes, viento salobre, lluvia mansa y aire recién lavado. Nueve escenas nuevas con botón, que hieren, dan comida o cambian los hexes del día.",

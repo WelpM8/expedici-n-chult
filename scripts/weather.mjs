@@ -182,6 +182,7 @@ export function effectLines(w, rules, { meatgrinder: mg = false } = {}) {
   if (e.herbMod < 0) out.push(loc("Weather.Effect.herbBonus", { n: Math.abs(e.herbMod) }));
   if (e.herbMod > 0) out.push(loc("Weather.Effect.herbPenalty", { n: e.herbMod }));
   if (tactical && w.event && w.event !== "mudslide") out.push(loc(`Weather.Effect.${w.event}`, { dc: TREEFALL.dc + (mg ? 2 : 0), damage: TREEFALL.damage }));
+  if (mg && (e.mods.supper?.length ?? 0) > 1) out.push(loc("Weather.Effect.supperAll"));
   if (tactical && w.from) out.push(loc("Weather.FollowUp", { event: loc(`Weather.Event.${w.from}`) }));
   if (tactical && w.after) out.push(loc(`Weather.AfterEffect.${w.after}`));
   if (tactical && w.streak?.kind) out.push(loc(`Weather.StreakEffect.${w.streak.kind}`, { n: w.streak.days }));

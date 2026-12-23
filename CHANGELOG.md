@@ -1,3 +1,8 @@
+## 1.50.75
+- **Picadora de carne:** en la cena, el clima expone a todas las enfermedades del suceso y sin tope de salvaciones por persona; la tarjeta del tiempo lo avisa. Apagada, siguen los límites de la 1.50.74.
+- **Sales purificadoras por rareza:** 4 objetos nuevos (coral, nácar, Eldath y primera lluvia) además de las comunes. `gallons`, `rarity` y `endless` en `data/shelter-gear.mjs`; `purifyWithSalts` gasta primero lo que no se consume y luego de menor a mayor. El catálogo de Armas Ampliadas recibe la rareza de cada una.
+- **Manual:** las sales salían con otro nombre («potabilizadoras»).
+
 ## 1.50.74
 - **Cansancio de la jornada:** el ganado de viaje, en el campamento o de noche no se quita con el descanso largo de esa noche. Tampoco con uno pedido a mano por la mañana, cuando el día ya ha cambiado (antes se escapaba por ahí). El de viaje (tormenta) antes sí se iba.
 - **Clima, 12 sucesos nuevos (56 en total)** y 9 escenas con botón (`scripts/weather-scenes.mjs`, datos en `SCENES`): daño, comida, agua, inquietud o ±1 hex hoy.
