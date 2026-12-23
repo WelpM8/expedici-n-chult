@@ -705,3 +705,9 @@
 :not(.xp-off) .exp-home-new > span { flex: 1; }
 :not(.xp-off) .exp-card .exp-remark { margin: 8px 0; padding-left: 10px; border-left: 2px solid var(--xp-jade); }
 :not(.xp-off) .exp-card .exp-remark i { color: var(--xp-jade); }
+:not(.xp-off) .exp-guide-tier { margin: 0; padding: 14px 8px 4px; border: 0; font: 700 16px var(--xp-title); color: var(--xp-ink); }
+:not(.xp-off) .exp-guide-tier:first-child { padding-top: 0; }
+:not(.xp-off) .exp-guide-info > .exp-guide-price { font-weight: 600; }
+:not(.xp-off) .exp-loyalty { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+:not(.xp-off) .exp-pay { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); margin-bottom: 12px; }
+:not(.xp-off) .exp-pay + .xp-check { margin-bottom: 12px; }

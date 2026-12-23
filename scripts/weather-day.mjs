@@ -20,6 +20,7 @@ import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
 import { expDialog, xpChip } from "./ui.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { currentSeason } from "./seasons.mjs";
+import { guideNumber } from "./guides.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 /** CD para leer el cielo (Supervivencia o Naturaleza). */
@@ -223,7 +224,7 @@ export async function grantRainbow(message) {
 export function herbForageBonus() {
   try {
     const w = getState().weather;
-    return w?.sky ? -weatherEffects(w, getRules()).herbMod || 0 : 0;
+    return (w?.sky ? -weatherEffects(w, getRules()).herbMod || 0 : 0) - guideNumber("herb");
   } catch { return 0; }
 }
 

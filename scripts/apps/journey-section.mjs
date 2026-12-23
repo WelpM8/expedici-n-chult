@@ -7,7 +7,7 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { SCARS } from "../data/scars.mjs";
 import { SEASONS } from "../data/seasons.mjs";
 import { UPGRADES, UPGRADE_KEYS } from "../data/camp-upgrades.mjs";
-import { chooseGuide, currentGuide, dismissGuide, guideActor, guideDebt, guideName, payGuide } from "../guides.mjs";
+import { chooseGuide, currentGuide, dismissGuide, guideActor, guideDebt, guideName, askGuidePay, changeLoyalty, loyaltyMax, loyaltyState, LOYALTY_MOVES } from "../guides.mjs";
 import { getJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale } from "../morale.mjs";
 import { allCamps, askCampName, askStash, campHas, campHere, campsOn, leaveCamp, setProject, upgradesOf } from "../named-camps.mjs";
@@ -33,17 +33,24 @@ function seasonHTML() {
     + `<p class="xp-sub">${esc(now ? loc(`Season.${now}.Effect`) : loc(mode === "auto" ? "Season.NoCalendar" : "Season.OffHint"))}</p>` });
 }
 
+/** Lealtad del guía y lo que la mueve (solo el DJ). */
+function loyaltyHTML(g) {
+  const n = Math.round(g.loyalty);
+  return `<p><strong>${esc(loc("Guides.Loyalty.Title", { n, max: loyaltyMax() }))}</strong> ${esc(loc(`Guides.Loyalty.${loyaltyState(n)}`))}</p><div class="xp-row-btns exp-loyalty">`
+    + Object.entries(LOYALTY_MOVES).map(([move, die]) => act("guideLoyalty", move === "help" ? "fa-solid fa-hand-holding-heart" : move === "against" ? "fa-solid fa-thumbs-down" : "fa-solid fa-heart-crack", `${loc(`Guides.Loyalty.Move.${move}`)} (${die.replace("-", "−")})`, { data: { move } })).join("") + `</div>`;
+}
+
 export function guideCardHTML() {
   const g = currentGuide();
   if (!g) return `<div class="exp-guide-now is-empty"><p>${esc(loc("Guides.None"))}</p>${act("guideChoose", "fa-solid fa-person-hiking", loc("Guides.Choose"), { tip: loc("Tip.guideChoose") })}</div>`;
   const debt = guideDebt(g), img = guideActor(g.key)?.img;
-  const pay = g.deal ? loc("Guides.Working") : debt ? loc("Guides.Owes", { name: guideName(g.key), days: debt, gp: debt * g.fee }) : loc("Guides.PaidUntil", { day: g.paidUntil ?? getDay() });
+  const pay = g.deal ? loc("Guides.Working") : debt ? loc("Guides.Owes", { name: guideName(g.key), days: debt, gp: Math.round(debt * g.fee * 100) / 100 }) : loc("Guides.PaidUntil", { day: g.paidUntil ?? getDay() });
   return `<div class="exp-guide-now"><span class="exp-guide-face">${img ? `<img src="${esc(img)}" alt="">` : `<i class="${g.icon}" inert></i>`}</span>`
     + `<div class="exp-guide-info"><strong>${esc(guideName(g.key))}</strong> <em>${esc(loc(`Guides.${g.key}.Title`))}</em>`
     + `<span class="is-perk">${esc(loc(`Guides.${g.key}.Perk`))}</span><span class="is-flaw">${esc(loc(`Guides.${g.key}.Flaw`))}</span>`
     + `<span class="${debt ? "is-flaw" : "xp-muted"}">${esc(pay)}</span>`
-    + `<details><summary><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</summary><p>${esc(loc(`Guides.${g.key}.Secret`))}</p><p>${esc(loc(`Guides.${g.key}.Deal`))}</p></details></div>`
-    + `<div class="exp-guide-btns">${debt ? act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: true }) : ""}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></div>`;
+    + `<details><summary><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</summary><p>${esc(loc(`Guides.${g.key}.Secret`))}</p><p>${esc(loc(`Guides.${g.key}.Deal`))}</p>${loyaltyHTML(g)}<p class="xp-muted">${esc(loc("Guides.SharesXP"))}</p></details></div>`
+    + `<div class="exp-guide-btns">${act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt, tip: loc("Tip.guidePay") })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></div>`;
 }
 
 function moraleHTML() {
@@ -107,7 +114,7 @@ export function registerJourneySection() {
   const sure = (title, lead) => expDialog("confirm", { title, icon: "fa-solid fa-triangle-exclamation", lead });
   const camp = (el) => getJourney().camps?.[el?.dataset?.id];
   const run = {
-    guideChoose: () => chooseGuide(), guidePay: () => payGuide(),
+    guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
     guideLeave: async () => { if (await sure(loc("Guides.Leave"), loc("Guides.LeaveAsk", { name: guideName(currentGuide().key) }))) await dismissGuide(); },
     moraleSet: (el) => setMorale(el.dataset.value),
     campFound: () => askCampName(), campRename: (el) => askCampName(camp(el)), campStash: (el) => askStash(camp(el)),

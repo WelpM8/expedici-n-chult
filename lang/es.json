@@ -2306,7 +2306,8 @@
       "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche).",
       "clearDiseases": "Cura todas las enfermedades activas y borra las que estén incubando en el grupo (guarda copia de seguridad).",
       "guideChoose": "Elige quién los guía, o ninguno.",
-      "campFound": "Guarda este sitio con un nombre: se puede mejorar y volver a él."
+      "campFound": "Guarda este sitio con un nombre: se puede mejorar y volver a él.",
+      "guidePay": "Pon la tarifa, los días y el monto."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -3464,11 +3465,10 @@
       "LeaveAsk": "{name} deja la expedición. Lo pagado no se devuelve.",
       "ChooseLead": "Un guía ayuda en las CD, vigila a su manera y habla. También calla cosas: esas solo las ves tú.",
       "OnlyGM": "Solo para el DJ",
-      "HireAdvance": "Contratar y pagar por adelantado",
+      "HireAdvance": "Pagar por adelantado…",
       "HireDaily": "Contratar por días",
       "HireDeal": "Hacer un trato",
-      "Fee": "{gp} po al día, con 30 días por adelantado ({total} po).",
-      "FeeDaily": "{gp} po al día, sin adelanto.",
+      "Fee": "{gp} po al día. Adelanto: {total} po por {days} días.",
       "Paid": "{name}: {gp} po pagadas del fondo del grupo.",
       "PayByHand": "{name}: el fondo del grupo no llega a {gp} po. Apuntado como pagado; repartan el gasto a mano.",
       "Pay": "Pagar",
@@ -3483,9 +3483,9 @@
         "Name": "Azaka Stormfang",
         "Title": "cazadora chultana",
         "Perk": "Nada se le acerca de noche: vigías de noche +5 y caza −2 CD.",
-        "Flaw": "Las alturas la paralizan: orientación +2 CD en montañas y colinas.",
-        "Deal": "Trabaja gratis para quien la ayude a recuperar una máscara de madera que le robaron.",
-        "Secret": "Es una mujer tigre. La máscara se la llevaron los pterafolk de Firefinger, y no lo dirá: primero querrá saber si se puede confiar en el grupo.",
+        "Flaw": "Las alturas la paralizan: orientación +2 CD en montañas y colinas, y no se arriesga a una caída de más de 60 pies.",
+        "Deal": "Guía gratis si antes van a Firefinger a recuperar una reliquia de su familia. Si no, cobra lo legal, y con frialdad.",
+        "Secret": "Es una mujer tigre y lo ocultará todo lo que pueda. La reliquia es la Máscara de la Bestia, que le robaron los pterafolk. Conoce a Saja N'baza, la naga de Orolunga, y los llevará si buscan consejo.",
         "Cue": "Esta noche Azaka se aleja sola del campamento y vuelve antes del alba con barro en las manos. Si alguien la sigue, verá huellas de tigre. Buen momento para que hable de Firefinger.",
         "Say": {
           "hello": "Pisen donde yo pise. Si levanto la mano, no respiren.",
@@ -3507,9 +3507,9 @@
         "Title": "sacerdotisa chultana",
         "Perk": "Conoce las fuentes antiguas: encontrar agua −4 CD y orientación −2 CD.",
         "Flaw": "Pide perdón a cada presa y espanta a las demás: caza +2 CD.",
-        "Deal": "No trabaja para gente cruel, por mucho que pague.",
-        "Secret": "Es un couatl con forma de mujer. Sabe dónde está Omu y lo callará hasta estar segura del grupo. Quiere limpiar de muertos las ruinas de su gente.",
-        "Cue": "Eku pone al grupo a prueba sin decirlo: deja que decidan ellos sobre un prisionero, una tumba o un animal herido. Si aciertan, dejará caer algo sobre Mbala, Orolunga o Nangalore.",
+        "Deal": "Solo trabaja con gente de buen corazón.",
+        "Secret": "Es un couatl con forma de mujer. Es de los pocos que saben exactamente dónde está Omu, y conoce sus gárgolas, a los aarakocra de Kir Sabal y a la naga de Orolunga. Solo guía a personajes de alineamiento bueno.",
+        "Cue": "Si pasan cerca de Mbala, Eku pide ayuda para acabar de una vez con la saga verde Nanny Pu'pu. Si no, pone al grupo a prueba: les deja decidir sobre un prisionero, una tumba o un animal herido.",
         "Say": {
           "hello": "Caminaré con ustedes mientras sus pasos merezcan compañía.",
           "clear": "Qué cielo tan ancho. Hace mucho lo recorrían otras alas.",
@@ -3528,10 +3528,10 @@
       "faroul": {
         "Name": "Faroul y Gondolo",
         "Title": "guías, poetas y aventureros, según ellos",
-        "Perk": "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD.",
+        "Perk": "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD, y su triceratops Zongo carga con lo que haga falta.",
         "Flaw": "Improvisan el camino: orientación +2 CD.",
-        "Deal": "Rebajan la tarifa por una parte igual del botín.",
-        "Secret": "Faroul es un noble de Calimshan sin un cobre; cuando a Gondolo se le acaba lo que sabe, inventa. Llevan un mapa del tesoro en el que creen de verdad.",
+        "Deal": "Además del sueldo, partes iguales del tesoro.",
+        "Secret": "Se gastaron todo en las carreras de dinosaurios y tienen deudas. Faroul presume de espada y casi no la usa; Gondolo se inventa lo que no sabe. Pero su mapa del tesoro es auténtico: marca con precisión Needle's Bones. Creen que será oro fácil, y es de un dragón.",
         "Cue": "Faroul saca el mapa del tesoro a la luz del fuego y propone un desvío «de nada». Gondolo recuerda, de pronto, haber estado allí.",
         "Say": {
           "hello": "«¡Han elegido bien!», dice Faroul. «Dos por el precio de dos», añade Gondolo.",
@@ -3553,8 +3553,8 @@
         "Title": "enano escudo, un brazo, muchas cuentas",
         "Perk": "Lee la piedra como otros leen cartas: orientación −4 CD en montañas y colinas, y refugio −3 CD.",
         "Flaw": "Ronca, maldice y canta en sueños: de noche es más fácil que algo los encuentre (encuentro −1).",
-        "Deal": "Quiere el pago por adelantado y no regatea.",
-        "Secret": "Diga lo que diga, los lleva a Wyrmheart Mine: allí la dragona roja Tinder le arrancó el brazo y mató a los suyos. Quiere ayuda para vengarse.",
+        "Deal": "Barato y a donde quieran, dice. Aguanta el veneno y ve en la oscuridad.",
+        "Secret": "Diga lo que diga, una vez en la selva los guía solo a Wyrmheart Mine: allí la dragona roja Tinder le arrancó el brazo izquierdo, y quiere matarla. Es una misión suicida disfrazada de ganga.",
         "Cue": "Hew vuelve a desviar el rumbo hacia Wyrmheart Mine «por un atajo». Quien mire el mapa o el sol puede darse cuenta (Supervivencia CD 13).",
         "Say": {
           "hello": "¿Pagan? Pues andando. El que se quede atrás, que grite. O que no grite.",
@@ -3576,8 +3576,8 @@
         "Title": "enano albino con armadura de hueso",
         "Perk": "Pasa y no deja rastro: los encuentros de día son más raros (+1) y orientación −2 CD en la selva.",
         "Flaw": "No quiere llamas grandes: fuego +2 CD.",
-        "Deal": "Guía gratis a quien lo ayude a recuperar Hrakhamar, la fragua de su clan.",
-        "Secret": "A su clan lo echó de Hrakhamar un volcán, y ahora la ocupan los tritones de fuego. Si no se puede recobrar, quiere al menos el Guantelete de Moradin.",
+        "Deal": "Si hay enanos en el grupo, solo les habla a ellos.",
+        "Secret": "Cobra poco porque busca a alguien lo bastante fuerte para recuperar Hrakhamar, la fragua de su clan, o al menos para colarse en el tesoro y sacar el Guantelete de Moradin. Los tritones de fuego la ocupan. Su maza se llama Rompecráneos.",
         "Cue": "Musharib graba un nombre en un hueso y lo deja junto al fuego. Si le preguntan, habla de Hrakhamar y de lo cerca, o lo lejos, que están.",
         "Say": {
           "hello": "La selva es mi casa. Límpiense los pies.",
@@ -3598,10 +3598,10 @@
         "Name": "Qawasha y Kupalué",
         "Title": "druida y vegepigmeo",
         "Perk": "Saben qué se come y qué te come: forrajeo −4 CD y hierbas −2 CD.",
-        "Flaw": "No dejan cortar ni una rama viva: refugio +2 CD.",
-        "Deal": "Rebajan la tarifa a quien prometa destruir a los muertos vivientes que encuentren.",
-        "Secret": "Qawasha es del Enclave Esmeralda y busca aliados contra los muertos. A Kupalué lo llama «Hierbajo» y le habla por señas.",
-        "Cue": "Kupalué hace señas muy deprisa: hay muertos cerca, o un chwinga curioso que los sigue. Qawasha querrá desviarse por cualquiera de los dos.",
+        "Flaw": "No rodean a los muertos vivientes: donde hay amenaza, los encuentros son más fáciles (−2).",
+        "Deal": "Esperan en Fuerte Beluarian y avisan: hace falta el permiso de exploración del Puño Llameante.",
+        "Secret": "Qawasha es del Enclave Esmeralda y detesta a los muertos: lleva al grupo adrede por las regiones más infestadas para limpiarlas. Trata con espíritus elementales y acampa donde viven chwingas. A Kupalué lo llama «Hierbajo».",
+        "Cue": "Qawasha propone un desvío por una zona infestada, «ya que estamos aquí». O un chwinga curioso ronda el campamento y Kupalué intenta hablarle por señas.",
         "Say": {
           "hello": "Bienvenidos a mi jardín. Hierbajo dice hola. O dice que huelen raro.",
           "clear": "Sol para todos. Hierbajo está estirando las hojas; denle un momento.",
@@ -3622,11 +3622,11 @@
         "Title": "hermanos tabaxi, sin licencia",
         "Perk": "Cazan por gusto y ven por necesidad: caza −3 CD y vigías de día +3.",
         "Flaw": "Guían sin permiso de Jobal: que no los vean con ellos en Puerto Nyanzaru.",
-        "Deal": "Cobran 4 po al día y nada por adelantado; gratis por partes iguales del tesoro.",
-        "Secret": "Trabajan para los zhentarim y no le pagan su parte al príncipe Jobal. Cuentan a su contacto adónde va el grupo.",
-        "Cue": "Falta uno de los hermanos durante una hora. Ha dejado una marca zhentarim en un árbol: alguien sabrá pronto dónde está el grupo.",
+        "Deal": "Adelanto bajo y sin papeles. Se los encuentra en Malar's Throat o en Tiryki Anchorage.",
+        "Secret": "Trabajan para los zhentarim, que buscan a Artus Cimber: si lo ven, lo contarán todo al volver. Conocen Firefinger, Dungrunglung y los rumores sobre la anciana de Mbala que levanta muertos con recuerdos. Si el príncipe Jobal descubre el arreglo, el castigo es una paliza, la ceguera o la decapitación, también para quien los contrata.",
+        "Cue": "Los hermanos preguntan, como quien no quiere la cosa, por un explorador llamado Artus Cimber. Y falta uno de ellos durante una hora: ha dejado una marca zhentarim en un árbol.",
         "Say": {
-          "hello": "«Cuatro monedas», dice River Mist. «Y cero preguntas», dice Flask of Wine.",
+          "hello": "«Cinco monedas», dice River Mist. «Y cero preguntas», dice Flask of Wine.",
           "clear": "«Piedra caliente», ronronea Flask of Wine. «Luego», dice River Mist.",
           "light": "«Odio...», empieza uno. «...mojarme», termina el otro.",
           "heavy": "Ninguno de los dos dice nada. Las orejas gachas lo dicen todo.",
@@ -3643,10 +3643,10 @@
       "salida": {
         "Name": "Salida",
         "Title": "exploradora con muchas expediciones",
-        "Perk": "Sabe sendas que no salen en los mapas: orientación −4 CD en la selva.",
+        "Perk": "Sabe sendas que no salen en los mapas: orientación −4 CD en la selva. Pelea, carga y rema si hace falta.",
         "Flaw": "Hace muchas preguntas sobre adónde van y para qué.",
-        "Deal": "Cinco piezas de oro al día. Sin más condiciones, dice.",
-        "Secret": "Es una yuan-ti purasangre al servicio de Ras Nsi. Lleva una piedra mensajera, informa de cada paso y los traicionará cuando lleguen a Omu. Donde la amenaza es mayor, las noches con ella son peores (encuentro −1).",
+        "Deal": "La más cara de Puerto Nyanzaru, y ni regatea ni pone condiciones.",
+        "Secret": "El precio es parte del disfraz: nadie sospecha de quien cobra como la mejor. Es una yuan-ti purasangre al servicio de Ras Nsi; la ropa le tapa las escamas y miente muy bien. Lleva piedras mensajeras en una bolsa e informa de cualquier expedición que vaya al sur en busca de Omu. Donde la amenaza es mayor, las noches con ella son peores (encuentro −1).",
         "Cue": "Salida ha hablado con su piedra mensajera: Ras Nsi sabe dónde están y hacia dónde van. Quien estuviera de guardia pudo oír susurros (Percepción CD 16).",
         "Say": {
           "hello": "Encantada. He llevado a muchos por aquí. Cuéntenmelo todo: así los ayudo mejor.",
@@ -3665,11 +3665,11 @@
       },
       "shago": {
         "Name": "Shago",
-        "Title": "mercenario del Puño Llameante",
-        "Perk": "Un muro con sonrisa: vigías de día +2, de noche +3, y fuego −2 CD.",
-        "Flaw": "Es soldado, no explorador: orientación +1 CD.",
-        "Deal": "En Fuerte Beluarian su palabra abre puertas con el Puño Llameante.",
-        "Secret": "Es hijo de la princesa mercante Zhanthi y quiere que Liara Portyr lo ascienda. Le aterra morir y levantarse convertido en muerto viviente.",
+        "Title": "gladiador chultano, guía en Fuerte Beluarian",
+        "Perk": "Rema, forrajea y aguanta: Supervivencia +7, forrajeo −2 CD, vigías de día +2 y de noche +3. Con él, ventaja en las pruebas de Carisma para influir en el Puño Llameante.",
+        "Flaw": "Busca a los muertos vivientes para lucirse: donde hay amenaza, los encuentros son más fáciles (−1).",
+        "Deal": "En su anuncio, «cinco piezas de oro por jornada» está tachado y alguien ha escrito encima un siete. Está muy solicitado, dice.",
+        "Secret": "Único hijo de la princesa mercante Zhanthi. Quiere impresionar a Liara Portyr y ganar rango en el Puño Llameante. Presume de no temer a nada, pero le aterra acabar convertido en zombi o en gul.",
         "Cue": "Shago no duerme: ha oído a los muertos. Pide a alguien del grupo que le prometa algo si él cae.",
         "Say": {
           "hello": "¡Shago, para servirles! Yo delante, ustedes detrás y todos a cenar.",
@@ -3685,6 +3685,34 @@
           "low": "Arriba esa cabeza, compañía. Hoy siguen vivos, y eso ya es ir ganando.",
           "scar": "Esto lo ha pasado algo grande. Y no fue un desfile."
         }
+      },
+      "HirePay": "Contratar y pagar",
+      "PayTitle": "Pago a {name}",
+      "PayLeadHire": "Esto es lo que pide {name}. Cambia lo que hayan regateado.",
+      "PayFee": "Oro por día",
+      "PayDays": "Días que cubre",
+      "PayAmount": "Monto a pagar (po)",
+      "PayCharge": "Descontarlo del fondo del grupo (tiene {gp} po)",
+      "PaidByHand": "{name}: {gp} po apuntadas como pagadas a mano.",
+      "SharesXP": "Cuenta como uno más al repartir los puntos de experiencia, pero no sube de nivel.",
+      "Tier": {
+        "1": "La élite",
+        "2": "Precio justo, con condiciones",
+        "3": "Mercado negro",
+        "4": "Gangas sospechosas",
+        "5": "Los desesperados"
+      },
+      "Loyalty": {
+        "Title": "Lealtad {n} de {max}.",
+        "firm": "Los seguirá a donde sea, también a Omu o a la Tumba de los Nueve Dioses.",
+        "wary": "Esperará fuera de lugares como Omu o la Tumba de los Nueve Dioses.",
+        "gone": "Ya no es leal: huirá para salvarse.",
+        "Move": {
+          "help": "Ayudan con su meta",
+          "against": "Van contra sus valores",
+          "harm": "Lo engañan o maltratan"
+        },
+        "Log": "Lealtad de {name}: {before} → {now}. {state}"
       }
     }
   }

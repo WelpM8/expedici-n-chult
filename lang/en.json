@@ -2306,7 +2306,8 @@
       "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night).",
       "clearDiseases": "Cures all active diseases and clears incubating ones across the party (saves a backup).",
       "guideChoose": "Choose who guides the party, or no one.",
-      "campFound": "Keep this place under a name: it can be improved and revisited."
+      "campFound": "Keep this place under a name: it can be improved and revisited.",
+      "guidePay": "Set the rate, the days, and the amount."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -3464,11 +3465,10 @@
       "LeaveAsk": "{name} leaves the expedition. What was paid isn't returned.",
       "ChooseLead": "A guide helps with DCs, keeps watch in their own way, and talks. They also keep things to themselves: only you see those.",
       "OnlyGM": "For the DM only",
-      "HireAdvance": "Hire and pay up front",
+      "HireAdvance": "Pay up front…",
       "HireDaily": "Hire by the day",
       "HireDeal": "Make a deal",
-      "Fee": "{gp} gp a day, with 30 days up front ({total} gp).",
-      "FeeDaily": "{gp} gp a day, nothing up front.",
+      "Fee": "{gp} gp a day. Up front: {total} gp for {days} days.",
       "Paid": "{name}: {gp} gp paid from the party's funds.",
       "PayByHand": "{name}: the party's funds don't reach {gp} gp. Marked as paid; split the cost by hand.",
       "Pay": "Pay",
@@ -3483,9 +3483,9 @@
         "Name": "Azaka Stormfang",
         "Title": "Chultan huntress",
         "Perk": "Nothing gets near her at night: night watch +5 and hunt −2 DC.",
-        "Flaw": "Heights freeze her: navigation +2 DC in mountains and hills.",
-        "Deal": "She works for free for anyone who helps recover a wooden mask stolen from her.",
-        "Secret": "She is a weretiger. The pterafolk of Firefinger took the mask, and she won't say so: first she wants to know whether the party can be trusted.",
+        "Flaw": "Heights freeze her: navigation +2 DC in mountains and hills, and she won't risk a fall of more than 60 feet.",
+        "Deal": "She guides for free if they first go to Firefinger to recover a family heirloom. If not, she charges the legal rate, coldly.",
+        "Secret": "She is a weretiger and will hide it as long as she can. The heirloom is the Mask of the Beast, stolen by the pterafolk. She knows Saja N'baza, the naga of Orolunga, and will take them there if they seek counsel.",
         "Cue": "Tonight Azaka leaves camp alone and returns before dawn with mud on her hands. Anyone who follows will find tiger tracks. A good moment for her to bring up Firefinger.",
         "Say": {
           "hello": "Step where I step. If I raise my hand, don't breathe.",
@@ -3507,9 +3507,9 @@
         "Title": "Chultan priestess",
         "Perk": "She knows the old springs: finding water −4 DC and navigation −2 DC.",
         "Flaw": "She apologizes to every quarry and scares off the rest: hunt +2 DC.",
-        "Deal": "She won't work for cruel people, whatever they pay.",
-        "Secret": "She is a couatl in human form. She knows where Omu lies and won't tell until she is sure of the party. She wants the undead gone from her people's ruins.",
-        "Cue": "Eku quietly tests the party: she lets them decide about a prisoner, a grave, or a wounded animal. If they choose well, she lets something slip about Mbala, Orolunga, or Nangalore.",
+        "Deal": "She works only with good-hearted people.",
+        "Secret": "She is a couatl in human form. She is one of the few who know exactly where Omu lies, and she knows its gargoyles, the aarakocra of Kir Sabal, and the naga of Orolunga. She guides only good-aligned characters.",
+        "Cue": "If they pass near Mbala, Eku asks for help putting an end to the green hag Nanny Pu'pu. Otherwise she tests the party: she lets them decide about a prisoner, a grave, or a wounded animal.",
         "Say": {
           "hello": "I will walk with you for as long as your steps deserve company.",
           "clear": "Such a wide sky. Other wings crossed it, long ago.",
@@ -3528,10 +3528,10 @@
       "faroul": {
         "Name": "Faroul and Gondolo",
         "Title": "guides, poets, and adventurers, by their own account",
-        "Perk": "Nights full of stories: they cheer the party every three days. Forage −1 DC.",
+        "Perk": "Nights full of stories: they cheer the party every three days. Forage −1 DC, and their triceratops Zongo carries whatever is needed.",
         "Flaw": "They make up the road as they go: navigation +2 DC.",
-        "Deal": "They lower the fee for an equal share of the treasure.",
-        "Secret": "Faroul is a Calishite noble without a copper; when Gondolo runs out of facts, he invents them. They carry a treasure map they truly believe in.",
+        "Deal": "On top of the wage, equal shares of any treasure.",
+        "Secret": "They blew everything on the dinosaur races and are in debt. Faroul brags about his sword and hardly uses it; Gondolo invents what he doesn't know. But their treasure map is genuine: it marks Needle's Bones precisely. They think it's easy gold, and it belongs to a dragon.",
         "Cue": "Faroul brings out the treasure map by the fire and suggests a detour, \"hardly anything\". Gondolo suddenly remembers having been there.",
         "Say": {
           "hello": "\"You've chosen well!\" says Faroul. \"Two for the price of two,\" adds Gondolo.",
@@ -3553,8 +3553,8 @@
         "Title": "shield dwarf, one arm, many scores",
         "Perk": "He reads stone the way others read letters: navigation −4 DC in mountains and hills, and shelter −3 DC.",
         "Flaw": "He snores, curses, and sings in his sleep: at night it's easier for something to find you (encounter −1).",
-        "Deal": "He wants payment up front and doesn't haggle.",
-        "Secret": "Whatever he says, he is leading them to Wyrmheart Mine: there the red dragon Tinder took his arm and killed his companions. He wants help getting revenge.",
+        "Deal": "Cheap, and anywhere you like, he says. He shrugs off poison and sees in the dark.",
+        "Secret": "Whatever he says, once in the jungle he leads them only to Wyrmheart Mine: there the red dragon Tinder took his left arm, and he wants to kill her. It's a suicide mission dressed up as a bargain.",
         "Cue": "Hew is bending the route toward Wyrmheart Mine again, \"a shortcut\". Anyone checking the map or the sun may notice (Survival DC 13).",
         "Say": {
           "hello": "Paying? Then walk. Anyone who falls behind, shout. Or don't.",
@@ -3576,8 +3576,8 @@
         "Title": "albino dwarf in armor of bone",
         "Perk": "He passes and leaves no trace: daytime encounters are rarer (+1), and navigation −2 DC in the jungle.",
         "Flaw": "He won't have big flames: fire +2 DC.",
-        "Deal": "He guides for free anyone who helps him reclaim Hrakhamar, his clan's forge.",
-        "Secret": "A volcano drove his clan out of Hrakhamar, and firenewts hold it now. If it can't be retaken, he at least wants Moradin's Gauntlet.",
+        "Deal": "If there are dwarves in the party, he speaks only to them.",
+        "Secret": "He charges little because he is looking for someone strong enough to retake Hrakhamar, his clan's forge, or at least to sneak into the treasury for Moradin's Gauntlet. Firenewts hold it. His maul is called Skullbash.",
         "Cue": "Musharib carves a name into a bone and leaves it by the fire. If asked, he speaks of Hrakhamar and how near, or how far, they are.",
         "Say": {
           "hello": "The jungle is my home. Wipe your feet.",
@@ -3598,10 +3598,10 @@
         "Name": "Qawasha and Kupalué",
         "Title": "druid and vegepygmy",
         "Perk": "They know what you can eat and what can eat you: forage −4 DC and herbs −2 DC.",
-        "Flaw": "They won't let you cut a single living branch: shelter +2 DC.",
-        "Deal": "They lower the fee for anyone who promises to destroy the undead they meet.",
-        "Secret": "Qawasha belongs to the Emerald Enclave and seeks allies against the undead. He calls Kupalué \"Weed\" and speaks to him in signs.",
-        "Cue": "Kupalué signs very fast: there are undead nearby, or a curious chwinga is following. Qawasha will want a detour for either.",
+        "Flaw": "They don't go around the undead: where there's a threat, encounters come easier (−2).",
+        "Deal": "They wait at Fort Beluarian and give fair warning: you need the Flaming Fist's charter of exploration.",
+        "Secret": "Qawasha belongs to the Emerald Enclave and loathes the undead: he leads the party through the worst infested regions on purpose, to cleanse them. He deals with elemental spirits and camps where chwingas live. He calls Kupalué \"Weed\".",
+        "Cue": "Qawasha suggests a detour through an infested area, \"since we're here\". Or a curious chwinga lingers around camp and Kupalué tries to sign to it.",
         "Say": {
           "hello": "Welcome to my garden. Weed says hello. Or says you smell odd.",
           "clear": "Sun for everyone. Weed is stretching his leaves; give him a moment.",
@@ -3622,11 +3622,11 @@
         "Title": "tabaxi siblings, unlicensed",
         "Perk": "They hunt for pleasure and watch out of need: hunt −3 DC and daytime watch +3.",
         "Flaw": "They guide without Jobal's leave: best not be seen with them in Port Nyanzaru.",
-        "Deal": "They charge 4 gp a day and nothing up front; free for equal shares of the treasure.",
-        "Secret": "They work for the Zhentarim and don't pay Merchant Prince Jobal his cut. They tell their contact where the party is going.",
-        "Cue": "One of the siblings is gone for an hour. A Zhentarim mark is left on a tree: someone will soon know where the party is.",
+        "Deal": "A low advance and no paperwork. Look for them in Malar's Throat or Tiryki Anchorage.",
+        "Secret": "They work for the Zhentarim, who are looking for Artus Cimber: if they see him, they'll report everything on their return. They know Firefinger, Dungrunglung, and the rumors about the old woman of Mbala who raises the dead with their memories. If Merchant Prince Jobal discovers the arrangement, the punishment is a beating, blinding, or beheading, for those who hire them too.",
+        "Cue": "The siblings ask, ever so casually, about an explorer named Artus Cimber. And one of them is gone for an hour: a Zhentarim mark is left on a tree.",
         "Say": {
-          "hello": "\"Four coins,\" says River Mist. \"And zero questions,\" says Flask of Wine.",
+          "hello": "\"Five coins,\" says River Mist. \"And zero questions,\" says Flask of Wine.",
           "clear": "\"Warm rock,\" purrs Flask of Wine. \"Later,\" says River Mist.",
           "light": "\"I hate...\" one begins. \"...getting wet,\" the other finishes.",
           "heavy": "Neither says a word. Their flattened ears say it all.",
@@ -3643,10 +3643,10 @@
       "salida": {
         "Name": "Salida",
         "Title": "explorer with many expeditions behind her",
-        "Perk": "She knows trails that aren't on any map: navigation −4 DC in the jungle.",
+        "Perk": "She knows trails that aren't on any map: navigation −4 DC in the jungle. She'll fight, carry, or paddle if needed.",
         "Flaw": "She asks a lot of questions about where you're going and why.",
-        "Deal": "Five gold pieces a day. No other conditions, she says.",
-        "Secret": "She is a yuan-ti pureblood in the service of Ras Nsi. She carries a sending stone, reports every step, and will betray them when they reach Omu. Where the threat is greater, nights with her are worse (encounter −1).",
+        "Deal": "The most expensive in Port Nyanzaru, and she neither haggles nor sets conditions.",
+        "Secret": "The price is part of the disguise: no one suspects someone who charges like the best. She is a yuan-ti pureblood serving Ras Nsi; her clothes hide the scales, and she lies very well. She carries sending stones in a pouch and reports any expedition heading south in search of Omu. Where the threat is greater, nights with her are worse (encounter −1).",
         "Cue": "Salida has spoken into her sending stone: Ras Nsi knows where they are and where they're headed. Whoever was on watch may have heard whispers (Perception DC 16).",
         "Say": {
           "hello": "A pleasure. I've led many through here. Tell me everything; it helps me help you.",
@@ -3665,11 +3665,11 @@
       },
       "shago": {
         "Name": "Shago",
-        "Title": "mercenary of the Flaming Fist",
-        "Perk": "A wall with a smile: daytime watch +2, night watch +3, and fire −2 DC.",
-        "Flaw": "He's a soldier, not a scout: navigation +1 DC.",
-        "Deal": "At Fort Beluarian, his word opens doors with the Flaming Fist.",
-        "Secret": "He is the son of Merchant Prince Zhanthi and wants Liara Portyr to promote him. He is terrified of dying and rising as one of the undead.",
+        "Title": "Chultan gladiator, guide at Fort Beluarian",
+        "Perk": "He paddles, forages, and endures: Survival +7, forage −2 DC, daytime watch +2, and night watch +3. With him, advantage on Charisma checks to influence the Flaming Fist.",
+        "Flaw": "He goes looking for undead to show off: where there's a threat, encounters come easier (−1).",
+        "Deal": "On his notice, \"five gold pieces a day\" is crossed out, with a seven scrawled over it. He's in great demand, he says.",
+        "Secret": "The only son of Merchant Prince Zhanthi. He wants to impress Liara Portyr and earn rank in the Flaming Fist. He boasts of fearing nothing, but he is terrified of ending up a zombie or a ghoul.",
         "Cue": "Shago can't sleep: he has heard the dead. He asks someone in the party to promise him something if he falls.",
         "Say": {
           "hello": "Shago, at your service! Me in front, you behind, and everyone home for supper.",
@@ -3685,6 +3685,34 @@
           "low": "Chins up, company. You're still alive, and that counts as winning.",
           "scar": "Something big came through here. And it wasn't a parade."
         }
+      },
+      "HirePay": "Hire and pay",
+      "PayTitle": "Payment to {name}",
+      "PayLeadHire": "This is what {name} asks. Change whatever they've haggled.",
+      "PayFee": "Gold per day",
+      "PayDays": "Days covered",
+      "PayAmount": "Amount to pay (gp)",
+      "PayCharge": "Take it from the party's funds ({gp} gp available)",
+      "PaidByHand": "{name}: {gp} gp recorded as paid by hand.",
+      "SharesXP": "Counts as one more when sharing experience points, but doesn't gain levels.",
+      "Tier": {
+        "1": "The elite",
+        "2": "Fair price, with strings",
+        "3": "Black market",
+        "4": "Suspicious bargains",
+        "5": "The desperate"
+      },
+      "Loyalty": {
+        "Title": "Loyalty {n} of {max}.",
+        "firm": "Will follow them anywhere, even to Omu or the Tomb of the Nine Gods.",
+        "wary": "Will wait outside places like Omu or the Tomb of the Nine Gods.",
+        "gone": "No longer loyal: will flee to save their own skin.",
+        "Move": {
+          "help": "They help with their goal",
+          "against": "They go against their values",
+          "harm": "They deceive or mistreat them"
+        },
+        "Log": "{name}'s loyalty: {before} → {now}. {state}"
       }
     }
   }

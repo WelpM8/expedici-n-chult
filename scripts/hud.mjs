@@ -314,7 +314,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
     if (sh) parts.push(dcCell(loc("Hud.Shelter"), Math.max(5, sh + placeBonus("shelter"))));
     if (fdc) parts.push(dcCell(loc("Hud.Fire"), Math.max(5, fdc + placeBonus("fire"))));
-    const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder, extra: nightOrDay("morning") });
+    const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder, extra: nightOrDay("morning", zone.threat) });
     body.push(`<div class="xh-gm" data-hud="panel" data-tab="day" role="button" tabindex="0" data-tooltip="${esc(loc("Hud.GMHint"))}">`
       + `<div class="xh-gm-head"><i class="fa-solid fa-eye-slash" inert></i><span>${esc(loc("Hud.TodayDCs"))}</span>${slotsHTML(s, target)}</div>`
       + `<dl>${parts.join("")}</dl></div>`);

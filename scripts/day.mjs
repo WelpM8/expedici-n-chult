@@ -516,8 +516,9 @@ async function undoStepImpl() {
 
 /** Lo que el guía y el sitio cambian en el d20 de un encuentro (el DJ lo ve en la tarjeta). */
 export function nightOrDay(slot, threat = null) {
-  if (slot !== "night") return guideNumber("day");
-  return guideNumber("night") + (threat === "greater" ? guideNumber("secretNight") : 0) + campNumber("night");
+  const dead = threat ? guideNumber("undead") : 0;
+  if (slot !== "night") return guideNumber("day") + dead;
+  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("secretNight") : 0) + campNumber("night");
 }
 
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */

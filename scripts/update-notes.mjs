@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.51.1": [
+    "<strong>Guías con sus precios de mesa:</strong> la lista va de la élite a los desesperados, cada uno con su tarifa y su adelanto.",
+    "<strong>Pagar abre un cuadro</strong> con el oro por día, los días que cubre y el monto, que puedes cambiar. Recuerda lo último pactado con cada guía.",
+    "<strong>Lealtad del guía</strong> (solo la ve el DJ), con botones para subirla o bajarla.",
+    "<strong>Virtudes, pegas y secretos</strong> repasados. Shago tiene Supervivencia +7, y con él o con Qawasha hay más encuentros donde rondan los muertos vivientes.",
+    "<strong>Arreglo:</strong> la ayuda de Qawasha con las hierbas no se aplicaba en el Herbolario."
+  ],
   "1.51.0": [
     "<strong>Pestaña Expedición en el Panel</strong>, con lo que dura más de un día: temporada, guía, ánimo, campamentos, marcas del mapa y crónica. Todo se apaga por separado en las Reglas.",
     "<strong>Temporadas:</strong> seca (más agua por persona y más difícil de encontrar), de lluvias (barro, mosquitos y rumbo borrado, pero agua y fruta de sobra) y de tormentas. Salen del calendario o las eliges tú.",

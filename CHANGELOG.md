@@ -1,3 +1,9 @@
+## 1.51.1
+- **Guías:** tarifa y adelanto propios (`fee`, `advance: [días, po]`), en cinco grupos (`tier`). `askPayment` pide oro por día, días y monto, al contratar y al pagar; lo pactado queda en `journey.prices`.
+- **Lealtad** (`journey.guide.loyalty`): `changeLoyalty` con 1d4, −1d4 o −2d4, tope el Carisma más alto del grupo.
+- **`undead`:** Qawasha (−2) y Shago (−1) bajan el d20 de encuentro donde hay amenaza de muertos vivientes. Shago pasa a Supervivencia +7.
+- **Arreglo:** el `herb` del guía no se usaba; ahora entra en `herbForageBonus`.
+
 ## 1.51.0
 - **`scripts/journey.mjs`:** ajuste nuevo `journey` para lo que no se reinicia al amanecer (guía, ánimo, campamentos, marcas, momentos). Entra en la copia de seguridad y se puede borrar aparte.
 - **Temporadas** (`data/seasons.mjs`, `seasons.mjs`): el clima guarda `season` y `weatherMods` suma lo suyo. Regla `seasonDryWater` (1 galón).

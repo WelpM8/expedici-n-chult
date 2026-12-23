@@ -352,7 +352,7 @@ export class ExpeditionPanel extends ApplicationV2 {
     } else if (s.inPlace) facts.push(`<div class="xp-fact"><i class="fa-solid fa-tent" inert></i><span>${esc(loc("Card.End.InPlace"))}</span><span></span></div>`);
     const dest = this.#destinationFact(s);
     if (dest) facts.push(dest);
-    const enc = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules: getRules(), meatgrinder: isMeatgrinder(), extra: nightOrDay("morning") });
+    const enc = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules: getRules(), meatgrinder: isMeatgrinder(), extra: nightOrDay("morning", currentZone()?.threat ?? null) });
     facts.push(`<div class="xp-fact"><i class="fa-solid fa-paw" inert></i><span>${esc(loc("Panel.EncounterOn", { n: enc }))}</span><span></span></div>`);
     return `<div class="xp-travel">${rose}<div class="xp-facts">${facts.join("")}</div></div>`;
   }

@@ -119,13 +119,46 @@ const G = await imp("guides"), { GUIDE_KEYS, SAY } = await imp("data/guides");
   setDay(50);
   assert.equal(G.currentGuide(), null); assert.equal(G.remarkHTML("clear"), "", "sin guía nadie habla");
   await G.hireGuide("salida", "advance");
-  assert.equal(partyActor.system.currency.gp, 50, "150 po del fondo"); assert.equal(getJourney().guide.paidUntil, 79);
+  assert.equal(partyActor.system.currency.gp, 200, "300 po no caben en el fondo: se avisa y se paga a mano"); assert.equal(getJourney().guide.paidUntil, 79);
+  // Con otras cifras: se cobra el monto, se cubren los días y se recuerda lo pactado.
+  await G.hireGuide("azaka", "advance", { fee: 5, days: 20, gp: 90 });
+  assert.equal(partyActor.system.currency.gp, 110); assert.equal(getJourney().guide.paidUntil, 69); assert.deepEqual(G.guidePrice("azaka"), { fee: 5, days: 20, gp: 90 });
+  assert.deepEqual(G.guidePrice("faroul"), { fee: 2, days: 10, gp: 20 }, "sin pactar, los de la lista");
+  await G.payGuide({ days: 10, gp: 45 }); assert.equal(getJourney().guide.paidUntil, 79, "pagar antes alarga lo pagado"); assert.equal(partyActor.system.currency.gp, 65);
+  await G.payGuide({ days: 5, gp: 25, charge: false }); assert.equal(partyActor.system.currency.gp, 65, "a mano no toca el fondo"); assert.equal(getJourney().guide.paidUntil, 84);
+  // El cuadro recalcula el monto al cambiar la tarifa o los días, y se puede cancelar.
+  const DV = foundry.applications.api.DialogV2, prompt = DV.prompt;
+  const input = (value) => ({ value, on: [], addEventListener(_t, f) { this.on.push(f); }, set(v) { this.value = v; for (const f of this.on) f(); } });
+  let html = "";
+  DV.prompt = async (o) => {
+    html = o.content;
+    const el = Object.fromEntries(["fee", "days", "gp"].map(n => [n, input(new RegExp(`name="${n}" value="([^"]*)"`).exec(o.content)[1])]));
+    o.render(null, { element: { querySelector: (q) => el[/name=(\w+)/.exec(q)[1]] } });
+    el.days.set("12"); assert.equal(el.gp.value, 60); el.gp.value = "50";
+    return o.ok.callback(null, { form: { elements: { ...el, charge: { checked: true } } } });
+  };
+  assert.equal(await G.askGuidePay(), 50); assert.ok(html.includes('value="10"'), "al día, propone diez días"); assert.equal(getJourney().guide.paidUntil, 96); assert.equal(partyActor.system.currency.gp, 15);
+  DV.prompt = async () => null; assert.equal(await G.askGuidePay(), null); assert.equal(getJourney().guide.paidUntil, 96);
+  DV.prompt = prompt;
+  // Un trato sin oro acaba cuando se le paga, y solo se cobra desde hoy.
+  await G.hireGuide("musharib", "deal"); setDay(60); await G.payGuide({ days: 2, charge: false });
+  assert.equal(getJourney().guide.deal, false); assert.equal(getJourney().guide.paidUntil, 61); setDay(50);
+  // Lealtad: empieza en la mitad del tope y no se sale de 0 y el tope.
+  const max = G.loyaltyMax(); assert.equal(G.currentGuide().loyalty, Math.round(max / 2));
+  dice.queue.push(3); assert.equal(await G.changeLoyalty("help"), Math.round(max / 2) + 3); assert.ok(messages.at(-1).whisper !== undefined, "solo el DJ");
+  dice.queue.push(-50); assert.equal(await G.changeLoyalty("harm"), 0); dice.queue.push(50); assert.equal(await G.changeLoyalty("help"), max);
+  assert.deepEqual([10, 9, 0].map(G.loyaltyState), ["firm", "wary", "gone"]);
+  // Qawasha: hierbas, y más encuentros solo donde hay muertos vivientes.
+  const { herbForageBonus } = await imp("weather-day"), Day = await imp("day");
+  const herb0 = herbForageBonus(); await G.hireGuide("qawasha", "deal"); assert.equal(herbForageBonus(), herb0 + 2);
+  assert.equal(Day.nightOrDay("morning", "lesser") - Day.nightOrDay("morning"), -2);
+  partyActor.system.currency.gp = 50; await G.hireGuide("salida", "deal");
   const nav = (zone) => computeDC("nav", { zone, rules, weather: { sky: "light" } }).dc - computeDC("nav", { zone, rules, weather: { sky: "light" }, bare: true }).dc;
   assert.equal(nav("jungle"), -4); assert.equal(nav("coast"), 0);
   assert.equal(G.guideDebt(), 0);
   await G.hireGuide("river", "daily"); setDay(53);
   assert.equal(G.guideDebt(), 4, "del 50 al 53"); await G.payGuide();
-  assert.equal(partyActor.system.currency.gp, 34); assert.equal(G.guideDebt(), 0);
+  assert.equal(partyActor.system.currency.gp, 30); assert.equal(G.guideDebt(), 0);
   await G.hireGuide("hew", "deal"); setDay(57); assert.equal(G.guideDebt(), 0, "con trato no cobra");
   // El DJ, y nadie más, ve lo que trama.
   assert.deepEqual(await G.guideCue(), { secret: true, owes: false }); assert.ok(last().includes("Wyrmheart")); assert.ok(messages.at(-1).whisper !== undefined);
