@@ -57,7 +57,9 @@ assert.deepEqual(stageEffects("dysentery", 1), ["saveDis:con"]);
 assert.deepEqual(stageEffects("dysentery", 3), ["saveDis:con", "speed:-10"]);
 assert.deepEqual(stageEffects("bogRot", 2), ["speed:-10"], "la velocidad: manda la última");
 assert.deepEqual(stageChanges("blinding", 3).statuses, ["blinded"]);
-assert.ok(stageChanges("flyPox", 1).changes.some(c => c.key === "flags.midi-qol.disadvantage.ability.save.str"));
+assert.ok(stageChanges("flyPox", 1).changes.some(c => c.key === "system.abilities.str.save.roll.mode" && c.value === "-1"));
+// Midi-QOL quitó `disadvantage.ability.save.X`: ninguna fase de ninguna enfermedad depende ya de claves de otro módulo.
+for (const k of Object.keys((await import("../scripts/data/diseases.mjs")).JUNGLE_DISEASES)) for (let n = 1; n <= 5; n++) for (const c of stageChanges(k, n).changes) assert.match(c.key, /^system\./, `${k} ${n}`);
 assert.ok(stageChanges("bogRot", 1).changes.some(c => c.key === "system.attributes.movement.speeds.walk" && c.value === "-5"));
 assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["dengue", "flyPox", "malaria"]);
 assert.deepEqual(exposuresFor("Vegepigmeos"), ["fungal"]);

@@ -45,7 +45,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - El enrutado lo hace `sharedHerbalism()` en `scripts/compat.mjs`, y lo vigila `tests/shared-herbalism.test.mjs`.
 - **Sincronización de claves `EXP.*`:** los textos compartidos del herbolario en `lang/es.json` y `lang/en.json` deben mantenerse **idénticos** entre `expedicion-chult` y `armas-ampliadas` (con los dos activos, el último en cargar pisa al otro). Lo comprueba la prueba `tests/chult-integration.test.mjs` **de Armería**, no una de este módulo: si cambias un texto `EXP.*` aquí, cámbialo igual allí y pasa esa prueba.
 - La pólvora mojada la gestiona Armería: al amanecer con lluvia, `day.mjs` llama a `wetBlackpowderParty()` (`scripts/compat.mjs`), que usa `ArmasAmpliadas.setWet()`.
-- **Compatibilidad Midi-QOL / AC5e:** al definir efectos locales de hierbas (p. ej. `mordenkainensMint`), mantener juntas las flags de `dnd5e`, `ac5e` y `midi-qol`.
+- **Compatibilidad Midi-QOL / AC5e:** la ventaja y la desventaja de un efecto se escriben con `rollMode` (campos `….roll.mode` de dnd5e 6, que leen los dos) y, si dependen de una condición, con `rollWhen` (`scripts/roll-modes.mjs`, igual en Armas Ampliadas). Nunca claves `flags.midi-qol.(dis)advantage.…` ni `flags.ac5e.(dis)advantage.…`: Midi-QOL quitó `advantage.ability.save/check` y AC5E no mira la característica de la clave.
 
 ## 6. Estándar de descripciones de objetos
 - Objetos simples de equipo: descripción corta (1–2 líneas claras) con datos exactos de rareza, precio, peso y fuente.

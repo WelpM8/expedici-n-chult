@@ -7,6 +7,7 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, expList, expSubhead, rarityPill } from "./item-card.mjs";
 import { aeChange } from "../compat.mjs";
+import { rollMode } from "../roll-modes.mjs";
 
 export const MP_BIOMES = Object.freeze([
   "alpine", "coastal", "desert", "freshwater", "grassland",
@@ -376,8 +377,7 @@ const MP_EFFECT_SPECS = {
   mpAcademicPursuit: {
     sec: 3600,
     changes: [
-      aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1"),
-      aeChange("flags.ac5e.advantage.ability.check.int", "override", "1"),
+      ...rollMode("check:int", "adv"),
       aeChange("flags.midi-qol.advantage.tool.tinker", "override", "1")
     ]
   },
@@ -385,7 +385,7 @@ const MP_EFFECT_SPECS = {
     sec: 3600,
     changes: [
       aeChange("system.attributes.movement.speeds.climb", "upgrade", "@attributes.movement.speeds.walk"),
-      aeChange("flags.midi-qol.advantage.skill.ath", "override", "1")
+      ...rollMode("skill:ath", "adv")
     ]
   },
   mpFlying: {
@@ -397,7 +397,7 @@ const MP_EFFECT_SPECS = {
     changes: [
       aeChange("system.attributes.ac.bonus", "add", "2"),
       aeChange("system.attributes.movement.speeds.walk", "multiply", "2"),
-      aeChange("flags.midi-qol.advantage.ability.save.dex", "override", "1")
+      ...rollMode("save:dex", "adv")
     ]
   },
   mpInvisibility: { sec: 3600, statuses: ["invisible"], changes: [] },
@@ -420,8 +420,8 @@ const MP_EFFECT_SPECS = {
     changes: [
       aeChange("system.bonuses.mwak.damage", "add", "+1d6"),
       aeChange("system.bonuses.rwak.damage", "add", "+1d6"),
-      aeChange("flags.midi-qol.advantage.skill.sur", "override", "1"),
-      aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")
+      ...rollMode("skill:sur", "adv"),
+      ...rollMode("skill:prc", "adv")
     ]
   },
   mpLuckyCat: {

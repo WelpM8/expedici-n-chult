@@ -18,6 +18,7 @@ import { getDay, members } from "./toa.mjs";
 import { adjustTodayHexes, resolveScene, sceneButton, sceneOf } from "./weather-scenes.mjs";
 import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
 import { expDialog, xpChip } from "./ui.mjs";
+import { rollMode } from "./roll-modes.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 /** CD para leer el cielo (Supervivencia o Naturaleza). */
@@ -615,10 +616,7 @@ export async function resolveSporeNightmare(message, { rand = Math.random } = {}
     const hasSpore = (actor.effects ?? []).some(e => !e.disabled && e.flags?.[MODULE_ID]?.sporeNightmare);
     if (!hasSpore) {
       const changesKey = aeChangesKey();
-      const ch = [
-        { key: "flags.ac5e.disadvantage.skill.prc", type: "override", value: "1" },
-        { key: "flags.midi-qol.disadvantage.skill.prc", type: "override", value: "1" }
-      ];
+      const ch = rollMode("skill:prc", "dis");
       const effData = {
         name: loc("Weather.Hazard.SporeNightmareEffect"),
         img: "icons/svg/daze.svg",

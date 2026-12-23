@@ -5,6 +5,7 @@
 import { MODULE_ID } from "../constants.mjs";
 import { aeChange } from "../compat.mjs";
 import { herbIconFor } from "./hamund-herbs.mjs";
+import { WHEN, noRollModes, rollMode, rollWhen } from "../roll-modes.mjs";
 
 const H = 3600;
 const M = 60;
@@ -53,16 +54,15 @@ export const HERB_EFFECT_SPECS = Object.freeze({
     seconds: 8 * H,
     changes: () => [
       aeChange("system.attributes.senses.tremorsense", "upgrade", "60"),
-      aeChange("flags.midi-qol.advantage.skill.prc", "override", "1"),
-      aeChange("flags.midi-qol.advantage.skill.ins", "override", "1")
+      ...rollMode("skill:prc", "adv"),
+      ...rollMode("skill:ins", "adv")
     ],
     roll: { adv: ["skill:prc", "skill:ins"] }
   },
   creepersFolly: {
     seconds: 4 * H,
     changes: () => [
-      aeChange("flags.dnd5e.initiativeAdv", "override", "1"),
-      aeChange("flags.ac5e.advantage.initiative", "override", "1")
+      ...rollMode("init", "adv")
     ]
   },
   brighteyeCarrots: {
@@ -71,7 +71,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   flumphFungi: {
     seconds: 4 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.ins", "override", "1")],
+    changes: () => [...rollMode("skill:ins", "adv")],
     roll: { adv: ["skill:ins"] }
   },
   gloomsCloak: {
@@ -147,7 +147,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   dryadsSecret: {
     seconds: 4 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.per", "override", "1")],
+    changes: () => [...rollMode("skill:per", "adv")],
     roll: { adv: ["skill:per"] }
   },
   speedApple: {
@@ -157,9 +157,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   mordenkainensMint: {
     seconds: 10 * M,
     changes: () => [
-      aeChange("flags.dnd5e.concentrationAdvantage", "override", "1"),
-      aeChange("flags.ac5e.advantage.concentration", "override", "1"),
-      aeChange("flags.midi-qol.advantage.concentration", "override", "1")
+      ...rollMode("concentration", "adv")
     ],
     roll: { adv: ["concentration"] }
   },
@@ -182,17 +180,17 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   // ── Pradera ──
   shunflower: {
     seconds: 4 * H,
-    changes: () => [aeChange("flags.midi-qol.disadvantage.ability.check.cha", "override", "1")],
+    changes: () => [...rollMode("check:cha", "dis")],
     roll: { dis: ["check:cha"] }
   },
   musicalFruit: {
     seconds: 1 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.prf", "override", "1")],
+    changes: () => [...rollMode("skill:prf", "adv")],
     roll: { adv: ["skill:prf"] }
   },
   shepherdsSoap: {
     seconds: 4 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.ani", "override", "1")],
+    changes: () => [...rollMode("skill:ani", "adv")],
     roll: { adv: ["skill:ani"] }
   },
   spectrumRose: {
@@ -202,23 +200,22 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   heartstopperWeed: {
     seconds: 1 * H,
     changes: () => [
-      aeChange("flags.midi-qol.noAdvantage", "override", "1"),
-      aeChange("flags.midi-qol.noDisadvantage", "override", "1")
+      ...noRollModes()
     ],
     roll: { noAdvDis: true }
   },
   numbingBush: {
     seconds: 1 * H,
     changes: () => [
-      aeChange("flags.midi-qol.disadvantage.ability.save.dex", "override", "1"),
-      aeChange("flags.midi-qol.disadvantage.ability.check.dex", "override", "1"),
-      aeChange("flags.midi-qol.OverTime", "add", "turn=start,tempHP=8,label=Arbusto adormecedor")
+      ...rollMode("save:dex", "dis"),
+      ...rollMode("check:dex", "dis"),
+      aeChange("flags.midi-qol.OverTime", "add", "turn=start,damageRoll=8,damageType=temphp,label=Arbusto adormecedor")
     ],
     roll: { dis: ["save:dex", "check:dex"] }
   },
   trackersLeaf: {
     seconds: 10 * M,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")],
+    changes: () => [...rollMode("skill:prc", "adv")],
     roll: { adv: ["skill:prc"] }
   },
   grounderSeed: {
@@ -227,14 +224,14 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   twiceBlessedClover: {
     seconds: 6,
-    changes: () => [aeChange("flags.midi-qol.advantage.all", "override", "1")],
+    changes: () => [...rollMode("all", "adv")],
     roll: { adv: ["all"] }
   },
 
   // ── Montaña ──
   mountainHeartGinseng: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.ability.save.con", "override", "1")],
+    changes: () => [...rollMode("save:con", "adv")],
     roll: { adv: ["save:con"] }
   },
   ironleafThicket: {
@@ -249,7 +246,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   // ── Pantano ──
   trollsSnot: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.ath", "override", "1")],
+    changes: () => [...rollMode("skill:ath", "adv")],
     roll: { adv: ["skill:ath"] }
   },
   hagsHair: {
@@ -273,8 +270,8 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   rubyBlushrose: {
     seconds: 7 * M,
     changes: () => [
-      aeChange("flags.midi-qol.disadvantage.ability.save.con", "override", "1"),
-      aeChange("flags.midi-qol.disadvantage.ability.save.wis", "override", "1")
+      ...rollMode("save:con", "dis"),
+      ...rollMode("save:wis", "dis")
     ],
     roll: { dis: ["save:con", "save:wis"] }
   },
@@ -289,19 +286,19 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   spellbane: {
     seconds: 6 * H,
-    changes: () => [aeChange("flags.ac5e.advantage.save.all", "override", "isSpell || item?.type === 'spell'")]
+    changes: () => [rollWhen("save:all", "adv", WHEN.spell)]
   },
   aadarna: { seconds: 1 * H, changes: () => [] },
 
   // ── The Barovian Plant Companion (efectos automatizados) ──
   wolftail: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.sur", "override", "1")],
+    changes: () => [...rollMode("skill:sur", "adv")],
     roll: { adv: ["skill:sur"] }
   },
   underbridgeCrista: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.midi-qol.disadvantage.skill.ste", "override", "1")],
+    changes: () => [...rollMode("skill:ste", "dis")],
     roll: { dis: ["skill:ste"] }
   },
   heatberryBush: {
@@ -318,7 +315,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   vayaGrass: {
     seconds: 1 * M,
-    changes: () => [aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1")],
+    changes: () => [...rollMode("check:int", "adv")],
     roll: { adv: ["check:int"] }
   },
   dragonsBreathBarovia: {
@@ -334,11 +331,11 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   // ── A Botanical Guide to Barovia (efectos automatizados) ──
   screamvine: {
     seconds: 8 * H,
-    changes: () => [aeChange("flags.ac5e.advantage.save.con", "override", "/disease|enferm/i.test(activity?.name ?? item?.name ?? '')")]
+    changes: () => [rollWhen("save:con", "adv", "/disease|enferm/i.test(activity?.name ?? item?.name ?? '')")]
   },
   woodcress: {
     seconds: 2 * H,
-    changes: () => [aeChange("flags.ac5e.disadvantage.save.wis", "override", "/charm|hechiz/i.test(activity?.name ?? item?.name ?? '')")]
+    changes: () => [rollWhen("save:wis", "dis", "/charm|hechiz/i.test(activity?.name ?? item?.name ?? '')")]
   },
   daydreamerPeony: { seconds: 1 * M, changes: () => [] },
 
@@ -356,7 +353,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   hmAllnight: {
     exhaustOnEnd: 1,
     seconds: 8 * H,
-    changes: () => [aeChange("flags.midi-qol.disadvantage.ability.all", "override", "1")],
+    changes: () => [...rollMode("ability", "dis")],
     roll: { dis: ["check:all"] }
   },
   hmAmbrosia: {
@@ -370,30 +367,30 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   hmBarbarianChew: {
     seconds: 1 * M,
     changes: () => [
-      aeChange("flags.midi-qol.advantage.ability.check.str", "override", "1"),
-      aeChange("flags.midi-qol.advantage.ability.save.str", "override", "1"),
+      ...rollMode("check:str", "adv"),
+      ...rollMode("save:str", "adv"),
       aeChange("system.bonuses.mwak.damage", "add", "2")
     ],
     roll: { adv: ["check:str", "save:str"] }
   },
   hmBeastScent: {
     seconds: 1 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.ani", "override", "1")],
+    changes: () => [...rollMode("skill:ani", "adv")],
     roll: { adv: ["skill:ani"] }
   },
   hmClearEar: {
     seconds: 6 * H,
     changes: () => [
-      aeChange("flags.midi-qol.advantage.ability.check.int", "override", "1"),
-      aeChange("flags.midi-qol.advantage.skill.prc", "override", "1"),
-      aeChange("flags.midi-qol.disadvantage.ability.check.cha", "override", "1")
+      ...rollMode("check:int", "adv"),
+      ...rollMode("skill:prc", "adv"),
+      ...rollMode("check:cha", "dis")
     ],
     roll: { adv: ["check:int", "skill:prc"], dis: ["check:cha"] }
   },
   hmFlayleaf: {
     exhaustOnEnd: 1,
     seconds: 1 * H,
-    changes: () => [aeChange("flags.midi-qol.disadvantage.ability.check.wis", "override", "1")],
+    changes: () => [...rollMode("check:wis", "dis")],
     roll: { dis: ["check:wis"] }
   },
   hmHobgoblinDraught: {
@@ -402,12 +399,12 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   hmHoundsBlood: {
     seconds: 1 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")],
+    changes: () => [...rollMode("skill:prc", "adv")],
     roll: { adv: ["skill:prc"] }
   },
   hmCamouflageLichen: {
     seconds: 72 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.ste", "override", "1")],
+    changes: () => [...rollMode("skill:ste", "adv")],
     roll: { adv: ["skill:ste"] }
   },
   hmMellowroot: {
@@ -418,8 +415,8 @@ export const HERB_EFFECT_SPECS = Object.freeze({
     exhaustOnEnd: 1,
     seconds: 1 * H,
     changes: () => [
-      aeChange("flags.midi-qol.advantage.attack.mwak", "override", "1"),
-      aeChange("flags.midi-qol.advantage.ability.check.str", "override", "1")
+      ...rollMode("attack:mwak", "adv"),
+      ...rollMode("check:str", "adv")
     ],
     roll: { adv: ["check:str", "attack:str"] }
   },
@@ -441,7 +438,7 @@ export const HERB_EFFECT_SPECS = Object.freeze({
   },
   hmWinterbite: {
     seconds: 1 * H,
-    changes: () => [aeChange("flags.midi-qol.advantage.skill.prc", "override", "1")],
+    changes: () => [...rollMode("skill:prc", "adv")],
     roll: { adv: ["skill:prc"] }
   }
 });

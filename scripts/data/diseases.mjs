@@ -8,6 +8,7 @@
  * Efectos: "checkDis" (todas las pruebas de característica), "checkDis:<car>", "saveDis:<car>", "skillDis:<hab>",
  * "speed:<n>" (pies; negativo), "blinded", "noHeal" (no recupera PG en el descanso largo; lo aplica el DM).
  */
+import { rollModeKeys } from "../roll-modes.mjs";
 export const JUNGLE_DISEASES = Object.freeze({
   shivering: {
     icon: "fa-snowflake", img: "icons/magic/water/snowflake-ice-blue.webp",
@@ -243,7 +244,7 @@ export function cureSourceOf(item) {
   return CURE_SOURCES.find(s => s.ids.includes(id) || s.re.test(String(item.name ?? "").trim())) ?? null;
 }
 
-/** Cambios de ActiveEffect (Midi-QOL y movimiento) y estados para una fase. */
+/** Cambios de ActiveEffect (desventajas y movimiento) y estados para una fase. */
 const AE_V13 = { override: 5, add: 2 };
 const makeChange = (key, kind, value, modes = null) => ((Number(globalThis.game?.release?.generation) || 14) >= 14 && !modes)
   ? { key, type: kind, value: String(value), priority: null }
@@ -251,14 +252,14 @@ const makeChange = (key, kind, value, modes = null) => ((Number(globalThis.game?
 
 export function stageChanges(key, stage, modes = null) {
   const changes = [], statuses = [];
-  const midi = (path) => changes.push(makeChange(`flags.midi-qol.disadvantage.${path}`, "override", "1", modes));
+  const dis = (target) => changes.push(...rollModeKeys(target).map(k => makeChange(k, "add", "-1", modes)));
   for (const e of stageEffects(key, stage)) {
     const [type, arg] = e.split(":");
-    if (type === "checkDis") midi(arg ? `ability.check.${arg}` : "ability.check.all");
-    else if (type === "saveDis") midi(`ability.save.${arg}`);
-    else if (type === "skillDis") midi(`skill.${arg}`);
+    if (type === "checkDis") dis(arg ? `check:${arg}` : "check:all");
+    else if (type === "saveDis") dis(`save:${arg}`);
+    else if (type === "skillDis") dis(`skill:${arg}`);
     else if (type === "speed") changes.push(makeChange("system.attributes.movement.speeds.walk", "add", Number(arg) || 0, modes));
-    else if (type === "attackDis") midi("attack.all");
+    else if (type === "attackDis") dis("attack:all");
     else if (type === "blinded") statuses.push("blinded");
   }
   return { changes, statuses };

@@ -114,7 +114,7 @@ assert.equal(efIron.type, "base");
 assert.ok(efIron.changes.some(c => c.key === "system.attributes.ac.bonus" && c.value === "2"));
 
 const efMint = buildHerbEffectData(fakeChar, HAMUND_HERBS.find(h => h.id === "mordenkainensMint"));
-assert.ok(efMint.changes.some(c => c.key === "flags.midi-qol.advantage.concentration"));
+assert.ok(efMint.changes.some(c => c.key === "system.attributes.concentration.roll.mode" && c.value === "1"));
 await fakeChar.createEmbeddedDocuments("ActiveEffect", [efMint]);
 assert.equal(hamundRollState(fakeChar, "concentration").adv, true);
 
@@ -384,7 +384,7 @@ assert.equal(climbPot.effects[0].changes[0].key, "system.attributes.movement.spe
 assert.equal(climbPot.effects[0].changes[0].type, "upgrade");
 const acadPot = mpPotionItemData("mpAcademicPursuit");
 assert.ok(acadPot.effects[0].changes.some(c => c.key.includes("midi-qol")));
-assert.ok(acadPot.effects[0].changes.some(c => c.key.includes("ac5e") || c.key.includes("automated-conditions-5e")));
+assert.ok(acadPot.effects[0].changes.some(c => c.key === "system.abilities.int.check.roll.mode" && c.value === "1"));
 assert.equal(luckyPot.effects[0].flags["expedicion-chult"].hmLuckyCatOnEnd, true);
 console.log("MP_COMPAT_V14_MIDI_AC5E_OK");
 

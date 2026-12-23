@@ -39,6 +39,7 @@ import { cancelDay, cleanParty, clearHistory, restoreSnapshot } from "./tools.mj
 import { needsProfile, setNeedOverride } from "./needs.mjs";
 import { handleCalendariaDayChange, setDayTo, syncDeathCurse } from "./days.mjs";
 import { refreshGearDescriptions } from "./data/shelter-gear.mjs";
+import { migrateRollModes } from "./roll-modes.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
 import { registerColorsets } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
@@ -159,6 +160,7 @@ Hooks.once("ready", () => {
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
     if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])]).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));
+    if (game.users?.activeGM?.isSelf ?? true) migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => console.warn(`${MODULE_ID} | ventajas`, err));
   }
   register("openCamp", () => openCamp());
   register("openMarch", () => openMarch());

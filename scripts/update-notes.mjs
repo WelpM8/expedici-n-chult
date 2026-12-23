@@ -5,6 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.50.76": [
+    "<strong>Enfermedades, hierbas y pociones con Midi-QOL:</strong> la desventaja en pruebas y salvaciones de una enfermedad (y la de varias hierbas) no se aplicaba, porque Midi-QOL retiró las claves que usaban. Ahora van con los campos propios de D&amp;D 5e, con Midi-QOL o sin él. Lo ya repartido se pone al día solo."
+  ],
   "1.50.75": [
     "<strong>Picadora de carne, sin piedad en la cena:</strong> el clima expone a todas las enfermedades del suceso y no hay tope de salvaciones de contagio. Sin ella, todo sigue igual: una sola por cena y dos salvaciones por persona como mucho.",
     "<strong>Sales purificadoras de cinco rarezas:</strong> comunes (5 galones por sobre), de coral (10), de nácar (25), de Eldath (100) y la sal de la primera lluvia, legendaria, que limpia toda el agua y no se gasta. Se usan primero las corrientes. Están en el compendio, la tienda y el botín."

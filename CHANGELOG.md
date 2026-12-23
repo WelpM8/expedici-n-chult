@@ -1,3 +1,7 @@
+## 1.50.76
+- **Ventaja y desventaja en efectos (`scripts/roll-modes.mjs`, igual que en Armas Ampliadas):** enfermedades, hierbas, pociones, desgaste de constructos y pesadilla de esporas usan los campos `….roll.mode` de dnd5e 6. Midi-QOL eliminó `disadvantage.ability.save/check.X`, y con Midi-QOL activo el módulo dejaba esas tiradas en sus manos: no se aplicaban.
+- **Migración** de los efectos ya repartidos al entrar el DJ.
+
 ## 1.50.75
 - **Picadora de carne:** en la cena, el clima expone a todas las enfermedades del suceso y sin tope de salvaciones por persona; la tarjeta del tiempo lo avisa. Apagada, siguen los límites de la 1.50.74.
 - **Sales purificadoras por rareza:** 4 objetos nuevos (coral, nácar, Eldath y primera lluvia) además de las comunes. `gallons`, `rarity` y `endless` en `data/shelter-gear.mjs`; `purifyWithSalts` gasta primero lo que no se consume y luego de menor a mayor. El catálogo de Armas Ampliadas recibe la rareza de cada una.

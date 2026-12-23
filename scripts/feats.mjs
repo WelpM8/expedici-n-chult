@@ -16,6 +16,7 @@ import { cureDisease, diseasesOf, restFloor } from "./diseases.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { participates } from "./needs.mjs";
 import { members } from "./toa.mjs";
+import { rollMode } from "./roll-modes.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
@@ -343,7 +344,7 @@ export function wearChanges(n) {
   if (f >= 2) out.push(aeChange("system.attributes.movement.speeds.walk", "add", `-${5 * (f - 1)}`));
   if (f >= 3) for (const a of ["str", "dex"]) out.push(aeChange(`system.abilities.${a}.check.roll.mode`, "add", "-1"));
   if (f >= 4) for (const a of ["str", "dex"]) out.push(aeChange(`system.abilities.${a}.save.roll.mode`, "add", "-1"));
-  if (f >= 5) out.push(aeChange("flags.midi-qol.disadvantage.attack.all", "custom", "1"));
+  if (f >= 5) out.push(...rollMode("attack:all", "dis"));
   return out;
 }
 
