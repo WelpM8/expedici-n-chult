@@ -29,6 +29,16 @@ import { initHud, replaceTrackerMacro, toggleHudHidden } from "./hud.mjs";
 import { initCompat } from "./compat.mjs";
 import { registerNeedsSection } from "./apps/needs-section.mjs";
 import { registerToolsSection } from "./apps/tools-section.mjs";
+import { registerJourneySection } from "./apps/journey-section.mjs";
+import { initTripMods } from "./trip-mods.mjs";
+import { initMorale } from "./morale.mjs";
+import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./combat-weather.mjs";
+import { initAmbience } from "./ambience.mjs";
+import { initChronicle, tellChronicle } from "./chronicle.mjs";
+import { drawScars } from "./scars.mjs";
+import { drawCamps } from "./named-camps.mjs";
+import { currentSeason } from "./seasons.mjs";
+import { getJourney } from "./journey.mjs";
 import { registerManual, syncManual } from "./manual.mjs";
 import { registerItemsPack, syncItemsPack } from "./items-pack.mjs";
 import { DiagnosticsApp, openDiagnostics } from "./apps/diagnostics-app.mjs";
@@ -78,6 +88,13 @@ const api = {
   placeCreatures: placeFromEncounter,
   summary: postSummary,
   dayStats,
+  /** Cuenta lo que ha pasado desde la última vez (tarjeta para todos y diario). */
+  chronicle: tellChronicle,
+  journey: getJourney,
+  season: currentSeason,
+  /** Pone o quita el clima de hoy en la escena abierta. */
+  applyCombatWeather,
+  clearCombatWeather,
   syncDeathCurse,
   state: getState,
   zone: currentZone,
@@ -119,7 +136,12 @@ Hooks.once("init", () => {
   registerSettings();
   registerSupplies();
   registerNeedsSection();
+  registerJourneySection();
   registerToolsSection();
+  initTripMods();
+  initMorale();
+  initCombatWeather();
+  initAmbience();
   registerManual();
   registerItemsPack();
   initDiseases();
@@ -156,6 +178,10 @@ Hooks.once("ready", () => {
   initSaves();
   initTables();
   initCreatures();
+  initChronicle();
+  // El mapa, al día con lo guardado (y otra vez si cambia cómo se ven las marcas).
+  if (game.users?.activeGM?.isSelf ?? game.user.isGM) { drawScars(); drawCamps(); }
+  Hooks.on(`${MODULE_ID}.journeyChanged`, () => { refreshCamp(); if (game.users?.activeGM?.isSelf) drawScars(); });
   if (game.user.isGM) {
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));

@@ -41,6 +41,16 @@ export function registerSettings() {
     onChange: () => { try { globalThis.canvas?.manager?.hud?.render?.(); } catch { /* sin escena de Chult */ } } });
   reg("trail", { name: "EXP.Settings.trail.Name", hint: "EXP.Settings.trail.Hint", config: true, type: String,
     choices: opts("trail", ["none", "gm", "all"]), default: "gm" });
+  reg("season", { name: "EXP.Settings.season.Name", hint: "EXP.Settings.season.Hint", config: true, type: String,
+    choices: { auto: "EXP.Season.auto", dry: "EXP.Season.dry.Name", rains: "EXP.Season.rains.Name", storms: "EXP.Season.storms.Name", off: "EXP.Season.off" }, default: "auto",
+    onChange: () => Hooks.callAll(`${MODULE_ID}.refreshPanel`) });
+  reg("scarsMap", { name: "EXP.Settings.scarsMap.Name", hint: "EXP.Settings.scarsMap.Hint", config: true, type: String,
+    choices: opts("trail", ["none", "gm", "all"]), default: "all", onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
+  reg("mapWeather", { name: "EXP.Settings.mapWeather.Name", hint: "EXP.Settings.mapWeather.Hint", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.state`) });
+  reg("combatWeather", { name: "EXP.Settings.combatWeather.Name", hint: "EXP.Settings.combatWeather.Hint", config: true, type: Boolean, default: true });
+  reg("ambience", { name: "EXP.Settings.ambience.Name", hint: "EXP.Settings.ambience.Hint", scope: "client", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });
+  reg("ambienceVolume", { name: "EXP.Settings.ambienceVolume.Name", hint: "EXP.Settings.ambienceVolume.Hint", scope: "client", config: true, type: Number, range: { min: 0, max: 1, step: 0.05 }, default: 0.35, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });
+  reg("journey", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   reg("dsnTheme", { name: "EXP.Settings.dsnTheme.Name", hint: "EXP.Settings.dsnTheme.Hint", config: true, type: Boolean, default: true });
   reg("replaceTracker", { name: "EXP.Settings.replaceTracker.Name", hint: "EXP.Settings.replaceTracker.Hint", config: true, type: Boolean, default: true });
   reg("publicCards", { type: Object, default: { ...PUBLIC_CARDS_DEFAULT } });

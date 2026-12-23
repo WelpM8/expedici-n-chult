@@ -19,6 +19,7 @@ import { adjustTodayHexes, resolveScene, sceneButton, sceneOf } from "./weather-
 import { rollWeather, weatherEffects, weatherLabel } from "./weather.mjs";
 import { expDialog, xpChip } from "./ui.mjs";
 import { rollMode } from "./roll-modes.mjs";
+import { currentSeason } from "./seasons.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 /** CD para leer el cielo (Supervivencia o Naturaleza). */
@@ -82,7 +83,7 @@ export async function prepareForecast({ zone = null } = {}) {
   const where = zone ?? s.startZone ?? "jungle";
   const history = appendWeatherHistory(s.weatherHistory, s.weather, getDay());
   const forceSky = weatherMods(s.weather ?? {}, rules).stormTomorrow ? "storm" : null;
-  const weather = await rollWeather({ zone: where, rules, history, show: false, forceSky });
+  const weather = await rollWeather({ zone: where, rules, history, show: false, forceSky, season: currentSeason() });
   const forecast = { day: tomorrow, zone: where, weather, read: null };
   await updateState({ forecast });
   return forecast;
@@ -125,12 +126,12 @@ export async function readSky() {
  * El clima de hoy al amanecer: el pronosticado (si es de hoy y de esta zona) o uno nuevo. Gasta el pronóstico.
  * @returns {Promise<object>} el clima, con `forecast: true` si venía del pronóstico
  */
-export async function weatherForToday({ zone, rules = getRules(), history = [] } = {}) {
+export async function weatherForToday({ zone, rules = getRules(), history = [], season = currentSeason() } = {}) {
   const f = getState().forecast;
   const use = f?.weather && f.day === getDay() && f.zone === zone;
   if (f) await updateState({ forecast: null });
   if (use) return { ...f.weather, forecast: true };
-  return rollWeather({ zone, rules, history });
+  return rollWeather({ zone, rules, history, season });
 }
 
 /** Ficha «Mañana: …» del HUD: para todos si se leyó bien; el DJ la ve siempre (marcada si nadie la ha leído). */

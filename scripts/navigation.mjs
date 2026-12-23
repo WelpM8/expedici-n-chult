@@ -8,6 +8,7 @@ import { managedMessage, messageMode } from "./compat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hexData, hexKey, moveTokenTo, neighbor, partyOffset, setTravelFlags } from "./toa.mjs";
 import { zoneOfHex } from "./zones.mjs";
+import { canoeFlooded } from "./scars.mjs";
 import { hasObsidianCompass } from "./data/shelter-gear.mjs";
 
 /** Claves de la brújula en el orden del 1d6: N, NE, SE, S, SO, NO. */
@@ -50,7 +51,7 @@ export async function secretSkillRoll(actor, skill, { advantage = false, disadva
  * Secreta (por defecto): la tira el DM sin mensaje. Del jugador: tirada normal de dnd5e, a la vista.
  * @returns {Promise<{dc: number|null, total: number|null, success: boolean, roll: Roll|null, disadvantage: boolean, parts: object[]}>}
  */
-export async function rollNavigation({ navigator, zone, pace = "normal", weather = {}, cartographer = false, secret = true, timeout = NAV_TIMEOUT, help = null, explorerPotion = null, revisitAdv = false }) {
+export async function rollNavigation({ navigator, zone, pace = "normal", weather = {}, cartographer = false, secret = true, timeout = NAV_TIMEOUT, help = null, explorerPotion = null, revisitAdv = false, mood = null }) {
   const info = computeDC("nav", { zone, pace, weather, cartographer, rules: getRules(), meatgrinder: isMeatgrinder() });
   if (info && revisitAdv) info.advantage = true;
   if (info && explorerPotion?.noDis) info.disadvantage = false;
@@ -88,11 +89,18 @@ export async function rollNavigation({ navigator, zone, pace = "normal", weather
     total += p;
     potionBonus = { key: explorerPotion.key, formula: explorerPotion.die, total: p };
   }
+  // El ánimo del grupo: un dado que suma o resta.
+  let moodRoll = null;
+  if (mood) {
+    const m = (await secretRoll(mood, { theme: "jungle", public: !secret })).total;
+    total += m;
+    moodRoll = { formula: mood, total: m };
+  }
   const compassBonus = hasObsidianCompass(navigator) ? 2 : 0;
   if (compassBonus) total += compassBonus;
   const success = total >= info.dc;
   await setTravelFlags({ lost: !success });
-  return { dc: info.dc, total, success, roll, disadvantage, parts: info.parts, help: helped, potion: potionBonus, compass: compassBonus };
+  return { dc: info.dc, total, success, roll, disadvantage, parts: info.parts, help: helped, potion: potionBonus, mood: moodRoll, compass: compassBonus };
 }
 
 /**
@@ -125,7 +133,7 @@ export async function stepParty(dir, { lost = false, means = "foot" } = {}) {
   const key = hexKey(to), { terrain } = hexData(key);
   const out = { intended: dir, actual, from, to, key, zone: zoneOfHex(key), roll, blocked: null };
   if (terrain === "ocean") return { ...out, blocked: "ocean" };
-  if (means === "canoe" && !["river", "lake", "swamp"].includes(terrain)) return { ...out, blocked: "notWater" };
+  if (means === "canoe" && !["river", "lake", "swamp"].includes(terrain) && !canoeFlooded(key)) return { ...out, blocked: "notWater" };
   await moveTokenTo(to);
   return out;
 }

@@ -108,6 +108,7 @@ export class RulesApp extends ApplicationV2 {
       field(loc("Rules.Storm"), num("weather.storm", r.weather.storm))
       + field(loc("Rules.FogMin"), num("weather.fog.min", r.weather.fog.min, { min: 1, max: 21 }))
       + ["humid", "hot", "scorching"].map(t => field(loc("Rules.Water", { temp: loc(`Weather.Temp.${t}`).toLowerCase() }), num(`water.${t}`, r.water[t], { max: 20, step: 0.5 }))).join("")
+      + field(loc("Rules.SeasonDryWater"), num("seasonDryWater", r.seasonDryWater, { max: 5, step: 0.5 }))
       + field(loc("Rules.Food"), num("food", r.food, { max: 10, step: 0.25 }))
       + field(loc("Rules.PerInch"), num("rain.perInch", r.rain.perInch, { max: 20 }))
       + field(loc("Rules.CatcherMax"), num("rain.max", r.rain.max, { max: 100 }))) }));

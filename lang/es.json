@@ -99,6 +99,30 @@
       "calendariaSyncWeather": {
         "Name": "Sincronizar clima con Calendaria",
         "Hint": "Al generar o editar el clima diario de Chult, actualiza también el clima visual de Calendaria (clear, drizzle, rain, thunderstorm o fog)."
+      },
+      "season": {
+        "Name": "Temporada",
+        "Hint": "Qué temporada es en Chult. Según el calendario, si dnd5e o Calendaria tienen uno: lluvias de abril a julio, tormentas de agosto a octubre y seca de noviembre a marzo. En los libros llueve igual todo el año: las temporadas son un añadido."
+      },
+      "scarsMap": {
+        "Name": "Marcas del clima en el mapa",
+        "Hint": "Quién ve en el mapa de Chult los hexágonos quemados, anegados o cubiertos de ceniza."
+      },
+      "mapWeather": {
+        "Name": "Lluvia y niebla en el mapa",
+        "Hint": "Pone en el mapa de Chult el efecto de Foundry que toca con el tiempo de hoy. No cambia uno que hayas puesto tú."
+      },
+      "combatWeather": {
+        "Name": "Avisar del clima en combate",
+        "Hint": "Al empezar la pelea de un encuentro del viaje, ofrece poner el tiempo de hoy en la escena."
+      },
+      "ambience": {
+        "Name": "Sonido ambiente",
+        "Hint": "Lluvia, viento, truenos o noches de selva según el tiempo de hoy, en el mapa de Chult. Solo para ti."
+      },
+      "ambienceVolume": {
+        "Name": "Volumen del ambiente",
+        "Hint": "Se suma al volumen «Ambiente» de Foundry."
       }
     },
     "Zone": {
@@ -124,7 +148,10 @@
         "brew": "Alquimia de campamento",
         "nurse": "Enfermedad más grave del grupo",
         "maintain": "Mantenimiento de equipo",
-        "shelter": "Refugio y fuego"
+        "shelter": "Refugio y fuego",
+        "tales": "Contar historias",
+        "build": "Construir",
+        "fire": "Fuego"
       },
       "Mod": {
         "slow": "Ritmo lento",
@@ -193,7 +220,10 @@
         "darkNoon": "Mediodía negro",
         "boilingGround": "Suelo que hierve",
         "volcanoGlow": "Resplandor del volcán",
-        "dragonflies": "Libélulas"
+        "dragonflies": "Libélulas",
+        "season_dry": "Temporada seca",
+        "season_rains": "Temporada de lluvias",
+        "season_storms": "Temporada de tormentas"
       }
     },
     "Weather": {
@@ -505,7 +535,8 @@
         "Ok": "{event}: {name} encuentra suelo firme (Supervivencia {total} contra CD {dc}); el grupo mantiene el ritmo.",
         "Fail": "{event}: el barro se traga el día (Supervivencia {total} contra CD {dc}); el grupo pierde 1 hex y hoy puede avanzar {n}.",
         "NoNavigator": "{event}: sin orientador que busque suelo firme, el grupo pierde 1 hex y hoy puede avanzar {n}.",
-        "Current": "{event}: la corriente crecida arrastra las canoas; hoy, {n} hexes."
+        "Current": "{event}: la corriente crecida arrastra las canoas; hoy, {n} hexes.",
+        "Low": "{event}: la canoa avanza poco; hoy, {n} hex."
       },
       "ShiftNow": "Tiempo ahora: {weather}.",
       "ShiftTitle": {
@@ -829,7 +860,8 @@
       "AAMissing": "El módulo Armas y Armaduras Ampliadas no está activo.",
       "WeatherWatch": "{label}: {n} a la Percepción pasiva de los vigías.",
       "AALootOpened": "Generador de botín de Armería y Botica Ampliadas abierto.",
-      "AALootMissing": "No se encontró Armería y Botica Ampliadas (ArmasAmpliadas.openLoot)."
+      "AALootMissing": "No se encontró Armería y Botica Ampliadas (ArmasAmpliadas.openLoot).",
+      "ByWeather": "Lo trae el tiempo: {event}."
     },
     "Log": {
       "dawn": "Amanece el día {day} en {zone}.",
@@ -975,7 +1007,8 @@
         "supplies": "Reserva",
         "party": "Grupo",
         "tools": "Herramientas",
-        "log": "Registro"
+        "log": "Registro",
+        "journey": "Expedición"
       },
       "PlanLocked": "El plan no se puede cambiar con el día en marcha.",
       "Roles": "Funciones",
@@ -1323,7 +1356,11 @@
       "VigilNoRestTip": "En vigilia por atender al grupo ({n} pacientes) en Heridas Graves: no obtendrá descanso largo esta noche.",
       "ReadProgress": "Estudiado {book} ({days}/{total})",
       "ReadMastered": "¡Completado {book}! Obtiene {reward}",
-      "ReadHint": "Avanza 1 día de estudio en este libro. Al completarlo se consume y otorga: {reward}."
+      "ReadHint": "Avanza 1 día de estudio en este libro. Al completarlo se consume y otorga: {reward}.",
+      "TalesOk": "El grupo ríe y olvida la selva un rato",
+      "TalesFail": "La historia no llegó a ningún lado",
+      "WorkOne": "{n} trabajo hecho",
+      "WorkMany": "{n} trabajos hechos"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -1343,7 +1380,9 @@
       "forageFeed": "Buscar pienso",
       "shelter": "Refugio y fuego",
       "maintain": "Mantenimiento de equipo",
-      "read": "Leer libro de Volo"
+      "read": "Leer libro de Volo",
+      "tales": "Contar historias",
+      "build": "Construir en el campamento"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -1351,7 +1390,9 @@
       "med": "Medicina",
       "natSur": "Naturaleza o Supervivencia",
       "natMed": "Nat./Med.",
-      "nat": "Naturaleza"
+      "nat": "Naturaleza",
+      "prf": "Interpretación",
+      "athSur": "Atletismo o Supervivencia"
     },
     "Save": {
       "Title": "Salvaciones del día",
@@ -1779,7 +1820,12 @@
         "diseaseRiverBlind": "Enfermedad: oncocercosis del río (mosca negra)",
         "diseaseAshLung": "Enfermedad: pulmón de ceniza (humo y ceniza volcánica)",
         "diseaseRedSlough": "Enfermedad: descamación roja (fiebre hemorrágica)",
-        "diseaseSwampMadness": "Enfermedad: locura del pantano (vapores de ciénaga)"
+        "diseaseSwampMadness": "Enfermedad: locura del pantano (vapores de ciénaga)",
+        "seasons": "Temporadas (seca, de lluvias y de tormentas)",
+        "mapScars": "Marcas del clima en el mapa (quemado, anegado, ceniza…)",
+        "weatherEncounters": "Encuentros traídos por el clima",
+        "morale": "Ánimo del grupo (dado en orientación y actividades)",
+        "namedCamps": "Campamentos con nombre y mejoras"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -1805,7 +1851,8 @@
       "ImportBad": "El archivo o JSON de reglas no es válido.",
       "ImportTitle": "Importar reglas de expedición",
       "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json.",
-      "Preset": "Preajuste"
+      "Preset": "Preajuste",
+      "SeasonDryWater": "Agua de más por persona en la temporada seca (gal)"
     },
     "Hud": {
       "Zone": "Zona",
@@ -1885,7 +1932,8 @@
         "contagion": "Riesgo de contagio en la cena",
         "rainRaw": "El agua de lluvia no se puede beber sin hervir",
         "gear": "El equipo se desgasta",
-        "stormTomorrow": "Mañana estallará una tormenta"
+        "stormTomorrow": "Mañana estallará una tormenta",
+        "lowWater": "En canoa, {n} hex menos (mín. 1)"
       }
     },
     "Keybindings": {
@@ -2084,7 +2132,8 @@
         "reserve": "Reserva",
         "marks": "Hambre y desnutrición",
         "diseases": "Enfermedades",
-        "trail": "Rastro en el mapa"
+        "trail": "Rastro en el mapa",
+        "journey": "Guía, ánimo, campamentos y marcas"
       },
       "PartHint": {
         "log": "las líneas del panel",
@@ -2094,7 +2143,8 @@
         "reserve": "agua, comida, repelente… a cero",
         "marks": "días sin comer y desnutrición de cada uno",
         "diseases": "enfermedades activas y en incubación de todo el grupo (el cansancio se queda)",
-        "trail": "los caminos dibujados en el mapa de Chult"
+        "trail": "los caminos dibujados en el mapa de Chult",
+        "journey": "lo que dura toda la expedición: guía, ánimo, campamentos con nombre, marcas del mapa y crónica"
       },
       "Cleared": "Historial borrado: {parts}.",
       "Restored": "Vuelta a la copia de seguridad.",
@@ -2177,7 +2227,9 @@
         "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga.",
         "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no podéis hervir agua (CON CD indicada).",
         "maintain": "Reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de chapucero (Tinker's Tools) reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
-        "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta."
+        "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
+        "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
+        "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
@@ -2252,7 +2304,9 @@
       "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
       "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes.",
       "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche).",
-      "clearDiseases": "Cura todas las enfermedades activas y borra las que estén incubando en el grupo (guarda copia de seguridad)."
+      "clearDiseases": "Cura todas las enfermedades activas y borra las que estén incubando en el grupo (guarda copia de seguridad).",
+      "guideChoose": "Elige quién los guía, o ninguno.",
+      "campFound": "Guarda este sitio con un nombre: se puede mejorar y volver a él."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -3138,6 +3192,500 @@
       "TentFew": "Tienda ×{n} ({dc} CD, insuficiente)",
       "Hammock": "Hamaca con dosel (−1 CD)",
       "PitchTinder": "Yesca resinosa (−3 CD fuego)"
+    },
+    "Season": {
+      "Title": "Temporada",
+      "None": "sin temporada",
+      "auto": "Según el calendario",
+      "off": "Sin temporadas (llueve igual todo el año)",
+      "Begins": "Empieza la temporada",
+      "Log": "Cambia la temporada: {season}.",
+      "NoCalendar": "No hay calendario que mirar: elige una temporada a mano.",
+      "OffHint": "Como en los libros: calor y lluvia todo el año.",
+      "dry": {
+        "Name": "Temporada seca",
+        "Read": "Los charcos se han vuelto barro, y el barro, polvo. Los ríos bajan flacos entre piedras que nadie había visto, y todo lo que tiene sed camina hacia el mismo sitio.",
+        "Effect": "Temporada seca: cada uno bebe más, encontrar agua +3 CD y forrajeo +2 CD. Junto a ríos, lagos y pantanos la caza se junta a beber (−3 CD), pero en río y lago las canoas avanzan 1 hex menos (mín. 1)."
+      },
+      "rains": {
+        "Name": "Temporada de lluvias",
+        "Read": "La lluvia ha dejado de ser algo que pasa y se ha vuelto algo que está. Todo crece, todo gotea, y los senderos de ayer son arroyos.",
+        "Effect": "Temporada de lluvias: encontrar agua −3 CD, forrajeo y hierbas −2 CD; orientación +2 CD y fuego +2 CD. Con lluvia intensa o tormenta, el barro frena a pie, y en la selva hay mosquitos en todas partes."
+      },
+      "storms": {
+        "Name": "Temporada de tormentas",
+        "Read": "El horizonte tiene el color de un golpe viejo. Los pájaros vuelan tierra adentro y los pescadores han subido las barcas hasta la puerta de sus casas.",
+        "Effect": "Temporada de tormentas: refugio y fuego +2 CD, pesca +3 CD y vigías de noche −2. En costa y mar abierto, las canoas avanzan 1 hex menos (mín. 1)."
+      }
+    },
+    "Scar": {
+      "Title": "Marcas en el mapa",
+      "Empty": "El mapa está limpio. Los incendios, las crecidas y la ceniza lo irán marcando.",
+      "Count": "{n} hexágonos",
+      "Hex": "{key} (quedan {n} días)",
+      "Log": "El tiempo deja huella: {what} ({n} hex).",
+      "Slow": "{what}: abrirse paso cuesta 1 hex más de los de hoy.",
+      "Clear": "Borrar las marcas",
+      "ClearAsk": "Se quitan todas las marcas del clima del mapa de Chult. No se puede deshacer.",
+      "burned": {
+        "Name": "Selva quemada",
+        "Effect": "Orientación y explorar −2 CD; forrajeo y caza +4 CD."
+      },
+      "flooded": {
+        "Name": "Terreno anegado",
+        "Effect": "A pie cuesta 1 hex más; en canoa se cruza. Agua y pesca −2 CD, forrajeo +2 CD."
+      },
+      "ash": {
+        "Name": "Manto de ceniza",
+        "Effect": "Forrajeo y agua +3 CD, caza +2 CD; el agua recogida hay que hervirla."
+      },
+      "felled": {
+        "Name": "Paso cortado",
+        "Effect": "A pie cuesta 1 hex más. Orientación +3 CD; explorar −2 CD."
+      },
+      "stripped": {
+        "Name": "Tierra pelada",
+        "Effect": "Forrajeo +5 CD y caza +3 CD."
+      },
+      "bloom": {
+        "Name": "Selva en flor",
+        "Effect": "Forrajeo −4 CD."
+      }
+    },
+    "Morale": {
+      "Title": "Ánimo del grupo",
+      "Level": {
+        "m3": "Hundidos",
+        "m2": "Desanimados",
+        "m1": "Inquietos",
+        "0": "Serenos",
+        "1": "Animados",
+        "2": "Con brío",
+        "3": "Imparables"
+      },
+      "Reason": {
+        "cook": "golosinas del cocinero",
+        "fresh": "comida fresca",
+        "tales": "historias junto al fuego",
+        "omen": "un buen día de selva",
+        "cache": "un alijo encontrado",
+        "arrived": "llegar a su destino",
+        "home": "dormir en un sitio propio",
+        "comfort": "el altar del campamento",
+        "guide": "las noches con el guía",
+        "thirst": "sed",
+        "hunger": "hambre",
+        "lost": "andar perdidos",
+        "hardship": "un día terrible",
+        "soaked": "dormir calados",
+        "spent": "alguien que ya no puede más",
+        "noRest": "una noche sin descanso",
+        "death": "una muerte en el grupo"
+      },
+      "LogUp": "El ánimo sube: {level}.",
+      "LogDown": "El ánimo baja: {level}.",
+      "Dawn": "Ánimo: {level} ({why}).",
+      "DawnCalm": "Ánimo: {level}.",
+      "DieUp": "Se suma {die} a la orientación y a las actividades.",
+      "DieDown": "Se resta {die} a la orientación y a las actividades.",
+      "NoDie": "No cambia las tiradas.",
+      "Because": "Lo último: {why}."
+    },
+    "NamedCamp": {
+      "Title": "Campamentos",
+      "Empty": "Ningún sitio con nombre todavía. Al acampar en un buen lugar, guárdalo: se puede mejorar y volver a él.",
+      "Found": "Ponerle nombre",
+      "FoundLead": "El sitio queda en el mapa: se puede mejorar noche a noche y fijar como destino.",
+      "Rename": "Cambiar el nombre",
+      "RenameLead": "El nombre nuevo también cambia en el mapa.",
+      "Name": "Nombre",
+      "Ideas": "Por ejemplo: {ideas}.",
+      "Idea": {
+        "1": "Las Tres Ceibas",
+        "2": "Descanso de Ubtao",
+        "3": "La Olla Vacía",
+        "4": "Fuerte Mosquito",
+        "5": "Garganta del Kamadan",
+        "6": "El Último Fuego",
+        "7": "Casa de Nadie",
+        "8": "Raíz Hueca"
+      },
+      "Taken": "Este hexágono ya tiene un campamento: {name}.",
+      "NoGround": "Aquí no hay suelo donde acampar.",
+      "Offer": "¿Buen sitio? Ponle nombre y podrán mejorarlo y volver.",
+      "Here": "están aquí",
+      "Away": "hace {n} días",
+      "Nights": "{n} noches",
+      "Go": "Fijarlo como destino",
+      "Leave": "Olvidar el sitio",
+      "LeaveAsk": "{name} desaparece del mapa con sus mejoras. No se puede deshacer.",
+      "Bare": "Sin mejoras todavía.",
+      "Project": "Obra en marcha",
+      "NoProject": "Ninguna",
+      "ProjectOption": "{what} ({n}): {does}",
+      "Building": "{what} {n}/{of}",
+      "BuildHint": "Quien elija «Construir» suma un trabajo si la tirada sale, y dos si supera la CD por 5 o más.",
+      "Built": "{name}: terminado. {what}.",
+      "Stash": "Escondite",
+      "StashLead": "Lo que se queda aquí no pesa ni se gasta por el camino. En la reserva hay {food} lb de comida y {water} galones de agua.",
+      "StashSave": "Guardar",
+      "StashHas": "En el escondite: {food} lb de comida y {water} galones de agua.",
+      "NoStash": "Hace falta estar en el campamento y que tenga escondite.",
+      "Log": {
+        "Founded": "Nuevo campamento: {name}.",
+        "Left": "Dejan atrás {name}.",
+        "Returned": "Vuelven a {name}."
+      },
+      "Return": {
+        "Title": "De vuelta tras {days} días",
+        "intact": "{name} sigue como lo dejaron, con las cenizas frías y alguna telaraña nueva.",
+        "occupied": "Hay humo en {name}. Alguien, o algo, se ha instalado en su ausencia y no espera visita.",
+        "looted": "Alguien ha encontrado el escondite de {name}. Queda la mitad.",
+        "worn": "La selva ha empezado a recuperar {name}.",
+        "scar": "El tiempo ha pasado por {name} y no ha pedido permiso.",
+        "gift": "En {name} alguien ha dejado fruta fresca envuelta en hojas, y ninguna huella.",
+        "Rain": "El aljibe ha guardado {n} galones de agua.",
+        "Broken": "Se ha echado a perder: {what}.",
+        "Scar": "Se ha perdido: {what}.",
+        "GiftFood": "{n} lb de comida."
+      },
+      "Numbered": "Campamento {n}"
+    },
+    "Upgrade": {
+      "hearth": {
+        "Name": "Hogar de piedra",
+        "Effect": "fuego −5 CD y, encendido, hierve toda el agua"
+      },
+      "hammocks": {
+        "Name": "Hamacas altas",
+        "Effect": "sin paludismo al amanecer ni noches con los pies mojados"
+      },
+      "stash": {
+        "Name": "Escondite",
+        "Effect": "guarda comida y agua para la vuelta"
+      },
+      "shrine": {
+        "Name": "Altar de Ubtao",
+        "Effect": "dormir aquí anima al grupo"
+      },
+      "roof": {
+        "Name": "Techado",
+        "Effect": "refugio −5 CD"
+      },
+      "tower": {
+        "Name": "Atalaya",
+        "Effect": "vigías de noche +5"
+      },
+      "cistern": {
+        "Name": "Aljibe",
+        "Effect": "en ausencia guarda agua de lluvia (hasta 40 galones)"
+      },
+      "smokehouse": {
+        "Name": "Ahumadero",
+        "Effect": "hasta 20 lb de comida fresca no se estropean"
+      },
+      "garden": {
+        "Name": "Huerto",
+        "Effect": "forrajear aquí de noche, −3 CD"
+      },
+      "palisade": {
+        "Name": "Empalizada",
+        "Effect": "los encuentros nocturnos son más raros (+2)"
+      }
+    },
+    "SceneWeather": {
+      "Title": "El clima en la pelea",
+      "Button": "Poner el clima en la escena",
+      "Remove": "Quitar el clima",
+      "Ask": "La pelea es al raso. ¿Cae sobre la escena el tiempo de hoy?",
+      "OpenScene": "Abre antes la escena del combate: el mapa de Chult no vale.",
+      "Effect": "A la intemperie: {weather}",
+      "Perception": "Desventaja en las pruebas de Sabiduría (Percepción).",
+      "Ranged": "Desventaja en las tiradas de ataque con armas a distancia.",
+      "Calm": "El tiempo no estorba a nadie.",
+      "Note": {
+        "obscured": "Zona ligeramente oscurecida: desventaja en Percepción.",
+        "blind": "A más de 30 pies, muy oscurecida: no se ve nada.",
+        "wind": "Viento fuerte: desventaja en los ataques con armas a distancia. Volar sin acabar en el suelo cuesta.",
+        "flames": "La lluvia apaga las llamas al descubierto.",
+        "mud": "El barro es terreno difícil.",
+        "smoke": "Humo y ceniza: quien se esfuerce mucho puede toser hasta caer (a tu criterio)."
+      }
+    },
+    "Chronicle": {
+      "Title": "Crónica de la expedición",
+      "Hint": "Cuenta lo que ha pasado desde la última vez, para leerlo en voz alta al acabar la sesión. Queda en el diario.",
+      "Tell": "Contar lo último",
+      "TellAll": "Contarlo todo",
+      "And": "{first} y {last}",
+      "Open": "Del día {first} al {last}, la selva de Chult fue su casa y su enemiga.",
+      "OpenDay": "Fue el día {first}, y la selva de Chult no se lo puso fácil.",
+      "Hexes": "Recorrieron {n} hexágonos de barro, raíces y agua.",
+      "HexesOne": "Avanzaron un solo hexágono, y cada paso contó.",
+      "Still": "No avanzaron: a veces, resistir es bastante.",
+      "Lost": "{n} días anduvieron perdidos, aunque nadie quiso decirlo en voz alta.",
+      "LostOne": "Un día anduvieron perdidos, aunque nadie quiso decirlo en voz alta.",
+      "SkyBad": "El cielo les mandó lo peor que tenía: {events}.",
+      "SkyGood": "Y también tuvo sus regalos: {events}.",
+      "Foes": "Se cruzaron con {foes}, y siguen aquí para contarlo.",
+      "Worst": "Nadie olvidará el día {day}: {why}.",
+      "Best": "El día {day}, en cambio, la selva les dio tregua.",
+      "WhyFoes": "{n} encuentros",
+      "WhyFoesOne": "un encuentro",
+      "WhyTired": "el cansancio en los huesos",
+      "WhySick": "la enfermedad",
+      "WhyLost": "el rumbo perdido",
+      "WhyHungry": "la cena que no alcanzó para todos",
+      "WhySky": "un cielo de {event}",
+      "Food": "Si comieron fue, sobre todo, por {name}: {n} libras de comida.",
+      "Water": "{name} encontró {n} galones de agua.",
+      "Care": "{name} cuidó de los enfermos y de los heridos cuando nadie más podía tenerse en pie.",
+      "Tales": "Junto al fuego, la voz de {name} hizo la noche más corta.",
+      "Work": "Y donde {name} puso las manos, la selva se volvió un hogar.",
+      "Deed": {
+        "saved": "{a} levantó a {b} cuando ya caía.",
+        "arrived": "Llegaron a {a}.",
+        "founded": "Pusieron nombre a un pedazo de selva: {a}.",
+        "hired": "{a} se unió a la expedición.",
+        "death": "El día {day}, la selva se quedó con {a}. Que nadie levante la copa sin decir su nombre."
+      },
+      "End": {
+        "high": "Y aun así, esa noche rieron. Mañana, más selva.",
+        "calm": "El fuego se apaga. La selva, no. Mañana seguirán.",
+        "low": "Esa noche nadie contó nada. Pero al alba, uno se levantó, y luego los demás."
+      }
+    },
+    "Guides": {
+      "Title": "Guía",
+      "None": "Sin guía: van por su cuenta.",
+      "Choose": "Elegir guía",
+      "Change": "Cambiar de guía",
+      "Leave": "Despedir al guía",
+      "LeaveAsk": "{name} deja la expedición. Lo pagado no se devuelve.",
+      "ChooseLead": "Un guía ayuda en las CD, vigila a su manera y habla. También calla cosas: esas solo las ves tú.",
+      "OnlyGM": "Solo para el DJ",
+      "HireAdvance": "Contratar y pagar por adelantado",
+      "HireDaily": "Contratar por días",
+      "HireDeal": "Hacer un trato",
+      "Fee": "{gp} po al día, con 30 días por adelantado ({total} po).",
+      "FeeDaily": "{gp} po al día, sin adelanto.",
+      "Paid": "{name}: {gp} po pagadas del fondo del grupo.",
+      "PayByHand": "{name}: el fondo del grupo no llega a {gp} po. Apuntado como pagado; repartan el gasto a mano.",
+      "Pay": "Pagar",
+      "PaidUntil": "Pagado hasta el día {day}.",
+      "Working": "Trabaja por un trato, no por oro.",
+      "Owes": "A {name} se le deben {days} días: {gp} po.",
+      "Log": {
+        "Hired": "{name} se une a la expedición.",
+        "Left": "{name} deja la expedición."
+      },
+      "azaka": {
+        "Name": "Azaka Stormfang",
+        "Title": "cazadora chultana",
+        "Perk": "Nada se le acerca de noche: vigías de noche +5 y caza −2 CD.",
+        "Flaw": "Las alturas la paralizan: orientación +2 CD en montañas y colinas.",
+        "Deal": "Trabaja gratis para quien la ayude a recuperar una máscara de madera que le robaron.",
+        "Secret": "Es una mujer tigre. La máscara se la llevaron los pterafolk de Firefinger, y no lo dirá: primero querrá saber si se puede confiar en el grupo.",
+        "Cue": "Esta noche Azaka se aleja sola del campamento y vuelve antes del alba con barro en las manos. Si alguien la sigue, verá huellas de tigre. Buen momento para que hable de Firefinger.",
+        "Say": {
+          "hello": "Pisen donde yo pise. Si levanto la mano, no respiren.",
+          "clear": "Cielo limpio. Se nos verá desde lejos. A ellos también.",
+          "light": "Lluvia fina. Buena para seguir huellas. Malas noticias para quien las deja.",
+          "heavy": "La lluvia tapa el ruido. El nuestro y el de lo que nos sigue.",
+          "storm": "Los truenos no me gustan. A nada con buen oído le gustan.",
+          "bad": "La selva está rara. Huele a miedo, y no es el nuestro. Todavía.",
+          "good": "Hoy la selva está de buenas. No le den las gracias en voz alta.",
+          "lost": "Por aquí ya hemos pasado. No pongan esa cara: ahora sé por dónde no es.",
+          "camp": "Fuego pequeño. Yo hago la guardia que nadie quiere.",
+          "home": "Este sitio ya huele a nosotros. Eso está bien. Y eso también está mal.",
+          "low": "He visto cachorros con más ánimo que ustedes. Coman. Duerman. Mañana cazamos.",
+          "scar": "Aquí pasó algo hace poco. Miren los árboles, no el suelo."
+        }
+      },
+      "eku": {
+        "Name": "Eku",
+        "Title": "sacerdotisa chultana",
+        "Perk": "Conoce las fuentes antiguas: encontrar agua −4 CD y orientación −2 CD.",
+        "Flaw": "Pide perdón a cada presa y espanta a las demás: caza +2 CD.",
+        "Deal": "No trabaja para gente cruel, por mucho que pague.",
+        "Secret": "Es un couatl con forma de mujer. Sabe dónde está Omu y lo callará hasta estar segura del grupo. Quiere limpiar de muertos las ruinas de su gente.",
+        "Cue": "Eku pone al grupo a prueba sin decirlo: deja que decidan ellos sobre un prisionero, una tumba o un animal herido. Si aciertan, dejará caer algo sobre Mbala, Orolunga o Nangalore.",
+        "Say": {
+          "hello": "Caminaré con ustedes mientras sus pasos merezcan compañía.",
+          "clear": "Qué cielo tan ancho. Hace mucho lo recorrían otras alas.",
+          "light": "Esta lluvia no moja: saluda. Dejen que les toque la cara.",
+          "heavy": "Miren cómo bebe la tierra. Nadie le ha enseñado a tener prisa.",
+          "storm": "El cielo discute consigo mismo. No nos metamos en medio.",
+          "bad": "Hoy la selva sufre, y lo que sufre muerde. Vayan con cuidado, no con odio.",
+          "good": "Algunos días son un regalo. No pregunten cuánto ha costado.",
+          "lost": "Perderse también es un camino. Lo digo por experiencia, y tengo mucha.",
+          "camp": "Descansen. He velado sueños más largos que esta noche.",
+          "home": "Un lugar con nombre es un lugar que los recuerda.",
+          "low": "El desaliento pesa más que el agua. Déjenlo aquí. Yo los ayudo a soltarlo.",
+          "scar": "La tierra tiene aquí una herida. Pasen despacio."
+        }
+      },
+      "faroul": {
+        "Name": "Faroul y Gondolo",
+        "Title": "guías, poetas y aventureros, según ellos",
+        "Perk": "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD.",
+        "Flaw": "Improvisan el camino: orientación +2 CD.",
+        "Deal": "Rebajan la tarifa por una parte igual del botín.",
+        "Secret": "Faroul es un noble de Calimshan sin un cobre; cuando a Gondolo se le acaba lo que sabe, inventa. Llevan un mapa del tesoro en el que creen de verdad.",
+        "Cue": "Faroul saca el mapa del tesoro a la luz del fuego y propone un desvío «de nada». Gondolo recuerda, de pronto, haber estado allí.",
+        "Say": {
+          "hello": "«¡Han elegido bien!», dice Faroul. «Dos por el precio de dos», añade Gondolo.",
+          "clear": "«Un sol así vi yo en Calimport, y era más pequeño», dice Faroul.",
+          "light": "«Esto no es lluvia», dice Gondolo. «Es que las nubes han oído mis versos».",
+          "heavy": "«¡Mis botas!», grita Faroul. «¿Tus botas? ¡Yo voy por la cintura!», grita Gondolo.",
+          "storm": "«Yo he estado en tormentas peores», dice Faroul, desde debajo de Gondolo.",
+          "bad": "«¿Eso es normal?», pregunta Gondolo. «Normalísimo», dice Faroul, que ya ha empezado a rezar.",
+          "good": "«Apunta esto para el libro», dice Faroul. «¿Qué libro?». «El que vas a escribir tú».",
+          "lost": "«No estamos perdidos», dice Faroul. «Estamos en un sitio nuevo», aclara Gondolo.",
+          "camp": "«¿Les he contado lo del triceratops?». «Tres veces». «Pues hoy sale mejor».",
+          "home": "«¡El hogar!», suspira Faroul. «¿Quién ha dormido en mi sitio?», pregunta Gondolo.",
+          "low": "«Caras largas», dice Gondolo. «Esto lo arregla una canción». «O dos», amenaza Faroul.",
+          "scar": "«Esto ayer no estaba así», dice Faroul. Por una vez, tiene razón."
+        }
+      },
+      "hew": {
+        "Name": "Hew Hackinstone",
+        "Title": "enano escudo, un brazo, muchas cuentas",
+        "Perk": "Lee la piedra como otros leen cartas: orientación −4 CD en montañas y colinas, y refugio −3 CD.",
+        "Flaw": "Ronca, maldice y canta en sueños: de noche es más fácil que algo los encuentre (encuentro −1).",
+        "Deal": "Quiere el pago por adelantado y no regatea.",
+        "Secret": "Diga lo que diga, los lleva a Wyrmheart Mine: allí la dragona roja Tinder le arrancó el brazo y mató a los suyos. Quiere ayuda para vengarse.",
+        "Cue": "Hew vuelve a desviar el rumbo hacia Wyrmheart Mine «por un atajo». Quien mire el mapa o el sol puede darse cuenta (Supervivencia CD 13).",
+        "Say": {
+          "hello": "¿Pagan? Pues andando. El que se quede atrás, que grite. O que no grite.",
+          "clear": "Sol. Bah. La piedra calienta los pies y la barba pica.",
+          "light": "Llovizna. En las minas esto se llama goteras, y nadie se queja.",
+          "heavy": "¡Más barro! Con dos brazos me quejaría el doble.",
+          "storm": "¡Eso no son truenos! ¡Truenos los de una dragona cabreada!",
+          "bad": "Ya empezamos. Agarren algo pesado y pónganse detrás de mí. O delante, me da igual.",
+          "good": "Mira qué bonito. ¿Hemos terminado? Pues andando.",
+          "lost": "No estamos perdidos. La montaña está ahí. La montaña siempre está ahí.",
+          "camp": "La espalda contra la roca y el hacha a mano. Así se duerme.",
+          "home": "Esto ya parece un sitio hecho por alguien con cabeza.",
+          "low": "¿Tristes? Yo perdí un brazo y a todos mis amigos. Pásenme la sopa.",
+          "scar": "Tierra removida. Ojo con dónde pisan, que esto cede."
+        }
+      },
+      "musharib": {
+        "Name": "Musharib",
+        "Title": "enano albino con armadura de hueso",
+        "Perk": "Pasa y no deja rastro: los encuentros de día son más raros (+1) y orientación −2 CD en la selva.",
+        "Flaw": "No quiere llamas grandes: fuego +2 CD.",
+        "Deal": "Guía gratis a quien lo ayude a recuperar Hrakhamar, la fragua de su clan.",
+        "Secret": "A su clan lo echó de Hrakhamar un volcán, y ahora la ocupan los tritones de fuego. Si no se puede recobrar, quiere al menos el Guantelete de Moradin.",
+        "Cue": "Musharib graba un nombre en un hueso y lo deja junto al fuego. Si le preguntan, habla de Hrakhamar y de lo cerca, o lo lejos, que están.",
+        "Say": {
+          "hello": "La selva es mi casa. Límpiense los pies.",
+          "clear": "El sol mira hoy sin párpados. Busquen la sombra de los árboles viejos.",
+          "light": "Llueve bajito. Los espíritus están contando algo. Callen y escuchen.",
+          "heavy": "El agua busca lo hondo. Nosotros, lo alto.",
+          "storm": "Los antepasados golpean el yunque. Hoy forjan algo grande.",
+          "bad": "Esto es un aviso. La selva avisa una vez.",
+          "good": "Los pequeños espíritus andan contentos. Déjenles algo dulce.",
+          "lost": "Las piedras no me contestan. Esperemos a que quieran.",
+          "camp": "Poca llama. La noche tiene ojos, y no hace falta darles luz.",
+          "home": "Bien. Hasta mis abuelos dormirían aquí.",
+          "low": "Un clan triste sigue siendo un clan. Hombro con hombro.",
+          "scar": "La tierra cambia de piel. No la pisen donde aún duele."
+        }
+      },
+      "qawasha": {
+        "Name": "Qawasha y Kupalué",
+        "Title": "druida y vegepigmeo",
+        "Perk": "Saben qué se come y qué te come: forrajeo −4 CD y hierbas −2 CD.",
+        "Flaw": "No dejan cortar ni una rama viva: refugio +2 CD.",
+        "Deal": "Rebajan la tarifa a quien prometa destruir a los muertos vivientes que encuentren.",
+        "Secret": "Qawasha es del Enclave Esmeralda y busca aliados contra los muertos. A Kupalué lo llama «Hierbajo» y le habla por señas.",
+        "Cue": "Kupalué hace señas muy deprisa: hay muertos cerca, o un chwinga curioso que los sigue. Qawasha querrá desviarse por cualquiera de los dos.",
+        "Say": {
+          "hello": "Bienvenidos a mi jardín. Hierbajo dice hola. O dice que huelen raro.",
+          "clear": "Sol para todos. Hierbajo está estirando las hojas; denle un momento.",
+          "light": "¡Riego! Miren qué contento se ha puesto.",
+          "heavy": "Las raíces beben, los ríos crecen. Suban los sacos.",
+          "storm": "Agáchense como las hierbas. Los árboles altos son los que caen.",
+          "bad": "Hierbajo hace la seña de «mal». La hace dos veces. Nunca la hace dos veces.",
+          "good": "¡Qué día! La selva también sabe hacer fiestas.",
+          "lost": "Hierbajo dice que por la izquierda. Yo digo que por la derecha. Esperen, que lo discutimos.",
+          "camp": "Nada de ramas verdes al fuego, por favor. Hay quien las conoce.",
+          "home": "¡Ha brotado algo donde comimos! Hierbajo lo considera un nieto.",
+          "low": "Hasta un tallo doblado vuelve a buscar la luz. Denle una noche.",
+          "scar": "Aquí la selva se está curando. Hay que ayudarla: no toquen nada."
+        }
+      },
+      "river": {
+        "Name": "River Mist y Flask of Wine",
+        "Title": "hermanos tabaxi, sin licencia",
+        "Perk": "Cazan por gusto y ven por necesidad: caza −3 CD y vigías de día +3.",
+        "Flaw": "Guían sin permiso de Jobal: que no los vean con ellos en Puerto Nyanzaru.",
+        "Deal": "Cobran 4 po al día y nada por adelantado; gratis por partes iguales del tesoro.",
+        "Secret": "Trabajan para los zhentarim y no le pagan su parte al príncipe Jobal. Cuentan a su contacto adónde va el grupo.",
+        "Cue": "Falta uno de los hermanos durante una hora. Ha dejado una marca zhentarim en un árbol: alguien sabrá pronto dónde está el grupo.",
+        "Say": {
+          "hello": "«Cuatro monedas», dice River Mist. «Y cero preguntas», dice Flask of Wine.",
+          "clear": "«Piedra caliente», ronronea Flask of Wine. «Luego», dice River Mist.",
+          "light": "«Odio...», empieza uno. «...mojarme», termina el otro.",
+          "heavy": "Ninguno de los dos dice nada. Las orejas gachas lo dicen todo.",
+          "storm": "«Bajo la raíz grande». «Ya voy yo primero». «Ni lo sueñes».",
+          "bad": "Los dos se quedan quietos a la vez, con el pelo del lomo de punta.",
+          "good": "«¡Mira, mira, mira!». Flask of Wine ya se ha subido a un árbol para verlo mejor.",
+          "lost": "«Tú ibas delante». «Tú decías por dónde». Se miran. Se ríen. No ayuda.",
+          "camp": "«Uno duerme, uno mira», dice River Mist. «Adivinen quién duerme», dice Flask of Wine.",
+          "home": "Afilan las uñas en el poste de la entrada. Es un cumplido.",
+          "low": "«Cuenten algo», pide Flask of Wine. «Lo que sea. Les cambio una historia por otra».",
+          "scar": "«Huele a quemado, a barro y a prisa», dice River Mist. «En ese orden»."
+        }
+      },
+      "salida": {
+        "Name": "Salida",
+        "Title": "exploradora con muchas expediciones",
+        "Perk": "Sabe sendas que no salen en los mapas: orientación −4 CD en la selva.",
+        "Flaw": "Hace muchas preguntas sobre adónde van y para qué.",
+        "Deal": "Cinco piezas de oro al día. Sin más condiciones, dice.",
+        "Secret": "Es una yuan-ti purasangre al servicio de Ras Nsi. Lleva una piedra mensajera, informa de cada paso y los traicionará cuando lleguen a Omu. Donde la amenaza es mayor, las noches con ella son peores (encuentro −1).",
+        "Cue": "Salida ha hablado con su piedra mensajera: Ras Nsi sabe dónde están y hacia dónde van. Quien estuviera de guardia pudo oír susurros (Percepción CD 16).",
+        "Say": {
+          "hello": "Encantada. He llevado a muchos por aquí. Cuéntenmelo todo: así los ayudo mejor.",
+          "clear": "Un día perfecto para avanzar. ¿Hasta dónde pensaban llegar, exactamente?",
+          "light": "Un poco de agua no hace daño. Por aquí, el suelo aguanta.",
+          "heavy": "Sigan mi cuerda. No se suelten, aunque oigan algo.",
+          "storm": "Conozco un hueco donde cabemos todos. Qué suerte, ¿verdad?",
+          "bad": "Tranquilos. He visto esto antes. Casi siempre acaba bien.",
+          "good": "Qué bonito. Casi da pena seguir.",
+          "lost": "No se preocupen: yo nunca me pierdo. Solo elijo caminos que no esperaban.",
+          "camp": "Descansen, yo vigilo un rato. No me cuesta estar quieta.",
+          "home": "Qué refugio tan bien escondido. Lo recordaré.",
+          "low": "Ánimo. Les esperan grandes cosas al sur, estoy segura.",
+          "scar": "Rodearemos esa zona. O no. ¿Ustedes qué prefieren?"
+        }
+      },
+      "shago": {
+        "Name": "Shago",
+        "Title": "mercenario del Puño Llameante",
+        "Perk": "Un muro con sonrisa: vigías de día +2, de noche +3, y fuego −2 CD.",
+        "Flaw": "Es soldado, no explorador: orientación +1 CD.",
+        "Deal": "En Fuerte Beluarian su palabra abre puertas con el Puño Llameante.",
+        "Secret": "Es hijo de la princesa mercante Zhanthi y quiere que Liara Portyr lo ascienda. Le aterra morir y levantarse convertido en muerto viviente.",
+        "Cue": "Shago no duerme: ha oído a los muertos. Pide a alguien del grupo que le prometa algo si él cae.",
+        "Say": {
+          "hello": "¡Shago, para servirles! Yo delante, ustedes detrás y todos a cenar.",
+          "clear": "¡Día de desfile! Lástima de público.",
+          "light": "Esto refresca. En el fuerte lo llamamos ducha.",
+          "heavy": "¡Paso firme! El barro solo se come a los que dudan.",
+          "storm": "¡Júntense! Una pared aguanta más que un palo.",
+          "bad": "Escudos arriba. Si algo sale de ahí, lo saludo yo.",
+          "good": "¡Ja! Mi madre pagaría una fortuna por ver esto.",
+          "lost": "Eh... retirada táctica. En círculo.",
+          "camp": "Primera guardia, mía. Segunda también. No me discutan, soy más grande.",
+          "home": "¡Cuartel! Solo le falta una bandera.",
+          "low": "Arriba esa cabeza, compañía. Hoy siguen vivos, y eso ya es ir ganando.",
+          "scar": "Esto lo ha pasado algo grande. Y no fue un desfile."
+        }
+      }
     }
   }
 }

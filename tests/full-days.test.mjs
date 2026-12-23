@@ -1,0 +1,106 @@
+/**
+ * Días enteros de verdad: amanecer, viaje, campamento, cena, noche y alba con las funciones del módulo, dados al azar (con
+ * semilla), guías, temporadas y campamentos con nombre. Busca lo que una prueba suelta no ve: errores a mitad del día,
+ * números imposibles y estados que se arrastran.
+ */
+import assert from "node:assert/strict";
+import { T, members, settings, user } from "./helpers/world.mjs";
+import { dice, here, messages, partyActor, scene, setDay } from "./helpers/live.mjs";
+
+let seed = 1492;
+const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
+Math.random = rnd;
+dice.value = (f) => {
+  let total = 0;
+  for (const m of f.replace(/\s+/g, "").matchAll(/([+-]?)(?:(\d*)d(\d+)(kh|kl)?|(\d+))/g)) {
+    const sign = m[1] === "-" ? -1 : 1;
+    if (m[5]) { total += sign * Number(m[5]); continue; }
+    const r = Array.from({ length: Number(m[2]) || 1 }, () => 1 + Math.floor(rnd() * Number(m[3])));
+    total += sign * (m[4] === "kh" ? Math.max(...r) : m[4] === "kl" ? Math.min(...r) : r.reduce((a, b) => a + b, 0));
+  }
+  return total;
+};
+const token = scene.tokens[0];
+scene.grid.getTopLeftPoint = (o) => ({ x: o.i, y: o.j });
+token.update = async ({ x, y }) => { here.i = x; here.j = y; };
+const set = (o) => async (u) => { for (const [k, v] of Object.entries(u)) foundry.utils.setProperty(o, k, v); return o; };
+for (const a of [...members, partyActor]) {
+  a.update = set(a);
+  a.setFlag = async (m, k, v) => foundry.utils.setProperty(a.flags, `${m}.${k}`, v);
+  a.unsetFlag = async (m, k) => foundry.utils.setProperty(a.flags, `${m}.${k}`, undefined);
+  a.testUserPermission = () => true;
+  a.createEmbeddedDocuments = async (_t, docs) => docs.map(d => ({ id: "x", ...d }));
+  a.deleteEmbeddedDocuments = async () => [];
+  a.updateEmbeddedDocuments = async () => [];
+  a.rollSkill = async () => [{ total: 1 + Math.floor(rnd() * 20) + 4, dice: [] }];
+  a.rollSavingThrow = async () => [{ total: 1 + Math.floor(rnd() * 20) + 2, options: {}, dice: [] }];
+  a.longRest = async () => {};
+}
+for (const a of members) { a.system.attributes.exhaustion = 0; a.system.skills.prf = { total: 3 }; }
+const setting = (k, v) => settings.set(`expedicion-chult.${k}`, v);
+for (const [k, v] of Object.entries({ journey: {}, season: "dry", scarsMap: "all", publicCards: {}, meatgrinder: false, stats: { days: [] }, dsnTheme: false, trail: "none", longRest: "always", incenseRest: false, useNewTables: false, tables: null, navRoll: "gm", featsAuto: false, hudCard: {}, calendariaSyncWeather: false, state: {} })) setting(k, v);
+settings.set("dnd5e.calendarConfig", { enabled: false });
+game.combat = null; game.users.contents = [user]; game.users.filter = (f) => [user].filter(f); game.messages = { get: () => null, contents: [], [Symbol.iterator]: () => [][Symbol.iterator]() };
+game.socket = { emit() {}, on() {} };
+const pages = [];
+const journal = { id: "j", pages, getFlag: () => true, flags: {}, createEmbeddedDocuments: async (_t, docs) => docs.map(d => { const p = { id: `p${pages.length}`, ...d, getFlag: () => undefined, update: async () => {} }; pages.push(p); return p; }) };
+game.journal = { find: () => journal, getName: () => journal, get: () => null };
+globalThis.fromUuid = async () => null; globalThis.fromUuidSync = () => null;
+setDay(1);
+
+const imp = (f) => import(`../scripts/${f}.mjs`);
+const Day = await imp("day"), Camp = await imp("camp"), { getState, updateState } = await imp("state"), { resolveCamp } = await imp("consume"), { getJourney } = await imp("journey");
+const { setReserve, getReserve } = await imp("supplies"), G = await imp("guides"), { GUIDE_KEYS } = await imp("data/guides"), C = await imp("named-camps"), { dayStats } = await imp("summary"), { chronicleText } = await imp("chronicle");
+const { UPGRADE_KEYS } = await imp("data/camp-upgrades"), { getDay } = await imp("toa"), { hudCardHTML } = await imp("hud"), { ExpeditionPanel } = await imp("apps/panel");
+Camp.initCamp(); (await imp("trip-mods")).initTripMods(); (await imp("shelter-fire")).initShelterFire();
+await updateState({ plan: { navigatorId: "guide" } });
+
+const DAYS = 90, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0 };
+const clean = (html, where) => assert.doesNotMatch(html, /undefined|NaN|\[object|EXP\.[A-Z]/, `día ${getDay()}, ${where}`);
+for (let d = 0; d < DAYS; d++) {
+  const day = getDay();
+  setting("season", seasons[Math.floor(d / 23) % 4]);
+  if (d % 10 === 0) await G.hireGuide(GUIDE_KEYS[(d / 10) % GUIDE_KEYS.length], ["daily", "deal", "advance"][d % 3]);
+  await setReserve({ water: 60, food: 20, tinderbox: 5, catchers: 2 });
+  await updateState({ plan: { navigatorId: "guide", means: d % 7 === 3 ? "canoe" : "foot" } });
+  if (d % 6 === 5) await Day.dayInPlace(); else await Day.startDay();
+  if (getState().stopped === "storm") await Day.decideStorm(d % 2 ? "go" : "shelter");
+  clean(hudCardHTML({ gm: true }), "HUD de viaje");
+  for (let k = 0; k < 6 && getState().phase === "travel"; k++) {
+    const s = getState();
+    if (s.stopped) { await Day.continueDay(); continue; }
+    assert.ok(s.hexes.allowed >= s.hexes.moved, `día ${day}: ${s.hexes.moved}/${s.hexes.allowed}`);
+    if (s.hexes.moved < s.hexes.allowed) { const r = await Day.step(Math.floor(rnd() * 6)); if (!r.blocked) seen.moved++; }
+    // Que no se salgan del mapa de prueba.
+    if (here.i < 7 || here.i > 13 || here.j < 21 || here.j > 27) Object.assign(here, { i: 10, j: 24 });
+  }
+  for (let k = 0; k < 5 && getState().phase === "travel"; k++) { if (getState().stopped) await Day.continueDay(); else await Day.endTravel(); }
+  assert.equal(getState().phase, "camp", `día ${day}`);
+  if (!C.campHere() && d % 4 === 0) await C.foundCamp("");
+  const home = C.homeTonight();
+  if (home) { seen.home++; if (!home.project) await C.setProject(home.id, UPGRADE_KEYS.find(k => !home.upgrades[k]) ?? null); }
+  const acts = Camp.availableActivities(Camp.campContext());
+  for (const [i, a] of members.entries()) await Camp.setChoice(a.id, i === 0 ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : "forage");
+  await Camp.rollForAbsent();
+  clean(await new ExpeditionPanel()._renderHTML(), "Panel");
+  await resolveCamp();
+  assert.equal(getState().phase, "night");
+  if (getState().stopped) await Day.continueDay();
+  await Day.dawn();
+  assert.equal(getDay(), day + 1); assert.equal(getState().phase, "idle");
+  const j = getJourney(), res = getReserve();
+  assert.ok(j.morale.value >= -3 && j.morale.value <= 3); seen.morale.add(j.morale.value);
+  seen.scars = Math.max(seen.scars, Object.keys(j.hexes).length);
+  for (const [k, v] of Object.entries(res)) assert.ok(Number.isFinite(v) && v >= 0, `día ${day}: ${k} = ${v}`);
+  for (const s of Object.values(j.hexes)) assert.ok(s.until >= day, "marca caducada");
+  for (const a of members) a.system.attributes.exhaustion = Math.min(3, a.system.attributes.exhaustion);
+}
+for (const c of C.allCamps()) seen.upgrades += C.upgradesOf(c).length;
+assert.equal(dayStats().length, DAYS);
+assert.ok(seen.moved > 40 && seen.scars > 0 && seen.home > 10 && seen.upgrades > 5 && seen.morale.size >= 4, JSON.stringify({ ...seen, morale: [...seen.morale] }));
+for (const m of messages) clean(m.content, "tarjeta");
+const kinds = new Set(messages.map(m => m.flags?.["expedicion-chult"]?.kind));
+for (const k of ["season", "guide", "guideCue", "namedCamp", "weather", "dawn", "encounter"]) assert.ok(kinds.has(k), `falta la tarjeta ${k}: ${[...kinds]}`);
+assert.ok(messages.filter(m => m.flags?.["expedicion-chult"]?.kind === "guideCue").every(m => m.whisper.length === 1), "lo que trama, solo al DJ");
+clean(chronicleText(dayStats(), getJourney().deeds).join(" "), "crónica"); assert.ok(T);
+console.log(`FULL_DAYS_OK (${DAYS} días, ${seen.moved} hexes, ánimos ${[...seen.morale].sort((a, b) => a - b).join(" ")}, ${C.allCamps().length} campamentos, ${seen.upgrades} mejoras)`);

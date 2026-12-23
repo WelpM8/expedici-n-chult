@@ -6,6 +6,8 @@
  * zona y esa temperatura. `weatherMods(w, rules)` traduce el clima del día (con `after`, lo que dejó ayer, y `streak`,
  * la racha) a modificadores; con `rules.extras.weatherEffects` apagado no devuelve ninguno.
  */
+import { SEASONS, seasonMods } from "./seasons.mjs";
+
 const JUNGLE = ["jungle", "deepJungle", "coastalJungle"];
 const WATERY = ["river", "lake", "swamp"];
 const RAIN = ["light", "heavy"];
@@ -126,9 +128,9 @@ export function rollFollowUp(yesterday, w = {}, rand = Math.random) {
 /**
  * Suceso del día, o null: d20 ≥ 15 y, entre los posibles, uno por peso. Los de los últimos días (`recent`, del más
  * antiguo al último) no se repiten, y tras un día de los duros los duros pesan la mitad. Los de una racha (`streak`)
- * pesan el triple: solo caben en ella.
+ * pesan el triple: solo caben en ella; los propios de la temporada (`season`), el doble.
  */
-export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid", fog = false, streak = null, after = null, recent = [], rand = Math.random } = {}) {
+export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid", fog = false, streak = null, after = null, season = null, recent = [], rand = Math.random } = {}) {
   const trigger = Math.floor(rand() * 20) + 1;
   if (trigger < 15) return null;
   const w = { zone, sky, temp, fog, streak, after };
@@ -137,7 +139,7 @@ export function rollWeatherEvent({ zone = "jungle", sky = "light", temp = "humid
   const pool = fresh.length ? fresh : possible;
   if (!pool.length) return null;
   const relief = EVENTS[recent.at(-1)]?.tone === "coral";
-  const weightOf = (k) => EVENTS[k].weight * (EVENTS[k].streak ? 3 : 1) * (relief && EVENTS[k].tone === "coral" ? 0.5 : 1);
+  const weightOf = (k) => EVENTS[k].weight * (EVENTS[k].streak ? 3 : 1) * (SEASONS[season]?.events.includes(k) ? 2 : 1) * (relief && EVENTS[k].tone === "coral" ? 0.5 : 1);
   const total = pool.reduce((n, k) => n + weightOf(k), 0);
   let r = rand() * total;
   for (const k of pool) { r -= weightOf(k); if (r < 0) return k; }
@@ -309,6 +311,7 @@ export function weatherMods(w = {}, rules = {}) {
   const streak = streakOf(w);
   if (streak === "flooding") { add("water", "flooding", -2); add("fish", "flooding", 2); }
   if (streak === "drought") { add("water", "drought", 2); out.extraWater += 1; }
+  if (SEASONS[w.season]) seasonMods(out, w, rules);
   out.extraWater = Math.min(5, Math.max(-1, out.extraWater));
   return out;
 }
@@ -341,7 +344,7 @@ export function weatherHazardKeys(w = {}, rules = {}, { means = "foot" } = {}) {
 
 export function weatherDistance(hexes, { means = "foot", mods = {}, total = null, dc = SLOG_DC } = {}) {
   const n = Math.max(0, Number(hexes) || 0);
-  if (means === "canoe") return mods.canoeHex ? { hexes: n + mods.canoeHex, slog: null, current: mods.canoeHex } : { hexes: n, slog: null };
+  if (means === "canoe") return mods.canoeHex && n > 0 ? { hexes: Math.max(1, n + mods.canoeHex), slog: null, current: mods.canoeHex } : { hexes: n, slog: null };
   if (!mods.slog || n <= 0) return { hexes: n, slog: null };
   const ok = total != null && Number(total) >= dc;
   return { hexes: ok ? n : n - 1, slog: { dc, total: total ?? null, ok } };

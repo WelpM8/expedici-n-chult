@@ -25,6 +25,9 @@ import { getReserve, supplyDays } from "../supplies.mjs";
 import { diseasesOf } from "../diseases.mjs";
 import { encounterTarget } from "../encounters.mjs";
 import { weatherReadAloud } from "../weather.mjs";
+import { GUIDE_NAV, currentGuide, guideActor, guideName, navigatorOf } from "../guides.mjs";
+import { guideCardHTML } from "./journey-section.mjs";
+import { nightOrDay } from "../day.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -32,9 +35,9 @@ const roleOptions = (actor, plan, current) => Day.roleOptionsHTML(actor, plan, c
 const PHASES = ["dawn", "travel", "camp", "night", "rest"];
 
 /** Pestañas del índice del panel, en orden. */
-export const PANEL_TABS = Object.freeze(["day", "plan", "supplies", "party", "tools", "log"]);
-const TAB_ICONS = { day: "fa-solid fa-sun", plan: "fa-solid fa-map", supplies: "fa-solid fa-sack-xmark", party: "fa-solid fa-users", tools: "fa-solid fa-toolbox", log: "fa-solid fa-scroll" };
-const LOG_ICONS = { nav: "fa-solid fa-compass", weather: "fa-solid fa-cloud-sun-rain", enc: "fa-solid fa-paw", encounter: "fa-solid fa-paw", camp: "fa-solid fa-fire", supply: "fa-solid fa-sack-xmark", supplies: "fa-solid fa-sack-xmark", disease: "fa-solid fa-virus", rest: "fa-solid fa-bed" };
+export const PANEL_TABS = Object.freeze(["day", "plan", "journey", "supplies", "party", "tools", "log"]);
+const TAB_ICONS = { day: "fa-solid fa-sun", plan: "fa-solid fa-map", journey: "fa-solid fa-mountain-sun", supplies: "fa-solid fa-sack-xmark", party: "fa-solid fa-users", tools: "fa-solid fa-toolbox", log: "fa-solid fa-scroll" };
+const LOG_ICONS = { guide: "fa-solid fa-person-hiking", morale: "fa-solid fa-heart", nav: "fa-solid fa-compass", weather: "fa-solid fa-cloud-sun-rain", enc: "fa-solid fa-paw", encounter: "fa-solid fa-paw", camp: "fa-solid fa-fire", supply: "fa-solid fa-sack-xmark", supplies: "fa-solid fa-sack-xmark", disease: "fa-solid fa-virus", rest: "fa-solid fa-bed" };
 
 /** Pestaña que toca según el momento del día: el plan antes de empezar, el día una vez en marcha. */
 export function defaultTab(s) {
@@ -140,7 +143,7 @@ export class ExpeditionPanel extends ApplicationV2 {
     if (s.phase === PHASE.IDLE) {
       if (s.dawnStep > 0) return g(getSetting("mode") === "step" ? "nextStep" : "finishDawn", "fa-solid fa-forward-step");
       const zone = currentZone();
-      if (!s.inPlace && zone?.zone !== "ocean" && !game.actors.get(s.plan.navigatorId ?? "")) return g("navigator", "fa-solid fa-compass");
+      if (!s.inPlace && zone?.zone !== "ocean" && !navigatorOf(s.plan.navigatorId)) return g("navigator", "fa-solid fa-compass");
       return g("start", "fa-solid fa-sun");
     }
     if (s.phase === PHASE.TRAVEL) return s.hexes.moved < s.hexes.allowed
@@ -174,6 +177,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       plan: () => this.#planHTML(s, ready),
       supplies: () => sections.join("") || xpEmpty({ icon: "fa-solid fa-sack-xmark", text: loc("Panel.NoParty") }),
       party: () => sections.join("") || xpEmpty({ icon: "fa-solid fa-users", text: loc("Panel.NoParty") }),
+      journey: () => sections.join(""),
       tools: () => sections.join(""),
       log: () => this.#logHTML(s)
     }[tab]();
@@ -273,9 +277,11 @@ export class ExpeditionPanel extends ApplicationV2 {
     const d = locked || !ready ? " disabled" : "";
     const opt = (v, label, cur) => `<option value="${esc(v)}"${v === cur ? " selected" : ""}>${esc(label)}</option>`;
     const guides = (getSetting("guides") ?? []).map(id => game.actors.get(id)).filter(Boolean);
+    const hired = currentGuide(), sheet = hired ? guideActor(hired.key) : null, helpers = guides.filter(g => !members().includes(g) && g.id !== sheet?.id);
     const navOpts = [opt("", loc("Panel.ChooseNavigator"), plan.navigatorId ?? ""),
       ...members().filter(participates).map(a => opt(a.id, a.name, plan.navigatorId)),
-      ...guides.filter(g => !members().includes(g)).map(g => opt(g.id, `${g.name} (${loc("Panel.Guide")})`, plan.navigatorId))].join("");
+      ...(hired && !members().includes(sheet) ? [opt(sheet?.id ?? GUIDE_NAV, `${guideName(hired.key)} (${loc("Panel.Guide")})`, plan.navigatorId)] : []),
+      ...helpers.map(g => opt(g.id, `${g.name} (${loc("Panel.Guide")})`, plan.navigatorId))].join("");
     const roles = members().filter(a => a.id !== plan.navigatorId && participates(a)).map(a => {
       const r = Day.roleOf(a, plan);
       return `<div class="xp-tr exp-role"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong></span><span class="xp-cell"><select data-role="${a.id}"${d}>${roleOptions(a, plan, r)}</select></span></div>`;
@@ -291,7 +297,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       + `<label class="xp-field is-wide">${esc(loc("Panel.Navigator"))}<select data-plan="navigatorId"${d}>${navOpts}</select></label></div>`
       + this.#navPreviewHTML(s) + fastWarn })
       + xpSection({ icon: "fa-solid fa-people-group", title: loc("Panel.Roles"), body: roles ? `<div class="xp-table" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${roles}</div>` : xpEmpty({ icon: "fa-solid fa-people-group", text: loc("Panel.NoParty") }) })
-      + xpSection({ icon: "fa-solid fa-user-plus", title: loc("Panel.Guides"), body: `<div class="xp-dropzone exp-guides" data-drop="guides">${guideChips || `<span class="xp-sub">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
+      + xpSection({ icon: "fa-solid fa-user-plus", title: loc("Panel.Guides"), body: guideCardHTML() + `<div class="xp-dropzone exp-guides" data-drop="guides">${guideChips || `<span class="xp-sub">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
         + `<label class="xp-check"><input type="checkbox" data-plan-omu${s.omu ? " checked" : ""}> ${esc(loc("Panel.InOmu"))}</label>` })
       + xpSection({ icon: "fa-solid fa-flag-checkered", title: loc("Route.Label"), body: this.#destinationHTML(s) });
   }
@@ -346,7 +352,7 @@ export class ExpeditionPanel extends ApplicationV2 {
     } else if (s.inPlace) facts.push(`<div class="xp-fact"><i class="fa-solid fa-tent" inert></i><span>${esc(loc("Card.End.InPlace"))}</span><span></span></div>`);
     const dest = this.#destinationFact(s);
     if (dest) facts.push(dest);
-    const enc = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules: getRules(), meatgrinder: isMeatgrinder() });
+    const enc = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules: getRules(), meatgrinder: isMeatgrinder(), extra: nightOrDay("morning") });
     facts.push(`<div class="xp-fact"><i class="fa-solid fa-paw" inert></i><span>${esc(loc("Panel.EncounterOn", { n: enc }))}</span><span></span></div>`);
     return `<div class="xp-travel">${rose}<div class="xp-facts">${facts.join("")}</div></div>`;
   }
@@ -380,7 +386,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       const key = sel.dataset.plan, value = sel.value || null;
       await updateState({ plan: { [key]: value } });
       if (key === "pace") await setTravelFlags({ travelPace: value });
-      if (key === "navigatorId") await setTravelFlags({ navigator: value });
+      if (key === "navigatorId") await setTravelFlags({ navigator: value === GUIDE_NAV ? null : value });
       this.render();
     }));
     el.querySelectorAll("[data-role]").forEach(sel => sel.addEventListener("change", async () => {
@@ -398,6 +404,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       try { await Day.setWeather({ [key]: key === "fog" ? inp.checked : inp.value }); } catch (err) { ui.notifications.error(err.message); }
       this.render();
     }));
+    for (const section of PANEL_SECTIONS) if (section.panelTab === this._tab) section.wire?.(el);
     const drop = el.querySelector("[data-drop=guides]");
     drop?.addEventListener("dragover", (ev) => ev.preventDefault());
     drop?.addEventListener("drop", async (ev) => {
@@ -477,3 +484,4 @@ export async function openPanelAt(tab) {
 export function refreshPanel() { if (panel?.rendered) panel.render(); }
 
 Hooks.on(`${MODULE_ID}.refreshPanel`, () => refreshPanel());
+Hooks.on(`${MODULE_ID}.journeyChanged`, () => refreshPanel());

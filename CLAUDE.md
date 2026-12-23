@@ -19,6 +19,12 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Subir versión:** la misma versión en `module.json`, `scripts/constants.mjs` (`VERSION`), `scripts/update-notes.mjs` (entrada nueva arriba) y `CHANGELOG.md`. Este módulo no tiene `package.json`.
 - **Actualizaciones visibles (`scripts/update-notes.mjs`):** mantenerlas breves y orientadas al DJ/jugadores (cambios de reglas, correcciones y compatibilidad).
 
+## 1b. Lo que dura toda la expedición (desde la 1.51.0)
+- **Dos estados:** `state` es el día y se reinicia al amanecer; `journey` (`scripts/journey.mjs`) guarda guía, ánimo, campamentos, marcas del mapa y momentos. Lo que deba sobrevivir a la noche va en `journey`. En `hexes` y `camps`, borrar es poner `null`.
+- **CD:** algo nuevo que cambie una CD se añade a `DC_SOURCES` (`dcs.mjs`) o a `weatherMods`, nunca en una ventana: así lo ven igual la tirada, el Panel y el HUD. Refugio y fuego: `placeBonus`.
+- **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, las 12 frases de `SAY`). `Secret` y `Cue` solo en pantallas del DJ. En español hablan de «ustedes».
+- **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
+
 ## 2. Reserva del grupo y recursos (`scripts/supplies.mjs`, `scripts/inventory.mjs`)
 - `RESERVE_KEYS` contiene: `water`, `raw`, `food`, `feed`, `repellent`, `incense`, `catchers`, `canoes`, `tinderbox`.
 - `tinderbox` (yesqueros) se carga desde los inventarios en `inventory.mjs` y se consume **primero de la reserva del grupo** al usar *Refugio y fuego*; solo si la reserva está en 0 se busca en inventarios personales.

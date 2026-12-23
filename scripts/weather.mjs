@@ -10,6 +10,7 @@ import { rollD20, secretRoll } from "./dice.mjs";
 import { isPublic } from "./settings.mjs";
 import { noteNightExhaustion } from "./saves.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
+import { SEASONS } from "./data/seasons.mjs";
 import { EVENT_ICON, EVENT_TONE, GEAR_WEAR_EVENTS, SLOG_DC, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
@@ -54,21 +55,22 @@ export function forecastWeather({ zone = "jungle", rules = null, skillTotal = 10
 /**
  * @returns {Promise<{sky: string, temp: string, fog: boolean, event: string|null, shift: object|null, rolls: object}>}
  */
-export async function rollWeather({ zone, rules, history = [], show = true, forceSky = null }) {
+export async function rollWeather({ zone, rules, history = [], show = true, forceSky = null, season = null }) {
   const W = rules.weather, extras = rules.extras ?? {};
+  const S = SEASONS[season] ?? null;
   const rolls = {};
   const dice = { theme: "weather", public: isPublic("weather"), show };
   rolls.sky = (await rollD20(dice)).total;
-  let sky = forceSky ?? band(W.sky, Math.min(20, Math.max(1, rolls.sky))) ?? "light";
+  let sky = forceSky ?? band(S?.sky ?? W.sky, Math.min(20, Math.max(1, rolls.sky))) ?? "light";
   if (sky === "heavy" && !forceSky) {
     rolls.storm = (await secretRoll("1d100", dice)).total;
-    if (rolls.storm <= W.storm) sky = "storm";
+    if (rolls.storm <= (S?.storm ?? W.storm)) sky = "storm";
   }
   let temp = "humid";
   if (extras.temperature && (sky === "clear" || sky === "light")) {
     // Con el cielo despejado, o si ayer fue un día seco, el calor aprieta (ventaja): sin esto no había sequías.
     const dryYesterday = extras.weatherEffects !== false && isDryDay((Array.isArray(history) ? history : []).at(-1));
-    rolls.temp = (await rollD20({ ...dice, advantage: sky === "clear" || dryYesterday })).total;
+    rolls.temp = (await rollD20({ ...dice, advantage: sky === "clear" || dryYesterday || !!S?.hot })).total;
     temp = band(W.temp, Math.min(20, Math.max(1, rolls.temp))) ?? "humid";
   }
   let fog = false;
@@ -85,9 +87,9 @@ export async function rollWeather({ zone, rules, history = [], show = true, forc
   const recent = (Array.isArray(history) ? history : []).slice(-3).map(h => h?.event).filter(Boolean);
   const yesterday = (Array.isArray(history) ? history : []).at(-1)?.event ?? null;
   const followUp = tactical && yesterday ? rollFollowUp(yesterday, { zone, sky, temp, fog, streak, after }) : null;
-  const event = followUp ?? (tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak, after, recent }) : null);
+  const event = followUp ?? (tactical ? rollWeatherEvent({ zone, sky, temp, fog, streak, after, season, recent }) : null);
   const shift = tactical ? rollWeatherShift({ sky, temp, fog }) : null;
-  return { sky, temp, fog, event, shift, streak, after, zone, rolls, ...(followUp ? { from: yesterday } : {}) };
+  return { sky, temp, fog, event, shift, streak, after, zone, rolls, ...(S ? { season } : {}), ...(followUp ? { from: yesterday } : {}) };
 }
 
 /** Efectos del clima en el juego. */
@@ -97,6 +99,7 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
   const monsoon = w.event === "monsoon";
   const oppressive = w.event === "oppressiveHeat" || w.event === "heatwave";
   const m = weatherMods(w, rules);
+  const seasonFire = SEASONS[w.season]?.fire ?? 0;
   return {
     waterNeed: Math.max(1, (rules.water[temp] ?? rules.water.humid) + m.extraWater),
     rangedHalf: RAINY.includes(w.sky),
@@ -107,7 +110,7 @@ export function weatherEffects(w, rules, { meatgrinder = false } = {}) {
     riverBlocked: w.sky === "storm",
     heatSave: (temp === "scorching" || oppressive) && !!rules.extras?.heatSave,
     armorHeatPrompt: (temp === "hot" || temp === "scorching" || oppressive),
-    fireDC: (w.sky === "storm" || monsoon) ? (15 + (meatgrinder ? 2 : 0)) : (w.sky === "heavy" ? (13 + (meatgrinder ? 2 : 0)) : null),
+    fireDC: (w.sky === "storm" || monsoon) ? (15 + (meatgrinder ? 2 : 0) + seasonFire) : (w.sky === "heavy" ? (13 + (meatgrinder ? 2 : 0) + seasonFire) : null),
     herbMod: ((heavy || monsoon) ? -2 : (temp === "scorching" ? 2 : 0)) + m.herb,
     difficultTerrain: monsoon || w.sky === "storm",
     insectRisk: w.event === "insects",
@@ -158,7 +161,7 @@ export function weatherImpacts(w, rules, { means = "foot" } = {}) {
   const base = rules.water?.humid ?? 2;
   add("water", "fa-glass-water", e.waterNeed > base + 1 ? "coral" : e.waterNeed > base ? "amber" : e.waterNeed < base ? "jade" : "", String(e.waterNeed), { n: e.waterNeed });
   if (m.slog && means === "foot") add("mud", "fa-shoe-prints", "amber", "−1");
-  if (m.canoeHex && means === "canoe") add("current", "fa-water", "jade", `+${m.canoeHex}`, { n: m.canoeHex });
+  if (m.canoeHex && means === "canoe") add(m.canoeHex > 0 ? "current" : "lowWater", "fa-water", m.canoeHex > 0 ? "jade" : "amber", signed(m.canoeHex), { n: Math.abs(m.canoeHex) });
   if (m.watchDay) add("watchDay", "fa-eye", m.watchDay > 0 ? "jade" : "amber", signed(m.watchDay), { n: signed(m.watchDay) });
   if (m.watchNight) add("watchNight", "fa-moon", m.watchNight > 0 ? "jade" : "amber", signed(m.watchNight), { n: signed(m.watchNight) });
   if (m.smoke) add("smoke", "fa-lungs", "coral");
@@ -182,9 +185,10 @@ export function weatherChips(w) {
   return out.join("") + trendChips(w);
 }
 
-/** Fichas de lo que viene de antes: la racha y lo que dejó ayer. */
+/** Fichas de lo que viene de antes: la temporada, la racha y lo que dejó ayer. */
 export function trendChips(w) {
   const out = [];
+  if (SEASONS[w?.season]) out.push(xpChip({ icon: SEASONS[w.season].icon, label: loc(`Season.${w.season}.Name`), tip: loc(`Season.${w.season}.Effect`) }));
   const streak = w?.streak?.kind ?? null;
   if (streak) out.push(xpChip({ icon: streak === "flooding" ? "fa-solid fa-house-flood-water" : "fa-solid fa-sun-plant-wilt", label: loc(`Weather.Streak.${streak}`, { n: w.streak.days }), tone: "amber" }));
   if (w?.after) out.push(xpChip({ icon: w.after === "stars" ? "fa-solid fa-star" : "fa-solid fa-paw", label: loc(`Weather.After.${w.after}`), tone: "jade" }));
@@ -257,7 +261,7 @@ export function computeWeatherStreak(history = []) {
 /** CD de Supervivencia para levantar un buen refugio ante lluvia intensa/tormenta/monzón. */
 export function shelterDC(w, { meatgrinder = false } = {}) {
   if (!w) return null;
-  const mg = meatgrinder ? 2 : 0;
+  const mg = (meatgrinder ? 2 : 0) + (SEASONS[w.season]?.shelter ?? 0);
   if (w.sky === "storm" || w.event === "monsoon") return 15 + mg;
   if (w.sky === "heavy") return 13 + mg;
   return null;

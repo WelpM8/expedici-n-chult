@@ -1,0 +1,48 @@
+/**
+ * Lo que dura toda la expedición y no se borra al amanecer: hexágonos marcados por el clima, guía contratado, ánimo del
+ * grupo, campamentos con nombre y momentos para recordar. Va en un ajuste aparte del estado del día (que se reinicia al
+ * amanecer y al cancelar el día).
+ */
+import { getSetting, setSetting } from "./settings.mjs";
+import { isAuthority } from "./socket.mjs";
+
+const { mergeObject, deepClone } = foundry.utils;
+
+export const defaultJourney = () => ({
+  /** Última temporada anunciada. */
+  season: null,
+  /** Hexágonos marcados: clave → { kind, from, until }. */
+  hexes: {},
+  /** Guía: { id, since, paidUntil, deal } o null. */
+  guide: null,
+  /** Ánimo: valor de −3 a 3, los motivos del último cambio y lo que se apunta durante el día. */
+  morale: { value: 0, last: null, pending: [] },
+  /** Campamentos con nombre: id → campamento. */
+  camps: {},
+  /** Momentos para la crónica. */
+  deeds: [],
+  /** Último día leído en la crónica. */
+  readUntil: null
+});
+
+export function getJourney() {
+  let saved = {};
+  try { saved = getSetting("journey") ?? {}; } catch { saved = {}; }
+  return mergeObject(defaultJourney(), deepClone(saved));
+}
+
+/** Cambia lo guardado (solo el DJ). Los mapas (`hexes`, `camps`) se fusionan: para quitar una entrada, ponla a null. */
+export async function updateJourney(patch) {
+  if (!isAuthority()) return null;
+  const next = mergeObject(getJourney(), deepClone(patch));
+  for (const map of ["hexes", "camps"]) for (const [k, v] of Object.entries(next[map] ?? {})) if (v === null) delete next[map][k];
+  await setSetting("journey", next);
+  return next;
+}
+
+/** Sustituye todo (copia de seguridad, borrar). */
+export async function replaceJourney(journey) {
+  if (!isAuthority()) return null;
+  await setSetting("journey", deepClone(journey ?? {}));
+  return journey;
+}

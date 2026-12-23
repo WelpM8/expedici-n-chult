@@ -9,7 +9,7 @@ import { hgCare } from "../hg-bridge.mjs";
 import { needsMaintenance } from "../feats.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
-const SKILL = { sur: "sur", med: "med", best: "prcInv", natsur: "natSur", natmed: "natMed" };
+const SKILL = { prf: "prf", athsur: "athSur", sur: "sur", med: "med", best: "prcInv", natsur: "natSur", natmed: "natMed" };
 
 /**
  * @param {"march"|"camp"} where

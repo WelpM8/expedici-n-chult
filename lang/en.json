@@ -99,6 +99,30 @@
       "calendariaSyncWeather": {
         "Name": "Sync weather with Calendaria",
         "Hint": "When rolling or editing Chult's daily weather, also updates Calendaria's visual weather preset (clear, drizzle, rain, thunderstorm, or fog)."
+      },
+      "season": {
+        "Name": "Season",
+        "Hint": "Which season it is in Chult. By the calendar, if dnd5e or Calendaria has one: rains from April to July, storms from August to October, and dry from November to March. In the books it rains the same all year: seasons are an addition."
+      },
+      "scarsMap": {
+        "Name": "Weather marks on the map",
+        "Hint": "Who sees burned, flooded, or ash-covered hexes on the map of Chult."
+      },
+      "mapWeather": {
+        "Name": "Rain and fog on the map",
+        "Hint": "Puts the Foundry effect that matches today's weather on the map of Chult. It won't replace one you set yourself."
+      },
+      "combatWeather": {
+        "Name": "Offer weather in combat",
+        "Hint": "When a fight from a travel encounter starts, offers to bring today's weather into the scene."
+      },
+      "ambience": {
+        "Name": "Ambient sound",
+        "Hint": "Rain, wind, thunder, or jungle nights to match today's weather, on the map of Chult. Only for you."
+      },
+      "ambienceVolume": {
+        "Name": "Ambient volume",
+        "Hint": "Combined with Foundry's own Environment volume."
       }
     },
     "Zone": {
@@ -124,7 +148,10 @@
         "brew": "Camp alchemy",
         "nurse": "Party's worst disease",
         "maintain": "Gear maintenance",
-        "shelter": "Shelter & fire"
+        "shelter": "Shelter & fire",
+        "tales": "Tell tales",
+        "build": "Build",
+        "fire": "Fire"
       },
       "Mod": {
         "slow": "Slow pace",
@@ -193,7 +220,10 @@
         "darkNoon": "Black noon",
         "boilingGround": "Boiling ground",
         "volcanoGlow": "Volcano glow",
-        "dragonflies": "Dragonflies"
+        "dragonflies": "Dragonflies",
+        "season_dry": "Dry season",
+        "season_rains": "Rainy season",
+        "season_storms": "Storm season"
       }
     },
     "Weather": {
@@ -505,7 +535,8 @@
         "Ok": "{event}: {name} finds firm ground (Survival {total} vs DC {dc}); the party keeps its pace.",
         "Fail": "{event}: the mud swallows the day (Survival {total} vs DC {dc}); the party loses 1 hex and can travel {n} today.",
         "NoNavigator": "{event}: with no navigator to find firm ground, the party loses 1 hex and can travel {n} today.",
-        "Current": "{event}: the swollen current carries the canoes; {n} hexes today."
+        "Current": "{event}: the swollen current carries the canoes; {n} hexes today.",
+        "Low": "{event}: the canoes make little headway; today, {n} hex."
       },
       "ShiftNow": "Weather now: {weather}.",
       "ShiftTitle": {
@@ -829,7 +860,8 @@
       "AAMissing": "Expanded Weapons & Armor module is not active.",
       "WeatherWatch": "{label}: {n} to the lookouts' passive Perception.",
       "AALootOpened": "Opened Armas y Botica Ampliadas loot generator.",
-      "AALootMissing": "Armas y Botica Ampliadas loot generator was not found (ArmasAmpliadas.openLoot)."
+      "AALootMissing": "Armas y Botica Ampliadas loot generator was not found (ArmasAmpliadas.openLoot).",
+      "ByWeather": "Brought by the weather: {event}."
     },
     "Log": {
       "dawn": "Day {day} dawns in {zone}.",
@@ -975,7 +1007,8 @@
         "supplies": "Supplies",
         "party": "Party",
         "tools": "Tools",
-        "log": "Log"
+        "log": "Log",
+        "journey": "Expedition"
       },
       "PlanLocked": "The plan is locked while the day is under way.",
       "Roles": "Roles",
@@ -1323,7 +1356,11 @@
       "VigilNoRestTip": "On vigil after treating the party ({n} patients) in Heridas Graves: will not gain a long rest tonight.",
       "ReadProgress": "Studied {book} ({days}/{total})",
       "ReadMastered": "Completed {book}! Gains {reward}",
-      "ReadHint": "Advances 1 day of study in this book. On completion it is consumed and grants: {reward}."
+      "ReadHint": "Advances 1 day of study in this book. On completion it is consumed and grants: {reward}.",
+      "TalesOk": "The party laughs and forgets the jungle for a while",
+      "TalesFail": "The story went nowhere",
+      "WorkOne": "{n} piece of work done",
+      "WorkMany": "{n} pieces of work done"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -1343,7 +1380,9 @@
       "forageFeed": "Forage animal feed",
       "shelter": "Shelter & fire",
       "maintain": "Gear maintenance",
-      "read": "Read Volo's book"
+      "read": "Read Volo's book",
+      "tales": "Tell tales",
+      "build": "Build at camp"
     },
     "Skill": {
       "sur": "Survival",
@@ -1351,7 +1390,9 @@
       "med": "Medicine",
       "natSur": "Nature or Survival",
       "natMed": "Nat./Med.",
-      "nat": "Nature"
+      "nat": "Nature",
+      "prf": "Performance",
+      "athSur": "Athletics or Survival"
     },
     "Save": {
       "Title": "Saves of the day",
@@ -1779,7 +1820,12 @@
         "diseaseRiverBlind": "Disease: river blindness (blackfly)",
         "diseaseAshLung": "Disease: ash lung (smoke and volcanic ash)",
         "diseaseRedSlough": "Disease: red slough (hemorrhagic fever)",
-        "diseaseSwampMadness": "Disease: swamp madness (mire vapors)"
+        "diseaseSwampMadness": "Disease: swamp madness (mire vapors)",
+        "seasons": "Seasons (dry, rainy, and storm)",
+        "mapScars": "Weather marks on the map (burned, flooded, ash…)",
+        "weatherEncounters": "Encounters brought by the weather",
+        "morale": "Party morale (die on navigation and activities)",
+        "namedCamps": "Named camps and improvements"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -1805,7 +1851,8 @@
       "ImportBad": "Invalid rules JSON or file.",
       "ImportTitle": "Import expedition rules",
       "ImportHint": "Paste the exported JSON here or choose a .json file.",
-      "Preset": "Preset"
+      "Preset": "Preset",
+      "SeasonDryWater": "Extra water per person in the dry season (gal)"
     },
     "Hud": {
       "Zone": "Zone",
@@ -1885,7 +1932,8 @@
         "contagion": "Risk of disease at supper",
         "rainRaw": "Rainwater isn't safe to drink unboiled",
         "gear": "Gear wears down",
-        "stormTomorrow": "A storm will break tomorrow"
+        "stormTomorrow": "A storm will break tomorrow",
+        "lowWater": "By canoe, {n} hex less (min. 1)"
       }
     },
     "Keybindings": {
@@ -2084,7 +2132,8 @@
         "reserve": "Reserve",
         "marks": "Hunger and malnutrition",
         "diseases": "Diseases",
-        "trail": "Trail on the map"
+        "trail": "Trail on the map",
+        "journey": "Guide, morale, camps, and marks"
       },
       "PartHint": {
         "log": "the panel's lines",
@@ -2094,7 +2143,8 @@
         "reserve": "water, food, repellent… to zero",
         "marks": "each one's days without food and malnutrition",
         "diseases": "active and incubating diseases on the whole party (exhaustion stays)",
-        "trail": "the paths drawn on the Chult map"
+        "trail": "the paths drawn on the Chult map",
+        "journey": "what lasts the whole expedition: guide, morale, named camps, map marks, and chronicle"
       },
       "Cleared": "History cleared: {parts}.",
       "Restored": "Back to the backup.",
@@ -2177,7 +2227,9 @@
         "forageFeed": "2d6 + Wis lb of feed for mounts and pack animals.",
         "shelter": "Under heavy rain, storm, or monsoon, resolve this first. Shelter: success gives −3 DC to fire and squall protection; fail by 1–4 triggers a CON save or +1 exhaustion; fail by 5+ gives +2 exhaustion. Fire: if out, you cannot boil water (listed CON DC).",
         "maintain": "Reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
-        "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book."
+        "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book.",
+        "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale.",
+        "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
@@ -2252,7 +2304,9 @@
       "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
       "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose.",
       "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night).",
-      "clearDiseases": "Cures all active diseases and clears incubating ones across the party (saves a backup)."
+      "clearDiseases": "Cures all active diseases and clears incubating ones across the party (saves a backup).",
+      "guideChoose": "Choose who guides the party, or no one.",
+      "campFound": "Keep this place under a name: it can be improved and revisited."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -3138,6 +3192,500 @@
       "TentFew": "Tent ×{n} ({dc} DC, not enough)",
       "Hammock": "Canopy hammock (−1 DC)",
       "PitchTinder": "Pitch tinder (−3 DC fire)"
+    },
+    "Season": {
+      "Title": "Season",
+      "None": "no season",
+      "auto": "By the calendar",
+      "off": "No seasons (same rain all year)",
+      "Begins": "The season begins",
+      "Log": "The season turns: {season}.",
+      "NoCalendar": "There's no calendar to read: choose a season by hand.",
+      "OffHint": "As in the books: hot and rainy all year.",
+      "dry": {
+        "Name": "Dry season",
+        "Read": "The puddles have turned to mud, and the mud to dust. Rivers run thin between stones no one had ever seen, and everything that thirsts is walking to the same place.",
+        "Effect": "Dry season: everyone drinks more, finding water +3 DC, and forage +2 DC. By rivers, lakes, and swamps game gathers to drink (−3 DC), but on rivers and lakes canoes make 1 hex less (min. 1)."
+      },
+      "rains": {
+        "Name": "Rainy season",
+        "Read": "Rain has stopped being something that happens and become something that is. Everything grows, everything drips, and yesterday's trails are streams.",
+        "Effect": "Rainy season: finding water −3 DC, forage and herbs −2 DC; navigation +2 DC and fire +2 DC. In heavy rain or storms, mud slows travel on foot, and in the jungle there are mosquitoes everywhere."
+      },
+      "storms": {
+        "Name": "Storm season",
+        "Read": "The horizon is the color of an old bruise. The birds are flying inland, and the fishermen have dragged their boats up to their own doors.",
+        "Effect": "Storm season: shelter and fire +2 DC, fishing +3 DC, and night watch −2. On the coast and open sea, canoes make 1 hex less (min. 1)."
+      }
+    },
+    "Scar": {
+      "Title": "Marks on the map",
+      "Empty": "The map is clean. Fires, floods, and ash will leave their marks.",
+      "Count": "{n} hexes",
+      "Hex": "{key} ({n} days left)",
+      "Log": "The weather leaves its mark: {what} ({n} hex).",
+      "Slow": "{what}: getting through costs 1 more of today's hexes.",
+      "Clear": "Erase the marks",
+      "ClearAsk": "All weather marks are removed from the map of Chult. This can't be undone.",
+      "burned": {
+        "Name": "Burned land",
+        "Effect": "Navigation and explore −2 DC; forage and hunt +4 DC."
+      },
+      "flooded": {
+        "Name": "Flooded land",
+        "Effect": "On foot it costs 1 more hex; canoes can cross it. Water and fishing −2 DC, forage +2 DC."
+      },
+      "ash": {
+        "Name": "Blanket of ash",
+        "Effect": "Forage and water +3 DC, hunt +2 DC; collected water must be boiled."
+      },
+      "felled": {
+        "Name": "Blocked way",
+        "Effect": "On foot it costs 1 more hex. Navigation +3 DC; explore −2 DC."
+      },
+      "stripped": {
+        "Name": "Stripped land",
+        "Effect": "Forage +5 DC and hunt +3 DC."
+      },
+      "bloom": {
+        "Name": "Jungle in bloom",
+        "Effect": "Forage −4 DC."
+      }
+    },
+    "Morale": {
+      "Title": "Party morale",
+      "Level": {
+        "m3": "Broken",
+        "m2": "Disheartened",
+        "m1": "Uneasy",
+        "0": "Steady",
+        "1": "Cheerful",
+        "2": "In high spirits",
+        "3": "Unstoppable"
+      },
+      "Reason": {
+        "cook": "the cook's treats",
+        "fresh": "fresh food",
+        "tales": "tales by the fire",
+        "omen": "a kind day in the jungle",
+        "cache": "a cache found",
+        "arrived": "reaching their destination",
+        "home": "sleeping in a place of their own",
+        "comfort": "the camp's shrine",
+        "guide": "nights with the guide",
+        "thirst": "thirst",
+        "hunger": "hunger",
+        "lost": "being lost",
+        "hardship": "a terrible day",
+        "soaked": "sleeping soaked",
+        "spent": "someone near collapse",
+        "noRest": "a night without rest",
+        "death": "a death in the party"
+      },
+      "LogUp": "Morale rises: {level}.",
+      "LogDown": "Morale falls: {level}.",
+      "Dawn": "Morale: {level} ({why}).",
+      "DawnCalm": "Morale: {level}.",
+      "DieUp": "Add {die} to navigation and activities.",
+      "DieDown": "Subtract {die} from navigation and activities.",
+      "NoDie": "Rolls don't change.",
+      "Because": "Lately: {why}."
+    },
+    "NamedCamp": {
+      "Title": "Camps",
+      "Empty": "No named places yet. When you camp somewhere good, keep it: you can improve it and come back.",
+      "Found": "Name this place",
+      "FoundLead": "The place stays on the map: it can be improved night by night and set as a destination.",
+      "Rename": "Rename",
+      "RenameLead": "The new name changes on the map, too.",
+      "Name": "Name",
+      "Ideas": "For example: {ideas}.",
+      "Idea": {
+        "1": "The Three Ceibas",
+        "2": "Ubtao's Rest",
+        "3": "The Empty Pot",
+        "4": "Fort Mosquito",
+        "5": "Kamadan's Throat",
+        "6": "The Last Fire",
+        "7": "Nobody's House",
+        "8": "Hollow Root"
+      },
+      "Taken": "This hex already has a camp: {name}.",
+      "NoGround": "There's no ground to camp on here.",
+      "Offer": "Good spot? Name it, and the party can improve it and come back.",
+      "Here": "you are here",
+      "Away": "{n} days ago",
+      "Nights": "{n} nights",
+      "Go": "Set as destination",
+      "Leave": "Forget this place",
+      "LeaveAsk": "{name} disappears from the map along with its improvements. This can't be undone.",
+      "Bare": "No improvements yet.",
+      "Project": "Work in progress",
+      "NoProject": "None",
+      "ProjectOption": "{what} ({n}): {does}",
+      "Building": "{what} {n}/{of}",
+      "BuildHint": "Whoever picks \"Build\" adds one piece of work on a success, and two on beating the DC by 5 or more.",
+      "Built": "{name}: finished. {what}.",
+      "Stash": "Stash",
+      "StashLead": "What stays here weighs nothing and isn't used on the road. The reserve holds {food} lb of food and {water} gallons of water.",
+      "StashSave": "Store",
+      "StashHas": "In the stash: {food} lb of food and {water} gallons of water.",
+      "NoStash": "You must be at the camp, and it needs a stash.",
+      "Log": {
+        "Founded": "New camp: {name}.",
+        "Left": "They leave {name} behind.",
+        "Returned": "They return to {name}."
+      },
+      "Return": {
+        "Title": "Back after {days} days",
+        "intact": "{name} is as they left it, the ashes cold and a few new cobwebs.",
+        "occupied": "There's smoke over {name}. Someone, or something, has moved in while they were away and isn't expecting company.",
+        "looted": "Someone found the stash at {name}. Half is left.",
+        "worn": "The jungle has begun to take {name} back.",
+        "scar": "The weather went through {name} without asking.",
+        "gift": "At {name} someone has left fresh fruit wrapped in leaves, and no footprints.",
+        "Rain": "The cistern has stored {n} gallons of water.",
+        "Broken": "Fallen into ruin: {what}.",
+        "Scar": "Lost: {what}.",
+        "GiftFood": "{n} lb of food."
+      },
+      "Numbered": "Camp {n}"
+    },
+    "Upgrade": {
+      "hearth": {
+        "Name": "Stone hearth",
+        "Effect": "fire −5 DC and, once lit, it boils all the water"
+      },
+      "hammocks": {
+        "Name": "High hammocks",
+        "Effect": "no malaria at dawn and no nights with wet feet"
+      },
+      "stash": {
+        "Name": "Hidden stash",
+        "Effect": "stores food and water for the way back"
+      },
+      "shrine": {
+        "Name": "Shrine to Ubtao",
+        "Effect": "sleeping here lifts the party's morale"
+      },
+      "roof": {
+        "Name": "Thatched roof",
+        "Effect": "shelter −5 DC"
+      },
+      "tower": {
+        "Name": "Watchtower",
+        "Effect": "night watch +5"
+      },
+      "cistern": {
+        "Name": "Cistern",
+        "Effect": "stores rainwater while you're away (up to 40 gallons)"
+      },
+      "smokehouse": {
+        "Name": "Smokehouse",
+        "Effect": "up to 20 lb of fresh food doesn't spoil"
+      },
+      "garden": {
+        "Name": "Garden",
+        "Effect": "foraging here at night, −3 DC"
+      },
+      "palisade": {
+        "Name": "Palisade",
+        "Effect": "night encounters are rarer (+2)"
+      }
+    },
+    "SceneWeather": {
+      "Title": "The weather in the fight",
+      "Button": "Bring the weather into the scene",
+      "Remove": "Remove the weather",
+      "Ask": "The fight is out in the open. Should today's weather fall on the scene?",
+      "OpenScene": "Open the combat scene first: the map of Chult won't do.",
+      "Effect": "In the open: {weather}",
+      "Perception": "Disadvantage on Wisdom (Perception) checks.",
+      "Ranged": "Disadvantage on ranged weapon attack rolls.",
+      "Calm": "The weather hinders no one.",
+      "Note": {
+        "obscured": "Lightly obscured area: disadvantage on Perception.",
+        "blind": "Beyond 30 feet, heavily obscured: nothing can be seen.",
+        "wind": "Strong wind: disadvantage on ranged weapon attacks. A flying creature must land at the end of its turn or fall.",
+        "flames": "Rain puts out open flames.",
+        "mud": "Mud is difficult terrain.",
+        "smoke": "Smoke and ash: anyone who exerts themselves may cough until they drop (your call)."
+      }
+    },
+    "Chronicle": {
+      "Title": "Chronicle of the expedition",
+      "Hint": "Tells what has happened since last time, to be read aloud at the end of the session. It is kept in the journal.",
+      "Tell": "Tell the latest",
+      "TellAll": "Tell it all",
+      "And": "{first} and {last}",
+      "Open": "From day {first} to day {last}, the jungle of Chult was their home and their enemy.",
+      "OpenDay": "It was day {first}, and the jungle of Chult did not make it easy.",
+      "Hexes": "They crossed {n} hexes of mud, roots, and water.",
+      "HexesOne": "They made a single hex, and every step counted.",
+      "Still": "They made no headway: sometimes, holding out is enough.",
+      "Lost": "For {n} days they were lost, though nobody wanted to say it aloud.",
+      "LostOne": "For one day they were lost, though nobody wanted to say it aloud.",
+      "SkyBad": "The sky sent them the worst it had: {events}.",
+      "SkyGood": "And it had its gifts, too: {events}.",
+      "Foes": "They crossed paths with {foes}, and they are still here to tell of it.",
+      "Worst": "No one will forget day {day}: {why}.",
+      "Best": "On day {day}, though, the jungle gave them respite.",
+      "WhyFoes": "{n} encounters",
+      "WhyFoesOne": "an encounter",
+      "WhyTired": "weariness to the bone",
+      "WhySick": "sickness",
+      "WhyLost": "the lost trail",
+      "WhyHungry": "a supper that didn't stretch to everyone",
+      "WhySky": "a sky of {event}",
+      "Food": "If they ate, it was mostly thanks to {name}: {n} pounds of food.",
+      "Water": "{name} found {n} gallons of water.",
+      "Care": "{name} tended the sick and the wounded when no one else could stand.",
+      "Tales": "By the fire, {name}'s voice made the night shorter.",
+      "Work": "And where {name} set to work, the jungle became a home.",
+      "Deed": {
+        "saved": "{a} brought {b} back when {b} had already fallen.",
+        "arrived": "They reached {a}.",
+        "founded": "They gave a piece of jungle a name: {a}.",
+        "hired": "{a} joined the expedition.",
+        "death": "On day {day}, the jungle kept {a}. Let no one raise a cup without saying the name."
+      },
+      "End": {
+        "high": "And even so, they laughed that night. Tomorrow, more jungle.",
+        "calm": "The fire dies down. The jungle does not. Tomorrow they go on.",
+        "low": "That night nobody told a story. But at dawn one of them stood up, and then the rest."
+      }
+    },
+    "Guides": {
+      "Title": "Guide",
+      "None": "No guide: the party is on its own.",
+      "Choose": "Choose a guide",
+      "Change": "Change guide",
+      "Leave": "Dismiss the guide",
+      "LeaveAsk": "{name} leaves the expedition. What was paid isn't returned.",
+      "ChooseLead": "A guide helps with DCs, keeps watch in their own way, and talks. They also keep things to themselves: only you see those.",
+      "OnlyGM": "For the DM only",
+      "HireAdvance": "Hire and pay up front",
+      "HireDaily": "Hire by the day",
+      "HireDeal": "Make a deal",
+      "Fee": "{gp} gp a day, with 30 days up front ({total} gp).",
+      "FeeDaily": "{gp} gp a day, nothing up front.",
+      "Paid": "{name}: {gp} gp paid from the party's funds.",
+      "PayByHand": "{name}: the party's funds don't reach {gp} gp. Marked as paid; split the cost by hand.",
+      "Pay": "Pay",
+      "PaidUntil": "Paid through day {day}.",
+      "Working": "Working for a deal, not for gold.",
+      "Owes": "{name} is owed {days} days: {gp} gp.",
+      "Log": {
+        "Hired": "{name} joins the expedition.",
+        "Left": "{name} leaves the expedition."
+      },
+      "azaka": {
+        "Name": "Azaka Stormfang",
+        "Title": "Chultan huntress",
+        "Perk": "Nothing gets near her at night: night watch +5 and hunt −2 DC.",
+        "Flaw": "Heights freeze her: navigation +2 DC in mountains and hills.",
+        "Deal": "She works for free for anyone who helps recover a wooden mask stolen from her.",
+        "Secret": "She is a weretiger. The pterafolk of Firefinger took the mask, and she won't say so: first she wants to know whether the party can be trusted.",
+        "Cue": "Tonight Azaka leaves camp alone and returns before dawn with mud on her hands. Anyone who follows will find tiger tracks. A good moment for her to bring up Firefinger.",
+        "Say": {
+          "hello": "Step where I step. If I raise my hand, don't breathe.",
+          "clear": "Clear sky. We'll be seen from far off. So will they.",
+          "light": "Fine rain. Good for following tracks. Bad news for whoever leaves them.",
+          "heavy": "Rain covers noise. Ours, and that of whatever is following us.",
+          "storm": "I don't like thunder. Nothing with good ears does.",
+          "bad": "The jungle is wrong today. It smells of fear, and not ours. Yet.",
+          "good": "The jungle is in a good mood today. Don't thank it out loud.",
+          "lost": "We've been through here. Don't make that face: now I know which way it isn't.",
+          "camp": "Small fire. I'll take the watch nobody wants.",
+          "home": "This place smells of us now. That's good. It's also bad.",
+          "low": "I've seen cubs with more spirit than you. Eat. Sleep. Tomorrow we hunt.",
+          "scar": "Something happened here not long ago. Look at the trees, not the ground."
+        }
+      },
+      "eku": {
+        "Name": "Eku",
+        "Title": "Chultan priestess",
+        "Perk": "She knows the old springs: finding water −4 DC and navigation −2 DC.",
+        "Flaw": "She apologizes to every quarry and scares off the rest: hunt +2 DC.",
+        "Deal": "She won't work for cruel people, whatever they pay.",
+        "Secret": "She is a couatl in human form. She knows where Omu lies and won't tell until she is sure of the party. She wants the undead gone from her people's ruins.",
+        "Cue": "Eku quietly tests the party: she lets them decide about a prisoner, a grave, or a wounded animal. If they choose well, she lets something slip about Mbala, Orolunga, or Nangalore.",
+        "Say": {
+          "hello": "I will walk with you for as long as your steps deserve company.",
+          "clear": "Such a wide sky. Other wings crossed it, long ago.",
+          "light": "This rain doesn't soak you, it greets you. Let it touch your face.",
+          "heavy": "See how the earth drinks. No one ever taught it to hurry.",
+          "storm": "The sky is arguing with itself. Let's not step between them.",
+          "bad": "The jungle is suffering today, and what suffers bites. Go with care, not with hatred.",
+          "good": "Some days are a gift. Don't ask what it cost.",
+          "lost": "Being lost is also a road. I speak from experience, and I have a great deal of it.",
+          "camp": "Rest. I have watched over longer sleeps than this night's.",
+          "home": "A place with a name is a place that remembers you.",
+          "low": "Despair weighs more than water. Leave it here. I'll help you put it down.",
+          "scar": "The land is wounded here. Pass slowly."
+        }
+      },
+      "faroul": {
+        "Name": "Faroul and Gondolo",
+        "Title": "guides, poets, and adventurers, by their own account",
+        "Perk": "Nights full of stories: they cheer the party every three days. Forage −1 DC.",
+        "Flaw": "They make up the road as they go: navigation +2 DC.",
+        "Deal": "They lower the fee for an equal share of the treasure.",
+        "Secret": "Faroul is a Calishite noble without a copper; when Gondolo runs out of facts, he invents them. They carry a treasure map they truly believe in.",
+        "Cue": "Faroul brings out the treasure map by the fire and suggests a detour, \"hardly anything\". Gondolo suddenly remembers having been there.",
+        "Say": {
+          "hello": "\"You've chosen well!\" says Faroul. \"Two for the price of two,\" adds Gondolo.",
+          "clear": "\"I saw a sun like that in Calimport, only smaller,\" says Faroul.",
+          "light": "\"This isn't rain,\" says Gondolo. \"The clouds have heard my verses.\"",
+          "heavy": "\"My boots!\" cries Faroul. \"Your boots? I'm in it to the waist!\" cries Gondolo.",
+          "storm": "\"I've been in worse storms,\" says Faroul, from underneath Gondolo.",
+          "bad": "\"Is that normal?\" asks Gondolo. \"Perfectly,\" says Faroul, who has already started praying.",
+          "good": "\"Put this in the book,\" says Faroul. \"What book?\" \"The one you're going to write.\"",
+          "lost": "\"We're not lost,\" says Faroul. \"We're somewhere new,\" clarifies Gondolo.",
+          "camp": "\"Have I told you about the triceratops?\" \"Three times.\" \"Well, it's better tonight.\"",
+          "home": "\"Home!\" sighs Faroul. \"Who's been sleeping in my spot?\" asks Gondolo.",
+          "low": "\"Long faces,\" says Gondolo. \"Nothing a song can't fix.\" \"Or two,\" threatens Faroul.",
+          "scar": "\"It wasn't like this yesterday,\" says Faroul. For once, he's right."
+        }
+      },
+      "hew": {
+        "Name": "Hew Hackinstone",
+        "Title": "shield dwarf, one arm, many scores",
+        "Perk": "He reads stone the way others read letters: navigation −4 DC in mountains and hills, and shelter −3 DC.",
+        "Flaw": "He snores, curses, and sings in his sleep: at night it's easier for something to find you (encounter −1).",
+        "Deal": "He wants payment up front and doesn't haggle.",
+        "Secret": "Whatever he says, he is leading them to Wyrmheart Mine: there the red dragon Tinder took his arm and killed his companions. He wants help getting revenge.",
+        "Cue": "Hew is bending the route toward Wyrmheart Mine again, \"a shortcut\". Anyone checking the map or the sun may notice (Survival DC 13).",
+        "Say": {
+          "hello": "Paying? Then walk. Anyone who falls behind, shout. Or don't.",
+          "clear": "Sun. Bah. Hot stone underfoot and an itchy beard.",
+          "light": "Drizzle. In the mines we call that a leak, and nobody whines.",
+          "heavy": "More mud! With two arms I'd complain twice as much.",
+          "storm": "That's not thunder! You want thunder, try an angry dragon!",
+          "bad": "Here we go. Grab something heavy and get behind me. Or in front, I don't care.",
+          "good": "Well, isn't that pretty. Are we done? Then walk.",
+          "lost": "We're not lost. The mountain's there. The mountain is always there.",
+          "camp": "Back to the rock and axe within reach. That's how you sleep.",
+          "home": "Now this looks like a place built by someone with a brain.",
+          "low": "Sad? I lost an arm and every friend I had. Pass the soup.",
+          "scar": "Loose ground. Mind your feet, it'll give."
+        }
+      },
+      "musharib": {
+        "Name": "Musharib",
+        "Title": "albino dwarf in armor of bone",
+        "Perk": "He passes and leaves no trace: daytime encounters are rarer (+1), and navigation −2 DC in the jungle.",
+        "Flaw": "He won't have big flames: fire +2 DC.",
+        "Deal": "He guides for free anyone who helps him reclaim Hrakhamar, his clan's forge.",
+        "Secret": "A volcano drove his clan out of Hrakhamar, and firenewts hold it now. If it can't be retaken, he at least wants Moradin's Gauntlet.",
+        "Cue": "Musharib carves a name into a bone and leaves it by the fire. If asked, he speaks of Hrakhamar and how near, or how far, they are.",
+        "Say": {
+          "hello": "The jungle is my home. Wipe your feet.",
+          "clear": "The sun stares without eyelids today. Seek the shade of the old trees.",
+          "light": "It rains quietly. The spirits are telling something. Hush, and listen.",
+          "heavy": "Water seeks the deep. We seek the high.",
+          "storm": "The ancestors are striking the anvil. They're forging something great today.",
+          "bad": "This is a warning. The jungle warns once.",
+          "good": "The little spirits are happy. Leave them something sweet.",
+          "lost": "The stones aren't answering me. We wait until they will.",
+          "camp": "Little flame. The night has eyes; no need to give them light.",
+          "home": "Good. Even my grandfathers would sleep here.",
+          "low": "A sad clan is still a clan. Shoulder to shoulder.",
+          "scar": "The earth is shedding its skin. Don't step where it still hurts."
+        }
+      },
+      "qawasha": {
+        "Name": "Qawasha and Kupalué",
+        "Title": "druid and vegepygmy",
+        "Perk": "They know what you can eat and what can eat you: forage −4 DC and herbs −2 DC.",
+        "Flaw": "They won't let you cut a single living branch: shelter +2 DC.",
+        "Deal": "They lower the fee for anyone who promises to destroy the undead they meet.",
+        "Secret": "Qawasha belongs to the Emerald Enclave and seeks allies against the undead. He calls Kupalué \"Weed\" and speaks to him in signs.",
+        "Cue": "Kupalué signs very fast: there are undead nearby, or a curious chwinga is following. Qawasha will want a detour for either.",
+        "Say": {
+          "hello": "Welcome to my garden. Weed says hello. Or says you smell odd.",
+          "clear": "Sun for everyone. Weed is stretching his leaves; give him a moment.",
+          "light": "Watering time! Look how happy he is.",
+          "heavy": "Roots are drinking, rivers are rising. Lift the sacks.",
+          "storm": "Bend like the grass. It's the tall trees that fall.",
+          "bad": "Weed is making the sign for \"bad\". He makes it twice. He never makes it twice.",
+          "good": "What a day! The jungle knows how to throw a party, too.",
+          "lost": "Weed says left. I say right. Hold on while we argue.",
+          "camp": "No green branches on the fire, please. Some of us know them.",
+          "home": "Something has sprouted where we ate! Weed considers it a grandchild.",
+          "low": "Even a bent stem turns back to the light. Give it a night.",
+          "scar": "The jungle is healing here. We should help: touch nothing."
+        }
+      },
+      "river": {
+        "Name": "River Mist and Flask of Wine",
+        "Title": "tabaxi siblings, unlicensed",
+        "Perk": "They hunt for pleasure and watch out of need: hunt −3 DC and daytime watch +3.",
+        "Flaw": "They guide without Jobal's leave: best not be seen with them in Port Nyanzaru.",
+        "Deal": "They charge 4 gp a day and nothing up front; free for equal shares of the treasure.",
+        "Secret": "They work for the Zhentarim and don't pay Merchant Prince Jobal his cut. They tell their contact where the party is going.",
+        "Cue": "One of the siblings is gone for an hour. A Zhentarim mark is left on a tree: someone will soon know where the party is.",
+        "Say": {
+          "hello": "\"Four coins,\" says River Mist. \"And zero questions,\" says Flask of Wine.",
+          "clear": "\"Warm rock,\" purrs Flask of Wine. \"Later,\" says River Mist.",
+          "light": "\"I hate...\" one begins. \"...getting wet,\" the other finishes.",
+          "heavy": "Neither says a word. Their flattened ears say it all.",
+          "storm": "\"Under the big root.\" \"I'm going first.\" \"You wish.\"",
+          "bad": "Both freeze at once, the fur on their backs standing up.",
+          "good": "\"Look, look, look!\" Flask of Wine is already up a tree for a better view.",
+          "lost": "\"You were in front.\" \"You were giving directions.\" They look at each other. They laugh. It doesn't help.",
+          "camp": "\"One sleeps, one watches,\" says River Mist. \"Guess who sleeps,\" says Flask of Wine.",
+          "home": "They sharpen their claws on the gatepost. It's a compliment.",
+          "low": "\"Tell us something,\" asks Flask of Wine. \"Anything. I'll trade you a story for a story.\"",
+          "scar": "\"Smells of smoke, mud, and hurry,\" says River Mist. \"In that order.\""
+        }
+      },
+      "salida": {
+        "Name": "Salida",
+        "Title": "explorer with many expeditions behind her",
+        "Perk": "She knows trails that aren't on any map: navigation −4 DC in the jungle.",
+        "Flaw": "She asks a lot of questions about where you're going and why.",
+        "Deal": "Five gold pieces a day. No other conditions, she says.",
+        "Secret": "She is a yuan-ti pureblood in the service of Ras Nsi. She carries a sending stone, reports every step, and will betray them when they reach Omu. Where the threat is greater, nights with her are worse (encounter −1).",
+        "Cue": "Salida has spoken into her sending stone: Ras Nsi knows where they are and where they're headed. Whoever was on watch may have heard whispers (Perception DC 16).",
+        "Say": {
+          "hello": "A pleasure. I've led many through here. Tell me everything; it helps me help you.",
+          "clear": "A perfect day to make progress. How far were you planning to go, exactly?",
+          "light": "A little water never hurt. This way, the ground holds.",
+          "heavy": "Follow my rope. Don't let go, even if you hear something.",
+          "storm": "I know a hollow where we'll all fit. How lucky, isn't it?",
+          "bad": "Stay calm. I've seen this before. It nearly always ends well.",
+          "good": "How lovely. It's almost a shame to go on.",
+          "lost": "Don't worry, I never get lost. I only take paths you didn't expect.",
+          "camp": "Rest, I'll keep watch a while. I find it easy to stay still.",
+          "home": "What a well-hidden refuge. I'll remember it.",
+          "low": "Take heart. Great things await you in the south, I'm sure.",
+          "scar": "We'll go around that area. Or not. What would you prefer?"
+        }
+      },
+      "shago": {
+        "Name": "Shago",
+        "Title": "mercenary of the Flaming Fist",
+        "Perk": "A wall with a smile: daytime watch +2, night watch +3, and fire −2 DC.",
+        "Flaw": "He's a soldier, not a scout: navigation +1 DC.",
+        "Deal": "At Fort Beluarian, his word opens doors with the Flaming Fist.",
+        "Secret": "He is the son of Merchant Prince Zhanthi and wants Liara Portyr to promote him. He is terrified of dying and rising as one of the undead.",
+        "Cue": "Shago can't sleep: he has heard the dead. He asks someone in the party to promise him something if he falls.",
+        "Say": {
+          "hello": "Shago, at your service! Me in front, you behind, and everyone home for supper.",
+          "clear": "Parade weather! Shame about the audience.",
+          "light": "Refreshing! At the fort we call this a bath.",
+          "heavy": "Steady march! Mud only eats those who hesitate.",
+          "storm": "Close in! A wall holds better than a stick.",
+          "bad": "Shields up. If anything comes out of there, I'll do the greeting.",
+          "good": "Ha! My mother would pay a fortune to see this.",
+          "lost": "Er... tactical retreat. In a circle.",
+          "camp": "First watch is mine. Second, too. Don't argue, I'm bigger.",
+          "home": "Barracks! All it needs is a flag.",
+          "low": "Chins up, company. You're still alive, and that counts as winning.",
+          "scar": "Something big came through here. And it wasn't a parade."
+        }
+      }
     }
   }
 }

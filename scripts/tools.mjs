@@ -15,9 +15,10 @@ import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTr
 import { syncDeathCurse } from "./days.mjs";
 import { clearTrails } from "./route.mjs";
 import { clearStats } from "./summary.mjs";
+import { getJourney, replaceJourney } from "./journey.mjs";
 
 /** Partes del historial que se pueden borrar. */
-export const CLEAR_PARTS = Object.freeze(["log", "diary", "cards", "trail", "day", "reserve", "marks", "diseases"]);
+export const CLEAR_PARTS = Object.freeze(["log", "diary", "cards", "trail", "day", "reserve", "marks", "diseases", "journey"]);
 const MARK_FLAGS = ["daysUnfed", "malnourished"];
 
 const requireGM = () => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); };
@@ -33,7 +34,7 @@ export const getSnapshot = () => getSetting("snapshot") ?? null;
 export async function snapshot(reason = "") {
   const off = partyOffset();
   const snap = {
-    at: Date.now(), reason, day: getDay(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
+    at: Date.now(), reason, day: getDay(), journey: getJourney(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
     hex: off ? hexKey(off) : null,
     marks: Object.fromEntries(members().map(a => [a.id, Object.fromEntries(MARK_FLAGS.map(k => [k, a.getFlag(MODULE_ID, k) ?? null]))])),
     diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key), flags: a.effects.find(e => e.flags?.[MODULE_ID]?.disease === key)?.flags?.[MODULE_ID] ?? null }))),
@@ -49,6 +50,7 @@ export async function restoreSnapshot() {
   const snap = getSnapshot();
   if (!snap) throw new Error(loc("Tools.NoSnapshot"));
   await replaceState(snap.state);
+  if (snap.journey) await replaceJourney(snap.journey);
   await setReserve(snap.reserve ?? {});
   for (const [id, marks] of Object.entries(snap.marks ?? {})) {
     const a = game.actors.get(id);
@@ -93,6 +95,7 @@ export async function clearHistory(parts = {}) {
   if (want.marks) for (const a of members()) await a.update(Object.fromEntries(MARK_FLAGS.map(k => [`flags.${MODULE_ID}.${k}`, k === "daysUnfed" ? 0 : false])));
   if (want.reserve) await setReserve({});
   if (want.trail) await clearTrails();
+  if (want.journey) await replaceJourney({});
   if (want.diary) {
     await clearStats();
     for (const j of [...(game.journal ?? [])].filter(j => j.getFlag?.(MODULE_ID, "diary"))) await j.delete();
@@ -128,7 +131,8 @@ export async function cancelDay() {
   if (start) await moveTokenTo(start);
   if (s.nav) await setTravelFlags({ lost: !!s.nav.wasLost });
   const fresh = defaultState();
-  fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log;
+  // Lo que no es de hoy se conserva: los hexágonos conocidos y el historial del clima.
+  fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log; fresh.visitedHexes = s.visitedHexes ?? []; fresh.weatherHistory = s.weatherHistory ?? [];
   await replaceState(fresh);
   await log("tools", loc("Tools.Cancelled"));
   return true;

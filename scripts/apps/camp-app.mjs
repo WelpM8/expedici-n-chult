@@ -26,6 +26,8 @@ import { getDay, members, travelFlags } from "../toa.mjs";
 import { shelterDC, weatherChips } from "../weather.mjs";
 import { inspectShelterGear, partyGearSummary } from "../data/shelter-gear.mjs";
 import { hasGreatFortitude } from "../feats.mjs";
+import { askCampName, askStash, campHas, campsOn, homeTonight, setProject } from "../named-camps.mjs";
+import { projectSelect, upgradesHTML } from "./journey-section.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -51,7 +53,7 @@ function brewSelectOptions(keys, selected, actor = null, ctx = null) {
   out += `<optgroup label="${esc(loc("Camp.BrewTier3"))}">${tier3.join("")}</optgroup>`;
   return out;
 }
-const SKILL = { sur: "sur", best: "prcInv", med: "med", natmed: "natMed" };
+const SKILL = { prf: "prf", athsur: "athSur", sur: "sur", best: "prcInv", med: "med", natmed: "natMed" };
 
 const run = (fn) => async function (event, target) {
   try { await fn.call(this, event, target); }
@@ -163,6 +165,8 @@ export class CampApp extends ApplicationV2 {
       }),
       usePotion: run((ev, t) => useExpeditionPotion(t.dataset.actor, t.dataset.item, "camp")),
       fillWater: run(function () { return this.#openFillWaterDialog(); }),
+      nameCamp: run(() => askCampName()),
+      campStash: run(() => askStash(homeTonight())),
       openHerbalism: () => openHerbalism(),
       openForge: () => globalThis.ArmasAmpliadas?.openForge?.(members().find(a => a.isOwner) ?? members()[0] ?? null)
     }
@@ -195,6 +199,7 @@ export class CampApp extends ApplicationV2 {
       : xpGuide({ icon: "fa-solid fa-circle-info", text: loc(gm ? "Guide.campGM" : "Guide.campPlayer") });
     const mg = marchGains(s);
     if (mg.rolled > 0) out.push(`<p class="exp-camp-gains"><i class="fa-solid fa-person-hiking"></i> ${esc(loc("Camp.MarchSummary", { food: mg.food, water: mg.water, raw: mg.raw }))}${mg.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`);
+    out.push(this.#homeHTML(open, gm));
     out.push(this.#needsSummaryHTML(s, ctx));
     out.push(this.#waterReserveHTML(s, open));
     out.push(this.#sickWarnHTML(s, open, gm));
@@ -373,6 +378,16 @@ export class CampApp extends ApplicationV2 {
     const shelterBanner = this.#shelterBannerHTML(s, ctx, open, gm);
     return `<div class="xp-frame exp-camp">${plaque}${guide}<div class="xp-body">${shelterBanner}${out.join("")}</div>${buttons.length ? xpFoot({ left: pendingFoot, buttons }) : ""}</div>`;
 
+  }
+
+  /** El sitio: guardarlo con un nombre o, si ya lo tiene, sus mejoras y la obra. */
+  #homeHTML(open, gm) {
+    if (!campsOn()) return "";
+    const camp = homeTonight();
+    if (!camp) return open && gm ? `<div class="xp-note exp-home-new"><i class="fa-solid fa-flag" inert></i><span>${esc(loc("NamedCamp.Offer"))}</span>${xpBtn({ action: "nameCamp", icon: "fa-solid fa-flag", label: loc("NamedCamp.Found"), tip: loc("Tip.campFound") })}</div>` : "";
+    return xpSection({ icon: "fa-solid fa-campground", title: camp.name, hint: loc("NamedCamp.Nights", { n: camp.nights ?? 0 }),
+      tools: gm && open && campHas("stash", camp) ? xpBtn({ action: "campStash", icon: "fa-solid fa-box-archive", label: loc("NamedCamp.Stash") }) : "",
+      body: upgradesHTML(camp) + (gm && open ? projectSelect(camp) : "") + (camp.project ? `<p class="xp-sub">${esc(loc("NamedCamp.BuildHint"))}</p>` : "") });
   }
 
   #potionsHTML(s, ctx, open, gm) {
@@ -830,6 +845,10 @@ export class CampApp extends ApplicationV2 {
     }));
     el.querySelectorAll("[data-wear-target]").forEach(sel => sel.addEventListener("change", async () => {
       try { await setWearTarget(sel.dataset.wearTarget, sel.value); } catch (err) { ui.notifications.error(err.message); }
+      this.render();
+    }));
+    el.querySelectorAll("[data-camp-project]").forEach(sel => sel.addEventListener("change", async () => {
+      try { await setProject(sel.dataset.campProject, sel.value); } catch (err) { ui.notifications.error(err.message); }
       this.render();
     }));
     el.querySelector("[data-incense]")?.addEventListener("change", async (ev) => {

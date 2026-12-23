@@ -11,7 +11,7 @@ import { dirLabel, distanceToday, rollNavigation, secretSkillRoll, stepParty } f
 import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { emit } from "./socket.mjs";
 import { exclusive, getState, log, resetDay, updateState } from "./state.mjs";
-import { getDay, hexKey, members, moveTokenTo, partyToken, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
+import { getDay, hexKey, members, moveTokenTo, partyOffset, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 import { decayGearOnDawn } from "./data/shelter-gear.mjs";
 import { hunters } from "./camp.mjs";
@@ -22,6 +22,13 @@ import { applyWeatherShift, weatherCardButtons, weatherForToday } from "./weathe
 import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
+import { announceSeason, currentSeason } from "./seasons.mjs";
+import { SCARS } from "./data/scars.mjs";
+import { fadeScars, markScars, scarAt } from "./scars.mjs";
+import { scarHere } from "./trip-mods.mjs";
+import { currentGuide, guideCue, guideNumber, navigatorOf, remarkFor, remarkHTML } from "./guides.mjs";
+import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
+import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
 import { canLongRest, startOfDaySalve } from "./repellent.mjs";
@@ -32,7 +39,8 @@ import { expDialog } from "./ui.mjs";
 import { calendarOn, dawnAdvanceSeconds, settleCalendar, syncCalendariaWeather, withCalendarGuard } from "./days.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const requireGM = () => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); };
-const actorById = (id) => (id ? game.actors.get(id) : null);
+const actorById = navigatorOf;
+const hexHere = () => { const off = partyOffset(); return off ? hexKey(off) : null; };
 
 /** Rol de marcha de un miembro (por defecto vigila, salvo el orientador). «Rastrea» ya no existe: se lee como «Nada». */
 export function roleOf(actor, plan) {
@@ -249,11 +257,17 @@ function watcherEntry(a, state = getState()) {
   };
 }
 
-/** Lo que el clima de hoy hace a los vigías en ese momento (calima de día, noche estrellada), o null. */
+/** Lo que suma o quita a los vigías en ese momento: el clima, el guía, la atalaya del campamento y el ánimo. O null. */
 export function weatherWatch(s, slot) {
-  const m = weatherMods(s?.weather ?? {}, getRules());
-  const n = slot === "night" ? m.watchNight : m.watchDay;
-  return n && s.weather?.event ? { n, label: loc(`Weather.Event.${s.weather.event}`) } : null;
+  const w = s?.weather ?? {}, m = weatherMods(w, getRules()), night = slot === "night", field = night ? "watchNight" : "watchDay";
+  const parts = [
+    [m[field], w.event ? loc(`Weather.Event.${w.event}`) : w.season ? loc(`Season.${w.season}.Name`) : ""],
+    [guideNumber(field), currentGuide() ? loc(`Guides.${currentGuide().key}.Name`) : ""],
+    [night ? campNumber("watchNight") : 0, loc("Upgrade.tower.Name")],
+    [night && moraleValue() <= -3 ? -2 : 0, moraleLabel()]
+  ].filter(([n]) => n);
+  const n = parts.reduce((sum, [v]) => sum + v, 0);
+  return n ? { n, label: parts.map(([, l]) => l).filter(Boolean).join(", ") } : null;
 }
 
 export function watchers(plan, state = getState()) {
@@ -327,9 +341,14 @@ async function runDawnStep(step) {
   if (step === "weather") {
     const rules = getRules();
     // El clima pronosticado anoche (si es de hoy y de esta zona) o uno nuevo.
-    const w = await weatherForToday({ zone: s.startZone, rules, history: s.weatherHistory ?? [] });
+    await announceSeason();
+    const w = await weatherForToday({ zone: s.startZone, rules, history: s.weatherHistory ?? [], season: currentSeason() });
+    await fadeScars();
     await setSky(w.sky); await syncCalendariaWeather(w);
     await postWeatherCard(w);
+    // El suceso de hoy deja huella en el mapa; el guía, al DJ, lo que trama.
+    if (rules.extras?.weatherEffects !== false) await markScars(w.event, s.startKey);
+    await guideCue();
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
     if ((w.sky === "heavy" || w.sky === "storm") && rules.extras?.aaWetPowder !== false) {
       const wetN = await wetBlackpowderParty(members());
@@ -371,18 +390,18 @@ async function weatherOnDistance(s, hexes, means) {
   const mods = weatherMods(s.weather ?? {}, getRules());
   // Lo que ganaron o perdieron en una escena del clima antes de salir (la manada, la niebla…).
   hexes = Math.max(0, hexes + (Number(s.weather?.hexMod) || 0));
-  if (!mods.slog && !mods.canoeHex) return hexes;
+  if (!mods.slog && !(mods.canoeHex && means === "canoe")) return hexes;
   const dc = SLOG_DC + (isMeatgrinder() ? 2 : 0);
   const navigator = actorById(s.plan.navigatorId);
   const needsRoll = means !== "canoe" && mods.slog && hexes > 0;
   const total = needsRoll && navigator ? (await secretSkillRoll(navigator, "sur")).total : null;
   const r = weatherDistance(hexes, { means, mods, total, dc });
   if (!r.slog && !r.current) return r.hexes;
-  const event = loc(`Weather.Event.${s.weather.event}`);
-  const text = r.current ? loc("Weather.Slog.Current", { event, n: r.hexes })
+  const event = s.weather.event ? loc(`Weather.Event.${s.weather.event}`) : loc(`Season.${s.weather.season}.Name`);
+  const text = r.current ? loc(r.current > 0 ? "Weather.Slog.Current" : "Weather.Slog.Low", { event, n: r.hexes })
     : r.slog.ok ? loc("Weather.Slog.Ok", { event, name: navigator?.name ?? "—", total: r.slog.total, dc })
       : loc(navigator ? "Weather.Slog.Fail" : "Weather.Slog.NoNavigator", { event, name: navigator?.name ?? "—", total: r.slog.total ?? "—", dc, n: r.hexes });
-  await postCard(card({ icon: r.current ? "fa-solid fa-water" : "fa-solid fa-shoe-prints", kind: "weather", tone: r.slog && !r.slog.ok ? "bad" : "good",
+  await postCard(card({ icon: r.current ? "fa-solid fa-water" : "fa-solid fa-shoe-prints", kind: "weather", tone: (r.slog && !r.slog.ok) || r.current < 0 ? "bad" : "good",
     title: loc("Weather.Slog.Title"), subtitle: event, body: `<p>${esc(text)}</p>` }), { gmOnly: !isPublic("weather") });
   await log("weather", text);
   return r.hexes;
@@ -392,15 +411,15 @@ async function navigate(s) {
   const navigator = actorById(s.plan.navigatorId);
   if (!navigator) throw new Error(loc("Errors.noNavigator"));
   const before = travelFlags().lost;
-  const curHex = hexKey(partyToken());
+  const curHex = hexHere();
   const revisitAdv = !!(curHex && (s.visitedHexes ?? []).includes(curHex) && getRules().extras?.cartographer !== false);
   const expPot = potionSpec(activePotions(s, navigator.id).explorer?.key);
   const r = await rollNavigation({
     navigator, zone: s.startZone, pace: s.plan.pace, weather: s.weather ?? {},
-    cartographer: cartographerMod(s.plan), secret: getSetting("navRoll") !== "player", help: navHelper(s.plan),
-    explorerPotion: expPot, revisitAdv
+    cartographer: cartographerMod(s.plan), secret: getSetting("navRoll") !== "player" || !!navigator.stand, help: navHelper(s.plan),
+    explorerPotion: expPot, revisitAdv, mood: moraleDie()
   });
-  const nav = { dc: r.dc, total: r.total, success: r.success, disadvantage: r.disadvantage, parts: r.parts, navigator: navigator.name, wasLost: before, help: r.help ?? null, potion: r.potion ?? null };
+  const nav = { dc: r.dc, total: r.total, success: r.success, disadvantage: r.disadvantage, parts: r.parts, navigator: navigator.name, wasLost: before, help: r.help ?? null, potion: r.potion ?? null, mood: r.mood ?? null };
   await postNavCard(nav);
   await log("nav", loc(r.success ? "Log.navOk" : "Log.navLost", { dc: r.dc ?? "—", total: r.total ?? "—" }));
   return nav;
@@ -460,14 +479,21 @@ export async function stepCore(dir) {
   }
   const moved = s.hexes.moved + 1;
   const visited = new Set(s.visitedHexes ?? []); visited.add(r.key);
-  await updateState({ hexes: { moved, path: [...(s.hexes.path ?? []), r.key] }, visitedHexes: [...visited] });
+  // Anegado o cortado: a pie, cruzarlo se lleva otro hexágono de los de hoy.
+  const scar = scarAt(r.key), slow = means !== "canoe" && scar && scar.from < getDay() && SCARS[scar.kind].slow && s.hexes.allowed > moved;
+  await updateState({ hexes: { moved, allowed: s.hexes.allowed - (slow ? 1 : 0), path: [...(s.hexes.path ?? []), r.key] }, visitedHexes: [...visited] });
   const zone = loc(`Zone.${r.zone}`);
   await log("move", lost
     ? loc("Log.moveLost", { intended: dirLabel(dir), actual: dirLabel(r.actual), zone })
     : loc("Log.move", { dir: dirLabel(dir), zone }));
+  if (slow) {
+    const text = loc("Scar.Slow", { what: loc(`Scar.${scar.kind}.Name`) });
+    await log("move", text);
+    ui.notifications?.info?.(text);
+  }
   await announcePlaces(r.key);
   if (moved === 1 && !checked(getState(), "morning")) await runCheck("morning");
-  else if (moved === s.hexes.allowed && !checked(getState(), "afternoon")) await runCheck("afternoon");
+  else if (moved === getState().hexes.allowed && !checked(getState(), "afternoon")) await runCheck("afternoon");
   await checkArrival();
   return r;
 }
@@ -488,6 +514,12 @@ async function undoStepImpl() {
   return prev;
 }
 
+/** Lo que el guía y el sitio cambian en el d20 de un encuentro (el DJ lo ve en la tarjeta). */
+export function nightOrDay(slot, threat = null) {
+  if (slot !== "night") return guideNumber("day");
+  return guideNumber("night") + (threat === "greater" ? guideNumber("secretNight") : 0) + campNumber("night");
+}
+
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */
 export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
   const s = getState();
@@ -495,7 +527,7 @@ export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
   const stealth = slot !== "night" && !!s.camp?.marchStealth;
   const alarm = slot === "night" && !!s.camp?.campWard?.alarm;
   const tinyHut = slot === "night" && !!s.camp?.campWard?.tinyHut;
-  const c = await checkEncounter(slot, { zone: zone?.zone, threat: zone?.threat, omu: s.omu, hadEncounter: s.encounters.some(e => e.hit && e.countsAsEncounter !== false), noise, stealth });
+  const c = await checkEncounter(slot, { zone: zone?.zone, threat: zone?.threat, omu: s.omu, hadEncounter: s.encounters.some(e => e.hit && e.countsAsEncounter !== false), noise, stealth, extra: nightOrDay(slot, zone?.threat), event: s.weather?.event ?? null });
   const entry = { slot, roll: c.roll, target: c.target, hit: c.hit, draw: c.draw, zone: zone?.zone ?? null };
   let watch = watchers(s.plan, s), shiftNote = "";
   if (slot === "night" && c.hit) {
@@ -605,7 +637,7 @@ async function endTravelImpl() {
   if (!s.inPlace) await drawTrail(s.hexes?.path ?? [], getDay()).catch(err => console.warn(`${MODULE_ID} | rastro`, err));
   await postEndCard(s);
   for (const step of END_DAY_STEPS) await step(getState());
-  const curHex = hexKey(partyToken());
+  const curHex = hexHere();
   const visited = new Set(s.visitedHexes ?? []);
   if (curHex) visited.add(curHex);
   const pendingMarch = marchActivities(s).filter(x => !s.camp?.march?.[x.actor.id]);
@@ -616,6 +648,7 @@ async function endTravelImpl() {
   await log("end", loc("Log.end"));
   // Clima vivo: el cambio de tiempo de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan).
   await applyWeatherShift("afternoon").catch(err => console.warn(`${MODULE_ID} | cambio de tiempo`, err));
+  await returnToCamp().catch(err => console.warn(`${MODULE_ID} | volver al campamento`, err));
   emit("openCamp", {}, "all");
   Hooks.callAll(`${MODULE_ID}.openCamp`);
   return getState();
@@ -657,8 +690,10 @@ async function dawnImpl() {
   const rested = await longRest({ allowed: rest });
   for (const step of DAWN_AFTER_REST) await step(s, { rested });
   const day = getDay(), newDay = day + 1;
+  const home = await sleptAtCamp().catch(() => null), g = currentGuide();
+  const mood = await settleMorale(getState(), { rested: rest, home, cheer: !!g?.cheer && day > g.since && (day - g.since) % g.cheer === 0 }).catch(err => { console.warn(`${MODULE_ID} | ánimo`, err); return null; });
   await writeDayPage(getState(), day);
-  try { await recordDay(statsFromState(getState(), day)); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
+  try { await recordDay({ ...statsFromState(getState(), day), morale: mood?.value ?? 0, camp: home?.camp?.name ?? null }); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
   // Con calendario (dnd5e o Calendaria), avanzar el tiempo del mundo un día completo (86 400 s).
   // Esperamos brevemente por si el gancho updateWorldTime de ToA actualiza el contador; si no, lo fijamos aquí.
   if (calendarOn()) {
@@ -676,7 +711,7 @@ async function dawnImpl() {
   }
   await resetDay({ day });
   await log("dawn", loc("Log.newDay", { day: newDay }));
-  await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never" });
+  await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never", mood });
   // Nuevo día: cada uno elige qué hace en la marcha.
   emit("openMarch", {}, "all");
   Hooks.callAll(`${MODULE_ID}.openMarch`);
@@ -701,10 +736,11 @@ async function longRest({ allowed = true } = {}) {
   return true;
 }
 
-async function postDawnCard(prevDay, newDay, { noRest = false } = {}) {
+async function postDawnCard(prevDay, newDay, { noRest = false, mood = null } = {}) {
   const html = card({ icon: "fa-solid fa-sun", kind: "dawn", title: loc("Dawn.Title", { day: newDay }),
     body: readAloud(pickText("dawn", currentZone()?.zone, { day: newDay }))
       + (noRest ? `<p class="exp-bad"><i class="fa-solid fa-fire-flame-curved"></i> ${esc(loc("Dawn.NoIncense"))}</p>` : "")
+      + (mood && (mood.value !== mood.before || mood.reasons.length) ? `<p class="${mood.value < mood.before ? "exp-bad" : mood.value > mood.before ? "exp-good" : "exp-hint"}"><i class="fa-solid fa-heart" inert></i> ${esc(loc(mood.reasons.length ? "Morale.Dawn" : "Morale.DawnCalm", { level: moraleLabel(mood.value), why: reasonsText(mood.reasons) }))}</p>` : "")
       + `<p class="exp-hint">${esc(loc("Dawn.Diary", { day: prevDay }))}</p>` });
   return postCard(html, { gmOnly: !isPublic("dawn"), flags: { kind: "dawn" } });
 }
@@ -748,7 +784,8 @@ async function rerollNavigationImpl() {
 
 async function postWeatherCard(w) {
   const rules = getRules();
-  const body = readAloud(weatherReadAloud(w)) + `<ul class="exp-list">${effectLines(w, rules, { meatgrinder: isMeatgrinder() }).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
+  const moment = remarkFor(w, { low: moraleValue() <= -2 && getDay() % 2 === 0, scar: !!scarHere() });
+  const body = readAloud(weatherReadAloud(w)) + remarkHTML(moment) + `<ul class="exp-list">${effectLines(w, rules, { meatgrinder: isMeatgrinder() }).map(l => `<li>${esc(l)}</li>`).join("")}</ul>`;
   const html = card({ icon: w.sky === "storm" ? "fa-solid fa-cloud-bolt" : w.sky === "clear" ? "fa-solid fa-sun" : "fa-solid fa-cloud-rain",
     kind: "weather", title: loc("Card.Weather.Title", { day: getDay() }), subtitle: weatherLabel(w), body: (w.forecast ? `<p class="exp-hint"><i class="fa-solid fa-binoculars" inert></i> ${esc(loc("Forecast.Came"))}</p>` : "") + body,
     buttons: weatherCardButtons(w, rules) });
@@ -760,6 +797,7 @@ async function postNavCard(nav) {
     { label: loc("Card.Nav.Navigator"), value: nav.navigator },
     { label: loc("Card.Nav.DC"), value: `${nav.dc ?? "—"}${nav.parts?.length ? ` (${nav.parts.map(p => `${p.label} ${p.value >= 0 && p !== nav.parts[0] ? "+" : ""}${p.value}`).join(", ")})` : ""}` },
     ...(nav.help ? [{ label: loc("Card.Nav.Help"), value: `${nav.help.name}: ${nav.help.formula} = ${nav.help.total}` }] : []),
+    ...(nav.mood ? [{ label: loc("Morale.Title"), value: `${moraleLabel()} (${nav.mood.formula}) = ${nav.mood.total > 0 ? "+" : ""}${nav.mood.total}` }] : []),
     ...(nav.potion ? [{ label: loc("Card.Nav.Potion"), value: `${loc(`Potion.${nav.potion.key}.Name`)} (${nav.potion.formula}) = +${nav.potion.total}` }] : []),
     { label: loc("Card.Nav.Result"), value: `${nav.total ?? "—"}${nav.disadvantage ? ` · ${loc("Card.Nav.Disadvantage")}` : ""}${nav.compass ? ` · ${loc("Card.Nav.Compass", { n: nav.compass })}` : ""}` },
     { label: loc("Card.Nav.State"), value: loc(nav.success ? (nav.wasLost ? "Card.Nav.Found" : "Card.Nav.Ok") : "Card.Nav.Lost"), tone: nav.success ? "good" : "bad" }
@@ -780,7 +818,7 @@ async function postEndCard(s) {
     { label: loc("Card.End.Encounters"), value: hits ? String(hits) : loc("Card.End.None") }
   ];
   const html = card({ icon: "fa-solid fa-campground", kind: "endTravel", title: loc("Card.End.Title"), rows,
-    body: readAloud(pickText(lost ? "lost" : "end", currentZone()?.zone, { day: getDay() })) + `<p class="exp-hint">${esc(loc("Card.End.Hint"))}</p>`,
+    body: readAloud(pickText(lost ? "lost" : "end", currentZone()?.zone, { day: getDay() })) + remarkHTML(lost ? "lost" : campHere() ? "home" : "camp") + `<p class="exp-hint">${esc(loc("Card.End.Hint"))}</p>`,
     buttons: [{ action: "exp-open-camp", label: loc("Card.End.OpenCamp"), icon: "fa-solid fa-fire" }] });
   return postCard(html, { gmOnly: !isPublic("endTravel"), flags: { kind: "endTravel" } });
 }

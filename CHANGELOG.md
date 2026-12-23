@@ -1,3 +1,15 @@
+## 1.51.0
+- **`scripts/journey.mjs`:** ajuste nuevo `journey` para lo que no se reinicia al amanecer (guía, ánimo, campamentos, marcas, momentos). Entra en la copia de seguridad y se puede borrar aparte.
+- **Temporadas** (`data/seasons.mjs`, `seasons.mjs`): el clima guarda `season` y `weatherMods` suma lo suyo. Regla `seasonDryWater` (1 galón).
+- **Marcas del mapa** (`data/scars.mjs`, `scars.mjs`): dibujos en la escena de Chult, CD, hexágonos lentos y paso en canoa por lo anegado.
+- **`DC_SOURCES`** (`dcs.mjs`): el guía y las marcas entran en `computeDC`, así la tirada, el Panel, el HUD y las ventanas enseñan lo mismo. `ctx.bare` las deja fuera.
+- **Encuentros del clima** (`data/weather-encounters.mjs`): 40 % con un suceso que pega; tabla de la zona o apéndice B.
+- **Guías** (`data/guides.mjs`, `guides.mjs`): 9, con ventajas, pagos, frases y avisos para el DJ. `navigatorOf("guide")` orienta sin hoja.
+- **Ánimo** (`morale.mjs`), **campamentos con nombre** (`data/camp-upgrades.mjs`, `named-camps.mjs`, `place-bonus.mjs`) y actividades `tales` y `build`.
+- **Clima en combate** (`combat-weather.mjs`), **ambiente** (`ambience.mjs`, `sounds/`, hechos con `tools/sounds/make-ambience.py`) y **crónica** (`chronicle.mjs`).
+- **Arreglos:** `hexKey(partyToken())` daba siempre una clave vacía: la ventaja en un hexágono revisitado no llegaba a la tirada. Cancelar el día borraba los hexágonos conocidos y el historial del clima.
+- **Pruebas:** `journey.test.mjs` y `full-days.test.mjs` (90 días seguidos con las funciones reales), sobre `helpers/live.mjs`.
+
 ## 1.50.77
 - **Clima, 16 sucesos nuevos (72)** y 14 escenas (23) en `data/weather-events.mjs`. `SCENES` admite `inspire` (inspiración a quien tira) y nombre propio de la inquietud (`Weather.Scene.<clave>.Effect`). `noMosquitoes` anula el paludismo de esa noche.
 - **Sequía:** pedía tres días despejados y calurosos y salía uno de cada mil. `isDryDay` cuenta los despejados y la llovizna con calor; tras un día seco, la temperatura se tira con ventaja. Ahora ronda el 7 % de los días, como la inundación. Los sucesos de una racha (`streak: true`) pesan el triple.

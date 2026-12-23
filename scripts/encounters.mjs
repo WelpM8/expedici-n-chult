@@ -4,6 +4,7 @@
 import { rollDistance } from "./creatures.mjs";
 import { JUNGLE_ZONES, MODULE_ID, loc } from "./constants.mjs";
 import { CACHE_WORDS, DETECTION } from "./data/detection.mjs";
+import { WEATHER_ENCOUNTERS, WEATHER_ENCOUNTER_CHANCE } from "./data/weather-encounters.mjs";
 import { secretRoll } from "./dice.mjs";
 import { card } from "./chat.mjs";
 import { AA, active } from "./compat.mjs";
@@ -11,14 +12,14 @@ import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { exposureButtons } from "./diseases.mjs";
 import { DEAD_EXPLORERS_TABLE, EXPLORER_SITUATION_TABLE, RARE_PLANTS_TABLE, STATUE_OF_UBTAO_TABLE, TREASURE_DROPS_TABLE } from "./data/subtables.mjs";
 
-/** Resultado del d20 a partir del cual hay encuentro. */
-export function encounterTarget({ slot = "morning", omu = false, hadEncounter = false, rules, meatgrinder = false, noise = 0, stealth = false }) {
+/** Resultado del d20 a partir del cual hay encuentro. `extra`: lo que suman el guía, el sitio… */
+export function encounterTarget({ slot = "morning", omu = false, hadEncounter = false, rules, meatgrinder = false, noise = 0, stealth = false, extra = 0 }) {
   const E = rules.encounters, M = rules.meatgrinder;
   let t = omu ? (meatgrinder ? M.omu : E.omu) : (meatgrinder ? M.target : E.target);
   if (hadEncounter && E.antiSaturation) t = Math.max(t, E.repeat);
   if (slot === "night" && noise > 0) t -= noise;
   if (slot !== "night" && stealth) t += 2;
-  return Math.max(1, t);
+  return Math.max(1, t + (Number(extra) || 0));
 }
 
 const terrainOf = (zone) => JUNGLE_ZONES.includes(zone) ? "jungle" : zone;
@@ -152,13 +153,13 @@ export async function tableEntries(zone, threat = null) {
  * Comprobación de encuentro de una franja del día.
  * @returns {Promise<{slot: string, roll: number, target: number, hit: boolean, draw: object|null}>}
  */
-export async function checkEncounter(slot, { zone, threat = null, omu = false, hadEncounter = false, noise = 0, stealth = false } = {}) {
+export async function checkEncounter(slot, { zone, threat = null, omu = false, hadEncounter = false, noise = 0, stealth = false, extra = 0, event = null } = {}) {
   const rules = getRules(), meatgrinder = isMeatgrinder();
-  const target = encounterTarget({ slot, omu, hadEncounter, rules, meatgrinder, noise, stealth });
+  const target = encounterTarget({ slot, omu, hadEncounter, rules, meatgrinder, noise, stealth, extra });
   const roll = (await secretRoll("1d20", { theme: "danger" })).total;
   const out = { slot, roll, target, hit: roll >= target, draw: null, zone, threat };
   if (!out.hit) return out;
-  out.draw = await drawEncounter(zone, threat);
+  out.draw = await drawEncounter(zone, threat, { event });
   return out;
 }
 
@@ -218,8 +219,27 @@ export async function rollSubtable(name, uuid = "") {
   return { kind: "plants", title: RARE_PLANTS_TABLE.title, roll: r, text: hit.text, qty };
 }
 
-/** Tira en la tabla que toque (o filtra por categoría/resultado concreto). */
-export async function drawEncounter(zone, threat, { category = "all", resultId = null } = {}) {
+/** Página del ap. B de la aventura cuyo nombre encaja, al azar entre las que valgan. */
+function appendixPage(re) {
+  const pages = [...(globalThis.game?.journal?.get?.("toaAppBRandomEnc")?.pages ?? [])].filter(p => re.test(p.name ?? ""));
+  const p = pages[Math.floor(Math.random() * pages.length)];
+  return p ? { name: p.name, uuid: p.uuid ?? `JournalEntry.toaAppBRandomEnc.JournalEntryPage.${p.id}`, img: null, description: "" } : null;
+}
+
+/** Lo que trae el suceso de hoy (hormigas, muertos con el frío de tumba…): de la tabla de la zona o de la aventura. */
+async function weatherEncounter(event, zone, results, table) {
+  const re = rulesAllow("weatherEncounters") ? WEATHER_ENCOUNTERS[event] : null;
+  if (!re || (await secretRoll("1d100", { theme: "danger" })).total > WEATHER_ENCOUNTER_CHANCE) return null;
+  const fits = results.filter(r => re.test(resultInfo(r)?.name ?? ""));
+  const info = fits.length ? resultInfo(fits[Math.floor(Math.random() * fits.length)]) : appendixPage(re);
+  if (!info) return null;
+  return { ...info, subtable: await rollSubtable(info.name, info.uuid), total: null, raw: null, modifier: 0, table: table?.name ?? null, tableUuid: table?.uuid ?? null,
+    cache: false, category: encounterCategory(info.name), detect: detectionFor(info.name), distance: await rollDistance(zone), weather: event };
+}
+const rulesAllow = (k) => { try { return getRules().extras?.[k] !== false; } catch { return false; } };
+
+/** Tira en la tabla que toque (o filtra por categoría/resultado concreto). `event`: el suceso del clima, que puede traer lo suyo. */
+export async function drawEncounter(zone, threat, { category = "all", resultId = null, event = null } = {}) {
   const spec = tableFor(zone, threat, getRules(), activeNewTables());
   const table = spec ? await fromUuid(spec.uuid) : null;
 
@@ -301,6 +321,9 @@ export async function drawEncounter(zone, threat, { category = "all", resultId =
       };
     }
   }
+
+  const brought = event ? await weatherEncounter(event, zone, allResults, table) : null;
+  if (brought) return brought;
 
   const max = Math.max(100, ...table.results.map(r => r.range?.[1] ?? 0));
   const raw = (await secretRoll(table.formula || "1d100", { theme: "danger" })).total;
@@ -384,6 +407,7 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
     if (wn) body += `<p class="exp-hint"><i class="fa-solid fa-cloud-sun" inert></i> ${esc(loc("Enc.WeatherWatch", { label: weatherWatch.label ?? "", n: wn > 0 ? `+${wn}` : wn }))}</p>`;
   } else if (!night && !watchers.length) body += `<p class="exp-bad"><i class="fa-solid fa-eye-slash"></i> ${esc(loc("Enc.NoWatchers"))}</p>`;
   else if (det?.note) body += `<p>${loc(`Enc.Note.${det.note}`)}</p>`;
+  if (d.weather) body += `<p class="exp-hint"><i class="fa-solid fa-cloud-sun-rain" inert></i> ${esc(loc("Enc.ByWeather", { event: loc(`Weather.Event.${d.weather}`) }))}</p>`;
   if (!night && stealth) body += `<p class="exp-good"><i class="fa-solid fa-shoe-prints"></i> ${esc(loc("Enc.StealthNote"))}</p>`;
   if (night && alarm) body += `<p class="exp-good"><i class="fa-solid fa-bell"></i> ${esc(loc("Enc.AlarmNote"))}</p>`;
   if (night && tinyHut) body += `<p class="exp-good"><i class="fa-solid fa-igloo"></i> ${esc(loc("Enc.TinyHutNote"))}</p>`;
@@ -399,6 +423,7 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
       ...(d.cache ? [{ action: "exp-open-cache", label: loc("Cache.Open"), icon: "fa-solid fa-box-open", gmOnly: true }] : []),
       ...(active(AA) && (d.cache || d.subtable?.kind === "deadExplorers" || d.subtable?.treasure) ? [{ action: "exp-aa-loot", label: loc("Enc.AALoot"), icon: "fa-solid fa-coins", gmOnly: true }] : []),
       ...(d.uuid && !d.cache ? [{ action: "exp-enc-place", label: loc("Enc.Place"), icon: "fa-solid fa-chess-pawn", gmOnly: true, data: { uuid: d.uuid, feet: d.distance?.feet ?? "" } }] : []),
+      ...(d.cache ? [] : [{ action: "exp-combat-weather", label: loc("SceneWeather.Button"), icon: "fa-solid fa-cloud-showers-heavy", gmOnly: true }]),
       { action: "exp-enc-play", label: loc("Enc.Play"), icon: "fa-solid fa-swords", gmOnly: true },
       { action: "exp-enc-avoid", label: loc("Enc.Avoided"), icon: "fa-solid fa-person-walking-arrow-right", gmOnly: true },
       { action: "exp-enc-reroll", label: loc("Enc.Reroll"), icon: "fa-solid fa-rotate", gmOnly: true },

@@ -11,12 +11,17 @@ const BASE = {
   water: (z) => z.water
 };
 
+/** Otras fuentes de CD (guía, marcas del mapa): `(kind, ctx) => [{ label, value }]`. Con `ctx.bare` no se miran. */
+export const DC_SOURCES = [];
+const extraParts = (kind, ctx) => (ctx.bare ? [] : DC_SOURCES.flatMap(f => { try { return f(kind, ctx) ?? []; } catch { return []; } }));
+
 /**
  * @param {"nav"|"forage"|"hunt"|"fish"|"water"|"explore"|"boil"} kind
  * @param {{zone: string, pace?: string, weather?: object, cartographer?: boolean, rules: object, meatgrinder?: boolean}} ctx
  * @returns {{dc: number, advantage: boolean, disadvantage: boolean, parts: {label: string, value: number}[]}|null}
  */
-export function computeDC(kind, { zone, pace = "normal", weather = {}, cartographer = false, rules, meatgrinder = false, brewTier = 1 } = {}) {
+export function computeDC(kind, ctx = {}) {
+  const { zone, pace = "normal", weather = {}, cartographer = false, rules, meatgrinder = false, brewTier = 1 } = ctx;
   const z = rules.zones[zone];
   const extras = rules.extras ?? {};
   const rainy = RAINY.includes(weather.sky);
@@ -60,6 +65,7 @@ export function computeDC(kind, { zone, pace = "normal", weather = {}, cartograp
   if ((kind === "hunt" || kind === "fish") && storm && extras.stormForage) disadvantage = true;
   // Clima vivo: sucesos, lo que dejó ayer y las rachas (calima, espejismo, estrellas, huellas frescas, inundación, sequía).
   if (["nav", "hunt", "forage", "water", "fish", "explore"].includes(kind)) for (const p of weatherMods(weather, rules)[kind]) add(p.key, p.value);
+  parts.push(...extraParts(kind, ctx));
   if (meatgrinder) add("meatgrinder", rules.meatgrinder.dc);
 
   const dc = Math.max(5, parts.reduce((s, p) => s + p.value, 0));

@@ -661,3 +661,47 @@
 
 :not(.xp-off) .exp-sf-step-title small.is-warn { color: var(--xp-amber); font-weight: 600; }
 :not(.xp-off) .exp-sf-wait-who { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--xp-muted); font-style: italic; white-space: nowrap; }
+
+/* ---------- 1.51.0: guía, ánimo, campamentos ---------- */
+:not(.xp-off) .xp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+:not(.xp-off) .exp-guide-now { display: flex; gap: 12px; align-items: flex-start; }
+:not(.xp-off) .exp-guide-now.is-empty { align-items: center; justify-content: space-between; }
+:not(.xp-off) .exp-guide-now.is-empty p { margin: 0; color: var(--xp-muted); }
+:not(.xp-off) .exp-guide-now + .exp-guides { margin-top: 10px; }
+:not(.xp-off) .exp-guide-face { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--xp-jade-soft); color: var(--xp-jade); font-size: 18px; overflow: hidden; }
+:not(.xp-off) .exp-guide-face img { width: 100%; height: 100%; border: 0; object-fit: cover; object-position: top; }
+:not(.xp-off) .exp-guide-info { flex: 1; min-width: 0; line-height: 1.4; }
+:not(.xp-off) .exp-guide-info > strong { font-size: 15px; }
+:not(.xp-off) .exp-guide-info > em { color: var(--xp-muted); font-style: normal; }
+:not(.xp-off) .exp-guide-info > span { display: block; font-size: 13px; }
+:not(.xp-off) .exp-guide-info > .is-perk { color: var(--xp-jade); }
+:not(.xp-off) .exp-guide-info > .is-flaw { color: var(--xp-amber); }
+:not(.xp-off) .exp-guide-info details { margin-top: 4px; font-size: 13px; }
+:not(.xp-off) .exp-guide-info summary { width: fit-content; color: var(--xp-muted); cursor: pointer; }
+:not(.xp-off) .exp-guide-info details p { margin: 4px 0 0; }
+:not(.xp-off) .exp-guide-btns { flex: 0 0 auto; display: flex; gap: 6px; }
+:not(.xp-off) .exp-guide-list { display: flex; flex-direction: column; max-height: min(56vh, 520px); overflow-y: auto; }
+:not(.xp-off) .exp-guide-pick { display: grid; grid-template-columns: 18px 44px 1fr; gap: 12px; align-items: start; padding: 10px 8px; border-bottom: 1px solid var(--xp-line); cursor: pointer; }
+:not(.xp-off) .exp-guide-pick:last-child { border-bottom: 0; }
+:not(.xp-off) .exp-guide-pick:has(input:checked) { background: var(--xp-jade-soft); }
+:not(.xp-off) .exp-guide-pick input { margin: 14px 0 0; }
+:not(.xp-off) :is(.xp-section, .exp-camp-card) > p.xp-sub { margin: 6px 0 0; }
+:not(.xp-off) .exp-camp-card > p.xp-sub { margin: 0; }
+:not(.xp-off) .exp-moods { display: flex; gap: 6px; }
+:not(.xp-off) .exp-mood { display: grid; place-items: center; flex: 1 1 0; height: 36px; margin: 0; padding: 0; border: 1px solid var(--xp-line); border-radius: 8px; background: var(--xp-sunk); color: var(--xp-muted); font-size: 17px; }
+:not(.xp-off) .exp-mood:hover { border-color: var(--xp-jade); }
+:not(.xp-off) .exp-mood.is-now { color: var(--xp-ink); border-color: currentColor; }
+:not(.xp-off) .exp-mood.is-now.is-jade { color: var(--xp-jade); background: var(--xp-jade-soft); }
+:not(.xp-off) .exp-mood.is-now.is-amber { color: var(--xp-amber); background: var(--xp-amber-soft); }
+:not(.xp-off) .exp-mood.is-now.is-coral { color: var(--xp-coral); background: var(--xp-coral-soft); }
+:not(.xp-off) .exp-camp-card { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .exp-camp-card:last-child { border-bottom: 0; }
+:not(.xp-off) .exp-camp-card > header { display: flex; align-items: center; gap: 8px; }
+:not(.xp-off) .exp-camp-card > header > i { color: var(--xp-muted); }
+:not(.xp-off) .exp-camp-card.is-here > header > i { color: var(--xp-jade); }
+:not(.xp-off) .exp-camp-card > header .xp-row-btns { margin-left: auto; display: flex; gap: 6px; }
+:not(.xp-off) :is(.exp-camp-card, .exp-camp) .xp-chips { margin-top: 0; }
+:not(.xp-off) .exp-home-new { align-items: center; }
+:not(.xp-off) .exp-home-new > span { flex: 1; }
+:not(.xp-off) .exp-card .exp-remark { margin: 8px 0; padding-left: 10px; border-left: 2px solid var(--xp-jade); }
+:not(.xp-off) .exp-card .exp-remark i { color: var(--xp-jade); }

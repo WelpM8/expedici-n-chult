@@ -9,6 +9,8 @@
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { exclusive, getState, log, updateState } from "./state.mjs";
+import { canoeFlooded } from "./scars.mjs";
+import { allCamps } from "./named-camps.mjs";
 import { hexData, hexKey, neighbor, partyOffset, regionScene } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -18,7 +20,7 @@ const WATER = new Set(["river", "lake", "swamp"]);
 const passable = (key, means) => {
   const t = hexData(key).terrain;
   if (t === "ocean") return false;
-  return means === "canoe" ? WATER.has(t) : true;
+  return means === "canoe" ? WATER.has(t) || canoeFlooded(key) : true;
 };
 
 /**
@@ -53,11 +55,11 @@ export function routeTo(fromKey, toKey, { means = "foot", max = 5000 } = {}) {
   return { path, dirs, blocked: false, length: dirs.length };
 }
 
-/** Lugares del mapa de Chult (sus notas), con su hexágono. */
+/** Lugares del mapa de Chult (sus notas) y los campamentos con nombre, con su hexágono. */
 export function mapPlaces() {
   const scene = regionScene();
   if (!scene?.notes) return [];
-  const out = [];
+  const out = allCamps().map(c => ({ id: `camp:${c.id}`, label: c.name, key: c.key, uuid: null, camp: true }));
   for (const n of scene.notes) {
     const label = n.text || n.label || n.entry?.name || n.page?.name || "";
     if (!label) continue;

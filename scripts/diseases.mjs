@@ -18,6 +18,7 @@ import { card, postCard } from "./chat.mjs";
 import { currentZone } from "./zones.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
+import { campHas } from "./named-camps.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 
 /** Todas las enfermedades de Chult (las 3 del libro y las de la selva), todas por fases (`staged`). */
@@ -391,7 +392,8 @@ export async function supperExposures({ state = getState(), list = members(), ra
   const drinkers = list.filter(a => rawDrinkers.includes(a.id));
   if (STAGNANT_TERRAIN.includes(terrain)) out.push(...exposureSaves("dysentery", drinkers));
   const onFoot = (state.plan?.means ?? "foot") === "foot" && !state.inPlace;
-  const wet = onFoot && (terrain === "swamp" || ["heavy", "storm"].includes(state.weather?.sky));
+  // En hamaca se duerme en seco.
+  const wet = onFoot && !campHas("noMosquitoes") && (terrain === "swamp" || ["heavy", "storm"].includes(state.weather?.sky));
   const soaked = [];
   for (const a of list) {
     const days = wet ? (Number(a.getFlag?.(MODULE_ID, "wetDays")) || 0) + 1 : 0;
@@ -511,7 +513,7 @@ async function dawnDiseases(s = getState()) {
   // Con libélulas, en ninguno.
   let mods = {};
   try { mods = weatherMods(s.weather ?? {}, getRules()); } catch { mods = {}; }
-  saves.push(...dawnMalaria(unprotected, terrainNow(), { anywhere: !!mods.malariaAnywhere, none: !!mods.noMosquitoes }));
+  saves.push(...dawnMalaria(unprotected, terrainNow(), { anywhere: !!mods.malariaAnywhere, none: !!mods.noMosquitoes || campHas("noMosquitoes") }));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);

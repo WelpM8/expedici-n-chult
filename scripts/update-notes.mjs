@@ -5,6 +5,17 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.51.0": [
+    "<strong>Pestaña Expedición en el Panel</strong>, con lo que dura más de un día: temporada, guía, ánimo, campamentos, marcas del mapa y crónica. Todo se apaga por separado en las Reglas.",
+    "<strong>Temporadas:</strong> seca (más agua por persona y más difícil de encontrar), de lluvias (barro, mosquitos y rumbo borrado, pero agua y fruta de sobra) y de tormentas. Salen del calendario o las eliges tú.",
+    "<strong>Nueve guías con voz propia</strong>, o ninguno: cada uno ayuda en algo, estorba en algo, cobra, habla y calla. Lo que calla solo lo ves tú, con un recordatorio cada pocos días.",
+    "<strong>Ánimo del grupo:</strong> sube con buena comida, historias y buenos días; baja con hambre, sed y muertes. Suma o resta un dado a la orientación y a las actividades.",
+    "<strong>Campamentos con nombre:</strong> guarda un sitio, mejóralo noche a noche (diez mejoras) y vuelve. Actividades nuevas: contar historias y construir.",
+    "<strong>El clima deja marcas en el mapa</strong> (quemado, anegado, ceniza…), trae criaturas que le pegan y se puede poner en la escena de combate con un botón.",
+    "<strong>Sonido ambiente y lluvia en el mapa</strong> según el tiempo de hoy. Cada jugador apaga o baja el sonido en sus ajustes.",
+    "<strong>Crónica:</strong> lo que pasó desde la última vez, contado para leerlo al acabar la sesión.",
+    "<strong>Arreglo:</strong> la ventaja al orientarse en un hexágono ya visitado salía en el Panel, pero no se aplicaba a la tirada."
+  ],
   "1.50.77": [
     "<strong>Clima, 16 sucesos nuevos (72 en total):</strong> ola que remonta el río, granizada, columnas de aire caliente, hormigas guerreras, selva anegada, polvo de Calimshan, frío de tumba, desove de las tortugas, marea roja, fuego de las puntas, brote de setas, río de mariposas, mediodía negro, suelo que hierve, resplandor del volcán y nube de libélulas (esa noche, sin paludismo).",
     "<strong>Catorce escenas nuevas con botón</strong> (23 en total), también para el espejismo, el rocío y la galerna. Dos pueden dar inspiración.",

@@ -32,6 +32,14 @@ import { forecastChip } from "./weather-day.mjs";
 import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
+import { currentGuide, guideName } from "./guides.mjs";
+import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText } from "./morale.mjs";
+import { getJourney } from "./journey.mjs";
+import { campHere, upgradesOf } from "./named-camps.mjs";
+import { nightOrDay } from "./day.mjs";
+import { placeBonus } from "./place-bonus.mjs";
+import { SCARS } from "./data/scars.mjs";
+import { scarHere } from "./trip-mods.mjs";
 import { hamundActive } from "./hamund.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -199,9 +207,9 @@ export function hudAlerts(s = getState(), { mode = "full" } = {}) {
 const glyph = ({ icon, label, tone }) => `<span class="xh-glyph${tone ? ` is-${tone}` : ""}" role="img" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${esc(icon)}" inert></i></span>`;
 
 /** Bloque del clima: el cielo, el suceso, lo que le hace al viaje y lo que viene. */
-function skyHTML(s, { gm, rules }) {
+function skyHTML(s, { gm, rules, extra = "" }) {
   const w = s.weather ?? {};
-  if (!w.sky) return forecastRow(s, gm);
+  if (!w.sky) return chipRow(forecastChip(s, { gm }) + extra);
   const open = gm || isPublic("weather");
   const sky = skyLook(w.sky), ev = eventLook(w.event);
   const air = [w.temp && w.temp !== "humid" ? loc(`Weather.Temp.${w.temp}`) : "", w.fog ? loc("Weather.Fog") : ""].filter(Boolean).join(", ");
@@ -211,15 +219,30 @@ function skyHTML(s, { gm, rules }) {
   const sh = open && w.shift && !w.shift.applied ? w.shift : null;
   const next = sh ? xpChip({ icon: "fa-solid fa-clock", tip: loc(`Weather.Shift.${sh.kind}`),
     label: loc(`Hud.Shift.${sh.slot}`, { weather: sh.kind === "fogClears" ? loc("Hud.Shift.fogClears") : loc(`Weather.Sky.${sh.sky}`) }) }) : "";
-  const chips = trendChips(w) + next + forecastChip(s, { gm });
+  const chips = trendChips(w) + next + forecastChip(s, { gm }) + extra;
   return `<div class="xh-sky${sky.tone ? ` is-${sky.tone}` : ""}"><span class="xh-sky-icon"><i class="${esc(sky.icon)}" inert></i></span>`
     + `<div class="xh-sky-text"><p class="xh-sky-main"><strong>${esc(sky.label)}</strong>${air ? ` <span>${esc(air)}</span>` : ""}</p>`
     + (ev ? `<p class="xh-event is-${esc(ev.tone)}"${effect ? ` data-tooltip="${esc(effect)}"` : ""}><i class="${esc(ev.icon)}" inert></i><span>${esc(ev.label)}</span></p>` : "")
     + `</div>`
     + (impacts.length ? `<ul class="xh-impacts">${impacts.map(x => `<li class="${x.tone ? `is-${x.tone}` : ""}" data-impact="${x.key}" data-tooltip="${esc(x.tip)}" aria-label="${esc(x.tip)}"><i class="${esc(x.icon)}" inert></i>${x.text ? `<b>${esc(x.text)}</b>` : ""}</li>`).join("")}</ul>` : "")
-    + `</div>` + (chips ? `<div class="xh-chips xp-chips">${chips}</div>` : "");
+    + `</div>` + chipRow(chips);
 }
-const forecastRow = (s, gm) => { const f = forecastChip(s, { gm }); return f ? `<div class="xh-chips xp-chips">${f}</div>` : ""; };
+const chipRow = (chips) => (chips ? `<div class="xh-chips xp-chips">${chips}</div>` : "");
+
+/** Fichas del ánimo, el guía, el campamento y la marca del hexágono, si los hay. */
+function companyChips({ lost = false } = {}) {
+  const out = [], g = currentGuide(), v = moraleValue();
+  if (moraleOn() && (v || getJourney().morale?.last?.reasons?.length)) {
+    const look = moraleLook(v), die = moraleDie(v), why = getJourney().morale?.last?.reasons ?? [];
+    out.push(xpChip({ icon: look.icon, label: look.label, tone: look.tone, tip: [die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"), why.length ? loc("Morale.Because", { why: reasonsText(why) }) : ""].filter(Boolean).join(" ") }));
+  }
+  if (g) out.push(xpChip({ icon: g.icon, label: guideName(g.key), tip: `${loc(`Guides.${g.key}.Title`)}. ${loc(`Guides.${g.key}.Perk`)} ${loc(`Guides.${g.key}.Flaw`)}` }));
+  if (lost) return out.join("");
+  const camp = campHere(), scar = scarHere();
+  if (camp) out.push(xpChip({ icon: "fa-solid fa-campground", label: camp.name, tone: "jade", tip: upgradesOf(camp).map(k => loc(`Upgrade.${k}.Name`)).join(", ") || loc("NamedCamp.Bare") }));
+  if (scar) out.push(xpChip({ icon: SCARS[scar.kind].icon, label: loc(`Scar.${scar.kind}.Name`), tone: scar.kind === "bloom" ? "jade" : "amber", tip: loc(`Scar.${scar.kind}.Effect`) }));
+  return out.join("");
+}
 
 /** Una CD del día: su valor, en ámbar si el día la sube y en jade si la baja; al pasar el ratón, de qué sale. */
 function dcCell(label, value, { parts = null, disadvantage = false } = {}) {
@@ -255,7 +278,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
     + (zone.threat && !(lost && !gm) ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${zone.threat}`), tone: zone.threat === "greater" ? "coral" : "amber" }) : "")
     + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
-  const sky = skyHTML(s, { gm, rules });
+  const sky = skyHTML(s, { gm, rules, extra: companyChips({ lost: lost && !gm }) });
   if (sky) body.push(sky);
 
   if (mode === "full" && party()) {
@@ -289,9 +312,9 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
       .map(([k, label]) => { const d = computeDC(k, ctx); return d?.dc != null ? dcCell(loc(label), d.dc, d) : null; }).filter(Boolean);
     const sh = shelterDC(w, { meatgrinder: ctx.meatgrinder });
     const fdc = weatherEffects(w, rules, { meatgrinder: ctx.meatgrinder }).fireDC;
-    if (sh) parts.push(dcCell(loc("Hud.Shelter"), sh));
-    if (fdc) parts.push(dcCell(loc("Hud.Fire"), fdc));
-    const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder });
+    if (sh) parts.push(dcCell(loc("Hud.Shelter"), Math.max(5, sh + placeBonus("shelter"))));
+    if (fdc) parts.push(dcCell(loc("Hud.Fire"), Math.max(5, fdc + placeBonus("fire"))));
+    const target = encounterTarget({ slot: "morning", omu: !!s.omu, hadEncounter: (s.encounters ?? []).some(e => e.hit && e.countsAsEncounter !== false), rules, meatgrinder: ctx.meatgrinder, extra: nightOrDay("morning") });
     body.push(`<div class="xh-gm" data-hud="panel" data-tab="day" role="button" tabindex="0" data-tooltip="${esc(loc("Hud.GMHint"))}">`
       + `<div class="xh-gm-head"><i class="fa-solid fa-eye-slash" inert></i><span>${esc(loc("Hud.TodayDCs"))}</span>${slotsHTML(s, target)}</div>`
       + `<dl>${parts.join("")}</dl></div>`);
@@ -581,6 +604,7 @@ export function initHud() {
   globalThis.window?.addEventListener?.("resize", () => rerender());
   Hooks.on("dnd5e.prepareCalendarButtons", onCalendarButtons);
   Hooks.on(`${MODULE_ID}.state`, rerender);
+  Hooks.on(`${MODULE_ID}.journeyChanged`, rerender);
   Hooks.on("updateActor", (actor, changes) => { if (relevantActor(actor, changes)) rerender(); });
   for (const h of ["createActiveEffect", "deleteActiveEffect", "updateActiveEffect"]) Hooks.on(h, (effect) => { if (memberEffect(effect)) rerender(); });
 }

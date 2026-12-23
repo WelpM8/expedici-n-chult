@@ -17,6 +17,10 @@ import { getState, updateState } from "./state.mjs";
 import { members } from "./toa.mjs";
 import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
+import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
+import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
+import { moraleDie } from "./morale.mjs";
+import { placeBonus } from "./place-bonus.mjs";
 import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
@@ -53,6 +57,10 @@ export const ACTIVITIES = Object.freeze({
   // Mantenimiento de equipo: sólo aparece si alguien lleva el efecto de desgaste climático.
   maintain: { icon: "fa-solid fa-screwdriver-wrench", skill: "sur", dc: "maintain", wear: true },
   // Leer un libro de Volo (Heridas Graves): avanza 1 día de estudio sin tirada; al completarse otorga su beneficio y se consume.
+  // Contar historias: Interpretación; si sale, anima al grupo (morale.mjs).
+  tales: { icon: "fa-solid fa-guitar", skill: "prf", dc: "tales", extra: "morale" },
+  // Construir: solo en un campamento con nombre que tenga una obra empezada (named-camps.mjs).
+  build: { icon: "fa-solid fa-hammer", skill: "athsur", dc: "build", extra: "namedCamps", home: true },
   read: { icon: "fa-solid fa-book-skull", skill: null, dc: null, hg: true, requires: "voloBook" },
   rest: { icon: "fa-solid fa-bed", skill: null, dc: null }
 });
@@ -102,6 +110,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
     if (a.wear && !wornMembers().length) return false;
+    if (a.home && !homeTonight()?.project) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
     if ((key === "forage" || key === "forageFeed") && pace === "fast" && travelled) return false;
     return true;
@@ -134,6 +143,10 @@ export function activityDC(key, ctx) {
     const dc = nurseDC(ctx?.rules ?? getRules());
     return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.nurse"), value: dc }] } : null;
   }
+  if (a?.dc === "tales" || a?.dc === "build") {
+    const dc = (a.dc === "tales" ? TALES_DC : BUILD_DC) + (ctx?.meatgrinder ? 2 : 0);
+    return { dc, advantage: false, disadvantage: false, parts: [{ label: loc(`DC.Base.${a.dc}`), value: dc }] };
+  }
   if (a?.dc === "maintain") {
     const mg = ctx?.meatgrinder ? 2 : 0;
     const target = wearTargetOf(ctx?.actor ?? null);
@@ -146,10 +159,16 @@ export function activityDC(key, ctx) {
     const mg = !!ctx?.meatgrinder;
     const w = ctx?.weather ?? {};
     const rules = ctx?.rules ?? getRules();
-    const dc = shelterDC(w, { meatgrinder: mg }) ?? weatherEffects(w, rules, { meatgrinder: mg }).fireDC;
+    const base = shelterDC(w, { meatgrinder: mg }) ?? weatherEffects(w, rules, { meatgrinder: mg }).fireDC;
+    const dc = base ? Math.max(5, base + placeBonus("shelter")) : null;
     return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.shelter"), value: dc }] } : null;
   }
   const out = a?.dc ? computeDC(a.dc, ctx) : null;
+  const garden = out && ["forage", "forageFeed"].includes(key) && !ctx?.march ? campNumber("forage") : 0;
+  if (garden) {
+    out.dc = Math.max(5, out.dc + garden);
+    out.parts = [...(out.parts ?? []), { label: loc("Upgrade.garden.Name"), value: garden }];
+  }
   if (out && (key === "forage" || key === "forageFeed" || key === "explore") && members().some(m => hasJungleMachete(m))) {
     out.dc = Math.max(5, out.dc - 1);
     out.parts = [...(out.parts ?? []), { label: loc("DC.Mod.jungleMachete"), value: -1 }];
@@ -213,6 +232,7 @@ export const activityLabel = (actor, key) => key === "cook" && cookOf(actor)?.ki
 const skillTotal = (actor, k) => Number(actor.system?.skills?.[k]?.total) || 0;
 const skillFor = (actor, a) => {
   if (a.skill === "natsur") return skillTotal(actor, "nat") > skillTotal(actor, "sur") ? "nat" : "sur";
+  if (a.skill === "athsur") return skillTotal(actor, "ath") > skillTotal(actor, "sur") ? "ath" : "sur";
   if (a.skill === "natmed") return skillTotal(actor, "med") > skillTotal(actor, "nat") ? "med" : "nat";
   if (a.skill !== "best") return a.skill;
   const prc = Number(actor.system?.skills?.prc?.total) || 0, inv = Number(actor.system?.skills?.inv?.total) || 0;
@@ -380,6 +400,14 @@ async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, ski
     total += pRoll.total;
     res.potion = { key: potBonus.key, formula: potBonus.die, total: pRoll.total };
   }
+  // El ánimo del grupo: un dado que suma o resta (no a quien intenta levantarlo).
+  const mood = key === "tales" ? null : moraleDie();
+  if (mood) {
+    const mRoll = await new Roll(mood).evaluate();
+    await waitDice(mRoll, { theme: "camp" });
+    total += mRoll.total;
+    res.mood = { formula: mood, total: mRoll.total };
+  }
   res.nat = nat ?? null;
   return settleActivity(actor, key, res, total, { ctx, skill, info, brewTarget, brewUsesHerbs });
 }
@@ -415,6 +443,7 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
   else if (key === "forageFeed") { res.feed = await yieldRoll(`2d6 + ${wis}`); }
   else if (key === "findWater") { const g = await yieldRoll(`2d6 + ${wis}`); if (rainy) res.water = g; else res.raw = g; }
   else if (key === "camp") res.boil = true;
+  else if (key === "build") res.work = total >= info.dc + 5 ? 2 : 1;
   else if (key === "explore") {
     const seekerEntry = activePotions(ctx.state ?? getState(), actor.id)?.seeker;
     const seeker = seekerEntry?.key ? potionSpec(seekerEntry.key) : null;
@@ -845,6 +874,7 @@ export function initCamp() {
     const saved = targetMsgId ? { ...result, messageId: targetMsgId } : result;
     await updateState({ camp: { [where]: { [actorId]: saved } } });
     await postActivityCard(actorId, saved, { messageId: targetMsgId }).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
+    if ((result.work ?? 0) > (prev.work ?? 0)) await addWork(result.work - (prev.work ?? 0));
     if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, saved);
     return true;
   });
@@ -882,6 +912,7 @@ export function gainsText(r) {
     r.key === "maintain" ? loc(r.maintained?.needsTools ? "Camp.MaintainNeedsTools" : r.maintained?.broke ? "Camp.MaintainBroke" : r.maintained?.worsened ? "Camp.MaintainWorsened" : r.maintained ? (r.maintained.remaining ? "Camp.MaintainedStep" : "Camp.MaintainedClean") : "Camp.NotMaintained", { name: r.maintained?.name ?? "", item: r.maintained?.item ?? "", lvl: r.maintained?.remaining ?? "" }) : "",
     r.repairedGun ? loc("Camp.MaintainRepairedGun", { gun: r.repairedGun }) : "",
     r.repairFailedGun ? loc("Camp.MaintainRepairFailedGun", { gun: r.repairFailedGun }) : "",
+    r.key === "tales" ? loc(r.success ? "Camp.TalesOk" : "Camp.TalesFail") : "", r.work ? loc(r.work > 1 ? "Camp.WorkMany" : "Camp.WorkOne", { n: r.work }) : "",
     r.readBook ? loc(r.readBook.mastered ? "Camp.ReadMastered" : "Camp.ReadProgress", { book: r.readBook.short, days: r.readBook.days, total: r.readBook.total, reward: r.readBook.reward ?? "" }) : ""].filter(Boolean).join(", ");
 }
 
@@ -895,6 +926,7 @@ function activityCardHTML(actorId, r) {
   ];
   if (r.help) rows.push({ label: loc("ActCard.Help"), value: `${r.help.name}: ${r.help.formula} = +${r.help.total}` });
   if (r.potion) rows.push({ label: loc("ActCard.Potion"), value: `${loc(`Potion.${r.potion.key}.Name`)} (${r.potion.formula}) = +${r.potion.total}` });
+  if (r.mood) rows.push({ label: loc("Morale.Title"), value: `${r.mood.formula} = ${r.mood.total > 0 ? "+" : ""}${r.mood.total}` });
   if (r.usedHerbs) rows.push({ label: loc("ActCard.Herbs"), value: loc(Number(r.usedHerbs) > 1 ? "ActCard.HerbsUsedN" : "ActCard.HerbsUsed", { n: Number(r.usedHerbs) || 1 }) });
   if (r.enhancedCancel) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceCancel") });
   else if (r.enhancedAdv) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceAdv") });
@@ -934,6 +966,7 @@ async function recordResults(results, where = "results") {
     if (result.key === "cook") await cookTreats(game.actors.get(actorId), "night").catch(err => console.warn(`${MODULE_ID} | cocinar`, err));
   }
   const rules = getRules();
+  for (const result of Object.values(results)) if (result.work) await addWork(result.work).catch(err => console.warn(`${MODULE_ID} | obra`, err));
   for (const [actorId, result] of Object.entries(results)) {
     if (result.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, result);
     if (result.nat === 20 && rules.extras?.campInspiration) {
@@ -952,7 +985,7 @@ export function campGains(state = getState()) {
 }
 
 /** ¿Alguien hierve el agua esta noche? */
-export const boiling = (state = getState()) => (state.camp?.shelter?.fireLit !== false && Object.values(state.camp.results ?? {}).some(r => r.key === "camp" && r.boil)) || partyHasWaterSalts(members());
+export const boiling = (state = getState()) => (state.camp?.shelter?.fireLit !== false && Object.values(state.camp.results ?? {}).some(r => r.key === "camp" && r.boil)) || (state.camp?.shelter?.fireLit !== false && campHas("boil")) || partyHasWaterSalts(members());
 
 /** Cazadores con éxito o no (todos hacen ruido). */
 export const hunters = (state = getState()) => Object.entries(state.camp.choices ?? {}).filter(([, k]) => k === "hunt").length;

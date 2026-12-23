@@ -4,6 +4,9 @@
 import { burnIncense, incenseRow } from "./repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { boiling, campGains } from "./camp.mjs";
+import { SCARS } from "./data/scars.mjs";
+import { campNumber } from "./named-camps.mjs";
+import { scarHere } from "./trip-mods.mjs";
 import { purifyWithSalts } from "./data/shelter-gear.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { pickText } from "./data/texts.mjs";
@@ -93,9 +96,10 @@ async function resolveCampImpl() {
   // Magia y objetos: el agua va a la reserva; la comida mágica se come hoy o se estropea.
   const magic = campMagic(s, rules);
   // Comida fresca (regla añadida «freshFood»): lo cazado, pescado o forrajeado no se guarda: se come hoy o se estropea.
-  const freshFood = rules.extras?.freshFood !== false ? gains.food : 0;
+  // Con ahumadero, parte de lo fresco se guarda.
+  const freshFood = rules.extras?.freshFood !== false ? Math.max(0, r2(gains.food - campNumber("keepFood"))) : 0;
   // Con ceniza volcánica, lo que recogen los recolectores es agua sin hervir.
-  const rainRaw = weatherMods(weather, rules).rainRaw;
+  const rainRaw = weatherMods(weather, rules).rainRaw || !!SCARS[scarHere()?.kind]?.rainRaw;
   await changeReserve({ food: gains.food - freshFood + magic.food, water: gains.water + (rainRaw ? 0 : rain) + magic.water, raw: gains.raw + (rainRaw ? rain : 0), feed: gains.feed });
   // 2. Hervir o purificar.
   let reserve = getReserve();

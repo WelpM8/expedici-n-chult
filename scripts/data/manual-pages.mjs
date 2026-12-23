@@ -190,6 +190,74 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("warn", "fa-solid fa-bolt", "72 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("72 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
+  ["journey", "Temporadas, guías y campamentos", PAGE(
+    HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "9 guías", "10 mejoras", "Crónica para leer"])
+    + H2("fa-solid fa-calendar-days", "Temporadas")
+    + P(`En los libros, en Chult llueve igual todo el año: las temporadas son un añadido y se apagan en las Reglas. En automático salen del calendario (dnd5e o Calendaria); sin calendario, elígela a mano.`)
+    + UL([
+      `${B("Seca (noviembre a marzo):")} cuatro de cada diez días sin lluvia y siempre más calor. Cada uno bebe 1 galón más (se cambia en las Reglas), encontrar agua +3 y forrajeo +2. Junto al agua, caza −3. En río y lago, las canoas avanzan 1 hex menos (mínimo 1).`,
+      `${B("Lluvias (abril a julio):")} encontrar agua −3, forrajeo y hierbas −2, orientación +2, fuego +2. Con lluvia intensa o tormenta, barro a pie. En la selva hay mosquitos en todas partes.`,
+      `${B("Tormentas (agosto a octubre):")} uno de cada cuatro días es de tormenta. Refugio y fuego +2, pesca +3, vigías de noche −2 y, en costa y mar, las canoas avanzan 1 hex menos.`,
+      `Los sucesos propios de la temporada salen el doble.`
+    ])
+    + H2("fa-solid fa-map", "Marcas en el mapa")
+    + P(`Algunos sucesos dejan huella en su hexágono y en uno, dos o tres vecinos. El mapa los colorea (se elige quién lo ve) y cambian las CD desde el día siguiente. Llegar a pie a uno anegado o cortado gasta otro de los hexágonos del día.`)
+    + T(["Marca", "La dejan", "Dura", "Qué hace"], [
+      [B("Selva quemada"), "Incendio", "12 días", "Orientación y explorar −2 CD; forrajeo y caza +4 CD."],
+      [B("Terreno anegado"), "Crecida, diluvio, selva anegada, marea de pantano, aguacero de sanguijuelas", "4 días", "A pie cuesta 1 hex más; en canoa se cruza. Agua y pesca −2 CD, forrajeo +2 CD."],
+      [B("Manto de ceniza"), "Ceniza, tormenta de ceniza, lluvia de ascuas", "6 días", "Forrajeo y agua +3 CD, caza +2 CD; el agua recogida hay que hervirla."],
+      [B("Paso cortado"), "Corrimiento, temblor, árbol caído, socavón", "8 días", "A pie cuesta 1 hex más. Orientación +3 CD; explorar −2 CD."],
+      [B("Tierra pelada"), "Langostas, plaga fúngica", "10 días", "Forrajeo +5 CD y caza +3 CD."],
+      [B("Selva en flor"), "Floración, brote de setas", "6 días", "Forrajeo −4 CD."]
+    ])
+    + H2("fa-solid fa-paw", "Encuentros que trae el tiempo")
+    + P(`Con un suceso que pega (hormigas, frío de tumba, columnas de aire, crecidas…), el 40 % de los encuentros son de criaturas de ese suceso: primero de la tabla de la zona y, si no hay, del apéndice de la aventura. La tarjeta lo dice.`)
+    + H2("fa-solid fa-person-hiking", "Guías")
+    + P(`Se elige en la pestaña Plan o Expedición, o en ninguna. El guía puede ser el orientador: usa su hoja si está en el mundo y, si no, sus propios datos. Habla en las tarjetas del clima y del final del viaje. Lo que calla solo lo ve el DJ, con un recordatorio cada pocos días. Los números son del módulo; los nombres, los precios y los secretos, de la aventura.`)
+    + T(["Guía", "Virtud", "Pega", "Trato"], [
+      [B("Azaka Stormfang"), "Nada se le acerca de noche: vigías de noche +5 y caza −2 CD.", "Las alturas la paralizan: orientación +2 CD en montañas y colinas.", "Trabaja gratis para quien la ayude a recuperar una máscara de madera que le robaron."],
+      [B("Eku"), "Conoce las fuentes antiguas: encontrar agua −4 CD y orientación −2 CD.", "Pide perdón a cada presa y espanta a las demás: caza +2 CD.", "No trabaja para gente cruel, por mucho que pague."],
+      [B("Faroul y Gondolo"), "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD.", "Improvisan el camino: orientación +2 CD.", "Rebajan la tarifa por una parte igual del botín."],
+      [B("Hew Hackinstone"), "Lee la piedra como otros leen cartas: orientación −4 CD en montañas y colinas, y refugio −3 CD.", "Ronca, maldice y canta en sueños: de noche es más fácil que algo los encuentre (encuentro −1).", "Quiere el pago por adelantado y no regatea."],
+      [B("Musharib"), "Pasa y no deja rastro: los encuentros de día son más raros (+1) y orientación −2 CD en la selva.", "No quiere llamas grandes: fuego +2 CD.", "Guía gratis a quien lo ayude a recuperar Hrakhamar, la fragua de su clan."],
+      [B("Qawasha y Kupalué"), "Saben qué se come y qué te come: forrajeo −4 CD y hierbas −2 CD.", "No dejan cortar ni una rama viva: refugio +2 CD.", "Rebajan la tarifa a quien prometa destruir a los muertos vivientes que encuentren."],
+      [B("River Mist y Flask of Wine"), "Cazan por gusto y ven por necesidad: caza −3 CD y vigías de día +3.", "Guían sin permiso de Jobal: que no los vean con ellos en Puerto Nyanzaru.", "Cobran 4 po al día y nada por adelantado; gratis por partes iguales del tesoro."],
+      [B("Salida"), "Sabe sendas que no salen en los mapas: orientación −4 CD en la selva.", "Hace muchas preguntas sobre adónde van y para qué.", "Cinco piezas de oro al día. Sin más condiciones, dice."],
+      [B("Shago"), "Un muro con sonrisa: vigías de día +2, de noche +3, y fuego −2 CD.", "Es soldado, no explorador: orientación +1 CD.", "En Fuerte Beluarian su palabra abre puertas con el Puño Llameante."]
+    ])
+    + P(`${B("Pago:")} por adelantado (30 días), por días o con un trato. Si el fondo del grupo alcanza, se descuenta solo; si no, avisa para pagarlo a mano. Cada cinco días de deuda, el DJ recibe un aviso.`)
+    + H2("fa-solid fa-heart", "Ánimo")
+    + UL([
+      `De −3 a 3. Al amanecer va, paso a paso, hacia lo que sumó el día: para seguir arriba hacen falta días buenos.`,
+      `${B("Suma:")} comida fresca, golosinas, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar.`,
+      `${B("Resta:")} sed, hambre, andar perdidos, un suceso terrible, dormir calados, alguien con 3 niveles de cansancio o más, una noche sin descanso. Una muerte resta 3.`,
+      `${B("Efecto:")} con 2, +1d4 a la orientación y a las actividades; con 3, +1d6. Con −2, −1d4; con −3, −1d6 y vigías de noche −2.`,
+      `Actividad nueva: ${B("Contar historias")} (Interpretación CD 12).`
+    ])
+    + H2("fa-solid fa-campground", "Campamentos con nombre")
+    + P(`Al acampar, el DJ puede ponerle nombre al sitio: queda en el mapa y se puede fijar como destino. Con una obra elegida aparece la actividad ${B("Construir")} (Atletismo o Supervivencia CD 12): un trabajo si sale, dos si supera la CD por 5 o más. Las mejoras cuentan mientras el grupo duerme allí.`)
+    + T(["Mejora", "Trabajos", "Qué hace"], [
+      [B("Hogar de piedra"), "1", "Fuego −5 CD y, encendido, hierve toda el agua."],
+      [B("Hamacas altas"), "1", "Sin paludismo al amanecer ni noches con los pies mojados."],
+      [B("Escondite"), "1", "Guarda comida y agua para la vuelta."],
+      [B("Altar de Ubtao"), "1", "Dormir aquí anima al grupo."],
+      [B("Techado"), "2", "Refugio −5 CD."],
+      [B("Atalaya"), "2", "Vigías de noche +5."],
+      [B("Aljibe"), "2", "En ausencia guarda agua de lluvia (hasta 40 galones)."],
+      [B("Ahumadero"), "2", "Hasta 20 lb de comida fresca no se estropean."],
+      [B("Huerto"), "2", "Forrajear aquí de noche, −3 CD."],
+      [B("Empalizada"), "3", "Los encuentros nocturnos son más raros (+2)."]
+    ])
+    + P(`${B("Volver")} tras dos días o más: 1d20 en secreto. Con 1–2, alguien se ha instalado; con 3–5, falta la mitad del escondite o se ha estropeado una mejora; con 19–20, un regalo. Si el fuego, el agua o un derrumbe pasaron por allí, se pierde una mejora.`)
+    + H2("fa-solid fa-cloud-showers-heavy", "El clima en combate y el ambiente")
+    + UL([
+      `En la tarjeta del encuentro (o en el aviso al empezar la pelea), ${btn("Poner el clima en la escena")} trae la lluvia o la niebla y da a quienes combaten lo que toca: desventaja en Percepción con lluvia intensa, niebla o viento, y en los ataques a distancia con viento fuerte. Al acabar el combate se quita solo.`,
+      `En el mapa de Chult se ve y se oye el tiempo de hoy. El sonido es de cada jugador: se apaga o se baja en los ajustes.`
+    ])
+    + H2("fa-solid fa-book-open-reader", "Crónica")
+    + P(`${btn("Contar lo último")} (pestaña Expedición) escribe para todos lo que pasó desde la última vez: el cielo, los encuentros, el peor y el mejor día, quién dio de comer, quién levantó a quién y quién cayó. Se guarda en el diario.`)
+  )],
+
   ["camp", "La ventana del campamento", PAGE(
     HERO("fa-solid fa-fire", "El campamento", "Organiza la noche: resumen diurno, actividades, guardias, magia y pociones.")
     + UL([

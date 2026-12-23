@@ -31,6 +31,8 @@ export const DEFAULT_RULES = Object.freeze({
   },
   /** Galones de agua por personaje según la temperatura; libras de comida (Mediano). */
   water: { humid: 2, hot: 3, scorching: 4 },
+  /** Galones de más por persona en la temporada seca. */
+  seasonDryWater: 1,
   food: 1,
   /** Multiplicador de agua y comida por tamaño. */
   sizes: { tiny: 0.25, sm: 1, med: 1, lg: 4, huge: 16, grg: 64 },
@@ -57,7 +59,8 @@ export const DEFAULT_RULES = Object.freeze({
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
     diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true, nurseSick: true,
-    weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true
+    weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true,
+    seasons: true, mapScars: true, weatherEncounters: true, morale: true, namedCamps: true
   }
 });
 

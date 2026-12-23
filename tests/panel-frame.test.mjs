@@ -19,7 +19,7 @@ const CASES = {
 };
 const keyed = (html) => [...actionsOf(html), ...[...html.matchAll(/data-action="panelAction"[^>]*?data-key="([^"]+)"/g)].map(m => "panelAction:" + m[1])];
 
-assert.deepEqual(PANEL_TABS, ["day", "plan", "supplies", "party", "tools", "log"]);
+assert.deepEqual(PANEL_TABS, ["day", "plan", "journey", "supplies", "party", "tools", "log"]);
 const app = new ExpeditionPanel();
 for (const [name, extra] of Object.entries(CASES)) {
   setState(extra);

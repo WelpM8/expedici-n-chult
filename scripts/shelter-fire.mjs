@@ -16,6 +16,7 @@
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { managedMessage } from "./compat.mjs";
+import { placeBonus, placeLabels } from "./place-bonus.mjs";
 import { asGM, register } from "./socket.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
@@ -289,9 +290,10 @@ export function buildPendingState({ actor = null, fireActor = null, shelterHelpe
   const potSh = potShEntry?.key ? potionSpec(potShEntry.key) : null;
   const potShMod = Number(potSh?.shelterDCMod) || 0;
   if (potShMod) gear.labels.push(loc("Camp.ShelterFire.PotionShelter", { mod: potShMod }));
-  const shDC = rawShDC ? Math.max(5, rawShDC + caveBonus + gear.shelterBonus + potShMod) : null;
+  gear.labels.push(...placeLabels());
+  const shDC = rawShDC ? Math.max(5, rawShDC + caveBonus + gear.shelterBonus + potShMod + placeBonus("shelter")) : null;
   const rawFireDC = weatherEffects(weather ?? { sky: "light" }, rules, { meatgrinder: mg }).fireDC;
-  const baseFireDC = rawFireDC ? Math.max(5, rawFireDC + caveBonus) : null;
+  const baseFireDC = rawFireDC ? Math.max(5, rawFireDC + caveBonus + placeBonus("fire")) : null;
   if (!shDC && !baseFireDC) return null;
   const fireRoller = fireActor ?? actor;
   const tinderPlan = baseFireDC ? planTinder({ actor: fireRoller, actors: partyList, extraTinderboxes, reserve, useTinderbox, gear }) : null;

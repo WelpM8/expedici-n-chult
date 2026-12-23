@@ -11,6 +11,25 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const r2 = (n) => Math.round((Number(n) || 0) * 100) / 100;
 const sum = (o) => r2(Object.values(o ?? {}).reduce((n, x) => n + (Number(x) || 0), 0));
 
+/** Lo que hizo cada uno ese día, para la crónica: comida, agua, cuidados, historias y obra. */
+function peopleOf(s) {
+  const by = new Map();
+  const add = (id, field, n) => {
+    const name = game.actors?.get?.(id)?.name;
+    if (!name || !(n > 0)) return;
+    const p = by.get(id) ?? { name };
+    p[field] = r2((p[field] ?? 0) + n);
+    by.set(id, p);
+  };
+  for (const group of [s.camp?.results, s.camp?.march]) for (const [id, r] of Object.entries(group ?? {})) {
+    add(id, "food", r?.food); add(id, "water", (r?.water ?? 0) + (r?.raw ?? 0));
+    if (r?.success && ["nurse", "tend"].includes(r.key)) add(id, "care", 1);
+    if (r?.success && r.key === "tales") add(id, "tales", 1);
+    add(id, "work", r?.work);
+  }
+  return [...by.values()];
+}
+
 /** Cifras de un día a partir del estado de la expedición antes del amanecer. */
 export function statsFromState(s, day) {
   const c = s.camp?.consumption ?? {};
@@ -25,6 +44,7 @@ export function statsFromState(s, day) {
     diseases: logs.filter(l => l.kind === "disease" && l.contracted).length,
     caches: logs.filter(l => l.kind === "cache").length,
     sky: s.weather?.sky ?? null, lost: !!(s.nav && !s.nav.success),
+    event: s.weather?.event ?? null, season: s.weather?.season ?? null, hungry: !!(c.shortWater?.length || c.shortFood?.length), people: peopleOf(s),
     from: path[0] ?? null, to: path.at(-1) ?? null
   };
 }
