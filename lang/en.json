@@ -2461,7 +2461,7 @@
         "warn": "Only {n}/{total} items found. Click fix to resync."
       },
       "weatherEvents": {
-        "label": "Weather events (44)",
+        "label": "Weather events (72)",
         "ok": "{n}/{total} weather events loaded with name, read-aloud, and effect.",
         "warn": "Missing texts in {missing} weather events ({n}/{total} complete)."
       },

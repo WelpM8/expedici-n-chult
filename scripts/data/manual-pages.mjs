@@ -26,7 +26,7 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-compass",
       "Expedición por Chult",
       "El día completo de viaje por la jungla de Chult en cuatro fases claras, sin tocar el mapa ni los ajustes originales de Tomb of Annihilation.",
-      ["4 fases guiadas", "Marcha y campamento en vivo", "Pociones y conjuros de viaje", "Diario automático"]
+      ["4 fases guiadas", "Marcha y campamento en vivo", "Temporadas, guías y campamentos propios", "HUD y diario automático"]
     )
     + H2("fa-solid fa-bolt", "Flujo en 4 clics")
     + GRID([
@@ -41,6 +41,8 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Marcha de hoy en tiempo real:")} los jugadores eligen su rol antes de salir y tiran su recolección durante el viaje (con ayuda modular de un compañero, ${B("Potenciar característica")}, ${B("Pasar sin rastro")} y pociones de 8 h).`,
       `${B("Campamento completo:")} cazar, pescar, forrajear, buscar agua, hervirla, explorar alijos, hierbas, atender heridos o descansar, más turnos de guardia y aviso de comida fresca sobrante.`,
       `${B("Reserva y necesidades:")} controla raciones, agua, pienso, repelentes, inmunidades de raza/dote/objeto y salvaciones con aplicación única de cansancio al fallar.`,
+      `${B("La expedición entera:")} temporada, guía, ánimo, campamentos con nombre, marcas del clima en el mapa y crónica, en la pestaña ${B("Expedición")} del panel.`,
+      `${B("Enfermedades y clima vivo:")} veinte enfermedades por fases con su remedio, y sucesos del clima que cambian el viaje, el campamento y los encuentros.`,
       `${B("Compendios propios:")} incluye este manual actualizado, el journal oficial de reglas y el compendio ${B("Objetos y pociones")} listo para arrastrar a fichas o tiendas.`
     ])
     + CALLOUT("tip", "fa-solid fa-circle-question", "Cómo orientarte siempre", UL([
@@ -51,16 +53,18 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-door-open", "Cómo abrirlo")
     + UL([
       "Con la escena «Mapa de Chult» abierta: pulsa el icono del Rastreador de Aventuras o el botón del calendario.",
+      `Desde el ${B("HUD")} de la expedición, con el botón de la ruta.`,
       `Por macro de script: <code>ExpedicionChult.open()</code>, o asignando un atajo en Configurar controles.`,
       "Los jugadores no necesitan abrir nada manualmente: las ventanas de Marcha y Campamento se les abren cuando toca."
     ])
   )],
 
   ["setup", "Antes de empezar", PAGE(
-    HERO("fa-solid fa-clipboard-check", "Puesta a punto inicial", "Comprueba estos cinco puntos antes de la primera sesión de viaje.")
+    HERO("fa-solid fa-clipboard-check", "Puesta a punto inicial", "Comprueba estos puntos antes de la primera sesión de viaje.")
     + OL([
       `Activa ${B("Tomb of Annihilation")} y verifica que el ${B("grupo principal")} de dnd5e contiene a los personajes y su token está colocado en el Mapa de Chult.`,
       `En el panel del DJ, elige ${B("ritmo")}, ${B("medio")} (a pie o en canoa) y ${B("orientador")}. Puedes arrastrar PNJs guías directamente al panel.`,
+      `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, o ir sin guía, que pesa.`,
       `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo.`,
       `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, etc.).`,
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
@@ -71,18 +75,19 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["panel", "El panel del DJ", PAGE(
-    HERO("fa-solid fa-sliders", "El panel del DJ", "Centro de mando de la expedición: clima, plan, reserva, brújula y herramientas.")
+    HERO("fa-solid fa-sliders", "El panel del DJ", "Centro de mando de la expedición, en pestañas: Día, Plan, Reserva, Grupo, Expedición, Herramientas y Registro.")
     + T(["Sección", "Qué hace"], [
       [B("Cabecera"), `Muestra el día (Maldición de la Muerte), la zona, la amenaza y las insignias de perdidos, picadora y Omu. ${B("Clic en el día")} para corregirlo; ${B("?")} abre la ayuda del momento.`],
       [B("Línea de guía"), "Justo bajo la cabecera: resume qué toca hacer ahora y qué ejecutará el botón principal."],
       [B("Clima"), "Clima secreto del día con botón de edición manual. Sincroniza el cielo con el clima de la aventura."],
-      [B("Plan del día"), `Ritmo, medio, orientador (con vista previa modular de CD, cartógrafo y hexágono revisitado), roles de marcha, guías, casilla «Estamos en Omu», destino y acceso rápido a ${btn("Marcha de hoy")}.`],
+      [B("Plan del día"), `Ritmo, medio, orientador (con la CD estimada y de qué sale), roles de marcha, guía, casilla «Estamos en Omu», destino y acceso rápido a ${btn("Marcha de hoy")}.`],
       [B("Destino"), `Selector de lugar o diana sobre el mapa de Chult. Calcula hexágonos, días estimados y resalta la flecha óptima.`],
       [B("Reserva del grupo"), `Agua potable, sin hervir, comida, ungüento, incienso, recolectores y canoas con +/− (Mayús: ±5). Botones para cargar o devolver a inventarios.`],
       [B("El grupo"), "Necesidades e inmunidades leídas de cada hoja. Clic en cualquier icono para forzar un ajuste manual."],
       [B("Fases y brújula"), `6 flechas de dirección; si están perdidos, el registro revela dirección deseada vs. real. Incluye ${btn("Avanzar por la ruta")}.`],
+      [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), ánimo, campamentos con nombre, marcas del mapa y crónica."],
       [B("Botón principal"), `${btn("Empezar el día")} → ${btn("Final del viaje")} → ${btn("Resolver campamento")} → ${btn("Amanecer")}. En tormenta o encuentro ofrece continuar o refugiarse.`],
-      [B("Herramientas"), `${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Deshacer último hexágono")}, ${btn("Cancelar el día")}, ${btn("Borrar historial…")} y limpieza de grupo.`]
+      [B("Herramientas"), `${btn("Herbolario")}, ${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Deshacer el último hexágono")}, ${btn("Cancelar el día de hoy")}, ${btn("Borrar el historial…")}, cuidados de los enfermos y limpieza del grupo.`]
     ])
     + H2("fa-solid fa-person-hiking", "Roles de la marcha")
     + P(`Cada jugador elige su rol en ${btn("Marcha de hoy")} antes de ${btn("Empezar el día")} (quien no elija, vigila). El orientador se fija en el panel.`)
@@ -97,10 +102,29 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("tip", "fa-solid fa-moon", "Estrategia día vs. noche", P(`Quien recoge o ayuda a recoger de día llega ${B("cansado")} al campamento (tira con desventaja de noche, salvo que tome una ${B("Poción reconstituyente")}). Vigilar, orientar, ayudar al orientador o cartografiar no cansan.`))
   )],
 
+  ["hud", "El HUD de la expedición", PAGE(
+    HERO("fa-solid fa-gauge-high", "El HUD de la expedición", "Una tarjeta sobre el mapa de Chult con lo que importa ahora mismo. Se arrastra, se pliega y se queda donde la dejes.", ["Solo en el mapa de Chult", "Alt + H la oculta", "Cada jugador ve lo suyo"])
+    + T(["Parte", "Qué enseña"], [
+      [B("Cabecera"), "El día, la fase y los hexágonos que quedan. Plegada, deja a la vista el cielo y los avisos."],
+      [B("Avisos"), "Tormenta, viaje parado por un encuentro, agua o comida para menos de un día y quien tiene 4 niveles de cansancio o más."],
+      [B("Lugar"), "La zona, la amenaza de muertos vivientes, el campamento con nombre y la marca del clima. Si están perdidos, los jugadores ven «desconocida»."],
+      [B("Clima"), "El cielo, el suceso del día y lo que le hace al viaje. Al pasar el ratón, el detalle."],
+      [B("Reserva"), "Agua, comida, pienso, repelente, incienso y yesqueros, con los días que dan. En ámbar si queda poco; en rojo si no llega."],
+      [B("Guía"), `Su cara, su favor y el botón para usarlo. Un jugador lo pide con ${btn("Pedir favor")} y el DJ lo concede en el chat. Sin guía, dice cuánto les pesa.`],
+      [B("Grupo"), "El ánimo y el retrato de cada uno: qué hace hoy, cansancio, heridas graves, enfermedades, hierba activa, armadura con calor y pólvora mojada. Un clic selecciona su ficha."],
+      [B("CD de hoy") + "<br><small>Solo el DJ</small>", "Orientación, forrajeo, caza, agua, refugio y fuego, con el motivo de cada cambio, y los tres encuentros del día con el d20 que piden."],
+      [B("Botones del momento") + "<br><small>Solo el DJ</small>", "Lo que toca hacer ahora, sin abrir el panel."]
+    ])
+    + CALLOUT("tip", "fa-solid fa-sliders", "A tu gusto", UL([
+      `${B("HUD de Chult para los jugadores")} (ajuste del mundo): completo, básico (zona y clima) o nada. Las CD solo las ve el DJ.`,
+      `De cada uno: ${B("Plegar el HUD en combate")} y ${B("Ocultar el recuadro de la región de la aventura")}. El atajo se cambia en Configurar controles.`
+    ]))
+  )],
+
   ["day", "Un día en el módulo", PAGE(
     HERO("fa-solid fa-route", "Anatomía de un día de viaje", "Desde el amanecer hasta la noche, paso a paso.")
     + T(["Momento", "Qué ocurre", "Quién actúa"], [
-      [B("1. Empezar el día"), `Ventana del ungüento repelente (quién se lo pone, si queda en la reserva; si no queda, aviso al DJ), clima secreto, orientación secreta (con ventaja si vuelven a un hexágono ya visitado con cartógrafo) y hexágonos del día. Hasta dar el primer paso se puede pulsar ${btn("Quedarse hoy")}.`, "DJ"],
+      [B("1. Empezar el día"), `Ventana del ungüento repelente (quién se lo pone, si queda en la reserva; si no queda, aviso al DJ), clima secreto, orientación secreta (con ventaja si vuelven a un hexágono donde ya habían estado) y hexágonos del día. Hasta dar el primer paso se puede pulsar ${btn("Quedarse hoy")}.`, "DJ"],
       [B("2. Viaje y Marcha de hoy"), `Al empezar el viaje se abre sola ${btn("Marcha de hoy")} con los botones listos para tirar (el DJ tira por ausentes/PNJs), lanzar ${B("Potenciar característica")} o ${B("Pasar sin rastro")} y beber pociones de 8 h. Al acampar, la marcha queda en solo lectura.`, "Jugadores / DJ"],
       [B("3. Cada hexágono"), "Mover el token dispara encuentros de mañana (tras el 1.º) y tarde (tras el último), calculando Percepción pasiva de los vigías, distancia y lugares descubiertos.", "DJ"],
       [B("4. Final del viaje"), "Dibuja el rastro del día, publica la tarjeta resumen y abre automáticamente la ventana de Campamento a toda la mesa.", "DJ"],
@@ -239,15 +263,15 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Guía", "Favor", "Con lealtad 10", "Legado"], [
       [B("Salida"), "Una senda que no está en el mapa. Hoy avanzan 1 hexágono más y, si estaban perdidos, dejan de estarlo. Cada 3 días.", "Son 2 hexágonos más.", "Caminos de serpiente. Nadie sabe ya dónde acampan: los encuentros de noche son más raros (+1) y orientación −1 CD."],
       [B("Qawasha y Kupalué"), "La despensa verde. Kupalué reparte lo suyo: 1 libra de comida por cabeza y los enfermos tienen ventaja en su próxima salvación contra la enfermedad. Cada 4 días.", "Son 2 libras por cabeza, y a quien peor esté se le quita un nivel de cansancio.", "Un nieto de Kupalué. Una maceta con un brote que señala lo comestible: forrajeo −2 CD y hierbas −1 CD."],
-      [B("Shago"), "¡Detrás de mí!. Grito de arena: cada miembro del grupo gana 5 puntos de golpe temporales más su nivel. Cada 3 días.", "Cada personaje gana también inspiración.", "Paso de gladiador. Les enseñó a hacer guardia como en la arena: vigías de día +1 y de noche +2."],
+      [B("Shago"), "¡Detrás de mí! Grito de arena: cada miembro del grupo gana 5 puntos de golpe temporales más su nivel. Cada 3 días.", "Cada personaje gana también inspiración.", "Paso de gladiador. Les enseñó a hacer guardia como en la arena: vigías de día +1 y de noche +2."],
       [B("Eku"), "Una mano en la frente. Quien esté más cansado del grupo se libra de un nivel de cansancio. Cada 5 días.", "Se libran todos los que estén cansados, un nivel cada uno.", "Una pluma de todos los colores. Siempre apunta hacia el agua limpia: encontrar agua −3 CD."],
       [B("Azaka Stormfang"), "Ya los olí. Cuando un encuentro los detiene, Azaka lo supo antes: el grupo elige rodearlo sin que los vean o sorprenderlo. Cada 3 días.", "Vuelve también con una presa: 2d6 libras de comida.", "Olfato de tigresa. Aprendieron a leer el viento como ella: caza −2 CD y vigías de noche +1."],
       [B("River Mist y Flask of Wine"), "Un escondite con dueño. Desentierran un alijo ajeno: ungüento para todo el grupo por un día, 1 de incienso, 1d6 galones de agua y 1d6 libras de comida. Cada 5 días.", "El alijo es el doble de grande.", "La marca de las dos colas. Saben leer las señales de los contrabandistas: los encuentros de día son más raros (+1) y caza −1 CD."],
       [B("Musharib"), "El muro de los abuelos. Levanta el campamento como un salón enano: refugio −10 CD y, esta noche, los encuentros son mucho más raros (+4). Cada 4 días.", "Esta noche no los encuentra nadie.", "Runa del clan. La graba en sus escudos y en sus mochilas: refugio −3 CD y fuego −2 CD."],
       [B("Hew Hackinstone"), "Un trago de Hew. Hasta el alba, todos tienen ventaja en las salvaciones de Constitución. No pregunten de qué está hecho. Cada 4 días.", "Suman también 1d4 a esas salvaciones.", "Ojo de minero. Ven la grieta antes de pisarla: orientación −2 CD en montañas y colinas, y refugio −2 CD."],
-      [B("Faroul y Gondolo"), "¡Fíense del mapa!. Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro! Cada 2 días.", "Tiran dos dados y se quedan con el mejor.", "Una copia del mapa, sin manchas. Aprendieron a mirar donde nadie mira: explorar −3 CD."]
+      [B("Faroul y Gondolo"), "¡Fíense del mapa! Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro! Cada 2 días.", "Tiran dos dados y se quedan con el mejor.", "Una copia del mapa, sin manchas. Aprendieron a mirar donde nadie mira: explorar −3 CD."]
     ])
-    + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y encuentros de día más fáciles (−1). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
+    + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día (−1 al d20 que piden). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
     + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega.`)
     + H2("fa-solid fa-heart", "Ánimo")
     + UL([
@@ -285,11 +309,33 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-fire", "El campamento", "Organiza la noche: resumen diurno, actividades, guardias, magia y pociones.")
     + UL([
       `${B("Mini resumen de marcha:")} si se hicieron tiradas durante el viaje, la cabecera muestra al instante la comida, agua, agua sin hervir y alijos ya conseguidos.`,
-      `${B("Actividades nocturnas:")} cazar, pescar, forrajear, buscar agua, montar campamento (hervir agua), explorar alrededores, recoger hierbas, atender heridos, descansar o ${B("Bayas del bien")} (alternativa).`,
+      `${B("Actividades:")} cada uno elige una. Solo salen las que puede hacer; están todas en la tabla de abajo.`,
       `${B("Cansancio y etiquetas:")} cada fila muestra la CD, el motivo de desventaja y chips con bonos activos (como ${B("Poción reconstituyente")}, que quita el cansancio diurno).`,
       `${B("Turnos de guardia:")} 3 turnos nocturnos. Si hay encuentro nocturno, un 1d3 secreto decide qué turno estaba vigilando.`,
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
       `${B("Aviso de comida fresca:")} si sobra comida cazada, pescada o forrajeada respecto a las necesidades del grupo, aparece un aviso recordando que se estropeará al cerrar el campamento.`
+    ])
+    + H2("fa-solid fa-list", "Actividades")
+    + T(["Actividad", "Tirada", "Qué consigue"], [
+      [B("Cazar"), "Supervivencia, CD de caza", "2d6 + Sab libras de comida. Hace ruido: acerca 1 punto el encuentro nocturno."],
+      [B("Pescar"), "Supervivencia, CD de caza; ventaja con aparejos de pesca", "1d6 + Sab libras de comida. Solo en costa, río o lago."],
+      [B("Forrajear"), "Supervivencia, CD de forrajeo", "1d6 + Sab libras de comida, 1d6 + Sab galones sin hervir y, con 16 o más, hierbas del bioma."],
+      [B("Buscar agua"), "Supervivencia, CD de agua", "2d6 + Sab galones: potable si llueve; si no, sin hervir."],
+      [B("Buscar pienso"), "Supervivencia, CD de forrajeo", "2d6 + Sab libras de pienso."],
+      [B("Montar campamento"), "Ninguna; con lluvia intensa, Supervivencia", "Hierve el agua sin hervir."],
+      [B("Refugio y fuego"), "Supervivencia, CD según el clima", "Solo con mal tiempo. Un buen refugio ayuda al fuego; uno malo cansa al grupo."],
+      [B("Explorar los alrededores"), "Percepción o Investigación, CD 15", "1d20: con 18 o más, un alijo (17 con la picadora de carne)."],
+      [B("Recolectar hierbas"), "Medicina, CD de forrajeo", "1d4 hierbas medicinales. Con Heridas Graves."],
+      [B("Bayas del bien"), "Naturaleza o Supervivencia, CD de forrajeo", "Con el conjuro preparado y un espacio: 10 bayas. Si falla, no gasta nada."],
+      [B("Cocinar golosinas") + " / " + B("Preparar ambrosía dichosa"), "Sin tirada", "Con la dote Chef o Ambrosía y sus útiles: tantas como su bonificador de competencia."],
+      [B("Destilar poción menor"), "Naturaleza o Medicina, CD 12 o 15", "Una poción de expedición, o el remedio de una enfermedad del grupo."],
+      [B("Cuidar enfermos"), "Medicina, CD de la enfermedad más grave", "Mañana, ventaja en las salvaciones de enfermedad. Con Heridas Graves abre su clínica."],
+      [B("Atender heridos"), "La de Heridas Graves", "Abre la clínica."],
+      [B("Mantenimiento de equipo"), "Supervivencia", "Quita desgaste del clima a un arma, una armadura o una poción. Mejor con herramientas de chapucero."],
+      [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
+      [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo."],
+      [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],
+      [B("Descansar"), "Sin tirada", "Esta noche no hace nada más."]
     ])
     + H2("fa-solid fa-plus", "Retocar tiradas antes de resolver")
     + UL([
@@ -304,12 +350,15 @@ export const MANUAL_PAGES = Object.freeze([
       "fa-solid fa-flask",
       "Pociones de expedición (8 h / turno)",
       "Consumibles propios del módulo guardados en el compendio «Objetos y pociones». Duran toda la jornada de marcha o el turno completo de campamento.",
-      ["3 tipos", "3 rarezas (Común / Poco común / Rara)", "Aparecen en alijos", "Botón directo en Marcha y Campamento"]
+      ["6 tipos", "3 rarezas: 18 pociones", "Aparecen en alijos", "Botón directo en Marcha y Campamento"]
     )
     + T(["Poción", "Menor (Común)", "Normal (Poco común)", "Superior (Rara)"], [
       [B("Poción del explorador") + "<br><small>Marcha (8 h)</small>", `${tag("+1d4")} a orientación, forrajeo, caza, agua, alijos y hierbas.`, `${tag("+1d6")} a todas las tiradas de marcha.`, `${tag("+1d8", "rare")} y ${B("anula la desventaja")} de marcha (incluye supervivencia en campamento).`],
       [B("Poción del vigía") + "<br><small>Día o noche (8 h)</small>", `${tag("+2")} a Percepción pasiva.`, `${tag("+3")} a Percepción pasiva y anula el −5 de niebla, noche o ritmo rápido.`, `${tag("+5", "rare")} a Percepción pasiva y el grupo ${B("no puede ser sorprendido")} en su turno.`],
-      [B("Poción reconstituyente") + "<br><small>Campamento</small>", `${tag("Sin cansancio")} quita la desventaja por haber trabajado de día.`, `${tag("Sin cansancio +1d4")} en la actividad de campamento.`, `${tag("Sin cansancio +1d6", "rare")} en campamento y reduce ${B("1 nivel de cansancio")}.`]
+      [B("Poción reconstituyente") + "<br><small>Campamento</small>", `${tag("Sin cansancio")} quita la desventaja por haber trabajado de día.`, `${tag("Sin cansancio +1d4")} en la actividad de campamento.`, `${tag("Sin cansancio +1d6", "rare")} en campamento y reduce ${B("1 nivel de cansancio")}.`],
+      [B("Poción del buscador") + "<br><small>Al explorar</small>", `${tag("−2")} al d20 que pide un alijo.`, `${tag("−3")} al d20 que pide un alijo.`, `${tag("−5", "rare")} y ventaja. Si ya la tenía, −6 y el hallazgo doble.`],
+      [B("Poción del refugio") + "<br><small>Refugio y fuego</small>", `${tag("−2")} a la CD.`, `${tag("−3")} a la CD y ayuda contra los escalofríos.`, `${tag("−5", "rare")} a la CD e inmune al frío nocturno.`],
+      [B("Poción de sangre fría") + "<br><small>Calor y sed</small>", `${tag("−2")} a la CD de las salvaciones contra calor y deshidratación.`, `${tag("Ventaja")} en esas salvaciones.`, `${tag("Las supera", "rare")} sin tirar.`]
     ])
     + CALLOUT("tip", "fa-solid fa-box-open", "Cómo se obtienen y usan", UL([
       `Pueden salir al abrir un ${B("Alijo abandonado")} o en el ${B("Botín extra")} de la picadora de carne, o arrastrarse desde el compendio ${B("Expedición por Chult · Objetos y pociones")}.`,
@@ -317,14 +366,15 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Cuánto dura:")} su turno. Lo que se bebe en la marcha vale hasta acampar; lo que se bebe en el campamento, durante el campamento y la guardia. Al amanecer se acaban todas. Una ${B("Poción del vigía")} bebida de día no cubre la guardia de la noche.`,
       `${B("Dados de las tiradas:")} el dado de la poción (1d4, 1d6 u 1d8 según rareza) se tira y se suma aparte en cada tirada de actividad, y sale en su tarjeta.`,
       `${B("Fuera de momento")} (de noche, ya en la guardia, o sin expedición en marcha) no se puede beber y el frasco no se gasta.`,
-      `${B("Alquimia de campamento (modular):")} cualquier personaje puede elegir ${B("Destilar poción menor")} en el campamento (Naturaleza o Medicina CD 12; ventaja gastando 1 hierba medicinal) para preparar una poción menor de Explorador, Vigía o Reconstituyente.`
+      `${B("Alquimia de campamento:")} ${B("Destilar poción menor")} (Naturaleza o Medicina CD 12, con ventaja si gasta 1 hierba medicinal) prepara cualquiera de las seis en su versión menor. Hacen falta unos útiles propios y no haber recogido nada de día.`,
+      `${B("Alquimia avanzada:")} con competencia en útiles de herborista o suministros de alquimista y 2 hierbas medicinales, la versión normal (CD 15). Las hierbas sin identificar no cuentan.`
     ]))
   )],
 
   ["repellent", "Ungüento e incienso repelente", PAGE(
     HERO("fa-solid fa-mosquito", "Protección contra insectos", "Dos formas de repelente de Puerto Nyanzaru. Ninguna protege de insectos gigantes ni de enjambres.")
     + T(["Tipo", "Cuándo", "Duración y efecto"], [
-      [B("Ungüento repelente"), "Al amanecer (1 aplicación por persona)", "Protege todo el día. Quien no lleve hace salvación de Constitución (CD 11) contra el mal de los temblores."],
+      [B("Ungüento repelente"), "Al amanecer (1 aplicación por persona)", "Protege todo el día. Quien no lleve hace salvación de Constitución (CD 13; 15 con la picadora de carne) contra el mal de los temblores."],
       [B("Incienso repelente"), "Al acampar (1 bloque para todo el grupo)", "Arde 8 horas. Con la regla de la casa activa, es obligatorio para obtener descanso largo y repetir salvaciones de enfermedad."]
     ])
   )],
@@ -334,7 +384,8 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `${B("Destino:")} elige un lugar del mapa o usa la diana para marcar cualquier hexágono. El panel calcula distancia y dirección óptima.`,
       `${btn("Avanzar por la ruta")}: mueve el token paso a paso siguiendo el camino calculado y resalta la flecha correcta en la brújula.`,
-      `${B("Hexágonos visitados:")} el módulo recuerda los hexágonos por los que ya pasó el grupo; al volver con la regla de cartógrafo activa, el orientador tira con ${B("ventaja")}.`,
+      `${B("Terreno conocido:")} el módulo recuerda por dónde ha pasado el grupo. Al ${B("volver")} otro día a un hexágono donde ya habían estado, el orientador tira con ${B("ventaja")}. Haber dormido allí esta noche no cuenta.`,
+      `${B("Campamentos propios:")} salen en la lista de destinos, y volver a ellos trae sorpresas (mira «Temporadas, guías y campamentos»).`,
       `${B("Lugares y rastro:")} al entrar en un hexágono con localización, el DJ recibe una tarjeta privada y puede dibujar la ruta diaria en el mapa.`
     ])
   )],
@@ -375,14 +426,15 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Ambrosía:")} rasgo de clérigo con su herramienta para preparar raciones especiales.`,
       `${B("Mantenimiento (constructo):")} muestra su fila dedicada en el campamento para realizar el mantenimiento diario.`
     ])
-    + H2("fa-solid fa-heart-pulse", "Niveles de cansancio (dnd5e)")
-    + T(["Nivel", "Penalización"], [
+    + H2("fa-solid fa-screwdriver-wrench", "Desgaste de los constructos")
+    + P(`Cada noche, alguien competente con herramientas de herrero, carpintero u hojalatero dedica una hora del descanso al ${B("Mantenimiento")}, que cuesta 5 po de la bolsa del constructo. No ocupa su actividad. Sin él, al amanecer el constructo no recupera Dados de Golpe ni cansancio y sube una ${B("fase de desgaste")}; con él, el desgaste desaparece.`)
+    + T(["Fase", "Penalización"], [
       ["1", "CA −1."],
       ["2", "CA −2, velocidad caminando −5 pies."],
       ["3", "CA −3, velocidad −10 pies, desventaja en pruebas de Fuerza y Destreza."],
       ["4", "CA −4, velocidad −15 pies, desventaja en pruebas y salvaciones de Fuerza y Destreza."],
-      ["5", "CA −5, velocidad −20 pies, desventaja en ataques (Midi-QOL) y sin reacciones."],
-      ["6", "Muerte (aviso al DJ)."]
+      ["5", "CA −5, velocidad −20 pies, desventaja en pruebas y salvaciones de Fuerza y Destreza y en los ataques, y sin reacciones."],
+      ["6", "Según su rasgo, muere. El módulo avisa al DJ y no lo mata: decide él."]
     ])
   )],
 
@@ -421,8 +473,9 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `${B("Deshidratación y desnutrición:")} sólo tiran quienes no cubrieron su cuota de agua o comida.`,
       `${B("Calor extremo:")} quien no cubrió su agua hace salvación de calor (omitida si el grupo está bajo ${B("Pequeña choza de Leomund")}).`,
-      `${B("Agua sin hervir:")} beberla sin hervir ni purificar expone a parásitos / sanguijuelas.`,
-      `${B("Enfermedades de Chult:")} mal de los temblores, bruma loca y sanguijuelas de garganta con seguimiento automático de días y curación.`
+      `${B("Agua sin hervir:")} beberla sin hervir ni purificar expone a las sanguijuelas de la garganta y, en pantano o río, a la disentería.`,
+      `${B("Enfermedades:")} veinte, con un solo sistema de fases. Sus CD, contagios y remedios están en la página «Enfermedades y remedios».`,
+      `${B("El cansancio se gana al final del día")} y no se quita con el descanso largo de esa misma noche: espera al siguiente. El de una enfermedad se queda hasta que se cura.`
     ])
     + H2("fa-solid fa-dice-d20", "La tarjeta de salvaciones")
     + UL([
@@ -430,36 +483,26 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Tirar no aplica nada:")} la fila queda ${B("por resolver")} con su resultado. Mientras tanto, quien lleva al personaje puede ${btn("Añadir")} un dado o un número (inspiración bárdica, una habilidad, una dote) o ${btn("Repetir")} gastando inspiración (Inspiración Heroica, So Inspired o la de dnd5e): vale la nueva más lo añadido.`,
       `${B("El DJ")} tiene ${btn("Tirar las que faltan")} (de golpe, sin cuadro, para quien no esté) y ${btn("Resolver")}, que aplica todo lo tirado: cansancio, enfermedades, fases. Lo que quede tirado y sin resolver se resuelve solo al amanecer y al empezar el día; si queda algo sin tirar, avisa.`
     ])
-    + H2("fa-solid fa-virus", "Enfermedades de la selva (por fases)")
-    + P(`Seis enfermedades más, inspiradas en las fases de Pathfinder 2e. Se contagian con una salvación de Constitución; quien falla entra en la ${B("fase 1")}. Cada mañana, tras un descanso largo, repite la salvación: si la supera ${B("baja una fase")} (dos si la supera por 5 o más) y si la falla ${B("sube una")} (dos si falla por 5 o más). En fase 0 se cura; el tope es la fase 4 y nunca matan. Al entrar en algunas fases se gana 1 nivel de cansancio, y ese cansancio se queda mientras dure la enfermedad (el de otras causas se recupera descansando). Cada una se apaga en ${btn("Reglas de la expedición")} y su CD se cambia allí.`)
-    + T(["Enfermedad", "CD", "Contagio", "Fases"], [
-      [B("Paludismo"), "12", "Al amanecer, sin ungüento repelente, acampados en pantano, río, lago o costa; estirges y mosquitos.", "1 desventaja en pruebas de característica · 2 +1 cansancio · 3 no recupera PG en el descanso largo, +1 · 4 +1. Incuba 1d4+2 días sin síntomas (sólo el DJ lo sabe). Quien llega a la fase 3 puede recaer una vez, 2d6 días después de curarse."],
-      [B("Disentería"), "11", "Beber agua sin hervir en pantano o río.", "1 desventaja en salvaciones de Constitución · 2 velocidad −10 pies, +1 cansancio · 3 +1 · 4 +1."],
-      [B("Pie de pantano"), "10", "Segundo día seguido mojado a pie (pantano, lluvia fuerte o tormenta).", "1 velocidad −5 pies · 2 velocidad −10 pies · 3 +1 cansancio · 4 +1."],
-      [B("Podredumbre fúngica"), "13", "Acampar en ruinas; encuentros con hongos (vegepigmeos, micónidos, almizcle amarillo…).", "1 desventaja en Sigilo · 2 desventaja en salvaciones de Constitución, +1 cansancio · 3 +1 · 4 +1."],
-      [B("Viruela de mosca"), "11", "Encuentros con estirges e insectos gigantes.", "1 desventaja en pruebas y salvaciones de Fuerza · 3 +1 cansancio · 4 +1."],
-      [B("Ceguera de la jungla"), "12", "Encuentros con cocodrilos, ranas y sapos gigantes, hombres rana o zombis.", "1 desventaja en Percepción · 2 +1 cansancio · 3 cegado, +1 · 4 cegado para siempre: ya no baja con salvaciones, sólo con magia."]
-    ])
     + CALLOUT("tip", "fa-solid fa-hand-holding-medical", "En la mesa", UL([
       `En la tarjeta del DJ de un encuentro que contagia aparece ${B("Exponer: …")}: pide la salvación a todo el grupo una vez y queda marcado ${B("Salvación pedida")}. La bruma loca trae también ${B("Exponer: Fiebre de la bruma azul")}.`,
       `La tarjeta de salvaciones de la mañana dice a qué fase pasa cada enfermo (${B("Fase 2 → 1")}, ${B("Curado")}).`,
-      `La fase sale en el efecto del personaje y en el HUD de la expedición. El DJ ve además un reloj de arena en quien ${B("incuba")} paludismo, con el día en que aparecerán los síntomas.`,
+      `La fase sale en el efecto del personaje y en el HUD de la expedición. El DJ ve además un reloj de arena en quien ${B("incuba")} una enfermedad, con el día en que aparecerán los síntomas.`,
       `Con Midi-QOL las desventajas las pone Midi; sin él, el módulo (pruebas, habilidades, salvaciones y ataques).`,
       `${B("Sin PG en el descanso largo:")} el mal de los temblores y el paludismo desde la fase 3 deshacen los PG que daría el descanso largo, con aviso en el chat (funciona también con Rest Recovery).`
     ]))
     + CALLOUT("tip", "fa-solid fa-user-nurse", "Cuidados y curas", UL([
       `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
-      `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan el paludismo que aún incuba.`,
+      `${B("Magia:")} al lanzar ${B("restablecimiento menor")}, ${B("imposición de manos")}, ${B("sanar")} o ${B("curar enfermedad")}, el DJ recibe una tarjeta con un botón por enfermedad de los objetivos (o del grupo, si no hay objetivos). Restablecimiento menor e imposición de manos curan una; sanar, todas las de un personaje. También quitan lo que aún incuba.`,
       `Siguen valiendo ${B("Canalizar Divinidad")} de la Ambrosía y las herramientas del DJ. En ${B("Herramientas → Cuidados de los enfermos")} el DJ corrige a mano la fase, el tratamiento y el remedio de cada enfermo (cambiar la fase así no da cansancio).`,
-      `${B("Remedios")} (uno por enfermedad, +1d4 a su próxima salvación): corteza amarga (paludismo), sales de rehidratación (disentería), polvos secantes (pie de pantano), inhalación de hierbas (podredumbre fúngica), ungüento de pústulas (viruela de mosca), colirio de la selva (ceguera), tónico de jengibre (mal de los temblores), gárgaras de sal y vinagre (sanguijuelas de la garganta) e infusión de loto azul (fiebre de la bruma azul).`,
-      `${B("De dónde salen:")} el compendio ${B("Objetos y pociones")}, el ${B("Botiquín del explorador")} de los alijos (uno al azar) y la actividad ${B("Preparar pociones")}, que ofrece el remedio de cada enfermedad que haya en el grupo (CD 12, ventaja con 1 hierba, como una poción menor). Con la clínica de Heridas Graves (3.9 o posterior) se fabrican allí y no en el campamento.`
+      `${B("Remedios:")} uno por enfermedad, +1d4 a su próxima salvación. La lista está en «Enfermedades y remedios».`,
+      `${B("De dónde salen:")} el compendio ${B("Objetos y pociones")}, el ${B("Botiquín del explorador")} de los alijos (uno al azar) y la actividad ${B("Destilar poción menor")}, que ofrece el remedio de cada enfermedad que haya en el grupo (CD 12, ventaja con 1 hierba, como una poción menor). Con la clínica de Heridas Graves (3.9 o posterior) se fabrican allí y no en el campamento.`
     ]))
     + CALLOUT("tip", "fa-solid fa-kit-medical", "Con Heridas Graves (3.9 o posterior)", UL([
       `La clínica tiene una pestaña ${B("Enfermedades")}: cada enfermo con su enfermedad, fase, CD y desde qué día. ${B("Cuidar enfermos")} ya no tira por el grupo: abre esa pestaña.`,
       `${B("Tratar")} es por paciente y por enfermedad, una vez hasta su próxima salvación: Medicina del sanador contra la CD de la enfermedad, con el kit, los Anteojos del sanitario y la inspiración.`,
       `Supera la CD: ${B("ventaja")} en su próxima salvación de esa enfermedad. Por 10 o más: además ${B("baja una fase")} en el acto (de la fase 1, se cura). Falla por 5 o más: se pierde la carga del kit.`,
       `El tratamiento vale para la ${B("salvación de la mañana siguiente")}: si esa noche no hay descanso largo (y por tanto no hay salvación), se pierde al amanecer. El remedio, en cambio, espera a la próxima salvación.`,
-      `${B("Remedios")}: se fabrican en Suministros con los útiles de herborista (los nueve) y no en «Preparar pociones». Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
+      `${B("Remedios")}: se fabrican en Suministros con los útiles de herborista y no en «Destilar poción menor». Tomarlo desde la hoja da ${B("+1d4")} a la próxima salvación de esa enfermedad; si no la tiene, no se gasta.`,
       `${B("Dar un remedio a otro:")} márcalo como objetivo antes de usar el remedio, o usa ${B("Dar remedio")} en la clínica (dice cuántos lleva el sanador).`,
       `El historial del paciente en la clínica apunta contagios, cambios de fase, curas y tratamientos.`
     ]))
@@ -486,7 +529,7 @@ export const MANUAL_PAGES = Object.freeze([
       ["fa-solid fa-sun", "1. Al amanecer", P("Quien inicie la jornada sin ungüento repelente se expone al mal de los temblores y, en pantanos, ríos, lagos, costas o durante plagas de insectos, al paludismo.")],
       ["fa-solid fa-cloud-showers-heavy", "2. Terreno, agua y clima", P("Beber agua sin hervir, marchar varios días empapado, acampar en ruinas o sufrir eventos climáticos concretos genera una tarjeta de exposición al cenar con las CD y el número de afectados.")],
       ["fa-solid fa-skull", "3. Encuentros", P("Las tarjetas de encuentro incluyen el botón <em>Exponer</em> cuando la criatura o el peligro transmite una enfermedad específica.")],
-      ["fa-solid fa-user-doctor", "4. Clínica (control del DJ)", P("En la pestaña <em>Aflicciones</em> de la Clínica de Heridas Graves, el DJ puede aplicar cualquiera de las veinte enfermedades eligiendo su fase inicial (1 a 4) y si debe incubar.")]
+      ["fa-solid fa-user-doctor", "4. Clínica (control del DJ)", P("En la pestaña <em>Enfermedades</em> de la Clínica de Heridas Graves, el DJ puede aplicar cualquiera de las veinte enfermedades eligiendo su fase inicial (1 a 4) y si debe incubar.")]
     ])
     + H2("fa-solid fa-table", "Referencia completa de enfermedades y remedios")
     + T(
@@ -585,18 +628,22 @@ export const MANUAL_PAGES = Object.freeze([
   ["tools", "Herramientas", PAGE(
     HERO("fa-solid fa-wrench", "Herramientas de mantenimiento", "Utilidades del DJ para corregir errores de mesa o reiniciar pruebas.")
     + T(["Herramienta", "Qué hace"], [
+      [B("Herbolario de Hamund"), "Abre el Herbolario: el de Armería y Botica Ampliadas si está activa, o el propio."],
       [B("Diagnóstico de la expedición"), "Comprueba escena, grupo, tablas, compendios y módulos y repara lo que falte con un clic."],
       [B("Resumen de la expedición"), "Publica la tarjeta y página de resumen acumulado de todos los días registrados."],
       [B("Deshacer el último hexágono"), "Devuelve el token del grupo al hexágono anterior sin perder las tiradas ya hechas."],
-      [B("Cancelar el día de hoy"), "Revierte el día actual al estado previo al amanecer."],
-      [B("Borrar el historial…"), "Limpia registro, diario o tarjetas del chat (reversible con «Restaurar»)."],
+      [B("Cancelar el día de hoy"), "El grupo vuelve a su hexágono de salida y el día empieza otra vez desde el amanecer. El favor del guía gastado hoy se devuelve."],
+      [B("Borrar el historial…"), "Por partes: registro, diario, tarjetas, día en curso, reserva, hambre, enfermedades, rastro del mapa y lo que dura toda la expedición (guía, ánimo, campamentos y marcas)."],
+      [B("Deshacer (copia)"), "Vuelve a como estaba todo antes del último borrado o cancelación. El diario y las tarjetas borradas no vuelven."],
+      [B("Cuidados de los enfermos"), "Corrige a mano la fase, el tratamiento y el remedio de cada enfermo. Cambiar la fase no da cansancio."],
+      [B("Limpiar enfermedades"), "Sale si hay alguien enfermo: quita las de todo el grupo, también las que incuban."],
+      [B("Día de prueba"), "Simula un día entero sin tocar la partida."],
       [B("Limpiar miembros inexistentes"), "Elimina referencias rotas en el grupo principal si se borró un actor."]
     ])
-    + CALLOUT("tip", "fa-solid fa-stethoscope", "Nuevas comprobaciones en Diagnóstico", UL([
-      `${B("Equipo de refugio y expedición (22/22):")} verifica que todos los ítems estén en el compendio de objetos.`,
-      `${B("Remedios de la selva (20/20):")} verifica los 20 remedios sincronizados (con botón Reparar).`,
-      `${B("Enfermedades por fases (20/20):")} valida CDs y traducciones de fases 1–4.`,
-      `${B("Eventos climáticos (44/44)")}, ${B("CDs modulares")} y ${B("Equipo activo del grupo")}.`
+    + CALLOUT("tip", "fa-solid fa-stethoscope", "Qué mira el Diagnóstico", UL([
+      `${B("Para viajar:")} la aventura, el mapa, el grupo, su token, el orientador y la reserva de hoy.`,
+      `${B("Los datos:")} tablas y compendios, equipo de expedición (26 objetos), remedios de la selva (20 remedios), enfermedades (20 enfermedades) y clima (72 sucesos).`,
+      `${B("La mesa:")} calendario, Rest Recovery, el equipo activo del grupo y si ha quedado alguna acción a medias. Lo que se puede arreglar trae su botón ${btn("Arreglar")}.`
     ]))
   )],
 
@@ -605,23 +652,44 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Módulo", "Cómo encaja"], [
       [B("Tomb of Annihilation"), "Obligatorio: aporta el mapa de Chult, zonas, hexágonos, token del grupo y contador de días."],
       [B("Heridas Graves"), "Aporta objetos médicos en alijos, hierbas medicinales (1 hierba = 1 po al reponer kits en su clínica), recuento de heridas por personaje con acceso directo en Necesidades y sincronización automática del modo Picadora de carne."],
-      [B("Inspiración Heroica"), "Permite gastar inspiración o suerte al repetir tiradas de campamento y salvaciones."],
-      [B("Armas Ampliadas"), "Compatible con los ganchos de apertura de alijos (<code>expedicion-chult.cacheOpened</code>), botín de encuentros y sincronización automática del modo Picadora de carne."],
-      [B("Rest Recovery"), "Aviso automático para pausar su consumo de agua/comida mientras dure la expedición."],
-      [B("Midi-QOL / Dice So Nice / Calendario dnd5e"), "Respeta desventajas de ficha, usa dados temáticos y avanza el calendario al amanecer."]
+      [B("Inspiración Heroica"), "Permite gastar inspiración o suerte al tirar las actividades y las salvaciones, y un 20 natural en el campamento da 1 de inspiración."],
+      [B("Armería y Botica Ampliadas"), "Su Herbolario es el que se abre desde aquí. Lo que se forrajea y las hierbas de los alijos llegan allí sin identificar, y se identifican desde su HUD o en un descanso. Añade hallazgos a los alijos, y la lluvia moja su pólvora."],
+      [B("Rest Recovery"), "Aviso para pausar su consumo de agua y comida mientras dure la expedición."],
+      [B("Midi-QOL, DAE y AC5E"), "Las ventajas y desventajas usan los campos de dnd5e 6, que los tres entienden. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5E."],
+      [B("Calendaria y el calendario de dnd5e"), "Amanecer mueve el reloj, la temporada sale de la fecha y el clima del día se puede enviar a Calendaria."],
+      [B("Dice So Nice"), "Dados con los colores de la expedición. Las tarjetas esperan a que el dado se pare."]
     ])
   )],
 
   ["settings", "Ajustes", PAGE(
     HERO("fa-solid fa-sliders", "Ajustes y reglas modulares", "Todo es configurable por campaña desde Ajustes del módulo → Reglas de la expedición.")
-    + T(["Ajuste / Regla", "Opciones y efecto"], [
-      [B("Preajuste de reglas"), "Reglas del módulo (recomendado) o «Solo reglas oficiales»."],
-      [B("Modo picadora de carne"), "Sube CDs y umbral de encuentros, pero da mejor tirada y botín extra en alijos; Heridas Graves y Armas Ampliadas pueden sincronizarse automáticamente con él en modo <em>Auto</em>."],
-      [B("Ayuda en marcha y modo de dado"), "Activa la ayuda en tareas diurnas y elige entre Bono total (+2→1d4…+8→1d10), Sólo competentes, Legado (1d6+comp.) o 1d6 fijo."],
-      [B("Reglas modulares"), "Interruptores independientes para ayuda en marcha, cansancio al ayudar, Potenciar característica, Pociones 8h, Alquimia de campamento, Vista previa de CD y Conjuros de viaje."],
-      [B("Modo del día y orientación"), "Automático o paso a paso; orientación secreta o pública por el jugador."],
-      [B("Descanso largo e incienso"), "Regla de la casa «sin incienso no hay descanso largo» y política al amanecer (preguntar / siempre / nunca)."],
-      [B("HUD de Chult y rastro"), "Nivel de detalle para jugadores y visibilidad del rastro dibujado en el mapa."]
+    + H2("fa-solid fa-gear", "Ajustes del módulo")
+    + T(["Ajuste", "Qué hace"], [
+      [B("Reglas"), "El preajuste: las del journal, con los añadidos de la expedición, o solo las oficiales."],
+      [B("Picadora de carne"), "+2 a las CD del viaje y a las salvaciones, y más encuentros; a cambio, mejores alijos y más caza. Heridas Graves y Armería y Botica la siguen en modo <em>Auto</em>."],
+      [B("Modo del día") + " y " + B("Tirada de orientación"), "Automático o paso a paso; en secreto o la tira el jugador."],
+      [B("Tablas de jungla nuevas"), "Las del módulo para las tres junglas, en vez de las de la aventura."],
+      [B("Temporada"), "Según el calendario, o fija."],
+      [B("Descanso largo al amanecer") + " y " + B("Regla de la casa: sin incienso no hay descanso largo"), "Preguntar, siempre o nunca; y si hace falta encender incienso."],
+      [B("Dotes y rasgos del campamento"), "Chef, Ambrosía y Mantenimiento de constructo."],
+      [B("Usar el Herbolario de Armería y Botica") + " y " + B("Picadora de carne (Herbolario)"), "Qué Herbolario se abre, y si el propio va con +2 a sus CD."],
+      [B("Ajustar el reloj a la hora de amanecer") + " y " + B("Hora de amanecer"), "A qué hora empieza cada día."],
+      [B("Sincronizar día cuando cambia Calendaria") + " y " + B("Sincronizar clima con Calendaria"), "El primero viene apagado: si avanzas el día en Calendaria, avanza también aquí."],
+      [B("HUD de Chult para los jugadores"), "Completo, básico o nada."],
+      [B("Rastro del viaje en el mapa") + " y " + B("Marcas del clima en el mapa"), "Quién los ve."],
+      [B("Lluvia y niebla en el mapa") + " y " + B("Avisar del clima en combate"), "El efecto de tiempo de Foundry en el mapa de Chult, y la oferta de ponerlo en la escena de la pelea."],
+      [B("Sustituir el Rastreador de Aventuras"), "Sus botones abren la Expedición."],
+      [B("Dados temáticos (Dice So Nice)"), "Un color para cada tipo de tirada."],
+      [B("Solo para ti"), `${B("Plegar el HUD en combate")}, ${B("Ocultar el recuadro de la región de la aventura")}, ${B("Sonido ambiente")} y ${B("Volumen del ambiente")}.`]
+    ])
+    + H2("fa-solid fa-scale-balanced", "Reglas de la expedición")
+    + P(`Todas las CD por zona, el clima, el agua, la comida, los encuentros y las salvaciones, además de un interruptor por cada añadido. Se guarda solo lo que cambias, y se puede ${btn("Exportar")} e ${btn("Importar")}.`)
+    + UL([
+      `${B("Marcha:")} ayuda en tareas de día y su dado, si ayudar cansa, Potenciar característica, conjuros de viaje, pociones y CD estimada en el panel.`,
+      `${B("La expedición entera:")} temporadas, marcas en el mapa, encuentros del clima, ánimo, campamentos con nombre, y lealtad, favores y legados de los guías.`,
+      `${B("Ir sin guía:")} un interruptor y cuatro cifras: orientación, agua, forrajeo y encuentros de día.`,
+      `${B("Enfermedades:")} una por una, con su CD.`,
+      `${B("Herbolario:")} hierbas de Hamund al forrajear y toxicidad.`
     ])
   )],
 
@@ -632,6 +700,9 @@ export const MANUAL_PAGES = Object.freeze([
       ["No sé por qué una tirada va con desventaja", "La propia fila y la tarjeta del chat detallan el motivo (tormenta, marcha, cansancio o condición de ficha)."],
       ["No aparecen las pociones de expedición en el compendio", `Ejecuta <code>await ExpedicionChult.syncItemsPack({ force: true })</code> o revisa ${btn("Diagnóstico")}.`],
       ["No sale un conjuro en Marcha o Campamento", "Comprueba que está preparado en la ficha y que tiene un espacio disponible (o es ritual)."],
+      ["Las hierbas salen como «Hierba sin identificar»", "Es a propósito: se identifican en el Herbolario. Con Armería y Botica, desde el botón de su HUD, en un descanso corto o largo."],
+      ["La orientación y el forrajeo están más difíciles", "Van sin guía. Contrata uno, o cambia las cifras en las reglas."],
+      ["El HUD ha desaparecido", "Pulsa Alt + H. Solo sale en el mapa de Chult."],
       ["El día se queda bloqueado más de 30 s", "El panel ofrece soltar el bloqueo automáticamente; con dados 3D espera máximo 10 s."],
       ["Se gastan raciones dos veces", `Pulsa ${btn("Pausar su comida y agua")} en el aviso de Rest Recovery del panel.`],
       ["Quiero reiniciar tras hacer pruebas", `${btn("Herramientas")} → ${btn("Borrar el historial…")}.`]
@@ -642,9 +713,15 @@ export const MANUAL_PAGES = Object.freeze([
     HERO(
       "fa-solid fa-seedling",
       "Herbolario de Hamund (Expansión)",
-      "168 hierbas mágicas en 8 biomas, forrajeo por terreno, recolección dirigida, toxicidad, tinturas y botín en alijos.",
-      ["168 hierbas", "8 biomas", "Tinturas", "Alijos y botín"]
+      "247 hierbas en 9 biomas, forrajeo por terreno, recolección dirigida, toxicidad, tinturas y botín en alijos.",
+      ["247 hierbas", "9 biomas", "Tinturas", "Alijos y botín"]
     )
+    + CALLOUT("tip", "fa-solid fa-magnifying-glass", "Llegan sin identificar", UL([
+      `Lo que se forrajea y las hierbas de los alijos llegan como ${B("Hierba sin identificar")}, en un montón por cada clase. Hasta saber qué son no se pueden usar, cocer ni gastar en pociones. La actividad ${B("Recolectar hierbas")} y lo comprado llegan ya identificados.`,
+      `${B("Con Armería y Botica Ampliadas")} (2.7.41 o posterior): van a su Herbolario. Su HUD enseña un botón con cuántas faltan. Un intento por descanso corto y tres por descanso largo, con Naturaleza o Supervivencia; al reconocer una, se reconocen todas las iguales. Se apaga con su ajuste «Identificar hierbas en descansos».`,
+      `${B("Sin ella:")} en la pestaña ${B("Usar / Tinturas")} de esta ventana, con Naturaleza o Medicina (CD 12 las comunes, 15 las raras).`,
+      `Las hierbas repartidas antes de la 1.53.0 se pasan solas a ese Herbolario al abrir el mundo.`
+    ]))
     + H2("fa-solid fa-leaf", "Cómo se consiguen")
     + T(["Método", "Mecánica", "Resultado"], [
       [B("Forrajear (Marcha / Campamento)"), "Tirada habitual de Supervivencia (<code>forage</code>) con <code>hamundHerbs</code> activo.", "<code>16–20</code>: 1 hierba común del bioma; <code>21+</code>: 1 común + 1 rara."],
@@ -662,266 +739,21 @@ export const MANUAL_PAGES = Object.freeze([
       ["Páramo / Tierras baldías", "Desierto (<code>desert</code>)"],
       ["Ruinas", "Cuevas (<code>cave</code>) y Bosque (<code>forest</code>)"]
     ])
+    + P("Los otros dos biomas, Ártico y Barovia, no salen en Chult: se eligen a mano en la ventana.")
     + H2("fa-solid fa-flask", "Preparación, toxicidad y tinturas")
     + UL([
       `${B("Preparación:")} las hierbas marcadas con preparación requieren <code>1 hora</code> durante un descanso corto o largo con <em>Útiles de herborista</em> y deben usarse al terminar el descanso.`,
       `${B("Límite y toxicidad:")} solo puedes beneficiarte de 1 hierba o tintura a la vez (una nueva sustituye a la anterior). Con <code>hamundToxicity</code> activo, intentar usar otra hierba tras un descanso exige salvación de CON <code>CD 10 + 5 × hierbas usadas</code> o se desperdicia, termina la anterior y quedas <em>Envenenado</em> 1 hora.`,
       `${B("Tinturas:")} destilar una hierba (requiere competencia en <em>Suministros de alquimista</em>, <code>2 × precio</code> en po y 1 semana; mitad con <em>Maestría en tinturas</em>) permite usarla en <code>1 acción</code> sin preparación.`,
       `${B("PNJs del libro:")} ${B("Harry Holderhek")} (vendedor errante de hierbas) y ${B("Mona")} (destila cualquier tintura en <code>1 día</code> por un recargo del <code>+20 %</code> sobre el coste).`,
-      `${B("Compendio:")} las 168 hierbas, las dotes <em>Maestría en tinturas</em> y <em>Generosidad de la naturaleza</em>, los conjuros <em>Cornucopia</em>, <em>Hipodérmica herbal de Hamund</em> e <em>Infusión herbal</em> y el trasfondo <em>Herbolario</em> están en el compendio de objetos.`
+      `${B("Compendio:")} las 247 hierbas, las dotes <em>Maestría en tinturas</em> y <em>Generosidad de la naturaleza</em>, los conjuros <em>Cornucopia</em>, <em>Hipodérmica herbal de Hamund</em> e <em>Infusión herbal</em> y el trasfondo <em>Herbolario</em> están en el compendio de objetos.`
     ])
     + H2("fa-solid fa-book-medical", "Medicina Herbal, Medica Plantarum y Picadora")
     + UL([
       `${B("Medicina Herbal (34 preparados):")} pestaña ${B("Boticario")} con el <em>Códice de Medicina Herbal</em>, lotes ×2, cataplasmas, Antiplaga y 9 especies botánicas silvestres al forrajear (18+).`,
       `${B("Medica Plantarum (99 ingredientes y 41 pociones):")} forrajeo en 10 biomas con Naturaleza (<code>5+/11+/18+</code>, o <code>7+/13+/20+</code> en Picadora), cuaderno de fórmulas (<code>d100 &lt; 4×N</code>, <code>−10 %</code> en Picadora), deformulación con <em>Suministros de alquimista</em>, sustituciones (Kudzu, Escoba escocesa, Piedra viva) y filtros rápidos.`,
       `${B("Picadora independiente del Herbolario:")} selector en la cabecera de la ventana (<em>Automático / Activada / Desactivada</em>) que escala <code>+2</code> a las CDs de recolección, toxicidad, Medicina Herbal y Medica Plantarum.`,
-      `${B("Armas y Armaduras Ampliadas (1.78.5+):")} expone los 360 objetos botánicos y alquímicos de Chult al Generador de Botín y a las Tiendas (<em>Herbolario y Boticario</em> y <em>Mercader de Chult</em>).`
-    ])
-  )],
-
-  ["changelog", "Historial de actualizaciones", PAGE(
-    HERO(
-      "fa-solid fa-clock-rotate-left",
-      "Historial de actualizaciones",
-      "Resumen de las últimas versiones del módulo y sus mejoras principales.",
-      ["v1.50.47", "v1.50.46", "v1.50.45", "v1.50.44", "v1.50.43", "v1.50.42", "v1.50.41", "v1.50.40", "v1.23.2", "v1.23.1", "v1.23.0", "v1.22.11", "v1.22.10", "v1.22.9", "v1.22.8", "v1.22.7", "v1.22.6", "v1.22.5", "v1.22.4", "v1.22.3", "v1.22.2", "v1.22.1", "v1.22.0", "v1.21.6", "v1.21.5", "v1.21.4", "v1.21.3", "v1.21.2", "v1.21.1", "v1.21.0", "v1.20.7", "v1.20.6", "v1.20.5", "v1.20.4", "v1.20.3", "v1.20.2", "v1.20.1", "v1.20.0", "v1.19.3", "v1.19.2", "v1.19.1", "v1.19.0"]
-    )
-    + T(["Versión", "Novedades principales"], [
-      [tag("1.50.47", "rare"), UL([
-        `${B("Clima sincronizado con Calendaria:")} nuevo ajuste ${B("Sincronizar clima con Calendaria")} (activado por defecto) que envía el clima diario (<code>clear</code>, <code>drizzle</code>, <code>rain</code>, <code>thunderstorm</code> o <code>fog</code>) a <code>CALENDARIA.api.setWeather()</code>.`,
-        `${B("Corrección y pruebas:")} corregida la detección de modo <em>Picadora</em> en la tarjeta de exposición a enfermedades (<code>scripts/diseases.mjs</code>) y ampliadas las pruebas de calendario y enfermedades.`
-      ])],
-      [tag("1.50.46", "rare"), UL([
-        `${B("Pulido general y pruebas:")} corregido el término oficial SRD <em>Cansancio febril</em> en <code>lang/es.json</code> y actualizadas las 8 baterías de pruebas que aún comprobaban cifras anteriores a <code>v1.50</code> (20 remedios, 515 objetos en compendio, +2 a las CD, fases del mal de los temblores, dengue en estirges e incendio sin calima duplicada).`
-      ])],
-      [tag("1.50.45", "rare"), UL([
-        `${B("Escucha opcional de Calendaria:")} nuevo ajuste ${B("Sincronizar día cuando cambia Calendaria")} (apagado por defecto) que escucha <code>calendaria.dayChange</code> e ignora los cambios iniciados por ${btn("Amanecer")} o ${btn("Corregir el día")}.`,
-        `${B("Diagnóstico y pruebas:")} nueva fila de aviso si <em>Advance time on rest</em> está activo en Calendaria, pruebas unitarias en <code>tests/calendar-calendaria.test.mjs</code> y <code>README.md</code> actualizado a <code>v1.50</code>.`
-      ])],
-      [tag("1.50.44", "rare"), UL([
-        `${B("Sincronización a hora fija de amanecer:")} nuevos ajustes ${B("Ajustar el reloj a la hora de amanecer")} (activado por defecto) y ${B("Hora de amanecer")} (<code>0</code>–<code>23</code>, por defecto <code>06:00</code>). Al pulsar ${btn("Amanecer")}, el reloj de ${B("Calendaria")} o <code>dnd5e</code> avanza justo hasta esa hora sin retroceder ni saltar días.`
-      ])],
-      [tag("1.50.43", "rare"), UL([
-        `${B("Pulido de integración con Calendaria:")} el editor ${btn("Corregir el día")} muestra ahora el nombre del calendario activo junto a la casilla opcional; ${btn("Amanecer")} y el editor protegen <code>game.time.advance(...)</code> frente a errores de ganchos externos para no desincronizar la Maldición de la Muerte; y el manual documenta la compatibilidad en <em>Antes de empezar</em>.`
-      ])],
-      [tag("1.50.42", "rare"), UL([
-        `${B("Seguridad contra doble avance con Calendaria (v1.4.14):")} el descanso largo grupal del botón ${btn("Amanecer")} ahora envía <code>advanceTime: false</code> en cada personaje para evitar que Calendaria adelante el reloj varias veces seguidas si tienes activada su opción <em>Advance time on rest</em>.`
-      ])],
-      [tag("1.50.41", "rare"), UL([
-        `${B("Compatibilidad directa con Calendaria:")} el botón ${btn("Amanecer")} y el editor de días avanzan el calendario automáticamente (<code>game.time.advance(86400)</code>) incluso si el calendario propio de <code>dnd5e</code> está desactivado, evitando desincronizar el contador de días de la expedición.`,
-        `${B("Diagnóstico")} ahora muestra qué calendario está activo (<em>Calendaria</em>, <em>dnd5e</em> o ambos).`
-      ])],
-      [tag("1.50.31–1.50.40", "rare"), UL([
-        `${B("Enfermedades por fases (20/20):")} las tres enfermedades clásicas del libro se integran al sistema de cuatro fases, se añaden once enfermedades nuevas de la selva, aumentan las CD en +2 y el cansancio que da cada una se queda hasta que se cura.`,
-        `${B("Remedios y ecosistema:")} veinte remedios herbales sincronizados con ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")}, botín y alijos; integración completa con la Clínica de ${B("Heridas Graves")} (selector de fase 1 a 4 y corrección al limpiar incubaciones).`,
-        `${B("Clima vivo y tarjetas:")} cuarenta y cuatro eventos climáticos conectados a las veinte enfermedades con tarjeta automática de exposición al cenar y comprobaciones en vivo en ${B("Diagnóstico")}.`,
-        `${B("Manual actualizado:")} nuevas páginas completas para las veinte enfermedades y sus remedios, así como el catálogo de veintidós objetos de expedición.`
-      ])],
-      [tag("1.23.2", "rare"), UL([
-        `${B("Pulido 371/371:")} corregido <code>[object Object]</code> en sustitutos de 3 pociones de <em>Medica Plantarum</em> y completadas las tarjetas de los 6 extras de <em>Hamund</em>.`
-      ])],
-      [tag("1.23.1", "rare"), UL([
-        `${B("Herramientas al nivel de Xanathar:")} componentes, sinergias, fabricación y tablas de Actividades/CD en <em>Suministros de alquimista</em> y <em>Útiles de herborista</em>.`
-      ])],
-      [tag("1.23.0", "rare"), UL([
-        `${B("Tarjetas profesionales en los 371 objetos:")} formato visual unificado con <em>Armas y Armaduras Ampliadas</em> (insignias, rareza, bioma, cargas, CD, cajas de regla y pie de fuente).`
-      ])],
-      [tag("1.22.11", "rare"), UL([
-        `${B("Herramientas ampliadas:")} <em>Útiles de herborista</em> y <em>Suministros de alquimista</em> ahora incluyen contenido, usos oficiales de 5e e integración completa con el módulo.`
-      ])],
-      [tag("1.22.10", "rare"), UL([
-        `${B("Descripciones completas de Medica Plantarum:")} las 41 pociones incluyen uso, tipo de receta, herramienta y sustitutos; los 99 ingredientes incluyen cómo recolectarlos.`
-      ])],
-      [tag("1.22.9", "rare"), UL([
-        `${B("Uso en ingredientes de Medica Plantarum:")} cada ingrediente muestra ahora en qué pociones se utiliza (o su función como reactivo elemental).`
-      ])],
-      [tag("1.22.8", "rare"), UL([
-        `${B("Carpetas de Medica Plantarum:")} los 99 ingredientes ahora se reparten en sus 10 biomas reales; ninguna de las 22 carpetas queda vacía.`
-      ])],
-      [tag("1.22.7", "rare"), UL([
-        `${B("Pulido Foundry v14:")} migrados los efectos de adicción en <code>hamund.mjs</code> a <code>aeChange()</code>.`
-      ])],
-      [tag("1.22.6", "rare"), UL([
-        `${B("Corrección de arranque (<code>main.mjs</code>):")} corregida la importación de <code>MedicaPlantarum</code> y <code>loc</code> para restaurar el <em>Adventure Tracker</em>, el compendio de 371 objetos y la conexión con <em>Heridas Graves</em>.`
-      ])],
-      [tag("1.22.5", "rare"), UL([
-        `${B("Log de compendio:")} confirmación en consola al sincronizar los 371 objetos y 22 carpetas del compendio.`
-      ])],
-      [tag("1.22.4", "rare"), UL([
-        `${B("Puente de catálogo para Armas Ampliadas:")} expone las 360 hierbas, ingredientes, remedios y pociones de Chult al Generador de Botín y a las Tiendas.`
-      ])],
-      [tag("1.22.3", "rare"), UL([
-        `${B("Deformulación y limpieza de iconos:")} deformulación de pociones con <em>Suministros de alquimista</em>, filtros rápidos en Medica Plantarum y sustitución de iconos <code>.webp</code> por SVG nativos.`
-      ])],
-      [tag("1.22.2", "rare"), UL([
-        `${B("Compatibilidad v14 / dnd5e 6.1.1 / Midi-QOL / AC5e:")} migrados los Active Effects de Medica Plantarum a <code>aeChange()</code>, velocidades v14 e inventario de 13 tipos de daño.`
-      ])],
-      [tag("1.22.0–1.22.1", "rare"), UL([
-        `${B("Medica Plantarum integrada:")} 99 ingredientes botánicos en 10 biomas, 41 fórmulas de pociones, cuaderno de aprendizaje, sustituciones y pestaña propia en el Herbolario.`
-      ])],
-      [tag("1.21.4–1.21.6", "rare"), UL([
-        `${B("Interruptor independiente de Picadora y UI:")} selector propio del Herbolario (Automático / Activada / Desactivada), arreglo de pestañas <code>ApplicationV2</code>, ventana opaca y coste dinámico de hierbas.`
-      ])],
-      [tag("1.21.3", "rare"), UL([
-        `${B("Picadora de carne en Herbolario:")} añade <code>+2</code> a toxicidad, recolección dirigida (CD 27) y salvaciones de adicción/envenenamiento de Medicina Herbal, sincronizado con Heridas Graves.`
-      ])],
-      [tag("1.21.2", "rare"), UL([
-        `${B("Forrajeo silvestre de Medicina Herbal:")} las 9 especies botánicas naturales pueden encontrarse ahora al forrajear en su bioma con 18+, manteniendo los 25 preparados alquímicos en la pestaña ${B("Boticario")}.`
-      ])],
-      [tag("1.21.1", "rare"), UL([
-        `${B("Toxicidad y adicciones de Medicina Herbal:")} las sustancias ingeridas comparten toxicidad de Hamund, adicción automática y recuperación en descanso largo para <em>Hoja de desollador</em> y <em>Lágrimas de amapola</em>, envenenamiento en <em>Estíptico</em>/<em>Brebaje hobgoblin</em> y <code>+1</code> cansancio al caducar.`
-      ])],
-      [tag("1.21.0", "rare"), UL([
-        `${B("Medicina Herbal integrada con Hamund:")} añadidos el ${B("Códice de Medicina Herbal")}, la dote ${B("Boticario")}, ${B("Hierbas medicinales")} y los 34 objetos herbales al compendio (229 objetos) y a la nueva pestaña ${B("Boticario")} (lotes ×2, −50 % con Códice, CD de Boticario, cataplasmas, Antiplaga y 17 Active Effects).`
-      ])],
-      [tag("1.20.7", "rare"), UL([
-        `${B("Notas de actualización y documentación:")} completadas las notas susurradas al DJ para toda la serie <code>1.20.1–1.20.7</code> y actualizada la guía del Herbolario en el README.`
-      ])],
-      [tag("1.20.6", "rare"), UL([
-        `${B("Puente de toxicidad y API:")} añadido <code>herbStatus(actor)</code> en la API de Hamund para integración con Heridas Graves y documentado <code>ExpedicionChult.openHerbalism()</code> en la página de macros.`
-      ])],
-      [tag("1.20.5", "rare"), UL([
-        `${B("Campamento, HUD y permisos:")} botón ${B("Herbolario de Hamund")} en Campamento, insignia verde de hierba activa en el HUD de Chult (clic directo), Mercader Harry/Mona/Dar solo para el DM y limpieza automática al caducar o borrarse el ActiveEffect.`
-      ])],
-      [tag("1.20.4", "rare"), UL([
-        `${B("Pulido de ficha y ventana:")} toxicidad al usar hierbas desde la hoja, cargas máximas en el compendio, iconos botánicos en todas las pestañas y botón para limpiar la hierba activa.`
-      ])],
-      [tag("1.20.3", "rare"), UL([
-        `${B("Active Effects automáticos de Hamund:")} más de 35 hierbas aplican sus efectos directos en la ficha (CA, movimiento, sentidos, resistencias, inmunidades, iniciativa y ventaja/desventaja) con compatibilidad total con Midi-QOL, AC5e y Nik's.`
-      ])],
-      [tag("1.20.2", "rare"), UL([
-        `${B("Pulido de Herbolario y Diagnóstico:")} Diagnóstico comprueba los 192 objetos completos del compendio, apilado automático de hierbas sin cargas en el inventario y actividades de salvación ampliadas.`
-      ])],
-      [tag("1.20.1", "rare"), UL([
-        `${B("Herbolario de Hamund al completo:")} textos íntegros traducidos en las 168 hierbas, los 6 extras y el trasfondo, iconos botánicos diferenciados, actividades de salvación/daño en dnd5e y nueva pestaña ${B("Mercader Harry")} en la ventana.`
-      ])],
-      [tag("1.20.0", "rare"), UL([
-        `${B("Expansión Hamund's Herbalism Handbook:")} 168 hierbas en 8 biomas, forrajeo automático (16+ común, 21+ rara), ventana ${B("Herbolario de Hamund")} (recolección dirigida CD 25, uso con toxicidad opcional, tinturas y catálogo A–Z), dotes, conjuros, trasfondo y hierbas en alijos/botín.`
-      ])],
-      [tag("1.19.3", "rare"), UL([
-        `${B("Aviso de actualizaciones:")} tarjeta susurrada al DJ en el chat al actualizar de versión con el resumen de novedades, además de este historial al día.`
-      ])],
-      [tag("1.19.2", "rare"), UL([
-        `${B("Manual actualizado:")} documentada la sincronización del modo <em>Picadora de carne</em> con <em>Heridas Graves</em> y <em>Armas Ampliadas</em>, el uso de <em>Hierbas medicinales</em> en la Clínica y el acceso directo de heridas en <em>Necesidades</em>.`
-      ])],
-      [tag("1.19.1", "rare"), UL([
-        `${B("Sinergia ampliada con Heridas Graves:")} desglose de heridos por personaje en el tooltip de <em>Atender heridos</em> y despliegue automático en <em>El grupo</em> con insignia roja para abrir la Clínica sobre el paciente.`
-      ])],
-      [tag("1.19.0", "rare"), UL([
-        `${B("Reglas exportables:")} botones ${B("Exportar")} e ${B("Importar")} JSON en Reglas y edición directa de los nuevos modificadores del clima.`,
-        `${B("Brújula y HUD:")} botón rápido para deshacer el último hexágono en la brújula e indicadores en el HUD para armadura en calor y pólvora mojada.`
-      ])],
-      [tag("1.18.0", "rare"), UL([
-        `${B("Clima táctico y armadura en calor:")} armadura pesada en calor y media/pesada en calor extremo (+2 CD y salvación aunque beban), cielo despejado (−2 orientación), lluvia ligera (−2 cazar), lluvia intensa (+2 orientación), niebla (+2 cazar) y pólvora mojada con Armas Ampliadas.`,
-        `${B("Flash Token Bar ampliado:")} soporte también en Orientación (modo jugador) y ajuste opcional para envío automático en salvaciones.`,
-        `${B("Guardias en un clic:")} botón ${B("Auto-asignar")} en Campamento para repartir los 3 turnos de guardia equilibradamente.`
-      ])],
-      [tag("1.17.16", "rare"), UL([
-        `${B("Pulido de Flash Token Bar:")} protección contra peticiones o registros duplicados, aviso cuando no hay tiradas pendientes y pruebas de compatibilidad.`
-      ])],
-      [tag("1.17.15", "rare"), UL([
-        `${B("Flash Token Bar en Campamento y Marcha:")} botón ${B("Pedir con Flash")} también en Campamento y Marcha de hoy para pedir pruebas de habilidad y calcular automáticamente lo conseguido.`
-      ])],
-      [tag("1.17.14", "rare"), UL([
-        `${B("Flash Token Bar 5e:")} botón ${B("Pedir con Flash")} en las tarjetas de salvación para enviar las tiradas a los jugadores y registrar los resultados automáticamente al completarse.`
-      ])],
-      [tag("1.17.13", "rare"), UL([
-        `${B("Pulido general:")} desplazamiento preservado también en Reglas y Diagnóstico, y auditoría completa de scripts y claves i18n sin errores.`
-      ])],
-      [tag("1.17.12", "rare"), UL([
-        `${B("Armas Ampliadas y encuentros:")} detección en Diagnóstico, botón de botín de ${B("Armas Ampliadas")} en encuentros con tesoro, etiqueta de categoría y amenaza en tarjetas de encuentro y subtablas sin enlaces duplicados.`
-      ])],
-      [tag("1.17.11", "rare"), UL([
-        `${B("Campamento y Marcha ordenados y sin salto de scroll:")} preservado el desplazamiento al elegir actividades, guardias o roles, y organizada la ventana de Campamento en secciones claras con cabeceras de columna.`
-      ])],
-      [tag("1.17.10", "rare"), UL([
-        `${B("Necesidades en Campamento:")} muestra cuánta agua, comida, pienso, ungüento e incienso necesita el grupo hoy frente a lo disponible, y corrige el aviso de agua hervida cuando se elige ${B("Montar campamento")}.`
-      ])],
-      [tag("1.17.9", "rare"), UL([
-        `${B("HUD profesional:")} suministros en cápsulas compactas con estado de pienso y alerta de repelente incluso en <code>0</code>, barra diferenciada para las CD del DM y clic en los retratos del HUD para abrir la hoja.`
-      ])],
-      [tag("1.17.8", "rare"), UL([
-        `${B("PNJ preparados por defecto:")} los PNJ (no bestias) ya no piden comida, agua ni ungüento repelente y son inmunes a enfermedades, cansancio y calor; el DJ puede activarles cualquier necesidad desde ${B("El grupo")} cuando quiera. Las bestias conservan comida (pienso) y agua.`,
-        `${B("Buscar pienso (marcha y campamento):")} nueva actividad de Supervivencia (CD de forrajeo) que suma <code>2d6 + SAB</code> lb de pienso a la reserva del grupo.`
-      ])],
-      [tag("1.17.7", "rare"), UL([
-        `${B("Compatibilidad Midi / AC5e / Nik's / DnD5e 6.1:")} enfermedades y efectos usan <code>type</code> de Foundry v14 y <code>movement.speeds.walk</code> de DnD5e 6, e <code>initCompat()</code> engancha <code>preRollAttackV2</code> y <code>postBuild*RollConfig</code>.`
-      ])],
-      [tag("1.17.6", "rare"), UL([
-        `${B("Foundry v14 al día:")} los efectos de ambrosía y desgaste de constructos usan <code>type</code> nativo de v14 y <code>VERSION</code> queda sincronizada con <code>module.json</code>.`
-      ])],
-      [tag("1.17.5", "rare"), UL([
-        `${B("Encuentros y DnD5e 6.x:")} corregido el error <code>gmOnly is not defined</code> en <code>runCheck()</code> al lanzar encuentros de viaje y actualizadas las rutas de bonificadores en orientación (<code>roll.bonus</code> / <code>rolls.ability.*</code>).`
-      ])],
-      [tag("1.17.4", "rare"), UL([
-        `${B("Historial al día:")} este manual y el README del módulo nombran la versión actual (el README seguía pidiendo descomprimir la 1.14.1).`
-      ])],
-      [tag("1.17.3", "rare"), UL([
-        `${B("Iconos nuevos:")} poción del Vigía (normal), Reconstituyente (menor), sales de rehidratación, polvos secantes y tónico de jengibre.`
-      ])],
-      [tag("1.17.2", "rare"), UL([
-        `${B("Tablas oficiales y subtablas:")} el generador resuelve los <code>@embed</code> de las tablas de <em>Tomb of Annihilation</em> (detectando alijos y exploración en ríos, costa, montañas, ruinas y páramo), y la tarjeta del DM tira automáticamente en español las subtablas de <em>Exploradores</em>, <em>Exploradores muertos</em>, <em>Estatua de Ubtao</em>, <em>Plantas raras</em> y <em>Botín</em>.`,
-        `${B("Alijos y Heridas Graves:")} añadidos torniquete, férula y variantes superiores en Picadora de carne (<code>TABLES_VERSION = 4</code>).`
-      ])],
-      [tag("1.17.1", "rare"), UL([
-        `${B("Detalles:")} la tarjeta de la mañana dice de dónde sale la ventaja, el diario apunta el tratamiento perdido por no descansar y los remedios van en su propio grupo en ${B("Preparar pociones")}.`
-      ])],
-      [tag("1.17.0"), UL([
-        `${B("Cuidados más claros:")} el tratamiento de la clínica caduca al amanecer si no hay descanso largo, y el DJ tiene ${B("Cuidados de los enfermos")} en Herramientas para corregir fase, tratamiento y remedio.`
-      ])],
-      [tag("1.16.0"), UL([
-        `${B("Remedios para todas las enfermedades:")} también para el mal de los temblores, las sanguijuelas y la fiebre de la bruma azul. Sin Heridas Graves se preparan en el campamento con ${B("Preparar pociones")}.`
-      ])],
-      [tag("1.15.1"), UL([
-        `${B("Remedios más a mano:")} en el compendio de objetos y en el Botiquín del explorador de los alijos; se pueden dar a otro (objetivo o ${B("Dar remedio")} en la clínica). El HUD marca en verde la enfermedad tratada o con remedio.`
-      ])],
-      [tag("1.15.0"), UL([
-        `${B("Enfermedades en la clínica de Heridas Graves:")} pestaña Enfermedades, tratar a cada enfermo con Medicina (ventaja en su salvación; por 10 o más, baja una fase), remedios de la selva con +1d4 y el historial del paciente.`
-      ])],
-      [tag("1.14.1"), UL([
-        `${B("Enfermedades más completas:")} actividad ${B("Cuidar enfermos")}, curas con magia desde una tarjeta del DJ, sin PG en el descanso largo cuando toca, la tarjeta de la mañana con la fase a la que pasa cada uno, el botón ${B("Exponer")} que se marca al usarlo y el paludismo en incubación visible para el DJ.`
-      ])],
-      [tag("1.14.0"), UL([
-        `${B("Enfermedades de la selva:")} paludismo, disentería, pie de pantano, podredumbre fúngica, viruela de mosca y ceguera de la jungla, por fases (inspiradas en Pathfinder 2e), con incubación y recaída del paludismo, contagios del propio viaje y botón ${B("Exponer")} en los encuentros.`
-      ])],
-      [tag("1.13.1"), UL([
-        `${B("Pociones desde la hoja:")} se pueden usar desde el inventario o un HUD y se beben igual que con los botones de Marcha y Campamento; si no es momento (de noche o sin expedición), avisa y no se gasta.`,
-        `${B("Duración por turno:")} lo bebido en marcha dura hasta acampar y lo bebido en el campamento cubre campamento y guardia (antes duraba hasta el amanecer y una Poción del vigía de día valía también para la guardia).`,
-        `${B("Poción del vigía normal y superior:")} anulan también el −5 de la noche en la guardia, como dice su descripción.`,
-        `${B("Compendio de objetos:")} el paquete trae su base de datos, y el ${B("Paquete de explorador")} ya no se confunde con una poción.`
-      ])],
-      [tag("1.13.0"), UL([
-        `${B("Generador de encuentros con filtro:")} nuevo botón en la cabecera del panel (disponible incluso antes de empezar el día) para filtrar por ${B("Batalla")}, ${B("Alijo")} o ${B("Social / Peligro")}, escoger un encuentro concreto o aleatorio, abrir alijos directos y lanzar encuentros de prueba o adicionales.`
-      ])],
-      [tag("1.12.1"), UL([
-        `${B("Sinergia con Heridas Graves:")} la actividad ${B("Atender heridos")} muestra cuántas heridas activas tiene el grupo y abre la clínica enfocada en el primer compañero herido.`
-      ])],
-      [tag("1.12.0"), UL([
-        `${B("Guardias vacías:")} aviso visual en Campamento si falta algún turno de guardia por cubrir.`,
-        `${B("Vigilancia en Marcha:")} la cabecera muestra el umbral de encuentros actual y la Percepción pasiva del mejor vigía.`,
-        `${B("Alquimia tier 2 (modular):")} quienes tengan útiles de herborista o alquimista y 2 hierbas medicinales pueden destilar pociones Normales (CD 15).`,
-        `${B("README y pruebas:")} documentación externa al día y suite de pruebas automáticas en <code>tests/run-tests.mjs</code>.`
-      ])],
-      [tag("1.11.0"), UL([
-        `${B("Manuales renovados:")} diseño editorial unificado en todo el manual integrado y en las 22 páginas del diario de reglas.`,
-        `${B("Vista previa de orientación (modular):")} muestra bajo el orientador la CD estimada, el cartógrafo, tormenta y ventaja por hexágono revisitado.`,
-        `${B("Alquimia de campamento (modular):")} nueva actividad ${B("Destilar poción menor")} (CD 12, ventaja con hierbas medicinales).`,
-        `${B("Diagnóstico de objetos:")} comprueba y repara las 9 pociones de expedición en su compendio.`,
-        `${B("Correcciones:")} arreglada la importación de necesidades en Campamento y mostrado el bono de Poción del explorador en tarjetas de orientación.`
-      ])],
-      [tag("1.10.0"), UL([
-        `${B("Pociones de expedición (8 h / turno):")} 9 pociones en 3 tiers (Explorador, Vigía y Reconstituyente) en su propio compendio, alijos y botones rápidos.`,
-        `${B("Cartógrafo mejorado:")} escala con pericia en Supervivencia y útiles de cartógrafo (−1 extra) y da ventaja en hexágonos ya visitados.`,
-        `${B("Conjuros de viaje y campamento:")} Pasar sin rastro, Pequeña choza de Leomund y Alarma; aviso de comida fresca sobrante.`
-      ])],
-      [tag("1.9.0"), UL([
-        `${B("Marcha de hoy:")} tiradas de recolección durante el viaje, botón para ausentes y resumen previo al acampar.`,
-        `${B("Ayuda modular:")} rol único Ayuda con 4 modos de dado escalable (<code>1d4</code>–<code>1d10</code>), Potenciar característica y aviso sin vigías.`
-      ])],
-      [tag("1.8.0–1.8.2"), UL([
-        `${B("Dotes de campamento:")} Chef, Ambrosía y Mantenimiento de constructos.`,
-        `${B("Ecosistema:")} hook <code>expedicion-chult.cacheOpened</code> y cola segura de compendios (<code>pack-lock</code>).`
-      ])]
+      `${B("Armería y Botica Ampliadas:")} pone las hierbas, los ingredientes y las pociones en su Generador de Botín y en sus Tiendas (<em>Herbolario y Boticario</em> y <em>Mercader de Chult</em>).`
     ])
   )],
 
@@ -931,7 +763,9 @@ export const MANUAL_PAGES = Object.freeze([
       "ExpedicionChult.open();                 // panel del DJ",
       "ExpedicionChult.openMarch();            // ventana «Marcha de hoy»",
       "ExpedicionChult.openCamp();             // ventana de campamento",
-      "ExpedicionChult.openHerbalism();        // ventana de Herbolario de Hamund",
+      "ExpedicionChult.openHerbalism();        // Herbolario (el de Armería y Botica, si está activa)",
+      "ExpedicionChult.openAt(\"journey\");     // panel en una pestaña: day, plan, supplies, party, journey, tools, log",
+      "ExpedicionChult.openRules();            // reglas de la expedición",
       "await ExpedicionChult.startDay();       // y endTravel(), resolveCamp(), dawn()",
       "ExpedicionChult.reserve();              // estado de la reserva del grupo",
       "await ExpedicionChult.changeReserve({ water: 5 });",
@@ -943,6 +777,11 @@ export const MANUAL_PAGES = Object.freeze([
       "await ExpedicionChult.diagnostics();    // lista de comprobaciones",
       "await ExpedicionChult.undoStep();       // deshace el último hexágono",
       "await ExpedicionChult.summary();        // tarjeta y página de resumen",
+      "await ExpedicionChult.chronicle();      // crónica: lo que pasó desde la última vez",
+      "ExpedicionChult.journey();              // guía, ánimo, campamentos y marcas",
+      "ExpedicionChult.season();               // temporada de hoy",
+      "await ExpedicionChult.applyCombatWeather();  // clima de hoy en la escena; clearCombatWeather() lo quita",
+      "await ExpedicionChult.runTestDay();     // simula un día sin tocar la partida",
       "ExpedicionChult.diseaseKeys();          // lista de las 20 enfermedades",
       "await ExpedicionChult.applyDisease(actor, 'malaria', { stage: 1, incubate: true });",
       "await ExpedicionChult.cureDisease(actor, 'malaria');",
@@ -950,7 +789,20 @@ export const MANUAL_PAGES = Object.freeze([
     ].join("\n"))
     + CALLOUT("tip", "fa-solid fa-plug", "Hooks disponibles", UL([
       "<code>expedicion-chult.state</code>: al cambiar el estado del día.",
-      "<code>expedicion-chult.encounter</code>, <code>.openMarch</code>, <code>.openCamp</code>, <code>.campResolved</code>, <code>.newDay</code>, <code>.dayChanged</code>, <code>.longRest</code>, <code>.arrived</code>, <code>.cacheOpened</code>."
+      "<code>expedicion-chult.encounter</code>, <code>.openMarch</code>, <code>.openCamp</code>, <code>.campResolved</code>, <code>.newDay</code>, <code>.dayChanged</code>, <code>.longRest</code>, <code>.arrived</code>, <code>.cacheOpened</code>, <code>.campCache</code>, <code>.disease</code>, <code>.saveResolved</code>.",
+      "<code>expedicion-chult.journeyChanged</code>: cambia el guía, el ánimo, un campamento o una marca. <code>.places</code>: un lugar descubierto. <code>.deed</code>: un momento para la crónica. <code>.cardAction</code>: un botón de una tarjeta."
     ]))
   )]
 ]);
+
+/**
+ * «Historial de actualizaciones», con las notas que recibe el DJ al actualizar: así no hay que escribirlo dos veces.
+ * @param {Record<string, string[]>} notes  De la versión más nueva a la más antigua.
+ */
+export function changelogPage(notes, { limit = 40 } = {}) {
+  const list = Object.entries(notes).slice(0, limit);
+  return PAGE(
+    HERO("fa-solid fa-clock-rotate-left", "Historial de actualizaciones", "Lo que cambió en cada versión, de la más nueva a la más antigua. El historial completo está en el archivo CHANGELOG.md del módulo.", [`Versión ${list[0]?.[0] ?? ""}`])
+    + T(["Versión", "Novedades"], list.map(([v, items]) => [tag(v), UL(items)]))
+  );
+}

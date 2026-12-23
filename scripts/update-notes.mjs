@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.53.1": [
+    "<strong>Manual al día:</strong> página nueva del HUD, tabla con todas las actividades del campamento, las 18 pociones, y las hierbas sin identificar. Los ajustes, las herramientas y los demás módulos están repasados uno a uno.",
+    "<strong>Corregido en el manual:</strong> las CD de las enfermedades (había dos tablas distintas), cuándo hay ventaja por terreno conocido, y el desgaste de los constructos, que salía como si fuera el cansancio.",
+    "<strong>Reglas de viaje:</strong> el journal distingue las CD de la aventura de las del módulo.",
+    "El historial de versiones del manual ya se actualiza solo."
+  ],
   "1.53.0": [
     "<strong>Ir sin guía ahora pesa:</strong> orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día. No cuenta donde ya habían estado. «Sin guía» es una opción más al elegir, y las cifras se cambian en las reglas.",
     "<strong>Hierbas del forrajeo en el Herbolario de Armería y Botica:</strong> llegaban con una marca que ese módulo no leía, y no se podían identificar. Ahora llegan sin identificar y se identifican allí. Las que ya tenían se pasan solas al abrir el mundo.",

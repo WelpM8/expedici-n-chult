@@ -6,7 +6,8 @@
  * texto); si no coincide, se rehace. Los ids son fijos, así que los enlaces al compendio no se rompen.
  */
 import { MODULE_ID } from "./constants.mjs";
-import { MANUAL_NAME, MANUAL_PAGES } from "./data/manual-pages.mjs";
+import { MANUAL_NAME, MANUAL_PAGES, changelogPage } from "./data/manual-pages.mjs";
+import { UPDATE_NOTES } from "./update-notes.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
 
@@ -25,9 +26,12 @@ const pageId = (key) => `expMan${key}`.padEnd(16, "0").slice(0, 16);
 
 /** Los dos documentos del compendio: el manual y el journal de reglas. */
 export function manualDocs({ rules }) {
+  // El historial, antes de «Para macros», sale de las notas de actualización.
+  const list = [...MANUAL_PAGES];
+  list.splice(-1, 0, ["changelog", "Historial de actualizaciones", changelogPage(UPDATE_NOTES)]);
   const manual = {
     _id: MANUAL_ID, name: MANUAL_NAME, img: "icons/sundries/books/book-worn-brown-grey.webp",
-    pages: MANUAL_PAGES.map(([key, name, html], i) => ({
+    pages: list.map(([key, name, html], i) => ({
       _id: pageId(key), name, type: "text", sort: (i + 1) * 100000, title: { show: true, level: 1 }, text: { format: 1, content: html }
     })),
     flags: { [MODULE_ID]: { manual: true } }, ownership: { default: 2 }

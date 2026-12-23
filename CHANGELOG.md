@@ -1,3 +1,11 @@
+## 1.53.1
+- **Manual** (`data/manual-pages.mjs`): página `hud`, tabla de actividades en `camp`, 6 tipos de poción, hierbas sin identificar, ajustes y reglas completos, diagnóstico y herramientas. Fuera la tabla vieja de enfermedades de `saves` (tenía otras CD).
+- **Historial del manual**: `changelogPage` lo genera de `UPDATE_NOTES` (las 40 últimas versiones).
+- **Journal de reglas**: las CD de enfermedad de la aventura se quedan, con las del módulo al lado; panel, HUD y otros módulos al día.
+- **README** reescrito donde se había quedado atrás.
+- **Prueba nueva** `manual-facts`: las cifras, las CD, los ajustes y las actividades del manual se comparan con los datos.
+- Diagnóstico: el rótulo del clima decía 44 sucesos; son 72.
+
 ## 1.53.0
 - **Sin guía** (`extras.noGuide`, `mods.noGuide*`, `noGuideEncounter`): `noGuidePenalty` entra como una fuente más en `guideParts`/`guideNumber`. No cuenta en terreno conocido ni con un PNJ en el ajuste `guides`. Opción en el cuadro de elegir guía, el Panel y el HUD.
 - **Hierbas:** `giveShared` (`compat.mjs`) entrega con las funciones del Herbolario de Armas Ampliadas cuando está activo, para que lleven su marca. `herb-adopt.mjs` pasa las de antes al arrancar. `herbsArriveUnknown` decide si las tarjetas dicen el nombre. Sin identificar no cuentan para cocer, cataplasmas ni usarse.

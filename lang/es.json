@@ -2461,7 +2461,7 @@
         "warn": "Solo {n}/{total} objetos encontrados. Pulsa arreglar para resincronizar."
       },
       "weatherEvents": {
-        "label": "Sucesos climáticos (44)",
+        "label": "Sucesos climáticos (72)",
         "ok": "{n}/{total} climas con nombre, lectura y efecto cargados.",
         "warn": "Faltan textos en {missing} climas ({n}/{total} completos)."
       },
