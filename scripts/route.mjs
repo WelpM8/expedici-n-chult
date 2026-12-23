@@ -146,6 +146,7 @@ export async function announcePlaces(key) {
   await postCard(card({ icon: "fa-solid fa-map-location-dot", kind: "place", title: loc("Route.PlaceTitle"), subtitle: key,
     body: `<p>${links}</p><p class="exp-hint">${esc(loc("Route.PlaceHint"))}</p>` }), { gmOnly: true, flags: { kind: "place" } });
   await updateState({ placesSeen: [...seen, ...fresh.map(p => p.id)] });
+  Hooks.callAll(`${MODULE_ID}.places`, fresh);
   return fresh;
 }
 

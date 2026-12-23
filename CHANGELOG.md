@@ -1,3 +1,12 @@
+## 1.52.0
+- **Favores** (`guide-favors.mjs`): uno por guía, con su momento (`favor.when`) y su descanso (`favor.rest`; un día menos con lealtad 10, uno más en la picadora de carne). El DJ los usa (HUD, Panel) o los concede desde la tarjeta que pide un jugador (`exp-guide-favor`).
+- **Vínculo** (`guide-bond.mjs`, `journey.bonds`): lealtad, gestos del día (`daySigns`, `gestureOf`), pasos de la meta y legado, por guía y sin perderse al despedirlo. Con lealtad 10 no cuenta `flaw`.
+- **Legados**: los campos `legacy` de cada meta cumplida cuentan siempre en las CD, vigías, encuentros, refugio, fuego y hierbas, con su nombre en el desglose.
+- **Datos de los guías**: `flaw`, `favor`, `legacy`, `likes`, `dislikes`, `places`; `secretNight` pasa a `flaw.greaterNight`.
+- **Ventanas** (`apps/guide-view.mjs`): elegir con lista y ficha, sección del Panel, ficha para jugadores. HUD: franja del guía, ánimo sobre el grupo, fichas de lugar junto a la zona y temporada junto a los efectos del clima.
+- **Voces**: 8 frases más por guía; las de días claros, lluvia y acampar alternan entre dos.
+- Regla `extras.guideBond` para apagarlo. Los encuentros evitados se apuntan (`avoided`).
+
 ## 1.51.1
 - **Guías:** tarifa y adelanto propios (`fee`, `advance: [días, po]`), en cinco grupos (`tier`). `askPayment` pide oro por día, días y monto, al contratar y al pagar; lo pactado queda en `journey.prices`.
 - **Lealtad** (`journey.guide.loyalty`): `changeLoyalty` con 1d4, −1d4 o −2d4, tope el Carisma más alto del grupo.

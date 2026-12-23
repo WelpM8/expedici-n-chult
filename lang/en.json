@@ -1825,6 +1825,7 @@
         "mapScars": "Weather marks on the map (burned, flooded, ash…)",
         "weatherEncounters": "Encounters brought by the weather",
         "morale": "Party morale (die on navigation and activities)",
+        "guideBond": "Guides' loyalty, favors, and legacies",
         "namedCamps": "Named camps and improvements"
       },
       "Mg": {
@@ -2307,7 +2308,10 @@
       "clearDiseases": "Cures all active diseases and clears incubating ones across the party (saves a backup).",
       "guideChoose": "Choose who guides the party, or no one.",
       "campFound": "Keep this place under a name: it can be improved and revisited.",
-      "guidePay": "Set the rate, the days, and the amount."
+      "guidePay": "Set the rate, the days, and the amount.",
+      "guideFavor": "Have the guide grant the favor.",
+      "guideAsk": "Ask for it: the DM gets the request in chat.",
+      "guideGoal": "Record that this step was fulfilled (1d4 loyalty)."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -3448,7 +3452,8 @@
         "arrived": "They reached {a}.",
         "founded": "They gave a piece of jungle a name: {a}.",
         "hired": "{a} joined the expedition.",
-        "death": "On day {day}, the jungle kept {a}. Let no one raise a cup without saying the name."
+        "death": "On day {day}, the jungle kept {a}. Let no one raise a cup without saying the name.",
+        "friend": "{a} stopped being a hired hand and became one of their own."
       },
       "End": {
         "high": "And even so, they laughed that night. Tomorrow, more jungle.",
@@ -3463,7 +3468,7 @@
       "Change": "Change guide",
       "Leave": "Dismiss the guide",
       "LeaveAsk": "{name} leaves the expedition. What was paid isn't returned.",
-      "ChooseLead": "A guide helps with DCs, keeps watch in their own way, and talks. They also keep things to themselves: only you see those.",
+      "ChooseLead": "Every guide brings a gift, a drawback, a favor nobody else can grant, and something they want for themselves.",
       "OnlyGM": "For the DM only",
       "HireAdvance": "Pay up front…",
       "HireDaily": "Hire by the day",
@@ -3499,8 +3504,26 @@
           "camp": "Small fire. I'll take the watch nobody wants.",
           "home": "This place smells of us now. That's good. It's also bad.",
           "low": "I've seen cubs with more spirit than you. Eat. Sleep. Tomorrow we hunt.",
-          "scar": "Something happened here not long ago. Look at the trees, not the ground."
-        }
+          "scar": "Something happened here not long ago. Look at the trees, not the ground.",
+          "clear2": "The sun warms the fur. The back. I said the back.",
+          "light2": "Everything smells stronger in the rain. One of you needs soap.",
+          "camp2": "Sleep. If you hear something big out there, it's probably me.",
+          "favor": "Still. Several of them, upwind, and they don't know we're here yet. Do we let them pass?",
+          "loyal": "My grandmother used to say you don't choose your pack. My grandmother was wrong.",
+          "goal1": "It's very high. Say something. Anything. Don't stop talking until we're at the top.",
+          "goal2": "It smells like my mother. Twenty years, and it still smells like my mother.",
+          "legacy": "So now you've seen it. The teeth, the stripes, all of it. And you're still here. Good. Then I'll teach you to really hunt."
+        },
+        "FavorName": "I smelled them already",
+        "Favor": "When an encounter stops you, Azaka knew first: the party chooses to slip around it unseen or to surprise it.",
+        "FavorLoyal": "She also comes back with a kill: 2d6 pounds of food.",
+        "FlawGone": "She climbs with her eyes shut, holding someone's hand: the +2 DC in mountains and hills is gone. She still dislikes falls of more than 60 feet.",
+        "LegacyName": "A tigress's nose",
+        "Legacy": "You learned to read the wind like she does: hunt −2 DC and night watch +1.",
+        "Goal": "The Mask of the Beast",
+        "Goal1": "They reach Firefinger with her",
+        "Goal2": "They recover the Mask of the Beast and give it to her",
+        "Goal3": "They find out what she is, and nobody draws a weapon"
       },
       "eku": {
         "Name": "Eku",
@@ -3522,8 +3545,26 @@
           "camp": "Rest. I have watched over longer sleeps than this night's.",
           "home": "A place with a name is a place that remembers you.",
           "low": "Despair weighs more than water. Leave it here. I'll help you put it down.",
-          "scar": "The land is wounded here. Pass slowly."
-        }
+          "scar": "The land is wounded here. Pass slowly.",
+          "clear2": "The sun isn't punishing you today, it's asking. Answer by walking.",
+          "light2": "I knew these trees when they were an argument between two seeds.",
+          "camp2": "You talk in your sleep. Almost always, about each other.",
+          "favor": "Close your eyes. This weight isn't yours. Give it to me for a while.",
+          "loyal": "I have walked with kings who were worth less. Don't tell the kings.",
+          "goal1": "You listened to the end. Hardly anyone does. Hardly anyone stays afterward.",
+          "goal2": "From up here you can see everything she has stolen. Today she starts giving it back.",
+          "legacy": "You need not call me only Eku any longer. Take this. I did not shed it: I am giving it to you."
+        },
+        "FavorName": "A hand on the brow",
+        "Favor": "The most exhausted member of the party loses one level of exhaustion.",
+        "FavorLoyal": "Everyone who is exhausted loses one level.",
+        "FlawGone": "She no longer scares off game: the quarry understands what it is for. The +2 DC is gone.",
+        "LegacyName": "A feather of every color",
+        "Legacy": "It always points toward clean water: finding water −3 DC.",
+        "Goal": "An end to the hag of Mbala",
+        "Goal1": "They hear what Eku knows about Nanny Pu'pu and decide to help",
+        "Goal2": "They climb to Mbala with her",
+        "Goal3": "Nanny Pu'pu stops raising the dead, forever"
       },
       "faroul": {
         "Name": "Faroul and Gondolo",
@@ -3545,8 +3586,26 @@
           "camp": "\"Have I told you about the triceratops?\" \"Three times.\" \"Well, it's better tonight.\"",
           "home": "\"Home!\" sighs Faroul. \"Who's been sleeping in my spot?\" asks Gondolo.",
           "low": "\"Long faces,\" says Gondolo. \"Nothing a song can't fix.\" \"Or two,\" threatens Faroul.",
-          "scar": "\"It wasn't like this yesterday,\" says Faroul. For once, he's right."
-        }
+          "scar": "\"It wasn't like this yesterday,\" says Faroul. For once, he's right.",
+          "clear2": "\"With this sun you can see all the way to Calimport.\" \"That's a cow.\" \"Then what a distant cow.\"",
+          "light2": "\"Rain rhymes with everything,\" says Gondolo. It doesn't. He spends an hour proving it.",
+          "camp2": "Zongo snores. Faroul snores. Gondolo conducts, with a spoon.",
+          "favor": "\"This way!\" they both shout, pointing in different directions. Zongo picks a third.",
+          "loyal": "\"We've talked it over,\" says Faroul, very seriously. \"You're our best friends.\" \"And our only ones,\" Gondolo clarifies.",
+          "goal1": "\"So this isn't a wine stain?\" \"It's a mountain, Gondolo.\" \"I've spent a year walking around a stain.\"",
+          "goal2": "\"This is the place,\" whispers Faroul. He draws his sword. For once, he doesn't drop it.",
+          "legacy": "\"We're rich!\" \"We owe more than there is.\" \"We're less poor!\" Zongo dances. It's terrible. It's beautiful."
+        },
+        "FavorName": "Trust the map!",
+        "Favor": "Roll 1d6 and let Gondolo decide: 1, going in circles; 2, Zongo eats the groceries; 3, a story that cheers everyone; 4, a shortcut; 5, a cache; 6, treasure!",
+        "FavorLoyal": "They roll two dice and keep the better one.",
+        "FlawGone": "They finally hold the map the right way up: the +2 DC to navigation is gone.",
+        "LegacyName": "A copy of the map, without the stains",
+        "Legacy": "You learned to look where nobody looks: explore −3 DC.",
+        "Goal": "The treasure of Needle's Bones",
+        "Goal1": "They decipher the map with them, and don't laugh (much)",
+        "Goal2": "They reach Needle's Bones",
+        "Goal3": "They get out alive, with something to pay off the debts"
       },
       "hew": {
         "Name": "Hew Hackinstone",
@@ -3568,8 +3627,26 @@
           "camp": "Back to the rock and axe within reach. That's how you sleep.",
           "home": "Now this looks like a place built by someone with a brain.",
           "low": "Sad? I lost an arm and every friend I had. Pass the soup.",
-          "scar": "Loose ground. Mind your feet, it'll give."
-        }
+          "scar": "Loose ground. Mind your feet, it'll give.",
+          "clear2": "That much sky can't be healthy. Somebody ought to put a roof on it.",
+          "light2": "The arm I don't have says it'll stop. Or it won't. It always was a liar.",
+          "camp2": "The one snoring is me. Whoever complains takes my watch.",
+          "favor": "One swig each. If you see my aunt, say hello, and don't marry her.",
+          "loyal": "Bah. You're slow, you're loud, and you can't drink. Don't get yourselves killed, you hear me?",
+          "goal1": "There, I said it. I brought you here with lies. If you leave, I won't blame you. If you stay, I'll dig the latrines.",
+          "goal2": "Smells of sulfur and old debts. Hold on while I tie my boot. Takes longer with one hand.",
+          "legacy": "It's over. And would you look at that, the arm still won't grow back. Come here, you animals. I'll teach you to read stone."
+        },
+        "FavorName": "A swig of Hew's",
+        "Favor": "Until dawn, everyone has advantage on Constitution saves. Don't ask what's in it.",
+        "FavorLoyal": "They also add 1d4 to those saves.",
+        "FlawGone": "He sleeps on his side with a sock in his mouth: no more noise at night.",
+        "LegacyName": "A miner's eye",
+        "Legacy": "You spot the crack before you step on it: navigation −2 DC in mountains and hills, and shelter −2 DC.",
+        "Goal": "The dragon owes him an arm",
+        "Goal1": "He tells them the truth: where he's taking them, and why",
+        "Goal2": "They reach Wyrmheart Mine with him",
+        "Goal3": "Tinder pays, dead or on her knees"
       },
       "musharib": {
         "Name": "Musharib",
@@ -3591,8 +3668,26 @@
           "camp": "Little flame. The night has eyes; no need to give them light.",
           "home": "Good. Even my grandfathers would sleep here.",
           "low": "A sad clan is still a clan. Shoulder to shoulder.",
-          "scar": "The earth is shedding its skin. Don't step where it still hurts."
-        }
+          "scar": "The earth is shedding its skin. Don't step where it still hurts.",
+          "clear2": "Open sky. My people are born with a roof above them. I learned to love this late.",
+          "light2": "Water speaks slowly to stone. It always wins. Learn from it.",
+          "camp2": "Leave one plate extra. Someone will come and sit, even if you don't see them.",
+          "favor": "One stone, one name. One stone, one name. There. Tonight they are the ones who guard us.",
+          "loyal": "I spoke your names by the fire, after those of my grandfathers. I didn't forget a single one.",
+          "goal1": "Here. My father said the door sings if you touch it with your brow. Hush. Hush a moment.",
+          "goal2": "The forge is still warm. They slept in our beds, and the forge is still warm.",
+          "legacy": "My grandfathers can sleep now. Bring your shields closer: today the clan is larger."
+        },
+        "FavorName": "The grandfathers' wall",
+        "Favor": "He raises the camp like a dwarven hall: shelter −10 DC and, tonight, encounters are much rarer (+4).",
+        "FavorLoyal": "Tonight, nothing finds you.",
+        "FlawGone": "He teaches you to hide the flame in a pit: the +2 DC to fire is gone.",
+        "LegacyName": "Clan rune",
+        "Legacy": "He carves it into your shields and your packs: shelter −3 DC and fire −2 DC.",
+        "Goal": "Back to Hrakhamar",
+        "Goal1": "They find the entrance to the forge with him",
+        "Goal2": "They drive out the firenewts, or sneak past them",
+        "Goal3": "They bring out Moradin's Gauntlet"
       },
       "qawasha": {
         "Name": "Qawasha and Kupalué",
@@ -3614,8 +3709,26 @@
           "camp": "No green branches on the fire, please. Some of us know them.",
           "home": "Something has sprouted where we ate! Weed considers it a grandchild.",
           "low": "Even a bent stem turns back to the light. Give it a night.",
-          "scar": "The jungle is healing here. We should help: touch nothing."
-        }
+          "scar": "The jungle is healing here. We should help: touch nothing.",
+          "clear2": "Weed has counted the clouds. He makes it zero. He's proud of himself.",
+          "light2": "If you hear a whistle, that's Weed singing. If you hear two, run.",
+          "camp2": "Weed sleeps standing up. Please don't water him. It happened once.",
+          "favor": "Weed says eat. And the sick ones, open wide. It tastes like dirt because it is dirt.",
+          "loyal": "Weed has given each of you a name. I won't translate them, but they're affectionate.",
+          "goal1": "Listen. Hear nothing? Exactly. There hasn't been silence here in years.",
+          "goal2": "Weed made the sign for \"family\". I only taught it to him to talk about mushrooms.",
+          "legacy": "It will grow crooked, loud, and without asking permission. Just like you. Take it with you."
+        },
+        "FavorName": "The green pantry",
+        "Favor": "Kupalué shares his stores: 1 pound of food per head, and the sick have advantage on their next save against the disease.",
+        "FavorLoyal": "It's 2 pounds per head, and whoever is worst off loses one level of exhaustion.",
+        "FlawGone": "They now lead you around the undead: where there's a threat, encounters no longer come easier.",
+        "LegacyName": "A grandchild of Kupalué",
+        "Legacy": "A pot with a sprout that points at whatever is edible: forage −2 DC and herbs −1 DC.",
+        "Goal": "Giving the land back to the living",
+        "Goal1": "They clear the undead from a place Qawasha points out",
+        "Goal2": "They look after a chwinga, a tree, or an animal in trouble",
+        "Goal3": "They plant something where a grave or a field of the dead used to be"
       },
       "river": {
         "Name": "River Mist and Flask of Wine",
@@ -3637,8 +3750,26 @@
           "camp": "\"One sleeps, one watches,\" says River Mist. \"Guess who sleeps,\" says Flask of Wine.",
           "home": "They sharpen their claws on the gatepost. It's a compliment.",
           "low": "\"Tell us something,\" asks Flask of Wine. \"Anything. I'll trade you a story for a story.\"",
-          "scar": "\"Smells of smoke, mud, and hurry,\" says River Mist. \"In that order.\""
-        }
+          "scar": "\"Smells of smoke, mud, and hurry,\" says River Mist. \"In that order.\"",
+          "clear2": "\"Nap weather,\" says Flask of Wine. \"Work weather,\" says River Mist. They yawn in unison.",
+          "light2": "They share one leaf as an umbrella. It's too small. Neither lets go.",
+          "camp2": "\"There were leftovers.\" \"They were mine.\" \"Were.\"",
+          "favor": "\"Something's buried here,\" says River Mist. \"Whose is it?\" \"Nobody who'll be back this week.\"",
+          "loyal": "\"We like them,\" says Flask of Wine. \"Don't say it out loud,\" says River Mist. He doesn't say it isn't true.",
+          "goal1": "\"There are others who pay us.\" Silence. \"They pay worse.\" \"And they don't make us laugh.\"",
+          "goal2": "\"Have we seen anyone?\" \"No one.\" \"No one with an icy ring?\" \"What odd things you ask.\"",
+          "legacy": "They carve two tails into a piece of bark and hand it over. \"Whoever sees it will know you're with us.\""
+        },
+        "FavorName": "A stash with an owner",
+        "Favor": "They dig up someone else's cache: a day's insect repellent salve for the whole party, 1 incense, 1d6 gallons of water, and 1d6 pounds of food.",
+        "FavorLoyal": "The cache is twice as big.",
+        "FlawGone": "They've handed out a few coins at the docks: when it's you, Merchant Prince Jobal looks the other way.",
+        "LegacyName": "The mark of the two tails",
+        "Legacy": "You can read the smugglers' signs: daytime encounters are rarer (+1), and hunt −1 DC.",
+        "Goal": "No longer working for others",
+        "Goal1": "They admit who they really work for",
+        "Goal2": "Together with the party, they decide to keep quiet about Artus Cimber",
+        "Goal3": "They break with the Zhentarim, with the party at their side"
       },
       "salida": {
         "Name": "Salida",
@@ -3646,7 +3777,7 @@
         "Perk": "She knows trails that aren't on any map: navigation −4 DC in the jungle. She'll fight, carry, or paddle if needed.",
         "Flaw": "She asks a lot of questions about where you're going and why.",
         "Deal": "The most expensive in Port Nyanzaru, and she neither haggles nor sets conditions.",
-        "Secret": "The price is part of the disguise: no one suspects someone who charges like the best. She is a yuan-ti pureblood serving Ras Nsi; her clothes hide the scales, and she lies very well. She carries sending stones in a pouch and reports any expedition heading south in search of Omu. Where the threat is greater, nights with her are worse (encounter −1).",
+        "Secret": "The price is part of the disguise: no one suspects someone who charges like the best. She is a yuan-ti pureblood serving Ras Nsi; her clothes hide the scales, and she lies very well. She carries sending stones in a pouch and reports any expedition heading south in search of Omu. Where the threat is greater, nights with her are worse (encounter −1). At loyalty 10 or higher, she stops reporting.",
         "Cue": "Salida has spoken into her sending stone: Ras Nsi knows where they are and where they're headed. Whoever was on watch may have heard whispers (Perception DC 16).",
         "Say": {
           "hello": "A pleasure. I've led many through here. Tell me everything; it helps me help you.",
@@ -3660,8 +3791,26 @@
           "camp": "Rest, I'll keep watch a while. I find it easy to stay still.",
           "home": "What a well-hidden refuge. I'll remember it.",
           "low": "Take heart. Great things await you in the south, I'm sure.",
-          "scar": "We'll go around that area. Or not. What would you prefer?"
-        }
+          "scar": "We'll go around that area. Or not. What would you prefer?",
+          "clear2": "You can see everything today. Even what one would rather hide.",
+          "light2": "Rain washes tracks away. Sometimes that's a relief.",
+          "camp2": "You all make a lot of noise when you sleep. I'm getting used to it.",
+          "favor": "This way. Don't ask who cut it, or what for.",
+          "loyal": "I've been paid for many things. Never for staying. That one is free.",
+          "goal1": "I've been waiting for days to be found out. I didn't think it would hurt less this way.",
+          "goal2": "No one ever asked me what I wanted. Give me a moment. I haven't rehearsed that answer.",
+          "legacy": "I told him you're heading north. That you're lost. That you aren't worth the trouble. It's the best lie of my life."
+        },
+        "FavorName": "A trail that isn't on the map",
+        "Favor": "Today you travel 1 extra hex and, if you were lost, you no longer are.",
+        "FavorLoyal": "It's 2 extra hexes.",
+        "FlawGone": "She no longer asks where you're going. Now she's the one who answers.",
+        "LegacyName": "Serpent roads",
+        "Legacy": "No one knows where you camp anymore: nighttime encounters are rarer (+1), and navigation −1 DC.",
+        "Goal": "Choosing a side",
+        "Goal1": "They catch her with the sending stones and don't kill her",
+        "Goal2": "They give her a reason not to return to Ras Nsi",
+        "Goal3": "She sends a false report, in front of everyone"
       },
       "shago": {
         "Name": "Shago",
@@ -3683,8 +3832,26 @@
           "camp": "First watch is mine. Second, too. Don't argue, I'm bigger.",
           "home": "Barracks! All it needs is a flag.",
           "low": "Chins up, company. You're still alive, and that counts as winning.",
-          "scar": "Something big came through here. And it wasn't a parade."
-        }
+          "scar": "Something big came through here. And it wasn't a parade.",
+          "clear2": "Shoulders back! Let the jungle see who it's dealing with.",
+          "light2": "Rain? I've fought with the crowd spitting at me. This is affection.",
+          "camp2": "In the arena, nobody ate alone after a fight. Same here.",
+          "favor": "Hey, ugly! The show's over here! Everyone else, behind me, and no shoving!",
+          "loyal": "I used to fight so they'd look at me. With you, I forget to check if they're looking.",
+          "goal1": "Did you see that? Did everyone see that? Good. Somebody has to tell it without exaggerating. I can't.",
+          "goal2": "If one day it isn't me who comes back, let it be one of you who fixes it. Quickly. And with a joke.",
+          "legacy": "She shook my hand. My hand! I'm never washing it. Line up, company: it's your turn to learn."
+        },
+        "FavorName": "Behind me!",
+        "Favor": "Arena roar: each party member gains 5 temporary hit points plus their level.",
+        "FavorLoyal": "Each character also gains inspiration.",
+        "FlawGone": "He no longer goes looking for the dead to show off: where there's a threat, encounters no longer come easier.",
+        "LegacyName": "Gladiator's footing",
+        "Legacy": "He taught you to keep watch the arena way: daytime watch +1 and night watch +2.",
+        "Goal": "For Liara Portyr to know his name",
+        "Goal1": "With him, they defeat an undead nobody else wanted to face",
+        "Goal2": "He admits his fear of coming back as a ghoul, and someone makes him a promise",
+        "Goal3": "They take proof of the deed to Fort Beluarian"
       },
       "HirePay": "Hire and pay",
       "PayTitle": "Payment to {name}",
@@ -3703,17 +3870,137 @@
         "5": "The desperate"
       },
       "Loyalty": {
-        "Title": "Loyalty {n} of {max}.",
-        "firm": "Will follow them anywhere, even to Omu or the Tomb of the Nine Gods.",
-        "wary": "Will wait outside places like Omu or the Tomb of the Nine Gods.",
+        "State": {
+          "gone": "Leaving",
+          "cold": "Distant",
+          "wary": "Working with you",
+          "firm": "Loyal",
+          "friend": "A friend for life"
+        },
+        "cold": "Does the job but grants no favors, and will wait outside places like Omu or the Tomb of the Nine Gods.",
+        "wary": "Grants favors, but will wait outside places like Omu or the Tomb of the Nine Gods.",
+        "firm": "Will follow you anywhere, even to Omu or the Tomb of the Nine Gods. Their drawback no longer applies, and their favor is better.",
+        "friend": "Will follow you anywhere, and their legacy belongs to the party forever.",
         "gone": "No longer loyal: will flee to save their own skin.",
+        "Trust": "Gestures: {n} of 3 to gain 1 loyalty.",
+        "TrustDown": "Gestures: {n} of 3 to lose 1 loyalty.",
+        "TrustZero": "A good day earns a gesture; three gestures, 1 loyalty.",
+        "LastUp": "Yesterday they liked: {why}.",
+        "LastDown": "Yesterday they disliked: {why}.",
+        "Opened": "Now they trust you",
+        "GoalStep": "Step done: {step}.",
+        "GoalDo": "Step done",
+        "GoalUndo": "Undo the last step",
+        "GoalDone": "Goal fulfilled.",
+        "GoalPlace": "You've reached {place}. If they fulfill this step of {name}'s goal here, record it: {step}.",
+        "LegacyTitle": "{name}'s legacy",
+        "LegacyKept": "It belongs to the party forever, even if the guide leaves.",
+        "GoneCue": "{name} is no longer loyal. They'll leave as soon as they can, perhaps this very night, and perhaps with something that isn't theirs. Dismiss them in the Expedition tab when they go.",
+        "Like": {
+          "arrived": "reaching the destination",
+          "rushed": "a fast pace",
+          "steady": "a slow pace",
+          "idle": "staying put",
+          "lost": "getting lost",
+          "foraged": "living off the jungle",
+          "spent": "someone pushed until they drop",
+          "fought": "standing your ground in an encounter",
+          "dodged": "slipping around encounters",
+          "tales": "stories by the fire",
+          "death": "a death in the party",
+          "cared": "seeing you care for your own",
+          "omen": "good days in the jungle",
+          "hunted": "the hunt",
+          "home": "sleeping in a place of your own",
+          "soaked": "sleeping soaked",
+          "cache": "finding a cache",
+          "hunger": "going hungry",
+          "thirst": "going thirsty",
+          "built": "building something that lasts",
+          "noRest": "nights without rest",
+          "cook": "a good supper",
+          "owed": "not getting paid"
+        },
+        "Title": "Loyalty {n} of {max}.",
         "Move": {
           "help": "They help with their goal",
           "against": "They go against their values",
           "harm": "They deceive or mistreat them"
         },
-        "Log": "{name}'s loyalty: {before} → {now}. {state}"
-      }
+        "Log": "{name}'s loyalty: {before} → {now} ({state})."
+      },
+      "Label": {
+        "Perk": "Gift",
+        "Flaw": "Drawback",
+        "Favor": "Favor",
+        "Legacy": "Legacy",
+        "Goal": "Personal goal",
+        "Price": "Price",
+        "Deal": "Terms",
+        "Secret": "What they keep quiet",
+        "Likes": "Likes",
+        "Dislikes": "Can't stand"
+      },
+      "Loyal": "At loyalty 10 or higher:",
+      "LoyalPublic": "If they come to trust you:",
+      "Every": "Every {n} days.",
+      "KnownFrom": "You've traveled together before: loyalty {n}.",
+      "Sheet": "Guide sheet",
+      "LegaciesTitle": "The party's legacies",
+      "LegacyFrom": "From {name}.",
+      "Favor": {
+        "Ask": "Ask a favor",
+        "Use": "Use",
+        "Asked": "{user} asks {name} for a favor.",
+        "Grant": "Grant",
+        "Ready": "Ready",
+        "In": "Ready in {n} days",
+        "InOne": "Ready tomorrow",
+        "Cold": "Doesn't trust you yet (loyalty 5)",
+        "ColdPublic": "Doesn't trust you yet",
+        "when": {
+          "travel": "Only while traveling",
+          "encounter": "When an encounter stops you",
+          "camp": "When making camp, before the shelter"
+        },
+        "Active": "Used today",
+        "Nobody": "Nobody in the party is exhausted",
+        "Reset": "Make it ready again",
+        "Log": "{name}: {favor}.",
+        "Hexes": "You travel {n} extra hexes today.",
+        "HexesOne": "You travel 1 extra hex today.",
+        "Found": "You are no longer lost.",
+        "Food": "{n} pounds of food added to the reserve.",
+        "Water": "{n} gallons of water added to the reserve.",
+        "Salve": "Insect repellent salve: {n} applications.",
+        "Incense": "Insect repellent incense: {n}.",
+        "Treated": "Advantage on their next save against the disease: {names}.",
+        "NoSick": "Nobody is sick. All the better.",
+        "Rested": "One level of exhaustion less: {names}.",
+        "TempHP": "Temporary hit points: {list}.",
+        "Inspired": "Inspired: {names}.",
+        "AvoidAsk": "What do you do about what's coming?",
+        "Avoid": "Slip around it",
+        "Ambush": "Surprise it",
+        "Avoided": "You slip around it unseen. The journey goes on.",
+        "Ambushed": "The party has surprise.",
+        "Wall": "Shelter −10 DC and, tonight, encounters are much rarer.",
+        "WallLoyal": "Shelter −10 DC, and tonight nothing finds you.",
+        "Grog": "Advantage on Constitution saves until dawn: {names}.",
+        "GrogLoyal": "And they add 1d4 to those saves.",
+        "GrogEffect": "A swig of Hew's",
+        "Dice": "The map says: {dice}.",
+        "Map": {
+          "1": "You go in circles: 1 hex less.",
+          "2": "Zongo eats the groceries: {n} pounds of food lost.",
+          "3": "A story so good that nobody asks whether it's true: morale rises at dawn.",
+          "4": "A real shortcut! 1 extra hex.",
+          "5": "A forgotten cache: {food} pounds of food and {water} gallons of water.",
+          "6": "Treasure! {gp} gp for the party's funds."
+        }
+      },
+      "PerDay": "{gp} gp a day",
+      "Close": "Close"
     }
   }
 }

@@ -15,7 +15,7 @@ import { getDay, members } from "./toa.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const MAX_DEEDS = 200;
 
-/** Apunta un momento: `kind` (saved, death, arrived, founded, hired) y sus datos (`a`, `b`: nombres). */
+/** Apunta un momento: `kind` (saved, death, arrived, founded, hired, friend) y sus datos (`a`, `b`: nombres). */
 export async function addDeed(kind, data = {}) {
   if (!isAuthority()) return null;
   const deeds = [...(getJourney().deeds ?? []), { day: getDay(), kind, ...data }].slice(-MAX_DEEDS);
@@ -67,7 +67,7 @@ export function chronicleText(days, deeds = []) {
   if (praise) out.push(praise);
 
   const inRange = deeds.filter(d => d.day >= T.first && d.day <= T.last);
-  const moments = inRange.filter(d => ["saved", "arrived", "founded", "hired"].includes(d.kind)).slice(-8).map(d => loc(`Chronicle.Deed.${d.kind}`, { a: d.a ?? "", b: d.b ?? "", day: d.day }));
+  const moments = inRange.filter(d => ["saved", "arrived", "founded", "hired", "friend"].includes(d.kind)).slice(-8).map(d => loc(`Chronicle.Deed.${d.kind}`, { a: d.a ?? "", b: d.b ?? "", day: d.day }));
   if (moments.length) out.push([...new Set(moments)].join(" "));
   for (const d of inRange.filter(x => x.kind === "death")) out.push(loc("Chronicle.Deed.death", { a: d.a ?? "", day: d.day }));
 

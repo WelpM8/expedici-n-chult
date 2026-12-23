@@ -13,10 +13,12 @@ export const defaultJourney = () => ({
   season: null,
   /** Hexágonos marcados: clave → { kind, from, until }. */
   hexes: {},
-  /** Guía: { id, since, paidUntil, deal, fee, loyalty } o null. */
+  /** Guía: { id, since, paidUntil, deal, fee } o null. */
   guide: null,
   /** Lo último pactado con cada guía: clave → { fee, days, gp }. */
   prices: {},
+  /** Vínculo con cada guía (guide-bond.mjs): clave → { loyalty, trust, goal, favorDay, opened, last }. */
+  bonds: {},
   /** Ánimo: valor de −3 a 3, los motivos del último cambio y lo que se apunta durante el día. */
   morale: { value: 0, last: null, pending: [] },
   /** Campamentos con nombre: id → campamento. */

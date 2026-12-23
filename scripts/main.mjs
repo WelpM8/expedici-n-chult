@@ -31,6 +31,8 @@ import { registerNeedsSection } from "./apps/needs-section.mjs";
 import { registerToolsSection } from "./apps/tools-section.mjs";
 import { registerJourneySection } from "./apps/journey-section.mjs";
 import { initTripMods } from "./trip-mods.mjs";
+import { initGuides } from "./guides.mjs";
+import { initGuideFavors } from "./guide-favors.mjs";
 import { initMorale } from "./morale.mjs";
 import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./combat-weather.mjs";
 import { initAmbience } from "./ambience.mjs";
@@ -140,6 +142,8 @@ Hooks.once("init", () => {
   registerToolsSection();
   initTripMods();
   initMorale();
+  initGuides();
+  initGuideFavors();
   initCombatWeather();
   initAmbience();
   registerManual();

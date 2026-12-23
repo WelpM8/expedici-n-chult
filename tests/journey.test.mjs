@@ -143,15 +143,6 @@ const G = await imp("guides"), { GUIDE_KEYS, SAY } = await imp("data/guides");
   // Un trato sin oro acaba cuando se le paga, y solo se cobra desde hoy.
   await G.hireGuide("musharib", "deal"); setDay(60); await G.payGuide({ days: 2, charge: false });
   assert.equal(getJourney().guide.deal, false); assert.equal(getJourney().guide.paidUntil, 61); setDay(50);
-  // Lealtad: empieza en la mitad del tope y no se sale de 0 y el tope.
-  const max = G.loyaltyMax(); assert.equal(G.currentGuide().loyalty, Math.round(max / 2));
-  dice.queue.push(3); assert.equal(await G.changeLoyalty("help"), Math.round(max / 2) + 3); assert.ok(messages.at(-1).whisper !== undefined, "solo el DJ");
-  dice.queue.push(-50); assert.equal(await G.changeLoyalty("harm"), 0); dice.queue.push(50); assert.equal(await G.changeLoyalty("help"), max);
-  assert.deepEqual([10, 9, 0].map(G.loyaltyState), ["firm", "wary", "gone"]);
-  // Qawasha: hierbas, y más encuentros solo donde hay muertos vivientes.
-  const { herbForageBonus } = await imp("weather-day"), Day = await imp("day");
-  const herb0 = herbForageBonus(); await G.hireGuide("qawasha", "deal"); assert.equal(herbForageBonus(), herb0 + 2);
-  assert.equal(Day.nightOrDay("morning", "lesser") - Day.nightOrDay("morning"), -2);
   partyActor.system.currency.gp = 50; await G.hireGuide("salida", "deal");
   const nav = (zone) => computeDC("nav", { zone, rules, weather: { sky: "light" } }).dc - computeDC("nav", { zone, rules, weather: { sky: "light" }, bare: true }).dc;
   assert.equal(nav("jungle"), -4); assert.equal(nav("coast"), 0);

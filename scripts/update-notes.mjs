@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.52.0": [
+    "<strong>Cada guía es único:</strong> tiene un favor que nadie más hace. Azaka rodea un encuentro o los deja sorprenderlo, Eku quita cansancio, Musharib levanta un muro para la noche, Shago los cubre con puntos de golpe temporales…",
+    "<strong>La lealtad cuenta:</strong> cambia sola según cómo viajen, porque cada guía tiene sus gustos. Con 10 o más, su pega desaparece y su favor mejora.",
+    "<strong>Metas y legados:</strong> ayúdenlo con lo que busca, en tres pasos, y su legado es del grupo para siempre, aunque el guía se vaya.",
+    "<strong>HUD:</strong> el guía tiene su franja, con el favor a un clic (los jugadores lo piden y el DJ lo concede). El lugar, el clima y el ánimo están mejor agrupados.",
+    "<strong>Elegir guía</strong> es ahora una lista con la ficha de cada uno al lado.",
+    "Se puede apagar en las reglas: «Lealtad, favores y legados de los guías»."
+  ],
   "1.51.1": [
     "<strong>Guías con sus precios de mesa:</strong> la lista va de la élite a los desesperados, cada uno con su tarifa y su adelanto.",
     "<strong>Pagar abre un cuadro</strong> con el oro por día, los días que cubre y el monto, que puedes cambiar. Recuerda lo último pactado con cada guía.",

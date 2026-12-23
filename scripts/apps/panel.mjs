@@ -26,7 +26,7 @@ import { diseasesOf } from "../diseases.mjs";
 import { encounterTarget } from "../encounters.mjs";
 import { weatherReadAloud } from "../weather.mjs";
 import { GUIDE_NAV, currentGuide, guideActor, guideName, navigatorOf } from "../guides.mjs";
-import { guideCardHTML } from "./journey-section.mjs";
+import { guideCardHTML } from "./guide-view.mjs";
 import { nightOrDay } from "../day.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -297,7 +297,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       + `<label class="xp-field is-wide">${esc(loc("Panel.Navigator"))}<select data-plan="navigatorId"${d}>${navOpts}</select></label></div>`
       + this.#navPreviewHTML(s) + fastWarn })
       + xpSection({ icon: "fa-solid fa-people-group", title: loc("Panel.Roles"), body: roles ? `<div class="xp-table" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${roles}</div>` : xpEmpty({ icon: "fa-solid fa-people-group", text: loc("Panel.NoParty") }) })
-      + xpSection({ icon: "fa-solid fa-user-plus", title: loc("Panel.Guides"), body: guideCardHTML() + `<div class="xp-dropzone exp-guides" data-drop="guides">${guideChips || `<span class="xp-sub">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
+      + xpSection({ icon: "fa-solid fa-user-plus", title: loc("Panel.Guides"), body: guideCardHTML({ compact: true }) + `<div class="xp-dropzone exp-guides" data-drop="guides">${guideChips || `<span class="xp-sub">${esc(loc("Panel.DropGuide"))}</span>`}</div>`
         + `<label class="xp-check"><input type="checkbox" data-plan-omu${s.omu ? " checked" : ""}> ${esc(loc("Panel.InOmu"))}</label>` })
       + xpSection({ icon: "fa-solid fa-flag-checkered", title: loc("Route.Label"), body: this.#destinationHTML(s) });
   }

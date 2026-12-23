@@ -22,7 +22,9 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 ## 1b. Lo que dura toda la expedición (desde la 1.51.0)
 - **Dos estados:** `state` es el día y se reinicia al amanecer; `journey` (`scripts/journey.mjs`) guarda guía, ánimo, campamentos, marcas del mapa y momentos. Lo que deba sobrevivir a la noche va en `journey`. En `hexes` y `camps`, borrar es poner `null`.
 - **CD:** algo nuevo que cambie una CD se añade a `DC_SOURCES` (`dcs.mjs`) o a `weatherMods`, nunca en una ventana: así lo ven igual la tirada, el Panel y el HUD. Refugio y fuego: `placeBonus`.
-- **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, las 12 frases de `SAY`). `Secret` y `Cue` solo en pantallas del DJ. En español hablan de «ustedes».
+- **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, todas las frases de `SAY`). En español hablan de «ustedes». Lo que cambia una cifra va en los campos sueltos (don), en `flaw` (deja de contar con lealtad 10) o en `legacy` (para siempre): se suma con `guideNumber`/`guideParts`, nunca a mano.
+- **Vínculo:** `journey.bonds[clave]` (`guide-bond.mjs`), no `journey.guide`: sobrevive al despido. Favores en `guide-favors.mjs`; ventanas en `apps/guide-view.mjs`.
+- **Solo para el DJ:** número de lealtad, `Goal*`, `Secret`, `Cue` y el legado que aún no se ha ganado. `guide-bond.test.mjs` comprueba que no salgan en la ficha ni en el HUD de un jugador.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
 
 ## 2. Reserva del grupo y recursos (`scripts/supplies.mjs`, `scripts/inventory.mjs`)

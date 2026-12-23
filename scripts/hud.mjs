@@ -7,7 +7,8 @@
  *    grupo está perdido, los jugadores no ven la zona ni el terreno y la amenaza que pone la aventura.
  *  - Con el ajuste «completo» (por defecto), además: día y fase, la reserva con los días que da, y el grupo con su
  *    cansancio, sus enfermedades y sus heridas graves (Heridas Graves).
- *  - Solo el DM: las CD de la zona con el plan y el clima de hoy (al pasar el ratón, de qué salen), y el d20 que pide un
+ *    El guía va en su franja, con su favor: el DM lo usa y un jugador lo pide.
+ *  - Solo el DM: la lealtad del guía; las CD de la zona con el plan y el clima de hoy (al pasar el ratón, de qué salen), y el d20 que pide un
  *    encuentro.
  * Plegada: el momento del día, el cielo y los avisos (`hudAlerts`).
  */
@@ -33,6 +34,9 @@ import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
 import { currentGuide, guideName } from "./guides.mjs";
+import { bondsOn, loyaltyMax } from "./guide-bond.mjs";
+import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
+import { guideFace, openGuideSheet } from "./apps/guide-view.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText } from "./morale.mjs";
 import { getJourney } from "./journey.mjs";
 import { campHere, upgradesOf } from "./named-camps.mjs";
@@ -207,9 +211,9 @@ export function hudAlerts(s = getState(), { mode = "full" } = {}) {
 const glyph = ({ icon, label, tone }) => `<span class="xh-glyph${tone ? ` is-${tone}` : ""}" role="img" data-tooltip="${esc(label)}" aria-label="${esc(label)}"><i class="${esc(icon)}" inert></i></span>`;
 
 /** Bloque del clima: el cielo, el suceso, lo que le hace al viaje y lo que viene. */
-function skyHTML(s, { gm, rules, extra = "" }) {
+function skyHTML(s, { gm, rules }) {
   const w = s.weather ?? {};
-  if (!w.sky) return chipRow(forecastChip(s, { gm }) + extra);
+  if (!w.sky) return chipRow(forecastChip(s, { gm }));
   const open = gm || isPublic("weather");
   const sky = skyLook(w.sky), ev = eventLook(w.event);
   const air = [w.temp && w.temp !== "humid" ? loc(`Weather.Temp.${w.temp}`) : "", w.fog ? loc("Weather.Fog") : ""].filter(Boolean).join(", ");
@@ -219,29 +223,44 @@ function skyHTML(s, { gm, rules, extra = "" }) {
   const sh = open && w.shift && !w.shift.applied ? w.shift : null;
   const next = sh ? xpChip({ icon: "fa-solid fa-clock", tip: loc(`Weather.Shift.${sh.kind}`),
     label: loc(`Hud.Shift.${sh.slot}`, { weather: sh.kind === "fogClears" ? loc("Hud.Shift.fogClears") : loc(`Weather.Sky.${sh.sky}`) }) }) : "";
-  const chips = trendChips(w) + next + forecastChip(s, { gm }) + extra;
+  const chips = trendChips(w) + next + forecastChip(s, { gm });
   return `<div class="xh-sky${sky.tone ? ` is-${sky.tone}` : ""}"><span class="xh-sky-icon"><i class="${esc(sky.icon)}" inert></i></span>`
     + `<div class="xh-sky-text"><p class="xh-sky-main"><strong>${esc(sky.label)}</strong>${air ? ` <span>${esc(air)}</span>` : ""}</p>`
     + (ev ? `<p class="xh-event is-${esc(ev.tone)}"${effect ? ` data-tooltip="${esc(effect)}"` : ""}><i class="${esc(ev.icon)}" inert></i><span>${esc(ev.label)}</span></p>` : "")
     + `</div>`
-    + (impacts.length ? `<ul class="xh-impacts">${impacts.map(x => `<li class="${x.tone ? `is-${x.tone}` : ""}" data-impact="${x.key}" data-tooltip="${esc(x.tip)}" aria-label="${esc(x.tip)}"><i class="${esc(x.icon)}" inert></i>${x.text ? `<b>${esc(x.text)}</b>` : ""}</li>`).join("")}</ul>` : "")
-    + `</div>` + chipRow(chips);
+    + (impacts.length || chips ? `<div class="xh-sky-row">${impacts.length ? `<ul class="xh-impacts">${impacts.map(x => `<li class="${x.tone ? `is-${x.tone}` : ""}" data-impact="${x.key}" data-tooltip="${esc(x.tip)}" aria-label="${esc(x.tip)}"><i class="${esc(x.icon)}" inert></i>${x.text ? `<b>${esc(x.text)}</b>` : ""}</li>`).join("")}</ul>` : ""}${chipRow(chips)}</div>` : "")
+    + `</div>`;
 }
 const chipRow = (chips) => (chips ? `<div class="xh-chips xp-chips">${chips}</div>` : "");
 
-/** Fichas del ánimo, el guía, el campamento y la marca del hexágono, si los hay. */
-function companyChips({ lost = false } = {}) {
-  const out = [], g = currentGuide(), v = moraleValue();
-  if (moraleOn() && (v || getJourney().morale?.last?.reasons?.length)) {
-    const look = moraleLook(v), die = moraleDie(v), why = getJourney().morale?.last?.reasons ?? [];
-    out.push(xpChip({ icon: look.icon, label: look.label, tone: look.tone, tip: [die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"), why.length ? loc("Morale.Because", { why: reasonsText(why) }) : ""].filter(Boolean).join(" ") }));
-  }
-  if (g) out.push(xpChip({ icon: g.icon, label: guideName(g.key), tip: `${loc(`Guides.${g.key}.Title`)}. ${loc(`Guides.${g.key}.Perk`)} ${loc(`Guides.${g.key}.Flaw`)}` }));
-  if (lost) return out.join("");
+/** Dónde están, en fichas: el campamento con nombre y la marca del clima, si los hay. */
+function placeChips() {
   const camp = campHere(), scar = scarHere();
-  if (camp) out.push(xpChip({ icon: "fa-solid fa-campground", label: camp.name, tone: "jade", tip: upgradesOf(camp).map(k => loc(`Upgrade.${k}.Name`)).join(", ") || loc("NamedCamp.Bare") }));
-  if (scar) out.push(xpChip({ icon: SCARS[scar.kind].icon, label: loc(`Scar.${scar.kind}.Name`), tone: scar.kind === "bloom" ? "jade" : "amber", tip: loc(`Scar.${scar.kind}.Effect`) }));
-  return out.join("");
+  return (camp ? xpChip({ icon: "fa-solid fa-campground", label: camp.name, tone: "jade", tip: upgradesOf(camp).map(k => loc(`Upgrade.${k}.Name`)).join(", ") || loc("NamedCamp.Bare") }) : "")
+    + (scar ? xpChip({ icon: SCARS[scar.kind].icon, label: loc(`Scar.${scar.kind}.Name`), tone: scar.kind === "bloom" ? "jade" : "amber", tip: loc(`Scar.${scar.kind}.Effect`) }) : "");
+}
+
+/** El ánimo sobre el grupo: cómo están y el dado que suman o restan. */
+function moodHTML() {
+  if (!moraleOn()) return "";
+  const v = moraleValue(), look = moraleLook(v), die = moraleDie(v), why = getJourney().morale?.last?.reasons ?? [];
+  const tip = [die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"), why.length ? loc("Morale.Because", { why: reasonsText(why) }) : ""].filter(Boolean).join(" ");
+  return `<div class="xh-mood${look.tone ? ` is-${look.tone}` : ""}" data-tooltip="${esc(tip)}"><i class="${esc(look.icon)}" inert></i><span>${esc(look.label)}</span>${die ? `<b>${esc(die.startsWith("-") ? die.replace("-", "−") : `+${die}`)}</b>` : ""}</div>`;
+}
+
+/**
+ * El guía: su cara (para el DJ, con la lealtad alrededor), su favor y el botón para usarlo o pedirlo. Un clic en su nombre
+ * abre su sección del Panel (DJ) o su ficha (jugadores).
+ */
+function guideHTML(s, { gm }) {
+  const g = currentGuide();
+  if (!g) return "";
+  const st = favorState(g, s, { gm }), name = guideName(g.key), on = bondsOn();
+  const what = st ? (st.ready ? loc(`Guides.${g.key}.FavorName`) : st.label) : loc(`Guides.${g.key}.Title`);
+  const tip = [loc(`Guides.${g.key}.Perk`), loc(`Guides.${g.key}.${g.loyal ? "FlawGone" : "Flaw"}`), gm && on ? loc("Guides.Loyalty.Title", { n: g.loyalty, max: loyaltyMax() }) : ""].filter(Boolean).join(" ");
+  const btn = st?.ready ? `<button type="button" class="exp-btn xp-btn${st.now ? " xp-primary" : ""}" data-guide-do="${gm ? "use" : "ask"}" data-tooltip="${esc(`${loc(`Guides.${g.key}.Favor`)}${g.loyal ? ` ${loc(`Guides.${g.key}.FavorLoyal`)}` : ""}`)}"><i class="fa-solid fa-hand-sparkles" inert></i><span>${esc(loc(gm ? "Guides.Favor.Use" : "Guides.Favor.Ask"))}</span></button>` : "";
+  return `<div class="xh-guide${st?.ready ? " is-ready" : ""}${st?.now ? " is-now" : ""}"><button type="button" class="xh-guide-who" data-guide-do="sheet" data-tooltip="${esc(tip)}" aria-label="${esc(`${name}. ${what}`)}">`
+    + `${guideFace(g.key, gm && on ? { n: g.loyalty, max: loyaltyMax() } : {})}<span class="xh-guide-text"><strong>${esc(name)}</strong><small>${esc(what)}</small></span></button>${btn}</div>`;
 }
 
 /** Una CD del día: su valor, en ámbar si el día la sube y en jade si la baja; al pasar el ratón, de qué sale. */
@@ -264,7 +283,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button>`;
   const alerts = hudAlerts(s, { mode });
-  const glyphs = folded ? [...(w.sky ? [skyLook(w.sky)] : []), ...alerts] : [];
+  const guide = folded ? currentGuide() : null, handy = guide && favorState(guide, s, { gm })?.now;
+  const glyphs = folded ? [...(w.sky ? [skyLook(w.sky)] : []), ...alerts, ...(handy ? [{ icon: guide.icon, tone: "jade", label: `${guideName(guide.key)}: ${loc(`Guides.${guide.key}.FavorName`)}` }] : [])] : [];
   const glance = glyphs.map(glyph).join("");
   const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}">`
     + `<div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong>${glyphs.length > 2 ? "" : `<span>· ${esc(phaseWhat(s))}</span>`}${pipsHTML(s)}</div>`
@@ -277,8 +297,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
   if (halt) body.push(`<p class="xh-alert is-${halt.tone}" role="status"><i class="${halt.icon}" inert></i><span>${esc(halt.label)}</span></p>`);
   if (zone) body.push(`<div class="xh-zone" data-tooltip="${esc(loc("Hud.Zone"))}"><i class="fa-solid fa-location-dot" inert></i><strong>${esc(lost && !gm ? loc("Hud.Unknown") : loc(`Zone.${zone.zone}`))}</strong>`
     + (zone.threat && !(lost && !gm) ? xpChip({ icon: "fa-solid fa-skull", label: loc(`Threat.${zone.threat}`), tone: zone.threat === "greater" ? "coral" : "amber" }) : "")
-    + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + `</div>`);
-  const sky = skyHTML(s, { gm, rules, extra: companyChips({ lost: lost && !gm }) });
+    + (lost && gm ? xpChip({ icon: "fa-solid fa-circle-question", label: loc("Panel.Lost"), tone: "coral" }) : "") + (lost && !gm ? "" : placeChips()) + `</div>`);
+  const sky = skyHTML(s, { gm, rules });
   if (sky) body.push(sky);
 
   if (mode === "full" && party()) {
@@ -303,8 +323,8 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
     // En filas completas: hasta cinco en una; seis, en dos de tres.
     body.push(`<div class="xh-supplies" style="--xh-cols:${tiles.length > 5 ? 3 : tiles.length}">${tiles.join("")}</div>`);
     const list = members();
-    if (list.length) body.push(`<div class="xh-party">${list.map(a => memberChip(a, { s, mine: !gm && !!a.isOwner })).join("")}</div>`);
-  }
+    if (list.length) body.push(`${guideHTML(s, { gm })}<div class="xh-company">${moodHTML()}<div class="xh-party">${list.map(a => memberChip(a, { s, mine: !gm && !!a.isOwner })).join("")}</div></div>`);
+  } else { const g = guideHTML(s, { gm }); if (g) body.push(g); }
 
   if (gm && zone && zone.zone !== "ocean") {
     const ctx = { zone: zone.zone, pace: s.plan?.pace ?? "normal", weather: w, cartographer: cartographerMod(s.plan ?? {}, rules), rules, meatgrinder: isMeatgrinder() };
@@ -431,6 +451,18 @@ function wireCard(el) {
     // Mayúsculas + clic: selecciona su ficha en el mapa (si la tiene); clic: abre su hoja.
     if (ev.shiftKey) { selectActorToken(a); return; }
     if (a.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.({ force: true });
+  }));
+  // El guía: usar o pedir su favor, o ver quién es.
+  el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {
+    if (b.disabled) return;
+    b.disabled = true;
+    try {
+      if (b.dataset.guideDo === "use") await useFavor();
+      else if (b.dataset.guideDo === "ask") await askFavor();
+      else if (game.user.isGM) globalThis.ExpedicionChult?.openAt?.("journey");
+      else await openGuideSheet();
+    } catch (err) { ui.notifications?.warn?.(err.message); }
+    finally { b.disabled = false; }
   }));
   // Accesos del DJ: botones del momento (los ejecuta el Panel) y casillas que abren el Panel en su pestaña.
   const go = async (t) => {

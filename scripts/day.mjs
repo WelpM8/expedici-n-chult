@@ -26,7 +26,8 @@ import { announceSeason, currentSeason } from "./seasons.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { fadeScars, markScars, scarAt } from "./scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
-import { currentGuide, guideCue, guideNumber, navigatorOf, remarkFor, remarkHTML } from "./guides.mjs";
+import { currentGuide, guideCue, guideNumber, guideNumberParts, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
+import { wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
@@ -262,7 +263,7 @@ export function weatherWatch(s, slot) {
   const w = s?.weather ?? {}, m = weatherMods(w, getRules()), night = slot === "night", field = night ? "watchNight" : "watchDay";
   const parts = [
     [m[field], w.event ? loc(`Weather.Event.${w.event}`) : w.season ? loc(`Season.${w.season}.Name`) : ""],
-    [guideNumber(field), currentGuide() ? loc(`Guides.${currentGuide().key}.Name`) : ""],
+    ...guideNumberParts(field).map(p => [p.value, p.label]),
     [night ? campNumber("watchNight") : 0, loc("Upgrade.tower.Name")],
     [night && moraleValue() <= -3 ? -2 : 0, moraleLabel()]
   ].filter(([n]) => n);
@@ -514,11 +515,11 @@ async function undoStepImpl() {
   return prev;
 }
 
-/** Lo que el guía y el sitio cambian en el d20 de un encuentro (el DJ lo ve en la tarjeta). */
+/** Lo que el guía, los legados y el sitio cambian en el d20 de un encuentro (el DJ lo ve en la tarjeta). */
 export function nightOrDay(slot, threat = null) {
   const dead = threat ? guideNumber("undead") : 0;
   if (slot !== "night") return guideNumber("day") + dead;
-  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("secretNight") : 0) + campNumber("night");
+  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("greaterNight") : 0) + campNumber("night") + wallTonight();
 }
 
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */
@@ -546,6 +547,14 @@ export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
     Hooks.callAll(`${MODULE_ID}.encounter`, entry, index);
   }
   return entry;
+}
+
+/** Apunta que ese encuentro lo rodearon (a algunos guías les importa). */
+export async function markAvoided(index) {
+  const list = getState().encounters ?? [];
+  if (!list[index]) return false;
+  await updateState({ encounters: list.map((e, i) => (i === index ? { ...e, avoided: true } : e)) });
+  return true;
 }
 
 /** Lanza un encuentro manual o filtrado (funciona en cualquier fase, incluso antes de empezar el día). */
@@ -693,6 +702,8 @@ async function dawnImpl() {
   const day = getDay(), newDay = day + 1;
   const home = await sleptAtCamp().catch(() => null), g = currentGuide();
   const mood = await settleMorale(getState(), { rested: rest, home, cheer: !!g?.cheer && day > g.since && (day - g.since) % g.cheer === 0 }).catch(err => { console.warn(`${MODULE_ID} | ánimo`, err); return null; });
+  // Lo que el guía vio de ellos ese día.
+  await settleBond(getState(), { rested: rest, home, reasons: mood?.reasons ?? [] }).catch(err => console.warn(`${MODULE_ID} | lealtad del guía`, err));
   await writeDayPage(getState(), day);
   try { await recordDay({ ...statsFromState(getState(), day), morale: mood?.value ?? 0, camp: home?.camp?.name ?? null }); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
   // Con calendario (dnd5e o Calendaria), avanzar el tiempo del mundo un día completo (86 400 s).
@@ -841,7 +852,10 @@ export function onRenderChatMessage(message, html) {
       try {
         if (action === "exp-enc-avoid" || action === "exp-enc-play") {
           await log("encounter", loc(action === "exp-enc-avoid" ? "Log.avoided" : "Log.played"));
-          if (action === "exp-enc-avoid" && getState().stopped === "encounter") await continueDay();
+          if (action === "exp-enc-avoid") {
+            await markAvoided(index);
+            if (getState().stopped === "encounter") await continueDay();
+          }
         } else if (action === "exp-enc-reroll") await rerollEncounter(index);
         else if (action === "exp-open-camp") Hooks.callAll(`${MODULE_ID}.openCampLocal`);
         else Hooks.callAll(`${MODULE_ID}.cardAction`, action, message, b);
