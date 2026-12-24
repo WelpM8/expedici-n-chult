@@ -6,7 +6,8 @@
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, SCENES, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, GEAR_WEAR_EVENTS, eventEnds, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
-import { hasCanopyHammock, spendPitchOil } from "./data/shelter-gear.mjs";
+import { hasCanopyHammock, hasGear, spendPitchOil } from "./data/shelter-gear.mjs";
+import { sceneHelp, useHelp } from "./gear-help.mjs";
 import { asGM, register } from "./socket.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { secretSkillRoll } from "./navigation.mjs";
@@ -183,6 +184,14 @@ async function markDone(message, action, text) {
   }
 }
 
+/** Daño de un apuro con la ayuda del equipo: la mitad si algo lo para. */
+async function helpedDamage(help, damage) {
+  if (!help.half || damage <= 0) return { damage, note: "" };
+  return { damage: Math.floor(damage / 2), note: await useHelp(help.half) };
+}
+const withNotes = (text, ...notes) => [text, ...notes.filter(Boolean)].join(" · ");
+const advOf = (help) => (help.adv ? { advantage: true } : {});
+
 /**
  * Árbol caído (DJ): un miembro al azar hace una salvación de Destreza (con el diálogo de dnd5e cerrado) contra la CD
  * (+2 en Picadora de carne); recibe 2d10 contundente, la mitad si la supera. El daño pasa por `applyDamage` (así lo ven
@@ -193,14 +202,14 @@ export async function resolveTreefall(message, { rand = Math.random } = {}) {
   const list = members().filter(a => a.system?.attributes?.hp);
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
-  const dc = TREEFALL.dc + (isMeatgrinder() ? 2 : 0);
+  const dc = TREEFALL.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("treefall", actor);
   const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false });
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const success = save >= dc;
   const rolled = (await new Roll(TREEFALL.damage).evaluate()).total;
-  const damage = success ? Math.floor(rolled / 2) : rolled;
+  const { damage, note } = await helpedDamage(help, success ? Math.floor(rolled / 2) : rolled);
   if (damage > 0) await actor.applyDamage?.([{ value: damage, type: TREEFALL.type }]);
-  const text = loc(success ? "Weather.Hazard.TreefallSaved" : "Weather.Hazard.TreefallHit", { name: actor.name, total: save, dc, n: damage });
+  const text = withNotes(loc(success ? "Weather.Hazard.TreefallSaved" : "Weather.Hazard.TreefallHit", { name: actor.name, total: save, dc, n: damage }), note);
   await markDone(message, "exp-treefall", text);
   await log("weather", text);
   return { name: actor.name, success, save, dc, rolled, damage };
@@ -255,20 +264,22 @@ export async function resolveWhirlpool(message, { rand = Math.random } = {}) {
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const dc = WHIRLPOOL.dc + (isMeatgrinder() ? 2 : 0);
   const ath = Number(actor.system?.skills?.ath?.total) || 0;
-  const dex = Number(actor.system?.abilities?.dex?.mod) || 0;
+  const dex = Number(actor.system?.abilities?.dex?.mod) || 0, help = sceneHelp("whirlpool", actor);
   const rolls = ath >= dex
-    ? await actor.rollSkill?.({ skill: "ath", target: dc }, { configure: false })
-    : await actor.rollAbilityCheck?.({ ability: "dex", target: dc }, { configure: false });
+    ? await actor.rollSkill?.({ skill: "ath", target: dc, ...advOf(help) }, { configure: false })
+    : await actor.rollAbilityCheck?.({ ability: "dex", target: dc, ...advOf(help) }, { configure: false });
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
-  let lostText = "";
+  let lostText = "", saved = "";
+  const drink = await useHelp(help.adv);
   if (!ok) {
-    const n = (await new Roll(WHIRLPOOL.loss).evaluate()).total;
+    let n = (await new Roll(WHIRLPOOL.loss).evaluate()).total;
+    if (help.half) { n = Math.floor(n / 2); saved = await useHelp(help.half); }
     const isFood = rand() < 0.5;
     await changeReserve(isFood ? { food: -n } : { water: -n });
     lostText = loc(isFood ? "Weather.Hazard.WhirlpoolFood" : "Weather.Hazard.WhirlpoolWater", { n });
   }
-  const text = loc(ok ? "Weather.Hazard.WhirlpoolOk" : "Weather.Hazard.WhirlpoolFail", { name: actor.name, total, dc, lost: lostText });
+  const text = withNotes(loc(ok ? "Weather.Hazard.WhirlpoolOk" : "Weather.Hazard.WhirlpoolFail", { name: actor.name, total, dc, lost: lostText }), drink, saved);
   await markDone(message, "exp-whirlpool", text);
   await log("weather", text);
   return { name: actor.name, ok, total, dc };
@@ -280,14 +291,14 @@ export async function resolveBeeHive(message, { rand = Math.random } = {}) {
   const list = members().filter(a => a.system?.attributes?.hp);
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
-  const dc = BEE_HIVE.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc }, { configure: false });
+  const dc = BEE_HIVE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("beeHive", actor);
+  const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc, ...advOf(help) }, { configure: false });
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   const rolled = (await new Roll(BEE_HIVE.damage).evaluate()).total;
-  const damage = ok ? Math.floor(rolled / 2) : rolled;
+  const { damage, note } = await helpedDamage(help, ok ? Math.floor(rolled / 2) : rolled);
   if (damage > 0) await actor.applyDamage?.([{ value: damage, type: BEE_HIVE.type }]);
-  const text = loc(ok ? "Weather.Hazard.BeeHiveSaved" : "Weather.Hazard.BeeHiveHit", { name: actor.name, total: save, dc, n: damage });
+  const text = withNotes(loc(ok ? "Weather.Hazard.BeeHiveSaved" : "Weather.Hazard.BeeHiveHit", { name: actor.name, total: save, dc, n: damage }), await useHelp(help.adv), note);
   await markDone(message, "exp-bee-hive", text);
   await log("weather", text);
   return { name: actor.name, ok, save, dc, damage };
@@ -452,7 +463,7 @@ export async function applyGearWear(message, { rand = Math.random } = {}) {
 
   for (const actor of list) {
     if (typeof actor.createEmbeddedDocuments !== "function") continue;
-    if (hasCanopyHammock(actor)) {
+    if (hasCanopyHammock(actor) || (causeKey === "emberRain" && hasGear(actor, "fireBlanket"))) {
       protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByGear")})`);
       continue;
     }
@@ -548,14 +559,14 @@ export async function resolveLightningStrike(message, { rand = Math.random } = {
   const metal = list.filter(a => (a.items ?? []).some(i => i.type === "equipment" && i.system?.equipped && ["heavy", "medium"].includes(i.system?.type?.value)));
   const pool = metal.length ? metal : list;
   const actor = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
-  const dc = LIGHTNING_STRIKE.dc + (isMeatgrinder() ? 2 : 0);
+  const dc = LIGHTNING_STRIKE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("lightningStrike", actor);
   const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false });
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   const rolled = (await new Roll(LIGHTNING_STRIKE.damage).evaluate()).total;
-  const damage = ok ? Math.floor(rolled / 2) : rolled;
+  const { damage, note } = await helpedDamage(help, ok ? Math.floor(rolled / 2) : rolled);
   if (damage > 0) await actor.applyDamage?.([{ value: damage, type: LIGHTNING_STRIKE.type }]);
-  const text = loc(ok ? "Weather.Hazard.LightningSaved" : "Weather.Hazard.LightningHit", { name: actor.name, total: save, dc, n: damage });
+  const text = withNotes(loc(ok ? "Weather.Hazard.LightningSaved" : "Weather.Hazard.LightningHit", { name: actor.name, total: save, dc, n: damage }), note);
   await markDone(message, "exp-lightning-strike", text);
   await log("weather", text);
   return { name: actor.name, ok, save, dc, damage };
@@ -569,13 +580,13 @@ export async function resolveLostInFog(message) {
   const score = (a) => Math.max(Number(a.system?.skills?.sur?.total) || 0, Number(a.system?.skills?.prc?.total) || 0);
   const actor = [...list].sort((a, b) => score(b) - score(a))[0];
   const skill = (Number(actor.system?.skills?.sur?.total) || 0) >= (Number(actor.system?.skills?.prc?.total) || 0) ? "sur" : "prc";
-  const dc = LOST_IN_FOG.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSkill?.({ skill, target: dc }, { configure: false });
+  const dc = LOST_IN_FOG.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("lostInFog", actor);
+  const rolls = await actor.rollSkill?.({ skill, target: dc, ...advOf(help) }, { configure: false });
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   // Desviarse cuesta camino: 1 hex menos hoy.
   const lost = ok ? 0 : -(await adjustTodayHexes(-1));
-  const text = loc(ok ? "Weather.Hazard.FogLostOk" : "Weather.Hazard.FogLostFail", { name: actor.name, total, dc }) + (lost > 0 ? ` ${loc("Weather.Scene.HexLess", { n: lost })}` : "");
+  const text = withNotes(loc(ok ? "Weather.Hazard.FogLostOk" : "Weather.Hazard.FogLostFail", { name: actor.name, total, dc }) + (lost > 0 ? ` ${loc("Weather.Scene.HexLess", { n: lost })}` : ""), await useHelp(help.adv));
   await markDone(message, "exp-lost-in-fog", text);
   await log("weather", text);
   return { name: actor.name, ok, total, dc };
@@ -610,8 +621,8 @@ export async function resolveSporeNightmare(message, { rand = Math.random } = {}
   const list = members().filter(a => a.type === "character");
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
-  const dc = SPORE_NIGHTMARE.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc }, { configure: false });
+  const dc = SPORE_NIGHTMARE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("sporeNightmare", actor);
+  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc, ...advOf(help) }, { configure: false });
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   if (!ok && typeof actor.createEmbeddedDocuments === "function") {
@@ -631,7 +642,7 @@ export async function resolveSporeNightmare(message, { rand = Math.random } = {}
       await actor.createEmbeddedDocuments("ActiveEffect", [effData]);
     }
   }
-  const text = loc(ok ? "Weather.Hazard.SporeNightmareOk" : "Weather.Hazard.SporeNightmareFail", { name: actor.name, total: save, dc });
+  const text = withNotes(loc(ok ? "Weather.Hazard.SporeNightmareOk" : "Weather.Hazard.SporeNightmareFail", { name: actor.name, total: save, dc }), await useHelp(help.adv));
   await markDone(message, "exp-spore-nightmare", text);
   await log("weather", text);
   return { name: actor.name, ok, save, dc };
@@ -789,6 +800,7 @@ export function supplyHazardHTML(p) {
   const status = p.done
     ? `<p><strong>${esc(p.resultText ?? "")}</strong></p>`
     : `<p>${esc(loc("Weather.Hazard.PendingRoll", { name: p.actorName, total, dc: p.dc, outcome: loc(ok ? "Weather.Hazard.HalfLoss" : "Weather.Hazard.FullLoss") }))}</p>`
+      + (p.helpNote ? `<p style="font-size:12px;opacity:.85;"><i class="fa-solid fa-backpack" inert></i> ${esc(p.helpNote)}</p>` : "")
       + (addsText ? `<p style="font-size:12px;opacity:.85;"><i class="fa-solid fa-plus" inert></i> ${addsText}</p>` : "");
   const buttons = p.done ? [] : [
     { action: "exp-supply-hazard-add", label: loc("Weather.Hazard.AddHelpButton"), icon: "fa-solid fa-handshake-angle", gmOnly: false },
@@ -838,7 +850,8 @@ export async function startSupplyHazard(kind, originMessage) {
   if (!actorId) return null;
   const actor = game.actors.get(actorId);
   if (!actor) return null;
-  const rolls = await actor.rollSkill?.({ skill: "sur", target: meta.dc }, { configure: true });
+  const help = sceneHelp(kind, actor).adv;
+  const rolls = await actor.rollSkill?.({ skill: "sur", target: meta.dc, ...(help ? { advantage: true } : {}) }, { configure: true });
   if (!rolls || (Array.isArray(rolls) && !rolls.length)) return null;
   const base = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const payload = {
@@ -849,6 +862,8 @@ export async function startSupplyHazard(kind, originMessage) {
     actorName: actor.name,
     base,
     adds: [],
+    // Lo que se gasta (el saquito de ceniza) lo descuenta el DM al resolver.
+    helpNote: help ? loc("Weather.Help.adv", { item: help.item.name, name: help.bearer.name }) : "",
     dc: meta.dc,
     lossFormula: meta.lossFormula,
     resource: meta.resource,
@@ -889,17 +904,20 @@ export async function finalizeSupplyHazard(message) {
   const ok = total >= p.dc;
   const lossRoll = await new Roll(p.lossFormula).evaluate();
   const rolled = lossRoll.total;
-  const lost = ok ? Math.floor(rolled / 2) : rolled;
+  const help = sceneHelp(p.kind, game.actors?.get?.(p.actorId));
+  let lost = ok ? Math.floor(rolled / 2) : rolled;
+  const notes = [p.helpNote ? await useHelp(help.adv) || p.helpNote : ""];
+  if (help.half && lost > 0) { lost = Math.floor(lost / 2); notes.push(await useHelp(help.half)); }
   const beforeReserve = getReserve();
   const before = meta.resource === "water" ? (Number(beforeReserve?.water) || 0) : (Number(beforeReserve?.food) || 0);
   const deficit = Math.max(0, lost - before);
   const afterReserve = lost > 0 ? await changeReserve(meta.resource === "water" ? { water: -lost } : { food: -lost }) : beforeReserve;
   const left = meta.resource === "water" ? (afterReserve?.water ?? 0) : (afterReserve?.food ?? 0);
-  const text = meta.kind === "dryWell"
+  const text = withNotes(meta.kind === "dryWell"
     ? loc(ok ? "Weather.Hazard.DryWellSaved" : "Weather.Hazard.DryWellHit", { name: p.actorName, total, dc: p.dc, n: lost, raw: rolled })
     : meta.kind === "secureCamp"
       ? loc(ok ? "Weather.Hazard.SecureCampOk" : "Weather.Hazard.SecureCampFail", { name: p.actorName, total, dc: p.dc, n: lost })
-      : loc(ok ? "Weather.Hazard.LocustPlagueSaved" : "Weather.Hazard.LocustPlagueHit", { name: p.actorName, total, dc: p.dc, n: lost, raw: rolled });
+      : loc(ok ? "Weather.Hazard.LocustPlagueSaved" : "Weather.Hazard.LocustPlagueHit", { name: p.actorName, total, dc: p.dc, n: lost, raw: rolled }), ...notes);
   const deficitMsg = deficit > 0 ? ` · ⚠ ${loc("Weather.Hazard.Deficit", { n: deficit, unit: meta.unit })}` : "";
   p.done = true;
   p.resultText = `${text} (${loc("Weather.Hazard.ReserveLeft", { n: left, unit: meta.unit })}${deficitMsg})`;

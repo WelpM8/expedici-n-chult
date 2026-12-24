@@ -1,3 +1,14 @@
+## 1.57.0
+- **`data/meals.mjs` y `meals.mjs`** (sustituyen a `amethyst-dragon-expedition.mjs`): 15 platos con actividad «Comer», propiedad `nutritious` o `hydrating` y efecto. Uno por persona y día (`camp.meals`). Los que llenan quitan la comida de esa cena; los fríos bajan la CD de calor y deshidratación; motivo de ánimo `meals` con al menos medio grupo.
+- **`shelter-gear.mjs`: 42 objetos.** Entran 8 de Amethyst Dragon (túnicas, pieles, carreta y los cinco que se repetían en Armería y Botica, rehechos) y 6 nuevos.
+- **`data/weather-help.mjs` y `gear-help.mjs`**: qué equipo ayuda en cada escena o apuro (`adv`, `half`, `immune`), a quién y si se gasta. Lo usan `resolveScene`, los botones de `weather-day.mjs`, las langostas, la evaporación y el barro del día.
+- **Cena:** `emergencyGear` (cuentas de agua, azote del hambre) antes del reparto, y `safeDrinkers` (estómago puro). Fila «De la mochila» en la tarjeta.
+- **Alijos:** fuente `gear` con `pickCacheGear` (`basic`, `good`); siete resultados la traen. `TABLES_VERSION` 6.
+- **Cambios de equilibrio a propósito:** túnicas de 5 a 110 po, pieles de 10 a 90, bola de nieve flotante de 1,5 a 6 y bollo de escarcha de 0,5 a 2, porque ahora tienen efecto.
+- **Arreglos:** precio y peso por unidad en los objetos que vienen en paquete (la tienda daba un sobre al precio de cinco); los objetos con usos apilados cuentan los de todos y pasan al siguiente al acabarse uno; los consumibles con usos no se desgastan con la lluvia; las bebidas cargadas en la reserva cuentan como agua; el ungüento de alcanfor se reconoce por su nombre en inglés; 16 iconos que no constaban en Foundry.
+- **Al abrir el mundo** se ponen al día los objetos repartidos: conservan cantidad y usos, y al texto solo se le añade lo nuevo.
+- El catálogo del manual sale de los datos.
+
 ## 1.56.0
 - **Fuera el herbolario propio:** `hamund.mjs`, `medica-plantarum.mjs`, `apps/hamund-app.mjs`, sus seis archivos de datos, sus estilos, sus textos y los ajustes `sharedHerbalism` y `hamundMeatgrinder`. Todo eso vive en Armería y Botica Ampliadas, con más hierbas. Sin ese módulo no salen hierbas al forrajear ni en los alijos.
 - **`herbs.mjs`** (nuevo): `forageFinds`, `lootHerb`, `giveHerb`, `openHerbalism` y `adoptHerbs`. Los ingredientes y los remedios silvestres también se sortean ya en Armería y Botica.

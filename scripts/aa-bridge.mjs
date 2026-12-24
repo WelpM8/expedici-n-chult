@@ -6,6 +6,7 @@
 import { loc } from "./constants.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
+import { MEALS, MEAL_BY_ID, mealItemData } from "./data/meals.mjs";
 import { SHELTER_GEAR_ITEMS, SHELTER_GEAR_BY_KEY, buildShelterGearItem } from "./data/shelter-gear.mjs";
 
 let _cacheLang = null;
@@ -73,6 +74,13 @@ export function chultCatalogEntries() {
     });
   }
 
+  for (const m of MEALS) {
+    out.push({
+      id: `ec_meal_${m.id}`, rawId: m.id, source: "chult", chultKind: "meal", book: "expedicionChult", cat: "gear",
+      es: m.name, en: m.en, rarity: m.rarity ?? "common", cost: m.cost, tags: ["expedition", "food"], img: m.img
+    });
+  }
+
   _cacheLang = lang;
   _cacheList = Object.freeze(out);
   return _cacheList;
@@ -91,6 +99,7 @@ export function buildChultCatalogItem(id, qty = 1) {
     const raw = id.slice(7);
     return REMEDIES[raw] ? remedyItemData(raw, q) : null;
   }
+  if (id.startsWith("ec_meal_")) return mealItemData(MEAL_BY_ID[id.slice(8)], q);
   if (id.startsWith("ec_shlt_")) {
     const raw = id.slice(8);
     return SHELTER_GEAR_BY_KEY[raw] ? buildShelterGearItem(SHELTER_GEAR_BY_KEY[raw], q) : null;

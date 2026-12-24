@@ -56,7 +56,7 @@ const { UPGRADE_KEYS } = await imp("data/camp-upgrades"), { getDay } = await imp
 Camp.initCamp(); (await imp("trip-mods")).initTripMods(); (await imp("shelter-fire")).initShelterFire(); G.initGuides(); F.initGuideFavors(); (await imp("guide-paths")).initGuidePaths(); (await imp("giants")).initGiants(); D.initDiseases();
 foundry.applications.api.DialogV2.wait = async (o) => ["avoid", "water"].find(x => o.buttons?.some(b => b.action === x)) ?? null;
 // El equipo de secado y la sal, que se gastan de verdad.
-for (const [key, qty] of [["dryingKit", 1], ["curingSalt", 30]]) { const it = buildShelterGearItem(GEAR[key], qty); if (it.system.uses) it.system.uses.max = "99"; it.update = set(it); members[4].items.push(it); }
+for (const [key, packs] of [["dryingKit", 1], ["curingSalt", 6]]) { const it = buildShelterGearItem(GEAR[key], packs); if (it.system.uses) it.system.uses.max = "99"; it.update = set(it); members[4].items.push(it); }
 const favors = {}, useIfReady = async () => { const g = G.currentGuide(); if (!F.favorState(g)?.ready) return; await F.useFavor(); (favors[g.key] ??= []).push(getDay()); };
 await updateState({ plan: { navigatorId: "guide" } });
 
@@ -114,6 +114,18 @@ assert.ok(seen.moved > 40 && seen.scars > 0 && seen.home > 10 && seen.upgrades >
 for (const m of messages) clean(m.content, "tarjeta");
 // Cada guía hizo su favor, nunca dos veces antes de tiempo, y la lealtad se movió sola sin salirse.
 assert.deepEqual(GUIDE_KEYS.filter(k => !favors[k] && !["eku", "azaka"].includes(k)), [], "los de Eku y Azaka dependen de que haya cansados o encuentros");
+// 1.57.0: una cena de escasez de verdad. Las cuentas y las raíces entran antes de que nadie pase sed o hambre.
+{
+  const carry = (a, key) => { const it = { id: key, ...buildShelterGearItem(GEAR[key]) }; it.update = set(it); a.items.push(it); return it; };
+  for (const a of members) await a.update({ "flags.expedicion-chult.daysUnfed": 0 });
+  const beads = carry(members[0], "waterBeads"), braid = carry(members[1], "hungerBraid"); carry(members[1], "hungerBraid").id = "b2";
+  const supper = async () => { await updateState({ phase: "camp", inPlace: true, weather: { sky: "clear", temp: "humid", event: null, season: null }, camp: { choices: {}, results: {}, march: {}, magic: [], meals: {}, resolved: false, consumption: null } }); await setReserve({ ...getReserve(), water: 1, raw: 0, food: 0, feed: 0 }); return resolveCamp(); };
+  const c = await supper();
+  assert.deepEqual(c.shortWater, [], "nadie pasa sed"); assert.deepEqual(c.shortFood, [], "ni hambre");
+  assert.ok(beads.system.uses.spent > 0 && braid.system.uses.spent > 0 && c.gear.length >= 2, JSON.stringify(c.gear));
+  assert.ok(messages.some(m => m.flags?.["expedicion-chult"]?.kind === "supper" && m.content.includes(T["EXP.Consume.GearRow"])), "la tarjeta lo cuenta");
+  assert.ok(members.every(a => !a.flags["expedicion-chult"].daysUnfed), "quien mastica una raíz ha comido");
+}
 for (const [k, days] of Object.entries(favors)) for (let i = 1; i < days.length; i++) assert.ok(days[i] - days[i - 1] >= Math.max(1, GUIDES[k].favor.rest - 1), `${k}: ${days}`);
 for (const [k, b] of Object.entries(getJourney().bonds)) { assert.ok(b.loyalty >= 0 && b.loyalty <= 10, k); assert.ok(Math.abs(b.trust) < 3, k); assert.equal(b.goal, 1, k); }
 assert.ok(new Set(Object.values(getJourney().bonds).map(b => b.last?.delta)).size > 1, "no todos los días gustan igual");

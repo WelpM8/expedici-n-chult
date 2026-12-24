@@ -8,6 +8,7 @@ import { EVENT_TONE } from "./data/weather-events.mjs";
 import { getRules } from "./settings.mjs";
 import { getJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
+import { mealsCheer } from "./meals.mjs";
 import { log } from "./state.mjs";
 import { members } from "./toa.mjs";
 
@@ -16,7 +17,7 @@ export const moraleOn = () => { try { return getRules().extras?.morale !== false
 
 /** Puntos de cada motivo. Los que no salen del estado del día se apuntan con `noteMorale`. */
 export const MORALE_REASONS = Object.freeze({
-  cook: 1, fresh: 1, tales: 1, omen: 1, cache: 1, arrived: 1, home: 1, comfort: 1, guide: 1,
+  cook: 1, meals: 1, fresh: 1, tales: 1, omen: 1, cache: 1, arrived: 1, home: 1, comfort: 1, guide: 1,
   thirst: -1, hunger: -1, lost: -1, hardship: -1, soaked: -1, spent: -1, noRest: -1, death: -3
 });
 
@@ -44,6 +45,7 @@ export function dayReasons(s, { rested = true, home = null, pending = [], cheer 
   const out = new Set(pending);
   const results = Object.values(s.camp?.results ?? {}), march = Object.values(s.camp?.march ?? {}), c = s.camp?.consumption ?? {};
   if (results.some(r => r.key === "cook")) out.add("cook");
+  if (mealsCheer(s)) out.add("meals");
   if ([...results, ...march].some(r => r.food > 0)) out.add("fresh");
   if (results.some(r => r.key === "tales" && r.success)) out.add("tales");
   if ([...results, ...march].some(r => r.cache) || (s.log ?? []).some(l => l.kind === "cache")) out.add("cache");

@@ -1,7 +1,10 @@
 /**
  * Manual del módulo (en español), para el compendio «Expedición por Chult · Manual y reglas».
- * Cada página: [clave, nombre, HTML]. Sin imports: se prueba con node.
+ * Cada página: [clave, nombre, HTML]. Solo importa datos puros: se prueba con node.
  */
+import { MEALS } from "./meals.mjs";
+import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
+
 const PAGE = (html) => `<div class="exp-manual">${html}</div>`;
 const H3 = (text) => `<h3>${text}</h3>`;
 const H2 = (icon, title) => `<h2><i class="${icon}"></i> ${title}</h2>`;
@@ -311,7 +314,7 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-heart", "Ánimo")
     + UL([
       `De −3 a 3. Al amanecer va, paso a paso, hacia lo que sumó el día: para seguir arriba hacen falta días buenos.`,
-      `${B("Suma:")} comida fresca, golosinas, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar.`,
+      `${B("Suma:")} comida fresca, golosinas, un plato especial para al menos medio grupo, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar.`,
       `${B("Resta:")} sed, hambre, andar perdidos, un suceso terrible, dormir calados, alguien con 3 niveles de cansancio o más, una noche sin descanso. Una muerte resta 3.`,
       `${B("Efecto:")} con 2, +1d4 a la orientación y a las actividades; con 3, +1d6. Con −2, −1d4; con −3, −1d6 y vigías de noche −2.`,
       `Actividad nueva: ${B("Contar historias")} (Interpretación CD 12).`
@@ -619,54 +622,50 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("tip", "fa-solid fa-mortar-pestle", "Integración con Heridas Graves y Armas Ampliadas", P(`Los treinta y dos remedios están disponibles en el compendio de ${B("Expedición por Chult")}, en el módulo ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")} y dentro del generador de botín y alijos de la jungla.`))
   )],
 
-  ["gear", "Equipo de expedición (28)", PAGE(
+  ["gear", `Equipo de expedición (${SHELTER_GEAR_ITEMS.length})`, PAGE(
     HERO(
       "fa-solid fa-backpack",
-      "Equipo de refugio y supervivencia en la jungla",
-      "Veintiocho objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
-      ["28 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
+      "Equipo de viaje",
+      "Objetos para llegar vivos y secos. Basta con que alguien los lleve en su inventario: actúan solos cuando toca, y la tarjeta dice cuál ayudó.",
+      [`${SHELTER_GEAR_ITEMS.length} objetos`, `${MEALS.length} platos de viaje`, "Se gastan al usarlos", "Salen en los alijos"]
     )
-    + H2("fa-solid fa-screwdriver-wrench", "Durabilidad y consumo automático")
+    + H2("fa-solid fa-screwdriver-wrench", "Cómo se gastan")
     + UL([
-      `${B("Desgaste por usos:")} once piezas vulnerables disponen de un contador de durabilidad de entre 6 y 15 usos. Al agotarse, el objeto se considera roto y deja de otorgar su beneficio hasta que se repare o sustituya.`,
-      `${B("Protección contra humedad:")} el ${B("bote estanco")} resguarda al portador frente al deterioro climático diario en jornadas de lluvia fuerte o tormenta.`,
-      `${B("Consumibles inteligentes:")} el bálsamo de azufre, el ungüento de alcanfor, el carbón activado y las sales de palma se descuentan automáticamente al realizar la tirada de salvación correspondiente. Nunca se gastan si el personaje supera la prueba de forma automática.`,
-      `${B("Purificación sin hoguera:")} las ${B("sales purificadoras")} limpian el agua de la noche cuando no hay fuego ni magia. Cuanto más raras, más galones por unidad; se gastan primero las corrientes y solo las que hagan falta.`
+      `${B("El equipo con usos")} pierde 1 al amanecer de un día de lluvia intensa, tormenta o tiempo dañino: uno de los que lleve cada personaje. Sin usos, deja de servir. El ${B("bote estanco")} protege todo lo demás de quien lo lleva.`,
+      `${B("Los consumibles")} (bálsamos, carbón, sales, ceniza, sidra…) se descuentan solos al servir de algo. Si la ventaja ya viene de otro lado, la sidra y el ron no se tocan.`,
+      `${B("En la cena:")} si falta agua limpia se rompen cuentas de agua, y si falta comida se reparte azote del hambre, antes de que nadie pase sed o hambre. La tarjeta lo cuenta en la línea ${B("De la mochila")}.`
     ])
-    + H2("fa-solid fa-table", "Catálogo de equipo de expedición")
+    + H2("fa-solid fa-hand-holding-hand", "En un aprieto")
+    + P(`Muchos ayudan cuando el clima se tuerce y pulsas el botón de la escena: ventaja en la tirada, o la mitad de lo que se pierde. Casi siempre basta con que lo lleve alguien del grupo; lo que se lleva puesto (la capa, el mosquitero, la máscara, el amuleto, la manta contra el vapor y las brasas) solo protege a su dueño. No se suman dos ventajas ni dos mitades. Una cuerda cualquiera también da ventaja para vadear.`)
+    + T(["Apuro", "Qué ayuda"], [
+      ["Árbol caído, granizo, alud", "Escudo de caparazón (mitad)"],
+      ["Rayo", "Capa encerada (mitad)"],
+      ["Grieta, socavón", "Palo de sondeo (ventaja), garfio de hueso (mitad)"],
+      ["Chorro de vapor", "Manta ignífuga (mitad)"],
+      ["Lluvia de brasas", "Manta ignífuga (no se estropea el equipo)"],
+      ["Barro que frena al grupo", "Palo de sondeo (ventaja al orientador)"],
+      ["Vadear lo hondo", "Garfio o cuerda (ventaja), bote estanco o carreta (mitad)"],
+      ["Galerna, tromba", "Arnés o ron de Sam (ventaja), flotadores (mitad)"],
+      ["Ola de marea, remolino", "Ron de Sam (ventaja), flotadores (mitad)"],
+      ["Rodear un incendio", "Machete o una cuenta de agua (ventaja), manta ignífuga (mitad)"],
+      ["Evaporación, viento hirviente, rocío", "Lona impermeable (ventaja)"],
+      ["Hormigas, langostas", "Ceniza (ventaja), carreta (mitad)"],
+      ["Colmena", "Lámpara de citronela (ventaja), mosquitero (mitad)"],
+      ["Setas", "Estómago puro (sin daño)"],
+      ["Espejismo", "Brújula de obsidiana o gafas de bronce (ventaja)"],
+      ["Niebla espesa", "Silbato de hueso (ventaja)"],
+      ["Voces de la niebla, mediodía negro, frío de tumba", "Amuleto de Savras (ventaja)"],
+      ["Pesadillas de las esporas", "Máscara de esporas o amuleto de Savras (ventaja)"]
+    ])
+    + H2("fa-solid fa-table", "Catálogo")
     + T(
-      ["Objeto", "Precio", "Durabilidad / cantidad", "Efecto automático en expedición"],
-      [
-        ["Lona encerada de Chult", "120 po", "10 usos", "Otorga bonificador al refugio (requiere cuerda o rezón de hueso)."],
-        ["Hamaca de dosel", "110 po", "12 usos", "Evita el desgaste climático al fallar el refugio."],
-        ["Yesca de brea", "60 po", "3 unidades", "Consume 1 unidad al encender fuego bajo mal tiempo."],
-        ["Capa encerada", "75 po", "10 usos", "Evita el desgaste climático en el portador."],
-        ["Bote estanco", "150 po", "Sin desgaste", "Protege el equipo del deterioro por humedad y mal tiempo."],
-        ["Aceite de brea", "45 po", "2 unidades", "Protege armas y equipo frente a la humedad en tormentas."],
-        ["Arnés de tormenta", "125 po", "Sin desgaste", "Ventaja en las tiradas provocadas por tormentas."],
-        ["Sombrero con velo solar", "90 po", "10 usos", "Reduce en 1 la CD de calor extremo y deshidratación."],
-        ["Sales de palma", "65 po", "4 unidades", "Reduce en 1 la CD de calor extremo y deshidratación (se consume automáticamente)."],
-        ["Botas de jungla", "90 po", "10 usos", "Ventaja contra pie de pantano, podredumbre verde y fiebre del caracol."],
-        ["Mosquitero", "85 po", "8 usos", "Ventaja contra las fiebres de mosquito, la úlcera de los jejenes, la enfermedad del sueño y el mal de los temblores."],
-        ["Máscara de esporas", "110 po", "6 usos", "Ventaja contra podredumbre fúngica, pulmón de ceniza y humo."],
-        ["Gafas de bronce ahumado", "120 po", "Sin desgaste", "Ventaja contra ceguera de la jungla y oncocercosis del río."],
-        ["Bálsamo de azufre", "75 po", "3 unidades", "Ventaja contra viruela de mosca y sarna de la jungla (se consume automáticamente)."],
-        ["Ungüento de alcanfor", "70 po", "3 unidades", "Ventaja contra locura del pantano y fiebre de la bruma azul (se consume automáticamente)."],
-        ["Carbón activado", "55 po", "3 unidades", "Ventaja contra disentería, fiebre tifoidea, fiebre del veneno y sanguijuelas (se consume automáticamente)."],
-        ["Brújula de obsidiana", "250 po", "Sin desgaste", "Bonificador +2 a las pruebas de orientación (mostrado en la tarjeta de navegación)."],
-        ["Vara de sondeo", "55 po", "10 usos", "Reduce en 1 el umbral de d20 para hallar alijos al explorar."],
-        ["Lámpara de citronela", "80 po", "6 usos", "Ventaja para todo el grupo contra el mal de los temblores."],
-        ["Sales purificadoras de agua", "65 po", "5 unidades", "Común. 5 galones por sobre."],
-        ["Sales purificadoras de coral", "150 po", "5 unidades", "Poco común. 10 galones por sobre."],
-        ["Sales purificadoras de nácar", "500 po", "5 unidades", "Raro. 25 galones por concha."],
-        ["Sales purificadoras de Eldath", "2500 po", "3 unidades", "Muy raro. 100 galones por lágrima."],
-        ["Sal purificadora de la primera lluvia", "12 000 po", "No se gasta", "Legendario. Toda el agua que lleven, cada noche."],
-        ["Machete de jungla", "75 po", "12 usos", "Reduce en 1 la CD de forrajear y explorar en campamento."],
-        ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."],
-        ["Equipo de secado y ahumado", "60 po", "15 usos", "Abre la actividad Secar comida mientras alguien del grupo lo lleve. Cada noche de trabajo gasta 1 uso."],
-        ["Sal de curar", "2 po", "5 bolsas", "Cada bolsa cura 10 lb al secar comida. Se gasta solo la que haga falta."]
-      ]
+      ["Objeto", "Precio", "Trae", "Qué hace"],
+      SHELTER_GEAR_ITEMS.map(d => [d.name, `${d.cost.toLocaleString("es")} po`, d.maxUses ? `${d.maxUses} usos` : d.quantity > 1 ? `${d.quantity} unidades` : "1",
+        d.traits.map(([name, text]) => `<strong>${name}.</strong> ${text}`).join(" ")])
     )
+    + H2("fa-solid fa-utensils", "Platos de viaje")
+    + P("Se comen desde la hoja del personaje. Cada uno nota el efecto de un solo plato al día, y si al menos la mitad del grupo toma alguno en la misma jornada, cuenta para el ánimo. También se pueden cargar en la reserva: valen por su peso, las bebidas como agua.")
+    + T(["Plato", "Precio", "Qué hace"], MEALS.map(m => [m.name, `${m.cost.toLocaleString("es")} po`, m.does]))
   )],
 
   ["days", "Días y Maldición de la Muerte", PAGE(
@@ -703,7 +702,7 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + CALLOUT("tip", "fa-solid fa-stethoscope", "Qué mira el Diagnóstico", UL([
       `${B("Para viajar:")} la aventura, el mapa, el grupo, su token, el orientador y la reserva de hoy.`,
-      `${B("Los datos:")} tablas y compendios, equipo de expedición (28 objetos), remedios de la selva (32 remedios), enfermedades (32 enfermedades) y clima (72 sucesos).`,
+      `${B("Los datos:")} tablas y compendios, equipo de expedición (${SHELTER_GEAR_ITEMS.length} objetos), remedios de la selva (32 remedios), enfermedades (32 enfermedades) y clima (72 sucesos).`,
       `${B("La mesa:")} calendario, Rest Recovery, el equipo activo del grupo y si ha quedado alguna acción a medias. Lo que se puede arreglar trae su botón ${btn("Arreglar")}.`
     ]))
   )],

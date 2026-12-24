@@ -1,8 +1,9 @@
 /**
- * Equipo especializado de expedición para Chult (28 ítems).
+ * Equipo especializado de expedición para Chult (42 ítems).
  * Se sincroniza automáticamente al compendio `objetos` (carpeta Extras) y al catálogo de Armas Ampliadas.
  * Se escriben como en un libro de D&D (qué es, qué hace, quién lo vende), en español: por ahora no llevan versión inglesa.
- * Incluye los 3 ítems de refugio (precios ajustados) y 25 ítems de clima, navegación, supervivencia y salud de campaña.
+ * Incluye los 3 ítems de refugio, los de clima, navegación, supervivencia y salud, y 8 de Amethyst Dragon (1.57.0).
+ * El rasgo «En un aprieto» cuenta lo que hace en una escena del clima; la regla está en `weather-help.mjs`.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
@@ -15,7 +16,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Chult Waterproof Tarp",
     type: "equipment",
     subtype: "gear",
-    img: "icons/commodities/cloth/cloth-bolt-green.webp",
+    img: "icons/commodities/cloth/cloth-green-folded.webp",
     cost: 120,
     weight: 5,
     quantity: 1,
@@ -25,7 +26,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     look: "Lona de tres varas trenzada en Puerto Nyanzaru y encerada con cera de abeja y savia de caucho. Las gotas resbalan por ella como por la hoja de un platanero. Las costureras del Gran Zoco cosen en una esquina el nombre de quien la encargó, para que alguien sepa a quién devolverla.",
     traits: [
       ["Techo", "La CD para levantar un refugio se reduce en <b>2</b> bajo lluvia intensa, tormenta o monzón, o en <b>3</b> si el grupo lleva también cuerda para tensarla."],
-      ["Al abrigo", "Si el refugio aguanta, la CD para encender el fuego se reduce en <b>1</b>."]
+      ["Al abrigo", "Si el refugio aguanta, la CD para encender el fuego se reduce en <b>1</b>."],
+      ["En un aprieto", "Da <b>ventaja</b> al recoger el rocío, y también al poner el agua a salvo del sol y del viento seco."]
     ],
     origin: "Costureras del Gran Zoco, Puerto Nyanzaru"
   },
@@ -57,7 +59,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Waterproof Pitch Tinder",
     type: "consumable",
     subtype: "trinket",
-    img: "icons/sundries/survival/tinderbox-tan.webp",
+    img: "icons/commodities/wood/kindling-stick-brown.webp",
     cost: 60,
     weight: 1,
     quantity: 3,
@@ -76,7 +78,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Rubberized Wax Cloak",
     type: "equipment",
     subtype: "clothing",
-    img: "icons/equipment/back/cloak-hooded-green.webp",
+    img: "icons/equipment/back/cloak-brown.webp",
     cost: 75,
     weight: 2,
     quantity: 1,
@@ -85,7 +87,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /capa encerada|wax cloak|rubberized cloak/i,
     look: "Capa pesada, tratada con cera de palma y savia gomosa, que cruje al doblarse y no deja pasar el agua. Da calor, pesa y hace sudar. Nadie que haya pasado una estación de lluvias en Chult se la quita.",
     traits: [
-      ["Todo seco debajo", "Si el refugio falla, tu equipo no se estropea por la humedad."]
+      ["Todo seco debajo", "Si el refugio falla, tu equipo no se estropea por la humedad."],
+      ["En un aprieto", "El caucho no conduce el rayo. Si te alcanza uno, recibes la <b>mitad</b> del daño."]
     ],
     origin: "Curtidores de Fuerte Beluarian"
   },
@@ -96,7 +99,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Waterproofing Pitch Oil",
     type: "consumable",
     subtype: "potion",
-    img: "icons/consumables/potions/bottle-corked-brown.webp",
+    img: "icons/containers/kitchenware/vase-bottle-brown.webp",
     cost: 45,
     weight: 1,
     quantity: 2,
@@ -135,7 +138,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Camp Mosquito Net",
     type: "equipment",
     subtype: "gear",
-    img: "icons/commodities/cloth/cloth-bolt-white.webp",
+    img: "icons/commodities/materials/material-webbing.webp",
     cost: 85,
     weight: 4,
     quantity: 1,
@@ -144,7 +147,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /mosquitero|mosquito net/i,
     look: "Una red ligera impregnada de citronela que se cuelga sobre la cama y se remete por debajo. Tiene más remiendos que malla original, y cada remiendo es la lección de una noche.",
     traits: [
-      ["Dormir de un tirón", "Tienes <b>ventaja</b> en las tiradas de salvación contra la malaria, el dengue, la fiebre amarilla, el chikungunya, la úlcera de los jejenes y la enfermedad del sueño, y también para no contagiarte del mal de los temblores."]
+      ["Dormir de un tirón", "Tienes <b>ventaja</b> en las tiradas de salvación contra la malaria, el dengue, la fiebre amarilla, el chikungunya, la úlcera de los jejenes y la enfermedad del sueño, y también para no contagiarte del mal de los temblores."],
+      ["En un aprieto", "Bajo la red, una colmena alterada te hace la <b>mitad</b> del daño."]
     ],
     origin: "Guías de Puerto Nyanzaru"
   },
@@ -155,7 +159,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Obsidian Compass",
     type: "equipment",
     subtype: "gear",
-    img: "icons/tools/navigation/compass-brass-blue-glow.webp",
+    img: "icons/tools/navigation/compass-brass-blue-red.webp",
     cost: 250,
     weight: 1,
     quantity: 1,
@@ -163,7 +167,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /br[uú]jula de obsidiana|obsidian compass/i,
     look: "La aguja es una esquirla de obsidiana de los Picos de las Llamas, montada en latón y flotando en aceite. No señala el norte: señala la montaña de la que salió. Con un poco de práctica, sirve igual y se equivoca menos.",
     traits: [
-      ["Siempre hacia la montaña", "Cuando orientas al grupo con ella, sumas <b>2</b> a la prueba para no perderos."]
+      ["Siempre hacia la montaña", "Cuando orientas al grupo con ella, sumas <b>2</b> a la prueba para no perderos."],
+      ["En un aprieto", "Da <b>ventaja</b> al grupo para no dejarse engañar por un espejismo: la montaña no se mueve."]
     ],
     origin: "Orfebres enanos de las montañas"
   },
@@ -183,7 +188,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /palo de sondeo|probe pole/i,
     look: "Ocho pies de madera dura con marcas cada palmo y una punta de hierro. Encuentra el fondo del fango, el hueco bajo las raíces y, de vez en cuando, algo que alguien escondió creyendo que nadie metería ahí un palo.",
     traits: [
-      ["Tantear", "Cuando exploras los alrededores del campamento, encuentras un alijo con <b>1 menos</b> en el d20."]
+      ["Tantear", "Cuando exploras los alrededores del campamento, encuentras un alijo con <b>1 menos</b> en el d20."],
+      ["En un aprieto", "Da <b>ventaja</b> en la salvación cuando el suelo cede, y en la prueba del orientador cuando el barro frena al grupo."]
     ],
     origin: "Batidores del Puño Llameante"
   },
@@ -204,7 +210,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     look: "Un farol cerrado que quema aceite de citronela con una llama pequeña y verdosa. Alumbra lo justo y perfuma demasiado. Los insectos se quedan en el borde de la luz, como si alguien hubiera trazado un círculo.",
     traits: [
       ["Luz", "Da luz brillante en un radio de 20 pies y luz tenue 20 pies más allá."],
-      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tienen <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."]
+      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tienen <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."],
+      ["En un aprieto", "Con ella encendida, las salvaciones contra una colmena alterada tienen <b>ventaja</b>."]
     ],
     origin: "Perfumistas del Gran Zoco"
   },
@@ -215,7 +222,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Water Purifying Salts",
     type: "consumable",
     subtype: "potion",
-    img: "icons/consumables/potions/vial-corked-blue.webp",
+    img: "icons/consumables/potions/bottle-conical-corked-blue.webp",
     cost: 65,
     weight: 0.5,
     quantity: 5,
@@ -322,7 +329,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Activated Charcoal Tablets",
     type: "consumable",
     subtype: "potion",
-    img: "icons/commodities/materials/powder-black.webp",
+    img: "icons/commodities/stone/ore-chunk-black.webp",
     cost: 55,
     weight: 0.5,
     quantity: 3,
@@ -341,7 +348,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Charcoal-Filter Spore Mask",
     type: "equipment",
     subtype: "clothing",
-    img: "icons/equipment/head/mask-cloth-brown.webp",
+    img: "icons/equipment/head/mask-plague-leather-brown.webp",
     cost: 110,
     weight: 1,
     quantity: 1,
@@ -350,7 +357,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /m[aá]scara de esporas|spore mask/i,
     look: "Una máscara de tela encerada con un cartucho de carbón y gasa húmeda. Quien la lleva suena como si hablara dentro de una jarra y huele el mundo como si no existiera, que en ciertas ruinas es exactamente lo que se busca.",
     traits: [
-      ["Aire filtrado", "Tienes <b>ventaja</b> en las tiradas de salvación contra la podredumbre fúngica, el pulmón de ceniza y el humo."]
+      ["Aire filtrado", "Tienes <b>ventaja</b> en las tiradas de salvación contra la podredumbre fúngica, el pulmón de ceniza y el humo."],
+      ["En un aprieto", "Tienes <b>ventaja</b> en la salvación contra las pesadillas de las esporas."]
     ],
     origin: "Alquimistas del barrio de los mercaderes"
   },
@@ -361,7 +369,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Tar and Sulfur Balm",
     type: "consumable",
     subtype: "potion",
-    img: "icons/consumables/potions/bottle-round-yellow.webp",
+    img: "icons/consumables/potions/bottle-round-corked-yellow.webp",
     cost: 75,
     weight: 1,
     quantity: 3,
@@ -380,7 +388,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Smoked Brass Goggles",
     type: "equipment",
     subtype: "clothing",
-    img: "icons/equipment/head/goggles-leather-yellow.webp",
+    img: "icons/equipment/head/goggles-leather-blue.webp",
     cost: 120,
     weight: 0.5,
     quantity: 1,
@@ -388,7 +396,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /gafas de bronce|smoked.*goggles|jungle goggles/i,
     look: "Gafas de bronce ajustadas con una correa de cuero y cristales ahumados sobre hollín de vela. El mundo se vuelve pardo y un poco triste, pero el polen, el barro y las moscas se quedan fuera.",
     traits: [
-      ["Ojos cubiertos", "Tienes <b>ventaja</b> en las tiradas de salvación contra la ceguera de la jungla y la oncocercosis del río."]
+      ["Ojos cubiertos", "Tienes <b>ventaja</b> en las tiradas de salvación contra la ceguera de la jungla y la oncocercosis del río."],
+      ["En un aprieto", "Da <b>ventaja</b> al grupo para no dejarse engañar por un espejismo."]
     ],
     origin: "Orfebres enanos de las montañas"
   },
@@ -399,12 +408,12 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Camphor and Eucalyptus Salve",
     type: "consumable",
     subtype: "potion",
-    img: "icons/consumables/potions/vial-corked-green.webp",
+    img: "icons/consumables/potions/vial-cork-green.webp",
     cost: 70,
     weight: 0.5,
     quantity: 3,
     flag: "camphorSalve",
-    re: /ung[uü]ento de alcanfor|camphor salve/i,
+    re: /ung[uü]ento de alcanfor|camphor.*salve/i,
     look: "Un tarrito de bálsamo que se frota bajo la nariz y en el pecho. El primer respiro hace llorar. El segundo despeja la cabeza de cualquier cosa que no sea alcanfor, incluidos los monos azules.",
     traits: [
       ["Cabeza despejada", "Tienes <b>ventaja</b> en las tiradas de salvación contra la locura del pantano, y también para no contagiarte de la fiebre de la bruma azul. Se gasta una aplicación por tirada."]
@@ -418,7 +427,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Wide-Brim Sun Veil Hat",
     type: "equipment",
     subtype: "clothing",
-    img: "icons/equipment/head/hat-wide-brown.webp",
+    img: "icons/equipment/head/hat-belted-simple.webp",
     cost: 90,
     weight: 1,
     quantity: 1,
@@ -438,7 +447,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Palm Electrolyte Salts",
     type: "consumable",
     subtype: "potion",
-    img: "icons/commodities/materials/powder-white.webp",
+    img: "icons/commodities/stone/ore-pile-white.webp",
     cost: 65,
     weight: 0.5,
     quantity: 4,
@@ -457,7 +466,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Storm Anchor Harness",
     type: "equipment",
     subtype: "gear",
-    img: "icons/equipment/waist/belt-leather-brown.webp",
+    img: "icons/equipment/waist/belt-buckle-square-leather-brown.webp",
     cost: 125,
     weight: 3,
     quantity: 1,
@@ -465,7 +474,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /cintur[oó]n de anclaje|storm.*harness/i,
     look: "Un arnés de cuero doble con anillas de latón y un mosquetón de acero forjado. Se cierra alrededor de un tronco, de una borda o de un compañero de confianza, por ese orden de preferencia.",
     traits: [
-      ["Bien sujeto", "Tienes <b>ventaja</b> en las pruebas para resistir una tormenta a la intemperie."]
+      ["Bien sujeto", "Tienes <b>ventaja</b> en las pruebas para resistir una tormenta a la intemperie."],
+      ["En un aprieto", "Da <b>ventaja</b> a quien gobierna la canoa en una galerna o cerca de una tromba."]
     ],
     origin: "Cordeleros de la dársena"
   },
@@ -485,7 +495,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /machete de desbroce|brush machete|jungle machete/i,
     look: "Hoja ancha y curva de acero templado, con una empuñadura de madera aceitada que ya no resbala. Se afila cada noche. La selva se cierra detrás en una semana, como si nadie hubiera pasado.",
     traits: [
-      ["Abrir trocha", "Mientras alguien del grupo lo lleva, la CD para forrajear y para explorar los alrededores del campamento se reduce en <b>1</b>."]
+      ["Abrir trocha", "Mientras alguien del grupo lo lleva, la CD para forrajear y para explorar los alrededores del campamento se reduce en <b>1</b>."],
+      ["En un aprieto", "Da <b>ventaja</b> al rodear un incendio."]
     ],
     origin: "Herreros de Fuerte Beluarian"
   },
@@ -504,7 +515,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /garfio de hueso|bone grapnel|cuerda encerada/i,
     look: "Tres garras talladas en costilla de dinosaurio y 50 pies de cuerda encerada. Es más ligero que uno de hierro, no se oxida y muerde la piedra mojada donde el metal resbala.",
     traits: [
-      ["Cuerda", "Vale por 50 pies de cuerda, también para tensar una lona impermeable."]
+      ["Cuerda", "Vale por 50 pies de cuerda, también para tensar una lona impermeable."],
+      ["En un aprieto", "Da <b>ventaja</b> al vadear lo hondo. Si alguien cae en una grieta o en un socavón, recibe la <b>mitad</b> del daño."]
     ],
     origin: "Cordeleros de la dársena"
   },
@@ -515,7 +527,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Watertight Supply Canister",
     type: "equipment",
     subtype: "gear",
-    img: "icons/containers/bags/pouch-leather-tan.webp",
+    img: "icons/containers/bags/pouch-cloth-tan.webp",
     cost: 150,
     weight: 3,
     quantity: 1,
@@ -523,7 +535,8 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /bote estanco|watertight.*canister|dry canister/i,
     look: "Un cilindro de latón con junta de goma que se cierra con media vuelta y un suspiro. Lo que entra seco sale seco, aunque entre medias haya habido un río.",
     traits: [
-      ["Hermético", "Si el refugio falla, tu equipo no se estropea por la humedad. Además, tus demás objetos de viaje no se desgastan con el mal tiempo."]
+      ["Hermético", "Si el refugio falla, tu equipo no se estropea por la humedad. Además, tus demás objetos de viaje no se desgastan con el mal tiempo."],
+      ["En un aprieto", "Si al vadear la corriente se lleva parte de la carga, se pierde la <b>mitad</b>."]
     ],
     origin: "Caldereros enanos de Puerto Nyanzaru"
   },
@@ -557,7 +570,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     en: "Curing Salt",
     type: "consumable",
     subtype: "trinket",
-    img: "icons/commodities/materials/powder-white.webp",
+    img: "icons/commodities/stone/ore-pile-white.webp",
     cost: 2,
     weight: 1,
     quantity: 5,
@@ -568,10 +581,191 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
       ["Curar", "Cada bolsa conserva hasta <b>10 libras</b> de comida fresca cuando alguien la seca con un equipo de secado y ahumado. Solo se gasta la que haga falta."]
     ],
     origin: "Salineros de la bahía de Chult"
+  },
+  // De Amethyst Dragon: lo que era solo texto (1.57.0).
+  {
+    _id: "expGearWatBead01", key: "waterBeads", name: "Sarta de cuentas de agua", en: "String of Water Beads",
+    type: "consumable", subtype: "trinket", img: "icons/commodities/gems/pearl-water.webp",
+    cost: 75, weight: 0.5, quantity: 1, maxUses: 5, gallonsPerUse: 2, flag: "waterBeads",
+    re: /sarta de cuentas de agua|string of water beads/i,
+    look: "Cinco cuentas de cristal enhebradas en tripa de pescado. Dentro de cada una se mueve una gota que pesa mucho más de lo que debería. Al romperla suelta de golpe toda el agua que alguien, con mucha paciencia, convenció para que cupiera ahí.",
+    traits: [
+      ["La última agua", "Si en la cena no alcanza el agua limpia, se rompen las cuentas que hagan falta. Cada una da <b>2 galones</b>."],
+      ["En un aprieto", "Al rodear un incendio, romper una da <b>ventaja</b>."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearHunBane01", key: "hungerBraid", name: "Ristra de azote del hambre", en: "Braid of Hunger's Bane",
+    type: "consumable", subtype: "food", img: "icons/consumables/plants/herb-tied-bundle-dried-yellow.webp",
+    cost: 75, weight: 0.5, quantity: 1, maxUses: 5, flag: "hungerBraid",
+    re: /ristra de azote del hambre|braid of hunger'?s bane/i,
+    look: "Cinco raíces secas trenzadas como los ajos. Se mastican despacio, saben a tierra dulce y a los pocos minutos el estómago deja de hacer preguntas. Los porteadores la llevan colgada del cuello en los viajes que no saben cuánto van a durar.",
+    traits: [
+      ["Un día por raíz", "Si en la cena no alcanza la comida, quien más necesite comer mastica una raíz, que vale por <b>todo un día</b> de comida. Se gastan solo las que hagan falta. A los animales no les hace efecto."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearSamRum001", key: "samRum", name: "Barrilete de ron de Sam el Patafirme", en: "Sea Leg Sam's Rum Keg",
+    type: "consumable", subtype: "food", img: "icons/containers/barrels/barrel-oak-banded-tan.webp",
+    cost: 90, weight: 8, quantity: 1, maxUses: 6, flag: "samRum",
+    re: /barrilete de ron de sam|sam'?s rum keg/i,
+    look: "Un barrilete del tamaño de un melón con el dibujo de un marinero de una sola pierna, muy tieso, en la cubierta de un barco que se hunde. Sam juraba que con un trago de esto nadie se cae al agua. Sam ha naufragado cuatro veces y nunca se ha caído.",
+    traits: [
+      ["Piernas de mar", "Una ronda entre quienes reman da <b>ventaja</b> a quien gobierna la canoa en una galerna, un remolino, una ola de marea o una tromba. No se abre si ya la tiene por otra razón."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearSpiCider1", key: "spicedCider", name: "Tetera de sidra tres veces especiada", en: "Thrice-Mulled Spiced Cider Kettle",
+    type: "consumable", subtype: "food", img: "icons/consumables/drinks/tea-jug-gourd-brown.webp",
+    cost: 60, weight: 4, quantity: 1, maxUses: 6, flag: "spicedCider",
+    re: /tetera de sidra|spiced cider kettle/i,
+    look: "Una tetera de barro sellada con cera, llena de sidra con canela, clavo y una tercera especia que el vendedor nunca nombra. Se calienta en un momento y deja en el pecho una brasa pequeña que aguanta hasta el amanecer.",
+    traits: [
+      ["Una brasa dentro", "Cuando vayas a hacer la salvación contra el mal de los temblores, o la del grupo tras una noche de refugio fallido, bebes una taza y tienes <b>ventaja</b>. No la gastas si ya la tenías."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearPureStom1", key: "pureStomach", name: "Frasco de estómago puro", en: "Pure Stomach Flask",
+    type: "consumable", subtype: "potion", img: "icons/consumables/potions/bottle-round-corked-yellow.webp",
+    cost: 100, weight: 0.5, quantity: 1, maxUses: 4, flag: "pureStomach",
+    re: /frasco de est[oó]mago puro|pure stomach flask/i,
+    look: "Cuatro dosis de un líquido ámbar que huele a jengibre y a tormenta. Los boticarios lo recetan a los embajadores, que comen lo que les ponen delante y sonríen. En la selva sirve para lo mismo, sin la parte de sonreír.",
+    traits: [
+      ["Antes de enfermar", "Si bebes agua sin hervir, tomas una dosis y esa agua <b>no te contagia nada</b>: ni disentería, ni fiebre tifoidea, ni sanguijuelas."],
+      ["En un aprieto", "Si pruebas una seta venenosa, una dosis te libra del daño."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearDesRobes1", key: "desertRobes", name: "Túnicas del desierto", en: "Desert Robes",
+    type: "equipment", subtype: "clothing", img: "icons/equipment/back/cloak-simple-tan.webp",
+    cost: 110, weight: 3, quantity: 1, maxUses: 10, flag: "desertRobes",
+    re: /t[uú]nicas? del desierto|desert robes/i,
+    look: "Varias capas de tela clara y suelta que dejan un dedo de aire entre el sol y quien las lleva. Las traen por mar los mercaderes de Calimshan, que se ríen mucho la primera vez que ven a alguien cruzar la jungla en cuero hervido.",
+    traits: [
+      ["Un dedo de aire", "Tienes <b>ventaja</b> en las tiradas de salvación contra el calor extremo. Con armadura media o pesada debajo no la ganas: solo dejas de tener desventaja."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearWinFurs01", key: "winterFurs", name: "Pieles de invierno", en: "Winter Furs",
+    type: "equipment", subtype: "clothing", img: "icons/equipment/back/cloak-heavy-fur-blue.webp",
+    cost: 90, weight: 6, quantity: 1, maxUses: 12, flag: "winterFurs",
+    re: /pieles de invierno|winter furs/i,
+    look: "Un abrigo forrado que en Puerto Nyanzaru solo se vende a los ricos y a los locos. En los pasos altos de los Picos de las Llamas, con la lluvia calando y la noche encima, nadie se ríe de ninguno de los dos.",
+    traits: [
+      ["Noche en calor", "Tienes <b>ventaja</b> en la salvación contra el mal de los temblores y en la que se hace por el grupo tras una noche de refugio fallido."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  {
+    _id: "expGearWarWagon1", key: "warWagon", name: "Carreta de jabalíes de guerra", en: "Warboar Wagon",
+    type: "equipment", subtype: "vehicle", img: "icons/environment/settlement/wagon-black.webp",
+    cost: 250, weight: 350, quantity: 1, cache: false, capacity: 40, flag: "warWagon",
+    re: /carreta de jabal[ií]es|warboar wagon/i,
+    look: "Caja de tablas con techo, ruedas anchas y un frontal de hierro para apartar lo que no se aparte solo. La pensaron para jabalíes de guerra. En Chult la arrastra lo que haya, y casi siempre se queja.",
+    traits: [
+      ["Buena caja", "Tiene sitio para <b>40 galones</b> de agua."],
+      ["En un aprieto", "Cerrada con sus tablas, las hormigas y las langostas se comen la <b>mitad</b>, y si al vadear se pierde carga, también es la mitad."]
+    ],
+    origin: "The Amethyst Dragon's Hoard of Everything"
+  },
+  // Para los peligros que no tenían quien los parase (1.57.0).
+  {
+    _id: "expGearShell0001", key: "shellShield", name: "Escudo de caparazón de viaje", en: "Travelling Shell Shield",
+    type: "equipment", subtype: "gear", img: "icons/commodities/biological/shell-ridged-green.webp",
+    cost: 130, weight: 12, quantity: 1, maxUses: 8, wear: false, flag: "shellShield",
+    re: /escudo de caparaz[oó]n de viaje|travelling shell shield/i,
+    look: "El caparazón entero de una tortuga gigante, con correas para llevarlo a la espalda. Es demasiado grande para pelear con él y justo lo bastante para que dos personas se acurruquen debajo mientras el cielo se cae a pedazos.",
+    traits: [
+      ["Bajo techo", "Cuando un árbol, el granizo o un alud alcanza a alguien del grupo, el daño se reduce a la <b>mitad</b> y el caparazón pierde 1 uso. Sin usos, está partido y ya no protege."]
+    ],
+    origin: "Pescadores de la bahía de Chult"
+  },
+  {
+    _id: "expGearFloats001", key: "canoeFloats", name: "Flotadores de canoa", en: "Canoe Floats",
+    type: "equipment", subtype: "gear", img: "icons/containers/bags/sack-simple-leather-tan.webp",
+    cost: 110, weight: 8, quantity: 1, maxUses: 8, flag: "canoeFloats",
+    re: /flotadores de canoa|canoe floats/i,
+    look: "Cuatro vejigas de dinosaurio infladas, forradas de red y atadas a dos varas que se cruzan sobre la canoa. Los niños del puerto las usan para aprender a nadar. Los remeros del Soshenstar, para no tener que hacerlo.",
+    traits: [
+      ["No se hunde", "Si una galerna, un remolino, una ola de marea o una tromba se lleva parte de la carga, se pierde la <b>mitad</b>."]
+    ],
+    origin: "Remeros del río Soshenstar"
+  },
+  {
+    _id: "expGearAntAsh001", key: "antAsh", name: "Ceniza contra hormigas", en: "Ant-Warding Ash",
+    type: "consumable", subtype: "trinket", img: "icons/commodities/materials/bowl-powder-gold.webp",
+    cost: 40, weight: 1, quantity: 3, flag: "antAsh",
+    re: /ceniza contra hormigas|ant-warding ash/i,
+    look: "Tres saquitos de ceniza de chile, cal y corteza amarga. Se traza un círculo alrededor de los víveres y las hormigas lo rodean como si allí empezara el mar. Hay que barrer bien después: a los perros tampoco les gusta.",
+    traits: [
+      ["El círculo", "Al apartar los víveres de una columna de hormigas o de una plaga de langostas, gastas un saquito y tienes <b>ventaja</b> en la prueba."]
+    ],
+    origin: "Cocineras del Mercado de los Mercaderes"
+  },
+  {
+    _id: "expGearSavras001", key: "savrasAmulet", name: "Amuleto de Savras", en: "Amulet of Savras",
+    type: "equipment", subtype: "trinket", img: "icons/equipment/neck/pendant-bronze-gem-blue.webp",
+    cost: 180, weight: 0.1, quantity: 1, flag: "savrasAmulet",
+    re: /amuleto de savras|amulet of savras/i,
+    look: "Un ojo de cristal azul engarzado en bronce, bendecido en el templo de Savras de Puerto Nyanzaru. No enseña el futuro. Solo recuerda a quien lo lleva qué es de verdad y qué no, que en ciertas noches es bastante más útil.",
+    traits: [
+      ["Ver lo que hay", "Tienes <b>ventaja</b> en las salvaciones contra las voces de la niebla, el mediodía negro y las pesadillas de las esporas."],
+      ["Palabras justas", "Mientras alguien del grupo lo lleva, hay <b>ventaja</b> al despedir a unos muertos sin enterrar."]
+    ],
+    origin: "Templo de Savras, Puerto Nyanzaru"
+  },
+  {
+    _id: "expGearFireBlnk1", key: "fireBlanket", name: "Manta ignífuga", en: "Fire Blanket",
+    type: "equipment", subtype: "gear", img: "icons/sundries/survival/bedroll-grey.webp",
+    cost: 140, weight: 5, quantity: 1, maxUses: 8, flag: "fireBlanket",
+    re: /manta ign[ií]fuga|fire blanket/i,
+    look: "Piel de salamandra de los Picos de las Llamas cosida sobre lana mojada en alumbre. Pesa, pica y huele a volcán. Los fundidores enanos la heredan de padres a hijos, y casi siempre con los mismos agujeros.",
+    traits: [
+      ["Contra las brasas", "Una lluvia de brasas no estropea tu equipo. Si te alcanza un chorro de vapor, recibes la <b>mitad</b> del daño."],
+      ["En un aprieto", "Si un incendio obliga al grupo a soltar carga, se pierde la <b>mitad</b>."]
+    ],
+    origin: "Fundidores enanos de los Picos de las Llamas"
+  },
+  {
+    _id: "expGearWhistle01", key: "boneWhistle", name: "Silbato de hueso", en: "Bone Whistle",
+    type: "equipment", subtype: "gear", img: "icons/tools/instruments/flute-simple-wood.webp",
+    cost: 45, weight: 0.1, quantity: 1, flag: "boneWhistle",
+    re: /silbato de hueso|bone whistle/i,
+    look: "Tallado en la pata de un ave zancuda, con dos notas que la niebla no se traga. Los guías tienen un código entero: una para «aquí», dos para «venid» y tres, muy seguidas, para algo que nunca explican a los clientes.",
+    traits: [
+      ["Dos notas", "Mientras alguien del grupo lo lleva, hay <b>ventaja</b> en la prueba para no perder la pista en la niebla espesa."]
+    ],
+    origin: "Guías de Puerto Nyanzaru"
   }
 ]);
 
 export const SHELTER_GEAR_BY_KEY = Object.freeze(Object.fromEntries(SHELTER_GEAR_ITEMS.map(it => [it.key, it])));
+
+/** Iconos que llevaban hasta la 1.56.0 y se cambiaron. */
+const OLD_ICONS = new Set([
+  "icons/commodities/cloth/cloth-bolt-green.webp",
+  "icons/commodities/cloth/cloth-bolt-white.webp",
+  "icons/commodities/materials/powder-black.webp",
+  "icons/commodities/materials/powder-white.webp",
+  "icons/consumables/potions/bottle-corked-brown.webp",
+  "icons/consumables/potions/bottle-round-yellow.webp",
+  "icons/consumables/potions/vial-corked-blue.webp",
+  "icons/consumables/potions/vial-corked-green.webp",
+  "icons/containers/bags/pouch-leather-tan.webp",
+  "icons/equipment/back/cloak-hooded-green.webp",
+  "icons/equipment/head/goggles-leather-yellow.webp",
+  "icons/equipment/head/hat-wide-brown.webp",
+  "icons/equipment/head/mask-cloth-brown.webp",
+  "icons/equipment/waist/belt-leather-brown.webp",
+  "icons/sundries/survival/tinderbox-tan.webp",
+  "icons/tools/navigation/compass-brass-blue-glow.webp"
+]);
 
 const matchesName = (item, re) => re.test(String(item?.name ?? ""));
 const itemsOf = (actor) => actor?.items?.contents ?? (Array.isArray(actor?.items) ? actor.items : []);
@@ -579,9 +773,23 @@ const itemsOf = (actor) => actor?.items?.contents ?? (Array.isArray(actor?.items
 /** Los objetos con usos se gastan con el mal tiempo (`decayGearOnDawn`). */
 const WEAR = "<p><strong>Desgaste.</strong> Al amanecer de un día de lluvia intensa, tormenta o tiempo dañino, uno de tus objetos de viaje pierde 1 uso. Cuando se queda sin usos, deja de servir.</p>";
 
-/** Construye un ítem Foundry dnd5e 6.1+ para cualquier objeto de equipo de expedición. */
-export function buildShelterGearItem(it, qty = null) {
+/** ¿Lo gasta el mal tiempo? Solo el equipo con usos; los consumibles y el caparazón se gastan al servir. */
+export const wearsOut = (def) => !!def?.maxUses && def.type === "equipment" && def.wear !== false;
+
+/**
+ * Precio y peso por unidad: `cost` y `weight` son los del paquete entero (cinco sobres, 65 po), y Foundry y las tiendas
+ * los multiplican por la cantidad.
+ */
+function perUnit(it) {
+  const pack = Math.max(1, Number(it.quantity) || 1), gp = it.cost / pack;
+  return { weight: { value: Math.round(it.weight / pack * 100) / 100, units: "lb" },
+    price: Number.isInteger(gp) ? { value: gp, denomination: "gp" } : { value: Math.floor(gp * 10 + 1e-6), denomination: "sp" } };
+}
+
+/** Construye un ítem Foundry dnd5e 6.1+ para cualquier objeto de equipo de expedición: `packs` paquetes, con lo que trae cada uno. */
+export function buildShelterGearItem(it, packs = 1) {
   if (!it) return null;
+  const pack = Math.max(1, Number(it.quantity) || 1);
   return {
     _id: it._id,
     name: it.name,
@@ -592,9 +800,8 @@ export function buildShelterGearItem(it, qty = null) {
     system: {
       ...(it.rarity ? { rarity: it.rarity } : {}),
       ...(it.rarity && it.rarity !== "common" ? { properties: ["mgc"] } : {}),
-      quantity: Math.max(1, Number(qty ?? it.quantity) || 1),
-      weight: { value: it.weight, units: "lb" },
-      price: { value: it.cost, denomination: "gp" },
+      quantity: pack * Math.max(1, Number(packs) || 1),
+      ...perUnit(it),
       identified: true,
       type: { value: it.subtype },
       ...(it.maxUses ? { uses: { max: String(it.maxUses), spent: 0, recovery: [] } } : {}),
@@ -603,9 +810,9 @@ export function buildShelterGearItem(it, qty = null) {
           pills: [
             rarityPill(it.rarity),
             { text: it.type === "consumable" ? "Consumible · Supervivencia" : "Equipo · Supervivencia", kind: "type", icon: "fa-solid fa-compass" },
-            { text: `${it.cost} po · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} usos` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
+            { text: `${it.cost} po · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} usos` : pack > 1 ? ` · ${pack} unidades` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
           ],
-          body: `<p>${it.look}</p>${it.traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${it.maxUses ? WEAR : ""}`,
+          body: `<p>${it.look}</p>${it.traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${wearsOut(it) ? WEAR : ""}`,
           source: it.origin
         })
       }
@@ -619,7 +826,8 @@ export const shelterGearDocs = () => SHELTER_GEAR_ITEMS.map(it => buildShelterGe
 const gearRemaining = (it) => {
   if (Number(it?.system?.quantity ?? 1) <= 0) return 0;
   const max = Number(it?.system?.uses?.max) || 0;
-  if (max > 0) return Math.max(0, max - (Number(it?.system?.uses?.spent) || 0));
+  // Varios iguales apilados: los usos de cada uno.
+  if (max > 0) return Math.max(0, max * Number(it?.system?.quantity ?? 1) - (Number(it?.system?.uses?.spent) || 0));
   return Number(it?.system?.quantity ?? 1);
 };
 
@@ -640,7 +848,7 @@ export const hasObsidianCompass = (actor) => hasGearFlag(actor, "obsidianCompass
 export const hasSporeMask = (actor) => hasGearFlag(actor, "sporeMask", /m[aá]scara de esporas|spore mask/i);
 export const hasSulfurBalm = (actor) => hasGearFlag(actor, "sulfurBalm", /b[aá]lsamo de alquitr[aá]n|sulfur balm/i);
 export const hasJungleGoggles = (actor) => hasGearFlag(actor, "jungleGoggles", /gafas de bronce|smoked.*goggles|jungle goggles/i);
-export const hasCamphorSalve = (actor) => hasGearFlag(actor, "camphorSalve", /ung[uü]ento de alcanfor|camphor salve/i);
+export const hasCamphorSalve = (actor) => hasGearFlag(actor, "camphorSalve", /ung[uü]ento de alcanfor|camphor.*salve/i);
 export const hasSunVeilHat = (actor) => hasGearFlag(actor, "sunVeilHat", /sombrero de ala ancha|sun veil hat/i);
 export const hasPalmSalts = (actor) => hasGearFlag(actor, "palmSalts", /sales de electrolitos|electrolyte salts|palm salts/i);
 export const hasStormHarness = (actor) => hasGearFlag(actor, "stormHarness", /cintur[oó]n de anclaje|storm.*harness/i);
@@ -654,6 +862,47 @@ export const hasPitchOil = (actor) => hasGearFlag(actor, "pitchOil", /aceite de 
 export const hasCitronellaLamp = (actor) => hasGearFlag(actor, "citronellaLamp", /l[aá]mpara de.*citronela|citronella.*lamp/i);
 export const partyHasCitronellaLamp = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasCitronellaLamp(a));
 export const partyHasWaterSalts = (actors = []) => (Array.isArray(actors) ? actors : []).some(a => hasWaterSalts(a));
+
+/** ¿Lo lleva y le queda? Por la clave del objeto (`SHELTER_GEAR_BY_KEY`). */
+export const hasGear = (actor, key) => { const d = SHELTER_GEAR_BY_KEY[key]; return !!d && hasGearFlag(actor, d.flag, d.re); };
+const ROPE = /\b(rope|cuerda|soga)\b/i;
+/** El objeto que lleva, por su clave, o una cuerda cualquiera (`rope`). */
+export const gearItem = (actor, key) => (key === "rope"
+  ? itemsOf(actor).find(it => matchesName(it, ROPE) && Number(it?.system?.quantity ?? 1) > 0) ?? null
+  : findGearByFlag(actor, SHELTER_GEAR_BY_KEY[key]?.flag));
+
+/** Galones de agua que caben en las carretas del grupo. */
+export const gearCapacity = (actors = []) => actors.flatMap(itemsOf)
+  .reduce((n, it) => n + (findShelterGearDef(it)?.capacity ?? 0) * Math.max(0, Number(it?.system?.quantity ?? 1)), 0);
+
+/** Gasta de lo que lleve el grupo hasta `n` usos del objeto `key`. Devuelve `{ used, spent: [{ actor, item, used, left }] }`. */
+export async function spendPartyGear(actors = [], key, n = 1) {
+  const spent = [];
+  let left = Math.max(0, Math.ceil(n));
+  for (const actor of actors) {
+    while (left > 0 && hasGear(actor, key)) {
+      const r = await consumeGearUse(actor, SHELTER_GEAR_BY_KEY[key].flag, left);
+      if (!r.used) break;
+      left -= r.used;
+      spent.push({ actor, item: r.item, used: r.used, left: r.left });
+    }
+  }
+  return { used: spent.reduce((t, x) => t + x.used, 0), spent };
+}
+
+/* Alijos: lo que se puede encontrar, por lo que vale. Lo «fino», raro; lo legendario, nunca. */
+const CACHE_POOLS = Object.freeze({
+  basic: (d) => d.cost <= 90 && (d.rarity ?? "common") === "common",
+  good: (d) => d.cost > 90 && d.cost <= 250 && ["common", "uncommon"].includes(d.rarity ?? "common"),
+  fine: (d) => ["rare", "veryRare"].includes(d.rarity)
+});
+/** Una pieza de equipo para un alijo (`basic` o `good`). Una de cada doce de las buenas es fina, y de esas, una de cada cinco muy rara. */
+export function pickCacheGear(tier = "basic", rand = Math.random) {
+  const kind = tier === "good" && rand() < 1 / 12 ? "fine" : tier in CACHE_POOLS ? tier : "basic";
+  const pool = SHELTER_GEAR_ITEMS.filter(d => d.cache !== false && CACHE_POOLS[kind](d))
+    .flatMap(d => (kind === "fine" && d.rarity === "rare" ? [d, d, d, d] : [d]));
+  return pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+}
 
 /** Resumen compacto de equipo protector y utilitario detectado en el grupo (excluye los 3 de refugio ya mostrados). */
 export function partyGearSummary(actors = []) {
@@ -701,12 +950,11 @@ async function consumeItemUse(it, n = 1) {
   if (!it || !it.update || n <= 0) return { item: null, used: 0, left: 0, broken: false };
   const max = Number(it.system?.uses?.max) || 0;
   if (max > 0) {
-    const spent = Number(it.system?.uses?.spent) || 0;
-    const avail = Math.max(0, max - spent);
-    const used = Math.min(avail, n);
-    const nextSpent = spent + used;
-    const left = Math.max(0, max - nextSpent);
-    if (used > 0) await it.update({ "system.uses.spent": nextSpent });
+    const avail = gearRemaining(it), qty = Math.max(1, Number(it.system?.quantity ?? 1));
+    const used = Math.min(avail, n), left = avail - used;
+    // Apilados: se acaba uno y se empieza el siguiente. El último se queda en la hoja, sin usos.
+    const nextQty = Math.max(1, Math.ceil(left / max));
+    if (used > 0) await it.update({ "system.uses.spent": nextQty * max - left, ...(nextQty !== qty ? { "system.quantity": nextQty } : {}) });
     return { item: it, used, left, broken: left === 0 };
   }
   const qty = Math.max(0, Number(it.system?.quantity ?? 0));
@@ -725,7 +973,7 @@ export async function decayGearOnDawn(actors = [], { sky = "clear", event = null
     if (!actor || hasDryCanister(actor)) continue;
     const durable = itemsOf(actor).filter(it => {
       const f = it?.flags?.[MODULE_ID]?.shelterGear;
-      return f && Number(it?.system?.uses?.max) > 0 && gearRemaining(it) > 0;
+      return f && Number(it?.system?.uses?.max) > 0 && gearRemaining(it) > 0 && wearsOut(findShelterGearDef(it));
     });
     if (!durable.length) continue;
     const pick = durable[Math.min(durable.length - 1, Math.floor(rand() * durable.length))];
@@ -854,14 +1102,52 @@ export async function purifyWithSalts(actors = [], raw = 0) {
   return { purified, spent };
 }
 
-/** Pone al día la descripción de los que ya están repartidos y aún llevan el texto antiguo (nombraba al módulo). */
-export async function refreshGearDescriptions(actors = []) {
+/** Objetos de Amethyst Dragon que hasta la 1.56.0 eran solo texto: su sitio de ahora. */
+export const OLD_AD_GEAR = Object.freeze({
+  "ad-water-bead": "waterBeads", "ad-herb-hungers-bane": "hungerBraid", "ad-herb-sea-leg-rum": "samRum",
+  "ad-herb-thrice-mulled-cider": "spicedCider", "ad-herb-pure-stomach": "pureStomach",
+  "ad-desert-robes": "desertRobes", "ad-winter-furs": "winterFurs", "ad-warboar-wagon": "warWagon"
+});
+
+/** Lo que cambia en un objeto ya repartido para ponerlo al día, o null si ya lo está. No toca lo que haya escrito el DJ. */
+export function gearUpgrade(it) {
+  const flags = it?.flags?.[MODULE_ID] ?? {};
+  const next = SHELTER_GEAR_BY_KEY[OLD_AD_GEAR[flags.adId]];
+  if (next && !flags.shelterGear) {
+    const doc = buildShelterGearItem(next), qty = Math.max(1, Number(it.system?.quantity) || 1);
+    // Lo suelto pasa a ser usos: dos cuentas de agua, una sarta a la que le quedan dos.
+    const perUse = next.type === "consumable" && next.maxUses, count = perUse ? Math.ceil(qty / next.maxUses) : qty;
+    return { name: doc.name, img: doc.img, "system.description.value": doc.system.description.value, "system.quantity": count,
+      "system.weight": doc.system.weight, "system.price": doc.system.price,
+      ...(next.maxUses ? { "system.uses.max": String(next.maxUses), "system.uses.spent": perUse ? count * next.maxUses - qty : 0 } : {}),
+      [`flags.${MODULE_ID}.shelterGear`]: next.flag };
+  }
+  const def = flags.shelterGear ? findShelterGearDef(it) : null;
+  if (!def) return null;
+  const desc = String(it.system?.description?.value ?? ""), doc = buildShelterGearItem(def);
+  const out = {};
+  // El texto antiguo nombraba al módulo. En los demás solo se añade lo nuevo, antes del pie.
+  if (/En Expedici[oó]n por Chult/.test(desc)) out["system.description.value"] = doc.system.description.value;
+  else {
+    const help = def.traits.find(([name]) => name === "En un aprieto");
+    if (help && desc.includes("exp-item-desc") && !desc.includes("En un aprieto")) {
+      const add = `<p><strong>${help[0]}.</strong> ${help[1]}</p>`;
+      out["system.description.value"] = desc.includes('<p class="exp-source">') ? desc.replace('<p class="exp-source">', `${add}<p class="exp-source">`) : `${desc}${add}`;
+    }
+  }
+  if (OLD_ICONS.has(it.img)) out.img = def.img;
+  // Hasta la 1.56.0, cada unidad llevaba el precio y el peso del paquete.
+  if (def.quantity > 1 && Number(it.system?.price?.value) === def.cost && (it.system?.price?.denomination ?? "gp") === "gp") Object.assign(out, { "system.price": doc.system.price, "system.weight": doc.system.weight });
+  return Object.keys(out).length ? out : null;
+}
+
+/** Pone al día los que ya están repartidos entre los personajes y los sueltos del mundo. Devuelve cuántos. */
+export async function refreshGearDescriptions(actors = [], loose = [], upgrade = gearUpgrade) {
   let n = 0;
   for (const actor of actors) {
-    const updates = itemsOf(actor).filter(it => it?.flags?.[MODULE_ID]?.shelterGear && /En Expedici[oó]n por Chult/.test(it.system?.description?.value ?? ""))
-      .map(it => ({ it, def: findShelterGearDef(it) })).filter(x => x.def)
-      .map(({ it, def }) => ({ _id: it.id, "system.description.value": buildShelterGearItem(def).system.description.value }));
+    const updates = itemsOf(actor).map(it => ({ it, patch: upgrade(it) })).filter(x => x.patch).map(({ it, patch }) => ({ _id: it.id, ...patch }));
     if (updates.length) { await actor.updateEmbeddedDocuments("Item", updates); n += updates.length; }
   }
+  for (const it of loose) { const patch = upgrade(it); if (patch) { await it.update(patch); n++; } }
   return n;
 }

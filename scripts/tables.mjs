@@ -6,6 +6,7 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { CACHE_TABLE, ENCOUNTER_TABLES, LOOT_EXTRA, TABLE_IDS, TABLES_VERSION } from "./data/tables.mjs";
 import { potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
+import { buildShelterGearItem, pickCacheGear } from "./data/shelter-gear.mjs";
 import { card, postCard } from "./chat.mjs";
 import { waitDice } from "./dice.mjs";
 import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
@@ -121,6 +122,8 @@ export function pickRemedy(g, rand = Math.random) {
 }
 
 async function itemData(g, qty) {
+  // Equipo de viaje: una pieza al azar de las que valen eso, con la cantidad con que se vende.
+  if (g.source === "gear") { const { _id, ...piece } = buildShelterGearItem(pickCacheGear(g.tier)); return piece; }
   let data = null;
   if (g.source === "remedy") {
     const key = pickRemedy(g);
@@ -167,8 +170,8 @@ export async function distributeCache(c, { toActorId } = {}) {
       }
       const data = await itemData(g, qty);
       await actor.createEmbeddedDocuments("Item", [data]);
-      // Los remedios al azar se anuncian por su nombre («Corteza amarga»), no por la etiqueta genérica.
-      out.items.push({ name: g.source === "remedy" ? data.name : label, qty });
+      // Los remedios y el equipo al azar se anuncian por su nombre («Corteza amarga»), no por la etiqueta genérica.
+      out.items.push({ name: ["remedy", "gear"].includes(g.source) ? data.name : label, qty: g.source === "gear" ? data.system.quantity : qty });
     }
   }
   if (Object.keys(out.reserve).length) await changeReserve(out.reserve);

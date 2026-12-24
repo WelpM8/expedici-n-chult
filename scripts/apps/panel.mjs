@@ -37,7 +37,7 @@ const PHASES = ["dawn", "travel", "camp", "night", "rest"];
 /** Pestañas del índice del panel, en orden. */
 export const PANEL_TABS = Object.freeze(["day", "plan", "journey", "supplies", "party", "tools", "log"]);
 const TAB_ICONS = { day: "fa-solid fa-sun", plan: "fa-solid fa-map", journey: "fa-solid fa-mountain-sun", supplies: "fa-solid fa-sack-xmark", party: "fa-solid fa-users", tools: "fa-solid fa-toolbox", log: "fa-solid fa-scroll" };
-const LOG_ICONS = { guide: "fa-solid fa-person-hiking", morale: "fa-solid fa-heart", nav: "fa-solid fa-compass", weather: "fa-solid fa-cloud-sun-rain", enc: "fa-solid fa-paw", encounter: "fa-solid fa-paw", camp: "fa-solid fa-fire", supply: "fa-solid fa-sack-xmark", supplies: "fa-solid fa-sack-xmark", disease: "fa-solid fa-virus", rest: "fa-solid fa-bed" };
+const LOG_ICONS = { guide: "fa-solid fa-person-hiking", morale: "fa-solid fa-heart", nav: "fa-solid fa-compass", weather: "fa-solid fa-cloud-sun-rain", meal: "fa-solid fa-utensils", enc: "fa-solid fa-paw", encounter: "fa-solid fa-paw", camp: "fa-solid fa-fire", supply: "fa-solid fa-sack-xmark", supplies: "fa-solid fa-sack-xmark", disease: "fa-solid fa-virus", rest: "fa-solid fa-bed" };
 
 /** Pestaña que toca según el momento del día: el plan antes de empezar, el día una vez en marcha. */
 export function defaultTab(s) {

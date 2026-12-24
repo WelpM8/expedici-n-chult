@@ -5,6 +5,7 @@
 import { giveInspiration } from "./compat.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { SCENES } from "./data/weather-events.mjs";
+import { sceneHelp, useHelp } from "./gear-help.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
 import { getState, updateState } from "./state.mjs";
@@ -62,16 +63,19 @@ export async function resolveScene(key, { rand = Math.random } = {}) {
   if (!scene) return null;
   const actor = pickActor(scene, rand);
   const dc = scene.dc + (isMeatgrinder() ? 2 : 0);
+  const help = sceneHelp(key, actor), adv = help.adv ? { advantage: true } : {};
   const rolls = scene.skill
-    ? await actor.rollSkill?.({ skill: scene.skill, target: dc }, { configure: false })
-    : await actor.rollSavingThrow?.({ ability: scene.save, target: dc }, { configure: false });
+    ? await actor.rollSkill?.({ skill: scene.skill, target: dc, ...adv }, { configure: false })
+    : await actor.rollSavingThrow?.({ ability: scene.save, target: dc, ...adv }, { configure: false });
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   const what = ok ? scene.ok : scene.fail;
-  const notes = [];
-  if (what.damage) {
+  const notes = [], helped = [await useHelp(help.adv)];
+  if (what.damage && help.immune) helped.push(await useHelp(help.immune));
+  else if (what.damage) {
     const rolled = (await new Roll(what.damage).evaluate()).total;
-    const n = what.half ? Math.floor(rolled / 2) : rolled;
+    let n = what.half ? Math.floor(rolled / 2) : rolled;
+    if (n > 0 && help.half) { n = Math.floor(n / 2); helped.push(await useHelp(help.half)); }
     if (n > 0) await actor.applyDamage?.([{ value: n, type: scene.type }]);
     notes.push(loc("Weather.Scene.Damage", { n, type: loc(`Weather.Scene.Type.${scene.type}`) }));
   }
@@ -81,12 +85,14 @@ export async function resolveScene(key, { rand = Math.random } = {}) {
   }
   for (const [res, formula] of Object.entries(what.reserve ?? {})) {
     const less = formula.startsWith("-");
-    const n = (await new Roll(formula.replace(/^-/, "")).evaluate()).total;
+    let n = (await new Roll(formula.replace(/^-/, "")).evaluate()).total;
+    if (less && n > 0 && help.half) { n = Math.floor(n / 2); helped.push(await useHelp(help.half)); }
     await changeReserve({ [res]: less ? -n : n });
     notes.push(loc(`Weather.Scene.${less ? "Lose" : "Gain"}.${res}`, { n }));
   }
   if (what.effect) { await unsettle(actor, key); notes.push(loc("Weather.Scene.Unsettled")); }
   if (what.inspire && await giveInspiration(actor)) notes.push(loc("Weather.Scene.Inspired"));
+  notes.push(...helped.filter(Boolean));
   const text = loc(`Weather.Scene.${key}.${ok ? "Ok" : "Fail"}`, { name: actor.name });
   return { key, ok, total, dc, actor, text: `${text} (${total} / ${loc("Gear.DC", { n: dc })})${notes.length ? ` · ${notes.join(" · ")}` : ""}` };
 }

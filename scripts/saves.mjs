@@ -2,13 +2,14 @@
  * Salvaciones de la expedición (deshidratación, desnutrición, calor extremo, enfermedades, tormenta) y el cansancio.
  * El cansancio solo se aplica al fallar, y lo aplica el DM una sola vez por salvación.
  */
-import { consumeGearUse, hasCamphorSalve, hasCharcoalTabs, hasJungleBoots, hasJungleGoggles, hasMosquitoNet, hasPalmSalts, hasSporeMask, hasStormHarness, hasSulfurBalm, hasSunVeilHat, partyHasCitronellaLamp } from "./data/shelter-gear.mjs";
+import { SHELTER_GEAR_BY_KEY, consumeGearUse, hasCamphorSalve, hasCharcoalTabs, hasGear, hasJungleBoots, hasJungleGoggles, hasMosquitoNet, hasPalmSalts, hasSporeMask, hasStormHarness, hasSulfurBalm, hasSunVeilHat, partyHasCitronellaLamp } from "./data/shelter-gear.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
 import { AA, inspirationCount, managedMessage, spendInspiration } from "./compat.mjs";
+import { mealToday } from "./meals.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { expDialog } from "./ui.mjs";
@@ -44,6 +45,14 @@ export function isTreated(actor, key, day = getDay()) {
   const since = Number(t.day);
   return !Number.isFinite(since) || day - since <= 1;
 }
+
+/** Algo que abriga (temblores y noche de refugio fallido): pieles o plato picante; si no, una taza de sidra, que se gasta. */
+function warmth(actor, already) {
+  if (already || hasGear(actor, "winterFurs") || mealToday(actor.id)?.warm) return { advantage: true, spend: [] };
+  return hasGear(actor, "spicedCider") ? { advantage: true, spend: [SHELTER_GEAR_BY_KEY.spicedCider.flag] } : { advantage: false, spend: [] };
+}
+/** Lo que baja la CD el plato de hoy: contra el calor (`cool`) y, además, contra la sed (`thirst`). */
+const mealCool = (actor) => mealToday(actor.id)?.cool ?? 0;
 
 /** Contexto de las salvaciones de hoy. */
 export const saveContext = () => ({ pace: getState().plan.pace, rules: getRules(), meatgrinder: isMeatgrinder() });
@@ -85,7 +94,10 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
       || (["fungal", "ashLung"].includes(jungle) && hasSporeMask(actor))
       || useSulf
       || (["blinding", "riverBlind"].includes(jungle) && hasJungleGoggles(actor));
-    return { kind, ability: "con", dc, advantage: !!p.diseaseAdvantage || nursed || treated || antiplague || gearAdv, disadvantage: !!p.diseaseDisadvantage, auto: null, check: false, nursed, treated, remedy, consumedGear };
+    const had = !!p.diseaseAdvantage || nursed || treated || antiplague || gearAdv;
+    const warm = jungle === "shivering" && !cure ? warmth(actor, had) : { advantage: false, spend: [] };
+    consumedGear.push(...warm.spend);
+    return { kind, ability: "con", dc, advantage: had || warm.advantage, disadvantage: !!p.diseaseDisadvantage, auto: null, check: false, nursed, treated, remedy, consumedGear };
   }
   const spec = { kind, ability: "con", dc: 10, advantage: false, disadvantage: false, auto: null, check: false };
   switch (kind) {
@@ -96,7 +108,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
         const acc = accEntry?.key ? potionSpec(accEntry.key) : null;
         const auto = acc?.heatAuto ? "pass" : null;
         const useSalts = !auto && hasPalmSalts(actor);
-        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0);
+        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0) + mealCool(actor) + (mealToday(actor.id)?.thirst ?? 0);
         const consumedGear = useSalts ? ["palmSalts"] : [];
         return { ...spec, dc: Math.max(5, (pace === "fast" ? S.dehydrationFast : S.dehydration) + mg - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv), disadvantage: heavyArmor(actor), auto, consumedGear };
       }
@@ -112,9 +124,9 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
         const acc = accEntry?.key ? potionSpec(accEntry.key) : null;
         const auto = (p.heatAdapted || acc?.heatAuto) ? "pass" : null;
         const useSalts = !auto && hasPalmSalts(actor);
-        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0);
+        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0) + mealCool(actor);
         const consumedGear = useSalts ? ["palmSalts"] : [];
-        return { ...spec, dc: Math.max(5, S.heat + mg + armorDC - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv), disadvantage: armor, auto, consumedGear };
+        return { ...spec, dc: Math.max(5, S.heat + mg + armorDC - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv || hasGear(actor, "desertRobes")), disadvantage: armor, auto, consumedGear };
       }
     }
     case "storm": return { ...spec, dc: S.storm, advantage: hasStormHarness(actor), check: true };
@@ -122,7 +134,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     case "shelterChill": {
       const shEntry = activePotions(getState(), actor.id)?.shelterer;
       const shPot = shEntry?.key ? potionSpec(shEntry.key) : null;
-      return { ...spec, dc: (Number(S.shivering) || 11) + mg, advantage: !!(p.exhaustionAdvantage || shPot?.chillAdv), auto: shPot?.chillImmune ? "pass" : null };
+      const warm = warmth(actor, !!(p.exhaustionAdvantage || shPot?.chillAdv));
+      return { ...spec, dc: (Number(S.shivering) || 11) + mg, advantage: warm.advantage, auto: shPot?.chillImmune ? "pass" : null, consumedGear: warm.spend };
     }
     // Clima vivo: ceniza o humo de incendio a ritmo rápido.
     case "smoke": return { ...spec, dc: (Number(S.smoke) || 11) + mg, advantage: !!(p.exhaustionAdvantage || hasSporeMask(actor)) };

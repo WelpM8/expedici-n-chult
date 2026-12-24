@@ -19,7 +19,7 @@ import { getReserve, setReserve } from "./supplies.mjs";
 import { members } from "./toa.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
-import { findShelterGearDef, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
+import { findShelterGearDef, gearCapacity, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
 
 import { expDialog } from "./ui.mjs";
 const r2 = (n) => Math.round(n * 100) / 100;
@@ -75,7 +75,7 @@ export function partyContainers() {
 
 /** Capacidad total de agua en galones según los recipientes del grupo. */
 export function waterCapacity() {
-  return r2(partyContainers().reduce((sum, c) => sum + c.totalGallons, 0));
+  return r2(partyContainers().reduce((sum, c) => sum + c.totalGallons, 0) + gearCapacity(members()));
 }
 const isRation = (item) => item.system?.identifier === "rations" || RATION.test(item.name ?? "");
 

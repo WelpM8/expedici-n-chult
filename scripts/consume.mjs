@@ -7,7 +7,8 @@ import { boiling, campGains } from "./camp.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { campNumber } from "./named-camps.mjs";
 import { scarHere } from "./trip-mods.mjs";
-import { purifyWithSalts } from "./data/shelter-gear.mjs";
+import { SHELTER_GEAR_BY_KEY, hasGear, purifyWithSalts, spendPartyGear } from "./data/shelter-gear.mjs";
+import { mealToday } from "./meals.mjs";
 import { drySurplus } from "./preserve.mjs";
 import { guideNumber } from "./guides.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
@@ -59,6 +60,45 @@ export function allocate(list, reserve, needs, { fullIds = null } = {}) {
     const f = out.food[id], need = needs[id].food;
     if (f < need / 2) out.shortFood.push(id);
     else if (f < need) out.halfFood.push(id);
+  }
+  return out;
+}
+
+/** Cuenta para la tarjeta de la cena lo que se gastó: «Ana: Sarta de cuentas de agua −2 (quedan 3)». */
+const spentLines = (spent) => [...spent.reduce((map, x) => map.set(x.item, { ...x, used: x.used + (map.get(x.item)?.used ?? 0) }), new Map()).values()].map(x => loc("Gear.Spent", { name: x.actor.name, item: x.item.name, n: x.used, left: x.left }));
+
+/**
+ * Lo que saca el grupo de la mochila cuando no alcanza (1.57.0): cuentas de agua para la sed y raíces de azote del hambre
+ * para quien más necesite comer. Cambia `needs` y devuelve `{ water, fed, lines }`.
+ */
+export async function emergencyGear(list, needs, { water = 0, food = 0 } = {}) {
+  const out = { water: 0, fed: [], lines: [] };
+  const total = (k) => Object.values(needs).reduce((n, x) => n + x[k], 0);
+  const thirst = total("water") - water, per = SHELTER_GEAR_BY_KEY.waterBeads.gallonsPerUse;
+  if (thirst > 0) {
+    const r = await spendPartyGear(list, "waterBeads", Math.ceil(thirst / per));
+    out.water = r.used * per; out.lines.push(...spentLines(r.spent));
+  }
+  const roots = [];
+  while (total("food") > food) {
+    const [actor] = list.filter(a => needs[a.id]?.food > 0 && !isAnimal(a)).sort((a, b) => needs[b.id].food - needs[a.id].food);
+    if (!actor) break;
+    const r = await spendPartyGear(list, "hungerBraid", 1);
+    if (!r.used) break;
+    needs[actor.id] = { ...needs[actor.id], food: 0 };
+    out.fed.push(actor.id); roots.push(...r.spent);
+  }
+  out.lines.push(...spentLines(roots));
+  return out;
+}
+
+/** Quien bebe agua sin hervir y toma una dosis de estómago puro (la suya) no se arriesga a nada. Devuelve quién sí. */
+export async function safeDrinkers(drinkers, lines = []) {
+  const out = [];
+  for (const id of drinkers) {
+    const actor = game.actors?.get?.(id);
+    const r = actor && hasGear(actor, "pureStomach") ? await spendPartyGear([actor], "pureStomach", 1) : null;
+    if (r?.used) lines.push(...spentLines(r.spent)); else out.push(id);
   }
   return out;
 }
@@ -120,6 +160,8 @@ async function resolveCampImpl() {
   // 3. Necesidades.
   const list = members();
   const needs = Object.fromEntries(list.map(a => [a.id, needsFor(a, weather, rules)]).filter(([, n]) => n));
+  // Quien ha comido hoy un plato que llena no necesita más.
+  for (const actor of list) if (needs[actor.id] && mealToday(actor.id, s)?.fills) needs[actor.id] = { ...needs[actor.id], food: 0 };
   // Pienso: los animales comen pienso primero (lo que necesitan por tamaño); lo que les falte lo comen de la comida
   // normal, pero más (×feedSubstitute, 2 por defecto).
   let feedLeft = reserve.feed ?? 0;
@@ -133,6 +175,9 @@ async function resolveCampImpl() {
     needs[actor.id] = { ...n, food: r2((n.food - f) * (Number(rules.feedSubstitute) || 2)) };
   }
   const totalWater = Object.values(needs).reduce((n, x) => n + x.water, 0);
+  // Antes de pasar hambre o sed, lo que lleven para eso.
+  const emergency = await emergencyGear(list, needs, { water: magic.decanter ? Infinity : reserve.water, food: reserve.food + magic.perishableFood + freshFood });
+  if (emergency.water) reserve = { ...reserve, water: r2(reserve.water + emergency.water) };
   const totalFood = Object.values(needs).reduce((n, x) => n + x.food, 0);
   // La jarra de agua infinita da a cada uno lo que necesita; las bayas y la comida mágica se reparten primero.
   const extraWater = magic.decanter ? totalWater : 0;
@@ -172,6 +217,7 @@ async function resolveCampImpl() {
     await actor.update({ [`flags.${MODULE_ID}.daysUnfed`]: days, [`flags.${MODULE_ID}.malnourished`]: a.shortFood.includes(actor.id) });
   }
   // 6. Salvaciones.
+  const exposed = await safeDrinkers(rawDrinkers, emergency.lines);
   const tinyHut = !!s.camp?.campWard?.tinyHut;
   const heat = weatherEffects(weather, rules).heatSave && !tinyHut;
   const hotArmor = rules.extras?.temperature && rules.extras?.heatSave && rules.extras?.weatherEffects !== false && weather?.temp === "hot" && !tinyHut;
@@ -185,15 +231,15 @@ async function resolveCampImpl() {
       || (hotArmor && isHeavyArmorOnly(actor));
     if (needHeat) saves.push({ actorId: id, kind: "heat" });
     if (a.shortFood.includes(id)) saves.push({ actorId: id, kind: "malnutrition" });
-    if (rawDrinkers.includes(id)) saves.push({ actorId: id, kind: "leeches" });
+    if (exposed.includes(id)) saves.push({ actorId: id, kind: "leeches" });
   }
   saves.push(...weatherSupperSaves(s, Object.keys(needs), rules));
   // Enfermedades de la selva: agua estancada, pies mojados, ruinas.
-  saves.push(...await supperExposures({ state: s, list: list.filter(a => needs[a.id]), rawDrinkers }));
+  saves.push(...await supperExposures({ state: s, list: list.filter(a => needs[a.id]), rawDrinkers: exposed }));
   // 7. Incienso para la noche.
   const incense = await burnIncense(s);
   // 8. Tarjeta de la cena y estado.
-  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, dried: dry.dried, driedSalt: dry.salt, waterCap, waterOverflow,
+  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, dried: dry.dried, driedSalt: dry.salt, gear: emergency.lines, waterCap, waterOverflow,
     feed: { used: feed.used, left: feedLeft, short: feed.short, animals: list.some(x => isAnimal(x) && needsFor(x, weather, rules)?.food) },
     magic: { water: magic.water, food: r2(magic.perishableFood + magic.food), purify: magic.purify, decanter: magic.decanter, jugs: magic.jugs, spoiled } };
   await updateState({ phase: PHASE.NIGHT, camp: { resolved: true, consumption } });
@@ -224,6 +270,7 @@ export async function postSupperCard(list, needs, c, gains) {
     if (c.feed.used) rows.push({ label: loc("Feed.Row"), value: loc("Feed.Used", { n: c.feed.used, left: c.feed.left }) });
     if (c.feed.short?.length) rows.push({ label: loc("Feed.ShortRow"), value: loc(c.feed.short.length > 1 ? "Feed.ShortMany" : "Feed.Short", { names: names(c.feed.short) }), tone: "bad" });
   }
+  if (c.gear?.length) rows.push({ label: loc("Consume.GearRow"), value: c.gear.join(" · "), tone: "good" });
   if (c.dried) rows.push({ label: loc("Preserve.Dried"), value: loc(c.driedSalt ? c.driedSalt > 1 ? "Preserve.DriedSaltMany" : "Preserve.DriedSalt" : "Preserve.DriedSmoke", { n: c.dried, salt: c.driedSalt }), tone: "good" });
   if (c.freshSpoiled) rows.push({ label: loc("Consume.FreshSpoiledLabel"), value: loc("Consume.FreshSpoiled", { n: c.freshSpoiled }) });
   if (c.waterOverflow) rows.push({ label: loc("Consume.WaterOverflowLabel"), value: loc("Consume.WaterOverflow", { over: c.waterOverflow, cap: c.waterCap }), tone: "bad" });

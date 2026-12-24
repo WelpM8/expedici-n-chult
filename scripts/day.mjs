@@ -22,6 +22,7 @@ import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
 import { effectLines, weatherLabel, weatherReadAloud } from "./weather.mjs";
 import { applyWeatherShift, weatherCardButtons, weatherForToday } from "./weather-day.mjs";
+import { sceneHelp, useHelp } from "./gear-help.mjs";
 import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
 import { currentZone } from "./zones.mjs";
@@ -401,15 +402,17 @@ async function weatherOnDistance(s, hexes, means) {
   const dc = SLOG_DC + (isMeatgrinder() ? 2 : 0);
   const navigator = actorById(s.plan.navigatorId);
   const needsRoll = means !== "canoe" && mods.slog && hexes > 0;
-  const total = needsRoll && navigator ? (await secretSkillRoll(navigator, "sur")).total : null;
+  const help = needsRoll && navigator ? sceneHelp("slog", navigator).adv : null;
+  const total = needsRoll && navigator ? (await secretSkillRoll(navigator, "sur", { advantage: !!help })).total : null;
   const r = weatherDistance(hexes, { means, mods, total, dc });
   if (!r.slog && !r.current) return r.hexes;
   const event = s.weather.event ? loc(`Weather.Event.${s.weather.event}`) : loc(`Season.${s.weather.season}.Name`);
   const text = r.current ? loc(r.current > 0 ? "Weather.Slog.Current" : "Weather.Slog.Low", { event, n: r.hexes })
     : r.slog.ok ? loc("Weather.Slog.Ok", { event, name: navigator?.name ?? "—", total: r.slog.total, dc })
       : loc(navigator ? "Weather.Slog.Fail" : "Weather.Slog.NoNavigator", { event, name: navigator?.name ?? "—", total: r.slog.total ?? "—", dc, n: r.hexes });
+  const helped = await useHelp(help);
   await postCard(card({ icon: r.current ? "fa-solid fa-water" : "fa-solid fa-shoe-prints", kind: "weather", tone: (r.slog && !r.slog.ok) || r.current < 0 ? "bad" : "good",
-    title: loc("Weather.Slog.Title"), subtitle: event, body: `<p>${esc(text)}</p>` }), { gmOnly: !isPublic("weather") });
+    title: loc("Weather.Slog.Title"), subtitle: event, body: `<p>${esc(text)}</p>${helped ? `<p>${esc(helped)}</p>` : ""}` }), { gmOnly: !isPublic("weather") });
   await log("weather", text);
   return r.hexes;
 }

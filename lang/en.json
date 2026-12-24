@@ -758,6 +758,12 @@
           "Ok": "{name} hears the whistle and jumps clear of the worst.",
           "Fail": "The ground spits boiling water under {name}'s feet."
         }
+      },
+      "Help": {
+        "adv": "Advantage: {item} ({name}).",
+        "half": "Halved: {item} ({name}).",
+        "immune": "No damage: {item} ({name}).",
+        "Left": "{n} left."
       }
     },
     "Dir": {
@@ -1520,7 +1526,8 @@
       "FreshSpoiledLabel": "Fresh food that spoils",
       "FreshSpoiled": "{n} lb (fresh food won't last till morning)",
       "WaterOverflowLabel": "Water capacity",
-      "WaterOverflow": "{over} gal over party container capacity ({cap} gal)"
+      "WaterOverflow": "{over} gal over party container capacity ({cap} gal)",
+      "GearRow": "From the packs"
     },
     "Diary": {
       "Title": "Expedition diary",
@@ -2575,7 +2582,7 @@
       "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)",
       "none": "none",
       "shelterGear": {
-        "label": "Expedition gear (28 items)",
+        "label": "Expedition gear (42 items and 15 dishes)",
         "ok": "{n}/{total} items synced in the compendium.",
         "warn": "Only {n}/{total} items found. Click fix to resync."
       },
@@ -2840,7 +2847,10 @@
       "NoDivine": "The cleric has no Channel Divinity.",
       "NoUses": "No Channel Divinity uses left.",
       "NoCard": "The meal card can't be found.",
-      "DivineLog": "{name} spends Channel Divinity on the ambrosia (+{hp} HP and cures diseases)."
+      "DivineLog": "{name} spends Channel Divinity on the ambrosia (+{hp} HP and cures diseases).",
+      "Already": "{name} has already had a special dish today: {meal}.",
+      "Temp": "Gains {n} temporary hit points (they count if they beat the ones already there).",
+      "Log": "{name} has: {meal}."
     },
     "Maint": {
       "Title": "Maintenance",
@@ -3312,7 +3322,8 @@
         "soaked": "sleeping soaked",
         "spent": "someone near collapse",
         "noRest": "a night without rest",
-        "death": "a death in the party"
+        "death": "a death in the party",
+        "meals": "a dinner worth having"
       },
       "LogUp": "Morale rises: {level}.",
       "LogDown": "Morale falls: {level}.",

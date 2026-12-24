@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.57.0": [
+    "<strong>Los objetos de Amethyst Dragon hacen algo:</strong> 23 eran solo texto. Las túnicas dan ventaja contra el calor, las pieles contra los temblores, la carreta lleva 40 galones, y los 15 platos se comen desde la hoja, con su efecto y contando para el ánimo.",
+    "<strong>Los cinco repetidos con Armería y Botica tienen papel propio:</strong> <em>Sarta de cuentas de agua</em> y <em>Ristra de azote del hambre</em> entran solas en la cena si falta agua o comida; el <em>Barrilete de ron de Sam</em> ayuda en canoa; la <em>Tetera de sidra</em>, contra el frío; y el <em>Frasco de estómago puro</em>, si bebes agua sin hervir. Los que ya tuvieran se cambian solos, con lo que les quedaba.",
+    "<strong>El equipo cuenta en las escenas del clima:</strong> cuerda para vadear, palo de sondeo en un socavón, arnés en la galerna, machete ante un incendio… Da ventaja o deja la pérdida a la mitad, y la tarjeta dice qué ayudó y de quién era.",
+    "<strong>Seis objetos nuevos</strong> para los peligros que no tenían quien los parase: escudo de caparazón, flotadores de canoa, ceniza contra hormigas, amuleto de Savras, manta ignífuga y silbato de hueso.",
+    "<strong>Alijos:</strong> ahora sí traen equipo de viaje, según lo que vale. Las tablas se rehacen solas.",
+    "<strong>Arreglado en las tiendas:</strong> lo que viene en paquete (sales, yesca, bálsamos…) se compra entero. Antes daban una unidad al precio de todas."
+  ],
   "1.56.0": [
     "<strong>Un solo Herbolario, el de Armería y Botica Ampliadas.</strong> Expedición llevaba una copia antigua de las hierbas, los remedios de Medicina Herbal y Medica Plantarum, con su ventana y su compendio. Fuera: ahora las busca y se las pide a Armería y Botica, que tiene más y mejores.",
     "<strong>No se pierde nada:</strong> al abrir el mundo, lo que repartió la copia antigua se pasa solo, con su cantidad, sus dosis, las fórmulas aprendidas y las adicciones. Las <em>Hierbas medicinales de Chult</em> se quedan, que son de aquí y las usa Heridas Graves.",

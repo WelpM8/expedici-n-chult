@@ -758,6 +758,12 @@
           "Ok": "{name} oye el silbido y salta a tiempo de lo peor.",
           "Fail": "El suelo escupe agua hirviendo bajo los pies de {name}."
         }
+      },
+      "Help": {
+        "adv": "Ventaja: {item} ({name}).",
+        "half": "A la mitad: {item} ({name}).",
+        "immune": "Sin daño: {item} ({name}).",
+        "Left": "Le quedan {n}."
       }
     },
     "Dir": {
@@ -1520,7 +1526,8 @@
       "FreshSpoiledLabel": "Comida fresca que se estropea",
       "FreshSpoiled": "{n} lb (lo fresco no aguanta hasta mañana)",
       "WaterOverflowLabel": "Capacidad de agua",
-      "WaterOverflow": "Sobran {over} gal respecto a la capacidad del grupo ({cap} gal)"
+      "WaterOverflow": "Sobran {over} gal respecto a la capacidad del grupo ({cap} gal)",
+      "GearRow": "De la mochila"
     },
     "Diary": {
       "Title": "Diario de la expedición",
@@ -2575,7 +2582,7 @@
       "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)",
       "none": "ninguno",
       "shelterGear": {
-        "label": "Equipo de expedición (28 ítems)",
+        "label": "Equipo de expedición (42 objetos y 15 platos)",
         "ok": "{n}/{total} objetos sincronizados en el compendio.",
         "warn": "Solo {n}/{total} objetos encontrados. Pulsa arreglar para resincronizar."
       },
@@ -2840,7 +2847,10 @@
       "NoDivine": "El clérigo no tiene Canalizar Divinidad.",
       "NoUses": "No le quedan usos de Canalizar Divinidad.",
       "NoCard": "No se encuentra la tarjeta de la comida.",
-      "DivineLog": "{name} gasta Canalizar Divinidad en la ambrosía (+{hp} PG y cura enfermedades)."
+      "DivineLog": "{name} gasta Canalizar Divinidad en la ambrosía (+{hp} PG y cura enfermedades).",
+      "Already": "{name} ya ha tomado hoy un plato especial: {meal}.",
+      "Temp": "Gana {n} puntos de golpe temporales (cuentan si son más que los que tenía).",
+      "Log": "{name} toma: {meal}."
     },
     "Maint": {
       "Title": "Mantenimiento",
@@ -3312,7 +3322,8 @@
         "soaked": "dormir calados",
         "spent": "alguien que ya no puede más",
         "noRest": "una noche sin descanso",
-        "death": "una muerte en el grupo"
+        "death": "una muerte en el grupo",
+        "meals": "una cena que valía la pena"
       },
       "LogUp": "El ánimo sube: {level}.",
       "LogDown": "El ánimo baja: {level}.",

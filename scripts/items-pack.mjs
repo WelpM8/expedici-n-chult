@@ -8,7 +8,7 @@ import { MODULE_ID } from "./constants.mjs";
 import { expCard, expList, expSubhead, expTable } from "./data/item-card.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
-import { AD_EXP_ITEMS, ad_expItemData } from "./data/amethyst-dragon-expedition.mjs";
+import { mealDocs } from "./data/meals.mjs";
 import { shelterGearDocs } from "./data/shelter-gear.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
@@ -249,7 +249,7 @@ export function herbalToolsDocs() {
 export const itemDocs = () => [
   ...potionDocs(),
   ...remedyDocs(),
-  ...AD_EXP_ITEMS.map(d => ({ ...ad_expItemData(d, MODULE_ID), folder: FOLDER_ID_BY_KEY.extras })),
+  ...mealDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...shelterGearDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...herbalToolsDocs()
 ];
