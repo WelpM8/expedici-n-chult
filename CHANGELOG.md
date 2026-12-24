@@ -1,3 +1,6 @@
+## 1.58.1
+- `migrateRollModes`: la puesta al día de los efectos al cargar va de uno en uno: si uno acaba de borrarse, los demás no se quedan sin arreglar.
+
 ## 1.58.0
 - **`gear-grime.mjs` (nuevo):** estados ligeros del equipo, uno a la vez por personaje: `soaked`, `gritty` y `moldy`. `GEAR_GRIME` dice qué suceso trae cada uno (16). El botón es el mismo del desgaste, `exp-gear-wear`; una segunda vez sin limpiar llama a `wearGear`.
 - Se quitan con «Mantenimiento de equipo» (todo el grupo, por el DJ: `campCleanGear`); lo empapado, además, al encender el fuego o con un amanecer despejado. La actividad sale también si solo hay equipo sucio.

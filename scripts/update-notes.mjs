@@ -5,6 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.58.1": [
+    "<strong>Al cargar el mundo:</strong> si un efecto antiguo acababa de borrarse, los demás de ese personaje se quedaban sin poner al día. Corregido."
+  ],
   "1.58.0": [
     "<strong>El equipo se ensucia antes de estropearse:</strong> 16 climas más tienen botón en su tarjeta. Según el clima, el equipo queda <em>empapado</em> (−5 pies de velocidad), <em>lleno de arenilla</em> (desventaja en Sigilo, y las armas de fuego quedan sucias) o con <em>moho en las correas</em> (−2 a la iniciativa).",
     "<strong>Cómo se quita:</strong> <em>Mantenimiento de equipo</em> limpia el de todo el grupo. Lo empapado también se seca con el fuego encendido o con un amanecer despejado. Si vuelve a caer algo encima sin haberlo limpiado, un objeto se desgasta.",

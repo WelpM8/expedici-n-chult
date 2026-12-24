@@ -1,7 +1,7 @@
 /** Identificadores y valores compartidos de Expedición por Chult. */
 export const MODULE_ID = "expedicion-chult";
 export const TOA_ID = "dnd-tomb-annihilation";
-export const VERSION = "1.58.0";
+export const VERSION = "1.58.1";
 
 /** Fases del día. */
 export const PHASE = Object.freeze({ IDLE: "idle", TRAVEL: "travel", CAMP: "camp", NIGHT: "night" });

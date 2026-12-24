@@ -94,8 +94,12 @@ export async function migrateRollModes(ours) {
       return next ? { _id: e.id ?? e._id, [inSystem ? "system.changes" : "changes"]: next } : null;
     }).filter(Boolean);
     if (!updates.length) return;
-    try { await parent.updateEmbeddedDocuments("ActiveEffect", updates); n += updates.length; }
-    catch (err) { console.warn(`ventajas de ${parent.name}`, err); }
+    // De uno en uno: si otro arreglo del arranque acaba de borrar un efecto, los demás se ponen al día igual.
+    for (const u of updates) {
+      if (parent.effects?.get && !parent.effects.get(u._id)) continue;
+      try { await parent.updateEmbeddedDocuments("ActiveEffect", [u]); n++; }
+      catch (err) { if (!parent.effects?.get || parent.effects.get(u._id)) console.warn(`ventajas de ${parent.name}`, err); }
+    }
   };
   const actors = [...list(globalThis.game?.actors), ...list(globalThis.game?.scenes).flatMap(s => list(s.tokens).filter(t => !t.actorLink && t.actor).map(t => t.actor))];
   for (const item of list(globalThis.game?.items)) await fix(item);
