@@ -29,6 +29,9 @@ asignarlos, botones de moral alta y baja para el DJ. Opción activada por defect
 - Lo que anima o hunde solo puede ser algo que el módulo ya detecta.
 - Textos, virtudes y falencias: en la página «Test de temple» (fuente hasta construirlo; después, `lang/`).
 
+- **Tono (lo pidió el usuario: el primero sonaba «generado»):** el test es una conversación de guardia. Alguien pregunta
+  cosas normales y el jugador elige lo que diría su personaje. Hablado, con hechos concretos y largos distintos. Nada de
+  frases redondas, «no X, sino Y» ni respuestas que expliquen el rasgo. El resultado es lo que vio quien hizo la guardia.
 - El resultado cita las respuestas de las que sale y deja cambiar entre los tres finalistas (la falencia, solo el DJ).
 
 ## Segunda ronda de investigación (24-12-2026)
