@@ -1,6 +1,7 @@
 /**
  * Ventana de campamento: cada jugador elige y tira lo de su personaje; el DM ve todo y resuelve.
  */
+import { SALT_LB, canPreserve, driers, partySalt } from "../preserve.mjs";
 import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
@@ -60,6 +61,13 @@ const run = (fn) => async function (event, target) {
   catch (err) { ui.notifications.error(err.message); }
   finally { if (this.rendered) this.render(); }
 };
+
+/** Qué hacer con la comida que sobra: quién la seca, con cuánta sal, o qué les falta. */
+function dryHint(ctx, s) {
+  if (ctx.rules?.extras?.preserveFood === false) return "";
+  if (!canPreserve(ctx.rules)) return loc("Preserve.HintNoKit");
+  return loc(driers(s) ? "Preserve.HintGoing" : "Preserve.HintKit", { salt: partySalt(), n: SALT_LB });
+}
 
 export class CampApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
@@ -358,7 +366,7 @@ export class CampApp extends ApplicationV2 {
     if (ctx.rules?.extras?.freshFood !== false && g.food > 0) {
       const totalFoodNeed = members().reduce((sum, a) => sum + (needsFor(a, s.weather ?? {}, ctx.rules)?.food ?? 0), 0);
       const surplus = Math.round((g.food - totalFoodNeed) * 100) / 100;
-      if (surplus > 0) freshWarn = `<div class="xp-note is-amber"><i class="fa-solid fa-drumstick-bite" inert></i><span>${esc(loc("Camp.FreshWarn", { surplus, total: g.food }))}</span></div>`;
+      if (surplus > 0) freshWarn = `<div class="xp-note is-amber"><i class="fa-solid fa-drumstick-bite" inert></i><span>${esc(`${loc("Camp.FreshWarn", { surplus, total: g.food })} ${dryHint(ctx, s)}`)}</span></div>`;
     }
     let pendingWarn = "", pendingFoot = "";
     if (gm && open) {

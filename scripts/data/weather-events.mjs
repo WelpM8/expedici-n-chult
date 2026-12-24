@@ -262,7 +262,7 @@ export function weatherMods(w = {}, rules = {}) {
   if (ev === "lightningSquall") { add("nav", "lightningSquall", 2); out.watchDay -= 5; }
   if (ev === "emberRain") { out.rainRaw = true; }
   if (ev === "scirocco") { out.extraWater += 1; add("forage", "scirocco", 2); add("water", "scirocco", 2); }
-  if (ev === "bloodSwarm") { out.malariaAnywhere = true; out.supper.push({ kind: "leeches", who: "all" }, { kind: "dengue", who: "all" }); out.watchDay -= 2; }
+  if (ev === "bloodSwarm") { out.malariaAnywhere = true; out.supper.push({ kind: "leeches", who: "all" }, { kind: "dengue", who: "all" }, { kind: "yellowFever", who: "all" }); out.watchDay -= 2; }
   if (ev === "deluge") { out.canoeHex += 1; add("nav", "deluge", 3); add("fish", "deluge", 3); }
   if (ev === "feverSpore") { out.supper.push({ kind: "fungal", who: "all" }, { kind: "greenRot", who: "all" }); out.herb -= 2; out.watchNight -= 3; }
   if (ev === "sinkholeRain") { add("explore", "sinkholeRain", 2); out.supper.push({ kind: "jungleScab", who: "foot" }); }

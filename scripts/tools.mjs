@@ -89,7 +89,7 @@ export async function clearHistory(parts = {}) {
   if (want.diseases) {
     for (const a of members()) {
       for (const key of diseasesOf(a)) await cureDisease(a, key);
-      if (a.getFlag?.(MODULE_ID, "incubating")) await a.unsetFlag?.(MODULE_ID, "incubating");
+      await forgetDiseases(a);
     }
   }
   if (want.marks) for (const a of members()) await a.update(Object.fromEntries(MARK_FLAGS.map(k => [`flags.${MODULE_ID}.${k}`, k === "daysUnfed" ? 0 : false])));
@@ -212,6 +212,11 @@ export async function applyCare(changes = []) {
   return changed;
 }
 
+/** Lo que las enfermedades dejan apuntado: lo que incuba, las recaídas y las que ya no vuelve a coger. */
+async function forgetDiseases(a) {
+  for (const flag of ["incubating", "relapse", "immuneTo"]) if (a.getFlag?.(MODULE_ID, flag)) await a.unsetFlag?.(MODULE_ID, flag);
+}
+
 /** Limpia todas las enfermedades activas y en incubación de todo el grupo (guarda antes una copia). */
 export async function clearAllDiseases() {
   requireGM();
@@ -224,9 +229,9 @@ export async function clearAllDiseases() {
     }
     const incub = incubatingOf(a);
     if (incub.length || a.getFlag?.(MODULE_ID, "incubating")) {
-      await a.unsetFlag?.(MODULE_ID, "incubating");
       clearedIncubating += incub.length || 1;
     }
+    await forgetDiseases(a);
   }
   await log("tools", loc("Tools.ClearDiseasesDone", { cured, incubating: clearedIncubating }));
   return { cured, clearedIncubating };

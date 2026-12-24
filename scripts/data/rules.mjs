@@ -53,15 +53,18 @@ export const DEFAULT_RULES = Object.freeze({
     malaria: 14, dysentery: 13, bogRot: 12, fungal: 15, flyPox: 13, blinding: 14,
     bloodRot: 14, cackleFever: 15, boneAche: 13,
     greenRot: 14, dengue: 13, venomFever: 15, jungleScab: 12, riverBlind: 14, ashLung: 14, redSlough: 16, swampMadness: 15,
-    locustPlague: 13, dryWell: 14, secureCamp: 13
+    yellowFever: 15, chikungunya: 12, sandflyUlcer: 13, sleepingSickness: 14, snailFever: 12, typhoid: 13, rabies: 13,
+    tombPallor: 14, mazeDream: 13, serpentMolt: 14, orchidFever: 13, tyrantBlood: 14,
+    preserve: 12, locustPlague: 13, dryWell: 14, secureCamp: 13
   },
   meatgrinder: { dc: 2, saves: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },
   /** Reglas añadidas que el preajuste oficial apaga. */
   extras: {
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,
     hunterNoise: true, cartographer: true, boilCheck: true, heatSave: true, herbs: true, stormForage: true,
-    campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
-    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true, nurseSick: true,
+    campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, preserveFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
+    diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true,
+    diseaseYellowFever: true, diseaseChikungunya: true, diseaseSandflyUlcer: true, diseaseSleepingSickness: true, diseaseSnailFever: true, diseaseTyphoid: true, diseaseRabies: true, diseaseTombPallor: true, diseaseMazeDream: true, diseaseSerpentMolt: true, diseaseOrchidFever: true, diseaseTyrantBlood: true, nurseSick: true,
     weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true,
     seasons: true, mapScars: true, weatherEncounters: true, morale: true, noGuide: true, guideBond: true, namedCamps: true
   }

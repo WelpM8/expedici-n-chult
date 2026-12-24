@@ -339,6 +339,9 @@
 :not(.xp-off) .exp-rules .exp-rules-table tbody th { text-align: left; font-weight: 600; }
 :not(.xp-off) .exp-rules .exp-rules-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px 20px; }
 :not(.xp-off) .exp-rules .exp-rules-num { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 34px; padding: 2px 0; border-bottom: 1px dashed var(--xp-line); font-size: 13px; }
+:not(.xp-off) .exp-rules .exp-rules-sick .xp-check { flex: 1; justify-content: flex-start; min-width: 0; }
+:not(.xp-off) .exp-rules .exp-rules-sick .xp-check > i { width: 16px; text-align: center; color: var(--xp-muted); }
+:not(.xp-off) .exp-expose-list { display: flex; flex-direction: column; gap: 8px; max-height: 46vh; overflow: auto; }
 :not(.xp-off) .exp-rules input[type=number] { width: 64px; height: 30px; text-align: center; font-variant-numeric: tabular-nums; }
 :not(.xp-off) .exp-rules .exp-rules-extras { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px 20px; }
 :not(.xp-off) .exp-diag .exp-diag-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--xp-line); border-radius: var(--xp-radius); overflow: hidden; }

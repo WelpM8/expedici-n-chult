@@ -4,7 +4,7 @@
  */
 import { hasJungleMachete, hasProbePole, partyHasWaterSalts } from "./data/shelter-gear.mjs";
 import { SOURCES, castProvision, sourcesOf } from "./provisions.mjs";
-import { cookOf, cookTreats, featsOn } from "./feats.mjs";
+import { TOOLS, cookOf, cookTreats, featsOn } from "./feats.mjs";
 import { card, postCard } from "./chat.mjs";
 import { participates } from "./needs.mjs";
 import { MODULE_ID, PHASE, RAINY, WATER_ZONES, loc } from "./constants.mjs";
@@ -21,6 +21,7 @@ import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
 import { moraleDie } from "./morale.mjs";
 import { placeBonus } from "./place-bonus.mjs";
+import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
 import { awardInspiration, managedMessage, naturalD20, herbsArriveUnknown } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
@@ -49,6 +50,8 @@ export const ACTIVITIES = Object.freeze({
   brew: { icon: "fa-solid fa-flask-vial", skill: "natmed", dc: "brew", extra: "campBrew" },
   // Bayas del bien (alternativa): buscar bayas frescas y lanzar el conjuro sobre ellas. Sólo quien lo tiene listo.
   goodberry: { icon: "fa-solid fa-seedling", skill: "natsur", dc: "forage", extra: "altGoodberry", requires: "goodberry" },
+  // Secar y ahumar lo que sobre de la cena: hace falta el equipo de secado y, para mucho, sal (preserve.mjs).
+  preserve: { icon: "fa-solid fa-bacon", skill: "sur", dc: "preserve", extra: "preserveFood", dryer: true },
   // Dotes Chef o Ambrosía: una hora cocinando golosinas (sin tirada).
   cook: { icon: "fa-solid fa-utensils", skill: null, dc: null, requires: "cook", feat: true },
   tend: { icon: "fa-solid fa-kit-medical", skill: null, dc: null, hg: true },
@@ -110,6 +113,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
     if (a.wear && !wornMembers().length) return false;
+    if (a.dryer && !canPreserve(rules)) return false;
     if (a.home && !homeTonight()?.project) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
     if ((key === "forage" || key === "forageFeed") && pace === "fast" && travelled) return false;
@@ -147,6 +151,7 @@ export function activityDC(key, ctx) {
     const dc = (a.dc === "tales" ? TALES_DC : BUILD_DC) + (ctx?.meatgrinder ? 2 : 0);
     return { dc, advantage: false, disadvantage: false, parts: [{ label: loc(`DC.Base.${a.dc}`), value: dc }] };
   }
+  if (a?.dc === "preserve") return preserveDC({ weather: ctx?.weather ?? {}, rules: ctx?.rules ?? getRules(), meatgrinder: !!ctx?.meatgrinder });
   if (a?.dc === "maintain") {
     const mg = ctx?.meatgrinder ? 2 : 0;
     const target = wearTargetOf(ctx?.actor ?? null);
@@ -262,6 +267,7 @@ export function disadvantageReasons(actor, { storm = false, marching = false, ti
   return why;
 }
 
+const hasCookTools = (actor) => (actor.items ?? []).some?.(i => i.system?.type?.baseItem === "cook" || TOOLS.cook.test(i.name ?? ""));
 const hasTackle = (actor) => actor.items?.some?.(i => /(aparejos? de pesca|fishing tackle)/i.test(i.name ?? ""));
 export function herbItemOf(actor) {
   const name = loc("Camp.HerbItem");
@@ -366,7 +372,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const hasDis = !!info.disadvantage || marching || tired;
   const herbsAvailable = key === "brew" ? herbQty(actor) : 0;
   const brewUsesHerbs = key === "brew" ? (brewTier === 2 ? 2 : herbsAvailable >= 1 ? 1 : 0) : 0;
-  const hasAdv = (key === "fish" && hasTackle(actor)) || (key === "brew" && brewTier === 1 && brewUsesHerbs > 0) || enhanced;
+  const hasAdv = (key === "fish" && hasTackle(actor)) || (key === "preserve" && hasCookTools(actor)) || (key === "brew" && brewTier === 1 && brewUsesHerbs > 0) || enhanced;
   const advantage = hasAdv && !hasDis;
   const disadvantage = hasDis && !hasAdv;
   if (ctx.march) res.march = true;
@@ -443,6 +449,7 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
   else if (key === "forageFeed") { res.feed = await yieldRoll(`2d6 + ${wis}`); }
   else if (key === "findWater") { const g = await yieldRoll(`2d6 + ${wis}`); if (rainy) res.water = g; else res.raw = g; }
   else if (key === "camp") res.boil = true;
+  else if (key === "preserve") res.dry = dryCapacity(total, info.dc);
   else if (key === "build") res.work = total >= info.dc + 5 ? 2 : 1;
   else if (key === "explore") {
     const seekerEntry = activePotions(ctx.state ?? getState(), actor.id)?.seeker;
@@ -907,6 +914,7 @@ export function gainsText(r) {
     r.medicinalHerbs ? loc(herbsArriveUnknown() ? "Camp.UnidMedHerbs" : "Camp.MedHerbs", { n: r.medicinalHerbs }) : "",
     r.wildHerbalMed && herbsArriveUnknown() ? loc("Camp.UnidWildHm") : "",
     r.mpIngredient && herbsArriveUnknown() ? loc("Camp.UnidMpIng") : "",
+    r.dry ? loc("Preserve.Room", { n: r.dry }) : "",
     r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
     r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : "",

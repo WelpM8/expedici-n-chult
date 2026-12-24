@@ -36,3 +36,31 @@ export const setDay = (n) => { settings.set("dnd-tomb-annihilation.day", n); };
 setDay(40);
 for (const [k, v] of Object.entries({ journey: {}, season: "auto", scarsMap: "all", mapWeather: true, combatWeather: true, ambience: true, ambienceVolume: 0.3, publicCards: {}, meatgrinder: false, stats: { days: [] }, dsnTheme: false })) settings.set(`expedicion-chult.${k}`, v);
 
+
+/** Da a un personaje de prueba lo que hace un documento de verdad: banderas, efectos y objetos que se crean, cambian y borran. */
+export function liven(a) {
+  const { setProperty } = foundry.utils, fx = a.effects = [], items = a.items = [];
+  let n = 0;
+  a.update = async (u) => { for (const [k, v] of Object.entries(u)) setProperty(a, k, v); return a; };
+  a.setFlag = async (m, k, v) => setProperty(a.flags, `${m}.${k}`, v);
+  a.unsetFlag = async (m, k) => { const p = k.split("."), o = p.slice(0, -1).reduce((x, q) => x?.[q], a.flags[m] ?? {}); if (o) delete o[p.at(-1)]; };
+  const live = (list, d) => {
+    const x = { ...structuredClone(d), id: `${a.id}-${++n}`, parent: a, actor: a };
+    x.getFlag = (m, k) => foundry.utils.getProperty(x.flags?.[m] ?? {}, k);
+    x.setFlag = async (m, k, v) => { x.flags ??= {}; setProperty(x.flags, `${m}.${k}`, v); };
+    x.update = async (u) => { for (const [k, v] of Object.entries(u)) setProperty(x, k, v); return x; };
+    x.delete = async () => { list.splice(list.indexOf(x), 1); };
+    list.push(x);
+    return x;
+  };
+  const listOf = (t) => (t === "Item" ? items : fx);
+  a.createEmbeddedDocuments = async (t, docs) => docs.map(d => live(listOf(t), d));
+  a.updateEmbeddedDocuments = async (t, ups) => ups.map(u => { const x = listOf(t).find(e => e.id === u._id); for (const [k, v] of Object.entries(u)) if (k !== "_id") setProperty(x, k, v); return x; });
+  a.deleteEmbeddedDocuments = async (t, ids) => { const l = listOf(t); for (const id of ids) l.splice(l.findIndex(e => e.id === id), 1); };
+  items.get = (id) => items.find(i => i.id === id); items.contents = items;
+  a.system.attributes.exhaustion = 0;
+  return a;
+}
+/** Lo que responde el siguiente cuadro: `answer(opciones)`. */
+export const dialogs = { answer: () => null };
+for (const k of ["wait", "prompt", "confirm"]) foundry.applications.api.DialogV2[k] = async (o) => dialogs.answer(o);

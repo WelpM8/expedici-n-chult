@@ -85,7 +85,7 @@ for (const k of ["shivering", "leeches", "mist"]) {
   assert.equal(data.flags[MOD].remedy, k);
   assert.ok(data.name.includes(`Remedy.${k}.Name`));
 }
-assert.equal(Object.keys(REMEDIES).length, 20);
+assert.equal(Object.keys(REMEDIES).length, 32);
 
 // 2. Su +1d4 llega a la salvación de cada mañana de esas enfermedades.
 await D.applyDisease(ana, "shivering");

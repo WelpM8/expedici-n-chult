@@ -1,8 +1,8 @@
 /**
- * Equipo especializado de expedición para Chult (26 ítems).
+ * Equipo especializado de expedición para Chult (28 ítems).
  * Se sincroniza automáticamente al compendio `objetos` (carpeta Extras) y al catálogo de Armas Ampliadas.
  * Se escriben como en un libro de D&D (qué es, qué hace, quién lo vende), en español: por ahora no llevan versión inglesa.
- * Incluye los 3 ítems de refugio (precios ajustados) y 23 ítems de clima, navegación, supervivencia y salud de campaña.
+ * Incluye los 3 ítems de refugio (precios ajustados) y 25 ítems de clima, navegación, supervivencia y salud de campaña.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
 import { expCard, rarityPill } from "./item-card.mjs";
@@ -124,7 +124,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /botas de jungla|jungle boots/i,
     look: "Botas altas de cuero engrasado, con suela acanalada y dos ojales por los que sale el agua que entra. Porque entra. El secreto, dicen los rastreadores, no es que no se mojen: es que se sequen.",
     traits: [
-      ["Pies sanos", "Tienes <b>ventaja</b> en las tiradas de salvación contra el pie de pantano y la podredumbre verde."]
+      ["Pies sanos", "Tienes <b>ventaja</b> en las tiradas de salvación contra el pie de pantano, la podredumbre verde y la fiebre del caracol."]
     ],
     origin: "Zapateros del barrio del puerto"
   },
@@ -144,7 +144,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /mosquitero|mosquito net/i,
     look: "Una red ligera impregnada de citronela que se cuelga sobre la cama y se remete por debajo. Tiene más remiendos que malla original, y cada remiendo es la lección de una noche.",
     traits: [
-      ["Dormir de un tirón", "Tienes <b>ventaja</b> en las tiradas de salvación contra el paludismo y la fiebre quebrantahuesos, y también para no contagiarte del mal de los temblores."]
+      ["Dormir de un tirón", "Tienes <b>ventaja</b> en las tiradas de salvación contra la malaria, el dengue, la fiebre amarilla, el chikungunya, la úlcera de los jejenes y la enfermedad del sueño, y también para no contagiarte del mal de los temblores."]
     ],
     origin: "Guías de Puerto Nyanzaru"
   },
@@ -330,7 +330,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /carb[oó]n activado|activated charcoal/i,
     look: "Tabletas negras de carbón prensado con hierbas amargas. Se tragan sin mirar, sin masticar y sin preguntar qué bebió uno la noche anterior.",
     traits: [
-      ["Antes de que haga efecto", "Tienes <b>ventaja</b> en las tiradas de salvación contra la disentería y la fiebre del veneno, y también para no contagiarte de las sanguijuelas de la garganta. Se gasta una por tirada."]
+      ["Antes de que haga efecto", "Tienes <b>ventaja</b> en las tiradas de salvación contra la disentería, la fiebre tifoidea y la fiebre del veneno, y también para no contagiarte de las sanguijuelas de la garganta. Se gasta una por tirada."]
     ],
     origin: "Boticarios del barrio del puerto"
   },
@@ -526,6 +526,48 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
       ["Hermético", "Si el refugio falla, tu equipo no se estropea por la humedad. Además, tus demás objetos de viaje no se desgastan con el mal tiempo."]
     ],
     origin: "Caldereros enanos de Puerto Nyanzaru"
+  },
+  {
+    _id: "expGearDryKit001",
+    key: "dryingKit",
+    name: "Equipo de secado y ahumado",
+    en: "Drying and Smoking Kit",
+    type: "equipment",
+    subtype: "gear",
+    img: "icons/tools/cooking/pot-camping-iron-black.webp",
+    cost: 60,
+    weight: 8,
+    quantity: 1,
+    maxUses: 15,
+    flag: "dryingKit",
+    re: /equipo de secado|drying and smoking kit/i,
+    look: "Una parrilla plegable de caña verde, dos docenas de ganchos de hueso, un cuchillo fino como una hoja y una malla por la que no pasa ni una mosca. En Fuerte Beluarian la llaman «bucán», y de ahí el nombre que les pusieron a ciertos marineros.",
+    traits: [
+      ["Secar comida", "Al acampar, mientras alguien del grupo lo lleve, un personaje puede dedicar la noche a cortar en tiras, salar y ahumar lo que sobre de la cena. Hace una prueba de Sabiduría (Supervivencia) con CD 12, más difícil con lluvia o niebla y más fácil con el cielo despejado o en la temporada seca. Tiene <b>ventaja</b> si lleva útiles de cocinero."],
+      ["Lo que se conserva", "Con un éxito, hasta <b>10 libras</b> de comida fresca pasan a ser raciones que no se estropean; <b>20 libras</b> si supera la CD por 5 o más. El humo de la hoguera basta para 5 libras. Para el resto hace falta <b>1 bolsa de sal de curar</b> por cada 10 libras."],
+      ["Huele a cena", "El humo viaja. Esa noche es más fácil que algo los encuentre, igual que si hubieran salido a cazar."],
+      ["Uso", "Cada noche de trabajo gasta 1 uso."]
+    ],
+    origin: "Carniceros del Gran Zoco, Puerto Nyanzaru"
+  },
+  {
+    _id: "expGearCurSalt01",
+    key: "curingSalt",
+    name: "Sal de curar",
+    en: "Curing Salt",
+    type: "consumable",
+    subtype: "trinket",
+    img: "icons/commodities/materials/powder-white.webp",
+    cost: 2,
+    weight: 1,
+    quantity: 5,
+    flag: "curingSalt",
+    re: /sal de curar|curing salt/i,
+    look: "Sal gruesa de las salinas de la bahía, mezclada con pimienta y semilla de papaya. Una bolsa es un puñado grande. En la selva, donde un filete se pone verde antes de que se haga la sopa, un puñado grande es la diferencia entre comer mañana y acordarse de lo de ayer.",
+    traits: [
+      ["Curar", "Cada bolsa conserva hasta <b>10 libras</b> de comida fresca cuando alguien la seca con un equipo de secado y ahumado. Solo se gasta la que haga falta."]
+    ],
+    origin: "Salineros de la bahía de Chult"
   }
 ]);
 
@@ -632,7 +674,7 @@ export function findPitchTinder(actor) {
 }
 
 
-/** Encuentra la definición de cualquier objeto de expedición (de los 22) a partir de un Item de Foundry. */
+/** Encuentra la definición de cualquier objeto de expedición (de `SHELTER_GEAR_ITEMS`) a partir de un Item de Foundry. */
 export function findShelterGearDef(item) {
   if (!item) return null;
   const flag = item?.flags?.[MODULE_ID]?.shelterGear;

@@ -68,14 +68,14 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
     const remedy = cure && !!actor.getFlag?.(MODULE_ID, `remedy.${jungle}`);
     // Ventaja o desventaja «contra enfermedades» (rasgos y objetos): en el contagio y en la salvación de cada mañana.
     const consumedGear = [];
-    const useCharc = (["dysentery", "venomFever"].includes(jungle) || (jungle === "leeches" && !cure)) && hasCharcoalTabs(actor);
+    const useCharc = (["dysentery", "venomFever", "typhoid"].includes(jungle) || (jungle === "leeches" && !cure)) && hasCharcoalTabs(actor);
     const useCamph = (jungle === "swampMadness" || (jungle === "mist" && !cure)) && hasCamphorSalve(actor);
     const useSulf = ["flyPox", "jungleScab"].includes(jungle) && hasSulfurBalm(actor);
     if (useCharc) consumedGear.push("charcoalTabs");
     if (useCamph) consumedGear.push("camphorSalve");
     if (useSulf) consumedGear.push("sulfurBalm");
-    const gearAdv = (["bogRot", "greenRot"].includes(jungle) && hasJungleBoots(actor))
-      || (["malaria", "dengue"].includes(jungle) && hasMosquitoNet(actor))
+    const gearAdv = (["bogRot", "greenRot", "snailFever"].includes(jungle) && hasJungleBoots(actor))
+      || (["malaria", "dengue", "yellowFever", "chikungunya", "sandflyUlcer", "sleepingSickness"].includes(jungle) && hasMosquitoNet(actor))
       || (jungle === "shivering" && !cure && (naturalArmor(actor) || hasMosquitoNet(actor) || partyHasCitronellaLamp(members())))
       || useCharc
       || useCamph

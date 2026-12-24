@@ -64,7 +64,19 @@ const REMEDY_IDS = Object.freeze({
   riverBlind: "expRemedyRiverB1",
   ashLung: "expRemedyAshLun1",
   redSlough: "expRemedyRedSlo1",
-  swampMadness: "expRemedySwampM1"
+  swampMadness: "expRemedySwampM1",
+  yellowFever: "expRemedyYellowF",
+  chikungunya: "expRemedyChikung",
+  sandflyUlcer: "expRemedySandfly",
+  sleepingSickness: "expRemedySleepin",
+  snailFever: "expRemedySnailFe",
+  typhoid: "expRemedyTyphoid",
+  rabies: "expRemedyRabies0",
+  tombPallor: "expRemedyTombPal",
+  mazeDream: "expRemedyMazeDre",
+  serpentMolt: "expRemedySerMolt",
+  orchidFever: "expRemedyOrchidF",
+  tyrantBlood: "expRemedyTyrantB"
 });
 
 const FOLDER_DEFS = Object.freeze([

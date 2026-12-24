@@ -344,7 +344,7 @@
         "difficultTerrain": "Mud: on foot, the party loses 1 hex today unless the navigator succeeds on a DC {dc} Survival check (rolled with the day's distance).",
         "herbBonus": "Herbalism: moisture brings out fungi and herbs (-{n} to herb foraging DC).",
         "herbPenalty": "Herbalism: scorching heat dries out flora (+{n} to herb foraging DC).",
-        "insects": "Insects: whoever is not protected with repellent salve makes the malaria save at dawn, wherever the party camps.",
+        "insects": "Insects: whoever is not protected with repellent salve makes the save against a mosquito fever at dawn, wherever the party camps.",
         "volcanicAsh": "Volcanic ash: +2 to navigation and hunting DCs, −5 to lookouts during the day; at a fast pace, DC 11 Constitution save or 1 level of exhaustion; rain caught today is unboiled water.",
         "starryNight": "Starry night: +5 to the night lookouts' passive Perception; tomorrow, −2 to the navigation DC.",
         "monsoon": "Monsoon: fire and shelter at DC 15.",
@@ -372,7 +372,7 @@
         "lightningSquall": "Lightning squall: muddy slog, navigation +2 DC, day watch −5, and risk of lightning strike.",
         "emberRain": "Hot ember rain: smoke, unsafe water, haze (nav/hunt +2, watch −5), and gear wear.",
         "scirocco": "Scorching wind: +1 gallon of water, forage and find water +2 DC. Water may evaporate if the camp isn't secured; the brush could catch fire tomorrow.",
-        "bloodSwarm": "Blood-feeder swarm: malaria risk in any zone, throat leeches or breakbone fever at supper, and daytime watch −2.",
+        "bloodSwarm": "Blood-feeder swarm: mosquito fevers in any zone, risk of throat leeches, dengue or yellow fever at supper, and daytime watch −2.",
         "deluge": "Mud deluge: navigation +3 DC, fishing +3 DC, canoe current +1 hex, severe slog, and gear wear.",
         "feverSpore": "Fever spore haze: fungal rot or green rot risk at supper, herbs −2 DC, night watch −3, and nightmare risk.",
         "sinkholeRain": "Sinkhole rain: explore +2 DC and jungle scab risk on foot at supper. The ground may give way beneath someone.",
@@ -382,9 +382,9 @@
         "whiteoutHeat": "Whiteout heat: navigation +3 DC, +2 gal water, daytime watch −5, and red slough risk at supper.",
         "famineBlight": "Spoiled provisions: forage +4 DC, hunt +2 DC, and fungal rot or bone ache risk at supper.",
         "magneticSquall": "Brutal orientation: navigation +5 DC, mud (−1 hex on foot), day/night watch −5, and gear wear risk.",
-        "leechMonsoon": "Pestilent mire: malaria in any zone, water and forage +2 DC, throat leeches or breakbone fever at supper, and gear wear.",
+        "leechMonsoon": "Pestilent mire: mosquito fevers in any zone, water and forage +2 DC, throat leeches or dengue at supper, and gear wear.",
         "swampTide": "Flooded tide: navigation and water +2 DC, mud (−1 hex on foot), +1 hex by canoe, gear wear, and at supper throat leeches, swamp madness, or river blindness (the last only on foot).",
-        "stiflingNight": "Stifling night: +2 gal water, night watch −3, malaria in any zone, and venom fever risk at supper.",
+        "stiflingNight": "Stifling night: +2 gal water, night watch −3, mosquito fevers in any zone, and venom fever risk at supper.",
         "blackMold": "Damp blight: forage +2 DC, fungal rot or green rot risk at supper, and accelerated gear wear.",
         "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −5, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear.",
         "earthTremor": "Tremor: hunt +2 DC and night watch −2; the cracks lay hiding places bare (explore −2 DC). One may open beneath someone's feet.",
@@ -415,7 +415,7 @@
         "darkNoon": "Black noon: navigation +2 DC and daytime watch −5; nocturnal animals come out (hunt −2 DC). The darkness weighs on the spirit.",
         "boilingGround": "Boiling ground: finding water +3 DC. A jet of steam may catch someone; tomorrow the earth may shake.",
         "volcanoGlow": "Volcano glow: a red beacon on the horizon (navigation −2 DC) and night watch +3. Ash may fall tomorrow.",
-        "dragonflies": "Cloud of dragonflies: they devour the mosquitoes (no malaria risk tonight), and fishing −2 DC."
+        "dragonflies": "Cloud of dragonflies: they devour the mosquitoes (no mosquito fevers tonight), and fishing −2 DC."
       },
       "Event": {
         "monsoon": "Monsoon Winds",
@@ -507,7 +507,7 @@
         "Shelter": "Shelter DC {n} (−3 fire DC on a success)",
         "Mud": "Mud: −1 hex on foot unless Survival DC 13",
         "Herb": "Herbalism {n} DC",
-        "Insects": "Insects: malaria at dawn without salve",
+        "Insects": "Insects: mosquito fever at dawn without salve",
         "Ash": "Ash: CON DC 11 at fast pace",
         "Flood": "Flood streak ({n}d): water −2 DC, fishing +2 DC",
         "Drought": "Drought streak ({n}d): water +2 DC, +1 gallon",
@@ -1388,7 +1388,8 @@
       "maintain": "Gear maintenance",
       "read": "Read Volo's book",
       "tales": "Tell tales",
-      "build": "Build at camp"
+      "build": "Build at camp",
+      "preserve": "Dry food"
     },
     "Skill": {
       "sur": "Survival",
@@ -1470,8 +1471,8 @@
       "boneAcheCure": "Bone ache (repeat)",
       "greenRot": "Green rot",
       "greenRotCure": "Green rot (repeat)",
-      "dengue": "Breakbone fever",
-      "dengueCure": "Breakbone fever (repeat)",
+      "dengue": "Dengue",
+      "dengueCure": "Dengue (repeat)",
       "venomFever": "Venom fever",
       "venomFeverCure": "Venom fever (repeat)",
       "jungleScab": "Jungle scab",
@@ -1483,7 +1484,31 @@
       "redSlough": "Red slough",
       "redSloughCure": "Red slough (repeat)",
       "swampMadness": "Swamp madness",
-      "swampMadnessCure": "Swamp madness (repeat)"
+      "swampMadnessCure": "Swamp madness (repeat)",
+      "yellowFever": "Yellow fever",
+      "yellowFeverCure": "Yellow fever (repeat)",
+      "chikungunya": "Chikungunya",
+      "chikungunyaCure": "Chikungunya (repeat)",
+      "sandflyUlcer": "Sandfly ulcer",
+      "sandflyUlcerCure": "Sandfly ulcer (repeat)",
+      "sleepingSickness": "Sleeping sickness",
+      "sleepingSicknessCure": "Sleeping sickness (repeat)",
+      "snailFever": "Snail fever",
+      "snailFeverCure": "Snail fever (repeat)",
+      "typhoid": "Typhoid fever",
+      "typhoidCure": "Typhoid fever (repeat)",
+      "rabies": "Rabies",
+      "rabiesCure": "Rabies (repeat)",
+      "tombPallor": "Tomb pallor",
+      "tombPallorCure": "Tomb pallor (repeat)",
+      "mazeDream": "Maze dream",
+      "mazeDreamCure": "Maze dream (repeat)",
+      "serpentMolt": "Serpent molt",
+      "serpentMoltCure": "Serpent molt (repeat)",
+      "orchidFever": "Orchid fever",
+      "orchidFeverCure": "Orchid fever (repeat)",
+      "tyrantBlood": "Tyrant's blood",
+      "tyrantBloodCure": "Tyrant's blood (repeat)"
     },
     "Consume": {
       "Title": "Supper at camp",
@@ -1502,7 +1527,7 @@
       "RawDrinkers": "Drank unboiled",
       "AllFed": "Everyone eats and drinks what they need.",
       "FreshSpoiledLabel": "Fresh food that spoils",
-      "FreshSpoiled": "{n} lb (hunted and gathered food doesn't keep)",
+      "FreshSpoiled": "{n} lb (fresh food won't last till morning)",
       "WaterOverflowLabel": "Water capacity",
       "WaterOverflow": "{over} gal over party container capacity ({cap} gal)"
     },
@@ -1661,9 +1686,85 @@
           "2": "Rising paranoia: disadvantage on Wisdom and Intelligence checks; +1 exhaustion.",
           "3": "Feverish confusion: disadvantage on Wisdom saving throws and attack rolls; +1 exhaustion.",
           "4": "Deep delirium: disadvantage on all ability checks and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "yellowFever": {
+          "1": "Fever and back pain: disadvantage on Strength checks.",
+          "2": "Vomiting: needs 1 more gallon of water per day; +1 exhaustion.",
+          "3": "Skin and eyes turn yellow: cannot regain HP on a long rest and disadvantage on Constitution saving throws; +1 exhaustion.",
+          "4": "Bleeds from the nose and gums: disadvantage on all ability checks and attack rolls; +1 exhaustion."
+        },
+        "chikungunya": {
+          "1": "Burning joints: speed −5 ft and disadvantage on Dexterity checks.",
+          "2": "Can't close a fist: speed −10 ft and disadvantage on attack rolls; +1 exhaustion. May relapse if cured.",
+          "3": "Swollen knees and elbows: disadvantage on Dexterity saving throws; +1 exhaustion.",
+          "4": "Walks bent double: speed −15 ft and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "sandflyUlcer": {
+          "1": "A sore that won't close: disadvantage on Charisma checks.",
+          "2": "The sore spreads: cannot regain HP on a long rest; +1 exhaustion.",
+          "3": "Fever and sores on the hands: disadvantage on Dexterity checks; +1 exhaustion.",
+          "4": "The infection reaches the face: disadvantage on Constitution saving throws; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "sleepingSickness": {
+          "1": "Nods off at noon: disadvantage on Perception and Investigation.",
+          "2": "Mixes up day and night: disadvantage on Intelligence checks and Wisdom saving throws; +1 exhaustion.",
+          "3": "Falls asleep standing: speed −10 ft and disadvantage on attack rolls; +1 exhaustion.",
+          "4": "Hard to wake: disadvantage on all ability checks and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "snailFever": {
+          "1": "The legs itch until they bleed: disadvantage on Athletics.",
+          "2": "Fever and a hard belly: disadvantage on Constitution checks and cannot regain HP on a long rest; +1 exhaustion.",
+          "3": "The legs won't answer: speed −5 ft and disadvantage on Strength saving throws; +1 exhaustion.",
+          "4": "Wasted away: disadvantage on Strength checks and Constitution saving throws; +1 exhaustion."
+        },
+        "typhoid": {
+          "1": "Fever that climbs every afternoon: needs 1 more gallon of water per day.",
+          "2": "Mutters in delirium: disadvantage on Constitution and Intelligence checks; +1 exhaustion.",
+          "3": "Burning gut: speed −10 ft and cannot regain HP on a long rest; +1 exhaustion.",
+          "4": "Recognizes no one: disadvantage on all ability checks and Constitution saving throws; +1 exhaustion."
+        },
+        "rabies": {
+          "1": "Irritable and sleepless: disadvantage on Insight and Charisma checks.",
+          "2": "The sound of water terrifies them: disadvantage on Wisdom saving throws; +1 exhaustion.",
+          "3": "Spasms and fury: disadvantage on attack rolls and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it.",
+          "4": "No longer knows their friends: disadvantage on all ability checks and Constitution saving throws; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "tombPallor": {
+          "1": "The wound won't close: cannot regain HP on a long rest.",
+          "2": "Gray skin and cold hands: disadvantage on Charisma checks and Constitution saving throws; +1 exhaustion.",
+          "3": "The body stiffens: speed −10 ft and disadvantage on Dexterity checks; +1 exhaustion.",
+          "4": "The pulse comes and goes: disadvantage on all ability checks and attack rolls; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "mazeDream": {
+          "1": "Draws corridors without noticing: disadvantage on Survival.",
+          "2": "Doubts every fork: disadvantage on Wisdom checks; +1 exhaustion.",
+          "3": "Hears footsteps beyond the wall: disadvantage on Wisdom saving throws; +1 exhaustion.",
+          "4": "Keeps dreaming with open eyes: disadvantage on Intelligence checks and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "serpentMolt": {
+          "1": "The skin peels: disadvantage on Sleight of Hand and Charisma checks.",
+          "2": "Thirst that won't quit: needs 1 more gallon of water per day and disadvantage on Dexterity checks; +1 exhaustion.",
+          "3": "New skin, far too thin: disadvantage on Dexterity and Constitution saving throws; +1 exhaustion.",
+          "4": "Scales: speed −15 ft and cannot regain HP on a long rest; +1 exhaustion. Fixed stage: no longer drops with saves; only magic (lesser or greater restoration, heal…) cures it."
+        },
+        "orchidFever": {
+          "1": "Smells sweet twenty paces away: disadvantage on Stealth.",
+          "2": "The roots drink from them: needs 1 more gallon of water per day and disadvantage on Strength checks; +1 exhaustion.",
+          "3": "Shoots under the skin: speed −10 ft and disadvantage on Strength saving throws; +1 exhaustion.",
+          "4": "In bloom: disadvantage on attack rolls and cannot regain HP on a long rest; +1 exhaustion."
+        },
+        "tyrantBlood": {
+          "1": "Growls without meaning to: disadvantage on Insight and Stealth.",
+          "2": "Everyone is a rival: disadvantage on Charisma checks and Wisdom saving throws; +1 exhaustion.",
+          "3": "Only sees what moves: disadvantage on Perception and Intelligence checks; +1 exhaustion.",
+          "4": "A heart too big for that chest: disadvantage on Constitution saving throws and cannot regain HP on a long rest; +1 exhaustion."
         }
       },
       "Expose": "Expose: {disease}",
+      "ExposePick": "Expose to a disease…",
+      "ExposePickLead": "What this encounter can spread. The whole party makes the save.",
+      "ExposeRandom": "Let chance decide",
+      "ExposeGo": "Request the save",
       "AlreadyExposed": "That save was already requested for this encounter.",
       "StageChange": "Stage {from} → {to}",
       "Cured": "Cured",
@@ -1680,7 +1781,7 @@
       "cackleFever": "Cackle fever: Nervous delirium triggering uncontrollable laughter that drains the mind. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
       "boneAche": "Bone ache: Joint fever that stiffens and breaks one's strength. Incubates for a few days without symptoms. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
       "greenRot": "Green rot: Parasitic spores and tendrils rooting under damp skin; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
-      "dengue": "Breakbone fever: Violent tropical fever transmitted by daytime mosquitoes. Incubates for a few days without symptoms and can relapse once if it reached stage 3. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "dengue": "Dengue: Breakbone fever: violent, tropical, and carried by mosquitoes that bite by day. Incubates for a few days without symptoms and can relapse once if it reached stage 3. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
       "venomFever": "Venom fever: Lingering toxins boiling in the blood after venomous bites or stings. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
       "jungleScab": "Jungle scab: Mites and larvae beneath the skin causing maddening itching. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
       "riverBlind": "River blindness: Blackfly parasites from the rapids attacking the eyes. Incubates for a few days without symptoms; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
@@ -1694,7 +1795,19 @@
       "ExhaustionKeptBody": "Rest isn't enough: this exhaustion stays until they are cured.",
       "ExhaustionKept": "{n} exhaustion · {diseases}",
       "ExhaustionOwn": "Its exhaustion ({n}) stays for as long as the disease lasts.",
-      "ExhaustionPotion": "{name}'s exhaustion comes from their disease: the potion doesn't remove it, the disease must be cured."
+      "ExhaustionPotion": "{name}'s exhaustion comes from their disease: the potion doesn't remove it, the disease must be cured.",
+      "yellowFever": "Yellow fever: Carried by the mosquitoes of the high canopy. Sailors call it “black vomit” and won't let anyone who has it come ashore. Incubates for a few days without symptoms. Anyone who recovers from it can't catch it again. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "chikungunya": "Chikungunya: Port Nyanzaru's porters call it “the bender”: it comes in with a mosquito bite and leaves the young walking like their grandparents. Incubates for a few days without symptoms and can relapse once, weeks later, if it reached stage 2. Anyone who recovers from it can't catch it again. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "sandflyUlcer": "Sandfly ulcer: A sandfly small enough to slip through cloth leaves a welt that won't close. Scholars call it leishmaniasis; guides call it “the jungle's kiss”. Takes days to show itself; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "sleepingSickness": "Sleeping sickness: The tsetse fly follows Chult's great herds and bites whoever passes by. First it steals the nights; then, the days. Takes days to show itself; if it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "snailFever": "Snail fever: Snails live in still water, and in the snails live worms that bore through the skin of anyone wading by. Scholars call it bilharzia. Incubates for a few days without symptoms. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "typhoid": "Typhoid fever: It arrives in water drunk unboiled downstream from a camp, a village, or something dead. Incubates for a few days without symptoms. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "rabies": "Rabies: An animal that doesn't flee, that drools, that bites without hunger. The wound closes; what it left inside doesn't. Incubates for days or weeks without symptoms; if it reaches stage 3, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "tombPallor": "Tomb pallor: Left by the nails and teeth of the walking dead. The body begins to cool on its own, and zombies stop looking at it as food. If it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "mazeDream": "Maze dream: Those who sleep among Ubtao's ruins dream of a maze. On waking they draw it in the mud, on the table, on their own arm. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "serpentMolt": "Serpent molt: A gift from the yuan-ti to whoever bothers them. The skin comes off in strips, and there is something shining underneath. If it reaches stage 4, only magic can cure it. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "orchidFever": "Orchid fever: A seed the size of a dust mote finds a wound and takes root. The first thing anyone notices is how good it smells. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts.",
+      "tyrantBlood": "Tyrant's blood: The blood of the great saurians enters through a wound and wakes an old hunger. Dinosaur hunters call it “having too many teeth”. Each morning after a long rest, repeat the Constitution saving throw: on a success, drop 1 stage (2 if by 5 or more); on a failure, gain 1 stage (2 if by 5 or more). Cured at stage 0. The exhaustion it causes isn't removed by a long rest while the disease lasts."
     },
     "Cache": {
       "Title": "Cache",
@@ -1723,22 +1836,14 @@
         "dehydrationFast": "Dehydration (fast pace)",
         "malnutrition": "Malnutrition",
         "heat": "Extreme heat",
-        "leeches": "Throat leeches",
         "storm": "Storm (check)",
-        "shivering": "Shivering sickness",
-        "mist": "Mad monkey fever",
         "boil": "Boiling in the rain",
         "explore": "Explore the surroundings",
-        "malaria": "Malaria",
-        "dysentery": "Dysentery",
-        "bogRot": "Swamp foot",
-        "fungal": "Fungal rot",
-        "flyPox": "Fly pox",
-        "blinding": "Jungle blindness",
         "smoke": "Ash and smoke (fast pace)",
         "locustPlague": "Locust storm (protect rations)",
         "dryWell": "Scorching heat (shield water)",
-        "secureCamp": "Secure camp (boiling wind)"
+        "secureCamp": "Secure camp (boiling wind)",
+        "preserve": "Dry food"
       },
       "Saved": "Rules saved.",
       "Zones": "DCs by zone",
@@ -1778,7 +1883,7 @@
       "Repeat": "If one already happened today",
       "AntiSaturation": "Don't flood: after an encounter, the next ones need more",
       "ExploreCache": "Explore: cache on (d20 ≥)",
-      "HunterNoise": "Noise per hunter (night)",
+      "HunterNoise": "Noise per hunter or for drying meat (night)",
       "Saves": "Save DCs",
       "Extras": "Added rules",
       "Extra": {
@@ -1823,7 +1928,7 @@
         "diseaseCackleFever": "Disease: cackle fever (ruins and delirium)",
         "diseaseBoneAche": "Disease: bone ache (undead and ruins)",
         "diseaseGreenRot": "Disease: green rot (plants and moss)",
-        "diseaseDengue": "Disease: breakbone fever (mosquitoes)",
+        "diseaseDengue": "Disease: dengue (mosquitoes)",
         "diseaseVenomFever": "Disease: venom fever (snakes and insects)",
         "diseaseJungleScab": "Disease: jungle scab (mites and beasts)",
         "diseaseRiverBlind": "Disease: river blindness (blackfly)",
@@ -1836,7 +1941,20 @@
         "morale": "Party morale (die on navigation and activities)",
         "guideBond": "Guides' loyalty, favors, and legacies",
         "namedCamps": "Named camps and improvements",
-        "noGuide": "Going without a guide has a cost (navigation, water, forage, and daytime encounters)"
+        "noGuide": "Going without a guide has a cost (navigation, water, forage, and daytime encounters)",
+        "diseaseYellowFever": "Disease: yellow fever (mosquitoes)",
+        "diseaseChikungunya": "Disease: chikungunya (mosquitoes)",
+        "diseaseSandflyUlcer": "Disease: sandfly ulcer (leishmaniasis)",
+        "diseaseSleepingSickness": "Disease: sleeping sickness (tsetse fly)",
+        "diseaseSnailFever": "Disease: snail fever (wading still water)",
+        "diseaseTyphoid": "Disease: typhoid fever (unboiled water)",
+        "diseaseRabies": "Disease: rabies (animal bites)",
+        "diseaseTombPallor": "Disease: tomb pallor (undead)",
+        "diseaseMazeDream": "Disease: maze dream (ruins of Ubtao)",
+        "diseaseSerpentMolt": "Disease: serpent molt (yuan-ti)",
+        "diseaseOrchidFever": "Disease: orchid fever (plants)",
+        "diseaseTyrantBlood": "Disease: tyrant's blood (dinosaurs)",
+        "preserveFood": "Drying food: with the drying kit, salt and a fire, fresh food keeps"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -1864,7 +1982,9 @@
       "ImportHint": "Paste the exported JSON here or choose a .json file.",
       "Preset": "Preset",
       "SeasonDryWater": "Extra water per person in the dry season (gal)",
-      "NoGuideEncounter": "No guide: lowers the daytime encounter d20"
+      "NoGuideEncounter": "No guide: lowers the daytime encounter d20",
+      "Diseases": "Diseases",
+      "DiseasesNote": "Tick the ones that exist in your Chult. The number is the DC to avoid catching it and the one for each morning; the ones with a book come from the adventure."
     },
     "Hud": {
       "Zone": "Zone",
@@ -1939,8 +2059,8 @@
         "watchDay": "Daytime watch: {n}",
         "watchNight": "Night watch: {n}",
         "smoke": "Smoke or ash: at a fast pace, Constitution save or exhaustion",
-        "mosquitoes": "Mosquitoes in any zone: malaria at dawn without repellent",
-        "noMosquitoes": "No mosquitoes: no malaria risk tonight",
+        "mosquitoes": "Mosquitoes in any zone: at dawn, without repellent, they bring a fever (malaria, dengue…)",
+        "noMosquitoes": "No mosquitoes: no risk of fevers tonight",
         "contagion": "Risk of disease at supper",
         "rainRaw": "Rainwater isn't safe to drink unboiled",
         "gear": "Gear wears down",
@@ -2241,13 +2361,14 @@
         "maintain": "Reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
         "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book.",
         "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale.",
-        "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more."
+        "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more.",
+        "preserve": "Slice, salt and smoke whatever supper leaves over: up to 10 lb go to the reserve (20 lb by 5 or more) and no longer spoil. Smoke alone covers 5 lb; beyond that, 1 bag of curing salt per 10. Advantage with cook's utensils. The smell draws attention like a hunt."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
         "tired": "Whoever gathers something by day (forage, hunt, water, caches or herbs) rolls at night with disadvantage: they're tired. Navigating, helping, mapping, watching or nothing aren't tiring.",
         "watch": "Keeping watch isn't tiring: a watcher can also do an activity.",
-        "fresh": "Hunted, fished or foraged food doesn't keep: it only serves for tonight's supper.",
+        "fresh": "Hunted, fished or foraged food only serves for tonight's supper, except what someone dries.",
         "fast": "At a fast pace nothing can be gathered while walking.",
         "noMarch": "Day gathering activities are turned off in the rules.",
         "maint": "Construct maintenance: chosen on its line, it doesn't take anyone's activity (an hour during the long rest) and costs 5 gp from its purse. Without it, at dawn it recovers no Hit Dice or exhaustion and goes up one wear stage."
@@ -2456,7 +2577,7 @@
       "ftbIdle": "active (the expedition doesn't use it: its rolls go through the module's cards)",
       "none": "none",
       "shelterGear": {
-        "label": "Expedition gear (26 items)",
+        "label": "Expedition gear (28 items)",
         "ok": "{n}/{total} items synced in the compendium.",
         "warn": "Only {n}/{total} items found. Click fix to resync."
       },
@@ -2936,7 +3057,7 @@
       },
       "dengue": {
         "Name": "Papaya leaf tea",
-        "Desc": "Bitter green decoction used by Chultan guides to break breakbone fever."
+        "Desc": "Bitter green decoction used by Chultan guides to break dengue."
       },
       "venomFever": {
         "Name": "Bezoar infusion",
@@ -2961,6 +3082,54 @@
       "swampMadness": {
         "Name": "Sage clarity brew",
         "Desc": "White sage, rosemary, and lotus root simmered slowly. Clears the mind of swamp madness."
+      },
+      "yellowFever": {
+        "Name": "Sweet palm draught",
+        "Desc": "Palm water with salt and lime bark. It doesn't kill yellow fever; it keeps whoever is fighting it on their feet."
+      },
+      "chikungunya": {
+        "Name": "Red ginger rub",
+        "Desc": "Hot paste of red ginger and fat for the joints of anyone with chikungunya. Smells like a kitchen and burns like a scolding."
+      },
+      "sandflyUlcer": {
+        "Name": "Copal plaster",
+        "Desc": "Warm copal resin and fine ash that seals a sandfly ulcer and lets it dry from below."
+      },
+      "sleepingSickness": {
+        "Name": "Sentinels' coffee",
+        "Desc": "Beans roasted almost to charcoal and boiled with cacao husk. Against sleeping sickness, and against any sleep."
+      },
+      "snailFever": {
+        "Name": "Pumpkin seed purge",
+        "Desc": "Pumpkin seeds ground with palm oil. Drives the worms of snail fever out of a person, and not gently."
+      },
+      "typhoid": {
+        "Name": "Toasted rice broth",
+        "Desc": "Twice-boiled water, toasted rice and salt. The only thing that stays down with typhoid fever."
+      },
+      "rabies": {
+        "Name": "Dogroot tincture",
+        "Desc": "Black tincture trackers pour on the bite and then drink. Against rabies, you get there early or not at all."
+      },
+      "tombPallor": {
+        "Name": "Myrrh and ash balm",
+        "Desc": "Myrrh, incense ash and warm fat. Priests of Savras anoint the dead with it; with tomb pallor, it pays to be early."
+      },
+      "mazeDream": {
+        "Name": "Straight-path incense",
+        "Desc": "Resin cones that burn in a straight line to the end. Whoever breathes them remembers the way out of the maze dream."
+      },
+      "serpentMolt": {
+        "Name": "Aloe and coconut bath",
+        "Desc": "Aloe crushed in coconut milk. Soothes the skin a serpent molt leaves behind and persuades the old one to stay."
+      },
+      "orchidFever": {
+        "Name": "Herbalist's vinegar",
+        "Desc": "Plantain vinegar with coarse salt. The roots of orchid fever shrivel at its touch. So does the patient."
+      },
+      "tyrantBlood": {
+        "Name": "Passionflower brew",
+        "Desc": "Passionflower boiled until the water turns purple. It reminds someone with tyrant's blood that they are a person."
       }
     },
     "Hamund": {
@@ -3376,7 +3545,7 @@
       },
       "hammocks": {
         "Name": "High hammocks",
-        "Effect": "no malaria at dawn and no nights with wet feet"
+        "Effect": "no mosquito fevers at dawn and no nights with wet feet"
       },
       "stash": {
         "Name": "Hidden stash",
@@ -4027,6 +4196,20 @@
         "Off": "At this table, going without a guide carries no penalty.",
         "Perk": "Nobody charges, nobody argues, and nobody keeps secrets. The legacies you've already earned stay with you."
       }
+    },
+    "Preserve": {
+      "Base": "Dry food",
+      "Fog": "Fog: nothing dries",
+      "Dry": "Dry season",
+      "Rains": "Rainy season",
+      "Room": "readies up to {n} lb of whatever is left over",
+      "Dried": "Dried food",
+      "DriedSalt": "{n} lb to the reserve, no longer spoil (1 bag of salt)",
+      "DriedSaltMany": "{n} lb to the reserve, no longer spoil ({salt} bags of salt)",
+      "DriedSmoke": "{n} lb to the reserve, smoked, no salt spent",
+      "HintNoKit": "With a drying and smoking kit you could keep it.",
+      "HintKit": "Someone can “Dry food”: {salt} bags of curing salt left ({n} lb each).",
+      "HintGoing": "As much will be dried as the roll and the salt allow ({salt} bags, {n} lb each)."
     }
   }
 }

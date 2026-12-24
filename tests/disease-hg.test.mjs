@@ -137,13 +137,13 @@ assert.equal(D.diseaseStage(ana, "blinding"), 0, "de fase 1 a curada");
 
 // 6. Remedios de la selva: uno por enfermedad, con su bandera, para fabricar en HG.
 const remedies = provider.remedies();
-assert.equal(remedies.length, 20, "20 enfermedades");
+assert.equal(remedies.length, 32, "32 enfermedades");
 const bark = remedies.find(r => r.data.flags[MOD].remedy === "malaria");
 assert.ok(bark);
 assert.equal(bark.data.type, "consumable");
 assert.ok(bark.data.system.price.value > 0);
 assert.ok(bark.data.system.activities[C.REMEDY_ACTIVITY_ID]);
-assert.deepEqual(new Set(remedies.map(r => r.data.flags[MOD].remedy)), new Set(["ashLung","blinding","bloodRot","bogRot","boneAche","cackleFever","dengue","dysentery","flyPox","fungal","greenRot","jungleScab","leeches","malaria","mist","redSlough","riverBlind","shivering","swampMadness","venomFever"]));
+assert.deepEqual(new Set(remedies.map(r => r.data.flags[MOD].remedy)), new Set(Object.keys(D.DISEASES)));
 
 // 7. Tomar un remedio: +1d4 a la próxima salvación de esa enfermedad. Sin la enfermedad, no se gasta.
 const item = { id: "r1", name: "Corteza", actor: caro, flags: { [MOD]: { remedy: "malaria" } }, system: { quantity: 2 } };

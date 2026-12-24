@@ -61,9 +61,10 @@ assert.ok(stageChanges("flyPox", 1).changes.some(c => c.key === "system.abilitie
 // Midi-QOL quitó `disadvantage.ability.save.X`: ninguna fase de ninguna enfermedad depende ya de claves de otro módulo.
 for (const k of Object.keys((await import("../scripts/data/diseases.mjs")).JUNGLE_DISEASES)) for (let n = 1; n <= 5; n++) for (const c of stageChanges(k, n).changes) assert.match(c.key, /^system\./, `${k} ${n}`);
 assert.ok(stageChanges("bogRot", 1).changes.some(c => c.key === "system.attributes.movement.speeds.walk" && c.value === "-5"));
-assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["dengue", "flyPox", "malaria"]);
-assert.deepEqual(exposuresFor("Vegepigmeos"), ["fungal"]);
-assert.deepEqual(exposuresFor("Tiranosaurio"), []);
+assert.deepEqual(exposuresFor("Estirges (2d4)").sort(), ["dengue", "flyPox", "malaria", "yellowFever"]);
+assert.deepEqual(exposuresFor("Vegepigmeos"), ["fungal", "orchidFever"]);
+assert.deepEqual(exposuresFor("Tiranosaurio"), ["tyrantBlood"]);
+assert.deepEqual(exposuresFor("Almiraj"), []);
 
 // Contagio: fase 1; las del libro siguen igual.
 const ana = mkActor("ana");
@@ -145,25 +146,27 @@ for (const a of party) a.type = "character";
 const kinds = (list) => list.map(x => `${x.actorId}:${x.kind}`).sort();
 
 // Paludismo al amanecer: sólo sin ungüento y donde hay mosquitos.
-assert.deepEqual(kinds(D.dawnMalaria([party[0]], "swamp")), ["p1:malaria"]);
-assert.deepEqual(D.dawnMalaria([party[0]], "jungle"), [], "selva sin agua cerca: no");
+const first = { rand: () => 0 }, lastOne = { rand: () => 0.999 };
+assert.deepEqual(kinds(D.dawnMosquitoes([party[0]], "swamp", first)), ["p1:malaria"]);
+assert.deepEqual(kinds(D.dawnMosquitoes(party, "swamp", lastOne)), ["p1:yellowFever", "p2:yellowFever", "p3:yellowFever"], "una fiebre por amanecer, la misma para todos");
+assert.deepEqual(D.dawnMosquitoes([party[0]], "jungle"), [], "selva sin agua cerca: no");
 caro.flags["expedicion-chult"] = { incubating: { malaria: 99 } };
-assert.deepEqual(D.dawnMalaria([caro], "river"), [], "quien ya lo incuba no vuelve a tirar");
+assert.ok(!D.dawnMosquitoes([caro], "river", first).some(x => x.kind === "malaria"), "quien ya la incuba no vuelve a tirar por ella");
 
 // Cena: disentería con agua cruda en pantano; pie de pantano el 2.º día mojado; hongos en ruinas.
 const wetDay = { plan: { means: "foot" }, inPlace: false, weather: { sky: "heavy" } };
-let r = await D.supperExposures({ state: wetDay, list: party, rawDrinkers: ["p2"], terrain: "swamp" });
+let r = await D.supperExposures({ state: wetDay, list: party, rawDrinkers: ["p2"], terrain: "swamp", ...first });
 assert.deepEqual(kinds(r), ["p2:dysentery"], "primer día mojado: aún no hay pie de pantano");
 r = await D.supperExposures({ state: wetDay, list: party, rawDrinkers: [], terrain: "jungle" });
 assert.deepEqual(kinds(r), ["p1:bogRot", "p2:bogRot", "p3:bogRot"], "segundo día seguido mojado (lluvia fuerte)");
 r = await D.supperExposures({ state: { ...wetDay, weather: { sky: "clear" } }, list: party, rawDrinkers: ["p1"], terrain: "jungle" });
 assert.deepEqual(r, [], "día seco: se seca la cuenta y el agua de la selva no da disentería");
-r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
+r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins", ...first });
 assert.deepEqual(kinds(r), ["p1:fungal", "p2:fungal", "p3:fungal"], "acampar en ruinas");
 
 // Clima vivo: insectos (paludismo al amanecer en cualquier sitio para quien no lleva ungüento), esporas y miasma (a
 // todos en la cena) y crecida (sanguijuelas a quien va a pie, no en canoa).
-assert.deepEqual(kinds(D.dawnMalaria([party[0]], "jungle", { anywhere: true })), ["p1:malaria"], "enjambre de insectos");
+assert.deepEqual(kinds(D.dawnMosquitoes([party[0]], "jungle", { anywhere: true, ...first })), ["p1:malaria"], "enjambre de insectos");
 r = await D.supperExposures({ state: { ...wetDay, inPlace: true, weather: { sky: "light", event: "spores" } }, list: party, terrain: "jungle" });
 assert.deepEqual(kinds(r), ["p1:fungal", "p2:fungal", "p3:fungal"], "nube de esporas");
 r = await D.supperExposures({ state: { ...wetDay, inPlace: true, weather: { sky: "light", fog: true, event: "miasma" } }, list: party, terrain: "swamp" });
@@ -177,9 +180,9 @@ assert.deepEqual(kinds(r), ["p1:leeches", "p2:leeches", "p3:leeches"], "crecida 
 const rules = structuredClone(DEFAULT_RULES); rules.extras.diseaseFungal = false;
 settings.set("expedicion-chult.rules", rules);
 r = await D.supperExposures({ state: { ...wetDay, inPlace: true }, list: party, terrain: "ruins" });
-assert.deepEqual(r, [], "hongos apagados");
-assert.deepEqual(D.exposureButtons("Vegepigmeos", rules), []);
-assert.deepEqual(D.exposureButtons("Estirges", rules).map(b => b.data.kind).sort(), ["dengue", "flyPox", "malaria"]);
+assert.deepEqual(kinds(r), ["p1:mazeDream", "p2:mazeDream", "p3:mazeDream"], "hongos apagados: en las ruinas queda el sueño");
+assert.deepEqual(D.exposureButtons("Vegepigmeos", rules).map(b => b.data.kind), ["orchidFever"]);
+assert.deepEqual(D.exposureButtons("Estirges", rules).map(b => [b.action, b.data.kinds]), [["exp-expose-pick", "flyPox malaria dengue yellowFever"]], "con más de dos, un botón que las enseña");
 assert.deepEqual(D.exposureButtons("Bruma loca", rules).map(b => b.data.kind), ["mist"], "también la bruma azul del libro");
 
 // Botón «Exponer»: una vez por tarjeta y enfermedad.

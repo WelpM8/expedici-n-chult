@@ -32,7 +32,20 @@ export const REMEDIES = Object.freeze({
   riverBlind: { key: "chamomileWash", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 15 },
   ashLung: { key: "honeyMintSyrup", img: "icons/svg/regen.svg", type: "potion", price: 15 },
   redSlough: { key: "dragonBloodTonic", img: "icons/svg/heal.svg", type: "potion", price: 25 },
-  swampMadness: { key: "sageClarityBrew", img: "icons/consumables/potions/potion-bottle-corked-blue.webp", type: "potion", price: 15 }
+  swampMadness: { key: "sageClarityBrew", img: "icons/consumables/potions/potion-bottle-corked-blue.webp", type: "potion", price: 15 },
+  // 1.54.0.
+  yellowFever: { key: "sweetPalmDraught", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 15 },
+  chikungunya: { key: "redGingerRub", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
+  sandflyUlcer: { key: "copalPlaster", img: "icons/commodities/materials/liquid-orange.webp", type: "trinket", price: 10 },
+  sleepingSickness: { key: "sentinelCoffee", img: "icons/consumables/potions/bottle-corked-brown.webp", type: "potion", price: 15 },
+  snailFever: { key: "pumpkinPurge", img: "icons/consumables/potions/potion-bottle-corked-labeled-green.webp", type: "potion", price: 10 },
+  typhoid: { key: "riceBroth", img: "icons/consumables/potions/potion-flask-corked-blue.webp", type: "potion", price: 10 },
+  rabies: { key: "dogrootTincture", img: "icons/consumables/potions/bottle-corked-brown.webp", type: "potion", price: 20 },
+  tombPallor: { key: "myrrhBalm", img: "icons/commodities/materials/liquid-green.webp", type: "trinket", price: 20 },
+  mazeDream: { key: "straightIncense", img: "icons/commodities/wood/kindling-stick-brown.webp", type: "trinket", price: 15 },
+  serpentMolt: { key: "aloeBath", img: "icons/consumables/potions/bottle-round-corked-green.webp", type: "trinket", price: 15 },
+  orchidFever: { key: "herbalistVinegar", img: "icons/consumables/potions/potion-flask-corked-green.webp", type: "trinket", price: 10 },
+  tyrantBlood: { key: "passionflowerBrew", img: "icons/consumables/potions/potion-bottle-corked-blue.webp", type: "potion", price: 15 }
 });
 
 /** Enfermedad que trata un objeto (por su bandera), o null. */

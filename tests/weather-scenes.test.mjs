@@ -141,7 +141,7 @@ const supper = (weather, extra = {}) => D.supperExposures({ state: { plan, inPla
 for (const x of [0, 0.5, 0.99]) {
   const got = await supper({ sky: "light", event: "bloodSwarm" }, { rand: () => x });
   assert.equal(got.length, 1);
-  assert.ok(["leeches", "dengue"].includes(got[0].kind));
+  assert.ok(["leeches", "dengue", "yellowFever"].includes(got[0].kind));
 }
 ana.setFlag("expedicion-chult", "wetDays", 3);
 const many = await supper({ sky: "heavy", event: "swampTide" }, { terrain: "swamp", rawDrinkers: ["ana"], rand: () => 0 });
@@ -151,7 +151,7 @@ assert.deepEqual(many.map(x => x.kind), ["dysentery", "bogRot"], "primero lo que
 settings.set("expedicion-chult.meatgrinder", true);
 {
   const swarm = await supper({ sky: "light", event: "bloodSwarm" }, { rand: () => 0 });
-  assert.deepEqual(swarm.map(x => x.kind).sort(), ["dengue", "leeches"]);
+  assert.deepEqual(swarm.map(x => x.kind).sort(), ["dengue", "leeches", "yellowFever"]);
   ana.setFlag("expedicion-chult", "wetDays", 3);
   const every = await supper({ sky: "heavy", event: "swampTide" }, { terrain: "swamp", rawDrinkers: ["ana"], rand: () => 0 });
   assert.ok(every.length > D.MAX_SUPPER_SAVES + 1, `sin tope: ${every.map(x => x.kind)}`);
@@ -231,9 +231,9 @@ assert.match(changed[0]["system.description.value"], /Calafates/);
   assert.equal(getReserve().food, food + 3);
   assert.ok(actions({ sky: "heavy", event: "floodedForest", streak: { kind: "flooding", days: 3 } }, "foot").includes("exp-scene-ford"));
   assert.ok(!actions({ sky: "heavy", event: "floodedForest", streak: { kind: "flooding", days: 3 } }, "canoe").includes("exp-scene-ford"));
-  // Con libélulas no hay paludismo ni donde siempre lo hay.
-  assert.equal(D.dawnMalaria([ana], "swamp").length, 1);
-  assert.equal(D.dawnMalaria([ana], "swamp", { none: true }).length, 0);
+  // Con libélulas no hay fiebres ni donde siempre lo hay.
+  assert.equal(D.dawnMosquitoes([ana], "swamp").length, 1);
+  assert.equal(D.dawnMosquitoes([ana], "swamp", { none: true }).length, 0);
 }
 
 console.log("WEATHER_SCENES_OK");

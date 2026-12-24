@@ -3,7 +3,7 @@
  * más, dos). Lo demás es lo que hace mientras el grupo duerme allí:
  * `shelter`/`fire`: esas CD; `boil`: con fuego, hierve toda el agua; `night`: lo que sube el d20 de un encuentro
  * nocturno; `watchNight`: vigías; `rain`: galones por día de lluvia que guarda en ausencia, y `rainMax` su tope;
- * `keepFood`: libras de comida fresca que no se estropean; `noMosquitoes`: esa noche no hay paludismo ni pies
+ * `keepFood`: libras de comida fresca que no se estropean; `noMosquitoes`: esa noche no hay fiebres de mosquito ni pies
  * empapados; `comfort`: anima al grupo; `forage`: esa CD; `stash`: guarda comida y agua; `needs`: pide otra antes.
  */
 export const UPGRADES = Object.freeze({

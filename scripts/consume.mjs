@@ -8,6 +8,7 @@ import { SCARS } from "./data/scars.mjs";
 import { campNumber } from "./named-camps.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { purifyWithSalts } from "./data/shelter-gear.mjs";
+import { drySurplus } from "./preserve.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { pickText } from "./data/texts.mjs";
 import { currentZone } from "./zones.mjs";
@@ -153,10 +154,13 @@ async function resolveCampImpl() {
   const fromMagicFood = Math.min(magic.perishableFood, usedFood);
   const spoiled = r2(magic.perishableFood - fromMagicFood);
   const fromFresh = Math.min(freshFood, usedFood - fromMagicFood);
-  const freshSpoiled = r2(freshFood - fromFresh);
+  const surplus = r2(freshFood - fromFresh);
+  // Lo que alguien puso a secar: solo lo que de verdad sobra, y solo entonces se gasta la sal.
+  const dry = surplus > 0 ? await drySurplus(surplus, s, list) : { dried: 0, salt: 0, room: 0 };
+  const freshSpoiled = r2(surplus - dry.dried);
   const finalWater = Math.max(0, r2(reserve.water - Math.max(0, usedWater - extraWater)));
   const finalRaw = Math.max(0, r2(raw));
-  await setReserve({ ...reserve, water: finalWater, raw: finalRaw, food: Math.max(0, r2(reserve.food - (usedFood - fromMagicFood - fromFresh))), feed: feedLeft });
+  await setReserve({ ...reserve, water: finalWater, raw: finalRaw, food: Math.max(0, r2(reserve.food - (usedFood - fromMagicFood - fromFresh) + dry.dried)), feed: feedLeft });
   const waterCap = waterCapacity();
   const waterOverflow = waterCap > 0 && finalWater + finalRaw > waterCap ? r2(finalWater + finalRaw - waterCap) : 0;
   // 5. Días sin comer y desnutrición de hoy.
@@ -188,7 +192,7 @@ async function resolveCampImpl() {
   // 7. Incienso para la noche.
   const incense = await burnIncense(s);
   // 8. Tarjeta de la cena y estado.
-  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, waterCap, waterOverflow,
+  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, dried: dry.dried, driedSalt: dry.salt, waterCap, waterOverflow,
     feed: { used: feed.used, left: feedLeft, short: feed.short, animals: list.some(x => isAnimal(x) && needsFor(x, weather, rules)?.food) },
     magic: { water: magic.water, food: r2(magic.perishableFood + magic.food), purify: magic.purify, decanter: magic.decanter, jugs: magic.jugs, spoiled } };
   await updateState({ phase: PHASE.NIGHT, camp: { resolved: true, consumption } });
@@ -219,6 +223,7 @@ export async function postSupperCard(list, needs, c, gains) {
     if (c.feed.used) rows.push({ label: loc("Feed.Row"), value: loc("Feed.Used", { n: c.feed.used, left: c.feed.left }) });
     if (c.feed.short?.length) rows.push({ label: loc("Feed.ShortRow"), value: loc(c.feed.short.length > 1 ? "Feed.ShortMany" : "Feed.Short", { names: names(c.feed.short) }), tone: "bad" });
   }
+  if (c.dried) rows.push({ label: loc("Preserve.Dried"), value: loc(c.driedSalt ? c.driedSalt > 1 ? "Preserve.DriedSaltMany" : "Preserve.DriedSalt" : "Preserve.DriedSmoke", { n: c.dried, salt: c.driedSalt }), tone: "good" });
   if (c.freshSpoiled) rows.push({ label: loc("Consume.FreshSpoiledLabel"), value: loc("Consume.FreshSpoiled", { n: c.freshSpoiled }) });
   if (c.waterOverflow) rows.push({ label: loc("Consume.WaterOverflowLabel"), value: loc("Consume.WaterOverflow", { over: c.waterOverflow, cap: c.waterCap }), tone: "bad" });
   if (c.shortWater.length) rows.push({ label: loc("Consume.Thirsty"), value: names(c.shortWater), tone: "bad" });

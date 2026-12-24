@@ -3,6 +3,7 @@
  * Guarda solo lo que cambia respecto al preajuste.
  */
 import { ZONES, loc } from "../constants.mjs";
+import { JUNGLE_DISEASES, JUNGLE_KEYS } from "../data/diseases.mjs";
 import { DEFAULT_RULES, OFFICIAL_PATCH } from "../data/rules.mjs";
 import { getRules, getSetting, setSetting } from "../settings.mjs";
 import { setToaMeatgrinder, toaMeatgrinder } from "../toa.mjs";
@@ -123,10 +124,15 @@ export class RulesApp extends ApplicationV2 {
       + `<label class="xp-check">${chk("encounters.antiSaturation", r.encounters.antiSaturation)} ${esc(loc("Rules.AntiSaturation"))}</label>`) }));
     // Salvaciones
     out.push(xpSection({ icon: "fa-solid fa-shield-heart", title: loc("Rules.Saves"), body: grid(
-      Object.keys(r.saves).map(k => field(loc(`Rules.Save.${k}`), num(`saves.${k}`, r.saves[k], { max: 30 }))).join("")) }));
+      Object.keys(r.saves).filter(k => !JUNGLE_DISEASES[k]).map(k => field(loc(`Rules.Save.${k}`), num(`saves.${k}`, r.saves[k], { max: 30 }))).join("")) }));
+    // Enfermedades: cada una con su interruptor (las tres del libro no lo tienen) y su CD.
+    const sick = (k) => { const t = JUNGLE_DISEASES[k].toggle, tip = t ? ` data-tooltip="${esc(loc(`Rules.Extra.${t}`))}"` : "";
+      return `<div class="exp-rules-num exp-rules-sick"${tip}><label class="xp-check">${t ? chk(`extras.${t}`, r.extras[t]) : `<i class="fa-solid fa-book" inert></i>`} <span>${esc(loc(`Save.${k}`))}</span></label>${num(`saves.${k}`, r.saves[k], { max: 30 }).replace("<input", `<input aria-label="${esc(`${loc(`Save.${k}`)}: ${loc("Card.Nav.DC")}`)}"`)}</div>`; };
+    out.push(xpSection({ icon: "fa-solid fa-virus", title: loc("Rules.Diseases"), note: loc("Rules.DiseasesNote"), body: grid(JUNGLE_KEYS.map(sick).join("")) }));
     // Añadidos
+    const diseaseToggles = new Set(JUNGLE_KEYS.map(k => JUNGLE_DISEASES[k].toggle));
     out.push(xpSection({ icon: "fa-solid fa-puzzle-piece", title: loc("Rules.Extras"), body: `<div class="exp-rules-extras">`
-      + Object.keys(r.extras).map(k => `<label class="xp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
+      + Object.keys(r.extras).filter(k => !diseaseToggles.has(k)).map(k => `<label class="xp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
       + `<label class="xp-field is-wide">${esc(loc("Rules.AssistMode"))}<select name="marchAssistMode">${["total", "profMod", "legacy", "fixed"].map(m => `<option value="${m}"${(r.marchAssistMode ?? "total") === m ? " selected" : ""}>${esc(loc(`Rules.AssistModes.${m}`))}</option>`).join("")}</select></label>`
       + `</div>` }));
     // Picadora

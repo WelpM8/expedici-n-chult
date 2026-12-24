@@ -1,12 +1,13 @@
 /**
  * Enfermedades de la selva (1.14.0), con fases. Ideas de Pathfinder 2e (fases que suben o bajan con cada salvación,
- * incubación y recaídas del paludismo) adaptadas a 5e con el cansancio como moneda. Textos propios.
+ * incubación y recaídas de la malaria) adaptadas a 5e con el cansancio como moneda. Textos propios.
  *
  * Cada fase acumula los efectos de las anteriores (la velocidad, la última que la fija). `exhaustion`: al ENTRAR en
  * esa fase se gana 1 nivel. `fixed`: esa fase ya no baja con salvaciones (sólo con magia).
  *
  * Efectos: "checkDis" (todas las pruebas de característica), "checkDis:<car>", "saveDis:<car>", "skillDis:<hab>",
- * "speed:<n>" (pies; negativo), "blinded", "noHeal" (no recupera PG en el descanso largo; lo aplica el DM).
+ * "speed:<n>" (pies; negativo), "blinded", "noHeal" (no recupera PG en el descanso largo; lo aplica el DM), "thirst" (un
+ * galón de agua más al día: `needsFor`). `immune`: quien se cura ya no vuelve a contagiarse.
  */
 import { rollModeKeys } from "../roll-modes.mjs";
 export const JUNGLE_DISEASES = Object.freeze({
@@ -195,6 +196,116 @@ export const JUNGLE_DISEASES = Object.freeze({
       { exhaustion: true, effects: ["saveDis:wis", "attackDis"] },
       { exhaustion: true, effects: ["checkDis", "noHeal"] }
     ]
+  },
+  // 1.54.0: las que faltaban de verdad…
+  yellowFever: {
+    icon: "fa-sun", img: "icons/svg/sun.svg", toggle: "diseaseYellowFever", incubation: "1d4+2", immune: true,
+    stages: [
+      { effects: ["checkDis:str"] },
+      { exhaustion: true, effects: ["thirst"] },
+      { exhaustion: true, effects: ["noHeal", "saveDis:con"] },
+      { exhaustion: true, effects: ["checkDis", "attackDis"] }
+    ]
+  },
+  chikungunya: {
+    icon: "fa-person-cane", img: "icons/svg/falling.svg", toggle: "diseaseChikungunya", incubation: "1d4+1", relapse: { fromStage: 2, after: "3d6" }, immune: true,
+    stages: [
+      { effects: ["speed:-5", "checkDis:dex"] },
+      { exhaustion: true, effects: ["speed:-10", "attackDis"] },
+      { exhaustion: true, effects: ["saveDis:dex"] },
+      { exhaustion: true, effects: ["speed:-15", "noHeal"] }
+    ]
+  },
+  sandflyUlcer: {
+    icon: "fa-bandage", img: "icons/svg/target.svg", toggle: "diseaseSandflyUlcer", incubation: "1d6+2",
+    stages: [
+      { effects: ["checkDis:cha"] },
+      { exhaustion: true, effects: ["noHeal"] },
+      { exhaustion: true, effects: ["checkDis:dex"] },
+      { exhaustion: true, effects: ["saveDis:con"], fixed: true }
+    ]
+  },
+  sleepingSickness: {
+    icon: "fa-bed", img: "icons/svg/sleep.svg", toggle: "diseaseSleepingSickness", incubation: "1d6+1",
+    stages: [
+      { effects: ["skillDis:prc", "skillDis:inv"] },
+      { exhaustion: true, effects: ["checkDis:int", "saveDis:wis"] },
+      { exhaustion: true, effects: ["speed:-10", "attackDis"] },
+      { exhaustion: true, effects: ["checkDis", "noHeal"], fixed: true }
+    ]
+  },
+  snailFever: {
+    icon: "fa-shrimp", img: "icons/svg/waterfall.svg", toggle: "diseaseSnailFever", incubation: "1d4",
+    stages: [
+      { effects: ["skillDis:ath"] },
+      { exhaustion: true, effects: ["checkDis:con", "noHeal"] },
+      { exhaustion: true, effects: ["speed:-5", "saveDis:str"] },
+      { exhaustion: true, effects: ["checkDis:str", "saveDis:con"] }
+    ]
+  },
+  typhoid: {
+    icon: "fa-glass-water-droplet", img: "icons/svg/tankard.svg", toggle: "diseaseTyphoid", incubation: "1d3",
+    stages: [
+      { effects: ["thirst"] },
+      { exhaustion: true, effects: ["checkDis:con", "checkDis:int"] },
+      { exhaustion: true, effects: ["speed:-10", "noHeal"] },
+      { exhaustion: true, effects: ["checkDis", "saveDis:con"] }
+    ]
+  },
+  rabies: {
+    icon: "fa-dog", img: "icons/svg/pawprint.svg", toggle: "diseaseRabies", incubation: "2d6+1",
+    stages: [
+      { effects: ["skillDis:ins", "checkDis:cha"] },
+      { exhaustion: true, effects: ["saveDis:wis"] },
+      { exhaustion: true, effects: ["attackDis", "noHeal"], fixed: true },
+      { exhaustion: true, effects: ["checkDis", "saveDis:con"], fixed: true }
+    ]
+  },
+  // …y las que solo existen en Chult.
+  tombPallor: {
+    icon: "fa-ghost", img: "icons/svg/skull.svg", toggle: "diseaseTombPallor",
+    stages: [
+      { effects: ["noHeal"] },
+      { exhaustion: true, effects: ["checkDis:cha", "saveDis:con"] },
+      { exhaustion: true, effects: ["speed:-10", "checkDis:dex"] },
+      { exhaustion: true, effects: ["checkDis", "attackDis"], fixed: true }
+    ]
+  },
+  mazeDream: {
+    icon: "fa-dungeon", img: "icons/svg/ruins.svg", toggle: "diseaseMazeDream",
+    stages: [
+      { effects: ["skillDis:sur"] },
+      { exhaustion: true, effects: ["checkDis:wis"] },
+      { exhaustion: true, effects: ["saveDis:wis"] },
+      { exhaustion: true, effects: ["checkDis:int", "noHeal"] }
+    ]
+  },
+  serpentMolt: {
+    icon: "fa-worm", img: "icons/svg/degen.svg", toggle: "diseaseSerpentMolt",
+    stages: [
+      { effects: ["skillDis:slt", "checkDis:cha"] },
+      { exhaustion: true, effects: ["thirst", "checkDis:dex"] },
+      { exhaustion: true, effects: ["saveDis:dex", "saveDis:con"] },
+      { exhaustion: true, effects: ["speed:-15", "noHeal"], fixed: true }
+    ]
+  },
+  orchidFever: {
+    icon: "fa-spa", img: "icons/svg/oak.svg", toggle: "diseaseOrchidFever",
+    stages: [
+      { effects: ["skillDis:ste"] },
+      { exhaustion: true, effects: ["thirst", "checkDis:str"] },
+      { exhaustion: true, effects: ["speed:-10", "saveDis:str"] },
+      { exhaustion: true, effects: ["attackDis", "noHeal"] }
+    ]
+  },
+  tyrantBlood: {
+    icon: "fa-tooth", img: "icons/svg/combat.svg", toggle: "diseaseTyrantBlood",
+    stages: [
+      { effects: ["skillDis:ins", "skillDis:ste"] },
+      { exhaustion: true, effects: ["checkDis:cha", "saveDis:wis"] },
+      { exhaustion: true, effects: ["skillDis:prc", "checkDis:int"] },
+      { exhaustion: true, effects: ["saveDis:con", "noHeal"] }
+    ]
   }
 });
 
@@ -269,7 +380,7 @@ export function stageChanges(key, stage, modes = null) {
 export const ENCOUNTER_EXPOSURE = Object.freeze({
   flyPox: ["stirge", "estirge", "giant wasp", "avispa gigante", "giant fly", "mosca gigante", "insect", "insecto", "enjambre", "swarm of"],
   malaria: ["mosquito", "stirge", "estirge"],
-  fungal: ["vegepygmy", "vegepigmeo", "myconid", "micónido", "miconido", "yellow musk", "almizcle amarillo", "violet fungus", "hongo violeta", "shrieker", "chillón", "fungus", "hongo", "spore", "espora"],
+  fungal: ["vegepygmy", "vegepygmies", "vegepigmeo", "myconid", "micónido", "miconido", "yellow musk", "almizcle amarillo", "violet fungus", "hongo violeta", "shrieker", "chillón", "fungus", "hongo", "spore", "espora"],
   blinding: ["crocodile", "cocodrilo", "giant frog", "rana gigante", "giant toad", "sapo gigante", "bullywug", "hombre rana", "zombie", "zombi"],
   mist: ["mad monkey mist", "bruma loca", "bruma mágica", "bruma magica", "bruma azul"],
   bloodRot: ["ghoul", "necrófago", "ghast", "wight", "troll", "dinosaur", "dinosaurio", "allosaurus", "raptor", "tyrannosaurus", "velociraptor", "deinonychus", "batiri", "goblin"],
@@ -282,16 +393,40 @@ export const ENCOUNTER_EXPOSURE = Object.freeze({
   riverBlind: ["river", "río", "crocodile", "cocodrilo", "quipper", "piraña", "hippo", "lizardfolk", "hombre lagarto"],
   ashLung: ["firenewt", "mephit", "mefit", "elemental", "volcano", "volcán", "ash", "ceniza", "magma", "smoke", "humo"],
   redSlough: ["troll", "hydra", "hidra", "catoblepas", "basilisk", "basilisco", "grung", "batiri"],
+  yellowFever: ["mosquito", "stirge", "estirge", "ape", "simio", "monkey", "mono", "girallon"],
+  chikungunya: ["mosquito"],
+  sandflyUlcer: ["giant fly", "mosca gigante", "insect", "insecto", "ruin", "explorer", "explorador"],
+  sleepingSickness: ["giant fly", "mosca gigante", "triceratops", "hadrosaur", "hadrosaurio", "ankylosaurus", "anquilosaurio", "herd", "rebaño"],
+  snailFever: ["giant frog", "rana gigante", "grung", "lizardfolk", "hombre lagarto", "aldani", "quipper", "piraña"],
+  typhoid: ["dead explorers", "exploradores muertos", "cannibal", "caníbal", "corpse", "cadáver"],
+  rabies: ["bat", "murciélago", "baboon", "babuino", "hyena", "hiena", "jackal", "chacal", "tiger", "tigre", "panther", "pantera"],
+  tombPallor: ["zombie", "zombi", "ghoul", "necrófago", "ghast", "wight", "mummy", "mummies", "momia"],
+  mazeDream: ["statue of ubtao", "estatua de ubtao", "chwinga", "eblis", "minotaur"],
+  serpentMolt: ["yuan-ti", "jaculi", "serpiente", "snake", "naga"],
+  orchidFever: ["rare plant", "plantas raras", "yellow musk", "almizcle amarillo", "assassin vine", "enredadera", "mantrap", "vegepygmy", "vegepygmies", "vegepigmeo"],
+  tyrantBlood: ["tyrannosaurus", "tiranosaurio", "allosaurus", "alosaurio", "velociraptor", "velocirraptor", "deinonychus", "dinosaur", "dinosaurio"],
   swampMadness: ["hag", "bruja", "will-o", "fuego fatuo", "shambling", "black dragon", "dragón negro", "bullywug", "mud", "barro"]
 });
 
+const bare = (t) => String(t ?? "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "");
+/** Cada palabra entera y con su plural: «bat» no sale en «batiri» ni «mad» en «kamadan», y «hombre lagarto» sale en «hombres lagarto». */
+const EXPOSURE_RE = Object.entries(ENCOUNTER_EXPOSURE).map(([key, words]) => [key, new RegExp(`(?<![a-z])(?:${words.map(w => bare(w).split(" ").map(x => `${x}(?:es|s)?`).join(" ")).join("|")})(?![a-z])`)]);
+
 /** Enfermedades a las que expone un encuentro por su nombre. */
 export function exposuresFor(name) {
-  const low = String(name ?? "").toLowerCase();
-  if (!low) return [];
-  return Object.entries(ENCOUNTER_EXPOSURE).filter(([, words]) => words.some(w => low.includes(w))).map(([k]) => k);
+  const low = bare(name);
+  return low ? EXPOSURE_RE.filter(([, re]) => re.test(low)).map(([k]) => k) : [];
 }
 
-/** Terrenos con mosquitos (paludismo al amanecer) y con agua estancada (disentería). */
+/**
+ * Fiebres que traen los mosquitos al amanecer, con su peso: cada amanecer, una sola. `anywhere`: solo cuando hay nubes de
+ * insectos en todas partes.
+ */
+export const MOSQUITO_FEVERS = Object.freeze([
+  { key: "malaria", weight: 3 }, { key: "dengue", weight: 2 }, { key: "chikungunya", weight: 2 }, { key: "yellowFever", weight: 1 },
+  { key: "sandflyUlcer", weight: 1, anywhere: true }, { key: "sleepingSickness", weight: 1, anywhere: true }
+]);
+/** Terrenos con mosquitos, con agua estancada y con agua mansa que se vadea. */
 export const MOSQUITO_TERRAIN = Object.freeze(["swamp", "river", "lake", "coast"]);
 export const STAGNANT_TERRAIN = Object.freeze(["swamp", "river"]);
+export const WADING_TERRAIN = Object.freeze(["swamp", "river", "lake"]);

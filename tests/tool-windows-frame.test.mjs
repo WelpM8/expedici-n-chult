@@ -30,6 +30,7 @@ const rules = await new RulesApp()._renderHTML();
 check("rules", rules, ["journal", "official", "exportRules", "importRules"], []);
 assert.match(footOf(rules), /type="submit"/, "rules: guardar en la barra");
 assert.match(rules, /name="zones\.jungle\.nav"/, "rules: campos de zona");
+assert.match(rules, /name="extras\.diseaseRabies" checked/); assert.match(rules, /name="saves\.rabies" value="13"/); assert.equal(rules.split(`name="extras.diseaseRabies"`).length, 2, "una sola vez");
 assert.match(rules, /data-meatgrinder/, "rules: casilla de la picadora");
 
 const diag = await new DiagnosticsApp()._renderHTML();

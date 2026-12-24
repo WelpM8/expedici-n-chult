@@ -344,7 +344,7 @@
         "difficultTerrain": "Barro: a pie, el grupo pierde 1 hex hoy salvo que el orientador supere Supervivencia CD {dc} (se tira con la distancia del día).",
         "herbBonus": "Herbolario: la humedad hace brotar hongos y plantas (-{n} a la CD de forrajeo de hierbas).",
         "herbPenalty": "Herbolario: el calor reseca la flora (+{n} a la CD de forrajeo de hierbas).",
-        "insects": "Insectos: quien no lleve ungüento repelente hace la salvación de paludismo al amanecer, acampe donde acampe.",
+        "insects": "Insectos: quien no lleve ungüento repelente hace la salvación contra una fiebre de mosquito al amanecer, acampe donde acampe.",
         "volcanicAsh": "Ceniza volcánica: +2 a las CD de orientación y caza, −5 a los vigías de día; a ritmo rápido, salvación de Constitución CD 11 o 1 nivel de cansancio; la lluvia recogida hoy es agua sin hervir.",
         "starryNight": "Noche estrellada: +5 a la Percepción pasiva de los vigías nocturnos; mañana, −2 a la CD de orientación.",
         "monsoon": "Monzón: fuego y refugio a CD 15.",
@@ -372,7 +372,7 @@
         "lightningSquall": "Chubasco eléctrico: barro en el camino, orientación +2 CD, vigías de día −5 y riesgo de impacto de rayo.",
         "emberRain": "Lluvia de ceniza caliente: humo, agua no potable, calima (orientación/caza +2, vigías −5) y desgaste de equipo.",
         "scirocco": "Viento hirviente: +1 galón de agua, forrajear y buscar agua +2 CD. Riesgo de perder agua evaporada si no se asegura el campamento; mañana podría arder la maleza.",
-        "bloodSwarm": "Nube de hematófagos: riesgo de paludismo en cualquier zona, de sanguijuelas o fiebre quebrantahuesos al cenar, y vigías de día −2.",
+        "bloodSwarm": "Nube de hematófagos: fiebres de mosquito en cualquier zona, riesgo de sanguijuelas, dengue o fiebre amarilla al cenar, y vigías de día −2.",
         "deluge": "Diluvio de fango: orientación +3 CD, pesca +3 CD, corriente +1 hex en canoa, barro extremo y desgaste de equipo.",
         "feverSpore": "Vaho de esporas febriles: riesgo de podredumbre fúngica o podredumbre verde al cenar, hierbas −2 CD, vigías de noche −3 y riesgo de pesadillas.",
         "sinkholeRain": "Lluvia que hunde el terreno: explorar +2 CD y riesgo de sarna de la jungla a pie al cenar. El suelo puede ceder bajo alguien.",
@@ -382,9 +382,9 @@
         "whiteoutHeat": "Resplandor de calor extremo: orientación +3 CD, +2 gal agua, vigías de día −5 y riesgo de descamación roja al cenar.",
         "famineBlight": "Comida echada a perder: forrajeo +4 CD, caza +2 CD y riesgo de podredumbre fúngica o dolor de huesos al cenar.",
         "magneticSquall": "Orientación brutal: navegación +5 CD, barro (−1 hex a pie), vigías −5 día/noche y riesgo de desgaste de equipo.",
-        "leechMonsoon": "Pestilencia en el barro: paludismo en cualquier zona, agua y forrajeo +2 CD, sanguijuelas o fiebre quebrantahuesos al cenar, y desgaste de equipo.",
+        "leechMonsoon": "Pestilencia en el barro: fiebres de mosquito en cualquier zona, agua y forrajeo +2 CD, sanguijuelas o dengue al cenar, y desgaste de equipo.",
         "swampTide": "Crecida anegada: orientación y agua +2 CD, barro (−1 hex a pie), +1 hex en canoa, desgaste de equipo y, al cenar, sanguijuelas, locura del pantano u oncocercosis del río (esta, solo a pie).",
-        "stiflingNight": "Noche bochornosa: +2 gal agua, vigías de noche −3, paludismo en cualquier zona y riesgo de fiebre del veneno al cenar.",
+        "stiflingNight": "Noche bochornosa: +2 gal agua, vigías de noche −3, fiebres de mosquito en cualquier zona y riesgo de fiebre del veneno al cenar.",
         "blackMold": "Plaga de humedad: forrajeo +2 CD, riesgo de podredumbre fúngica o podredumbre verde al cenar, y desgaste acelerado de equipo.",
         "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −5, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo.",
         "earthTremor": "Temblor: caza +2 CD y vigías de noche −2; las grietas dejan escondrijos a la vista (explorar −2 CD). Una puede abrirse bajo los pies de alguien.",
@@ -415,7 +415,7 @@
         "darkNoon": "Mediodía negro: orientación +2 CD y vigías de día −5; los animales nocturnos salen (caza −2 CD). La oscuridad pesa en el ánimo.",
         "boilingGround": "Suelo que hierve: encontrar agua +3 CD. Un chorro de vapor puede alcanzar a alguien; mañana quizá tiemble la tierra.",
         "volcanoGlow": "Resplandor del volcán: un faro rojo en el horizonte (orientación −2 CD) y vigías de noche +3. Mañana puede caer ceniza.",
-        "dragonflies": "Nube de libélulas: devoran a los mosquitos (esta noche no hay riesgo de paludismo) y pesca −2 CD."
+        "dragonflies": "Nube de libélulas: devoran a los mosquitos (esta noche no hay fiebres de mosquito) y pesca −2 CD."
       },
       "Event": {
         "monsoon": "Viento de monzón",
@@ -507,7 +507,7 @@
         "Shelter": "Refugio CD {n} (−3 CD al fuego si sale)",
         "Mud": "Barro: −1 hex a pie salvo Supervivencia CD 13",
         "Herb": "Herbolario {n} CD",
-        "Insects": "Insectos: paludismo al amanecer sin ungüento",
+        "Insects": "Insectos: fiebre de mosquito al amanecer sin ungüento",
         "Ash": "Ceniza: CON CD 11 a ritmo rápido",
         "Flood": "Racha de inundación ({n}d): agua −2 CD, pesca +2 CD",
         "Drought": "Racha de sequía ({n}d): agua +2 CD, +1 galón",
@@ -1388,7 +1388,8 @@
       "maintain": "Mantenimiento de equipo",
       "read": "Leer libro de Volo",
       "tales": "Contar historias",
-      "build": "Construir en el campamento"
+      "build": "Construir en el campamento",
+      "preserve": "Secar comida"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -1424,13 +1425,13 @@
       "mistCure": "Bruma azul (repetición)",
       "Better": "mejora",
       "StillSick": "sigue enfermo",
-      "malaria": "Paludismo",
+      "malaria": "Malaria",
       "dysentery": "Disentería",
       "bogRot": "Pie de pantano",
       "fungal": "Podredumbre fúngica",
       "flyPox": "Viruela de mosca",
       "blinding": "Ceguera de la jungla",
-      "malariaCure": "Paludismo (repetición)",
+      "malariaCure": "Malaria (repetición)",
       "dysenteryCure": "Disentería (repetición)",
       "bogRotCure": "Pie de pantano (repetición)",
       "fungalCure": "Podredumbre fúngica (repetición)",
@@ -1470,8 +1471,8 @@
       "boneAcheCure": "Dolor de huesos (repetición)",
       "greenRot": "Podredumbre verde",
       "greenRotCure": "Podredumbre verde (repetición)",
-      "dengue": "Fiebre quebrantahuesos",
-      "dengueCure": "Fiebre quebrantahuesos (repetición)",
+      "dengue": "Dengue",
+      "dengueCure": "Dengue (repetición)",
       "venomFever": "Fiebre del veneno",
       "venomFeverCure": "Fiebre del veneno (repetición)",
       "jungleScab": "Sarna de la jungla",
@@ -1483,7 +1484,31 @@
       "redSlough": "Descamación roja",
       "redSloughCure": "Descamación roja (repetición)",
       "swampMadness": "Locura del pantano",
-      "swampMadnessCure": "Locura del pantano (repetición)"
+      "swampMadnessCure": "Locura del pantano (repetición)",
+      "yellowFever": "Fiebre amarilla",
+      "yellowFeverCure": "Fiebre amarilla (repetición)",
+      "chikungunya": "Chikungunya",
+      "chikungunyaCure": "Chikungunya (repetición)",
+      "sandflyUlcer": "Úlcera de los jejenes",
+      "sandflyUlcerCure": "Úlcera de los jejenes (repetición)",
+      "sleepingSickness": "Enfermedad del sueño",
+      "sleepingSicknessCure": "Enfermedad del sueño (repetición)",
+      "snailFever": "Fiebre del caracol",
+      "snailFeverCure": "Fiebre del caracol (repetición)",
+      "typhoid": "Fiebre tifoidea",
+      "typhoidCure": "Fiebre tifoidea (repetición)",
+      "rabies": "Rabia",
+      "rabiesCure": "Rabia (repetición)",
+      "tombPallor": "Palidez del sepulcro",
+      "tombPallorCure": "Palidez del sepulcro (repetición)",
+      "mazeDream": "Sueño del laberinto",
+      "mazeDreamCure": "Sueño del laberinto (repetición)",
+      "serpentMolt": "Muda de la serpiente",
+      "serpentMoltCure": "Muda de la serpiente (repetición)",
+      "orchidFever": "Fiebre de la orquídea",
+      "orchidFeverCure": "Fiebre de la orquídea (repetición)",
+      "tyrantBlood": "Sangre de tirano",
+      "tyrantBloodCure": "Sangre de tirano (repetición)"
     },
     "Consume": {
       "Title": "Cena en el campamento",
@@ -1502,7 +1527,7 @@
       "RawDrinkers": "Bebieron sin hervir",
       "AllFed": "Todos comen y beben lo que necesitan.",
       "FreshSpoiledLabel": "Comida fresca que se estropea",
-      "FreshSpoiled": "{n} lb (lo cazado y recogido no se guarda)",
+      "FreshSpoiled": "{n} lb (lo fresco no aguanta hasta mañana)",
       "WaterOverflowLabel": "Capacidad de agua",
       "WaterOverflow": "Sobran {over} gal respecto a la capacidad del grupo ({cap} gal)"
     },
@@ -1533,7 +1558,7 @@
       "shivering": "Mal de los temblores: Visión borrosa, escalofríos violentos y temblores incontrolables. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "leeches": "Sanguijuelas de la garganta: Parásitos alojados en las vías respiratorias que dificultan tragar y respirar. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "mist": "Fiebre de la bruma azul: Delirio febril y alucinaciones de monos azules provocados por brumas mágicas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
-      "malaria": "Paludismo: Fiebres cíclicas, escalofríos y sudores transmitidos por mosquitos de pantanos, ríos y costas. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "malaria": "Malaria: El paludismo de toda la vida: fiebres cíclicas, escalofríos y sudores transmitidos por mosquitos de pantanos, ríos y costas. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "dysentery": "Disentería: Retortijones y diarrea aguda por beber agua estancada sin hervir. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "bogRot": "Pie de pantano: Pies llagados y tejido macerado por caminar varios días con el calzado empapado. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "fungal": "Podredumbre fúngica: Esporas que arraigan en los pulmones causando tos seca y ahogos. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
@@ -1661,9 +1686,85 @@
           "2": "Paranoia creciente: desventaja en pruebas de Sabiduría e Inteligencia; +1 de cansancio.",
           "3": "Confusión febril: desventaja en salvaciones de Sabiduría y tiradas de ataque; +1 de cansancio.",
           "4": "Delirio profundo: desventaja en todas las pruebas de característica y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "yellowFever": {
+          "1": "Fiebre y dolor de espalda: desventaja en pruebas de Fuerza.",
+          "2": "Vómitos: necesita 1 galón de agua más al día; +1 de cansancio.",
+          "3": "La piel y los ojos se vuelven amarillos: no recupera PG en el descanso largo y desventaja en salvaciones de Constitución; +1 de cansancio.",
+          "4": "Sangra por la nariz y las encías: desventaja en todas las pruebas de característica y tiradas de ataque; +1 de cansancio."
+        },
+        "chikungunya": {
+          "1": "Las articulaciones arden: velocidad −5 pies y desventaja en pruebas de Destreza.",
+          "2": "No puede cerrar el puño: velocidad −10 pies y desventaja en tiradas de ataque; +1 de cansancio. Si se cura, puede recaer.",
+          "3": "Rodillas y codos hinchados: desventaja en salvaciones de Destreza; +1 de cansancio.",
+          "4": "Camina encorvado: velocidad −15 pies y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "sandflyUlcer": {
+          "1": "Una llaga que no cierra: desventaja en pruebas de Carisma.",
+          "2": "La llaga se extiende: no recupera PG en el descanso largo; +1 de cansancio.",
+          "3": "Fiebre y llagas en las manos: desventaja en pruebas de Destreza; +1 de cansancio.",
+          "4": "La infección llega a la cara: desventaja en salvaciones de Constitución; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "sleepingSickness": {
+          "1": "Cabecea a mediodía: desventaja en Percepción e Investigación.",
+          "2": "Confunde el día y la noche: desventaja en pruebas de Inteligencia y salvaciones de Sabiduría; +1 de cansancio.",
+          "3": "Se duerme de pie: velocidad −10 pies y desventaja en tiradas de ataque; +1 de cansancio.",
+          "4": "Cuesta despertarlo: desventaja en todas las pruebas de característica y no recupera PG en el descanso largo; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "snailFever": {
+          "1": "Las piernas pican hasta sangrar: desventaja en Atletismo.",
+          "2": "Fiebre y vientre duro: desventaja en pruebas de Constitución y no recupera PG en el descanso largo; +1 de cansancio.",
+          "3": "Las piernas no responden: velocidad −5 pies y desventaja en salvaciones de Fuerza; +1 de cansancio.",
+          "4": "Consumido: desventaja en pruebas de Fuerza y salvaciones de Constitución; +1 de cansancio."
+        },
+        "typhoid": {
+          "1": "Fiebre que sube cada tarde: necesita 1 galón de agua más al día.",
+          "2": "Delira en voz baja: desventaja en pruebas de Constitución y de Inteligencia; +1 de cansancio.",
+          "3": "Vientre ardiendo: velocidad −10 pies y no recupera PG en el descanso largo; +1 de cansancio.",
+          "4": "No reconoce a nadie: desventaja en todas las pruebas de característica y en salvaciones de Constitución; +1 de cansancio."
+        },
+        "rabies": {
+          "1": "Irritable y sin sueño: desventaja en Perspicacia y en pruebas de Carisma.",
+          "2": "El sonido del agua lo aterra: desventaja en salvaciones de Sabiduría; +1 de cansancio.",
+          "3": "Espasmos y furia: desventaja en tiradas de ataque y no recupera PG en el descanso largo; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura.",
+          "4": "Ya no conoce a los suyos: desventaja en todas las pruebas de característica y en salvaciones de Constitución; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "tombPallor": {
+          "1": "La herida no se cierra: no recupera PG en el descanso largo.",
+          "2": "Piel gris y manos frías: desventaja en pruebas de Carisma y salvaciones de Constitución; +1 de cansancio.",
+          "3": "El cuerpo se agarrota: velocidad −10 pies y desventaja en pruebas de Destreza; +1 de cansancio.",
+          "4": "El pulso va a ratos: desventaja en todas las pruebas de característica y tiradas de ataque; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "mazeDream": {
+          "1": "Dibuja pasillos sin darse cuenta: desventaja en Supervivencia.",
+          "2": "Duda de cada cruce: desventaja en pruebas de Sabiduría; +1 de cansancio.",
+          "3": "Oye pasos al otro lado del muro: desventaja en salvaciones de Sabiduría; +1 de cansancio.",
+          "4": "Sigue soñando con los ojos abiertos: desventaja en pruebas de Inteligencia y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "serpentMolt": {
+          "1": "La piel se pela: desventaja en Juego de Manos y en pruebas de Carisma.",
+          "2": "Sed que no se quita: necesita 1 galón de agua más al día y desventaja en pruebas de Destreza; +1 de cansancio.",
+          "3": "Piel nueva, demasiado fina: desventaja en salvaciones de Destreza y de Constitución; +1 de cansancio.",
+          "4": "Escamas: velocidad −15 pies y no recupera PG en el descanso largo; +1 de cansancio. Fase fija: ya no baja con salvaciones; solo la magia (restablecimiento menor o mayor, sanar…) la cura."
+        },
+        "orchidFever": {
+          "1": "Huele dulce a veinte pasos: desventaja en Sigilo.",
+          "2": "Las raíces beben de él: necesita 1 galón de agua más al día y desventaja en pruebas de Fuerza; +1 de cansancio.",
+          "3": "Brotes bajo la piel: velocidad −10 pies y desventaja en salvaciones de Fuerza; +1 de cansancio.",
+          "4": "Florece: desventaja en tiradas de ataque y no recupera PG en el descanso largo; +1 de cansancio."
+        },
+        "tyrantBlood": {
+          "1": "Gruñe sin querer: desventaja en Perspicacia y Sigilo.",
+          "2": "Todo es un rival: desventaja en pruebas de Carisma y salvaciones de Sabiduría; +1 de cansancio.",
+          "3": "Solo ve lo que se mueve: desventaja en Percepción y en pruebas de Inteligencia; +1 de cansancio.",
+          "4": "Un corazón demasiado grande para ese pecho: desventaja en salvaciones de Constitución y no recupera PG en el descanso largo; +1 de cansancio."
         }
       },
       "Expose": "Exponer: {disease}",
+      "ExposePick": "Exponer a una enfermedad…",
+      "ExposePickLead": "Lo que este encuentro puede contagiar. Todo el grupo hace la salvación.",
+      "ExposeRandom": "La que decida el azar",
+      "ExposeGo": "Pedir la salvación",
       "AlreadyExposed": "Ya se pidió esa salvación para este encuentro.",
       "StageChange": "Fase {from} → {to}",
       "Cured": "Curado",
@@ -1680,7 +1781,7 @@
       "cackleFever": "Fiebre de la risa: Delirio nervioso que arranca carcajadas descontroladas y agota la mente. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "boneAche": "Dolor de huesos: Fiebre articular que entumece y quiebra las fuerzas. Incuba unos días sin síntomas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "greenRot": "Podredumbre verde: Esporas y zarcillos parásitos que arraigan bajo la piel húmeda; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
-      "dengue": "Fiebre quebrantahuesos: Fiebre tropical violenta transmitida por mosquitos diurnos. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "dengue": "Dengue: La fiebre quebrantahuesos: violenta, tropical y transmitida por mosquitos que pican de día. Incuba unos días sin síntomas y puede recaer una vez si alcanzó la fase 3. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "venomFever": "Fiebre del veneno: Toxinas residuales que hierven en la sangre tras picaduras o mordeduras venenosas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "jungleScab": "Sarna de la jungla: Ácaros y larvas bajo la piel que provocan un escozor enloquecedor. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
       "riverBlind": "Oncocercosis del río: Parásitos de la mosca negra de los rápidos que atacan los ojos. Incuba unos días sin síntomas; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
@@ -1694,7 +1795,19 @@
       "ExhaustionKeptBody": "El descanso no basta: este cansancio se queda hasta que se curen.",
       "ExhaustionKept": "{n} de cansancio · {diseases}",
       "ExhaustionOwn": "Su cansancio ({n}) se queda mientras dure la enfermedad.",
-      "ExhaustionPotion": "El cansancio de {name} es de su enfermedad: la poción no lo quita, hay que curarla."
+      "ExhaustionPotion": "El cansancio de {name} es de su enfermedad: la poción no lo quita, hay que curarla.",
+      "yellowFever": "Fiebre amarilla: La traen los mosquitos que viven en la copa de los árboles. Los marineros la llaman «vómito negro» y no dejan atracar a quien la lleva. Incuba unos días sin síntomas. Quien la pasa y se cura no vuelve a contagiarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "chikungunya": "Chikungunya: Los porteadores de Puerto Nyanzaru la llaman «la que dobla»: entra con la picadura de un mosquito y deja a gente joven caminando como sus abuelos. Incuba unos días sin síntomas y puede recaer una vez, semanas después, si alcanzó la fase 2. Quien la pasa y se cura no vuelve a contagiarse. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "sandflyUlcer": "Úlcera de los jejenes: Un jején tan pequeño que atraviesa la tela deja una roncha que no cierra. Los eruditos la llaman leishmaniasis; los guías, «el beso de la selva». Tarda días en dar la cara; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "sleepingSickness": "Enfermedad del sueño: La mosca tse-tse sigue a los grandes rebaños de Chult y pica a quien pasa cerca. Primero roba las noches; luego, los días. Tarda días en dar la cara; si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "snailFever": "Fiebre del caracol: En el agua mansa viven unos caracoles, y en los caracoles, unos gusanos que atraviesan la piel de quien vadea. Los eruditos la llaman bilharzia. Incuba unos días sin síntomas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "typhoid": "Fiebre tifoidea: Llega en el agua que alguien bebió sin hervir río abajo de un campamento, de una aldea o de algo muerto. Incuba unos días sin síntomas. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "rabies": "Rabia: Un animal que no huye, que babea y que muerde sin hambre. La herida se cierra; lo que dejó dentro, no. Incuba días o semanas sin síntomas; si alcanza la fase 3, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "tombPallor": "Palidez del sepulcro: La dejan las uñas y los dientes de los muertos que caminan. El cuerpo empieza a enfriarse por su cuenta, y los zombis dejan de mirarlo como comida. Si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "mazeDream": "Sueño del laberinto: Quien duerme entre las ruinas de Ubtao sueña con un laberinto. Al despertar lo dibuja en el barro, en la mesa, en su propio brazo. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "serpentMolt": "Muda de la serpiente: Un regalo de los yuan-ti para quien los molesta. La piel cae a tiras, y debajo hay algo que brilla. Si alcanza la fase 4, solo la magia puede curarla. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "orchidFever": "Fiebre de la orquídea: Una semilla del tamaño de una mota de polvo encuentra una herida y echa raíz. Lo primero que se nota es lo bien que huele. Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad.",
+      "tyrantBlood": "Sangre de tirano: La sangre de los grandes saurios entra por una herida y despierta un hambre antigua. Los cazadores de dinosaurios la llaman «tener dientes de más». Cada mañana, tras un descanso largo, repite la salvación de Constitución: si la supera, baja 1 fase (2 si la supera por 5 o más); si la falla, sube 1 fase (2 si la falla por 5 o más). En fase 0 se cura. El cansancio que causa no se quita con el descanso largo mientras dure la enfermedad."
     },
     "Cache": {
       "Title": "Alijo",
@@ -1723,22 +1836,14 @@
         "dehydrationFast": "Deshidratación (ritmo rápido)",
         "malnutrition": "Desnutrición",
         "heat": "Calor extremo",
-        "leeches": "Sanguijuelas",
         "storm": "Tormenta (prueba)",
-        "shivering": "Mal de los temblores",
-        "mist": "Bruma azul",
         "boil": "Hervir bajo la lluvia",
         "explore": "Explorar los alrededores",
-        "malaria": "Paludismo",
-        "dysentery": "Disentería",
-        "bogRot": "Pie de pantano",
-        "fungal": "Podredumbre fúngica",
-        "flyPox": "Viruela de mosca",
-        "blinding": "Ceguera de la jungla",
         "smoke": "Ceniza y humo (ritmo rápido)",
         "locustPlague": "Tormenta de langostas (proteger víveres)",
         "dryWell": "Calor abrasador (resguardar agua)",
-        "secureCamp": "Asegurar campamento (viento hirviente)"
+        "secureCamp": "Asegurar campamento (viento hirviente)",
+        "preserve": "Secar comida"
       },
       "Saved": "Reglas guardadas.",
       "Zones": "CD por zona",
@@ -1778,7 +1883,7 @@
       "Repeat": "Si ya hubo uno hoy",
       "AntiSaturation": "No saturar: tras un encuentro, los siguientes piden más",
       "ExploreCache": "Explorar: alijo con (d20 ≥)",
-      "HunterNoise": "Ruido por cazador (noche)",
+      "HunterNoise": "Ruido por cazador o por secar carne (noche)",
       "Saves": "CD de las salvaciones",
       "Extras": "Reglas añadidas",
       "Extra": {
@@ -1808,7 +1913,7 @@
         "campBrew": "Destilar poción menor en el campamento (CD 12)",
         "navPreview": "Vista previa de la CD de orientación en el panel",
         "campBrewTier2": "Alquimia avanzada en campamento (tier 2, CD 15 con útiles y 2 hierbas)",
-        "diseaseMalaria": "Enfermedad: paludismo (mosquitos)",
+        "diseaseMalaria": "Enfermedad: malaria (mosquitos)",
         "diseaseDysentery": "Enfermedad: disentería (agua estancada)",
         "diseaseBogRot": "Enfermedad: pie de pantano (días mojados)",
         "diseaseFungal": "Enfermedad: podredumbre fúngica (ruinas y hongos)",
@@ -1823,7 +1928,7 @@
         "diseaseCackleFever": "Enfermedad: fiebre de la risa (ruinas y delirio)",
         "diseaseBoneAche": "Enfermedad: dolor de huesos (no-muertos y ruinas)",
         "diseaseGreenRot": "Enfermedad: podredumbre verde (plantas y musgos)",
-        "diseaseDengue": "Enfermedad: fiebre quebrantahuesos (mosquitos)",
+        "diseaseDengue": "Enfermedad: dengue (mosquitos)",
         "diseaseVenomFever": "Enfermedad: fiebre del veneno (serpientes e insectos)",
         "diseaseJungleScab": "Enfermedad: sarna de la jungla (ácaros y bestias)",
         "diseaseRiverBlind": "Enfermedad: oncocercosis del río (mosca negra)",
@@ -1836,7 +1941,20 @@
         "morale": "Ánimo del grupo (dado en orientación y actividades)",
         "guideBond": "Lealtad, favores y legados de los guías",
         "namedCamps": "Campamentos con nombre y mejoras",
-        "noGuide": "Ir sin guía pesa (orientación, agua, forrajeo y encuentros de día)"
+        "noGuide": "Ir sin guía pesa (orientación, agua, forrajeo y encuentros de día)",
+        "diseaseYellowFever": "Enfermedad: fiebre amarilla (mosquitos)",
+        "diseaseChikungunya": "Enfermedad: chikungunya (mosquitos)",
+        "diseaseSandflyUlcer": "Enfermedad: úlcera de los jejenes (leishmaniasis)",
+        "diseaseSleepingSickness": "Enfermedad: enfermedad del sueño (mosca tse-tse)",
+        "diseaseSnailFever": "Enfermedad: fiebre del caracol (vadear agua mansa)",
+        "diseaseTyphoid": "Enfermedad: fiebre tifoidea (agua sin hervir)",
+        "diseaseRabies": "Enfermedad: rabia (mordeduras de animales)",
+        "diseaseTombPallor": "Enfermedad: palidez del sepulcro (no muertos)",
+        "diseaseMazeDream": "Enfermedad: sueño del laberinto (ruinas de Ubtao)",
+        "diseaseSerpentMolt": "Enfermedad: muda de la serpiente (yuan-ti)",
+        "diseaseOrchidFever": "Enfermedad: fiebre de la orquídea (plantas)",
+        "diseaseTyrantBlood": "Enfermedad: sangre de tirano (dinosaurios)",
+        "preserveFood": "Secar comida: con el equipo de secado, sal y fuego, lo fresco se conserva"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -1864,7 +1982,9 @@
       "ImportHint": "Pega aquí el JSON exportado o elige un archivo .json.",
       "Preset": "Preajuste",
       "SeasonDryWater": "Agua de más por persona en la temporada seca (gal)",
-      "NoGuideEncounter": "Sin guía: baja el d20 de encuentro de día"
+      "NoGuideEncounter": "Sin guía: baja el d20 de encuentro de día",
+      "Diseases": "Enfermedades",
+      "DiseasesNote": "Marca las que existen en su Chult. El número es la CD para no contagiarse y la de cada mañana; las que llevan un libro son las de la aventura."
     },
     "Hud": {
       "Zone": "Zona",
@@ -1939,8 +2059,8 @@
         "watchDay": "Vigías de día: {n}",
         "watchNight": "Vigías de noche: {n}",
         "smoke": "Humo o ceniza: a ritmo rápido, salvación de Constitución o cansancio",
-        "mosquitoes": "Mosquitos en cualquier zona: paludismo al amanecer sin repelente",
-        "noMosquitoes": "Sin mosquitos: esta noche no hay riesgo de paludismo",
+        "mosquitoes": "Mosquitos en cualquier zona: al amanecer, sin repelente, traen una fiebre (malaria, dengue…)",
+        "noMosquitoes": "Sin mosquitos: esta noche no hay riesgo de fiebres",
         "contagion": "Riesgo de contagio en la cena",
         "rainRaw": "El agua de lluvia no se puede beber sin hervir",
         "gear": "El equipo se desgasta",
@@ -2241,13 +2361,14 @@
         "maintain": "Reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de chapucero (Tinker's Tools) reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
         "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
         "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
-        "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más."
+        "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más.",
+        "preserve": "Corta, sala y ahúma lo que sobre de la cena: hasta 10 lb pasan a la reserva (20 lb por 5 o más) y ya no se estropean. El humo basta para 5 lb; para el resto, 1 bolsa de sal de curar por cada 10. Ventaja con útiles de cocinero. El olor atrae como una cacería."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
         "tired": "Quien recoge algo de día (forrajear, cazar, agua, alijos o hierbas) tira de noche con desventaja: va cansado. Orientar, ayudar, cartografiar, vigilar o nada no cansan.",
         "watch": "La guardia no cansa: quien hace guardia también puede hacer una actividad.",
-        "fresh": "Lo cazado, pescado o forrajeado no se guarda: sólo sirve para la cena de hoy.",
+        "fresh": "Lo cazado, pescado o forrajeado solo sirve para la cena de hoy, salvo lo que alguien seque.",
         "fast": "A paso rápido no se puede recoger nada mientras se camina.",
         "noMarch": "Las actividades de recoger de día están apagadas en las reglas.",
         "maint": "Mantenimiento del constructo: se elige en su línea, no ocupa la actividad de nadie (es una hora durante el descanso largo) y cuesta 5 po de su bolsa. Sin él, al amanecer no recupera Dados de Golpe ni cansancio y sube una fase de desgaste."
@@ -2456,7 +2577,7 @@
       "ftbIdle": "activo (la expedición no lo usa: sus tiradas van por las tarjetas del módulo)",
       "none": "ninguno",
       "shelterGear": {
-        "label": "Equipo de expedición (26 ítems)",
+        "label": "Equipo de expedición (28 ítems)",
         "ok": "{n}/{total} objetos sincronizados en el compendio.",
         "warn": "Solo {n}/{total} objetos encontrados. Pulsa arreglar para resincronizar."
       },
@@ -2882,7 +3003,7 @@
       "Taken": "{name} toma el remedio: +1d4 a su próxima salvación contra {disease}.",
       "malaria": {
         "Name": "Corteza amarga",
-        "Desc": "Tiras de corteza de quino hervidas hasta dar una infusión que deja la boca como cuero. Baja la fiebre del paludismo."
+        "Desc": "Tiras de corteza de quino hervidas hasta dar una infusión que deja la boca como cuero. Baja la fiebre de la malaria."
       },
       "dysentery": {
         "Name": "Sales de rehidratación",
@@ -2936,7 +3057,7 @@
       },
       "dengue": {
         "Name": "Infusión de hoja de papaya",
-        "Desc": "Cocimiento verde amargo usado por los guías de Chult para frenar la fiebre quebrantahuesos."
+        "Desc": "Cocimiento verde amargo usado por los guías de Chult para frenar el dengue."
       },
       "venomFever": {
         "Name": "Infusión de bezoar",
@@ -2961,6 +3082,54 @@
       "swampMadness": {
         "Name": "Cocimiento de salvia",
         "Desc": "Salvia blanca, romero y raíz de loto hervidos a fuego lento. Despeja la mente de la locura del pantano."
+      },
+      "yellowFever": {
+        "Name": "Suero de palma dulce",
+        "Desc": "Agua de palma con sal y corteza de limonero. No mata la fiebre amarilla: mantiene en pie a quien la pelea."
+      },
+      "chikungunya": {
+        "Name": "Friegas de jengibre rojo",
+        "Desc": "Pasta caliente de jengibre rojo y grasa para las articulaciones de quien tiene chikungunya. Huele a cocina y quema como un reproche."
+      },
+      "sandflyUlcer": {
+        "Name": "Emplasto de copal",
+        "Desc": "Resina de copal tibia y ceniza fina que sella la úlcera de los jejenes y la deja secar por debajo."
+      },
+      "sleepingSickness": {
+        "Name": "Café de los centinelas",
+        "Desc": "Granos tostados casi hasta el carbón, hervidos con cáscara de cacao. Contra la enfermedad del sueño, y contra cualquier sueño."
+      },
+      "snailFever": {
+        "Name": "Purga de pepitas de calabaza",
+        "Desc": "Pepitas de calabaza molidas con aceite de palma. Echa de una persona los gusanos de la fiebre del caracol, y no con delicadeza."
+      },
+      "typhoid": {
+        "Name": "Caldo de arroz tostado",
+        "Desc": "Agua hervida dos veces, arroz tostado y sal. Lo único que se queda dentro de alguien con fiebre tifoidea."
+      },
+      "rabies": {
+        "Name": "Tintura de raíz perruna",
+        "Desc": "Tintura negra que los rastreadores se echan en la mordedura y luego se beben. Contra la rabia hay que llegar pronto o no llegar."
+      },
+      "tombPallor": {
+        "Name": "Ungüento de mirra y ceniza",
+        "Desc": "Mirra, ceniza de incienso y grasa caliente. Los sacerdotes de Savras lo untan a los difuntos; con la palidez del sepulcro, conviene adelantarse."
+      },
+      "mazeDream": {
+        "Name": "Incienso del camino recto",
+        "Desc": "Conos de resina que arden en línea recta hasta el final. Quien los respira recuerda por dónde se sale del sueño del laberinto."
+      },
+      "serpentMolt": {
+        "Name": "Baño de áloe y coco",
+        "Desc": "Áloe machacado en leche de coco. Refresca la piel que deja la muda de la serpiente y convence a la vieja de quedarse."
+      },
+      "orchidFever": {
+        "Name": "Vinagre de herbolario",
+        "Desc": "Vinagre de plátano con sal gruesa. Las raíces de la fiebre de la orquídea se encogen al tocarlo. El paciente también."
+      },
+      "tyrantBlood": {
+        "Name": "Cocimiento de pasiflora",
+        "Desc": "Flor de la pasión hervida hasta que el agua se vuelve morada. Con ella, quien tiene sangre de tirano recuerda que es una persona."
       }
     },
     "Hamund": {
@@ -3376,7 +3545,7 @@
       },
       "hammocks": {
         "Name": "Hamacas altas",
-        "Effect": "sin paludismo al amanecer ni noches con los pies mojados"
+        "Effect": "sin fiebres de mosquito al amanecer ni noches con los pies mojados"
       },
       "stash": {
         "Name": "Escondite",
@@ -4027,6 +4196,20 @@
         "Off": "En esta mesa, ir sin guía no tiene penalización.",
         "Perk": "Nadie cobra, nadie opina y nadie guarda secretos. Los legados que ya ganaron siguen con ustedes."
       }
+    },
+    "Preserve": {
+      "Base": "Secar comida",
+      "Fog": "Niebla: nada se seca",
+      "Dry": "Temporada seca",
+      "Rains": "Temporada de lluvias",
+      "Room": "deja lista hasta {n} lb de lo que sobre",
+      "Dried": "Comida seca",
+      "DriedSalt": "{n} lb a la reserva, ya no se estropean (1 bolsa de sal)",
+      "DriedSaltMany": "{n} lb a la reserva, ya no se estropean ({salt} bolsas de sal)",
+      "DriedSmoke": "{n} lb a la reserva, al humo y sin gastar sal",
+      "HintNoKit": "Con un equipo de secado y ahumado podrían guardarla.",
+      "HintKit": "Alguien puede «Secar comida»: les quedan {salt} bolsas de sal de curar ({n} lb cada una).",
+      "HintGoing": "Se secará lo que permitan la tirada y la sal ({salt} bolsas, {n} lb cada una)."
     }
   }
 }

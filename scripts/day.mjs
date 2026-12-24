@@ -2,6 +2,7 @@
  * Orquestador del día: amanecer (clima, orientación, distancia), viaje con la brújula y encuentros,
  * y «Final del viaje del día». Solo lo ejecuta el DM.
  */
+import { driers } from "./preserve.mjs";
 import { encounterName } from "./encounter-names.mjs";
 import { ACTIVITIES, MARCH_KEYS, activityDC, campContext, marchActivities, marchAvailable } from "./camp.mjs";
 import { participates } from "./needs.mjs";
@@ -677,7 +678,8 @@ export async function runNight() {
   const s = getState();
   if (s.phase !== PHASE.NIGHT || s.encounters.some(e => e.slot === "night" && !e.manual)) return null;
   const rules = getRules();
-  const noise = rules.extras?.hunterNoise ? hunters(s) * rules.hunterNoise : 0;
+  // Cazar hace ruido, y la carne al humo se huele de lejos.
+  const noise = rules.extras?.hunterNoise ? (hunters(s) + Math.min(1, driers(s))) * rules.hunterNoise : 0;
   await log("night", loc("Log.night"));
   return runCheck("night", { noise });
 }

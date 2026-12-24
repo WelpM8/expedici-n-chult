@@ -14,6 +14,7 @@ import { members, party } from "./toa.mjs";
 import { xpIconBtn, xpBtn, xpSection } from "./ui.mjs";
 import { weatherEffects } from "./weather.mjs";
 import { needsProfile } from "./needs.mjs";
+import { diseaseThirst } from "./diseases.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
 export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
@@ -72,6 +73,8 @@ export function needsFor(actor, weather, rules = getRules()) {
     const big = mult > 1 ? mult : 1;
     need = { water: water * big, food: rules.food * big };
   }
+  // Fiebre tifoidea, fiebre amarilla…: un galón más.
+  need.water += diseaseThirst(actor);
   const accEntry = activePotions(getState(), actor.id)?.acclimate;
   const accPot = accEntry?.key ? potionSpec(accEntry.key) : null;
   const foodMult = p.halfNeeds ? 0.5 : 1;
