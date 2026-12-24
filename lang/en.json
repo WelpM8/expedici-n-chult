@@ -4340,11 +4340,11 @@
           "harm": "They deceive or mistreat them"
         },
         "Log": "{name}'s loyalty: {before} → {now} ({state}).",
-        "MoveBtn": "{what} ({die} loyalty)",
+        "MoveBtn": "{what} ({die} loyalty{trust})",
         "MoveTip": {
-          "help": "They do something that brings the guide closer to what they're after, even without completing a step: +1d4 loyalty and +2 trust.",
-          "against": "They do something the guide finds wrong, even if it isn't aimed at them: −1d4 loyalty. Trust doesn't go down.",
-          "harm": "They do it to the guide: a serious lie, a threat, a wound or leaving them behind. −2d4 loyalty. Trust doesn't go down."
+          "help": "They do something that brings the guide closer to what they're after, even without completing a step.",
+          "against": "They do something the guide finds wrong, even if it isn't aimed at them.",
+          "harm": "They do it to the guide: a serious lie, a threat, a wound or leaving them behind."
         }
       },
       "Label": {
@@ -4518,7 +4518,6 @@
         "PickTitle": "{name}'s path",
         "PickLead": "Decide it at the table. Once chosen it can't be changed, not even if they leave and come back.",
         "Choose": "Choose “{path}”",
-        "Sure": "{name} will teach you “{path}”. The other path closes forever. Are you sure?",
         "Locked": "Chosen at trust {n}",
         "Rank": "Rank {n}",
         "At": "trust {n}",
@@ -4530,14 +4529,28 @@
         "Log": "{name} teaches you “{path}”.",
         "LogUp": "{name}: “{path}”, rank {n}.",
         "Ready": "Choose their path",
-        "Other": "Closed path"
+        "Other": "Closed path",
+        "See": "See both paths",
+        "Want": "We want “{path}”",
+        "Asked": "{user} speaks for the party · {name}",
+        "Already": "{name} is already teaching you “{path}”. The chosen path can't be changed.",
+        "NotYet": "{name} doesn't trust you enough yet to teach you a path: {n} more trust needed.",
+        "OtherGuide": "{name} is no longer with the party."
       },
       "Trust": {
         "Title": "Trust {n}",
         "Next": "{n} more for rank {rank}.",
         "ToChoose": "{n} more to choose a path.",
         "Full": "There's nothing left to teach you.",
-        "Hint": "Never goes down. +1 for each day they see something they like, +1 for each favor, +2 if you help with their goal, and +3 for each step completed."
+        "Hint": "+1 for each day they see something they like, +1 for each favor, +2 if you help with their goal, and +3 for each step completed.",
+        "Safe": "Never goes down.",
+        "Meat": "With the meat grinder it can also go down: 2 if you go against their values and 4 if you deceive or mistreat them.",
+        "Btn": "{n} trust",
+        "Moves": "Trust: {n}.",
+        "Stays": "Trust doesn't go down.",
+        "Log": "Trust: {before} → {now}.",
+        "RankLost": "Their path drops to rank {n}.",
+        "PathLost": "They no longer trust you enough to teach you a path."
       },
       "Num": {
         "dc": "{what}: DC {n}",
@@ -4585,7 +4598,7 @@
         "L2": "Watch +3: added to the passive Perception of whoever keeps watch; it decides whether something surprises you.",
         "L3": "Encounters +1 or −1: each part of the day rolls 1d20 and there is an encounter from a certain number up. A +1 raises that number (rarer) and a −1 lowers it (likelier).",
         "L4": "Loyalty: how they feel today, and it can go down. At 5 they do favors and their path counts; at 10 their drawback disappears and the favor improves.",
-        "L5": "Trust: what you have lived through together, and it never goes down. At 3 you choose a path; at 8 and 15 the path goes up a rank.",
+        "L5": "Trust: what you have lived through together. At 3 you choose a path; at 8 and 15 the path goes up a rank.",
         "L6": "The three loyalty buttons are for the DM, when something important happens at the table: the die is rolled for you and adds or subtracts that loyalty. It isn't a bonus to anyone's rolls."
       },
       "AuraName": "What {name} teaches",
@@ -4606,6 +4619,19 @@
         "night": "Quiet nights",
         "health": "Health",
         "fight": "Fighting better"
+      },
+      "Reset": {
+        "Title": "Reset guides…",
+        "Lead": "They forget everything they've lived through with the party and start over. This can't be undone.",
+        "Loyalty": "Loyalty goes back to half and trust to 0.",
+        "Path": "The chosen path is erased: you can pick another.",
+        "Goal": "Their goal steps and legacy are erased, and the favor is ready again.",
+        "Keeps": "The hired guide and what you've already paid don't change.",
+        "One": "Only {name}",
+        "All": "All guides",
+        "No": "Cancel",
+        "LogOne": "{name} starts over with the party.",
+        "LogAll": "All guides start over with the party."
       }
     },
     "Preserve": {

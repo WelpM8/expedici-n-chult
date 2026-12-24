@@ -4340,11 +4340,11 @@
           "harm": "Lo engañan o maltratan"
         },
         "Log": "Lealtad de {name}: {before} → {now} ({state}).",
-        "MoveBtn": "{what} ({die} de lealtad)",
+        "MoveBtn": "{what} ({die} de lealtad{trust})",
         "MoveTip": {
-          "help": "Hacen algo que lo acerca a lo que busca, aunque no cumplan un paso entero: +1d4 de lealtad y +2 de confianza.",
-          "against": "Hacen algo que le parece mal, aunque no sea contra él: −1d4 de lealtad. La confianza no baja.",
-          "harm": "Se lo hacen a él: le mienten en algo grave, lo amenazan, lo hieren o lo dejan tirado. −2d4 de lealtad. La confianza no baja."
+          "help": "Hacen algo que lo acerca a lo que busca, aunque no cumplan un paso entero.",
+          "against": "Hacen algo que le parece mal, aunque no sea contra él.",
+          "harm": "Se lo hacen a él: le mienten en algo grave, lo amenazan, lo hieren o lo dejan tirado."
         }
       },
       "Label": {
@@ -4518,7 +4518,6 @@
         "PickTitle": "La rama de {name}",
         "PickLead": "Decídanlo en la mesa. Una vez elegida, no se puede cambiar, ni aunque se marche y vuelva.",
         "Choose": "Elegir «{path}»",
-        "Sure": "{name} les enseñará «{path}». La otra rama se cierra para siempre. ¿Seguro?",
         "Locked": "Se elige con confianza {n}",
         "Rank": "Rango {n}",
         "At": "confianza {n}",
@@ -4530,14 +4529,28 @@
         "Log": "{name} les enseña «{path}».",
         "LogUp": "{name}: «{path}», rango {n}.",
         "Ready": "Elijan su rama",
-        "Other": "Rama cerrada"
+        "Other": "Rama cerrada",
+        "See": "Ver las dos ramas",
+        "Want": "Queremos «{path}»",
+        "Asked": "{user} habla por el grupo · {name}",
+        "Already": "{name} ya les enseña «{path}». La rama elegida no se cambia.",
+        "NotYet": "{name} aún no confía lo bastante para enseñarles una rama: faltan {n} de confianza.",
+        "OtherGuide": "{name} ya no va con el grupo."
       },
       "Trust": {
         "Title": "Confianza {n}",
         "Next": "Faltan {n} para el rango {rank}.",
         "ToChoose": "Faltan {n} para elegir rama.",
         "Full": "No queda nada que enseñarles.",
-        "Hint": "Nunca baja. +1 por cada día que ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido."
+        "Hint": "+1 por cada día que ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido.",
+        "Safe": "Nunca baja.",
+        "Meat": "Con la Picadora de carne también baja: 2 si van contra sus valores y 4 si lo engañan o maltratan.",
+        "Btn": "{n} de confianza",
+        "Moves": "Confianza: {n}.",
+        "Stays": "La confianza no baja.",
+        "Log": "Confianza: {before} → {now}.",
+        "RankLost": "Su rama baja al rango {n}.",
+        "PathLost": "Ya no confía lo bastante para enseñarles una rama."
       },
       "Num": {
         "dc": "{what}: CD {n}",
@@ -4585,7 +4598,7 @@
         "L2": "Vigías +3: se suma a la Percepción pasiva de quien vigila; decide si algo los sorprende.",
         "L3": "Encuentros +1 o −1: cada franja del día se tira 1d20 y hay encuentro a partir de un número. Un +1 sube ese número (más raros) y un −1 lo baja (más frecuentes).",
         "L4": "Lealtad: lo que siente hoy, y puede bajar. Con 5 hace favores y su rama cuenta; con 10, su pega desaparece y el favor mejora.",
-        "L5": "Confianza: lo que han vivido juntos, y nunca baja. Con 3 eligen rama; con 8 y 15, la rama sube de rango.",
+        "L5": "Confianza: lo que han vivido juntos. Con 3 eligen rama; con 8 y 15, la rama sube de rango.",
         "L6": "Los tres botones de lealtad son para el DJ, cuando pasa algo importante en la partida: el dado se tira solo y suma o resta esa lealtad. No es una ayuda para las tiradas de nadie."
       },
       "AuraName": "Lo que enseña {name}",
@@ -4606,6 +4619,19 @@
         "night": "Noches tranquilas",
         "health": "Salud",
         "fight": "Pelear mejor"
+      },
+      "Reset": {
+        "Title": "Reiniciar guías…",
+        "Lead": "Olvidan lo vivido con el grupo y empiezan de cero. No se puede deshacer.",
+        "Loyalty": "La lealtad vuelve a la mitad y la confianza, a 0.",
+        "Path": "Se borra la rama elegida: podrán elegir otra.",
+        "Goal": "Se borran los pasos de su meta y su legado, y el favor queda listo.",
+        "Keeps": "No cambian el guía contratado ni lo que ya le pagaron.",
+        "One": "Solo {name}",
+        "All": "Todos los guías",
+        "No": "Cancelar",
+        "LogOne": "{name}: empieza de cero con el grupo.",
+        "LogAll": "Todos los guías empiezan de cero con el grupo."
       }
     },
     "Preserve": {

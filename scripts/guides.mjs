@@ -14,7 +14,7 @@ import { isAuthority } from "./socket.mjs";
 import { getRules, getSetting } from "./settings.mjs";
 import { getState, knownGround, log, updateState } from "./state.mjs";
 import { getDay, hexKey, party, partyOffset } from "./toa.mjs";
-import { GOAL_STEPS, GESTURES, LOYAL_AT, LOYALTY_MOVES, TRUST, activeRanks, bondOf, bondsOn, canChoosePath, daySigns, gestureOf, isLoyal, legacyKeys, loyaltyMax, loyaltyStart, loyaltyState, patchBond, rankOf } from "./guide-bond.mjs";
+import { GOAL_STEPS, GESTURES, LOYAL_AT, LOYALTY_MOVES, PATH_AT, TRUST, activeRanks, bondOf, bondsOn, daySigns, gestureOf, isLoyal, legacyKeys, loyaltyMax, loyaltyStart, loyaltyState, patchBond, rankOf, resetBonds, trustMove } from "./guide-bond.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 /** Id del guía como orientador cuando no tiene hoja. */
@@ -121,12 +121,12 @@ export async function payGuide({ days, gp, fee, charge = true } = {}) {
 /* -------------------------------------------- */
 
 /** Fija la lealtad. Al llegar a 10 por primera vez se lo dice a todos: su pega deja de contar y su favor mejora. */
-async function setLoyalty(key, value, { quiet = false } = {}) {
+async function setLoyalty(key, value, { quiet = false, note = "" } = {}) {
   const b = bondOf(key), loyalty = Math.min(loyaltyMax(), Math.max(0, Math.round(value)));
   await patchBond(key, { loyalty });
   const name = guideName(key), text = loc("Guides.Loyalty.Log", { name, before: b.loyalty, now: loyalty, state: loc(`Guides.Loyalty.State.${loyaltyState({ ...b, loyalty })}`).toLowerCase() });
   if (loyalty !== b.loyalty) await log("guide", text);
-  if (!quiet) await postCard(card({ icon: "fa-solid fa-handshake-angle", kind: "guide", tone: loyalty < b.loyalty ? "bad" : "good", title: name, subtitle: loc("Guides.OnlyGM"), body: `<p>${esc(text)}</p>` }), { gmOnly: true, flags: { kind: "guideCue" } });
+  if (!quiet) await postCard(card({ icon: "fa-solid fa-handshake-angle", kind: "guide", tone: loyalty < b.loyalty ? "bad" : "good", title: name, subtitle: loc("Guides.OnlyGM"), body: `<p>${esc(text)}</p>${note ? `<p>${esc(note)}</p>` : ""}` }), { gmOnly: true, flags: { kind: "guideCue" } });
   if (loyalty >= LOYAL_AT && !b.opened) {
     await patchBond(key, { opened: true });
     await voiceCard(key, "loyal", { subtitle: loc("Guides.Loyalty.Opened"), icon: "fa-solid fa-handshake-angle", lines: [loc(`Guides.${key}.FlawGone`), `${loc("Guides.Label.Favor")}: ${ended(loc(`Guides.${key}.FavorName`))} ${loc(`Guides.${key}.FavorLoyal`)}`] });
@@ -134,12 +134,13 @@ async function setLoyalty(key, value, { quiet = false } = {}) {
   return loyalty;
 }
 
-/** Suma confianza (nunca baja). Al llegar a 3 propone sus ramas; con la rama elegida, anuncia cada rango nuevo. */
+/** Suma confianza (o la quita: la rama elegida se queda, pero pierde los rangos que ya no alcance). Al llegar a 3 propone sus ramas; con la rama elegida, anuncia cada rango nuevo. */
 export async function addTrust(key, n) {
   if (!bondsOn() || !n) return null;
   const b = bondOf(key), shared = Math.max(0, b.shared + n);
   await patchBond(key, { shared });
   const rank = rankOf(shared);
+  if (rank < b.rank) Hooks.callAll(`${MODULE_ID}.guidePath`, key);
   if (rank <= b.rank) return shared;
   const name = guideName(key);
   if (b.path) {
@@ -158,16 +159,33 @@ async function offerPaths(key) {
   const name = guideName(key), li = (path) => `<li><strong>${esc(loc(`Guides.${key}.Paths.${path}.Name`))}.</strong> ${esc(loc(`Guides.${key}.Paths.${path}.Lead`))}</li>`;
   await postCard(card({ icon: "fa-solid fa-code-branch", kind: "guide", tone: "good", title: loc("Guides.Paths.Ask", { name }), subtitle: loc("Guides.Paths.Title"),
     body: `${readAloud(loc(`Guides.${key}.Say.path`))}<ul>${Object.keys(GUIDES[key].paths).map(li).join("")}</ul><p>${esc(loc("Guides.Paths.AskBody"))}</p>`,
-    buttons: [{ action: "exp-guide-path", label: loc("Guides.Paths.Pick"), icon: "fa-solid fa-code-branch", gmOnly: true, data: { guide: key } }] }), { flags: { kind: "guide" } });
+    buttons: [{ action: "exp-guide-sheet", label: loc("Guides.Paths.See"), icon: "fa-solid fa-book-open", data: { guide: key } }, { action: "exp-guide-path", label: loc("Guides.Paths.Pick"), icon: "fa-solid fa-code-branch", gmOnly: true, data: { guide: key } }] }), { flags: { kind: "guide" } });
 }
-/** El grupo elige rama. Para siempre: si ya hay una, no hace nada. */
+/** Por qué no se puede elegir rama ahora mismo, o «». */
+export function pathBlocked(key = currentGuide()?.key) {
+  if (!key || !bondsOn()) return loc("Guides.None");
+  const b = bondOf(key), name = guideName(key);
+  if (b.path) return loc("Guides.Paths.Already", { name, path: loc(`Guides.${key}.Paths.${b.path}.Name`) });
+  return b.rank ? "" : loc("Guides.Paths.NotYet", { name, n: PATH_AT[0] - b.shared });
+}
+/** Un jugador dice cuál quieren: sale en el chat con el botón para el DJ. */
+export async function proposePath(path, key = currentGuide()?.key) {
+  const no = pathBlocked(key);
+  if (no) { ui.notifications?.info?.(no); return null; }
+  const at = `Guides.${key}.Paths.${path}`, title = loc(`${at}.Name`);
+  return postCard(card({ icon: "fa-solid fa-code-branch", kind: "guide", title, subtitle: loc("Guides.Paths.Asked", { user: game.user.character?.name ?? game.user.name, name: guideName(key) }), body: `<p>${esc(loc(`${at}.Lead`))}</p><p>${esc(rankText(key, path, 1))}</p>`,
+    buttons: [{ action: "exp-guide-path", label: loc("Guides.Paths.Choose", { path: title }), icon: "fa-solid fa-check", gmOnly: true, data: { guide: key, path } }] }), { flags: { kind: "guide" } });
+}
+/** El grupo elige rama. Para siempre: si ya hay una, lo dice y no hace nada. */
 export async function choosePath(path, key = currentGuide()?.key) {
-  const b = key ? bondOf(key) : null;
-  if (!game.user.isGM || !b || !canChoosePath(b) || !GUIDES[key].paths[path]) return false;
+  if (!game.user.isGM || !GUIDES[key]?.paths[path]) return false;
+  const b = bondOf(key), no = pathBlocked(key);
+  if (no) { ui.notifications?.warn?.(no); return false; }
   await patchBond(key, { path });
   const name = guideName(key), title = loc(`Guides.${key}.Paths.${path}.Name`);
   await voiceCard(key, "rank", { subtitle: loc("Guides.Paths.Chosen", { path: title }), icon: "fa-solid fa-code-branch", lines: Array.from({ length: b.rank }, (_, i) => rankText(key, path, i + 1)) });
   await log("guide", loc("Guides.Paths.Log", { name, path: title }));
+  ui.notifications?.info?.(loc("Guides.Paths.Log", { name, path: title }));
   Hooks.callAll(`${MODULE_ID}.guidePath`, key);
   return true;
 }
@@ -176,9 +194,21 @@ export async function choosePath(path, key = currentGuide()?.key) {
 export async function changeLoyalty(move) {
   const g = currentGuide(), f = LOYALTY_MOVES[move];
   if (!g || !f) return null;
-  const now = await setLoyalty(g.key, g.loyalty + (await new Roll(f).evaluate()).total);
-  if (move === "help") await addTrust(g.key, TRUST.help);
+  const trust = trustMove(move), after = Math.max(0, g.shared + trust);
+  const note = after === g.shared ? "" : loc("Guides.Trust.Log", { before: g.shared, now: after }) + (rankOf(after) < g.rank ? ` ${loc(g.path ? "Guides.Trust.RankLost" : "Guides.Trust.PathLost", { n: rankOf(after) })}` : "");
+  const now = await setLoyalty(g.key, g.loyalty + (await new Roll(f).evaluate()).total, { note });
+  await addTrust(g.key, trust);
   return now;
+}
+
+/** El DJ: empezar de cero con el guía de ahora o con todos. Quien va con el grupo sigue contratado y pagado. */
+export async function resetGuides(keys) {
+  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
+  await resetBonds(keys);
+  const text = keys ? loc("Guides.Reset.LogOne", { name: keys.map(guideName).join(", ") }) : loc("Guides.Reset.LogAll");
+  await log("guide", text);
+  ui.notifications?.info?.(text);
+  Hooks.callAll(`${MODULE_ID}.guidePath`, currentGuide()?.key);
 }
 
 /** Al amanecer: lo que vio en el día (`ctx`, de day.mjs) suma o quita un gesto; tres gestos mueven 1 de lealtad. */
@@ -374,7 +404,11 @@ export function initGuides() {
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, _message, button) => {
     if (!game.user.isGM) return;
     const g = currentGuide();
-    if (action === "exp-guide-path" && g?.key === button?.dataset?.guide) Hooks.callAll(`${MODULE_ID}.askPath`);
+    if (action === "exp-guide-path") {
+      const { guide, path } = button?.dataset ?? {};
+      if (g?.key !== guide) { ui.notifications?.warn?.(loc("Guides.Paths.OtherGuide", { name: guideName(guide) })); return; }
+      if (path) await choosePath(path, guide).catch(err => ui.notifications?.error?.(err.message)); else Hooks.callAll(`${MODULE_ID}.askPath`);
+    }
     if (action !== "exp-guide-goal") return;
     // Una tarjeta vieja (otro guía, o el paso ya apuntado) no hace nada.
     if (g?.key === button?.dataset?.guide && g.goal === Number(button.dataset.step)) await advanceGoal();

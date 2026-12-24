@@ -38,21 +38,41 @@ dice.queue.push(1); await G.changeLoyalty("help"); assert.equal(g().shared, 3); 
 assert.match(last().content, /exp-guide-path/); assert.match(last().content, /data-gm-only/); assert.deepEqual(last().whisper ?? [], [], "lo ve todo el grupo"); clean(last().content);
 assert.match(hudCardHTML({ gm: true }), new RegExp(T["EXP.Guides.Paths.Ready"])); assert.doesNotMatch(hudCardHTML({ gm: false }), new RegExp(T["EXP.Guides.Paths.Ready"]));
 
-// 3. Se elige una, con confirmación, y no se cambia ni al volver.
+// 2b. Los jugadores ven las ramas y dicen cuál quieren; el DJ lo confirma desde el chat.
+const press = async (action, data) => { for (const f of hooks["expedicion-chult.cardAction"] ?? []) await f(action, last(), { dataset: data }); };
+assert.match(last().content, /exp-guide-sheet/); assert.equal((clean(V.sheetHTML()).match(/data-xg-path=/g) ?? []).length, 2, "un botón por rama");
+user.name ??= "Ana"; user.isGM = false; await G.proposePath("shadow"); user.isGM = true; assert.match(last().content, /data-path="shadow"/); assert.match(last().content, /data-gm-only/); clean(last().content); assert.equal(g().path, null, "pedirla no la elige");
+
+// 3. Se elige una y no se cambia ni al volver.
 const hunt = dc("hunt"); let shown = "";
-dialogs.answer = (o) => { shown += o.content ?? ""; return o.buttons ? "huntress" : false; };
+dialogs.answer = (o) => { shown += o.content ?? ""; return null; };
 assert.equal(await V.askPath(), null, "si dudan, no pasa nada"); assert.equal(g().path, null); clean(shown); assert.ok(shown.includes(esc(T["EXP.Guides.azaka.Paths.shadow.3.Name"])));
-dialogs.answer = (o) => (o.buttons ? "huntress" : true);
+dialogs.answer = (o) => o.buttons[0].callback();
 assert.equal(await V.askPath(), true); assert.equal(g().path, "huntress"); assert.equal(dc("hunt"), hunt - 2);
 assert.equal(await G.choosePath("shadow"), false); assert.equal(await V.askPath(), null); await G.dismissGuide(); assert.equal(dc("hunt") > hunt - 2, true, "se va, y su rama con él");
 await G.hireGuide("azaka", "deal"); assert.equal(g().path, "huntress"); assert.equal(g().shared, 3); assert.equal(await G.choosePath("shadow"), false);
 user.isGM = false; await bond("azaka", { path: null }).catch(() => {}); assert.equal(await G.choosePath("shadow"), false, "solo el DJ"); user.isGM = true; await bond("azaka", { path: "huntress" });
+
+assert.doesNotMatch(V.sheetHTML(), /data-xg-path=/, "ya elegida, sin botones"); const said = messages.length; await G.proposePath("shadow"); assert.equal(messages.length, said, "ni se pide otra");
+await bond("azaka", { path: null }); G.initGuides(); await press("exp-guide-path", { guide: "azaka", path: "huntress" }); assert.equal(g().path, "huntress", "el botón del chat la elige sin más ventanas");
 
 // 4. Los rangos: a 8 y a 15, con su aviso; sin lealtad 5, la rama duerme.
 await bond("azaka", { shared: 7 }); await G.addTrust("azaka", 1); assert.equal(g().rank, 2); assert.ok(last().content.includes(esc(T["EXP.Guides.azaka.Paths.huntress.2.Name"]))); assert.match(last().content, /\+5 lb/);
 const n = messages.length; await G.addTrust("azaka", 1); assert.equal(messages.length, n, "entre rango y rango, en silencio");
 assert.equal(G.guideNumber("supplyFood"), 5); await bond("azaka", { loyalty: 4 }); assert.equal(G.guideNumber("supplyFood"), 0); assert.ok(clean(V.guideCardHTML()).includes(T["EXP.Guides.Paths.Asleep"])); await bond("azaka", { loyalty: 6 });
 await bond("azaka", { shared: 13 }); dice.queue.push(1); await G.advanceGoal(); assert.equal(g().rank, 3); assert.equal(g().shared, 16); await G.undoGoal(); assert.equal(g().shared, 13);
+
+// 4b. Fallarle: la confianza solo baja con la Picadora de carne (2 y 4), y con ella los rangos; la rama se queda.
+await bond("azaka", { shared: 9, loyalty: 8 }); settings.set("expedicion-chult.meatgrinder", false); dice.queue.push(-1); await G.changeLoyalty("against"); assert.equal(g().shared, 9); assert.doesNotMatch(clean(V.guideCardHTML()), /−4 trust/);
+settings.set("expedicion-chult.meatgrinder", true); dice.queue.push(-1); await G.changeLoyalty("against"); assert.equal(g().shared, 7); assert.equal(g().rank, 1); assert.equal(g().path, "huntress"); assert.match(clean(last().content), /9 → 7/); assert.match(clean(V.guideCardHTML()), /−4 trust/);
+dice.queue.push(-2); await G.changeLoyalty("harm"); assert.equal(g().shared, 3); dice.queue.push(-2); await G.changeLoyalty("harm"); assert.equal(g().shared, 0, "nunca bajo 0"); assert.equal(g().rank, 0); assert.equal(B.activeRanks("azaka", { ...g(), loyalty: 9 }).length, 0); settings.set("expedicion-chult.meatgrinder", false);
+
+// 4c. Reiniciar: uno o todos. Sigue contratado.
+await bond("azaka", { shared: 9, loyalty: 9, goal: 3, favorDay: 50 }); await bond("shago", { shared: 9, loyalty: 9, goal: 3, path: "spear" }); const hired = getJourney().guide.id; assert.ok(B.legacyKeys().includes("azaka"));
+dialogs.answer = (o) => o.buttons.find(b => b.action === "reset-no").callback(); assert.equal(await V.askReset(), null); assert.equal(g().shared, 9);
+dialogs.answer = (o) => { clean(o.content); return o.buttons.find(b => b.action === "reset-one").callback(); }; assert.equal(await V.askReset(), "one");
+assert.deepEqual([g().shared, g().loyalty, g().goal, g().path, g().favorDay, getJourney().guide.id], [0, B.loyaltyStart(), 0, null, null, hired]); assert.deepEqual(B.legacyKeys(), ["shago"], "los demás, como estaban");
+dialogs.answer = (o) => o.buttons.find(b => b.action === "reset-all").callback(); await V.askReset(); assert.deepEqual(B.legacyKeys(), []); assert.equal(B.bondOf("shago").known, false); assert.equal(getJourney().guide.id, hired);
 
 // 5. Antes de la 1.54.0: lo vivido cuenta (la meta y lo que creció la lealtad).
 settings.set("expedicion-chult.journey", { ...getJourney(), bonds: { shago: { loyalty: 8, goal: 1 } }, guide: { id: "shago", since: 40, deal: true, fee: 7 } });

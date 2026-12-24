@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.60.0": [
+    "<strong>Ventanas que se quedaban pegadas:</strong> en la ficha del guía y en los demás cuadros se desplaza ya el contenido, con los botones siempre a la vista.",
+    "<strong>Elegir la rama del guía:</strong> los jugadores tienen por fin su botón, <em>Queremos…</em>, en la ficha del guía. Sale en el chat y tú lo confirmas allí. Al elegirla tú, basta un clic, y si no se puede, dice por qué.",
+    "<strong>Reiniciar guías:</strong> botón nuevo en la pestaña Expedición. Borra lo vivido con el de ahora o con todos.",
+    "<strong>Picadora de carne:</strong> ir contra los valores del guía quita también 2 de confianza, y engañarlo o maltratarlo, 4. Si pierde un rango, la rama elegida se queda."
+  ],
   "1.59.0": [
     "<strong>Curar, al acampar:</strong> con Heridas Graves 3.22.0, el aviso de heridas por tratar llega al montar el campamento, en una sola tarjeta, y no al amanecer.",
     "<strong>Lealtad del guía, explicada:</strong> los tres botones del DJ dicen que lo que suman o restan es lealtad (+1d4, −1d4 y −2d4) y, al pasar el ratón, cuándo usarlos. El manual lo cuenta con una tabla y un ejemplo."

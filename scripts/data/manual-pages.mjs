@@ -273,10 +273,10 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + P(`${B("Gestos:")} cada guía tiene dos cosas que le gustan y dos que no soporta. Al amanecer, el día que han pasado suma o quita un gesto, y tres gestos mueven 1 de lealtad. Deberle 5 días o más le molesta a cualquiera. Eso va solo.`)
     + P(`${B("Los tres botones del DJ:")} para cuando pasa algo importante en la partida que el módulo no puede ver. Se pulsa uno, el dado se tira solo y la lealtad sube o baja eso. No es un dado de ayuda: no se suma a ninguna tirada de los jugadores.`)
-    + T(["Botón", "Lealtad", "Cuándo", "Ejemplo"], [
-      [B("Ayudan con su meta"), "+1d4, y +2 de confianza", "Lo acercan a lo que busca, sin cumplir todavía un paso entero.", "Preguntan en una aldea por Nanny Pu'pu, porque Eku lo necesita."],
-      [B("Van contra sus valores"), "−1d4", "Hacen algo que le parece mal, aunque no sea contra él.", "Talan un árbol sagrado delante de Qawasha."],
-      [B("Lo engañan o maltratan"), "−2d4", "Se lo hacen a él: una mentira grave, una amenaza, una herida, dejarlo tirado.", "Usan a Shago de cebo y se entera."]
+    + T(["Botón", "Lealtad", "Confianza", "Cuándo", "Ejemplo"], [
+      [B("Ayudan con su meta"), "+1d4", "+2", "Lo acercan a lo que busca, sin cumplir todavía un paso entero.", "Preguntan en una aldea por Nanny Pu'pu, porque Eku lo necesita."],
+      [B("Van contra sus valores"), "−1d4", "−2 con Picadora de carne", "Hacen algo que le parece mal, aunque no sea contra él.", "Talan un árbol sagrado delante de Qawasha."],
+      [B("Lo engañan o maltratan"), "−2d4", "−4 con Picadora de carne", "Se lo hacen a él: una mentira grave, una amenaza, una herida, dejarlo tirado.", "Usan a Shago de cebo y se entera."]
     ])
     + P(`${B("Un caso:")} Qawasha tiene lealtad 9 de 17. Pierden medio día buscando las semillas que necesita y el DJ pulsa ${btn("Ayudan con su meta")}: sale un 3 y pasa a 12. Ya es leal: entrará en Omu, su pega deja de contar y su favor mejora. Si después lo engañan y sale un 5, baja a 7 y pierde todo eso, pero sigue haciendo favores. Con lealtad 0 se marcha. Si lo que hicieron cumple un paso de su meta, se marca ${btn("Paso cumplido")} en vez del botón: ya suma su 1d4 y 3 de confianza.`)
     + P(`${B("Favor:")} algo que solo hace ese guía. El DJ lo usa desde el HUD o el Panel; un jugador lo pide desde el HUD con ${btn("Pedir favor")} y el DJ lo concede en el chat.`)
@@ -294,8 +294,8 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Artus Cimber y Dragonbait"), "Un poco de invierno. Artus usa el anillo y eligen qué: un puente de hielo (1 hexágono más hoy), nieve en los odres (3 galones de agua por cabeza) o un muro de hielo esta noche (encuentros mucho más raros, +4). El rastro de los gigantes sube 4. Cada 4 días.", "Lo controla mejor: 2 hexágonos, 5 galones por cabeza o +8 en los encuentros, y el rastro solo sube 2.", "Una lágrima de hielo. Un trozo de hielo que no se derrite y siempre está mojado: 3 galones de agua limpia cada noche. Cuando algo malo se acerca, cruje: vigías de noche +1."]
     ])
     + H3("Ramas y confianza")
-    + P(`${B("Confianza:")} lo que han vivido juntos. Nunca baja y solo la ve el DJ: +1 por cada día que el guía ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido.`)
-    + P(`${B("Ramas:")} con confianza 3, el guía cuenta en el chat qué dos cosas puede enseñarles. El grupo elige una y el DJ la marca con ${btn("Elegir rama")}, en la tarjeta o en la pestaña Expedición. ${B("Es para siempre:")} la otra se cierra, aunque el guía se vaya y vuelva. Con confianza 8 y 15, la rama sube de rango, y los tres rangos se suman. Cuenta mientras la lealtad sea 5 o más y el guía vaya con el grupo. Las ventajas, la iniciativa y la velocidad llegan como un efecto a la hoja de cada uno.`)
+    + P(`${B("Confianza:")} lo que han vivido juntos. Solo la ve el DJ. No baja nunca, salvo con la Picadora de carne: 2 si van contra sus valores y 4 si lo engañan o maltratan. Si baja de 8 o de 15, la rama elegida se queda, pero pierde ese rango hasta que la recuperen. Sube así: +1 por cada día que el guía ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido.`)
+    + P(`${B("Ramas:")} con confianza 3, el guía cuenta en el chat qué dos cosas puede enseñarles. Cualquier jugador puede verlas en la ficha del guía y pulsar ${btn("Queremos…")}: sale en el chat, y el DJ lo confirma allí. El DJ también la marca con ${btn("Elegir rama")}, en la tarjeta o en la pestaña Expedición. ${B("Es para siempre:")} la otra se cierra, aunque el guía se vaya y vuelva. Con confianza 8 y 15, la rama sube de rango, y los tres rangos se suman. Cuenta mientras la lealtad sea 5 o más y el guía vaya con el grupo. Las ventajas, la iniciativa y la velocidad llegan como un efecto a la hoja de cada uno.`)
     + T(["Guía y rama", "Rango 1 (confianza 3)", "Rango 2 (confianza 8)", "Rango 3 (confianza 15)"], [
       [B("Sendas sin nombre") + "<br><small>Salida</small>", "<strong>El atajo de siempre.</strong> orientación: CD −1.", "<strong>La trocha buena.</strong> cada 4 días, 1 hexágono más.", "<strong>Lo que otros dejaron atrás.</strong> +2 al buscar alijos cuando exploran; el favor descansa 1 día menos."],
       [B("Amistades discretas") + "<br><small>Salida</small>", "<strong>Conoce los turnos.</strong> encuentros de día más raros (+1).", "<strong>Un silbido al sur.</strong> vigías de día +2; noches más tranquilas donde la amenaza es mayor (+1).", "<strong>Territorio prestado.</strong> vigías de noche +2; encuentros de noche más raros (+1)."],
@@ -326,6 +326,7 @@ export const MANUAL_PAGES = Object.freeze([
       `Después, el DJ marca cómo acabó: vencidos o despistados, el rastro vuelve a 0; si escaparon por poco, a 8. También puede subirlo o borrarlo a mano. Si Artus deja al grupo, nadie los busca.`
     ])
     + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día (−1 al d20 que piden). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
+    + P(`${B("Empezar de cero:")} ${btn("Reiniciar guías…")}, en la parte del DJ de la pestaña Expedición, borra lo vivido con el guía de ahora o con todos: lealtad, confianza, rama, meta, legado y descanso del favor. Quien esté contratado sigue contratado.`)
     + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega (y a Artus lo siguen buscando).`)
     + H2("fa-solid fa-heart", "Ánimo")
     + UL([

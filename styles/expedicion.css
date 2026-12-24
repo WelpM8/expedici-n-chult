@@ -293,6 +293,14 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 /* ---------- Ventanas que crecen con su contenido ----------
    Foundry mide las ventanas de altura «auto» con todo su contenido y no deja desplazar .window-content.
    Aquí nunca pasan de la pantalla y, si no cabe todo, sale la barra para subir y bajar. */
+/* Los cuadros de diálogo: baja el contenido y los botones se quedan siempre a la vista, abajo. Con `overflow: hidden`, el foco
+   en «Cerrar» dejaba la ventana bajada del todo y la rueda no la movía. */
+.application.exp-dialog { max-height: calc(100vh - 16px); }
+.application.exp-dialog > .window-content, .application.exp-dialog .dialog-form { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.application.exp-dialog > .window-content, .application.exp-dialog .dialog-form, .application.exp-dialog .dialog-content { flex: 0 1 auto; }
+.application.exp-dialog .dialog-form { gap: 0; }
+.application.exp-dialog .dialog-content { display: block; min-height: 0; overflow: hidden auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.application.exp-dialog .form-footer { flex: 0 0 auto; }
 .application.exp-panel-app, .application.exp-camp-app, .application.exp-diag-app, .application.exp-march-app { max-height: calc(100vh - 16px); }
 .application.exp-panel-app > .window-content, .application.exp-camp-app > .window-content, .application.exp-diag-app > .window-content, .application.exp-march-app > .window-content {
   overflow-x: hidden; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain;

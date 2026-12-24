@@ -1,3 +1,9 @@
+## 1.60.0
+- **Arreglo:** los cuadros de diálogo (`.exp-dialog`) no se desplazaban: con `overflow: hidden`, el foco en el botón los dejaba bajados. Ahora baja `.dialog-content` y el pie queda fijo.
+- **Ramas:** `askPath` elige con un clic (sin la segunda ventana) y `pathBlocked` dice por qué no se puede. `proposePath`: un jugador pide una desde la ficha del guía o la tarjeta del chat, y el DJ la confirma. Botón «Ver las dos ramas» para todos.
+- **`resetBonds` / «Reiniciar guías…»:** uno o todos; el contrato y los pagos no cambian.
+- **Cambio de equilibrio a propósito:** con la Picadora de carne, `against` quita 2 de confianza y `harm`, 4 (`trustMove`). La rama elegida se queda aunque pierda rangos. El aviso del DJ lo dice.
+
 ## 1.59.0
 - Al acampar, `remindWounds` (Heridas Graves 3.22.0) avisa de los heridos por tratar. `api.dawnRest()` dice si el grupo está en el descanso del amanecer.
 - Botones de lealtad: «(+1d4 de lealtad)», con su explicación al pasar el ratón (`Guides.Loyalty.MoveTip`), y una línea más en «Cómo se leen los números».

@@ -711,7 +711,9 @@
 :not(.xp-off) .xg-gm { display: flex; flex-direction: column; gap: 12px; padding-top: 12px; border-top: 1px solid var(--xp-line); }
 :not(.xp-off) .xg-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px 24px; }
 :not(.xp-off) .xg-cols .xp-row-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-:not(.xp-off) .xg-cols .xp-btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+:not(.xp-off) .xg-gm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+:not(.xp-off) .xg-gm-head .xp-btn { min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
+:not(.xp-off) .xg-cols .xp-btn { max-width: 100%; white-space: normal; text-align: left; min-height: 30px; padding: 4px 10px; font-size: 12.5px; }
 :not(.xp-off) .xg-loyalty { --xg-tone: var(--xp-jade); }
 :not(.xp-off) .xg-loyalty.is-cold { --xg-tone: var(--xp-amber); } :not(.xp-off) .xg-loyalty.is-gone { --xg-tone: var(--xp-coral); }
 :not(.xp-off) .xg-loyalty-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
@@ -741,6 +743,7 @@
 :not(.xp-off) .xg-path p { margin: 2px 0 0; font-size: 13px; line-height: 1.45; }
 :not(.xp-off) .xg-path > p { color: var(--xp-muted); }
 :not(.xp-off) .xg-path p.is-owed { color: var(--xp-amber); font-weight: 600; }
+:not(.xp-off) .xg-path > .xp-btn { width: 100%; justify-content: center; margin-top: 12px; }
 :not(.xp-off) .xg-path ol { display: flex; flex-direction: column; gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
 :not(.xp-off) .xg-path li { display: grid; grid-template-columns: 24px 1fr; gap: 10px; margin: 0; }
 :not(.xp-off) .xg-path li strong { font-size: 13.5px; }

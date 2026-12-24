@@ -6,14 +6,14 @@
  *   0: se marcha · 1–4: cumple, sin favores · 5–9: hace favores · 10 o más: los sigue a donde sea, su pega ya no cuenta y su
  *   favor mejora. Cada amanecer, lo que vieron de ustedes ese día suma o quita un gesto; tres gestos mueven 1 de lealtad.
  *
- * Confianza (`shared`): lo que han vivido juntos. Solo sube: un día bueno o un favor, 1; ayudar con su meta, 2; un paso de la
+ * Confianza (`shared`): lo que han vivido juntos. Solo sube (con la Picadora de carne, fallarle también la quita): un día bueno o un favor, 1; ayudar con su meta, 2; un paso de la
  * meta, 3. Con 3 eligen una de sus dos ramas (`path`), para siempre, y con 8 y 15 la rama sube de rango. La rama cuenta
  * mientras la lealtad sea 5 o más.
  */
 import { GUIDES, GUIDE_KEYS } from "./data/guides.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
 import { dayReasons } from "./morale.mjs";
-import { getRules } from "./settings.mjs";
+import { getRules, isMeatgrinder } from "./settings.mjs";
 import { members } from "./toa.mjs";
 
 export const FAVOR_AT = 5, LOYAL_AT = 10, GESTURES = 3, GOAL_STEPS = 3;
@@ -24,6 +24,8 @@ export const TRUST = Object.freeze({ day: 1, favor: 1, help: 2, goal: 3 });
 export const rankOf = (shared) => PATH_AT.filter(n => shared >= n).length;
 /** Lo que mueve la lealtad de golpe, con su dado (Guía del DM). */
 export const LOYALTY_MOVES = Object.freeze({ help: "1d4", against: "-1d4", harm: "-2d4" });
+/** Lo que mueve la confianza. Fallarle solo la quita con la Picadora de carne. */
+export const trustMove = (move) => (move === "help" ? TRUST.help : isMeatgrinder() ? ({ against: -2, harm: -4 })[move] ?? 0 : 0);
 
 export const bondsOn = () => { try { return getRules().extras?.guideBond !== false; } catch { return false; } };
 
@@ -43,6 +45,13 @@ export function bondOf(key, journey = getJourney()) {
   const shared = clamp(b?.shared ?? (b ? goal * TRUST.goal + Math.max(0, loyalty - loyaltyStart()) : 0), 0, 99);
   return { loyalty, trust: clamp(b?.trust, -GESTURES, GESTURES), goal, shared, rank: rankOf(shared), path: GUIDES[key]?.paths?.[b?.path] ? b.path : null,
     favorDay: b?.favorDay ?? null, opened: !!b?.opened, last: b?.last ?? null, known: !!b };
+}
+/** Olvida lo vivido con esos guías (todos, sin decir cuáles): lealtad, confianza, rama, meta, legado y descanso del favor. */
+export async function resetBonds(keys = GUIDE_KEYS) {
+  const journey = getJourney(), bonds = Object.fromEntries(Object.entries(journey.bonds ?? {}).filter(([k]) => !keys.includes(k)));
+  const hired = journey.guide?.id;
+  if (keys.includes(hired)) bonds[hired] = { loyalty: loyaltyStart(), trust: 0, goal: 0, shared: 0 };
+  return replaceJourney({ ...journey, bonds, ...(journey.guide ? { guide: { ...journey.guide, loyalty: null } } : {}) });
 }
 export const patchBond = (key, patch) => updateJourney({ bonds: { [key]: patch } });
 
