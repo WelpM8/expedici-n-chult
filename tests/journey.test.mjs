@@ -272,7 +272,7 @@ const C = await imp("named-camps"), Camp = await imp("camp"), { UPGRADES, UPGRAD
     { day: 2, hexes: 1, encounters: 0, names: [], exhaustion: 0, diseases: 0, event: "rainbow", caches: 1, morale: 2, people: [{ name: "Ana", food: 4, water: 6 }, { name: "Ciri", tales: 1 }] }
   ];
   const text = Ch.chronicleText(days, [{ day: 1, kind: "saved", a: "Beto", b: "Ana" }, { day: 9, kind: "death", a: "Nadie" }]).join("\n");
-  for (const x of [/day 1 to day 2/, /3 hexes/, /Girallons and Yuan-ti/, /No one will forget day 1: 2 encounters/, /On day 2, though/, /Ana: 13 pounds/, /Beto tended/, /Ciri's voice/, /Beto brought Ana back/, /they laughed/]) assert.match(text, x);
+  for (const x of [/day 1 to day 2/, /3 hexes/, /girallons and yuan-ti/, /No one will forget day 1: 2 encounters/, /On day 2, though/, /Ana: 13 pounds/, /Beto tended/, /Ciri's voice/, /Beto brought Ana back/, /they laughed/]) assert.match(text, x);
   assert.doesNotMatch(text, /Nadie|\{|EXP\.|undefined/);
   assert.deepEqual(Ch.chronicleText([]), []);
   assert.ok(Ch.chronicleText([{ day: 5, hexes: 0 }]).length >= 2, "un día sin nada también se cuenta");

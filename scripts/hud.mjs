@@ -12,6 +12,7 @@
  *    encuentro.
  * Plegada: el momento del día, el cielo y los avisos (`hudAlerts`).
  */
+import { encounterName } from "./encounter-names.mjs";
 import { cartographerMod } from "./day.mjs";
 import { ACTIVITIES } from "./camp.mjs";
 import { hudActions } from "./phase-actions.mjs";
@@ -367,7 +368,7 @@ function slotsHTML(s, target = null) {
     const done = list.filter(e => e.slot === slot);
     const hit = done.find(e => e.hit);
     const state = hit ? "is-hit" : done.length ? "is-clear" : "is-pending";
-    const what = hit ? (hit.draw?.name ?? loc("Hud.EncounterShort")) : done.length ? loc("Hud.SlotClear", { roll: done.at(-1).roll ?? "—", target: done.at(-1).target ?? "—" }) : loc("Hud.SlotPending");
+    const what = hit ? (hit.draw?.name ? encounterName(hit.draw.name) : loc("Hud.EncounterShort")) : done.length ? loc("Hud.SlotClear", { roll: done.at(-1).roll ?? "—", target: done.at(-1).target ?? "—" }) : loc("Hud.SlotPending");
     const tip = `${loc(`Enc.Slot.${slot}`)}: ${what}`;
     return `<span class="xh-slot ${state}" data-slot="${slot}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid ${icon}" inert></i>`
       + `<i class="fa-solid ${hit ? "fa-paw" : done.length ? "fa-check" : "fa-minus"} xh-slot-mark" inert></i></span>`;

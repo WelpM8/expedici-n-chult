@@ -1,6 +1,7 @@
 /**
  * Diario de la expedición: una página por día en un journal del mundo, escrita sola al amanecer.
  */
+import { encounterName } from "./encounter-names.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { ACTIVITIES } from "./camp.mjs";
 import { zoneOfHex } from "./zones.mjs";
@@ -29,7 +30,7 @@ export function dayHTML(s, day) {
   parts.push(section(loc("Diary.Weather"), `<p>${esc(weatherLabel(s.weather))}</p>`));
   if (s.nav) parts.push(section(loc("Diary.Navigation"), `<p>${esc(loc(s.nav.success ? "Log.navOk" : "Log.navLost", { dc: s.nav.dc ?? "—", total: s.nav.total ?? "—" }))} ${esc(s.nav.navigator ?? "")}</p>`));
   parts.push(section(loc("Diary.Encounters"), list((s.encounters ?? []).filter(e => e.countsAsEncounter !== false).map(e =>
-    `${esc(loc(`Enc.Slot.${e.slot}`))}: ${e.hit ? `<strong>${esc(e.draw?.name ?? "—")}</strong>` : esc(loc("Diary.NoEncounter", { roll: e.roll, target: e.target }))}`))));
+    `${esc(loc(`Enc.Slot.${e.slot}`))}: ${e.hit ? `<strong>${esc(encounterName(e.draw?.name))}</strong>` : esc(loc("Diary.NoEncounter", { roll: e.roll, target: e.target }))}`))));
   const camp = Object.entries(s.camp?.choices ?? {}).filter(([, k]) => k).map(([id, k]) => {
     const r = s.camp.results?.[id];
     const res = r ? (r.success ? ` ✔${r.food ? ` ${r.food} lb` : ""}${r.water ? ` ${r.water} gal` : ""}${r.raw ? ` ${r.raw} gal ${loc("Reserve.raw").toLowerCase()}` : ""}${r.cache ? ` · ${loc("Camp.Cache")}` : ""}` : " ✖") : "";

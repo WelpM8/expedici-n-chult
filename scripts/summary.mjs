@@ -3,6 +3,7 @@
  * agua, lluvia, magia, cansancio, enfermedades, alijos) y con ellas se hace una tarjeta para el DJ y una página
  * «Resumen de la expedición» en el diario, con los totales y un día por fila.
  */
+import { encounterName, shortName } from "./encounter-names.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { diaryJournal } from "./diary.mjs";
@@ -38,7 +39,7 @@ export function statsFromState(s, day) {
   const path = s.hexes?.path ?? [];
   return {
     day, zone: s.startZone ?? null, hexes: s.inPlace ? 0 : Math.max(0, path.length - 1),
-    encounters: hits.length, names: hits.map(e => e.draw?.name ?? "—"),
+    encounters: hits.length, names: hits.map(e => shortName(e.draw?.name) || "—"),
     food: sum(c.food), water: sum(c.water), rain: r2(c.rain), magicWater: r2(c.magic?.water), magicFood: r2(c.magic?.food),
     exhaustion: logs.filter(l => l.kind === "exhaustion").length,
     diseases: logs.filter(l => l.kind === "disease" && l.contracted).length,
@@ -95,7 +96,7 @@ export function summaryHTML(days = dayStats()) {
   const head = ["Day", "Zone", "Hexes", "Encounters", "Food", "Water", "Rain", "Magic", "Exhaustion", "Diseases", "Caches", "Weather"]
     .map(k => `<th>${esc(loc(`Summary.Col.${k}`))}</th>`).join("");
   const body = days.map(d => `<tr><td>${d.day}${d.lost ? " ⚠" : ""}</td><td>${esc(zoneName(d.zone))}</td><td>${d.hexes ?? 0}</td>`
-    + `<td>${d.encounters ?? 0}${d.names?.length ? ` <small>(${esc(d.names.join(", "))})</small>` : ""}</td>`
+    + `<td>${d.encounters ?? 0}${d.names?.length ? ` <small>(${esc(d.names.map(encounterName).join(", "))})</small>` : ""}</td>`
     + `<td>${r2(d.food)}</td><td>${r2(d.water)}</td><td>${r2(d.rain)}</td><td>${r2(d.magicWater)} / ${r2(d.magicFood)}</td>`
     + `<td>${d.exhaustion ?? 0}</td><td>${d.diseases ?? 0}</td><td>${d.caches ?? 0}</td><td>${esc(skyName(d.sky))}</td></tr>`).join("");
   const list = rowsOf(T).map(r => `<li><strong>${esc(r.label)}:</strong> ${esc(r.value)}</li>`).join("");

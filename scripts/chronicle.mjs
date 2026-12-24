@@ -6,6 +6,7 @@
 import { MODULE_ID, loc } from "./constants.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
+import { encounterName, inSentence } from "./encounter-names.mjs";
 import { diaryJournal } from "./diary.mjs";
 import { getJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
@@ -50,7 +51,7 @@ export function chronicleText(days, deeds = []) {
   const sky = [bad.length ? loc("Chronicle.SkyBad", { events: listNames(bad) }) : "", good.length ? loc("Chronicle.SkyGood", { events: listNames(good) }) : ""].filter(Boolean).join(" ");
   if (sky) out.push(sky);
 
-  const foes = [...new Set(days.flatMap(d => d.names ?? []).filter(n => n && n !== "—"))].slice(0, 5);
+  const foes = [...new Set(days.flatMap(d => d.names ?? []).map(encounterName).filter(n => n !== "—").map(inSentence))].slice(0, 5);
   if (foes.length) out.push(loc("Chronicle.Foes", { foes: listNames(foes) }));
 
   const byWorst = [...days].sort((a, b) => hardship(b) - hardship(a)), worst = byWorst[0], kindest = byWorst.at(-1);

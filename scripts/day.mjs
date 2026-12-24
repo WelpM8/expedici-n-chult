@@ -2,6 +2,7 @@
  * Orquestador del día: amanecer (clima, orientación, distancia), viaje con la brújula y encuentros,
  * y «Final del viaje del día». Solo lo ejecuta el DM.
  */
+import { encounterName } from "./encounter-names.mjs";
 import { ACTIVITIES, MARCH_KEYS, activityDC, campContext, marchActivities, marchAvailable } from "./camp.mjs";
 import { participates } from "./needs.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
@@ -540,7 +541,7 @@ export async function runCheck(slot, { noise = 0, gmOnly = false } = {}) {
   }
   const index = s.encounters.length;
   await updateState({ encounters: [...s.encounters, entry], stopped: c.hit ? "encounter" : s.stopped });
-  await log("encounter", c.hit ? loc("Log.encounter", { slot: loc(`Enc.Slot.${slot}`), name: c.draw?.name ?? "—" }) : loc("Log.noEncounter", { slot: loc(`Enc.Slot.${slot}`), roll: c.roll, target: c.target }));
+  await log("encounter", c.hit ? loc("Log.encounter", { slot: loc(`Enc.Slot.${slot}`), name: encounterName(c.draw?.name) }) : loc("Log.noEncounter", { slot: loc(`Enc.Slot.${slot}`), roll: c.roll, target: c.target }));
   if (c.hit) {
     const html = encounterCard({ ...c, zone: zone?.zone }, { watchers: watch, fogMorning: !!s.weather?.fog, fast: s.plan.pace === "fast" && slot !== "night", note: shiftNote, stealth, alarm, tinyHut, weatherWatch: weatherWatch(s, slot) });
     await postCard(html, { gmOnly: gmOnly || !isPublic("encounter"), flags: { kind: "encounter", index } });
@@ -585,7 +586,7 @@ async function launchManualEncounterImpl({ zone = null, threat = null, slot = "m
   const patch = { encounters: [...s.encounters, entry] };
   if (pauseTrip && s.phase !== PHASE.IDLE) patch.stopped = "encounter";
   await updateState(patch);
-  await log("encounter", loc("Log.encounterManual", { slot: loc(`Enc.Slot.${slot}`), name: draw?.name ?? "—" }));
+  await log("encounter", loc("Log.encounterManual", { slot: loc(`Enc.Slot.${slot}`), name: encounterName(draw?.name) }));
   const html = encounterCard(entry, {
     watchers: watch,
     fogMorning: !!s.weather?.fog,

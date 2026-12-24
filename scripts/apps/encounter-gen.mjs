@@ -2,6 +2,7 @@
  * Generador de encuentros con filtro (solo DM): sirve tanto para pruebas como para lanzar
  * encuentros adicionales en cualquier momento del viaje (incluso antes de empezar el día).
  */
+import { encounterName } from "../encounter-names.mjs";
 import { MODULE_ID, PHASE, ZONES, loc } from "../constants.mjs";
 import { launchManualEncounter } from "../day.mjs";
 import { tableEntries } from "../encounters.mjs";
@@ -46,7 +47,7 @@ export class EncounterGenApp extends ApplicationV2 {
             pauseTrip,
             gmOnly: !!this._gmOnly
           });
-          ui.notifications.info(loc("EncGen.Launched", { name: entry?.draw?.name ?? "—" }));
+          ui.notifications.info(loc("EncGen.Launched", { name: encounterName(entry?.draw?.name) }));
           Hooks.callAll(`${MODULE_ID}.refreshPanel`);
         } catch (err) {
           ui.notifications.error(err.message);

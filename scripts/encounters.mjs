@@ -10,6 +10,7 @@ import { card } from "./chat.mjs";
 import { AA, active } from "./compat.mjs";
 import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
 import { exposureButtons } from "./diseases.mjs";
+import { plainText, shortName } from "./encounter-names.mjs";
 import { DEAD_EXPLORERS_TABLE, EXPLORER_SITUATION_TABLE, RARE_PLANTS_TABLE, STATUE_OF_UBTAO_TABLE, TREASURE_DROPS_TABLE } from "./data/subtables.mjs";
 
 /** Resultado del d20 a partir del cual hay encuentro. `extra`: lo que suman el guía, el sitio… */
@@ -64,10 +65,6 @@ function extractEmbedUuid(raw) {
   return m ? m[1] : null;
 }
 
-function stripHtml(raw) {
-  return String(raw ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
-}
-
 /** Nombre, enlace e imagen de un resultado (v12, v13 y tablas oficiales con @embed). */
 export function resultInfo(r) {
   if (!r) return null;
@@ -78,7 +75,7 @@ export function resultInfo(r) {
   let uuid = (r.documentUuid !== undefined && r.documentUuid !== null
     ? r.documentUuid
     : (r.uuid && r.type !== "text" ? r.uuid : (srcCol && srcId ? `${srcCol}.${srcId}` : null))) ?? embedUuid;
-  let name = String(r.name ?? "").trim();
+  let name = shortName(r.name);
   if (!name) {
     if (rawDesc.includes("dmgRanEncDeadExp")) {
       name = "Exploradores muertos";
@@ -92,8 +89,10 @@ export function resultInfo(r) {
       name = resolved || TOA_PAGE_NAMES[pageId] || "";
     }
   }
-  if (!name) name = stripHtml(rawDesc) || "—";
-  return { name, uuid, img: r.img ?? null, description: r.description ?? "" };
+  if (!name) name = shortName(rawDesc) || "—";
+  // Si el nombre salió de un texto más largo, el texto va aparte: la tarjeta lo enseña entero.
+  const whole = String(r.name ?? "").trim() || rawDesc, text = plainText(whole).length > name.length + 12 ? whole : "";
+  return { name, uuid, img: r.img ?? null, description: r.description ?? "", ...(text ? { text } : {}) };
 }
 
 const isCache = (name) => CACHE_WORDS.some(w => String(name).toLowerCase().includes(w));
@@ -121,7 +120,8 @@ export function encounterCategory(entry) {
   if (entry?.flags?.[MODULE_ID]?.cache || raw.includes(TOA_CACHE_PAGE_ID) || isCache(name)) return "cache";
   const pageId = info?.uuid?.split?.(".")?.pop?.();
   if (pageId && TOA_EXPLORATION_PAGE_IDS.has(pageId)) return "exploration";
-  const low = String(name).toLowerCase();
+  // De una fila sin nombre, recortada, se mira el texto entero.
+  const low = (name.endsWith("…") ? plainText(entry.name || entryDesc) : String(name)).toLowerCase();
   if (EXPLORATION_WORDS.some(w => low.includes(w))) return "exploration";
   return "battle";
 }
@@ -390,7 +390,7 @@ export function encounterCard(check, { watchers = [], fogMorning = false, fast =
     { label: loc("Enc.Result"), value: link(d) + (d.category ? ` <span class="exp-badge">${esc(loc(`Enc.Cat.${d.category}`))}</span>` : "") + (d.total != null ? ` <span class="exp-muted">(${d.total}${d.modifier ? `, ${loc("Enc.Mod", { n: d.modifier })}` : ""})</span>` : ""), html: true },
     ...(d.distance ? [{ label: loc("Enc.Distance"), value: loc("Enc.DistanceValue", { feet: d.distance.feet, formula: d.distance.formula }) }] : [])
   ];
-  let body = note ? `<p><i class="fa-solid fa-eye"></i> ${esc(note)}</p>` : "";
+  let body = (d.text ? `<div class="exp-enc-text">${d.text}</div>` : "") + (note ? `<p><i class="fa-solid fa-eye"></i> ${esc(note)}</p>` : "");
   const dc = night ? det?.night?.dc ?? null : det?.dc ?? null;
   if (dc != null && watchers.length) {
     const basePenalty = (fast ? 5 : 0) + (fogMorning && check.slot === "morning" ? 5 : 0);
