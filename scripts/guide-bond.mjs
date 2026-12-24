@@ -5,6 +5,10 @@
  * Lealtad (regla opcional de la Guía del DM, cap. 4): de 0 al Carisma más alto del grupo, y empieza en la mitad.
  *   0: se marcha · 1–4: cumple, sin favores · 5–9: hace favores · 10 o más: los sigue a donde sea, su pega ya no cuenta y su
  *   favor mejora. Cada amanecer, lo que vieron de ustedes ese día suma o quita un gesto; tres gestos mueven 1 de lealtad.
+ *
+ * Confianza (`shared`): lo que han vivido juntos. Solo sube: un día bueno o un favor, 1; ayudar con su meta, 2; un paso de la
+ * meta, 3. Con 3 eligen una de sus dos ramas (`path`), para siempre, y con 8 y 15 la rama sube de rango. La rama cuenta
+ * mientras la lealtad sea 5 o más.
  */
 import { GUIDES, GUIDE_KEYS } from "./data/guides.mjs";
 import { getJourney, updateJourney } from "./journey.mjs";
@@ -13,6 +17,11 @@ import { getRules } from "./settings.mjs";
 import { members } from "./toa.mjs";
 
 export const FAVOR_AT = 5, LOYAL_AT = 10, GESTURES = 3, GOAL_STEPS = 3;
+/** Confianza que pide cada rango de la rama. Con la primera se elige. */
+export const PATH_AT = Object.freeze([3, 8, 15]);
+export const TRUST = Object.freeze({ day: 1, favor: 1, help: 2, goal: 3 });
+/** Rango (0 a 3) que da esa confianza. */
+export const rankOf = (shared) => PATH_AT.filter(n => shared >= n).length;
 /** Lo que mueve la lealtad de golpe, con su dado (Guía del DM). */
 export const LOYALTY_MOVES = Object.freeze({ help: "1d4", against: "-1d4", harm: "-2d4" });
 
@@ -25,17 +34,24 @@ export function loyaltyMax() {
 }
 export const loyaltyStart = () => Math.round(loyaltyMax() / 2);
 
-/** Vínculo con un guía: `{ loyalty, trust, goal, favorDay, opened, last, known }`. */
+/** Vínculo con un guía: `{ loyalty, trust, goal, favorDay, opened, last, known, shared, path, rank }`. */
 export function bondOf(key, journey = getJourney()) {
   const b = journey.bonds?.[key] ?? null, old = journey.guide?.id === key ? journey.guide.loyalty : null;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(n) || 0)));
-  return { loyalty: clamp(b?.loyalty ?? old ?? loyaltyStart(), 0, loyaltyMax()), trust: clamp(b?.trust, -GESTURES, GESTURES), goal: clamp(b?.goal, 0, GOAL_STEPS),
+  const loyalty = clamp(b?.loyalty ?? old ?? loyaltyStart(), 0, loyaltyMax()), goal = clamp(b?.goal, 0, GOAL_STEPS);
+  // Quien ya viajaba con ustedes antes de la 1.54.0 conserva lo vivido: su meta y lo que creció su lealtad.
+  const shared = clamp(b?.shared ?? (b ? goal * TRUST.goal + Math.max(0, loyalty - loyaltyStart()) : 0), 0, 99);
+  return { loyalty, trust: clamp(b?.trust, -GESTURES, GESTURES), goal, shared, rank: rankOf(shared), path: GUIDES[key]?.paths?.[b?.path] ? b.path : null,
     favorDay: b?.favorDay ?? null, opened: !!b?.opened, last: b?.last ?? null, known: !!b };
 }
 export const patchBond = (key, patch) => updateJourney({ bonds: { [key]: patch } });
 
 export const isFriend = (b) => b.goal >= GOAL_STEPS;
 export const isLoyal = (b) => bondsOn() && b.loyalty >= LOYAL_AT;
+/** Los rangos de su rama que cuentan hoy: `[{ def, n }]`. Hace falta que confíe en el grupo. */
+export const activeRanks = (key, b) => (bondsOn() && b.path && b.loyalty >= FAVOR_AT ? GUIDES[key].paths[b.path].slice(0, b.rank).map((def, i) => ({ def, n: i + 1 })) : []);
+/** ¿Puede el grupo elegir ya su rama? */
+export const canChoosePath = (b) => bondsOn() && !b.path && b.rank > 0;
 /** «gone», «cold», «wary», «firm» o «friend». */
 export const loyaltyState = (b) => (b.loyalty <= 0 ? "gone" : b.loyalty < FAVOR_AT ? "cold" : b.loyalty < LOYAL_AT ? "wary" : isFriend(b) ? "friend" : "firm");
 

@@ -228,7 +228,9 @@
       "Kind": {
         "nav": "orientación",
         "water": "encontrar agua",
-        "forage": "forrajeo"
+        "forage": "forrajeo",
+        "hunt": "caza",
+        "explore": "explorar"
       }
     },
     "Weather": {
@@ -2443,7 +2445,10 @@
       "guidePay": "Pon la tarifa, los días y el monto.",
       "guideFavor": "Haz que el guía cumpla su favor.",
       "guideAsk": "Pídeselo: el DJ recibe la petición en el chat.",
-      "guideGoal": "Apunta que cumplieron este paso (1d4 de lealtad)."
+      "guideGoal": "Apunta que cumplieron este paso (1d4 de lealtad).",
+      "guidePath": "El grupo elige una de sus dos ramas. No se puede cambiar.",
+      "giantsAdd": "Si hicieron algo que se nota desde lejos.",
+      "giantsClear": "Si los perdieron de vista."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -3650,7 +3655,7 @@
       "Change": "Cambiar de guía",
       "Leave": "Despedir al guía",
       "LeaveAsk": "{name} deja la expedición. Lo pagado no se devuelve.",
-      "ChooseLead": "Cada guía trae un don, una pega, un favor que nadie más puede hacer y algo que busca para sí.",
+      "ChooseLead": "Cada guía trae un don, una pega, un favor que nadie más puede hacer, dos ramas de las que solo se elige una y algo que busca para sí.",
       "OnlyGM": "Solo para el DJ",
       "HireAdvance": "Pagar por adelantado…",
       "HireDaily": "Contratar por días",
@@ -3694,7 +3699,9 @@
           "loyal": "Mi abuela decía que la manada no se elige. Mi abuela se equivocaba.",
           "goal1": "Es muy alto. Díganme algo. Lo que sea. No dejen de hablar hasta que estemos arriba.",
           "goal2": "Huele a mi madre. Han pasado veinte años y todavía huele a mi madre.",
-          "legacy": "Ya lo han visto. Los dientes, las rayas, todo. Y siguen aquí. Bien. Entonces les enseño a cazar de verdad."
+          "legacy": "Ya lo han visto. Los dientes, las rayas, todo. Y siguen aquí. Bien. Entonces les enseño a cazar de verdad.",
+          "path": "Puedo enseñarles a cazar o a que no los cacen. Decidan. Lo otro lo hago yo.",
+          "rank": "Hoy no los he oído llegar. Tardaron, pero bien."
         },
         "FavorName": "Ya los olí",
         "Favor": "Cuando un encuentro los detiene, Azaka lo supo antes: el grupo elige rodearlo sin que los vean o sorprenderlo.",
@@ -3705,7 +3712,41 @@
         "Goal": "La Máscara de la Bestia",
         "Goal1": "Llegan con ella a Firefinger",
         "Goal2": "Recuperan la Máscara de la Bestia y se la dan",
-        "Goal3": "Descubren lo que es, y nadie saca un arma"
+        "Goal3": "Descubren lo que es, y nadie saca un arma",
+        "Paths": {
+          "huntress": {
+            "Name": "La cazadora",
+            "Lead": "Comer mejor y atacar primero.",
+            "1": {
+              "Name": "Paciencia",
+              "Text": "Les enseña a esperar. Es lo más difícil."
+            },
+            "2": {
+              "Name": "La parte de la manada",
+              "Text": "Caza de madrugada y deja una pieza junto al fuego."
+            },
+            "3": {
+              "Name": "El salto",
+              "Text": "Todos aprenden a moverse cuando ella tensa los hombros."
+            }
+          },
+          "shadow": {
+            "Name": "La sombra",
+            "Lead": "Que la selva no sepa que pasaron.",
+            "1": {
+              "Name": "Orejas",
+              "Text": "De día también escucha por todos."
+            },
+            "2": {
+              "Name": "Contra el viento",
+              "Text": "Elige el camino por el olor: los de ahí fuera no notan el suyo."
+            },
+            "3": {
+              "Name": "Pies de tigresa",
+              "Text": "El grupo entero pisa como ella, también de noche."
+            }
+          }
+        }
       },
       "eku": {
         "Name": "Eku",
@@ -3735,7 +3776,9 @@
           "loyal": "He caminado con reyes que valían menos. No se lo digan a los reyes.",
           "goal1": "Han escuchado hasta el final. Casi nadie lo hace. Casi nadie se queda después.",
           "goal2": "Desde aquí arriba se ve todo lo que ella ha robado. Hoy empieza a devolverlo.",
-          "legacy": "Ya no hace falta que me llamen solo Eku. Tomen. No la he perdido: se las doy."
+          "legacy": "Ya no hace falta que me llamen solo Eku. Tomen. No la he perdido: se las doy.",
+          "path": "El agua y el viento enseñan cosas distintas. Yo puedo prestarles una.",
+          "rank": "Ya no hace falta que se lo explique. Lo escuchan solos."
         },
         "FavorName": "Una mano en la frente",
         "Favor": "Quien esté más cansado del grupo se libra de un nivel de cansancio.",
@@ -3746,7 +3789,41 @@
         "Goal": "Acabar con la saga de Mbala",
         "Goal1": "Escuchan lo que Eku sabe de Nanny Pu'pu y deciden ayudar",
         "Goal2": "Suben a Mbala con ella",
-        "Goal3": "Nanny Pu'pu deja de levantar muertos, para siempre"
+        "Goal3": "Nanny Pu'pu deja de levantar muertos, para siempre",
+        "Paths": {
+          "springs": {
+            "Name": "El canto del agua",
+            "Lead": "Agua, reposo y manos que curan.",
+            "1": {
+              "Name": "Pide permiso al manantial",
+              "Text": "Cada noche vuelve con los odres llenos. Nunca dice de dónde."
+            },
+            "2": {
+              "Name": "Canción de cuna",
+              "Text": "La canta para quien ya no puede más."
+            },
+            "3": {
+              "Name": "Aire limpio",
+              "Text": "Nada zumba cerca de ella, y los enfermos despiertan mejor."
+            }
+          },
+          "feathers": {
+            "Name": "Plumas en el viento",
+            "Lead": "Mirar desde arriba, aunque nadie sepa cómo lo hace.",
+            "1": {
+              "Name": "Lo vio al alba",
+              "Text": "Se aleja un rato y vuelve sabiendo por dónde."
+            },
+            "2": {
+              "Name": "Sueño vigilado",
+              "Text": "Hay noches en que el grupo jura haber oído alas."
+            },
+            "3": {
+              "Name": "Serenidad",
+              "Text": "A su lado cuesta más que el miedo o un hechizo entren en la cabeza."
+            }
+          }
+        }
       },
       "faroul": {
         "Name": "Faroul y Gondolo",
@@ -3776,7 +3853,9 @@
           "loyal": "«Hemos hablado», dice Faroul, muy serio. «Son nuestros mejores amigos». «Y los únicos», aclara Gondolo.",
           "goal1": "«¿Entonces esto no es una mancha de vino?». «Es una montaña, Gondolo». «Llevo un año rodeando una mancha».",
           "goal2": "«Es aquí», susurra Faroul. Desenvaina la espada. Por primera vez, no se le cae.",
-          "legacy": "«¡Somos ricos!». «Debemos más de lo que hay». «¡Somos menos pobres!». Zongo baila. Es terrible. Es precioso."
+          "legacy": "«¡Somos ricos!». «Debemos más de lo que hay». «¡Somos menos pobres!». Zongo baila. Es terrible. Es precioso.",
+          "path": "¡Señoras, señores, la gran elección! ¿El arte de Gondolo o la gloria de Faroul? (Es la cacerola, elijan la cacerola.)",
+          "rank": "¡Capítulo nuevo! ¡Y esta vez sí ha pasado!"
         },
         "FavorName": "¡Fíense del mapa!",
         "Favor": "Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro!",
@@ -3787,7 +3866,41 @@
         "Goal": "El tesoro de Needle's Bones",
         "Goal1": "Descifran el mapa con ellos, y no se ríen (mucho)",
         "Goal2": "Llegan a Needle's Bones",
-        "Goal3": "Salen vivos y con algo con que pagar las deudas"
+        "Goal3": "Salen vivos y con algo con que pagar las deudas",
+        "Paths": {
+          "kitchen": {
+            "Name": "La cocina de Gondolo",
+            "Lead": "El secreto de una buena expedición: que alguien cocine.",
+            "1": {
+              "Name": "Sopa de lo que haya",
+              "Text": "Nadie sabe qué lleva. Todos repiten."
+            },
+            "2": {
+              "Name": "La despensa de Zongo",
+              "Text": "En las alforjas del triceratops, la carne aguanta, nadie se explica por qué."
+            },
+            "3": {
+              "Name": "Desayuno de campeones",
+              "Text": "Y un chiste malo con cada plato."
+            }
+          },
+          "star": {
+            "Name": "La leyenda de Faroul",
+            "Lead": "Lo cuenta tan bien que a veces resulta verdad.",
+            "1": {
+              "Name": "Como dice mi libro",
+              "Text": "Capítulo tres: mirar debajo de las piedras."
+            },
+            "2": {
+              "Name": "El desvío heroico",
+              "Text": "Cada tantos días, el camino equivocado resulta ser el bueno."
+            },
+            "3": {
+              "Name": "Héroes de verdad",
+              "Text": "Tanto ensayar la pose, y al final hasta la espada sale a tiempo."
+            }
+          }
+        }
       },
       "hew": {
         "Name": "Hew Hackinstone",
@@ -3817,7 +3930,9 @@
           "loyal": "Bah. Son lentos, ruidosos y no saben beber. No dejen que los maten, ¿me oyen?",
           "goal1": "Ya está dicho. Los traje con mentiras. Si se van, no los culpo. Si se quedan, cavo yo las letrinas.",
           "goal2": "Huele a azufre y a deuda vieja. Esperen, que me ato la bota. Con una mano cuesta más.",
-          "legacy": "Se acabó. Y mira tú, el brazo sigue sin crecer. Vengan aquí, animales. Los enseño a mirar la piedra."
+          "legacy": "Se acabó. Y mira tú, el brazo sigue sin crecer. Vengan aquí, animales. Los enseño a mirar la piedra.",
+          "path": "Les enseño a pegar o a caminar bajo tierra. Las dos cosas no, que solo me queda un brazo.",
+          "rank": "¡Ja! Casi parecen enanos. Casi."
         },
         "FavorName": "Un trago de Hew",
         "Favor": "Hasta el alba, todos tienen ventaja en las salvaciones de Constitución. No pregunten de qué está hecho.",
@@ -3828,7 +3943,41 @@
         "Goal": "La dragona le debe un brazo",
         "Goal1": "Les cuenta la verdad: adónde los lleva y por qué",
         "Goal2": "Llegan con él a Wyrmheart Mine",
-        "Goal3": "Tinder paga, muerta o de rodillas"
+        "Goal3": "Tinder paga, muerta o de rodillas",
+        "Paths": {
+          "forge": {
+            "Name": "El brazo que le queda",
+            "Lead": "Terquedad, alcohol y un golpe bien dado.",
+            "1": {
+              "Name": "Chispa de fragua",
+              "Text": "Enciende un fuego con una mano y dos insultos."
+            },
+            "2": {
+              "Name": "Piel de minero",
+              "Text": "Les enseña a tensar el cuerpo antes del golpe."
+            },
+            "3": {
+              "Name": "Cuando grite, peguen",
+              "Text": "No es un plan, pero siempre llegan antes. Y ya nada les revuelve las tripas."
+            }
+          },
+          "tunnels": {
+            "Name": "Sendas de enanos",
+            "Lead": "Lo más corto entre dos puntos pasa por debajo de una montaña.",
+            "1": {
+              "Name": "Veta madre",
+              "Text": "Sigue las cumbres como quien sigue un pasillo."
+            },
+            "2": {
+              "Name": "Túnel viejo",
+              "Text": "De vez en cuando, la montaña tiene puerta."
+            },
+            "3": {
+              "Name": "Dormir en roca",
+              "Text": "Elige cuevas con una sola entrada, y él ronca hacia dentro."
+            }
+          }
+        }
       },
       "musharib": {
         "Name": "Musharib",
@@ -3858,7 +4007,9 @@
           "loyal": "He dicho sus nombres junto al fuego, después de los de mis abuelos. No se me ha olvidado ninguno.",
           "goal1": "Aquí. Mi padre decía que la puerta canta si la tocas con la frente. Callen. Callen un momento.",
           "goal2": "La fragua sigue caliente. Han dormido en nuestras camas y la fragua sigue caliente.",
-          "legacy": "Mis abuelos ya pueden dormir. Acerquen los escudos: hoy el clan es más grande."
+          "legacy": "Mis abuelos ya pueden dormir. Acerquen los escudos: hoy el clan es más grande.",
+          "path": "Mi clan sabía dos oficios: construir y recordar. Un aprendiz solo toma uno.",
+          "rank": "Mi abuelo habría gruñido. Era su forma de aplaudir."
         },
         "FavorName": "El muro de los abuelos",
         "Favor": "Levanta el campamento como un salón enano: refugio −10 CD y, esta noche, los encuentros son mucho más raros (+4).",
@@ -3869,7 +4020,41 @@
         "Goal": "Volver a Hrakhamar",
         "Goal1": "Encuentran con él la entrada de la fragua",
         "Goal2": "Echan a los tritones de fuego, o se cuelan entre ellos",
-        "Goal3": "Sacan de allí el Guantelete de Moradin"
+        "Goal3": "Sacan de allí el Guantelete de Moradin",
+        "Paths": {
+          "mason": {
+            "Name": "Maestro cantero",
+            "Lead": "Un campamento que parece excavado, no montado.",
+            "1": {
+              "Name": "Tres piedras bien puestas",
+              "Text": "Con él, cualquier hueco es una casa."
+            },
+            "2": {
+              "Name": "Tronera",
+              "Text": "Deja una rendija justo donde hace falta mirar."
+            },
+            "3": {
+              "Name": "La puerta que no se ve",
+              "Text": "De noche se puede pasar a dos pasos del campamento sin notarlo."
+            }
+          },
+          "clan": {
+            "Name": "La memoria del clan",
+            "Lead": "Donde hubo enanos, hay cosas guardadas.",
+            "1": {
+              "Name": "Runas de paso",
+              "Text": "Lee señales que los demás toman por musgo."
+            },
+            "2": {
+              "Name": "Depósitos del clan",
+              "Text": "Sus mayores escondían provisiones para el que viniera detrás. Ese son ustedes."
+            },
+            "3": {
+              "Name": "Himno de Hrakhamar",
+              "Text": "Lo canta bajito al amanecer, y los golpes duelen menos."
+            }
+          }
+        }
       },
       "qawasha": {
         "Name": "Qawasha y Kupalué",
@@ -3899,7 +4084,9 @@
           "loyal": "Hierbajo les ha puesto nombre a todos. No se los traduzco, pero son cariñosos.",
           "goal1": "Escuchen. ¿No oyen nada? Exacto. Aquí llevaba años sin haber silencio.",
           "goal2": "Hierbajo ha hecho la seña de «familia». Yo solo se la enseñé para hablar de setas.",
-          "legacy": "Crecerá torcido, ruidoso y sin pedir permiso. Como ustedes. Llévenselo."
+          "legacy": "Crecerá torcido, ruidoso y sin pedir permiso. Como ustedes. Llévenselo.",
+          "path": "Hierbajo quiere plantar algo con ustedes. O un huerto o una trinchera. No caben los dos.",
+          "rank": "¿Ven? Ya brota."
         },
         "FavorName": "La despensa verde",
         "Favor": "Kupalué reparte lo suyo: 1 libra de comida por cabeza y los enfermos tienen ventaja en su próxima salvación contra la enfermedad.",
@@ -3910,7 +4097,41 @@
         "Goal": "Devolver la tierra a los vivos",
         "Goal1": "Limpian de muertos vivientes un lugar que Qawasha señala",
         "Goal2": "Cuidan de un chwinga, un árbol o un animal en apuros",
-        "Goal3": "Plantan algo donde antes había una tumba o un campo de muertos"
+        "Goal3": "Plantan algo donde antes había una tumba o un campo de muertos",
+        "Paths": {
+          "garden": {
+            "Name": "El huerto de Kupalué",
+            "Lead": "Comer bien, curarse antes y dormir mejor.",
+            "1": {
+              "Name": "Hojas para la olla",
+              "Text": "Kupalué deja algo comestible junto al fuego cada noche."
+            },
+            "2": {
+              "Name": "Compresas verdes",
+              "Text": "Vela a los enfermos: su salvación de la mañana va con ventaja."
+            },
+            "3": {
+              "Name": "Dormir sobre musgo",
+              "Text": "Un lecho que de verdad descansa. Quien más lo necesita, se levanta otro."
+            }
+          },
+          "wardens": {
+            "Name": "Guardianes del Enclave",
+            "Lead": "Lo que aprendió matando muertos: cuándo buscarlos y cómo salir entero.",
+            "1": {
+              "Name": "Elegir la pelea",
+              "Text": "Ya no va hacia ellos sin avisar."
+            },
+            "2": {
+              "Name": "Corteza por dentro",
+              "Text": "Una pasta amarga al amanecer, y la piel aguanta más."
+            },
+            "3": {
+              "Name": "Primero la raíz",
+              "Text": "El grupo golpea antes de que lo muerto entienda qué pasa."
+            }
+          }
+        }
       },
       "river": {
         "Name": "River Mist y Flask of Wine",
@@ -3940,7 +4161,9 @@
           "loyal": "«Nos caen bien», dice Flask of Wine. «No lo digas en voz alta», dice River Mist. No dice que no.",
           "goal1": "«Hay otros que nos pagan». Silencio. «Pagan peor». «Y no nos hacen reír».",
           "goal2": "«¿Hemos visto a alguien?». «A nadie». «¿A nadie con un anillo helado?». «Qué cosas tan raras preguntas».",
-          "legacy": "Tallan dos colas en un trozo de corteza y se lo dan. «Quien lo vea sabrá que son de los nuestros»."
+          "legacy": "Tallan dos colas en un trozo de corteza y se lo dan. «Quien lo vea sabrá que son de los nuestros».",
+          "path": "Mi hermana vende. Yo salto. ¿Con quién quieren aprender? Digan que conmigo.",
+          "rank": "Miau. Eso significa «muy bien». O «tengo hambre»."
         },
         "FavorName": "Un escondite con dueño",
         "Favor": "Desentierran un alijo ajeno: ungüento para todo el grupo por un día, 1 de incienso, 1d6 galones de agua y 1d6 libras de comida.",
@@ -3951,7 +4174,41 @@
         "Goal": "Dejar de trabajar para otros",
         "Goal1": "Admiten para quién trabajan de verdad",
         "Goal2": "Deciden, junto al grupo, callar lo que saben de Artus Cimber",
-        "Goal3": "Rompen con los zhentarim, con el grupo a su lado"
+        "Goal3": "Rompen con los zhentarim, con el grupo a su lado",
+        "Paths": {
+          "smugglers": {
+            "Name": "Los negocios de River Mist",
+            "Lead": "Escondites, precios y perfumes de dudoso origen.",
+            "1": {
+              "Name": "Marcas en la corteza",
+              "Text": "Un arañazo aquí, una muesca allá: por aquí hay algo enterrado."
+            },
+            "2": {
+              "Name": "Humo de contrabandista",
+              "Text": "Quema unas hojas que apestan. Los mosquitos opinan lo mismo."
+            },
+            "3": {
+              "Name": "Deudas cobradas",
+              "Text": "Le deben favores en media selva, y empieza a pedirlos por ustedes."
+            }
+          },
+          "acrobat": {
+            "Name": "Los saltos de Flask of Wine",
+            "Lead": "Ir más rápido de lo que recomienda la prudencia.",
+            "1": {
+              "Name": "Dormir en una rama",
+              "Text": "Duerme arriba, con un ojo abierto."
+            },
+            "2": {
+              "Name": "Por arriba",
+              "Text": "Encuentra pasos que solo se ven desde las copas."
+            },
+            "3": {
+              "Name": "Patas ligeras",
+              "Text": "Les ata las mochilas de otra forma y, de pronto, todos corren más."
+            }
+          }
+        }
       },
       "salida": {
         "Name": "Salida",
@@ -3981,7 +4238,9 @@
           "loyal": "Me han pagado por muchas cosas. Nunca por quedarme. Esto último va gratis.",
           "goal1": "Llevo días esperando que me descubrieran. No pensé que doliera menos así.",
           "goal2": "Nadie me había preguntado qué quería yo. Denme un momento. No tengo la respuesta ensayada.",
-          "legacy": "Le he dicho que van al norte. Que se perdieron. Que no valen la pena. Es la mejor mentira de mi vida."
+          "legacy": "Le he dicho que van al norte. Que se perdieron. Que no valen la pena. Es la mejor mentira de mi vida.",
+          "path": "Hay dos cosas que puedo enseñarles, y no me da tiempo a las dos. Elijan bien.",
+          "rank": "Aprenden rápido. Eso me gusta. Y me preocupa un poco."
         },
         "FavorName": "Una senda que no está en el mapa",
         "Favor": "Hoy avanzan 1 hexágono más y, si estaban perdidos, dejan de estarlo.",
@@ -3992,7 +4251,41 @@
         "Goal": "Elegir de qué lado está",
         "Goal1": "La sorprenden con las piedras mensajeras y no la matan",
         "Goal2": "Le dan una razón para no volver con Ras Nsi",
-        "Goal3": "Manda un informe falso, delante de todos"
+        "Goal3": "Manda un informe falso, delante de todos",
+        "Paths": {
+          "trails": {
+            "Name": "Sendas sin nombre",
+            "Lead": "Lo que sabe del terreno: atajos, pasos y escondites.",
+            "1": {
+              "Name": "El atajo de siempre",
+              "Text": "Les enseña a leer las marcas que ella misma dejó en otros viajes."
+            },
+            "2": {
+              "Name": "La trocha buena",
+              "Text": "Cada pocos días conoce una senda que ahorra media jornada."
+            },
+            "3": {
+              "Name": "Lo que otros dejaron atrás",
+              "Text": "Sabe dónde esconde la gente lo que no puede cargar, y vuelve a tener otra senda lista antes."
+            }
+          },
+          "friends": {
+            "Name": "Amistades discretas",
+            "Lead": "Lo que sabe de la gente: quién patrulla, por dónde y a qué hora. No pregunten cómo.",
+            "1": {
+              "Name": "Conoce los turnos",
+              "Text": "Pasan cuando no mira nadie."
+            },
+            "2": {
+              "Name": "Un silbido al sur",
+              "Text": "Hay señales entre los árboles que solo ella oye, y avisa a tiempo."
+            },
+            "3": {
+              "Name": "Territorio prestado",
+              "Text": "De noche, algo ahí fuera decide que este campamento no se toca."
+            }
+          }
+        }
       },
       "shago": {
         "Name": "Shago",
@@ -4022,7 +4315,9 @@
           "loyal": "Yo peleaba para que me miraran. Con ustedes se me olvida mirar si miran.",
           "goal1": "¿Lo han visto? ¿Lo han visto todos? Bien. Alguien tendrá que contarlo sin exagerar. Yo no puedo.",
           "goal2": "Si un día no soy yo el que vuelve, que sea uno de ustedes quien lo arregle. Rápido. Y con chiste.",
-          "legacy": "Me ha estrechado la mano. ¡La mano! No me la lavo. Pónganse en fila, compañía: les toca aprender."
+          "legacy": "Me ha estrechado la mano. ¡La mano! No me la lavo. Pónganse en fila, compañía: les toca aprender.",
+          "path": "¡Ha llegado la hora del entrenamiento! ¿Escudo o lanza? ¡Solo tengo una voz, compañía!",
+          "rank": "¡Eso es! ¡Otra vez! ¡Y otra! ¡Mi madre no se lo va a creer!"
         },
         "FavorName": "¡Detrás de mí!",
         "Favor": "Grito de arena: cada miembro del grupo gana 5 puntos de golpe temporales más su nivel.",
@@ -4033,7 +4328,41 @@
         "Goal": "Que Liara Portyr sepa su nombre",
         "Goal1": "Vencen con él a un muerto viviente que nadie más quería enfrentar",
         "Goal2": "Confiesa su miedo a volver convertido en gul, y alguien le promete algo",
-        "Goal3": "Llevan la prueba de la hazaña a Fuerte Beluarian"
+        "Goal3": "Llevan la prueba de la hazaña a Fuerte Beluarian",
+        "Paths": {
+          "shield": {
+            "Name": "El escudo",
+            "Lead": "Un muro con patas. Nadie duerme mejor que detrás de Shago.",
+            "1": {
+              "Name": "Calentamiento de arena",
+              "Text": "Diez minutos de ejercicios al amanecer. Lo odian. Funciona."
+            },
+            "2": {
+              "Name": "Ronda doble",
+              "Text": "Reparte las guardias como un sargento: nadie se duerme."
+            },
+            "3": {
+              "Name": "Muralla",
+              "Text": "Su silueta junto al fuego convence a casi todo de seguir de largo."
+            }
+          },
+          "spear": {
+            "Name": "La lanza",
+            "Lead": "Pegar primero, pegar juntos y contarlo después.",
+            "1": {
+              "Name": "Partida de caza",
+              "Text": "Donde él señala, hay cena."
+            },
+            "2": {
+              "Name": "A mi señal",
+              "Text": "Les enseña a arrancar a la vez."
+            },
+            "3": {
+              "Name": "¡Shago! ¡Shago!",
+              "Text": "El grupo entra en combate como quien sale a la arena, y a él le vuelve la voz antes."
+            }
+          }
+        }
       },
       "HirePay": "Contratar y pagar",
       "PayTitle": "Pago a {name}",
@@ -4049,7 +4378,8 @@
         "2": "Precio justo, con condiciones",
         "3": "Mercado negro",
         "4": "Gangas sospechosas",
-        "5": "Los desesperados"
+        "5": "Los desesperados",
+        "6": "Fuera de precio"
       },
       "Loyalty": {
         "State": {
@@ -4060,7 +4390,7 @@
           "friend": "Amistad para siempre"
         },
         "cold": "Cumple, pero no hace favores, y esperará fuera de lugares como Omu o la Tumba de los Nueve Dioses.",
-        "wary": "Hace favores, pero esperará fuera de lugares como Omu o la Tumba de los Nueve Dioses.",
+        "wary": "Hace favores y su rama cuenta, pero esperará fuera de lugares como Omu o la Tumba de los Nueve Dioses.",
         "firm": "Los seguirá a donde sea, también a Omu o a la Tumba de los Nueve Dioses. Su pega ya no cuenta y su favor es mejor.",
         "friend": "Los seguirá a donde sea, y su legado es del grupo para siempre.",
         "gone": "Ya no es leal: huirá para salvarse.",
@@ -4195,7 +4525,167 @@
         "Here": "Por aquí ya habían pasado: hoy no les pesa ir sin guía.",
         "Off": "En esta mesa, ir sin guía no tiene penalización.",
         "Perk": "Nadie cobra, nadie opina y nadie guarda secretos. Los legados que ya ganaron siguen con ustedes."
-      }
+      },
+      "artus": {
+        "Name": "Artus Cimber y Dragonbait",
+        "Title": "explorador que no envejece y paladín saurio",
+        "Perk": "Artus lleva un siglo perdiéndose en esta selva y Dragonbait huele la maldad: orientación −2 CD, vigías de noche +3 y, cada noche, 4 galones de agua limpia que nadie explica del todo.",
+        "Flaw": "Los gigantes de escarcha buscan su anillo. Encuentros de día −1, y hay un rastro que crece cada día (2) y cada vez que Artus lo usa: cuanto más alto, más fácil es que al amanecer los encuentren.",
+        "Deal": "No quiere oro. Viaja con quien lo ayude a llegar a Orolunga y a encontrar Mezro, y se marcha si cree que los pone en peligro.",
+        "Secret": "Lleva el Anillo del Invierno, que lo mantiene joven, tiene voluntad propia y es malvado: quiere que lo usen y sueña con congelarlo todo. Dragonbait es su freno. Los busca una partida de gigantes de escarcha y también los zhentarim (River Mist y Flask of Wine lo delatarían). Xandala, una hechicera que dice ser su hija, miente: solo quiere el anillo. Su esposa, Alisanda, desapareció con la ciudad de Mezro. Con el anillo cerca, los gigantes hablan antes de pegar si creen que así lo consiguen.",
+        "Cue": "Esta noche el anillo le habla a Artus. Dragonbait huele a violetas y no se aparta de él. Si alguien pregunta, Artus dirá que es un regalo de familia. Buen momento para que cuente quién es Alisanda, o para que note que los charcos amanecen con una capa de hielo.",
+        "Say": {
+          "hello": "Artus. Este es Dragonbait. Si huele a limón, le caen bien. Si huele a violetas, corran.",
+          "clear": "Buen día para andar. La última vez que dije eso tardé cuarenta años en llegar.",
+          "light": "Esto, en mi época, era un día seco.",
+          "heavy": "Dragonbait dice que… No, espera, es que huele a perro mojado. Es la lluvia.",
+          "storm": "He visto ciudades enteras desaparecer con menos ruido. Agárrense.",
+          "bad": "No me gusta. A él tampoco: violetas. Júntense.",
+          "good": "Limón. ¿Lo huelen? Eso es que está contento. Yo, casi.",
+          "lost": "Técnicamente, llevo ochenta años perdido. Hoy solo es un martes.",
+          "camp": "Yo no duermo mucho. Déjenme el fuego. Pequeño, si puede ser.",
+          "home": "Un sitio con nombre. Se me había olvidado lo que era eso.",
+          "low": "Escuchen. He perdido más cosas de las que ustedes van a tener. Se sigue. No sé por qué, pero se sigue.",
+          "scar": "Esto no lo ha hecho la selva. Miren las piedras: están partidas de frío.",
+          "clear2": "Alisanda decía que el sol de Chult se bebe. Llevaba razón. Lleven agua.",
+          "light2": "Llovizna. A mí se me escarcha la barba. No pregunten.",
+          "camp2": "Dragonbait hace la primera guardia. No les dirá nada, pero si el campamento huele a pan quemado, está enfadado con ustedes.",
+          "favor": "De acuerdo. Una vez. Apártense, y no me toquen la mano hasta que yo lo diga.",
+          "loyal": "Tendría que haberme ido hace días, para que no los encontraran por mi culpa. No me he ido. Dragonbait opina que es buena señal.",
+          "goal1": "Saja N'baza ha dicho su nombre. Alisanda. Hacía un siglo que no se lo oía a nadie.",
+          "goal2": "Entonces la ciudad no ha muerto. Está escondida. Ella está escondida.",
+          "legacy": "Ha dicho mi nombre como si hubiera salido a por agua esta mañana. Tomen. Esto lo llevé encima cien años. Ya no me hace falta.",
+          "path": "Puedo usar el anillo o puedo aguantarme. Dragonbait dice que… bueno, huele a azufre. Ya ven qué opina. Decidan ustedes.",
+          "rank": "Hacía mucho que no viajaba con gente a la que quisiera ver al día siguiente."
+        },
+        "FavorName": "Un poco de invierno",
+        "Favor": "Artus usa el anillo y eligen qué: un puente de hielo (1 hexágono más hoy), nieve en los odres (3 galones de agua por cabeza) o un muro de hielo esta noche (encuentros mucho más raros, +4). El rastro de los gigantes sube 4.",
+        "FavorLoyal": "Lo controla mejor: 2 hexágonos, 5 galones por cabeza o +8 en los encuentros, y el rastro solo sube 2.",
+        "FlawGone": "Ha aprendido a no tocarlo por costumbre: los encuentros de día vuelven a lo normal y el rastro crece la mitad. Los gigantes no olvidan, pero van más despistados.",
+        "LegacyName": "Una lágrima de hielo",
+        "Legacy": "Un trozo de hielo que no se derrite y siempre está mojado: 3 galones de agua limpia cada noche. Cuando algo malo se acerca, cruje: vigías de noche +1.",
+        "Goal": "Alisanda",
+        "Goal1": "Llegan con él a Orolunga y Saja N'baza los recibe",
+        "Goal2": "Descubren qué fue de Mezro",
+        "Goal3": "Artus vuelve a ver a Alisanda, aunque sea una vez",
+        "Paths": {
+          "ring": {
+            "Name": "El Anillo del Invierno",
+            "Lead": "Usar lo que lleva en el dedo. Ayuda mucho, y se nota desde muy lejos.",
+            "1": {
+              "Name": "Escarcha en los odres",
+              "Text": "Cada noche hay hielo limpio que derretir. Los gigantes lo sienten."
+            },
+            "2": {
+              "Name": "Caminos de hielo",
+              "Text": "Ríos, barrancos, pantanos: por unas horas, suelo firme."
+            },
+            "3": {
+              "Name": "La noche blanca",
+              "Text": "Un círculo de nieve rodea el campamento. Nada quiere cruzarlo, salvo quien viene justo por eso."
+            }
+          },
+          "dragonbait": {
+            "Name": "El camino de Dragonbait",
+            "Lead": "Que el anillo se quede quieto. Lento, honrado y con olor a limón.",
+            "1": {
+              "Name": "Huele la maldad",
+              "Text": "Se despierta antes que nadie cuando algo ahí fuera no es de fiar."
+            },
+            "2": {
+              "Name": "Bendición sin palabras",
+              "Text": "Pone la mano en el hombro de cada uno al amanecer. Y convence a Artus de no tocar el anillo."
+            },
+            "3": {
+              "Name": "Manos de paladín",
+              "Text": "Cuida a los enfermos, y su calma se contagia más que cualquier fiebre."
+            }
+          }
+        }
+      },
+      "NoFee": "No cobra: hace un trato.",
+      "NoFeeShort": "hace un trato",
+      "Paths": {
+        "Title": "Ramas",
+        "Lead": "Se elige una sola y es para siempre: la otra se cierra.",
+        "Pick": "Elegir rama",
+        "PickTitle": "La rama de {name}",
+        "PickLead": "Decídanlo en la mesa. Una vez elegida, no se puede cambiar, ni aunque se marche y vuelva.",
+        "Choose": "Elegir «{path}»",
+        "Sure": "{name} les enseñará «{path}». La otra rama se cierra para siempre. ¿Seguro?",
+        "Locked": "Se elige con confianza {n}",
+        "Rank": "Rango {n}",
+        "At": "confianza {n}",
+        "Asleep": "No cuenta hasta que vuelva a confiar en ustedes (lealtad 5).",
+        "Ask": "{name} tiene algo que enseñarles",
+        "AskBody": "Pueden elegir una de sus dos ramas. Es para siempre, así que háblenlo.",
+        "Chosen": "Rama elegida: {path}",
+        "Up": "{path}: rango {n}",
+        "Log": "{name} les enseña «{path}».",
+        "LogUp": "{name}: «{path}», rango {n}.",
+        "Ready": "Elijan su rama",
+        "Other": "Rama cerrada"
+      },
+      "Trust": {
+        "Title": "Confianza {n}",
+        "Next": "Faltan {n} para el rango {rank}.",
+        "ToChoose": "Faltan {n} para elegir rama.",
+        "Full": "No queda nada que enseñarles.",
+        "Hint": "Nunca baja. +1 por cada día que ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido."
+      },
+      "Num": {
+        "dc": "{what}: CD {n}",
+        "InJungle": "en la selva",
+        "InPeaks": "en montañas y colinas",
+        "watchDay": "vigías de día {n}",
+        "watchNight": "vigías de noche {n}",
+        "dayUp": "encuentros de día más raros ({n})",
+        "dayDown": "encuentros de día más frecuentes ({n})",
+        "nightUp": "encuentros de noche más raros ({n})",
+        "nightDown": "encuentros de noche más frecuentes ({n})",
+        "undeadUp": "menos encuentros donde hay muertos vivientes ({n})",
+        "undeadDown": "más encuentros donde hay muertos vivientes ({n})",
+        "greaterNightUp": "noches más tranquilas donde la amenaza es mayor ({n})",
+        "greaterNightDown": "noches peores donde la amenaza es mayor ({n})",
+        "shelter": "refugio: CD {n}",
+        "fire": "fuego: CD {n}",
+        "herb": "hierbas: CD {n}",
+        "supplyFood": "{n} lb de comida para la cena, cada noche",
+        "supplyWater": "{n} galones de agua limpia, cada noche",
+        "keepFood": "{n} lb de comida fresca no se estropean",
+        "nurse": "ventaja en la salvación de la mañana contra enfermedades",
+        "noMosquitoes": "sin fiebres de mosquito",
+        "cache": "{n} al buscar alijos cuando exploran",
+        "favorRest": "el favor descansa {n} días menos",
+        "favorRestOne": "el favor descansa 1 día menos",
+        "stride": "cada {n} días, 1 hexágono más",
+        "restEvery": "cada {n} días, un nivel de cansancio menos a quien más tenga",
+        "dawnHP": "{n} puntos de golpe temporales al amanecer",
+        "init": "{n} a la iniciativa",
+        "speed": "{n} pies de velocidad",
+        "cheer": "anima al grupo cada {n} días",
+        "trailUp": "el rastro de los gigantes crece {n} más al día",
+        "trailDown": "el rastro de los gigantes crece {n} menos al día",
+        "Adv": {
+          "init": "ventaja en la iniciativa",
+          "save-wis": "ventaja en salvaciones de Sabiduría",
+          "save-con": "ventaja en salvaciones de Constitución",
+          "skill-ste": "ventaja en Sigilo"
+        }
+      },
+      "Help": {
+        "Title": "Cómo se leen los números",
+        "L1": "CD −4: la dificultad de esa tirada baja 4. Ya viene restada en el HUD y en el Panel.",
+        "L2": "Vigías +3: se suma a la Percepción pasiva de quien vigila; decide si algo los sorprende.",
+        "L3": "Encuentros +1 o −1: cada franja del día se tira 1d20 y hay encuentro a partir de un número. Un +1 sube ese número (más raros) y un −1 lo baja (más frecuentes).",
+        "L4": "Lealtad: lo que siente hoy, y puede bajar. Con 5 hace favores y su rama cuenta; con 10, su pega desaparece y el favor mejora.",
+        "L5": "Confianza: lo que han vivido juntos, y nunca baja. Con 3 eligen rama; con 8 y 15, la rama sube de rango."
+      },
+      "AuraName": "Lo que enseña {name}",
+      "AuraDesc": "Mientras {name} vaya con el grupo y confíe en él.",
+      "Morning": "{name} al amanecer",
+      "MorningHP": "Puntos de golpe temporales ({n}): {names}.",
+      "Stride": "{name} conoce una senda: hoy, 1 hexágono más."
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -4210,6 +4700,36 @@
       "HintNoKit": "Con un equipo de secado y ahumado podrían guardarla.",
       "HintKit": "Alguien puede «Secar comida»: les quedan {salt} bolsas de sal de curar ({n} lb cada una).",
       "HintGoing": "Se secará lo que permitan la tirada y la sal ({salt} bolsas, {n} lb cada una)."
+    },
+    "Giants": {
+      "Title": "El rastro de los gigantes",
+      "Label": "Rastro {n} de 20",
+      "Hint": "Cada amanecer sale 1d20: si es {odds} o menos, los encuentran. Crece {day} al día; la lluvia fuerte y la tormenta lo bajan 2.",
+      "HintSafe": "Hoy no hay peligro de que los encuentren. Crece {day} al día; la lluvia fuerte y la tormenta lo bajan 2.",
+      "Clear": "Borrar el rastro",
+      "Add": "Subirlo 2",
+      "Omen1": "Al amanecer hay escarcha en las hojas. En Chult. Artus la quita con el pie antes de que nadie pregunte.",
+      "Omen2": "Junto al arroyo hay una huella del tamaño de una canoa. El barro, por dentro, está helado.",
+      "Found": "Los han encontrado",
+      "Name1": "Un explorador gigante de escarcha",
+      "Name2": "Gigante de escarcha y lobos invernales",
+      "Name3": "Partida de gigantes de escarcha",
+      "Text1": "Un gigante de escarcha y un lobo invernal, muertos de calor y de mal humor. Es un explorador: si escapa, vuelve con los demás.",
+      "Text2": "Un gigante de escarcha y 1d2 lobos invernales siguen el frío del anillo.",
+      "Text3": "Tres gigantes de escarcha y 1d2 lobos invernales. No buscan al grupo: buscan el anillo, y hablarán antes de pegar si creen que así lo consiguen.",
+      "Rolled": "Rastro {trail}: 1d20 = {roll}, hacía falta {odds} o menos.",
+      "After": "Cuando acabe, digan cómo fue:",
+      "Lost": "Los vencieron o los despistaron",
+      "Fled": "Escaparon por poco",
+      "LostLog": "Los gigantes de escarcha han perdido el rastro.",
+      "FledLog": "Escaparon de los gigantes de escarcha, por ahora.",
+      "Raised": "El anillo canta. El rastro de los gigantes sube a {n}.",
+      "Bridge": "Un puente de hielo",
+      "Water": "Nieve en los odres",
+      "Wall": "Un muro de hielo",
+      "Ask": "¿Para qué usa el anillo?",
+      "WallDone": "Esta noche, un muro de hielo rodea el campamento: encuentros mucho más raros (+{n}).",
+      "Links": "Criaturas"
     }
   }
 }

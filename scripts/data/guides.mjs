@@ -14,7 +14,15 @@
  *
  * `favor`: `{ rest, when }`: cada cuántos días lo hace y en qué momento (guide-favors.mjs). `likes`/`dislikes`: lo que mueve
  * su lealtad al amanecer (DAY_SIGNS en guide-bond.mjs). `places`: lugares del mapa donde se cumple cada paso de su meta.
- * `cue`: cada cuántos días recuerda al DJ lo que trama.
+ * `cue`: cada cuántos días recuerda al DJ lo que trama. `noPay`: no trabaja por oro, solo por un trato.
+ *
+ * `paths`: sus dos ramas. El grupo elige una, para siempre; cada una tiene tres rangos (con confianza 3, 8 y 15) que se
+ * suman. Usan los campos de arriba y estos: `supplyFood`/`supplyWater`: lo que añade cada noche; `keepFood`: libras frescas
+ * que no se estropean; `nurse`: ventaja en la salvación de la mañana contra enfermedades; `noMosquitoes`; `cache`: al buscar
+ * alijos; `favorRest`: días menos de descanso del favor (negativo); `stride`: cada cuántos días, 1 hexágono más; `restEvery`:
+ * cada cuántos días quita un nivel de cansancio; `dawnHP`: puntos de golpe temporales al amanecer; `init`, `speed` y `adv`
+ * (tiradas de roll-modes.mjs): en un efecto que lleva cada miembro del grupo (guide-paths.mjs); `trail`: lo que cambia el
+ * rastro de los gigantes de escarcha cada día (giants.mjs).
  */
 const JUNGLE = ["jungle", "deepJungle", "coastalJungle"];
 export const PEAKS = Object.freeze(["mountain", "hill"]);
@@ -24,57 +32,104 @@ export const GUIDES = Object.freeze({
     tier: 1, icon: "fa-solid fa-map-location-dot", match: /\bsalida\b/i, sur: 5, fee: 10, advance: [30, 300], cue: { every: 5 },
     dc: [{ kinds: ["nav"], value: -4, zones: JUNGLE }], flaw: { greaterNight: -1 },
     favor: { rest: 3, when: "travel" }, likes: ["arrived", "rushed"], dislikes: ["lost", "idle"],
-    legacy: { dc: [{ kinds: ["nav"], value: -1 }], night: 1 }, places: []
+    legacy: { dc: [{ kinds: ["nav"], value: -1 }], night: 1 }, places: [],
+    paths: {
+      trails: [{ dc: [{ kinds: ["nav"], value: -1 }] }, { stride: 4 }, { cache: 2, favorRest: -1 }],
+      friends: [{ day: 1 }, { watchDay: 2, greaterNight: 1 }, { night: 1, watchNight: 2 }]
+    }
   },
   qawasha: {
     tier: 1, icon: "fa-solid fa-leaf", match: /qawasha|kupalu/i, sur: 5, fee: 8, advance: [30, 240], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -4 }], herb: -2, flaw: { undead: -2 },
     favor: { rest: 4, when: "any" }, likes: ["foraged", "steady"], dislikes: ["rushed", "spent"],
-    legacy: { dc: [{ kinds: ["forage"], value: -2 }], herb: -1 }, places: []
+    legacy: { dc: [{ kinds: ["forage"], value: -2 }], herb: -1 }, places: [],
+    paths: {
+      garden: [{ supplyFood: 4 }, { nurse: 1 }, { restEvery: 3 }],
+      wardens: [{ undead: 1 }, { dawnHP: 5 }, { undead: 1, init: 2 }]
+    }
   },
   shago: {
     tier: 1, icon: "fa-solid fa-shield-halved", match: /\bshago\b/i, sur: 7, fee: 7, advance: [30, 210], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -2 }], watchDay: 2, watchNight: 3, flaw: { undead: -1 },
     favor: { rest: 3, when: "any" }, likes: ["fought", "tales"], dislikes: ["dodged", "death"],
-    legacy: { watchDay: 1, watchNight: 2 }, places: [null, null, /beluarian/i]
+    legacy: { watchDay: 1, watchNight: 2 }, places: [null, null, /beluarian/i],
+    paths: {
+      shield: [{ dawnHP: 5 }, { watchNight: 2 }, { dawnHP: 5, night: 1 }],
+      spear: [{ dc: [{ kinds: ["hunt"], value: -2 }] }, { init: 2 }, { adv: ["init"], favorRest: -1 }]
+    }
   },
   eku: {
     tier: 1, icon: "fa-solid fa-feather-pointed", match: /\beku\b/i, sur: 6, fee: 6, advance: [30, 180], cue: { every: 6 },
     dc: [{ kinds: ["water"], value: -4 }, { kinds: ["nav"], value: -2 }], flaw: { dc: [{ kinds: ["hunt"], value: 2 }] },
     favor: { rest: 5, when: "any" }, likes: ["cared", "omen"], dislikes: ["hunted", "death"],
-    legacy: { dc: [{ kinds: ["water"], value: -3 }] }, places: [null, /mbala/i]
+    legacy: { dc: [{ kinds: ["water"], value: -3 }] }, places: [null, /mbala/i],
+    paths: {
+      springs: [{ supplyWater: 3 }, { restEvery: 4 }, { nurse: 1, noMosquitoes: 1 }],
+      feathers: [{ dc: [{ kinds: ["nav"], value: -1 }] }, { night: 1 }, { day: 1, adv: ["save:wis"] }]
+    }
   },
   azaka: {
     tier: 2, icon: "fa-solid fa-paw", match: /azaka/i, sur: 5, fee: 8, advance: [30, 150], cue: { every: 7 },
     dc: [{ kinds: ["hunt"], value: -2 }], watchNight: 5, flaw: { dc: [{ kinds: ["nav"], value: 2, zones: PEAKS }] },
     favor: { rest: 3, when: "encounter" }, likes: ["hunted", "home"], dislikes: ["soaked", "rushed"],
-    legacy: { dc: [{ kinds: ["hunt"], value: -2 }], watchNight: 1 }, places: [/firefinger|dedo de fuego/i]
+    legacy: { dc: [{ kinds: ["hunt"], value: -2 }], watchNight: 1 }, places: [/firefinger|dedo de fuego/i],
+    paths: {
+      huntress: [{ dc: [{ kinds: ["hunt"], value: -2 }] }, { supplyFood: 5 }, { adv: ["init"] }],
+      shadow: [{ watchDay: 2 }, { day: 1 }, { night: 1, adv: ["skill:ste"] }]
+    }
   },
   river: {
     tier: 3, icon: "fa-solid fa-cat", match: /river mist|flask of wine|niebla de r[ií]o|bruma del r[ií]o|frasco de vino/i, sur: 6, fee: 5, advance: [10, 50], cue: { every: 6 },
     dc: [{ kinds: ["hunt"], value: -3 }], watchDay: 3, flaw: {},
     favor: { rest: 5, when: "any" }, likes: ["hunted", "cache"], dislikes: ["soaked", "hunger"],
-    legacy: { dc: [{ kinds: ["hunt"], value: -1 }], day: 1 }, places: []
+    legacy: { dc: [{ kinds: ["hunt"], value: -1 }], day: 1 }, places: [],
+    paths: {
+      smugglers: [{ cache: 1 }, { noMosquitoes: 1 }, { favorRest: -2 }],
+      acrobat: [{ watchNight: 2 }, { stride: 4 }, { speed: 5, init: 1 }]
+    }
   },
   musharib: {
     tier: 4, icon: "fa-solid fa-bone", match: /musharib/i, sur: 5, fee: 4, advance: [20, 80], cue: { every: 6 },
     dc: [{ kinds: ["nav"], value: -2, zones: JUNGLE }], day: 1, flaw: { fire: 2 },
     favor: { rest: 4, when: "camp" }, likes: ["built", "home"], dislikes: ["lost", "noRest"],
-    legacy: { shelter: -3, fire: -2 }, places: [/hrakhamar/i]
+    legacy: { shelter: -3, fire: -2 }, places: [/hrakhamar/i],
+    paths: {
+      mason: [{ shelter: -2, fire: -2 }, { watchNight: 2 }, { night: 2 }],
+      clan: [{ dc: [{ kinds: ["explore"], value: -2 }] }, { cache: 2 }, { dawnHP: 8 }]
+    }
   },
   hew: {
     tier: 4, icon: "fa-solid fa-hammer", match: /hackinstone|\bhew\b/i, sur: 4, fee: 3, advance: [20, 60], cue: { every: 4 },
     dc: [{ kinds: ["nav"], value: -4, zones: PEAKS }], shelter: -3, flaw: { night: -1 },
     favor: { rest: 4, when: "any" }, likes: ["fought", "built"], dislikes: ["dodged", "thirst"],
-    legacy: { dc: [{ kinds: ["nav"], value: -2, zones: PEAKS }], shelter: -2 }, places: [null, /wyrmheart/i]
+    legacy: { dc: [{ kinds: ["nav"], value: -2, zones: PEAKS }], shelter: -2 }, places: [null, /wyrmheart/i],
+    paths: {
+      forge: [{ fire: -3 }, { dawnHP: 6 }, { init: 2, adv: ["save:con"] }],
+      tunnels: [{ dc: [{ kinds: ["nav"], value: -2, zones: PEAKS }] }, { stride: 4 }, { night: 2 }]
+    }
   },
   faroul: {
     tier: 5, icon: "fa-solid fa-guitar", match: /faroul|gondolo/i, sur: 5, fee: 2, advance: [10, 20], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -1 }], cheer: 3, flaw: { dc: [{ kinds: ["nav"], value: 2 }] },
     favor: { rest: 2, when: "travel" }, likes: ["tales", "cook"], dislikes: ["rushed", "hunger"],
-    legacy: { dc: [{ kinds: ["explore"], value: -3 }] }, places: [null, /needle|huesos de aguja/i]
+    legacy: { dc: [{ kinds: ["explore"], value: -3 }] }, places: [null, /needle|huesos de aguja/i],
+    paths: {
+      kitchen: [{ supplyFood: 3 }, { keepFood: 10 }, { cheer: 2, dawnHP: 5 }],
+      star: [{ dc: [{ kinds: ["explore"], value: -2 }] }, { stride: 5 }, { cache: 2, init: 1 }]
+    }
+  },
+  // Artus lleva el Anillo del Invierno: no cuesta oro, cuesta gigantes de escarcha (giants.mjs).
+  artus: {
+    tier: 6, icon: "fa-solid fa-snowflake", match: /artus|dragonbait/i, sur: 6, fee: 0, advance: [0, 0], noPay: true, cue: { every: 5 },
+    dc: [{ kinds: ["nav"], value: -2 }], watchNight: 3, supplyWater: 4, flaw: { day: -1 },
+    favor: { rest: 4, when: "any" }, likes: ["arrived", "cared"], dislikes: ["idle", "death"],
+    legacy: { supplyWater: 3, watchNight: 1 }, places: [/orolunga/i, /mezro/i],
+    paths: {
+      ring: [{ supplyWater: 4, trail: 1 }, { stride: 3 }, { night: 2, favorRest: -1 }],
+      dragonbait: [{ watchNight: 2, undead: 1 }, { dawnHP: 6, trail: -1 }, { nurse: 1, adv: ["save:wis"] }]
+    }
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
 /** Momentos en los que habla. */
-export const SAY = Object.freeze(["hello", "clear", "light", "heavy", "storm", "bad", "good", "lost", "camp", "home", "low", "scar", "clear2", "light2", "camp2", "favor", "loyal", "goal1", "goal2", "legacy"]);
+export const SAY = Object.freeze(["hello", "clear", "light", "heavy", "storm", "bad", "good", "lost", "camp", "home", "low", "scar", "clear2", "light2", "camp2", "favor", "loyal", "path", "rank", "goal1", "goal2", "legacy"]);

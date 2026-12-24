@@ -20,6 +20,7 @@ import { currentZone } from "./zones.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { hgLog } from "./hg-bridge.mjs";
 import { campHas } from "./named-camps.mjs";
+import { guideNumber } from "./guides.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
 
 /** Todas las enfermedades de Chult (las 3 del libro y las de la selva), todas por fases (`staged`). */
@@ -262,7 +263,8 @@ export function nurseDC(rules = getRules(), list = members()) {
 /** Al amanecer: si alguien cuidó a los enfermos con éxito anoche, sus salvaciones de esta mañana van con ventaja. */
 export async function markNursed(state = getState(), list = members()) {
   // Con Heridas Graves no hay tirada de grupo («hg»): cada enfermo se trata en la clínica.
-  const ok = Object.values(state?.camp?.results ?? {}).some(r => r?.key === "nurse" && r.success && !r.hg);
+  // O si los vela el guía (su rama).
+  const ok = Object.values(state?.camp?.results ?? {}).some(r => r?.key === "nurse" && r.success && !r.hg) || guideNumber("nurse") > 0;
   for (const a of list) {
     if (ok && diseasesOf(a).length) await a.setFlag?.(MODULE_ID, "nursed", true);
     else if (a.getFlag?.(MODULE_ID, "nursed")) await a.unsetFlag?.(MODULE_ID, "nursed");
@@ -544,7 +546,7 @@ async function dawnDiseases(s = getState()) {
   // Con libélulas, en ninguno.
   let mods = {};
   try { mods = weatherMods(s.weather ?? {}, getRules()); } catch { mods = {}; }
-  saves.push(...dawnMosquitoes(unprotected, terrainNow(), { anywhere: !!mods.malariaAnywhere, none: !!mods.noMosquitoes || campHas("noMosquitoes") }));
+  saves.push(...dawnMosquitoes(unprotected, terrainNow(), { anywhere: !!mods.malariaAnywhere, none: !!mods.noMosquitoes || campHas("noMosquitoes") || guideNumber("noMosquitoes") > 0 }));
   // Quien ya está enfermo repite su salvación al final del descanso largo (sin descanso, no hay salvación).
   if (canLongRest(s)) for (const actor of members()) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
   if (saves.length) await requestSaves(saves);

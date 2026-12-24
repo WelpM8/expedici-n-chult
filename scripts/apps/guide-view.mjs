@@ -4,9 +4,10 @@
  */
 import { loc } from "../constants.mjs";
 import { GUIDES, GUIDE_KEYS } from "../data/guides.mjs";
-import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, bondOf, bondsOn, isLoyal, legacyKeys, loyaltyMax, loyaltyState } from "../guide-bond.mjs";
+import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, PATH_AT, bondOf, bondsOn, canChoosePath, isLoyal, legacyKeys, loyaltyMax, loyaltyState } from "../guide-bond.mjs";
 import { favorRest, favorState } from "../guide-favors.mjs";
-import { askPayment, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText } from "../guides.mjs";
+import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
+import { askPayment, choosePath, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf } from "../guides.mjs";
 import { getDay } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpIconBtn } from "../ui.mjs";
 
@@ -41,7 +42,49 @@ export function traitsHTML(key, { loyal = false, gm = false, favor = true } = {}
     + (on ? `<p class="xg-tastes">${likes(def.likes, "Likes")} ${likes(def.dislikes, "Dislikes")}</p>` : "");
 }
 
-const priceText = (key) => { const x = guidePrice(key); return loc("Guides.Fee", { gp: x.fee, days: x.days, total: x.gp }); };
+/* -------------------------------------------- */
+/*  Ramas                                       */
+/* -------------------------------------------- */
+
+/** Una rama con sus tres rangos: qué enseña cada uno y, debajo, lo que hace en números. `rank`: los que ya cuentan. */
+function pathHTML(key, path, { rank = 0, chosen = false, closed = false, asleep = false } = {}) {
+  const at = `Paths.${path}`;
+  const ranks = GUIDES[key].paths[path].map((def, i) => {
+    const n = i + 1, on = chosen && n <= rank;
+    // Lo que cuesta (el rastro de los gigantes) va en ámbar.
+    const cost = def.trail > 0 ? numbersOf({ trail: def.trail })[0] : null;
+    return `<li class="${on ? "is-on" : chosen && n === rank + 1 ? "is-next" : ""}"><span class="xg-rank" aria-hidden="true">${on ? `<i class="fa-solid fa-check" inert></i>` : n}</span><div><strong>${esc(G(key, `${at}.${n}.Name`))}</strong>${on ? "" : ` <small>${esc(loc("Guides.Paths.At", { n: PATH_AT[i] }))}</small>`}`
+      + `<p>${esc(G(key, `${at}.${n}.Text`))}</p><p class="xg-nums">${numbersOf(def).map(t => `<span${t === cost ? ` class="is-cost"` : ""}>${esc(t)}</span>`).join("")}</p></div></li>`;
+  }).join("");
+  return `<section class="xg-path${chosen ? " is-chosen" : ""}${closed ? " is-closed" : ""}"><h5>${chosen ? "" : `<i class="fa-solid ${closed ? "fa-lock" : "fa-code-branch"}" inert></i> `}<strong>${esc(G(key, `${at}.Name`))}</strong>${closed ? ` ${esc(loc("Guides.Paths.Other"))}` : ""}</h5>${p(G(key, `${at}.Lead`))}`
+    + (asleep ? `<p class="is-owed">${esc(loc("Guides.Paths.Asleep"))}</p>` : "") + (closed ? "" : `<ol>${ranks}</ol>`) + `</section>`;
+}
+
+/** Las dos ramas: para elegir o, con una elegida, la suya con lo que ya cuenta y la otra cerrada. */
+export function pathsHTML(key, b = bondOf(key)) {
+  if (!bondsOn()) return "";
+  const all = Object.keys(GUIDES[key].paths), list = b.path ? [b.path, ...all.filter(x => x !== b.path)] : all;
+  return `<div class="xg-paths"><h5>${esc(loc("Guides.Paths.Title"))}. ${esc(loc(b.path ? "Guides.Paths.Chosen" : "Guides.Paths.Lead", { path: b.path ? G(key, `Paths.${b.path}.Name`) : "" }))}</h5>`
+    + `<div class="xg-paths-grid${b.path ? " has-choice" : ""}">${list.map(x => pathHTML(key, x, { rank: b.rank, chosen: x === b.path, closed: !!b.path && x !== b.path, asleep: x === b.path && b.loyalty < FAVOR_AT })).join("")}</div></div>`;
+}
+
+/** El DJ elige la rama que decidió el grupo: ve las dos, marca una y lo confirma. */
+export async function askPath() {
+  const g = currentGuide();
+  if (!g || !canChoosePath(g)) return null;
+  const name = guideName(g.key), title = (x) => G(g.key, `Paths.${x}.Name`);
+  const path = await expDialog("wait", { title: loc("Guides.Paths.PickTitle", { name }), icon: "fa-solid fa-code-branch", width: 760, lead: loc("Guides.Paths.PickLead"), classes: ["exp-guide-dialog"],
+    content: `<div class="xg-card">${pathsHTML(g.key, g)}</div>`,
+    buttons: Object.keys(GUIDES[g.key].paths).map(x => ({ action: x, label: loc("Guides.Paths.Choose", { path: title(x) }), icon: "fa-solid fa-code-branch" })) });
+  if (!GUIDES[g.key].paths[path]) return null;
+  const sure = await expDialog("confirm", { title: title(path), icon: "fa-solid fa-triangle-exclamation", lead: loc("Guides.Paths.Sure", { name, path: title(path) }) });
+  return sure === true ? choosePath(path) : null;
+}
+
+/** Cómo se leen los números de las fichas. */
+const helpHTML = () => `<details class="xg-help"><summary><i class="fa-solid fa-circle-question" inert></i> ${esc(loc("Guides.Help.Title"))}</summary><ul>${[1, 2, 3, ...(bondsOn() ? [4, 5] : [])].map(n => `<li>${esc(loc(`Guides.Help.L${n}`))}</li>`).join("")}</ul></details>`;
+
+const priceText = (key) => { if (GUIDES[key].noPay) return loc("Guides.NoFee"); const x = guidePrice(key); return loc("Guides.Fee", { gp: x.fee, days: x.days, total: x.gp }); };
 
 /* -------------------------------------------- */
 /*  Elegir                                      */
@@ -53,7 +96,7 @@ function dossierHTML(key, shown) {
   return `<article class="xg-dossier" data-guide="${key}"${shown ? "" : " hidden"}><header>${guideFace(key, { size: "big" })}<div><h4>${esc(guideName(key))}</h4><p>${esc(G(key, "Title"))}</p><p class="xg-price">${esc(priceText(key))}</p></div></header>`
     + `<blockquote class="exp-read">${esc(G(key, "Say.hello"))}</blockquote>`
     + (on && b.known ? `<p class="xg-known"><i class="fa-solid fa-handshake-angle" inert></i> ${esc(loc("Guides.KnownFrom", { n: b.loyalty }))}</p>` : "")
-    + traitsHTML(key, { loyal: isLoyal(b), gm: true }) + row("deal", "fa-handshake", label("Deal"), p(G(key, "Deal")))
+    + traitsHTML(key, { loyal: isLoyal(b), gm: true }) + row("deal", "fa-handshake", label("Deal"), p(G(key, "Deal"))) + pathsHTML(key, b) + helpHTML()
     + `<details><summary><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</summary>${p(G(key, "Secret"))}`
     + (on ? `<p><strong>${esc(label("Goal"))}: ${esc(G(key, "Goal"))}.</strong></p><ol>${[1, 2, 3].map(n => `<li>${esc(G(key, `Goal${n}`))}</li>`).join("")}</ol><p><strong>${esc(label("Legacy"))}: ${esc(G(key, "LegacyName"))}.</strong> ${esc(G(key, "Legacy"))}</p>` : "")
     + `</details></article>`;
@@ -72,8 +115,8 @@ function aloneHTML(shown) {
 /** Cuadro para elegir guía, por precio. Luego, si se paga por adelantado, el pago. */
 export async function chooseGuide() {
   const hired = currentGuide()?.key ?? null, now = hired ?? NONE;
-  const item = (k) => `<label class="xg-item"><input type="radio" name="guide" value="${k}"${k === now ? " checked" : ""}>${guideFace(k)}<span><strong>${esc(guideName(k))}</strong><small>${esc(loc("Guides.PerDay", { gp: guidePrice(k).fee }))}</small></span></label>`;
-  const list = [1, 2, 3, 4, 5].map(t => `<h4>${esc(loc(`Guides.Tier.${t}`))}</h4>${GUIDE_KEYS.filter(k => GUIDES[k].tier === t).map(item).join("")}`).join("");
+  const item = (k) => `<label class="xg-item"><input type="radio" name="guide" value="${k}"${k === now ? " checked" : ""}>${guideFace(k)}<span><strong>${esc(guideName(k))}</strong><small>${esc(GUIDES[k].noPay ? loc("Guides.NoFeeShort") : loc("Guides.PerDay", { gp: guidePrice(k).fee }))}</small></span></label>`;
+  const list = [1, 2, 3, 4, 5, 6].map(t => `<h4>${esc(loc(`Guides.Tier.${t}`))}</h4>${GUIDE_KEYS.filter(k => GUIDES[k].tier === t).map(item).join("")}`).join("");
   const alone = `<label class="xg-item"><input type="radio" name="guide" value="${NONE}"${now === NONE ? " checked" : ""}><span class="xg-face"><span><i class="fa-solid fa-person-walking-luggage" inert></i></span></span><span><strong>${esc(loc("Guides.Without.Title"))}</strong><small>${esc(loc("Guides.Without.Free"))}</small></span></label>`;
   const pick = (terms) => (ev, button) => ({ key: button.form.elements.guide.value, terms });
   const answer = await expDialog("wait", {
@@ -81,8 +124,8 @@ export async function chooseGuide() {
     content: `<div class="xg-choose"><div class="xg-list" role="radiogroup" aria-label="${esc(loc("Guides.Choose"))}">${alone}${list}</div><div class="xg-detail">${aloneHTML(now === NONE)}${GUIDE_KEYS.map(k => dossierHTML(k, k === now)).join("")}</div></div>`,
     render: (_ev, dialog) => {
       const root = dialog?.element ?? dialog, box = root?.querySelector?.(".xg-detail");
-      // Con «Sin guía» solo vale ese botón, y con un guía, los de contratar.
-      const match = (key) => { for (const b of root?.querySelectorAll?.("button[data-action]") ?? []) if (["advance", "daily", "deal", "alone"].includes(b.dataset.action)) b.hidden = (b.dataset.action === "alone") !== (key === NONE); };
+      // Con «Sin guía» solo vale ese botón; con un guía, los de contratar, y con Artus, solo el trato.
+      const match = (key) => { for (const b of root?.querySelectorAll?.("button[data-action]") ?? []) if (["advance", "daily", "deal", "alone"].includes(b.dataset.action)) b.hidden = (b.dataset.action === "alone") !== (key === NONE) || (!!GUIDES[key]?.noPay && b.dataset.action !== "deal"); };
       match(now);
       for (const radio of root?.querySelectorAll?.(".xg-list input") ?? []) radio.addEventListener("change", () => {
         for (const d of box.querySelectorAll(".xg-dossier")) d.hidden = d.dataset.guide !== radio.value;
@@ -100,7 +143,7 @@ export async function chooseGuide() {
   if (!answer?.key) return null;
   // Enter con «Sin guía» marcado cae en el botón por defecto: vale lo marcado.
   if (answer.key === NONE) { if (hired) await dismissGuide(); return null; }
-  if (answer.terms !== "advance") return hireGuide(answer.key, answer.terms);
+  if (answer.terms !== "advance" || GUIDES[answer.key].noPay) return hireGuide(answer.key, answer.terms);
   const deal = await askPayment({ key: answer.key, ...guidePrice(answer.key), label: loc("Guides.HirePay"), lead: loc("Guides.PayLeadHire", { name: guideName(answer.key) }) });
   return deal ? hireGuide(answer.key, "advance", deal) : null;
 }
@@ -116,13 +159,13 @@ export const legaciesHTML = () => { const k = legacyKeys(); return k.length ? `<
 export function sheetHTML(g = currentGuide()) {
   if (!g) return "";
   const legacies = legaciesHTML();
-  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div></header>${traitsHTML(g.key, { loyal: g.loyal })}`
+  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div></header>${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g)}${helpHTML()}`
     + (legacies ? `<h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}` : "") + `</article>`;
 }
 export async function openGuideSheet() {
   const g = currentGuide();
   if (!g) return null;
-  return expDialog("prompt", { title: loc("Guides.Sheet"), icon: "fa-solid fa-person-hiking", width: 520, content: sheetHTML(g), ok: { label: loc("Guides.Close"), icon: "fa-solid fa-check" } });
+  return expDialog("prompt", { title: loc("Guides.Sheet"), icon: "fa-solid fa-person-hiking", width: 720, content: sheetHTML(g), ok: { label: loc("Guides.Close"), icon: "fa-solid fa-check" } });
 }
 
 /* -------------------------------------------- */
@@ -140,6 +183,23 @@ function loyaltyHTML(g) {
     + `<div class="xg-meter" role="img" aria-label="${esc(loc("Guides.Loyalty.Title", { n: g.loyalty, max }))}"><span style="width:${100 * g.loyalty / max}%"></span>${[FAVOR_AT, LOYAL_AT].filter(n => n < max).map(mark).join("")}</div>`
     + p(loc(`Guides.Loyalty.${state}`)) + `<p class="xp-sub"><span class="xg-pips" aria-hidden="true">${pips}</span> ${esc(trust + last)}</p>`
     + `<div class="xp-row-btns">${Object.entries(LOYALTY_MOVES).map(([move, die]) => act("guideLoyalty", `fa-solid ${moves[move]}`, `${loc(`Guides.Loyalty.Move.${move}`)} (${die.replace("-", "−")})`, { data: { move } })).join("")}</div></div>`;
+}
+
+/** La confianza: lo vivido juntos, con las marcas de los rangos de su rama. */
+function trustHTML(g) {
+  const max = PATH_AT.at(-1), next = PATH_AT.find(n => g.shared < n), mark = (n) => `<span class="xg-mark" style="left:${100 * n / max}%"></span>`;
+  const what = !next ? loc("Guides.Trust.Full") : loc(g.rank ? "Guides.Trust.Next" : "Guides.Trust.ToChoose", { n: next - g.shared, rank: g.rank + 1 });
+  return `<div class="xg-loyalty xg-trust"><div class="xg-loyalty-head"><strong>${esc(loc("Guides.Trust.Title", { n: g.shared }))}</strong><span>${esc(what)}</span></div>`
+    + `<div class="xg-meter" role="img" aria-label="${esc(`${loc("Guides.Trust.Title", { n: g.shared })}. ${what}`)}"><span style="width:${Math.min(100, 100 * g.shared / max)}%"></span>${PATH_AT.slice(0, -1).map(mark).join("")}</div>${p(loc("Guides.Trust.Hint"), "xp-sub")}`
+    + (canChoosePath(g) ? `<div class="xp-row-btns">${act("guidePath", "fa-solid fa-code-branch", loc("Guides.Paths.Pick"), { primary: true })}</div>` : "") + `</div>`;
+}
+
+/** El rastro de los gigantes de escarcha (solo con Artus, solo el DJ). */
+function giantsHTML() {
+  const trail = giantsTrail(), odds = giantsOdds(trail), data = { odds, day: dailyTrail() };
+  return `<div class="xg-loyalty xg-giants${odds > 0 ? " is-near" : ""}"><div class="xg-loyalty-head"><strong><i class="fa-solid fa-snowflake" inert></i> ${esc(loc("Giants.Title"))}</strong><span>${esc(loc("Giants.Label", { n: trail }))}</span></div>`
+    + `<div class="xg-meter" role="img" aria-label="${esc(loc("Giants.Label", { n: trail }))}"><span style="width:${100 * trail / TRAIL_MAX}%"></span></div>${p(loc(odds > 0 ? "Giants.Hint" : "Giants.HintSafe", data), "xp-sub")}`
+    + `<div class="xp-row-btns">${act("giantsAdd", "fa-solid fa-plus", loc("Giants.Add"))}${trail ? act("giantsClear", "fa-solid fa-eraser", loc("Giants.Clear")) : ""}</div></div>`;
 }
 
 /** Su favor, con el botón y cuándo vuelve a estar listo. */
@@ -173,10 +233,10 @@ export function guideCardHTML({ compact = false } = {}) {
   const debt = guideDebt(g), on = bondsOn();
   const pay = g.deal ? loc("Guides.Working") : debt ? loc("Guides.Owes", { name: guideName(g.key), days: debt, gp: Math.round(debt * g.fee * 100) / 100 }) : loc("Guides.PaidUntil", { day: g.paidUntil ?? getDay() });
   const head = `<header class="xg-head">${guideFace(g.key, on ? { n: g.loyalty, max: loyaltyMax(), size: "big" } : { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p><p class="${debt ? "is-owed" : "xp-sub"}">${esc(pay)}</p></div>`
-    + `<div class="exp-guide-btns">${act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
+    + `<div class="exp-guide-btns">${g.noPay ? "" : act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
   if (compact) return `<div class="xg-card">${head}${favorHTML(g)}</div>`;
-  return `<div class="xg-card">${head}${favorHTML(g)}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>`
+  return `<div class="xg-card">${head}${favorHTML(g)}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
     + `<div class="xg-gm"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>`
-    + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${goalHTML(g)}</div>` : "")
+    + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${trustHTML(g)}${goalHTML(g)}${g.key === "artus" ? giantsHTML() : ""}</div>` : "")
     + `<details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
 }

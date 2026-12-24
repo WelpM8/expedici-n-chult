@@ -34,6 +34,8 @@ import { initTripMods } from "./trip-mods.mjs";
 import { initGuides } from "./guides.mjs";
 import { adoptHerbs, initHerbs } from "./herb-adopt.mjs";
 import { initGuideFavors } from "./guide-favors.mjs";
+import { initGuidePaths } from "./guide-paths.mjs";
+import { initGiants } from "./giants.mjs";
 import { initMorale } from "./morale.mjs";
 import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./combat-weather.mjs";
 import { initAmbience } from "./ambience.mjs";
@@ -146,6 +148,8 @@ Hooks.once("init", () => {
   initGuides();
   initHerbs();
   initGuideFavors();
+  initGuidePaths();
+  initGiants();
   initCombatWeather();
   initAmbience();
   registerManual();

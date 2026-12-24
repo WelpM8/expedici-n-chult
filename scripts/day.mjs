@@ -2,6 +2,7 @@
  * Orquestador del día: amanecer (clima, orientación, distancia), viaje con la brújula y encuentros,
  * y «Final del viaje del día». Solo lo ejecuta el DM.
  */
+import { giantsDawn, iceWall } from "./giants.mjs";
 import { driers } from "./preserve.mjs";
 import { encounterName } from "./encounter-names.mjs";
 import { ACTIVITIES, MARCH_KEYS, activityDC, campContext, marchActivities, marchAvailable } from "./camp.mjs";
@@ -28,7 +29,7 @@ import { announceSeason, currentSeason } from "./seasons.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { fadeScars, markScars, scarAt } from "./scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
-import { currentGuide, guideCue, guideNumber, guideNumberParts, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
+import { currentGuide, guideCue, guideName, guideNumber, guideNumberParts, guideTurn, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
 import { wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
@@ -352,6 +353,7 @@ async function runDawnStep(step) {
     // El suceso de hoy deja huella en el mapa; el guía, al DJ, lo que trama.
     if (rules.extras?.weatherEffects !== false) await markScars(w.event, s.startKey);
     await guideCue();
+    await giantsDawn(getDay(), w).catch(err => console.warn(`${MODULE_ID} | gigantes`, err));
     await log("weather", loc("Log.weather", { weather: weatherLabel(w) }));
     if ((w.sky === "heavy" || w.sky === "storm") && rules.extras?.aaWetPowder !== false) {
       const wetN = await wetBlackpowderParty(members());
@@ -377,6 +379,8 @@ async function runDawnStep(step) {
       const means = s.stormGo && s.plan.means === "canoe" ? "foot" : s.plan.means;
       ({ hexes: allowed, roll } = await distanceToday({ pace: s.plan.pace, means, zone: s.startZone }));
       allowed = await weatherOnDistance(s, allowed, means);
+      // Cada tantos días, el guía conoce un atajo (su rama).
+      if (guideTurn("stride")) { allowed += 1; await log("guide", loc("Guides.Stride", { name: guideName(currentGuide().key) })); ui.notifications?.info?.(loc("Guides.Stride", { name: guideName(currentGuide().key) })); }
     }
     await updateState({ hexes: { allowed, moved: 0, path: [s.startKey].filter(Boolean) }, phase: PHASE.TRAVEL, dawnStep: 3 });
     emit("openMarch", {}, "all");
@@ -521,7 +525,7 @@ async function undoStepImpl() {
 export function nightOrDay(slot, threat = null) {
   const dead = threat ? guideNumber("undead") : 0;
   if (slot !== "night") return guideNumber("day") + dead;
-  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("greaterNight") : 0) + campNumber("night") + wallTonight();
+  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("greaterNight") : 0) + campNumber("night") + wallTonight() + iceWall();
 }
 
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */
@@ -562,7 +566,10 @@ export async function markAvoided(index) {
 /** Lanza un encuentro manual o filtrado (funciona en cualquier fase, incluso antes de empezar el día). */
 export function launchManualEncounter(opts = {}) { return exclusive(() => launchManualEncounterImpl(opts)); }
 
-async function launchManualEncounterImpl({ zone = null, threat = null, slot = "morning", category = "all", resultId = null, pauseTrip = false, gmOnly = true } = {}) {
+/** Lo mismo, desde dentro de otra acción del día (la que lanza los gigantes al amanecer). */
+export const launchEncounterNow = (opts) => launchManualEncounterImpl(opts);
+
+async function launchManualEncounterImpl({ zone = null, threat = null, slot = "morning", category = "all", resultId = null, draw: given = null, pauseTrip = false, gmOnly = true } = {}) {
   requireGM();
   const s = getState();
   const curZone = currentZone();
@@ -571,7 +578,7 @@ async function launchManualEncounterImpl({ zone = null, threat = null, slot = "m
   const stealth = slot !== "night" && !!s.camp?.marchStealth;
   const alarm = slot === "night" && !!s.camp?.campWard?.alarm;
   const tinyHut = slot === "night" && !!s.camp?.campWard?.tinyHut;
-  const draw = await drawEncounter(useZone, useThreat, { category, resultId });
+  const draw = given ?? await drawEncounter(useZone, useThreat, { category, resultId });
   const entry = { slot, roll: null, target: null, hit: true, manual: true, countsAsEncounter: !!pauseTrip, gmOnly: !!gmOnly, category, draw, zone: useZone, threat: useThreat };
   let watch = watchers(s.plan, s), shiftNote = "";
   if (slot === "night") {
@@ -706,7 +713,7 @@ async function dawnImpl() {
   for (const step of DAWN_AFTER_REST) await step(s, { rested });
   const day = getDay(), newDay = day + 1;
   const home = await sleptAtCamp().catch(() => null), g = currentGuide();
-  const mood = await settleMorale(getState(), { rested: rest, home, cheer: !!g?.cheer && day > g.since && (day - g.since) % g.cheer === 0 }).catch(err => { console.warn(`${MODULE_ID} | ánimo`, err); return null; });
+  const mood = await settleMorale(getState(), { rested: rest, home, cheer: guideTurn("cheer", day, g) }).catch(err => { console.warn(`${MODULE_ID} | ánimo`, err); return null; });
   // Lo que el guía vio de ellos ese día.
   await settleBond(getState(), { rested: rest, home, reasons: mood?.reasons ?? [] }).catch(err => console.warn(`${MODULE_ID} | lealtad del guía`, err));
   await writeDayPage(getState(), day);

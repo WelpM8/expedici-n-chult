@@ -8,8 +8,9 @@ import { aeChange, giveInspiration } from "./compat.mjs";
 import { DAWN_AFTER_REST, continueDay, markAvoided } from "./day.mjs";
 import { treatDisease } from "./disease-care.mjs";
 import { diseasesOf, recoverableExhaustion } from "./diseases.mjs";
-import { FAVOR_AT, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bond.mjs";
-import { currentGuide, guideName, voiceCard } from "./guides.mjs";
+import { FAVOR_AT, TRUST, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bond.mjs";
+import { raiseIceWall, raiseTrail } from "./giants.mjs";
+import { addTrust, currentGuide, guideName, guideNumber, voiceCard } from "./guides.mjs";
 import { noteMorale } from "./morale.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
@@ -45,7 +46,7 @@ function timely(key, s) {
 }
 
 /** Días entre favores: con lealtad 10, uno menos; en la picadora de carne, uno más. */
-export const favorRest = (g) => Math.max(1, g.favor.rest - (g.loyal ? 1 : 0) + (isMeatgrinder() ? 1 : 0));
+export const favorRest = (g) => Math.max(1, g.favor.rest - (g.loyal ? 1 : 0) + (isMeatgrinder() ? 1 : 0) + guideNumber("favorRest", g));
 
 /** Cómo está su favor: `{ ready, now, wait, label }`. `label` explica por qué no, si no se puede. */
 export function favorState(g = currentGuide(), s = getState(), { gm = true } = {}) {
@@ -124,6 +125,21 @@ export const FAVORS = Object.freeze({
     await changeReserve({ water, food, repellent, incense: k });
     return { lines: [T("Salve", { n: repellent }), T("Incense", { n: k }), T("Water", { n: water }), T("Food", { n: food })] };
   },
+  async artus(g) {
+    const moving = rightMoment("travel", getState()), n = { bridge: g.loyal ? 2 : 1, water: members().length * (g.loyal ? 5 : 3), wall: g.loyal ? 8 : 4 };
+    const button = (action, key, icon) => ({ action, label: loc(`Giants.${key}`), icon });
+    const choice = await expDialog("wait", { title: loc("Guides.artus.FavorName"), icon: g.icon, lead: loc("Guides.artus.Say.favor"), content: `<p>${foundry.utils.escapeHTML(loc("Giants.Ask"))}</p>`,
+      buttons: [...(moving ? [button("bridge", "Bridge", "fa-solid fa-bridge")] : []), button("water", "Water", "fa-solid fa-snowflake"), button("wall", "Wall", "fa-solid fa-shield-halved")] });
+    if (!n[choice]) return null;
+    const lines = [];
+    if (choice === "bridge") { await moreHexes(n.bridge); lines.push(T(n.bridge === 1 ? "HexesOne" : "Hexes", { n: n.bridge })); }
+    if (choice === "water") { await changeReserve({ water: n.water }); lines.push(T("Water", { n: n.water })); }
+    if (choice === "wall") { await raiseIceWall(n.wall); lines.push(loc("Giants.WallDone", { n: n.wall })); }
+    // Lo que cuesta: solo lo sabe el DJ (el grupo verá la escarcha).
+    const trail = await raiseTrail(g.loyal ? 2 : 4);
+    await log("guide", loc("Giants.Raised", { n: trail }));
+    return { lines };
+  },
   async musharib(g) { return { lines: [T(g.loyal ? "WallLoyal" : "Wall")] }; },
   async hew(g) {
     const list = people(), changes = [...rollMode("save:con", "adv"), ...(g.loyal ? [aeChange("system.abilities.con.bonuses.save", "add", "1d4")] : [])];
@@ -166,6 +182,7 @@ export async function useFavor() {
     const done = await FAVORS[g.key](g);
     if (!done) return null;
     await patchBond(g.key, { favorDay: getDay() });
+    await addTrust(g.key, TRUST.favor);
     await voiceCard(g.key, "favor", { subtitle: loc(`Guides.${g.key}.FavorName`), lines: done.lines });
     await log("guide", T("Log", { name: guideName(g.key), favor: `${loc(`Guides.${g.key}.FavorName`)}. ${done.lines.join(" ")}` }));
     await done.after?.();

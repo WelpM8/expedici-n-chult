@@ -21,6 +21,7 @@ import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
 import { moraleDie } from "./morale.mjs";
 import { placeBonus } from "./place-bonus.mjs";
+import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
 import { awardInspiration, managedMessage, naturalD20, herbsArriveUnknown } from "./compat.mjs";
 import { hgCare, openHGClinic } from "./hg-bridge.mjs";
@@ -457,7 +458,7 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
     const baseAdv = Number(actor.system?.skills?.[skill]?.value) >= 1;
     const extraFromAdv = !!(baseAdv && seeker?.bonusCacheOnAdv);
     const probeBonus = hasProbePole(actor) ? 1 : 0;
-    const cacheMod = (Number(seeker?.cacheMod) || 0) + (extraFromAdv ? 1 : 0) + probeBonus;
+    const cacheMod = (Number(seeker?.cacheMod) || 0) + (extraFromAdv ? 1 : 0) + probeBonus + guideNumber("cache");
     res.cacheAdv = baseAdv || !!seeker?.cacheAdv;
     const d = await yieldRoll(res.cacheAdv ? "2d20kh" : "1d20");
     const baseNeed = ctx.meatgrinder ? ctx.rules.meatgrinder.exploreCache : ctx.rules.exploreCache;
@@ -990,6 +991,8 @@ export function campGains(state = getState()) {
   for (const r of [...Object.values(state.camp.results ?? {}), ...Object.values(state.camp.march ?? {})]) {
     g.food += r.food ?? 0; g.water += r.water ?? 0; g.raw += r.raw ?? 0; g.feed += r.feed ?? 0; g.herbs += r.herbs ?? 0; if (r.cache) g.caches++;
   }
+  // Lo que añaden cada noche el guía, su rama y los legados.
+  if (state.phase === PHASE.CAMP) { g.food += guideNumber("supplyFood"); g.water += guideNumber("supplyWater"); }
   return g;
 }
 

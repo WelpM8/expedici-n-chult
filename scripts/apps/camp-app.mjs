@@ -1,6 +1,7 @@
 /**
  * Ventana de campamento: cada jugador elige y tira lo de su personaje; el DM ve todo y resuelve.
  */
+import { guideNumberParts } from "../guides.mjs";
 import { SALT_LB, canPreserve, driers, partySalt } from "../preserve.mjs";
 import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
@@ -362,6 +363,9 @@ export class CampApp extends ApplicationV2 {
     const g = campGains(s);
     const mw = (s.camp.magic ?? []).reduce((n, m) => n + (Number(m.water) || 0), 0), mf = (s.camp.magic ?? []).reduce((n, m) => n + (Number(m.food) || 0), 0);
     const magicNote = mw || mf ? ` · <span class="exp-magic-note"><i class="fa-solid fa-wand-sparkles"></i> ${esc([mw ? loc("Camp.Water", { n: mw }) : "", mf ? loc("Magic.Days", { n: mf }) : ""].filter(Boolean).join(" · "))}</span>` : "";
+    // Lo que ponen el guía, su rama y los legados, con su nombre.
+    const fromGuide = open ? [...guideNumberParts("supplyFood").map(p => `${p.label}: ${loc("Camp.Food", { n: p.value })}`), ...guideNumberParts("supplyWater").map(p => `${p.label}: ${loc("Camp.Water", { n: p.value })}`)] : [];
+    const guideNote = fromGuide.length ? `<p class="xp-sub"><i class="fa-solid fa-person-hiking" inert></i> ${esc(fromGuide.join(" · "))}</p>` : "";
     let freshWarn = "";
     if (ctx.rules?.extras?.freshFood !== false && g.food > 0) {
       const totalFoodNeed = members().reduce((sum, a) => sum + (needsFor(a, s.weather ?? {}, ctx.rules)?.food ?? 0), 0);
@@ -381,7 +385,7 @@ export class CampApp extends ApplicationV2 {
     }
     out.push(xpSection({ icon: "fa-solid fa-basket-shopping", title: loc("Camp.SecSummary"), cls: "exp-camp-summary", body: ""
       + `<p class="exp-camp-gains"><i class="fa-solid fa-basket-shopping"></i> ${esc(loc("Camp.Gains", { food: g.food, water: g.water, raw: g.raw }))}${g.feed ? ` · ${esc(loc("Camp.GainsFeed", { n: g.feed }))}` : ""}${magicNote}${g.caches ? ` · <strong>${esc(loc("Camp.CacheFound"))}</strong>` : ""}</p>`
-      + freshWarn + pendingWarn }));
+      + guideNote + freshWarn + pendingWarn }));
     out.push(activityGuideHTML("camp", ctx));
     const shelterBanner = this.#shelterBannerHTML(s, ctx, open, gm);
     return `<div class="xp-frame exp-camp">${plaque}${guide}<div class="xp-body">${shelterBanner}${out.join("")}</div>${buttons.length ? xpFoot({ left: pendingFoot, buttons }) : ""}</div>`;

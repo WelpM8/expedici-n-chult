@@ -35,7 +35,7 @@ import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
 import { AA, HG, active } from "./compat.mjs";
 import { currentGuide, guideName, noGuideText } from "./guides.mjs";
-import { bondsOn, loyaltyMax } from "./guide-bond.mjs";
+import { bondsOn, canChoosePath, loyaltyMax } from "./guide-bond.mjs";
 import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
 import { chooseGuide, guideFace, openGuideSheet } from "./apps/guide-view.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText } from "./morale.mjs";
@@ -263,8 +263,9 @@ function guideHTML(s, { gm }) {
     return `<div class="xh-guide is-alone" data-tooltip="${esc(loc("Guides.Without.Known"))}">${gm ? `<button type="button" class="xh-guide-who" data-guide-do="choose">${inner}</button>` : `<div class="xh-guide-who">${inner}</div>`}</div>`;
   }
   const st = favorState(g, s, { gm }), name = guideName(g.key), on = bondsOn();
-  const what = st ? (st.ready ? loc(`Guides.${g.key}.FavorName`) : st.label) : loc(`Guides.${g.key}.Title`);
-  const tip = [loc(`Guides.${g.key}.Perk`), loc(`Guides.${g.key}.${g.loyal ? "FlawGone" : "Flaw"}`), gm && on ? loc("Guides.Loyalty.Title", { n: g.loyalty, max: loyaltyMax() }) : ""].filter(Boolean).join(" ");
+  const pick = gm && canChoosePath(g);
+  const what = pick ? loc("Guides.Paths.Ready") : st ? (st.ready ? loc(`Guides.${g.key}.FavorName`) : st.label) : loc(`Guides.${g.key}.Title`);
+  const tip = [loc(`Guides.${g.key}.Perk`), loc(`Guides.${g.key}.${g.loyal ? "FlawGone" : "Flaw"}`), on && g.path ? `${loc(`Guides.${g.key}.Paths.${g.path}.Name`)}: ${loc("Guides.Paths.Rank", { n: g.rank }).toLowerCase()}.` : "", gm && on ? loc("Guides.Loyalty.Title", { n: g.loyalty, max: loyaltyMax() }) : ""].filter(Boolean).join(" ");
   const btn = st?.ready ? `<button type="button" class="exp-btn xp-btn${st.now ? " xp-primary" : ""}" data-guide-do="${gm ? "use" : "ask"}" data-tooltip="${esc(`${loc(`Guides.${g.key}.Favor`)}${g.loyal ? ` ${loc(`Guides.${g.key}.FavorLoyal`)}` : ""}`)}"><i class="fa-solid fa-hand-sparkles" inert></i><span>${esc(loc(gm ? "Guides.Favor.Use" : "Guides.Favor.Ask"))}</span></button>` : "";
   return `<div class="xh-guide${st?.ready ? " is-ready" : ""}${st?.now ? " is-now" : ""}"><button type="button" class="xh-guide-who" data-guide-do="sheet" data-tooltip="${esc(tip)}" aria-label="${esc(`${name}. ${what}`)}">`
     + `${guideFace(g.key, gm && on ? { n: g.loyalty, max: loyaltyMax() } : {})}<span class="xh-guide-text"><strong>${esc(name)}</strong><small>${esc(what)}</small></span></button>${btn}</div>`;

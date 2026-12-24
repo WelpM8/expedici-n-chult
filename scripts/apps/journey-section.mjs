@@ -9,7 +9,8 @@ import { SEASONS } from "../data/seasons.mjs";
 import { UPGRADES, UPGRADE_KEYS } from "../data/camp-upgrades.mjs";
 import { advanceGoal, askGuidePay, changeLoyalty, currentGuide, dismissGuide, guideName, undoGoal } from "../guides.mjs";
 import { resetFavor, useFavor } from "../guide-favors.mjs";
-import { chooseGuide, guideCardHTML } from "./guide-view.mjs";
+import { askPath, chooseGuide, guideCardHTML } from "./guide-view.mjs";
+import { giantsOver, raiseTrail } from "../giants.mjs";
 import { getJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale } from "../morale.mjs";
 import { allCamps, askCampName, askStash, campHas, campHere, campsOn, leaveCamp, setProject, upgradesOf } from "../named-camps.mjs";
@@ -97,7 +98,7 @@ export function registerJourneySection() {
   const camp = (el) => getJourney().camps?.[el?.dataset?.id];
   const run = {
     guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
-    guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(),
+    guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
     guideLeave: async () => { if (await sure(loc("Guides.Leave"), loc("Guides.LeaveAsk", { name: guideName(currentGuide().key) }))) await dismissGuide(); },
     moraleSet: (el) => setMorale(el.dataset.value),
     campFound: () => askCampName(), campRename: (el) => askCampName(camp(el)), campStash: (el) => askStash(camp(el)),
@@ -106,6 +107,8 @@ export function registerJourneySection() {
     scarsClear: async () => { if (await sure(loc("Scar.Clear"), loc("Scar.ClearAsk"))) await clearScars(); },
     chronicle: () => tellChronicle(), chronicleAll: () => tellChronicle({ all: true })
   };
+  // El botón de la tarjeta con la que el guía cuenta sus ramas.
+  Hooks.on(`${MODULE_ID}.askPath`, () => { askPath().then(() => refreshPanel()).catch(err => console.warn(`${MODULE_ID} | rama del guía`, err)); });
   Hooks.on(`${MODULE_ID}.panelAction`, async (key, el) => {
     if (!run[key] || !game.user.isGM) return;
     try { await run[key](el); } catch (err) { ui.notifications.error(err.message); }

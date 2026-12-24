@@ -17,8 +17,10 @@ export const defaultJourney = () => ({
   guide: null,
   /** Lo último pactado con cada guía: clave → { fee, days, gp }. */
   prices: {},
-  /** Vínculo con cada guía (guide-bond.mjs): clave → { loyalty, trust, goal, favorDay, opened, last }. */
+  /** Vínculo con cada guía (guide-bond.mjs): clave → { loyalty, trust, goal, favorDay, opened, last, shared, path }. */
   bonds: {},
+  /** Los gigantes que buscan a Artus (giants.mjs): { trail, day, wall }. */
+  giants: { trail: 0 },
   /** Ánimo: valor de −3 a 3, los motivos del último cambio y lo que se apunta durante el día. */
   morale: { value: 0, last: null, pending: [] },
   /** Campamentos con nombre: id → campamento. */

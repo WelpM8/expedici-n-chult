@@ -9,6 +9,7 @@ import { campNumber } from "./named-camps.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { purifyWithSalts } from "./data/shelter-gear.mjs";
 import { drySurplus } from "./preserve.mjs";
+import { guideNumber } from "./guides.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { pickText } from "./data/texts.mjs";
 import { currentZone } from "./zones.mjs";
@@ -98,7 +99,7 @@ async function resolveCampImpl() {
   const magic = campMagic(s, rules);
   // Comida fresca (regla añadida «freshFood»): lo cazado, pescado o forrajeado no se guarda: se come hoy o se estropea.
   // Con ahumadero, parte de lo fresco se guarda.
-  const freshFood = rules.extras?.freshFood !== false ? Math.max(0, r2(gains.food - campNumber("keepFood"))) : 0;
+  const freshFood = rules.extras?.freshFood !== false ? Math.max(0, r2(gains.food - campNumber("keepFood") - guideNumber("keepFood"))) : 0;
   // Con ceniza volcánica, lo que recogen los recolectores es agua sin hervir.
   const rainRaw = weatherMods(weather, rules).rainRaw || !!SCARS[scarHere()?.kind]?.rainRaw;
   await changeReserve({ food: gains.food - freshFood + magic.food, water: gains.water + (rainRaw ? 0 : rain) + magic.water, raw: gains.raw + (rainRaw ? rain : 0), feed: gains.feed });

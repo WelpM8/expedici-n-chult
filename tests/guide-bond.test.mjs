@@ -37,7 +37,7 @@ assert.equal(dc("water"), -4); assert.equal(dc("hunt"), 2, "su pega");
 dice.queue.push(3); assert.equal(await G.changeLoyalty("help"), 8); assert.equal(last().whisper.length, 0 + game.users.filter(u => u.isGM).length);
 const before = messages.length;
 dice.queue.push(4); assert.equal(await G.changeLoyalty("help"), 10);
-assert.equal(dc("hunt"), 0, "leal: sin pega"); assert.equal(messages.length, before + 2, "aviso al DJ y tarjeta para todos"); assert.ok(last().content.includes("kings"));
+assert.equal(dc("hunt"), 0, "leal: sin pega"); assert.equal(messages.length, before + 3, "aviso al DJ, tarjeta para todos y sus dos ramas"); assert.ok(messages.at(-2).content.includes("kings")); assert.ok(last().content.includes("exp-guide-path"));
 dice.queue.push(-2); await G.changeLoyalty("harm"); assert.equal(dc("hunt"), 2, "y vuelve si la pierde");
 dice.queue.push(4); await G.changeLoyalty("help"); assert.ok(!last().content.includes("kings"), "eso solo lo dice una vez");
 dice.queue.push(-50); assert.equal(await G.changeLoyalty("harm"), 0); assert.equal(B.loyaltyState(G.currentGuide()), "gone");
