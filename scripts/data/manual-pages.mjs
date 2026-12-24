@@ -88,7 +88,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Fases y brújula"), `6 flechas de dirección; si están perdidos, el registro revela dirección deseada vs. real. Incluye ${btn("Avanzar por la ruta")}.`],
       [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), ánimo, campamentos con nombre, marcas del mapa y crónica."],
       [B("Botón principal"), `${btn("Empezar el día")} → ${btn("Final del viaje")} → ${btn("Resolver campamento")} → ${btn("Amanecer")}. En tormenta o encuentro ofrece continuar o refugiarse.`],
-      [B("Herramientas"), `${btn("Herbolario")}, ${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Deshacer el último hexágono")}, ${btn("Cancelar el día de hoy")}, ${btn("Borrar el historial…")}, cuidados de los enfermos y limpieza del grupo.`]
+      [B("Herramientas"), `${btn("Herbolario")}, ${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Ver los dados de la expedición")} (con Dice So Nice), ${btn("Deshacer el último hexágono")}, ${btn("Cancelar el día de hoy")}, ${btn("Borrar el historial…")}, cuidados de los enfermos y limpieza del grupo.`]
     ])
     + H2("fa-solid fa-person-hiking", "Roles de la marcha")
     + P(`Cada jugador elige su rol en ${btn("Marcha de hoy")} antes de ${btn("Empezar el día")} (quien no elija, vigila). El orientador se fija en el panel.`)

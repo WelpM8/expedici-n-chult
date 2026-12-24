@@ -38,6 +38,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 ## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)
 - Toda tirada propia pasa por `secretRoll`, `rollD20` o `waitDice` con `theme` (clave de `THEMES`). `applyTheme` manda siempre `colorset` **y** `appearance.system`: solo con el color, un jugador con dados de modelo 3D no vería el tema.
 - Tema nuevo: clave en `THEMES`, color completo en `COLORSETS`, entrada en `MODELS`, textos `EXP.Dice.<id>` y sus GLB en `models/<carpeta>/`. Lo vigila `tests/dice-themes.test.mjs`.
+- Un dado sin modelo en el tema sale con `standard` y su color (`systemFor(theme, type)`): no hace falta un GLB por cada fórmula.
 - La API de Dice So Nice se importa dentro de `registerModels`, nunca arriba: el módulo carga sin ella.
 - Los GLB se generan en el repo de Forja de Dados: `node tools/generate-dice.js chult <ruta>/models [juego…]` (`tools/sets/chult.js`, `tools/dice/chult-textures.js`).
 

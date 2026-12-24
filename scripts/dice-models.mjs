@@ -25,9 +25,13 @@ const MODELS = Object.freeze({
   "chult-tesoro": { folder: "tesoro", glow: sparkle }
 });
 
-const registered = new Set();
-/** Juego de dados de un tema. Si sus modelos no se registraron, el estándar, para que al menos se vea su color. */
-export const systemFor = (theme) => (registered.has(theme) ? theme : "standard");
+/** Tema → dados con modelo registrado. */
+const registered = new Map();
+/**
+ * Juego de un dado (`type`: "d20"). Si el tema no tiene ese dado (el 1d2 de la lluvia ligera) o sus modelos no se
+ * registraron, el estándar, que al menos sale con el color del tema.
+ */
+export const systemFor = (theme, type) => (registered.get(theme)?.has(type) ? theme : "standard");
 
 const steadyLight = () => { try { return !!game.settings.get("core", "photosensitiveMode"); } catch { return false; } };
 
@@ -47,8 +51,10 @@ export async function registerModels(dice3d, { loadApi = (route) => import(route
       if (material.name === "Cuerpo" && !steadyLight()) animate(material, glow);
     });
     dice3d.addSystem(system);
-    for (const type of [...DIE_TYPES, ...extra])
+    registered.set(id, new Set());
+    for (const type of [...DIE_TYPES, ...extra]) {
       dice3d.addDicePreset({ type, system: id, modelFile: `modules/${MODULE_ID}/models/${folder}/${type}.glb` });
-    registered.add(id);
+      registered.get(id).add(type);
+    }
   }
 }

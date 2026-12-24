@@ -2249,6 +2249,8 @@
       "Log": "Day corrected by hand: {from} → {to}."
     },
     "Tools": {
+      "PreviewDice": "Preview Expedition Dice",
+      "PreviewDiceOff": "Dice So Nice didn't show the dice. Check that they are enabled for you in its settings.",
       "Title": "Tools",
       "CancelDay": "Cancel today",
       "Clear": "Clear history…",
@@ -2438,6 +2440,7 @@
       "careTools": "Fix by hand the stage, treatment and remedy of each patient.",
       "autoWatches": "Evenly distributes participating members across the three watch shifts.",
       "herbalism": "Open Hamund's Herbalism (biome foraging, targeted picking, usage/toxicity, tinctures & catalog).",
+      "previewDice": "Rolls all five 3D dice sets at once, on your screen only. Nothing in the journey changes.",
       "testDay": "Simulates weather, navigation, encounters, and foraging without changing campaign state (GM only).",
       "chooseHex": "Opens the Panel on the Day tab to pick a direction on the hex rose.",
       "readSky": "The party's best at Survival or Nature makes a DC 13 check to know tomorrow's weather (once per night).",

@@ -2249,6 +2249,8 @@
       "Log": "Día corregido a mano: {from} → {to}."
     },
     "Tools": {
+      "PreviewDice": "Ver los dados de la expedición",
+      "PreviewDiceOff": "Dice So Nice no ha mostrado los dados: mira que estén activados para ti en sus ajustes.",
       "Title": "Herramientas",
       "CancelDay": "Cancelar el día de hoy",
       "Clear": "Borrar el historial…",
@@ -2438,6 +2440,7 @@
       "careTools": "Corregir a mano la fase, el tratamiento y el remedio de cada enfermo.",
       "autoWatches": "Reparte equilibradamente a los miembros participantes en los tres turnos de guardia.",
       "herbalism": "Abre el Herbolario de Hamund (forrajeo por bioma, búsqueda dirigida, uso/toxicidad, tinturas y catálogo).",
+      "previewDice": "Tira los cinco juegos de dados 3D a la vez, solo en tu pantalla. No cambia nada del viaje.",
       "testDay": "Simula clima, orientación, encuentros y forrajeo sin tocar el día real (solo DM).",
       "chooseHex": "Abre el Panel en la pestaña Día para elegir dirección en la rosa de hexes.",
       "readSky": "El mejor del grupo en Supervivencia o Naturaleza hace una prueba CD 13 para saber el clima de mañana (una vez por noche).",

@@ -1,3 +1,8 @@
+## 1.55.1
+- **Dados:** `systemFor(theme, type)` mira dado a dado: el que no tiene modelo (el `1d2` de la lluvia ligera, los `1dN` de las tablas propias) pide `standard` con el color del tema, en vez de un juego que no lo trae.
+- **`previewDice`** y su botón en Herramientas (solo con Dice So Nice): un d20 y un d6 de cada tema, sin sincronizar.
+- **Color de respaldo de la hoguera:** textura `fire`, que está en la documentación de Dice So Nice; `lava` no.
+
 ## 1.55.0
 - **Dados temáticos en 3D** (`dice-models.mjs`, `models/`): un `DiceSystem` por tema con d4–d20 y d100, y d3 en peligro (`1d3` de `day.mjs`). El brillo se anima con `material.mixer`; con el modo fotosensible de Foundry queda fijo.
 - **Arreglo:** `applyTheme` solo ponía `colorset`, y Dice So Nice conserva entonces el juego del jugador: con uno de modelos GLB, el tema no se veía. Ahora manda también `appearance.system` (`systemFor`), y `standard` si los modelos no se registraron.

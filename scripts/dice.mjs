@@ -19,7 +19,7 @@ const COLORSETS = Object.freeze([
   { name: THEMES.weather, foreground: "#f4f8fb", background: "#3f6f96", outline: "#0b1a2b", edge: "#16304a", texture: "cloudy", material: "glass" },
   { name: THEMES.jungle, foreground: "#f6ebc6", background: "#3d7a35", outline: "#14260f", edge: "#3a2412", texture: "wood", material: "wood" },
   { name: THEMES.danger, foreground: "#f7e6bf", background: "#8f1f1a", outline: "#1c0504", edge: "#c9a877", texture: "lizard", material: "plastic" },
-  { name: THEMES.camp, foreground: "#ffc25a", background: "#c9581a", outline: "#1a0a04", edge: "#1a1210", texture: "lava", material: "stone" },
+  { name: THEMES.camp, foreground: "#ffc25a", background: "#c9581a", outline: "#1a0a04", edge: "#1a1210", texture: "fire", material: "stone" },
   { name: THEMES.loot, foreground: "#241505", background: "#dcae45", outline: "#f7dc92", edge: "#8f6e1f", texture: "metal", material: "metal" }
 ]);
 
@@ -53,15 +53,25 @@ export async function registerDice(dice3d, options) {
   catch (err) { console.warn(`${MODULE_ID} | modelos de Dice So Nice`, err); }
 }
 
-/**
- * Viste los dados de una tirada con un tema (si el DM no lo ha apagado).
- * El juego (`system`) va siempre: sin él se usaría el del jugador, y si es de modelos 3D taparía el tema.
- */
+/** El juego (`system`) va siempre: sin él se usaría el del jugador, y si es de modelos 3D taparía el tema. */
+const dress = (die, theme) => {
+  die.options = { ...(die.options ?? {}), colorset: theme, appearance: { ...(die.options?.appearance ?? {}), colorset: theme, system: systemFor(theme, `d${die.faces}`) } };
+};
+
+/** Viste los dados de una tirada con un tema (si el DM no lo ha apagado). */
 export function applyTheme(roll, theme) {
   if (!theme || !themed()) return roll;
-  for (const die of roll?.dice ?? [])
-    die.options = { ...(die.options ?? {}), colorset: theme, appearance: { ...(die.options?.appearance ?? {}), colorset: theme, system: systemFor(theme) } };
+  for (const die of roll?.dice ?? []) dress(die, theme);
   return roll;
+}
+
+/** Los cinco juegos de una vez (un d20 y un d6 de cada uno), solo en esta pantalla y aunque el ajuste esté apagado. */
+export async function previewDice({ timeout = DICE_TIMEOUT } = {}) {
+  if (!game.dice3d?.showForRoll) return false;
+  const themes = Object.values(THEMES);
+  const roll = await new Roll(themes.map(() => "1d20 + 1d6").join(" + ")).evaluate();
+  roll.dice.forEach((die, i) => dress(die, themes[Math.floor(i / 2)]));
+  return (await untilDone(game.dice3d.showForRoll(roll, game.user, false), timeout)) !== false;
 }
 
 /**

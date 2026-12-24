@@ -14,6 +14,7 @@ import { openDiagnostics } from "./diagnostics-app.mjs";
 import { openHerbalism } from "./hamund-app.mjs";
 import { undoStep } from "../day.mjs";
 import { postSummary } from "../summary.mjs";
+import { previewDice } from "../dice.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const DEFAULT_ON = new Set(["log", "diary", "cards"]);
@@ -29,6 +30,7 @@ export function toolsSection() {
     btn("herbalism", "fa-solid fa-seedling", loc("Hamund.Title")),
     btn("diagnostics", "fa-solid fa-stethoscope", loc("Diag.Title")),
     btn("summary", "fa-solid fa-scroll", loc("Summary.Title")),
+    game.dice3d ? btn("previewDice", "fa-solid fa-dice-d20", loc("Tools.PreviewDice")) : "",
     btn("undoStep", "fa-solid fa-arrow-rotate-left", loc("Tools.UndoStep"), travel ? "" : " disabled"),
     btn("cancelDay", "fa-solid fa-rotate-left", loc("Tools.CancelDay"), busyDay ? "" : " disabled"),
     btn("clearHistory", "fa-solid fa-eraser", loc("Tools.Clear")),
@@ -102,6 +104,7 @@ export function registerToolsSection() {
       else if (key === "herbalism") openHerbalism();
       else if (key === "diagnostics") openDiagnostics();
       else if (key === "summary") await postSummary();
+      else if (key === "previewDice") { if (!await previewDice()) ui.notifications.warn(loc("Tools.PreviewDiceOff")); }
       else if (key === "undoStep") await undoStep();
     } catch (err) { ui.notifications.error(err.message); }
   });

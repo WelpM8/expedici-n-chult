@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.55.1": [
+    "<strong>Ver los dados de la expedición:</strong> botón nuevo en la pestaña Herramientas que tira los cinco juegos 3D a la vez, solo en tu pantalla y sin tocar el viaje.",
+    "<strong>Lluvia ligera:</strong> su 1d2 no tiene modelo 3D y ahora se pide expresamente con el dado normal, con el color de la tormenta."
+  ],
   "1.55.0": [
     "<strong>Dados nuevos en 3D (Dice So Nice):</strong> antes solo cambiaba el color. Ahora cada tipo de tirada tiene su juego esculpido: tormenta con rayos para el clima, espesura con brújula para la orientación, escamas y zarpazos para el peligro, brasas para el campamento y oro con gemas para los alijos.",
     "<strong>Arreglado:</strong> si quien tiraba usaba un juego de dados con modelo 3D propio, los dados de la expedición no se veían.",

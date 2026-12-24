@@ -23,7 +23,7 @@ const fakeDice3d = () => {
 };
 const rollOf = (...dice) => ({ dice: dice.map(([faces, options = {}]) => ({ faces, options })) });
 
-const { THEMES, applyTheme, registerDice } = await import("../scripts/dice.mjs");
+const { THEMES, applyTheme, previewDice, registerDice } = await import("../scripts/dice.mjs");
 const names = Object.values(THEMES);
 
 // Sin los modelos registrados, el color de siempre y el dado estándar: un juego 3D del jugador taparía el tema.
@@ -79,9 +79,26 @@ for (const d of roll.dice) assert.deepEqual(d.options.appearance, { colorset: "c
 assert.equal(roll.dice[0].options.flavor, "Guía", "el rótulo del dado no se pisa");
 assert.equal(roll.dice[0].options.rollOrder, 1);
 assert.equal(roll.dice[1].options.flavor, undefined);
+// Un dado sin modelo en el juego (el 1d2 de la lluvia ligera) sale con el estándar y el color del tema.
+const odd = applyTheme(rollOf([2], [3], [7], [100]), THEMES.weather).dice.map(d => d.options.appearance);
+assert.deepEqual(odd.map(a => a.system), ["standard", "standard", "standard", "chult-clima"]);
+assert.ok(odd.every(a => a.colorset === "chult-clima"));
+assert.equal(applyTheme(rollOf([3]), THEMES.danger).dice[0].options.appearance.system, "chult-peligro");
 themeOn = false;
 assert.deepEqual(applyTheme(rollOf([20]), THEMES.jungle).dice[0].options, {}, "apagado, no se toca nada");
 themeOn = true;
+
+// Verlos sin viajar: los cinco juegos, un d20 y un d6 de cada uno, solo en esta pantalla y aunque el ajuste esté apagado.
+themeOn = false;
+let shown = null, enabled = true;
+globalThis.Roll = class { constructor(f) { this.dice = f.split(" + ").map(x => ({ faces: Number(x.slice(2)), options: {} })); } async evaluate() { return this; } };
+assert.equal(await previewDice(), false, "sin Dice So Nice, lo dice");
+game.dice3d = { showForRoll: async (roll, user, sync) => { shown = { roll, sync }; return enabled; } };
+assert.equal(await previewDice(), true);
+assert.equal(shown.sync, false);
+assert.deepEqual(shown.roll.dice.map(d => [d.faces, d.options.appearance.system]), names.flatMap(n => [[20, n], [6, n]]));
+enabled = false; assert.equal(await previewDice(), false, "si el usuario tiene los dados apagados, avisa");
+delete game.dice3d; themeOn = true;
 
 // Los dados viven: el brillo cambia con el tiempo, sin apagarse ni deslumbrar.
 const glow = (name, seconds = 12) => {
