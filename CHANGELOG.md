@@ -1,3 +1,7 @@
+## 1.54.2
+- **Heridas Graves:** `partyWoundSummary` y la sección del grupo trataban `getWounds` como una lista y da `{ grievous, permanent }`: siempre salían cero. `grievousOf` (`hg-bridge.mjs`) es la única forma de leerlas. La prueba imitaba la API mal; ahora usa la de verdad.
+- **HUD:** la gota abre la clínica (`data-hg-actor`).
+
 ## 1.54.1
 - **Ventana de elegir guía:** los botones de opción invisibles contaban fuera de su lista y estiraban la ventana; al recibir el foco, la desplazaban. `position: relative` en `.xg-item`, `.xg-list` y `.xg-detail`; altura según la pantalla.
 - **Elegir guía:** `guideHelps(key, need)` y los filtros `NEED_KEYS`; ficha en pestañas (`data-xg-tab`), que se conservan al pasar de un guía a otro.

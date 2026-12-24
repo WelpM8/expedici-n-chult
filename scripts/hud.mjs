@@ -47,6 +47,7 @@ import { placeBonus } from "./place-bonus.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { hamundActive } from "./hamund.mjs";
+import { openHGClinic } from "./hg-bridge.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
@@ -133,7 +134,7 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
   if (herbAct?.name) tips.push(loc("Hud.HerbActive", { herb: herbAct.name }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   const icons = [
-    wounds ? `<span class="exp-hud-wounds"><i class="fa-solid fa-droplet" inert></i>${wounds}</span>` : "",
+    wounds ? `<span class="exp-hud-wounds" data-hg-actor="${actor.id}" data-tooltip="${esc(loc("Hud.WoundsOpen", { n: wounds }))}"><i class="fa-solid fa-droplet" inert></i>${wounds}</span>` : "",
     heatArmor ? `<span class="exp-hud-heat"><i class="fa-solid fa-temperature-high" inert></i></span>` : "",
     wetPowder > 0 ? `<span class="exp-hud-wet"><i class="fa-solid fa-droplet-slash" inert></i></span>` : "",
     herbAct?.name ? `<span class="exp-hud-herb" data-herb-actor="${actor.id}" title="${esc(herbAct.name)}"><i class="fa-solid fa-seedling" inert></i></span>` : "",
@@ -463,6 +464,11 @@ function wireCard(el) {
   el.querySelectorAll(".exp-hud-herb[data-herb-actor]").forEach(h => h.addEventListener("click", (ev) => {
     ev.stopPropagation();
     globalThis.ExpedicionChult?.openHerbalism?.(h.dataset.herbActor);
+  }));
+  // La gota abre a ese personaje en la clínica de Heridas Graves.
+  el.querySelectorAll("[data-hg-actor]").forEach(h => h.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    openHGClinic({ patient: game.actors?.get?.(h.dataset.hgActor), tab: "wounds" });
   }));
   el.querySelectorAll(".xh-member[data-actor-id]").forEach(m => m.addEventListener("click", (ev) => {
     const a = game.actors?.get?.(m.dataset.actorId);

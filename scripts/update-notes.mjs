@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.54.2": [
+    "<strong>Heridas Graves, arreglado:</strong> el campamento decía siempre que no había heridos y la pestaña Grupo no los marcaba. Ahora cuentan, también en el aviso de noche húmeda.",
+    "<strong>HUD:</strong> la gota de sangre de cada personaje abre la clínica con él."
+  ],
   "1.54.1": [
     "<strong>Elegir guía, arreglado:</strong> al marcar uno de los de abajo, la ventana se desplazaba y dejaba un hueco vacío.",
     "<strong>Elegir guía, más fácil:</strong> botones «¿Qué necesitan?» que apagan a quien no ayuda en eso, y la ficha en tres pestañas (la ficha, sus ramas y lo que solo sabes tú).",

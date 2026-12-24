@@ -2068,7 +2068,8 @@
         "gear": "El equipo se desgasta",
         "stormTomorrow": "Mañana estallará una tormenta",
         "lowWater": "En canoa, {n} hex menos (mín. 1)"
-      }
+      },
+      "WoundsOpen": "Heridas: {n}. Clic para abrir la clínica"
     },
     "Keybindings": {
       "Open": "Abrir la Expedición por Chult",
@@ -2120,7 +2121,8 @@
         "no": "No participa: sin actividades ni guardias"
       },
       "NpcPrepared": "PNJ preparado",
-      "WoundsTip": "{n} herida(s) grave(s) activa(s): {list}. Clic para abrir la clínica."
+      "WoundsTip": "{n} heridas graves: {list}. Clic para abrir la clínica.",
+      "WoundTip": "Una herida grave: {list}. Clic para abrir la clínica."
     },
     "Magic": {
       "Title": "Magia de supervivencia",

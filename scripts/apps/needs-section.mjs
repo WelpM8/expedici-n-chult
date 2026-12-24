@@ -10,7 +10,7 @@ import { members } from "../toa.mjs";
 import { PANEL_SECTIONS } from "./panel.mjs";
 import { pauseRestRecovery, restRecoveryClash, restoreRestRecovery } from "../provisions.mjs";
 import { getSetting } from "../settings.mjs";
-import { openHGClinic } from "../hg-bridge.mjs";
+import { grievousOf, openHGClinic } from "../hg-bridge.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const ICONS = { food: "fa-drumstick-bite", water: "fa-droplet", diseaseImmune: "fa-shield-virus", exhaustionImmune: "fa-bed", heatAdapted: "fa-temperature-high", acts: "fa-person-hiking" };
@@ -27,15 +27,14 @@ function chip(actor, key, p) {
 export function needsSection() {
   const list = members();
   if (!list.length) return "";
-  const hgApi = game.modules?.get?.("heridas-graves")?.active ? game.modules.get("heridas-graves").api : null;
   const rows = list.map(a => {
     const p = needsProfile(a);
     const note = !p.food && !p.water ? `<small>${esc(loc("Needs.NoNeeds"))}</small>` : "";
-    const wounds = hgApi?.getWounds?.(a) ?? [];
+    const wounds = grievousOf(a);
     let woundBtn = "";
     if (wounds.length) {
-      const wList = wounds.map(w => w?.name || w?.label).filter(Boolean).join(", ");
-      const tip = loc("Needs.WoundsTip", { n: wounds.length, list: wList || "—" });
+      const wList = wounds.map(w => w?.name).filter(Boolean).join(", ");
+      const tip = loc(wounds.length === 1 ? "Needs.WoundTip" : "Needs.WoundsTip", { n: wounds.length, list: wList || "—" });
       woundBtn = `<button type="button" class="exp-need exp-wound-badge" data-action="panelAction" data-key="hgClinic" data-need-actor="${a.id}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid fa-kit-medical"></i> ${wounds.length}</button>`;
     }
     const exh = Number(a.system?.attributes?.exhaustion) || 0;

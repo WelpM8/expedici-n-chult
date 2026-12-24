@@ -24,7 +24,7 @@ import { placeBonus } from "./place-bonus.mjs";
 import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
 import { awardInspiration, managedMessage, naturalD20, herbsArriveUnknown } from "./compat.mjs";
-import { hgCare, openHGClinic } from "./hg-bridge.mjs";
+import { grievousOf, hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
 import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
 import { giveMpIngredient, mpRollForage, zoneToMpBiomes } from "./medica-plantarum.mjs";
@@ -73,17 +73,15 @@ export const BREW_OPTIONS = Object.freeze(["restorative_1", "explorer_1", "watch
 export const BREW_TIER2_OPTIONS = Object.freeze(["restorative_2", "explorer_2", "watcher_2", "seeker_2", "shelterer_2", "acclimate_2"]);
 export const BREW_TIER3_OPTIONS = Object.freeze(["restorative_3", "explorer_3", "watcher_3", "seeker_3", "shelterer_3", "acclimate_3"]);
 export function partyWoundSummary(list = members()) {
-  const api = game.modules?.get?.("heridas-graves")?.api;
-  if (!api?.getWounds) return { total: 0, firstPatient: null, details: [] };
   let total = 0, firstPatient = null;
   const details = [];
   for (const a of list) {
-    const w = api.getWounds(a) ?? [];
+    const w = grievousOf(a);
     const n = w.length;
     if (n > 0) {
       total += n;
       firstPatient ??= a;
-      details.push({ actor: a, count: n, names: w.map(x => x?.name || x?.label).filter(Boolean) });
+      details.push({ actor: a, count: n, names: w.map(x => x?.name).filter(Boolean) });
     }
   }
   return { total, firstPatient, details };

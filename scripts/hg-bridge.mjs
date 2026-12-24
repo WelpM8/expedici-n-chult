@@ -16,6 +16,13 @@ export const hgCare = () => typeof hgAfflictions()?.register === "function";
 /** Abre la clínica de Heridas Graves (si está). */
 export const openHGClinic = (options) => game.modules?.get?.(HG_ID)?.api?.openClinic?.(options);
 
+/** Heridas Graves por tratar de un personaje, como lista (las permanentes no se tratan). La API da `{ grievous, permanent }`. */
+export function grievousOf(actor) {
+  const mod = game.modules?.get?.(HG_ID);
+  if (!mod?.active) return [];
+  try { return [...(mod.api?.getWounds?.(actor)?.grievous ?? [])]; } catch { return []; }
+}
+
 /** Apunta algo en el historial del paciente en Heridas Graves («bad» en rojo, «good» en verde). Nunca falla. */
 export async function hgLog(actor, text, tone = "bad") {
   try {

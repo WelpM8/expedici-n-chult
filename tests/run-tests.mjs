@@ -128,7 +128,7 @@ objetosPack.getIndex = fullIndex;
 // 8. Heridas Graves partyWoundSummary integration
 const { partyWoundSummary } = await import("../scripts/camp.mjs");
 const a1 = { id: "a1" }, a2 = { id: "a2" };
-game.modules.set("heridas-graves", { active: true, api: { getWounds: (a) => (a.id === "a2" ? [{ id: "w1" }, { id: "w2" }] : []) } });
+game.modules.set("heridas-graves", { active: true, api: { getWounds: (a) => ({ grievous: a.id === "a2" ? [{ id: "w1", name: "Laceración" }, { id: "w2", name: "Conmoción" }] : [], permanent: a.id === "a1" ? [{ id: "p" }] : [] }) } });
 const ws = partyWoundSummary([a1, a2]);
 assert.equal(ws.total, 2);
 assert.equal(ws.firstPatient?.id, "a2");
