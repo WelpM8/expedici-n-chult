@@ -8,7 +8,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
-import { inspirationCount, managedMessage, spendInspiration } from "./compat.mjs";
+import { AA, inspirationCount, managedMessage, spendInspiration } from "./compat.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { expDialog } from "./ui.mjs";
@@ -56,7 +56,7 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
   if (!actor) return null;
   const S = rules.saves, mg = meatgrinder ? rules.meatgrinder.saves : 0;
   const p = needsProfile(actor);
-  const antiplague = (actor.effects ?? []).some(e => !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect === "hmAntiplague");
+  const antiplague = (actor.effects ?? []).some(e => !e.disabled && (e.flags?.[AA] ?? e.flags?.[MODULE_ID])?.hamundEffect === "hmAntiplague");
   if (EXHAUSTION_KINDS.includes(kind) && p.exhaustionImmune) return null;
   if (kind in DISEASE_KINDS && p.diseaseImmune) return null;
   // Enfermedades de la selva: contagio (con su interruptor) y salvación de cada mañana (`<clave>Cure`, siempre).

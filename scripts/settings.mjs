@@ -26,9 +26,6 @@ export function registerSettings() {
   reg("preset", { name: "EXP.Settings.preset.Name", hint: "EXP.Settings.preset.Hint", config: true, type: String,
     choices: opts("preset", ["journal", "official"]), default: "journal" });
   reg("meatgrinder", { name: "EXP.Settings.meatgrinder.Name", hint: "EXP.Settings.meatgrinder.Hint", config: true, type: Boolean, default: false });
-  reg("sharedHerbalism", { name: "EXP.Settings.sharedHerbalism.Name", hint: "EXP.Settings.sharedHerbalism.Hint", config: true, type: Boolean, default: true });
-  reg("hamundMeatgrinder", { name: "EXP.Settings.hamundMeatgrinder.Name", hint: "EXP.Settings.hamundMeatgrinder.Hint", config: true, type: String,
-    choices: opts("hamundMeatgrinder", ["auto", "on", "off"]), default: "auto" });
   reg("mode", { name: "EXP.Settings.mode.Name", hint: "EXP.Settings.mode.Hint", config: true, type: String,
     choices: opts("mode", ["auto", "step"]), default: "auto" });
   reg("navRoll", { name: "EXP.Settings.navRoll.Name", hint: "EXP.Settings.navRoll.Hint", config: true, type: String,
@@ -104,15 +101,6 @@ export async function saveRules(patch) {
 export const resetRules = () => setSetting("rules", {});
 
 export const isMeatgrinder = () => !!getSetting("meatgrinder");
-
-/** Picadora de carne independiente para Herbolario de Hamund / Herbal Medicine. */
-export function isHamundMeatgrinder() {
-  let v = "auto";
-  try { v = getSetting("hamundMeatgrinder"); } catch (_err) { v = "auto"; }
-  if (v === "on") return true;
-  if (v === "off") return false;
-  return isMeatgrinder();
-}
 
 /** ¿Es pública esta tarjeta? */
 export const isPublic = (kind) => ({ ...PUBLIC_CARDS_DEFAULT, ...(getSetting("publicCards") ?? {}) })[kind] ?? false;

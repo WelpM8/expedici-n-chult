@@ -23,17 +23,16 @@ import { moraleDie } from "./morale.mjs";
 import { placeBonus } from "./place-bonus.mjs";
 import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
-import { awardInspiration, managedMessage, naturalD20, herbsArriveUnknown } from "./compat.mjs";
+import { awardInspiration, managedMessage, naturalD20 } from "./compat.mjs";
 import { grievousOf, hgCare, openHGClinic } from "./hg-bridge.mjs";
 import { REMEDIES, remedyItemData, remedyOf } from "./data/remedies.mjs";
-import { giveHamundHerb, giveMedicinalHerbs, hamundActive, hasApothecary, giveWildHerbalMed, herbsFromForage, wildHerbalMedForage, zoneToHerbBiomes } from "./hamund.mjs";
-import { giveMpIngredient, mpRollForage, zoneToMpBiomes } from "./medica-plantarum.mjs";
+import { forageFinds, foragesBulk, giveHerb, herbsArriveUnknown, herbsOn } from "./herbs.mjs";
 import { diseasesOf, nurseDC, sickMembers } from "./diseases.mjs";
 import { askRollAdd } from "./saves.mjs";
 import { rollShelterFire } from "./shelter-fire.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { askExtraTinderboxes, shelterDC, weatherEffects } from "./weather.mjs";
-import { adjustGearWear, clearGearWear, gearWearInfo, hasTinkersTools, wornMembers } from "./weather-day.mjs";
+import { herbForageBonus, adjustGearWear, clearGearWear, gearWearInfo, hasTinkersTools, wornMembers } from "./weather-day.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -433,16 +432,10 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
   else if (key === "forage") {
     res.food = await yieldRoll(`1d6 + ${wis}`);
     res.raw = await yieldRoll(`1d6 + ${wis}`);
-    if (hamundActive(ctx.rules)) {
-      const biome = zoneToHerbBiomes(ctx.zone)[0] ?? "forest";
-      const found = herbsFromForage(total, biome);
-      if (found.length) res.hamundHerbs = found.map(h => ({ id: h.id, name: saidName(h) }));
-      if (hasApothecary(actor)) res.medicinalHerbs = Math.max(1, (await yieldRoll(`1d6 + ${wis}`)));
-      const wildHm = wildHerbalMedForage(total, biome);
-      if (wildHm) res.wildHerbalMed = { id: wildHm.id, name: saidName(wildHm) };
-      const mpBiome = zoneToMpBiomes(ctx.zone)[0] ?? "tropicalForest";
-      const mpIng = Math.random() < 0.35 ? mpRollForage(mpBiome, total, { actor }) : null;
-      if (mpIng) res.mpIngredient = { id: mpIng.id, name: saidName(mpIng) };
+    if (herbsOn(ctx.rules)) {
+      // La humedad y el guía ayudan a encontrar hierbas; el calor extremo, lo contrario.
+      Object.assign(res, forageFinds(actor, total + herbForageBonus(), ctx.zone));
+      if (foragesBulk(actor)) res.medicinalHerbs = Math.max(1, (await yieldRoll(`1d6 + ${wis}`)));
     }
   }
   else if (key === "forageFeed") { res.feed = await yieldRoll(`2d6 + ${wis}`); }
@@ -492,16 +485,13 @@ function activityPrep(actor, key, ctx) {
   return { ctx, s, skill: skillFor(actor, ACTIVITIES[key]), info, brewTarget, brewUsesHerbs };
 }
 
-/** Nombre de una hierba, remedio o ingrediente en el idioma de Foundry. */
-const saidName = (h) => (game.i18n?.lang === "en" ? h.en ?? h.enName : null) ?? h.name;
-
 /** Entrega lo que una actividad pone en el inventario de quien la hizo (hierbas, ingredientes, pociones). */
 async function deliverActivityItems(actor, key, result) {
   if (key === "herbs" && result.herbs) await giveHerbs(actor, result.herbs);
-  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHamundHerb(actor, h.id, 1, { identified: false });
-  if (result.medicinalHerbs) await giveMedicinalHerbs(actor, result.medicinalHerbs, { identified: false });
-  if (result.wildHerbalMed) await giveWildHerbalMed(actor, result.wildHerbalMed.id, 1, { identified: false });
-  if (result.mpIngredient) await giveMpIngredient(actor, result.mpIngredient.id, 1, { identified: false });
+  if (result.hamundHerbs?.length) for (const h of result.hamundHerbs) await giveHerb("hamund", actor, h.id);
+  if (result.medicinalHerbs) await giveHerb("bulk", actor, null, result.medicinalHerbs);
+  if (result.wildHerbalMed) await giveHerb("wild", actor, result.wildHerbalMed.id);
+  if (result.mpIngredient) await giveHerb("mp", actor, result.mpIngredient.id);
   if (key === "brew" && result.brewed) await giveBrewedPotion(actor, result.brewed, result.usedHerbs);
 }
 

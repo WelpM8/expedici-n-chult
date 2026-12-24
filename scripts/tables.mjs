@@ -15,8 +15,7 @@ import { changeReserve } from "./supplies.mjs";
 import { getDay, members } from "./toa.mjs";
 import { currentZone } from "./zones.mjs";
 import { hgActive } from "./camp.mjs";
-import { herbsArriveUnknown } from "./compat.mjs";
-import { giveHamundHerb, hamundActive, pickHerbForLoot } from "./hamund.mjs";
+import { giveHerb, herbsArriveUnknown, herbsOn, lootHerb } from "./herbs.mjs";
 
 import { expDialog } from "./ui.mjs";
 const APPB = "toaAppBRandomEnc";
@@ -155,14 +154,14 @@ export async function distributeCache(c, { toActorId } = {}) {
     } else if (g.kind === "item") {
       const label = g.label ?? g.name;
       if (g.source === "hg" && !hgActive()) { out.skipped.push(label); continue; }
-      if (g.source === "hamund" && !hamundActive()) { out.skipped.push(label); continue; }
+      if (g.source === "hamund" && !herbsOn()) { out.skipped.push(label); continue; }
       const qty = await rollPublic(g.qty ?? 1);
       if (!actor) { out.skipped.push(label); continue; }
       if (g.source === "hamund") {
-        const herb = pickHerbForLoot({ rarity: g.rarity ?? "common" });
+        const herb = lootHerb(g.rarity ?? "common");
         if (herb) {
-          await giveHamundHerb(actor, herb.id, qty, { identified: false });
-          out.items.push({ name: herbsArriveUnknown() ? loc("Hamund.Unid.Herb") : (game.i18n?.lang === "en" ? herb.en : null) ?? herb.name, qty });
+          await giveHerb("hamund", actor, herb.id, qty);
+          out.items.push({ name: herbsArriveUnknown() ? loc("Herbs.Unid") : herb.name, qty });
         } else out.skipped.push(label);
         continue;
       }

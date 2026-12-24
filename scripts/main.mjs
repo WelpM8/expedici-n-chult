@@ -5,7 +5,7 @@ import { openMarch, refreshMarch, toggleMarch } from "./apps/march-app.mjs";
 import { initMarch } from "./march.mjs";
 import { initRepellent } from "./repellent.mjs";
 import { initFeats } from "./feats.mjs";
-import { MODULE_ID, VERSION, loc } from "./constants.mjs";
+import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getRules, isMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
 import { getState } from "./state.mjs";
@@ -32,7 +32,7 @@ import { registerToolsSection } from "./apps/tools-section.mjs";
 import { registerJourneySection } from "./apps/journey-section.mjs";
 import { initTripMods } from "./trip-mods.mjs";
 import { initGuides } from "./guides.mjs";
-import { adoptHerbs, initHerbs } from "./herb-adopt.mjs";
+import { adoptHerbs, openHerbalism } from "./herbs.mjs";
 import { initGuideFavors } from "./guide-favors.mjs";
 import { initGuidePaths } from "./guide-paths.mjs";
 import { initGiants } from "./giants.mjs";
@@ -58,9 +58,6 @@ import { migrateRollModes } from "./roll-modes.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
 import { registerDice } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
-import { HamundApp, openHerbalism } from "./apps/hamund-app.mjs";
-import * as Hamund from "./hamund.mjs";
-import * as MedicaPlantarum from "./medica-plantarum.mjs";
 import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
 import { runTestDay } from "./test-day.mjs";
 import * as Weather from "./weather.mjs";
@@ -127,14 +124,12 @@ const api = {
   /** Abre la ventana de reglas (DM). */
   openRules,
   openHerbalism,
-  medicaPlantarum: MedicaPlantarum,
-  hamund: Hamund,
   chultCatalog: chultCatalogEntries,
   buildCatalogItem: buildChultCatalogItem,
   /** Simula un día completo sin modificar el estado real (dry-run). */
   runTestDay,
   weather: Weather,
-  apps: { ExpeditionPanel, CampApp, RulesApp, HamundApp }
+  apps: { ExpeditionPanel, CampApp, RulesApp }
 };
 
 Hooks.once("init", () => {
@@ -146,7 +141,6 @@ Hooks.once("init", () => {
   initTripMods();
   initMorale();
   initGuides();
-  initHerbs();
   initGuideFavors();
   initGuidePaths();
   initGiants();
@@ -220,30 +214,4 @@ Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
 });
 Hooks.on("renderChatMessageHTML", Day.onRenderChatMessage);
 Hooks.once("diceSoNiceReady", (dice3d) => registerDice(dice3d));
-Hooks.on("dnd5e.postUseActivity", (activity) => {
-  const item = activity?.item;
-  const actor = item?.actor;
-  if (!actor || !actor.isOwner || (!item?.flags?.[MODULE_ID]?.hamundHerb && !item?.flags?.[MODULE_ID]?.herbalMed)) return;
-  Hamund.handleSheetHerbUse(actor, item).then(res => {
-    if (res?.poisoned) ui.notifications?.warn(loc("Hamund.ToxFail", { name: actor.name, herb: res.herb, total: res.saveTotal, dc: res.dc }));
-  }).catch(() => {});
-});
-
-// El fin de una hierba lo ven todos los clientes: solo lo atiende quien lo borró o apagó (si no, el cansancio de después se
-// ponía una vez por cada dueño conectado).
-function onHerbEnd(effect, userId) {
-  if (userId !== game.user?.id) return;
-  const actor = effect?.parent;
-  const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect;
-  if (!actor || !actor.isOwner || !herbId) return;
-  Hamund.handleEffectEnded(actor, effect).catch(() => {});
-  const stillHas = (actor.effects ?? []).some(e => e.id !== effect.id && !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect);
-  if (!stillHas && actor.getFlag?.(MODULE_ID, "hamundActive")?.id === herbId) {
-    actor.unsetFlag?.(MODULE_ID, "hamundActive")?.catch?.(() => {});
-  }
-}
-Hooks.on("deleteActiveEffect", (effect, _options, userId) => { if (!effect?.disabled) onHerbEnd(effect, userId); });
-Hooks.on("updateActiveEffect", (effect, changed, _options, userId) => { if (changed?.disabled === true) onHerbEnd(effect, userId); });
-
-Hooks.on("dnd5e.restCompleted", (actor, data) => { if (data?.longRest && actor?.isOwner) Hamund.resetHamundLongRest(actor); });
 Hooks.on("calendaria.dayChange", () => { void handleCalendariaDayChange(); });

@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.56.0": [
+    "<strong>Un solo Herbolario, el de Armería y Botica Ampliadas.</strong> Expedición llevaba una copia antigua de las hierbas, los remedios de Medicina Herbal y Medica Plantarum, con su ventana y su compendio. Fuera: ahora las busca y se las pide a Armería y Botica, que tiene más y mejores.",
+    "<strong>No se pierde nada:</strong> al abrir el mundo, lo que repartió la copia antigua se pasa solo, con su cantidad, sus dosis, las fórmulas aprendidas y las adicciones. Las <em>Hierbas medicinales de Chult</em> se quedan, que son de aquí y las usa Heridas Graves.",
+    "<strong>El clima y el guía cuentan al forrajear hierbas:</strong> la ventaja de la humedad se anunciaba, pero en el campamento no se sumaba. Y la <em>Antiplaga</em> de Armería y Botica protege de las enfermedades de Chult."
+  ],
   "1.55.4": [
     "<strong>Más plantas al forrajear:</strong> con Armería y Botica, el forrajeo y los alijos usan la tabla de su Herbolario, que incluye la flora de <em>Amethyst Dragon</em>. Antes solo podían salir las de Hamund. Llegan sin identificar, como las demás."
   ],

@@ -12,7 +12,7 @@ Qué trae, en corto:
 - **La expedición entera**: temporadas, diez guías con su lealtad, su favor, dos ramas a elegir y su legado, ánimo, campamentos con nombre y mejoras, marcas del clima en el mapa y crónica.
 - **Clima vivo**: 72 sucesos que cambian el viaje, el campamento, los encuentros y el combate.
 - **32 enfermedades** por fases y sus 32 remedios: malaria, dengue, fiebre amarilla, chikungunya, rabia… y las que solo existen en Chult.
-- **Compendios** «Manual y reglas» y «Objetos y pociones»: 18 pociones de expedición, 28 objetos de equipo, los remedios y el Herbolario (247 hierbas de Hamund, Medicina Herbal y Medica Plantarum).
+- **Compendios** «Manual y reglas» y «Objetos y pociones»: 18 pociones de expedición, 28 objetos de equipo, y los remedios. Las hierbas están en el compendio de Armería y Botica Ampliadas.
 
 ## Instalar
 
@@ -106,7 +106,7 @@ Una tarjeta sobre el mapa de Chult. Se arrastra, se pliega y se oculta con **Alt
 - **Midi-QOL, DAE y Automated Conditions 5e**: las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.
 - **Calendaria** (o el calendario de dnd5e): **Amanecer** lleva el reloj a la hora elegida (06:00 por defecto) sin avanzar el día dos veces, la temporada sale de la fecha y el clima del día se puede enviar a Calendaria.
 - **Heridas Graves**: hierbas y «Atender heridos» en el campamento, sus objetos en los alijos y sus heridas graves en el HUD. Con Heridas Graves 3.9 o posterior, además, las enfermedades se tratan en la clínica (pestaña *Enfermedades*), «Cuidar enfermos» la abre y los remedios de la selva se fabrican en *Suministros*.
-- **Armería y Botica Ampliadas**: los botones del Herbolario abren el suyo. Lo que se forrajea y las hierbas de los alijos llegan allí **sin identificar** y se identifican desde su HUD, en un descanso (2.7.41 o posterior). Además añade hallazgos de su arsenal a los alijos, y la lluvia intensa moja su pólvora.
+- **Armería y Botica Ampliadas**: pone todas las hierbas. Lo que se forrajea y las de los alijos llegan a su Herbolario **sin identificar** y se identifican desde su HUD, en un descanso. Sin este módulo no salen hierbas. Además añade hallazgos de su arsenal a los alijos, y la lluvia intensa moja su pólvora.
 - **Rest Recovery**: si su comida y agua está activa, gastaría raciones en el descanso largo además de la cena. El panel lo avisa y la pausa con un clic mientras dure la expedición (y la devuelve igual).
 
 ## Zonas y CD
@@ -174,14 +174,14 @@ Qué cambió en cada versión: [`CHANGELOG.md`](CHANGELOG.md), y en la página �
 node tests/run-tests.mjs
 ```
 
-## Herbolario
+## Hierbas
 
-Desde **Herramientas → Herbolario de Hamund**, el botón del **Campamento** o `ExpedicionChult.openHerbalism()`. Con Armería y Botica Ampliadas activa se abre el suyo; sin ella, el propio:
+Son del Herbolario de **Armería y Botica Ampliadas** (Hamund, Amethyst Dragon, Medicina Herbal y Medica Plantarum). Expedición las busca y se las pide:
 
-- **247 hierbas** en 9 biomas, los 34 preparados de Medicina Herbal, y 99 ingredientes y 41 pociones de Medica Plantarum.
-- **Forrajeo** en marcha y campamento (16–20: 1 común; 21 o más: 1 común y 1 rara) y recolección dirigida (CD 25). Lo que se encuentra llega sin identificar, y hasta saber qué es no se puede usar.
-- **Toxicidad** opcional (Constitución CD 10 + 5 × hierbas usadas), tinturas, y los PNJ del libro: Harry Holderhek y Mona.
-- **Efectos** nativos de Foundry 14, desde la ventana o desde la hoja.
+- **Forrajeo** en marcha y campamento: 16 o más, 1 común; 21 o más, además 1 rara. El clima y algunos guías ayudan o estorban. También salen en algunos alijos.
+- Llegan sin identificar, y hasta saber qué son no se pueden usar.
+- El Herbolario se abre desde **Herramientas**, el **Campamento** o `ExpedicionChult.openHerbalism()`.
+- La actividad «Recolectar hierbas» da «Hierbas medicinales de Chult», que son de este módulo y sirven de material en Heridas Graves.
 
 ## Vocabulario oficial y atribución
 

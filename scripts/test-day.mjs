@@ -9,7 +9,7 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { DEFAULT_RULES } from "./data/rules.mjs";
 import { CACHE_TABLE, LOOT_EXTRA } from "./data/tables.mjs";
 import { encounterTarget } from "./encounters.mjs";
-import { rollBiomeHerb } from "./hamund.mjs";
+import { sharedHerbalism } from "./compat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { computeWeatherStreak, forecastWeather, formatWeatherBrief, rollWeatherEvent, rollWeatherShift, shelterDC, weatherEffects } from "./weather.mjs";
 import { getState } from "./state.mjs";
@@ -73,7 +73,7 @@ function detectBridges() {
   const mods = globalThis.game?.modules;
   const aaActive = !!mods?.get?.("armas-ampliadas")?.active;
   const hgActive = !!mods?.get?.("heridas-graves")?.active;
-  const herbApi = !!(globalThis.HerbolarioAlquimia?.hamund?.rollBiomeHerb);
+  const herbApi = !!sharedHerbalism();
   let herbUnidentified = null;
   try {
     if (aaActive && globalThis.game?.settings?.get) {
@@ -133,7 +133,7 @@ export function formatTestDayCard(result) {
   rows.push({ label: loc("TestDay.Weather"), html: true, value: `${esc(wParts.join(" · "))}${w.event ? ` · <strong>${esc(w.event)}</strong>` : ""}<br><small>${esc(small)}</small>` });
   const nav = result.navigation;
   rows.push({ label: loc("TestDay.Nav"), tone: nav.success ? "good" : "bad", html: true,
-    value: `${esc(loc("TestDay.Survival"))} d20=${nav.roll} vs ${esc(loc("HamundUI.DC", { n: nav.dc }))} · <strong>${esc(loc(nav.success ? "TestDay.OnCourse" : "TestDay.Lost"))}</strong>${nav.disadvantage ? ` <small>(${esc(loc("TestDay.Disadv"))})</small>` : ""}` });
+    value: `${esc(loc("TestDay.Survival"))} d20=${nav.roll} vs ${esc(loc("ActCard.DC", { dc: nav.dc }))} · <strong>${esc(loc(nav.success ? "TestDay.OnCourse" : "TestDay.Lost"))}</strong>${nav.disadvantage ? ` <small>(${esc(loc("TestDay.Disadv"))})</small>` : ""}` });
   for (const e of result.encounters) {
     const hit = e.triggered
       ? `<strong>${esc(loc("TestDay.Encounter"))}</strong> ${esc(e.encounterName ?? loc("TestDay.EncounterGeneric"))} (d100=${e.tableRoll}) · <small>${esc(loc("TestDay.Perception"))}</small>`
@@ -142,7 +142,7 @@ export function formatTestDayCard(result) {
   }
   for (const a of result.activities ?? []) {
     rows.push({ label: a.label, tone: a.success ? "good" : "", html: true,
-      value: `${esc(a.skill)} d20=${a.roll} vs ${esc(loc("HamundUI.DC", { n: a.dc }))} · <strong>${esc(okText(a.success))}</strong>${a.detail ? `<br><small>${esc(a.detail)}</small>` : ""}` });
+      value: `${esc(a.skill)} d20=${a.roll} vs ${esc(loc("ActCard.DC", { dc: a.dc }))} · <strong>${esc(okText(a.success))}</strong>${a.detail ? `<br><small>${esc(a.detail)}</small>` : ""}` });
   }
   const c = result.cache;
   if (c) {
@@ -156,21 +156,20 @@ export function formatTestDayCard(result) {
   const herbInfo = herb
     ? `${esc(herb.name)} <small>(${esc(herb.rarity ?? "common")}${herb.toxicity && herb.toxicity !== "ninguna" ? ` · ${esc(loc("TestDay.Tox", { n: herb.toxicity }))}` : ""}${result.bridges?.herbUnidentified ? ` · ${esc(loc("TestDay.Unidentified"))}` : ""})</small>`
     : "—";
-  const source = result.herbSource === "armas-ampliadas" ? "Armería y Botica Ampliadas" : loc("TestDay.Local");
-  rows.push({ label: loc("TestDay.Herbal"), tone: f.success ? "good" : "", html: true,
-    value: `${esc(loc("TestDay.HerbSkill"))} d20=${f.roll} vs ${esc(loc("HamundUI.DC", { n: f.dc }))} · ${esc(okText(f.success))}<br><small>${loc("TestDay.Sample", { source: esc(source), herb: herbInfo })}</small>` });
+  if (result.bridges?.herbApi) rows.push({ label: loc("TestDay.Herbal"), tone: f.success ? "good" : "", html: true,
+    value: `${esc(loc("TestDay.HerbSkill"))} d20=${f.roll} vs ${esc(loc("ActCard.DC", { dc: f.dc }))} · ${esc(okText(f.success))}<br><small>${loc("TestDay.Sample", { source: "Armería y Botica Ampliadas", herb: herbInfo })}</small>` });
   if (result.forecast) {
     const fc = result.forecast;
     const what = fc.success ? loc("TestDay.Tomorrow", { sky: loc(`Weather.Sky.${fc.sky}`) + (fc.event ? ` (${fc.event})` : "") }) : loc("TestDay.Uncertain");
-    rows.push({ label: loc("TestDay.Forecast"), html: true, value: `<small>${esc(loc("TestDay.ForecastSkill"))} d20=${fc.skillTotal} vs ${esc(loc("HamundUI.DC", { n: fc.dc }))} · ${esc(what)}</small>` });
+    rows.push({ label: loc("TestDay.Forecast"), html: true, value: `<small>${esc(loc("TestDay.ForecastSkill"))} d20=${fc.skillTotal} vs ${esc(loc("ActCard.DC", { dc: fc.dc }))} · ${esc(what)}</small>` });
   }
   const b = result.bridges ?? {};
-  const on = (x, off = "TestDay.Off") => loc(x ? "TestDay.On" : off);
-  rows.push({ label: loc("TestDay.Bridges"), html: true, value: `<small>${esc(loc("TestDay.BridgeLine", { aa: on(b.aaActive), herb: on(b.herbApi, "TestDay.LocalShort"), hg: on(b.hgActive) }))}</small>` });
+  const on = (x) => loc(x ? "TestDay.On" : "TestDay.Off");
+  rows.push({ label: loc("TestDay.Bridges"), html: true, value: `<small>${esc(loc("TestDay.BridgeLine", { aa: on(b.aaActive), herb: on(b.herbApi), hg: on(b.hgActive) }))}</small>` });
   if (result.weatherBrief) rows.push({ label: loc("TestDay.Checklist"), html: true, value: `<small>${esc(result.weatherBrief)}</small>` });
   if (result.skillsSummary) rows.push({ label: loc("TestDay.Skills"), html: true, value: `<small>${esc(result.skillsSummary)}</small>` });
   return card({ icon: "fa-solid fa-flask", kind: "test-day", title: loc("TestDay.Title"),
-    subtitle: loc("TestDay.Sub", { zone: loc(`Zone.${result.zone}`), biome: loc(`Hamund.Biome.${result.biome}`) }),
+    subtitle: loc("TestDay.Sub", { zone: loc(`Zone.${result.zone}`), biome: loc(`Herbs.Biome.${result.biome}`) }),
     rows, body: `<p class="exp-hint">${esc(loc("TestDay.DryRun"))}</p>` });
 }
 
@@ -248,19 +247,8 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
   const weatherBrief = formatWeatherBrief(weather, rules, { history: state?.weatherHistory ?? [] });
   const streak = computeWeatherStreak(state?.weatherHistory ?? []);
   const rarity = herbRoll >= 21 ? "rare" : herbRoll >= 18 ? "uncommon" : "common";
-  const externalRoll = globalThis.HerbolarioAlquimia?.hamund?.rollBiomeHerb;
   let herb = null;
-  let herbSource = "local";
-  try {
-    if (typeof externalRoll === "function") {
-      herb = externalRoll(activeBiome, rarity, rand);
-      herbSource = "armas-ampliadas";
-    } else {
-      herb = rollBiomeHerb(activeBiome, rarity, rand);
-    }
-  } catch {
-    try { herb = rollBiomeHerb(activeBiome, rarity, rand); } catch { herb = null; }
-  }
+  try { herb = sharedHerbalism()?.hamund?.rollBiomeHerb?.(activeBiome, rarity, rand) ?? null; } catch { /* sin hierba de muestra */ }
 
   // Simulacro de Alijo / Cache real de CACHE_TABLE (+ LOOT_EXTRA si picadora de carne)
   const cacheRoll = await evalDie("1d20", 20, rand, useRealRolls);
@@ -300,7 +288,6 @@ export async function runTestDay({ biome, zone, pace, omu, meatgrinder, postChat
     streak,
     armorPrompt,
     forecast,
-    herbSource,
     bridges,
     skillsSummary: [
       loc("TestDay.Sk.Nav", { n: navigation.dc }),

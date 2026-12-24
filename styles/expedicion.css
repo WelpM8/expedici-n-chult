@@ -473,36 +473,6 @@ table.exp-summary td:nth-child(2), table.exp-summary td:nth-child(4) { text-alig
 
 .exp-wound-badge { width: auto !important; padding: 0 6px !important; gap: 3px; font-size: 11px; font-weight: 700; color: #f87171; border-color: rgba(248, 113, 113, 0.55) !important; background: rgba(185, 28, 28, 0.18) !important; }
 
-/* Herbolario de Hamund */
-.exp-hamund-app .window-content { background: #161a15; color: #ece6d8; }
-.exp-hamund { display: flex; flex-direction: column; gap: 10px; padding: 8px; }
-.exp-hamund-head { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-.exp-hamund-char { display: flex; align-items: center; gap: 6px; font-weight: 600; }
-.exp-hamund-mg { display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.05); font-size: 12px; }
-.exp-hamund-mg.is-on { border-color: rgba(220,70,70,0.65); background: rgba(180,40,40,0.22); color: #ffb3b3; }
-.exp-hamund-mg select { font-size: 12px; padding: 1px 4px; height: auto; }
-.exp-hamund-tabs { display: flex; gap: 4px; flex-wrap: wrap; width: 100%; }
-.exp-hamund-tabs .exp-btn.is-active { background: #2d5a3c; color: #fff; border-color: #4a8a5f; }
-.exp-hamund-box { border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.03); border-radius: 6px; padding: 8px 10px; }
-.exp-hamund-box h4 { margin: 0 0 6px; }
-.exp-hamund-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-.exp-hamund-row select, .exp-hamund-row input[type="search"] { flex: 1; min-width: 160px; }
-.exp-hamund-status { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 6px 10px; background: rgba(45,90,60,0.22); border: 1px solid rgba(74,138,95,0.35); border-radius: 6px; font-size: 12px; }
-.exp-hamund-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; max-height: 360px; overflow-y: auto; }
-.exp-hamund-item { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; padding: 7px 9px; border: 1px solid rgba(255,255,255,0.12); background: rgba(0,0,0,0.22); border-radius: 5px; }
-.exp-hamund-actions { display: flex; gap: 4px; flex-wrap: wrap; flex-shrink: 0; }
-
-.exp-hamund-more { margin-top: .25rem; font-size: .85em; }
-.exp-hamund-more summary { cursor: pointer; color: #b8c7a3; font-weight: 600; }
-.exp-hamund-check { display: flex; align-items: center; gap: .4rem; margin-top: .35rem; font-size: .9em; }
-
-.exp-hamund-head-row { display: flex; align-items: flex-start; gap: .55rem; }
-.exp-hamund-icon { width: 26px; height: 26px; border-radius: 4px; object-fit: cover; flex-shrink: 0; border: 1px solid rgba(0,0,0,.2); }
-.exp-hamund-icon-badge { width: 26px; height: 26px; border-radius: 5px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: rgba(45,90,60,0.35); border: 1px solid rgba(120,180,130,0.35); color: #bfe3c6; font-size: 13px; }
-.exp-hamund-icon-badge.is-tincture { background: rgba(70,95,140,0.35); border-color: rgba(130,170,230,0.35); color: #c4dcff; }
-.exp-hamund-icon-badge.is-kit { background: rgba(150,55,55,0.35); border-color: rgba(230,130,130,0.35); color: #ffd0d0; }
-.exp-hamund-icon-badge.is-hm { background: rgba(120,90,45,0.35); border-color: rgba(210,170,100,0.35); color: #f5dfb2; }
-
 .exp-hud-herb { position: absolute; left: 2px; bottom: 2px; background: #2d6a3e; color: #fff; border-radius: 50%; width: 16px; height: 16px; display: inline-flex; align-items: center; justify-content: center; font-size: 9px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.5); }
 .exp-camp-hamund { display: flex; justify-content: flex-end; margin-bottom: .35rem; }
 

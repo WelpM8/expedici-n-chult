@@ -65,7 +65,7 @@ export const DEFAULT_RULES = Object.freeze({
     campInspiration: true, magicItems: true, navHelp: true, marchForage: true, marchAssist: true, marchAssistTires: true, enhanceAbility: true, expeditionPotions: true, travelSpells: true, freshFood: true, preserveFood: true, altGoodberry: true, campBrew: true, campBrewTier2: true, navPreview: true,
     diseaseMalaria: true, diseaseDysentery: true, diseaseBogRot: true, diseaseFungal: true, diseaseFlyPox: true, diseaseBlinding: true, diseaseBloodRot: true, diseaseCackleFever: true, diseaseBoneAche: true, diseaseGreenRot: true, diseaseDengue: true, diseaseVenomFever: true, diseaseJungleScab: true, diseaseRiverBlind: true, diseaseAshLung: true, diseaseRedSlough: true, diseaseSwampMadness: true,
     diseaseYellowFever: true, diseaseChikungunya: true, diseaseSandflyUlcer: true, diseaseSleepingSickness: true, diseaseSnailFever: true, diseaseTyphoid: true, diseaseRabies: true, diseaseTombPallor: true, diseaseMazeDream: true, diseaseSerpentMolt: true, diseaseOrchidFever: true, diseaseTyrantBlood: true, nurseSick: true,
-    weatherEffects: true, aaWetPowder: true, hamundHerbs: true, hamundToxicity: true,
+    weatherEffects: true, aaWetPowder: true, hamundHerbs: true,
     seasons: true, mapScars: true, weatherEncounters: true, morale: true, noGuide: true, guideBond: true, namedCamps: true
   }
 });

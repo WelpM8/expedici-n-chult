@@ -689,7 +689,7 @@ export const MANUAL_PAGES = Object.freeze([
   ["tools", "Herramientas", PAGE(
     HERO("fa-solid fa-wrench", "Herramientas de mantenimiento", "Utilidades del DJ para corregir errores de mesa o reiniciar pruebas.")
     + T(["Herramienta", "Qué hace"], [
-      [B("Herbolario de Hamund"), "Abre el Herbolario: el de Armería y Botica Ampliadas si está activa, o el propio."],
+      [B("Herbolario y Botica"), "Abre el Herbolario de Armería y Botica Ampliadas."],
       [B("Diagnóstico de la expedición"), "Comprueba escena, grupo, tablas, compendios y módulos y repara lo que falte con un clic."],
       [B("Resumen de la expedición"), "Publica la tarjeta y página de resumen acumulado de todos los días registrados."],
       [B("Deshacer el último hexágono"), "Devuelve el token del grupo al hexágono anterior sin perder las tiradas ya hechas."],
@@ -750,7 +750,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("La expedición entera:")} temporadas, marcas en el mapa, encuentros del clima, ánimo, campamentos con nombre, y lealtad, favores y legados de los guías.`,
       `${B("Ir sin guía:")} un interruptor y cuatro cifras: orientación, agua, forrajeo y encuentros de día.`,
       `${B("Enfermedades:")} una por una, con su CD.`,
-      `${B("Herbolario:")} hierbas de Hamund al forrajear y toxicidad.`
+      `${B("Hierbas:")} si salen al forrajear y en los alijos.`
     ])
   )],
 
@@ -770,51 +770,36 @@ export const MANUAL_PAGES = Object.freeze([
     ])
   )],
 
-  ["hamund", "Herbolario de Hamund", PAGE(
+  ["hamund", "Hierbas", PAGE(
     HERO(
       "fa-solid fa-seedling",
-      "Herbolario de Hamund (Expansión)",
-      "247 hierbas en 9 biomas, forrajeo por terreno, recolección dirigida, toxicidad, tinturas y botín en alijos.",
-      ["247 hierbas", "9 biomas", "Tinturas", "Alijos y botín"]
+      "Hierbas de la jungla",
+      "Expedición las busca; las fichas, la identificación, la toxicidad y las tinturas son del Herbolario de Armería y Botica Ampliadas.",
+      ["Forrajeo", "Alijos", "Sin identificar"]
     )
-    + CALLOUT("tip", "fa-solid fa-magnifying-glass", "Llegan sin identificar", UL([
-      `Lo que se forrajea y las hierbas de los alijos llegan como ${B("Hierba sin identificar")}, en un montón por cada clase. Hasta saber qué son no se pueden usar, cocer ni gastar en pociones. La actividad ${B("Recolectar hierbas")} y lo comprado llegan ya identificados.`,
-      `${B("Con Armería y Botica Ampliadas")} (2.7.41 o posterior): van a su Herbolario. Su HUD enseña un botón con cuántas faltan. Un intento por descanso corto y tres por descanso largo, con Naturaleza o Supervivencia; al reconocer una, se reconocen todas las iguales. Se apaga con su ajuste «Identificar hierbas en descansos».`,
-      `${B("Sin ella:")} en la pestaña ${B("Usar / Tinturas")} de esta ventana, con Naturaleza o Medicina (CD 12 las comunes, 15 las raras).`,
-      `Las hierbas repartidas antes de la 1.53.0 se pasan solas a ese Herbolario al abrir el mundo.`
-    ]))
+    + CALLOUT("tip", "fa-solid fa-puzzle-piece", "Hace falta Armería y Botica Ampliadas", P(`Todas las hierbas de bioma son de ese módulo: Hamund, la flora de Amethyst Dragon, Medicina Herbal y Medica Plantarum. Sin él, forrajear da comida y agua, y los alijos no traen hierbas. Se apagan en ${btn("Reglas de la expedición")}.`))
     + H2("fa-solid fa-leaf", "Cómo se consiguen")
-    + T(["Método", "Mecánica", "Resultado"], [
-      [B("Forrajear (Marcha / Campamento)"), "Tirada habitual de Supervivencia (<code>forage</code>) con <code>hamundHerbs</code> activo.", "<code>16–20</code>: 1 hierba común del bioma; <code>21+</code>: 1 común + 1 rara."],
-      [B("Herbolario de Hamund (Ventana)"), `En ${btn("Herramientas")} → ${btn("Herbolario de Hamund")} (o <code>ExpedicionChult.openHerbalism()</code>).`, "Tira forrajeo manual, compra a Harry Holderhek en su pestaña o consulta el catálogo completo A–Z."],
-      [B("Recolección dirigida (Picking)"), "8 horas de tiempo libre buscando una hierba concreta del bioma actual.", "Supervivencia <code>CD 25</code>. Si falla, no hay más en la zona hasta viajar 1 día."],
-      [B("Alijos y botín"), "Tablas <code>CACHE_TABLE</code> y <code>LOOT_EXTRA</code> (Picadora de carne).", "Provisiones, ungüentos, botiquines y material potente incluyen hierbas del bioma actual."]
+    + T(["Método", "Tirada", "Resultado"], [
+      [B("Forrajear (marcha o campamento)"), "La de siempre, Supervivencia. La humedad y algunos guías la suben para las hierbas; el calor extremo la baja.", "16 o más: 1 hierba común del bioma. 21 o más: además, 1 rara. 18 o más: 35 % de una planta de Medicina Herbal, si crece allí. Y 35 % de un ingrediente de Medica Plantarum."],
+      [B("Con la dote Boticario"), "Cualquier forrajeo con éxito.", "1d6 + Sabiduría libras de hierbas medicinales a granel."],
+      [B("Alijos"), "Al abrirlos.", "Algunos traen hierbas del bioma donde están."],
+      [B("Recolectar hierbas (campamento)"), "Medicina.", "1d4 «Hierbas medicinales de Chult». Son de este módulo, llegan identificadas y sirven de material en Heridas Graves."]
     ])
-    + H2("fa-solid fa-map", "Mapeo de biomas en Chult")
-    + T(["Zona de Expedición", "Biomas de Hamund"], [
-      ["Jungla costera, Jungla, Jungla profunda", "Bosque / Jungla (<code>forest</code>) y Pantano (<code>swamp</code>)"],
-      ["Costa, Lago, Río", "Costa (<code>coast</code>)"],
-      ["Pantano", "Pantano (<code>swamp</code>)"],
-      ["Montaña, Colinas", "Montaña (<code>mountain</code>)"],
-      ["Pradera", "Pradera (<code>grassland</code>)"],
-      ["Páramo / Tierras baldías", "Desierto (<code>desert</code>)"],
-      ["Ruinas", "Cuevas (<code>cave</code>) y Bosque (<code>forest</code>)"]
-    ])
-    + P("Los otros dos biomas, Ártico y Barovia, no salen en Chult: se eligen a mano en la ventana.")
-    + H2("fa-solid fa-flask", "Preparación, toxicidad y tinturas")
+    + H2("fa-solid fa-magnifying-glass", "Qué se hace con ellas")
     + UL([
-      `${B("Preparación:")} las hierbas marcadas con preparación requieren <code>1 hora</code> durante un descanso corto o largo con <em>Útiles de herborista</em> y deben usarse al terminar el descanso.`,
-      `${B("Límite y toxicidad:")} solo puedes beneficiarte de 1 hierba o tintura a la vez (una nueva sustituye a la anterior). Con <code>hamundToxicity</code> activo, intentar usar otra hierba tras un descanso exige salvación de CON <code>CD 10 + 5 × hierbas usadas</code> o se desperdicia, termina la anterior y quedas <em>Envenenado</em> 1 hora.`,
-      `${B("Tinturas:")} destilar una hierba (requiere competencia en <em>Suministros de alquimista</em>, <code>2 × precio</code> en po y 1 semana; mitad con <em>Maestría en tinturas</em>) permite usarla en <code>1 acción</code> sin preparación.`,
-      `${B("PNJs del libro:")} ${B("Harry Holderhek")} (vendedor errante de hierbas) y ${B("Mona")} (destila cualquier tintura en <code>1 día</code> por un recargo del <code>+20 %</code> sobre el coste).`,
-      `${B("Compendio:")} las 247 hierbas, las dotes <em>Maestría en tinturas</em> y <em>Generosidad de la naturaleza</em>, los conjuros <em>Cornucopia</em>, <em>Hipodérmica herbal de Hamund</em> e <em>Infusión herbal</em> y el trasfondo <em>Herbolario</em> están en el compendio de objetos.`
+      `${B("Llegan sin identificar:")} no se pueden usar hasta saber qué son. El HUD de Armería y Botica enseña un botón con cuántas faltan. Hay 3 intentos por descanso largo y al menos 1 tras uno corto.`,
+      `${B("El Herbolario:")} se abre en ${btn("Herramientas")}, en el campamento, con el icono de la hierba activa del HUD o con <code>ExpedicionChult.openHerbalism()</code>. Su manual explica el uso, la toxicidad, las tinturas y las pociones.`,
+      `${B("Las de antes:")} las que repartió Expedición cuando llevaba su propio herbolario se pasan solas al abrir el mundo, con su cantidad, sus dosis, las fórmulas aprendidas y las adicciones.`
     ])
-    + H2("fa-solid fa-book-medical", "Medicina Herbal, Medica Plantarum y Picadora")
-    + UL([
-      `${B("Medicina Herbal (34 preparados):")} pestaña ${B("Boticario")} con el <em>Códice de Medicina Herbal</em>, lotes ×2, cataplasmas, Antiplaga y 9 especies botánicas silvestres al forrajear (18+).`,
-      `${B("Medica Plantarum (99 ingredientes y 41 pociones):")} forrajeo en 10 biomas con Naturaleza (<code>5+/11+/18+</code>, o <code>7+/13+/20+</code> en Picadora), cuaderno de fórmulas (<code>d100 &lt; 4×N</code>, <code>−10 %</code> en Picadora), deformulación con <em>Suministros de alquimista</em>, sustituciones (Kudzu, Escoba escocesa, Piedra viva) y filtros rápidos.`,
-      `${B("Picadora independiente del Herbolario:")} selector en la cabecera de la ventana (<em>Automático / Activada / Desactivada</em>) que escala <code>+2</code> a las CDs de recolección, toxicidad, Medicina Herbal y Medica Plantarum.`,
-      `${B("Armería y Botica Ampliadas:")} pone las hierbas, los ingredientes y las pociones en su Generador de Botín y en sus Tiendas (<em>Herbolario y Boticario</em> y <em>Mercader de Chult</em>).`
+    + H2("fa-solid fa-map", "Qué bioma toca")
+    + T(["Zona de Expedición", "Bioma"], [
+      ["Jungla costera, Jungla, Jungla profunda", "Bosque / Jungla (en los alijos, también Pantano)"],
+      ["Costa, Lago, Río", "Costa"],
+      ["Pantano", "Pantano"],
+      ["Montaña, Colinas", "Montaña"],
+      ["Pradera", "Pradera"],
+      ["Páramo", "Desierto"],
+      ["Ruinas", "Cuevas (en los alijos, también Bosque)"]
     ])
   )],
 
@@ -824,7 +809,7 @@ export const MANUAL_PAGES = Object.freeze([
       "ExpedicionChult.open();                 // panel del DJ",
       "ExpedicionChult.openMarch();            // ventana «Marcha de hoy»",
       "ExpedicionChult.openCamp();             // ventana de campamento",
-      "ExpedicionChult.openHerbalism();        // Herbolario (el de Armería y Botica, si está activa)",
+      "ExpedicionChult.openHerbalism();        // el Herbolario de Armería y Botica Ampliadas",
       "ExpedicionChult.openAt(\"journey\");     // panel en una pestaña: day, plan, supplies, party, journey, tools, log",
       "ExpedicionChult.openRules();            // reglas de la expedición",
       "await ExpedicionChult.startDay();       // y endTravel(), resolveCamp(), dawn()",

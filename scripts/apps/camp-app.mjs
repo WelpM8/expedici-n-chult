@@ -6,8 +6,7 @@ import { SALT_LB, canPreserve, driers, partySalt } from "../preserve.mjs";
 import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
-import { openHerbalism } from "./hamund-app.mjs";
-import { hamundActive } from "../hamund.mjs";
+import { herbsOn, openHerbalism } from "../herbs.mjs";
 import { getRules, isMeatgrinder } from "../settings.mjs";
 import { participates } from "../needs.mjs";
 import { changeReserve, fillWater, getReserve, isAnimal, needsFor } from "../supplies.mjs";
@@ -199,7 +198,7 @@ export class CampApp extends ApplicationV2 {
       return key && !own.includes(key) ? [...own, key] : own;
     };
     const out = [];
-    const herbTool = hamundActive(ctx.rules) ? xpIconBtn({ action: "openHerbalism", icon: "fa-solid fa-seedling", tip: loc("Hamund.Title") }) : "";
+    const herbTool = herbsOn(ctx.rules) ? xpIconBtn({ action: "openHerbalism", icon: "fa-solid fa-seedling", tip: loc("Herbs.Title") }) : "";
     const forgeTool = typeof globalThis.ArmasAmpliadas?.openForge === "function" ? xpIconBtn({ action: "openForge", icon: "fa-solid fa-hammer", tip: loc("Camp.OpenForge") }) : "";
     const plaque = xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: loc("Camp.Title"),
       sub: [`<i class="fa-solid fa-location-dot" inert></i>${esc(lost && !gm ? loc("Zone.unknown") : loc(`Zone.${ctx.zone}`))}`],

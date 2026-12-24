@@ -12,9 +12,6 @@ globalThis.foundry.utils = { deepClone: structuredClone, ...(globalThis.foundry.
 
 const { MANUAL_PAGES, changelogPage } = await load("data/manual-pages.mjs");
 const { DEFAULT_RULES } = await load("data/rules.mjs");
-const { HAMUND_HERBS, HERB_BIOMES } = await load("data/hamund-herbs.mjs");
-const { HERBAL_MEDICINE_ITEMS } = await load("data/herbal-medicine.mjs");
-const { MP_INGREDIENTS, MP_RECIPES } = await load("data/medica-plantarum.mjs");
 const { SHELTER_GEAR_ITEMS } = await load("data/shelter-gear.mjs");
 const { WEATHER_EVENTS } = await load("data/weather-events.mjs");
 const { JUNGLE_KEYS } = await load("data/diseases.mjs");
@@ -29,8 +26,8 @@ const page = Object.fromEntries(MANUAL_PAGES.map(([k, name, html]) => [k, { name
 const all = Object.values(page).map(p => p.text).join("\n");
 const has = (key, ...parts) => { for (const t of parts) assert.ok(page[key].text.includes(t), `manual «${key}»: falta «${t}»`); };
 
-// Cifras del Herbolario, el equipo, los remedios, el clima, las pociones y los guías.
-has("hamund", `${HAMUND_HERBS.length} hierbas`, `${HERB_BIOMES.length} biomas`, `Medicina Herbal (${HERBAL_MEDICINE_ITEMS.length} preparados)`, `${MP_INGREDIENTS.length} ingredientes y ${MP_RECIPES.length} pociones`);
+// Las hierbas son de otro módulo. Cifras del equipo, los remedios, el clima, las pociones y los guías.
+has("hamund", "Armería y Botica Ampliadas", es.Camp.HerbItem);
 has("tools", `(${SHELTER_GEAR_ITEMS.length} objetos)`, `(${Object.keys(REMEDIES).length} remedios)`, `(${JUNGLE_KEYS.length} enfermedades)`, `(${WEATHER_EVENTS.length} sucesos)`);
 assert.ok(page.gear.name.includes(`(${SHELTER_GEAR_ITEMS.length})`) && page.diseases.name.includes(`(${JUNGLE_KEYS.length})`));
 const kinds = new Set(Object.values(EXPEDITION_POTIONS).map(p => p.kind));

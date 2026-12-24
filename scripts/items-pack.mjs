@@ -1,20 +1,13 @@
 /**
  * Compendio «Expedición por Chult · Objetos y pociones»:
- * Organizado en carpetas por zona/bioma y categoría:
  *  - Pociones y remedios de expedición
- *  - Medicina Herbal (34 preparados)
- *  - Herramientas, dotes, conjuros y extras
- *  - Hamund's Herbalism (247 hierbas agrupadas en 9 biomas (incluye Barovia))
- *  - Medica Plantarum (41 pociones y 99 ingredientes agrupados en 10 biomas)
+ *  - Herramientas y equipo de viaje
+ * Las hierbas, Medicina Herbal y Medica Plantarum están en el compendio de Armería y Botica Ampliadas.
  */
 import { MODULE_ID } from "./constants.mjs";
 import { expCard, expList, expSubhead, expTable } from "./data/item-card.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
-import { HAMUND_HERBS, herbItemData } from "./data/hamund-herbs.mjs";
-import { hamundExtraDocs } from "./data/hamund-extras.mjs";
-import { HERBAL_MEDICINE_ITEMS, hmItemData, hmCoreExtraDocs } from "./data/herbal-medicine.mjs";
-import { MP_INGREDIENTS, MP_RECIPES, mpIngredientItemData, mpPotionItemData } from "./data/medica-plantarum.mjs";
 import { AD_EXP_ITEMS, ad_expItemData } from "./data/amethyst-dragon-expedition.mjs";
 import { shelterGearDocs } from "./data/shelter-gear.mjs";
 import { isAuthority } from "./socket.mjs";
@@ -81,32 +74,12 @@ const REMEDY_IDS = Object.freeze({
 
 const FOLDER_DEFS = Object.freeze([
   { key: "expedition", id: "expFldExpedit001", name: "Pociones y Remedios de Chult", color: "#8a5a1e" },
-  { key: "herbalMed", id: "expFldHerbalMed1", name: "Medicina Herbal", color: "#2d6a4f" },
-  { key: "extras", id: "expFldExtras0001", name: "Herramientas, Dotes y Conjuros", color: "#5a4a78" },
-  { key: "hamund:forest", id: "expFldHamForest1", name: "Hamund · Bosque y Jungla", color: "#1b4332" },
-  { key: "hamund:swamp", id: "expFldHamSwamp01", name: "Hamund · Pantano", color: "#3a5a40" },
-  { key: "hamund:coast", id: "expFldHamCoast01", name: "Hamund · Costa, Ríos y Lagos", color: "#1d5c7a" },
-  { key: "hamund:mountain", id: "expFldHamMount01", name: "Hamund · Montaña y Colinas", color: "#5c5552" },
-  { key: "hamund:grassland", id: "expFldHamGrass01", name: "Hamund · Praderas", color: "#588157" },
-  { key: "hamund:desert", id: "expFldHamDesert1", name: "Hamund · Desierto y Páramos", color: "#9c6644" },
-  { key: "hamund:cave", id: "expFldHamCave001", name: "Hamund · Cuevas y Suboscura", color: "#3d3452" },
-  { key: "hamund:arctic", id: "expFldHamArctic1", name: "Hamund · Ártico", color: "#4a7c9b" },
-  { key: "mpPotions", id: "expFldMpPotions1", name: "Medica Plantarum · Pociones", color: "#7f4f24" },
-  { key: "mp:tropicalForest", id: "expFldMpTropFor1", name: "MP · Bosque tropical (Chult)", color: "#1b4332" },
-  { key: "mp:temperateForest", id: "expFldMpTempFor1", name: "MP · Bosque templado", color: "#2d6a4f" },
-  { key: "mp:marine", id: "expFldMpBorFor01", name: "MP · Marino", color: "#1d5c7a" },
-  { key: "mp:grassland", id: "expFldMpGrass001", name: "MP · Praderas", color: "#588157" },
-  { key: "mp:freshwater", id: "expFldMpSwamp001", name: "MP · Agua dulce / Pantanos", color: "#3a5a40" },
-  { key: "mp:desert", id: "expFldMpDesert01", name: "MP · Desierto", color: "#9c6644" },
-  { key: "mp:tundra", id: "expFldMpTundra01", name: "MP · Tundra", color: "#4a7c9b" },
-  { key: "mp:urban", id: "expFldMpCaverns1", name: "MP · Urbano / Cultivo", color: "#5a4a78" },
-  { key: "mp:alpine", id: "expFldMpMount001", name: "MP · Alpino / Montañas", color: "#5c5552" },
-  { key: "mp:coastal", id: "expFldMpCoastal1", name: "MP · Costero", color: "#2a6f97" }
+  { key: "extras", id: "expFldExtras0001", name: "Herramientas y equipo de viaje", color: "#5a4a78" }
 ]);
 
 const FOLDER_ID_BY_KEY = Object.freeze(Object.fromEntries(FOLDER_DEFS.map(f => [f.key, f.id])));
 
-/** Carpetas del compendio de objetos organizadas por zona/bioma y categoría. */
+/** Carpetas del compendio de objetos. */
 export function itemFolders() {
   return FOLDER_DEFS.map((f, i) => ({
     _id: f.id,
@@ -161,51 +134,6 @@ export function remedyDocs() {
   return Object.keys(REMEDIES).map(key => ({
     ...remedyItemData(key, 1),
     _id: REMEDY_IDS[key],
-    folder,
-    ownership: { default: 2 }
-  }));
-}
-
-/** Las 247 hierbas de Hamund y expansiones organizadas por bioma. */
-export function hamundHerbDocs() {
-  return HAMUND_HERBS.map((h, idx) => ({
-    ...herbItemData(h.id, 1),
-    _id: `expHamHrb${String(idx + 1).padStart(7, "0")}`,
-    folder: FOLDER_ID_BY_KEY[`hamund:${h.env}`] ?? FOLDER_ID_BY_KEY["hamund:forest"],
-    ownership: { default: 2 }
-  }));
-}
-
-/** Los 34 preparados de Medicina Herbal. */
-export function herbalMedicineDocs() {
-  const folder = FOLDER_ID_BY_KEY.herbalMed;
-  return HERBAL_MEDICINE_ITEMS.map((x, idx) => ({
-    ...hmItemData(x.id, 1),
-    _id: `expHmItem${String(idx + 1).padStart(7, "0")}`,
-    folder,
-    ownership: { default: 2 }
-  }));
-}
-
-/** Los 99 ingredientes de Medica Plantarum organizados por su bioma principal. */
-export function mpIngredientDocs() {
-  return MP_INGREDIENTS.map((ing, idx) => {
-    const firstBiome = Array.isArray(ing.biomes) ? ing.biomes[0] : Object.keys(ing.biomes ?? {})[0];
-    return {
-      ...mpIngredientItemData(ing.id, 1),
-      _id: `expMpIng0${String(idx + 1).padStart(7, "0")}`,
-      folder: FOLDER_ID_BY_KEY[`mp:${firstBiome}`] ?? FOLDER_ID_BY_KEY["mp:tropicalForest"],
-      ownership: { default: 2 }
-    };
-  });
-}
-
-/** Las 41 pociones y elixires de Medica Plantarum. */
-export function mpPotionDocs() {
-  const folder = FOLDER_ID_BY_KEY.mpPotions;
-  return MP_RECIPES.map((rec, idx) => ({
-    ...mpPotionItemData(rec.id, 1),
-    _id: `expMpPot0${String(idx + 1).padStart(7, "0")}`,
     folder,
     ownership: { default: 2 }
   }));
@@ -321,15 +249,9 @@ export function herbalToolsDocs() {
 export const itemDocs = () => [
   ...potionDocs(),
   ...remedyDocs(),
-  ...hamundHerbDocs(),
-  ...hamundExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
-  ...hmCoreExtraDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
   ...AD_EXP_ITEMS.map(d => ({ ...ad_expItemData(d, MODULE_ID), folder: FOLDER_ID_BY_KEY.extras })),
   ...shelterGearDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.extras })),
-  ...herbalToolsDocs(),
-  ...herbalMedicineDocs(),
-  ...mpIngredientDocs(),
-  ...mpPotionDocs()
+  ...herbalToolsDocs()
 ];
 
 let running = null;
@@ -359,6 +281,9 @@ export async function syncItemsPack({ force = false } = {}) {
       const ids = Array.from(now.values?.() ?? now).map(e => e._id);
       if (ids.length) await cls.deleteDocuments(ids, { pack: pack.collection });
       await cls.createDocuments(docs, { pack: pack.collection, keepId: true, keepEmbeddedIds: true });
+      // Carpetas nuestras que ya no se usan (las de las hierbas, desde la 1.56.0). Las que haya puesto el DJ se quedan.
+      const gone = Array.from(pack.folders?.contents ?? pack.folders ?? []).filter(f => /^expFld/.test(f.id) && !folders.some(x => x._id === f.id)).map(f => f.id);
+      if (gone.length) await globalThis.Folder?.implementation?.deleteDocuments?.(gone, { pack: pack.collection }).catch(err => console.warn(`${MODULE_ID} | carpetas del compendio`, err));
     });
     return "updated";
   })();

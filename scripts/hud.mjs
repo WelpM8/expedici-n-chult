@@ -46,7 +46,6 @@ import { nightOrDay } from "./day.mjs";
 import { placeBonus } from "./place-bonus.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
-import { hamundActive } from "./hamund.mjs";
 import { openHGClinic } from "./hg-bridge.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -130,9 +129,7 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
     }
   }
   if (wetPowder > 0) tips.push(loc("Hud.WetPowder", { n: wetPowder }));
-  // Con el Herbolario de Armería y Botica, la hierba activa la lleva él.
-  const shared = sharedHerbalism()?.hamund?.herbStatus;
-  const herbAct = shared ? shared(actor)?.active : hamundActive(r) ? actor.getFlag?.(MODULE_ID, "hamundActive") : null;
+  const herbAct = sharedHerbalism()?.hamund?.herbStatus?.(actor)?.active;
   if (herbAct?.name) tips.push(loc("Hud.HerbActive", { herb: herbAct.name }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   const icons = [
@@ -651,7 +648,7 @@ function relevantActor(actor, changes) {
   if (!members().some(m => m.id === actor.id)) return false;
   // Al quitar una marca, su clave puede llegar con «-=» delante.
   const touched = (scope, keys) => Object.keys(changes?.flags?.[scope] ?? {}).some(k => keys.includes(k.replace(/^-=/, "")));
-  return changes?.system?.attributes?.exhaustion !== undefined || touched(MODULE_ID, ["hamundActive", "travelAs", "hud", "needs"]) || touched(AA, ["hamundActive"]) || "img" in (changes ?? {}) || "name" in (changes ?? {});
+  return changes?.system?.attributes?.exhaustion !== undefined || touched(MODULE_ID, ["travelAs", "hud", "needs"]) || touched(AA, ["hamundActive"]) || "img" in (changes ?? {}) || "name" in (changes ?? {});
 }
 
 const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id === effect.parent.id);

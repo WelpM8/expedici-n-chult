@@ -1,3 +1,11 @@
+## 1.56.0
+- **Fuera el herbolario propio:** `hamund.mjs`, `medica-plantarum.mjs`, `apps/hamund-app.mjs`, sus seis archivos de datos, sus estilos, sus textos y los ajustes `sharedHerbalism` y `hamundMeatgrinder`. Todo eso vive en Armería y Botica Ampliadas, con más hierbas. Sin ese módulo no salen hierbas al forrajear ni en los alijos.
+- **`herbs.mjs`** (nuevo): `forageFinds`, `lootHerb`, `giveHerb`, `openHerbalism` y `adoptHerbs`. Los ingredientes y los remedios silvestres también se sortean ya en Armería y Botica.
+- **`adoptHerbs`** pasa además tinturas, pociones, dotes, conjuros, efectos, adicciones, el cuaderno de fórmulas y los objetos sueltos del mundo; y a todos los actores, no solo a los personajes.
+- **Compendio de objetos:** sin las hierbas ni sus carpetas (se borran solo las nuestras). Quedan pociones, remedios, equipo y herramientas.
+- **Arreglos:** el bono de hierbas del clima y del guía (`herbForageBonus`) se suma al forrajeo del campamento; la *Antiplaga* se reconoce con la marca de Armería y Botica; las reglas guardadas con claves antiguas no sacan casillas sin nombre.
+- Se quedan las «Hierbas medicinales de Chult» de la actividad «Recolectar hierbas».
+
 ## 1.55.4
 - **Forrajeo y alijos:** `rollBiomeHerb` usa la del Herbolario compartido, que incluye la flora de *Amethyst Dragon*; `giveHamundHerb` ya no descarta las que no están en su propia lista.
 - Los nombres de lo encontrado, en el idioma de Foundry.

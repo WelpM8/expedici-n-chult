@@ -14,7 +14,6 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { log } from "./state.mjs";
 import { JUNGLE_DISEASES, stageEffects } from "./data/diseases.mjs";
-import { hamundRollState } from "./data/hamund-effects.mjs";
 
 const AE_MODES = { custom: 0, multiply: 1, add: 2, downgrade: 3, upgrade: 4, override: 5 };
 export const aeChange = (key, type, value, priority = null) => (Number(globalThis.game?.release?.generation) || 14) >= 14
@@ -51,33 +50,10 @@ export const AF = "afortunado";
 /** ¿Está activo el módulo? */
 export const active = (id) => !!game.modules?.get?.(id)?.active;
 
-/**
- * Herbolario compartido: con Armería y Botica Ampliadas activa (trae el Herbolario completo de Hamund, Medica Plantarum,
- * la flora de Amethyst Dragon y la botica), los botones de Expedición abren ese en vez de un segundo herbolario. El
- * ajuste del mundo «Usar el Herbolario de Armería y Botica» lo apaga. Devuelve su API o null.
- */
+/** El Herbolario de Armería y Botica Ampliadas (su API), o null si ese módulo no está. Todas las hierbas son suyas (`herbs.mjs`). */
 export function sharedHerbalism() {
-  if (!active(AA)) return null;
-  let on = true;
-  try { on = game.settings.get(MODULE_ID, "sharedHerbalism") !== false; } catch { on = true; }
-  const api = globalThis.HerbolarioAlquimia;
-  return on && typeof api?.openHerbalism === "function" ? api : null;
-}
-/**
- * Las hierbas las entrega el Herbolario que se use: con el de Armería y Botica, sus objetos (si no, su ventana y su HUD no
- * las ven). `identified: false` (forrajeo, alijos) lo decide su ajuste «Identificar hierbas en descansos».
- * Devuelve lo que devuelva su función, o `undefined` si hay que hacerlo aquí.
- */
-export async function giveShared(kind, actor, id, qty, identified) {
-  const api = sharedHerbalism(), as = { identified: identified ? true : null };
-  const give = { hamund: api?.hamund?.giveHamundHerb, wild: api?.hamund?.giveWildHerbalMed, bulk: api?.hamund?.giveMedicinalHerbs, mp: api?.medicaPlantarum?.giveMpIngredient }[kind];
-  if (typeof give !== "function") return undefined;
-  return kind === "bulk" ? give(actor, qty, as) : give(actor, id, qty, as);
-}
-/** ¿Llegan sin identificar? Con el Herbolario de Armería y Botica, lo que diga su ajuste; con el propio, sí. */
-export function herbsArriveUnknown() {
-  if (!sharedHerbalism()) return true;
-  try { return game.settings.get(AA, "requireHerbIdentification") !== false; } catch { return true; }
+  const api = active(AA) ? globalThis.HerbolarioAlquimia : null;
+  return typeof api?.openHerbalism === "function" ? api : null;
 }
 
 const apiOf = (id) => (active(id) ? game.modules.get(id).api ?? null : null);
@@ -231,23 +207,13 @@ const disadvantageHook = (type) => (process, rollCfg = null) => {
     const ability = subj?.ability ?? cfg?.ability ?? null;
     const skill = subj?.skill ?? cfg?.skill ?? null;
     const disDisease = diseaseDisadvantage(actor, type, { ability, skill });
-    const hr = hamundRollState(actor, type, { ability, skill });
-    const wantAdv = hr.adv && !hr.noAdvDis;
-    const wantDis = (disDisease || hr.dis) && !hr.noAdvDis;
-    if (!wantAdv && !wantDis && !hr.noAdvDis) return;
-    const setFlag = (key, val) => {
-      if (cfg && typeof cfg === "object") {
-        cfg[key] = val;
-        if (cfg.options && typeof cfg.options === "object") cfg.options[key] = val;
-        for (const r of cfg.rolls ?? []) r.options = { ...(r.options ?? {}), [key]: val };
-      }
-      if (process && process !== cfg && typeof process === "object") process[key] = val;
-    };
-    if (hr.noAdvDis) { setFlag("advantage", false); setFlag("disadvantage", false); }
-    else {
-      if (wantAdv) setFlag("advantage", true);
-      if (wantDis) setFlag("disadvantage", true);
+    if (!disDisease) return;
+    if (cfg && typeof cfg === "object") {
+      cfg.disadvantage = true;
+      if (cfg.options && typeof cfg.options === "object") cfg.options.disadvantage = true;
+      for (const r of cfg.rolls ?? []) r.options = { ...(r.options ?? {}), disadvantage: true };
     }
+    if (process && process !== cfg && typeof process === "object") process.disadvantage = true;
   } catch (err) { console.warn(`${MODULE_ID} | enfermedad`, err); }
 };
 

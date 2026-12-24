@@ -5,6 +5,10 @@ import { setState, actionsOf, user, members, partyActor } from "./helpers/world.
 
 const { MarchApp } = await import("../scripts/apps/march-app.mjs");
 const { CampApp } = await import("../scripts/apps/camp-app.mjs");
+// El botón del Herbolario sale con Armería y Botica.
+const mods = game.modules.get;
+game.modules.get = (id) => (id === "armas-ampliadas" ? { active: true } : mods.call(game.modules, id));
+globalThis.HerbolarioAlquimia = { openHerbalism() {} };
 const m = new MarchApp(), c = new CampApp();
 const OLD = {"gm:marchIdle": [], "gm:marchTravel": ["rollMarchAbsent"], "gm:campOpen": ["autoWatches", "fillWater", "openHerbalism", "resolve", "rollAbsent", "shelterFire"], "gm:campDone": ["autoWatches", "fillWater", "openHerbalism", "resolve", "rollAbsent", "shelterFire"], "pl:marchIdle": [], "pl:marchTravel": [], "pl:campOpen": ["fillWater", "openHerbalism", "roll"], "pl:campDone": ["fillWater", "openHerbalism"]};
 const CASES = {

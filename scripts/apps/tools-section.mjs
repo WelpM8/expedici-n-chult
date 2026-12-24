@@ -11,7 +11,7 @@ import { members } from "../toa.mjs";
 import { MAX_STAGE } from "../data/diseases.mjs";
 import { PANEL_SECTIONS } from "./panel.mjs";
 import { openDiagnostics } from "./diagnostics-app.mjs";
-import { openHerbalism } from "./hamund-app.mjs";
+import { openHerbalism } from "../herbs.mjs";
 import { undoStep } from "../day.mjs";
 import { postSummary } from "../summary.mjs";
 import { previewDice } from "../dice.mjs";
@@ -27,7 +27,7 @@ export function toolsSection() {
   const btn = (key, icon, label, extra = "") => xpBtn({ action: "panelAction", icon, label, tip: loc(`Tip.${key}`), data: { key }, disabled: extra === " disabled" });
   const travel = s.phase === PHASE.TRAVEL && (s.hexes?.moved ?? 0) > 0;
   const parts = [
-    btn("herbalism", "fa-solid fa-seedling", loc("Hamund.Title")),
+    btn("herbalism", "fa-solid fa-seedling", loc("Herbs.Title")),
     btn("diagnostics", "fa-solid fa-stethoscope", loc("Diag.Title")),
     btn("summary", "fa-solid fa-scroll", loc("Summary.Title")),
     game.dice3d ? btn("previewDice", "fa-solid fa-dice-d20", loc("Tools.PreviewDice")) : "",

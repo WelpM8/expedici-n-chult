@@ -132,7 +132,7 @@ export class RulesApp extends ApplicationV2 {
     // Añadidos
     const diseaseToggles = new Set(JUNGLE_KEYS.map(k => JUNGLE_DISEASES[k].toggle));
     out.push(xpSection({ icon: "fa-solid fa-puzzle-piece", title: loc("Rules.Extras"), body: `<div class="exp-rules-extras">`
-      + Object.keys(r.extras).filter(k => !diseaseToggles.has(k)).map(k => `<label class="xp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
+      + Object.keys(r.extras).filter(k => k in DEFAULT_RULES.extras && !diseaseToggles.has(k)).map(k => `<label class="xp-check">${chk(`extras.${k}`, r.extras[k])} ${esc(loc(`Rules.Extra.${k}`))}</label>`).join("")
       + `<label class="xp-field is-wide">${esc(loc("Rules.AssistMode"))}<select name="marchAssistMode">${["total", "profMod", "legacy", "fixed"].map(m => `<option value="${m}"${(r.marchAssistMode ?? "total") === m ? " selected" : ""}>${esc(loc(`Rules.AssistModes.${m}`))}</option>`).join("")}</select></label>`
       + `</div>` }));
     // Picadora

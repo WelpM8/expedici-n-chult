@@ -35,7 +35,7 @@ assert.equal(res.zone, "deepJungle");
 assert.equal(res.biome, "swamp");
 assert.equal(res.encounters.length, 3);
 assert.ok(res.encounters.some(e => e.triggered), "Expected encounter on high roll");
-assert.ok(res.forage.herb, "Expected herb preview");
+assert.equal(res.forage.herb, null, "sin Armería y Botica no hay hierbas");
 assert.ok(res.html.includes("Día de prueba"), "Expected Spanish title");
 assert.ok(res.html.includes("Dry-run"), "Expected dry-run notice");
 
@@ -53,13 +53,14 @@ assert.equal(res2.encounters.every(e => !e.triggered), true);
 assert.equal(posted, null, "Expected no chat post when postChat=false");
 
 // 3. Delegates to Armas/Herbolario when present
+globalThis.game.modules = { get: (id) => (id === "armas-ampliadas" ? { active: true } : null) };
 globalThis.HerbolarioAlquimia = {
+  openHerbalism() {},
   hamund: {
     rollBiomeHerb: (biome, rarity) => ({ name: "Hierba de Prueba", rarity, biome, toxicity: "baja" })
   }
 };
 const res3 = await runTestDay({ zone: "jungle", postChat: false, rand: () => 0.5 });
-assert.equal(res3.herbSource, "armas-ampliadas");
 assert.equal(res3.forage.herb.name, "Hierba de Prueba");
 assert.ok(res3.html.includes("Armería y Botica Ampliadas"));
 
@@ -77,6 +78,5 @@ assert.match(resEn.html, /class="exp-card[^"]*" data-kind="test-day"/);
 console.log("TEST_DAY_OK", {
   zone: res.zone,
   herb: res.forage.herb?.name,
-  encountersTriggered: res.encounters.filter(e => e.triggered).length,
-  externalSource: res3.herbSource
+  encountersTriggered: res.encounters.filter(e => e.triggered).length
 });

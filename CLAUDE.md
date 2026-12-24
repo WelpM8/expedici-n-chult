@@ -29,7 +29,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Nombres de encuentro:** para enseñarlos, `encounterName(draw.name)`; nunca `draw.name` a secas.
 - **Al cargar un archivo no hay idiomas ni ajustes:** nada de `loc()` ni `getRules()` fuera de una función (`module-load.test.mjs`).
 - **Terreno conocido:** `knownGround(s, key)`, nunca `visitedHexes.includes(...)` a secas (dormir en un sitio ya lo apunta).
-- **Hierbas:** se dan con `giveHamundHerb`, `giveWildHerbalMed`, `giveMedicinalHerbs` y `giveMpIngredient` de este módulo, que ya pasan por el Herbolario de Armas Ampliadas si está activo. `identified: false` en todo lo que se recoge.
+- **Hierbas:** todas son del Herbolario de Armas Ampliadas; aquí no hay datos, ventana ni reglas de hierbas, y no se vuelven a copiar. Se buscan y se dan con `scripts/herbs.mjs` (`forageFinds`, `lootHerb`, `giveHerb`), sin `known` en todo lo que se recoge. La excepción son las «Hierbas medicinales de Chult» (`Camp.HerbItem`), material de Heridas Graves.
 - **Solo para el DJ:** número de lealtad y de confianza, rastro de los gigantes, `Goal*`, `Secret`, `Cue` y el legado que aún no se ha ganado. `guide-bond.test.mjs` comprueba que no salgan en la ficha ni en el HUD de un jugador.
 - **Quién participa:** `participates(actor)` antes de enseñar o usar un papel, una actividad o una guardia (el estado guarda papeles viejos). Cómo viaja y si sale en el HUD: `company.mjs`.
 - **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
@@ -63,10 +63,10 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - No volver al antiguo `1d6 + BC` fijo.
 - Mantener la ayuda al orientador y `assist:<actividad>` como roles únicos (`UNIQUE_ROLES` / `takenBy()`).
 
-## 5. Herbolario compartido con *Armería y Botica Ampliadas* (`scripts/compat.mjs`)
-- Cuando `armas-ampliadas` está activo y el ajuste `sharedHerbalism` está encendido (por defecto `true`), todos los botones del Herbolario de Expedición deben abrir el *Herbolario y Botica* de `armas-ampliadas`.
-- El enrutado lo hace `sharedHerbalism()` en `scripts/compat.mjs`, y lo vigila `tests/shared-herbalism.test.mjs`.
-- **Sincronización de claves `EXP.*`:** los textos compartidos del herbolario en `lang/es.json` y `lang/en.json` deben mantenerse **idénticos** entre `expedicion-chult` y `armas-ampliadas` (con los dos activos, el último en cargar pisa al otro). Lo comprueba la prueba `tests/chult-integration.test.mjs` **de Armería**, no una de este módulo: si cambias un texto `EXP.*` aquí, cámbialo igual allí y pasa esa prueba.
+## 5. Armería y Botica Ampliadas (`scripts/herbs.mjs`, `scripts/compat.mjs`)
+- `sharedHerbalism()` da la API de su Herbolario, o null sin ese módulo: entonces no salen hierbas. Lo vigila `tests/herbs-shared.test.mjs`.
+- `adoptHerbs()` pasa al Herbolario lo que Expedición repartió con su propia marca (hasta la 1.55); no se quita.
+- **Claves `EXP.*`:** si una existe en los dos módulos, su texto es el mismo en los dos (el último en cargar pisa al otro). Lo comprueba `tests/chult-integration.test.mjs` **de Armería**.
 - La pólvora mojada la gestiona Armería: al amanecer con lluvia, `day.mjs` llama a `wetBlackpowderParty()` (`scripts/compat.mjs`), que usa `ArmasAmpliadas.setWet()`.
 - **Compatibilidad Midi-QOL / AC5e:** la ventaja y la desventaja de un efecto se escriben con `rollMode` (campos `….roll.mode` de dnd5e 6, que leen los dos) y, si dependen de una condición, con `rollWhen` (`scripts/roll-modes.mjs`, igual en Armas Ampliadas). Nunca claves `flags.midi-qol.(dis)advantage.…` ni `flags.ac5e.(dis)advantage.…`: Midi-QOL quitó `advantage.ability.save/check` y AC5E no mira la característica de la clave.
 
