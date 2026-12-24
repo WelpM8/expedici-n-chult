@@ -73,5 +73,6 @@ export function initGuidePaths() {
   DAWN_AFTER_REST.push(guideMorning);
   Hooks.on(`${MODULE_ID}.journeyChanged`, () => { syncAura(); });
   Hooks.on(`${MODULE_ID}.newDay`, () => { syncAura(); });
-  syncAura();
+  // Al arrancar aún no hay usuario ni actores: el primer reparto espera al mundo.
+  if (game.ready) syncAura(); else Hooks.once("ready", () => { syncAura(); });
 }

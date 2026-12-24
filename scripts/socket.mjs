@@ -8,7 +8,7 @@ const handlers = new Map();
 const pending = new Map();
 
 /** ¿Es este cliente quien escribe el mundo? */
-export const isAuthority = () => game.user.isGM && (game.users.activeGM ? game.users.activeGM === game.user || game.user.isActiveGM : true);
+export const isAuthority = () => !!game.user?.isGM && (game.users.activeGM ? game.users.activeGM === game.user || game.user.isActiveGM : true);
 
 export function initSocket() { game.socket.on(CHANNEL, onMessage); }
 

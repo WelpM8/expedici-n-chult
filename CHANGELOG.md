@@ -1,3 +1,8 @@
+## 1.54.3
+- **Ajustes:** `getSetting` los recuerda y los olvida al cambiar cualquiera (`forgetSettings`), en copia si son objetos.
+- **Arranque:** `initGuidePaths` corría en `init`, sin usuario ni actores: el primer `syncAura` espera a `ready`. `isAuthority` aguanta que aún no haya usuario.
+- **Prueba nueva** `settings-memory`.
+
 ## 1.54.2
 - **Heridas Graves:** `partyWoundSummary` y la sección del grupo trataban `getWounds` como una lista y da `{ grievous, permanent }`: siempre salían cero. `grievousOf` (`hg-bridge.mjs`) es la única forma de leerlas. La prueba imitaba la API mal; ahora usa la de verdad.
 - **HUD:** la gota abre la clínica (`data-hg-actor`).

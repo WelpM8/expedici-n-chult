@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.54.3": [
+    "<strong>Más ligero:</strong> el HUD y el panel leen los ajustes una sola vez y no en cada dato. Se nota sobre todo con muchos módulos.",
+    "<strong>Arreglado:</strong> el error «efecto del guía» que salía en la consola al arrancar. El efecto del guía se reparte cuando el mundo ya ha cargado."
+  ],
   "1.54.2": [
     "<strong>Heridas Graves, arreglado:</strong> el campamento decía siempre que no había heridos y la pestaña Grupo no los marcaba. Ahora cuentan, también en el aviso de noche húmeda.",
     "<strong>HUD:</strong> la gota de sangre de cada personaje abre la clínica con él."

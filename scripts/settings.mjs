@@ -9,8 +9,18 @@ const { mergeObject, deepClone } = foundry.utils;
 /** Tarjetas que ven todos (el resto solo el DM). */
 export const PUBLIC_CARDS_DEFAULT = Object.freeze({ weather: true, endTravel: true, camp: true, dawn: true, navigation: false, encounter: false });
 
+/**
+ * Los ajustes se recuerdan: en Foundry cada lectura recorre todos los del mundo, y dibujar el panel pide muchas.
+ * Se olvidan en cuanto cambia cualquiera, antes de avisar a nadie.
+ */
+const remembered = new Map();
+let remember = false;
+export const forgetSettings = () => remembered.clear();
+
 export function registerSettings() {
-  const reg = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "world", config: false, ...cfg });
+  remember = true;
+  for (const h of ["createSetting", "updateSetting", "deleteSetting", "clientSettingChanged"]) Hooks.on(h, forgetSettings);
+  const reg = (key, cfg) => game.settings.register(MODULE_ID, key, { scope: "world", config: false, ...cfg, onChange: (...a) => { forgetSettings(); return cfg.onChange?.(...a); } });
   const opts = (key, choices) => Object.fromEntries(choices.map(c => [c, `EXP.Settings.${key}.${c}`]));
 
   reg("preset", { name: "EXP.Settings.preset.Name", hint: "EXP.Settings.preset.Hint", config: true, type: String,
@@ -65,8 +75,16 @@ export function registerSettings() {
 }
 
 /** Lee un ajuste propio. */
-export const getSetting = (key) => game.settings.get(MODULE_ID, key);
-export const setSetting = (key, value) => game.settings.set(MODULE_ID, key, value);
+export function getSetting(key) {
+  if (!remember) return game.settings.get(MODULE_ID, key);
+  if (!remembered.has(key)) remembered.set(key, game.settings.get(MODULE_ID, key));
+  // Listas y objetos, en copia: quien los pide puede cambiarlos sin tocar lo recordado.
+  const value = remembered.get(key);
+  return value && typeof value === "object" ? deepClone(value) : value;
+}
+export async function setSetting(key, value) {
+  try { return await game.settings.set(MODULE_ID, key, value); } finally { forgetSettings(); }
+}
 
 /** Reglas efectivas: por defecto ← preajuste ← personalización del DM. */
 export function getRules() {
