@@ -367,6 +367,13 @@ const armoredPC = {
   items: [], getFlag: () => undefined
 };
 assert.equal(heavyArmor(armoredPC), true);
+{
+  // Armas Ampliadas: una armadura Transpirable no pide salvación por el calor; la ropa pesada, sí.
+  const airy = (cat, flags = {}) => ({ getFlag: (_m, k) => flags[k], system: { attributes: { ac: { equippedArmor: { system: { type: { value: cat }, properties: new Set(["aaBreathable"]) } } } } } });
+  assert.equal(heavyArmor(airy("medium")), false);
+  assert.equal(isHeavyArmorOnly(airy("heavy")), false);
+  assert.equal(heavyArmor(airy("medium", { heavyClothing: true })), true);
+}
 assert.equal(isHeavyArmorOnly(armoredPC), true);
 const heatSpec = saveSpec("heat", armoredPC, { rules: DEFAULT_RULES });
 assert.equal(heatSpec.dc, DEFAULT_RULES.saves.heat + 2, "Armadura pesada suma +2 a la CD de calor");

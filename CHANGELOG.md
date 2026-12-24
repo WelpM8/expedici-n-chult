@@ -1,3 +1,6 @@
+## 1.55.2
+- **Calor y armadura:** `heavyArmor` e `isHeavyArmorOnly` no cuentan las armaduras con `aaBreathable` (Transpirable, de Armas Ampliadas): ni salvación al final del día por llevarla puesta, ni +2 a la CD, ni desventaja. La ropa pesada y la falta de agua siguen contando.
+
 ## 1.55.1
 - **Dados:** `systemFor(theme, type)` mira dado a dado: el que no tiene modelo (el `1d2` de la lluvia ligera, los `1dN` de las tablas propias) pide `standard` con el color del tema, en vez de un juego que no lo trae.
 - **`previewDice`** y su botón en Herramientas (solo con Dice So Nice): un d20 y un d6 de cada tema, sin sincronizar.

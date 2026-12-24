@@ -5,6 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.55.2": [
+    "<strong>Armaduras transpirables:</strong> con Armas Ampliadas 2.7.50, quien lleve una armadura <em>Transpirable</em> (coraza, madera, corteza, mimbre…) no hace la salvación por ir acorazado con calor. La de quedarse sin agua sigue igual."
+  ],
   "1.55.1": [
     "<strong>Ver los dados de la expedición:</strong> botón nuevo en la pestaña Herramientas que tira los cinco juegos 3D a la vez, solo en tu pantalla y sin tocar el viaje.",
     "<strong>Lluvia ligera:</strong> su 1d2 no tiene modelo 3D y ahora se pide expresamente con el dado normal, con el color de la tormenta."

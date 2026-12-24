@@ -25,10 +25,13 @@ const traitHas = (actor, trait, v) => {
   const set = actor?.system?.traits?.[trait]?.value;
   return set instanceof Set ? set.has(v) : Array.isArray(set) ? set.includes(v) : false;
 };
-export const heavyArmor = (actor) => ["medium", "heavy"].includes(actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value)
-  || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
-export const isHeavyArmorOnly = (actor) => actor?.system?.attributes?.ac?.equippedArmor?.system?.type?.value === "heavy"
-  || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
+/** Categoría de la armadura del cuerpo a efectos del calor. Las Transpirables de Armas Ampliadas no cuentan. */
+const hotCategory = (actor) => {
+  const sys = actor?.system?.attributes?.ac?.equippedArmor?.system;
+  return !sys || [...(sys.properties ?? [])].includes("aaBreathable") ? null : sys.type?.value;
+};
+export const heavyArmor = (actor) => ["medium", "heavy"].includes(hotCategory(actor)) || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
+export const isHeavyArmorOnly = (actor) => hotCategory(actor) === "heavy" || !!actor?.getFlag?.(MODULE_ID, "heavyClothing");
 const naturalArmor = (actor) => actor?.system?.attributes?.ac?.calc === "natural";
 
 /**
