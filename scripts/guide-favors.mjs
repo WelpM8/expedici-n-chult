@@ -10,7 +10,7 @@ import { treatDisease } from "./disease-care.mjs";
 import { diseasesOf, recoverableExhaustion } from "./diseases.mjs";
 import { FAVOR_AT, TRUST, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bond.mjs";
 import { raiseIceWall, raiseTrail } from "./giants.mjs";
-import { addTrust, currentGuide, guideName, guideNumber, voiceCard } from "./guides.mjs";
+import { addTrust, currentGuide, ended, guideName, guideNumber, voiceCard } from "./guides.mjs";
 import { noteMorale } from "./morale.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
@@ -184,7 +184,7 @@ export async function useFavor() {
     await patchBond(g.key, { favorDay: getDay() });
     await addTrust(g.key, TRUST.favor);
     await voiceCard(g.key, "favor", { subtitle: loc(`Guides.${g.key}.FavorName`), lines: done.lines });
-    await log("guide", T("Log", { name: guideName(g.key), favor: `${loc(`Guides.${g.key}.FavorName`)}. ${done.lines.join(" ")}` }));
+    await log("guide", T("Log", { name: guideName(g.key), favor: `${ended(loc(`Guides.${g.key}.FavorName`))} ${done.lines.join(" ")}` }));
     await done.after?.();
     return done.lines;
   } finally { running = false; }

@@ -1,3 +1,13 @@
+## 1.54.0
+- **Ramas** (`paths` en `data/guides.mjs`): dos por guía, tres rangos (`PATH_AT` 3, 8, 15) que se suman. `journey.bonds[k].shared` (confianza, nunca baja) y `.path` (no se cambia). `activeRanks` entra como una fuente más en `sources()`; hace falta lealtad 5.
+- **Campos nuevos** de guía, rama o legado: `supplyFood`, `supplyWater`, `keepFood`, `nurse`, `noMosquitoes`, `cache`, `favorRest`, `stride`, `restEvery`, `dawnHP`, `init`, `speed`, `adv`, `trail`. `numbersOf(def)` los dice en claro; `guideTurn` para lo que toca cada tantos días.
+- **Efecto del grupo** (`guide-paths.mjs`): iniciativa, velocidad y ventajas en un efecto por miembro, que se pone y se quita solo.
+- **Artus Cimber y Dragonbait** (`noPay`) y **los gigantes de escarcha** (`giants.mjs`, `journey.giants`): rastro de 0 a 20, avisos, encuentro propio (`launchEncounterNow` con `draw`) y muro de hielo.
+- **Enfermedades** (12): `immune`, efecto `thirst` (`diseaseThirst`), `MOSQUITO_FEVERS`, `exposureToOne`. `exposuresFor` compara palabras enteras y plurales. Con más de dos posibles, `exp-expose-pick`. «Limpiar enfermedades» borra también recaídas e inmunidades.
+- **Secar comida** (`preserve.mjs`): actividad `preserve`, regla `extras.preserveFood`, CD `saves.preserve`, objetos `dryingKit` y `curingSalt`. La sal se gasta al resolver la cena, solo la que hace falta.
+- **Nombres de encuentro** (`encounter-names.mjs`): `shortName` y `encounterName`; el texto de la fila va aparte (`draw.text`) en la tarjeta del DJ.
+- **Pruebas nuevas**: `module-load` (el módulo se carga como en Foundry, sin idiomas aún), `encounter-names`, `new-diseases`, `preserve`, `guide-paths`; `full-days` juega 100 días con todo ello.
+
 ## 1.53.1
 - **Manual** (`data/manual-pages.mjs`): página `hud`, tabla de actividades en `camp`, 6 tipos de poción, hierbas sin identificar, ajustes y reglas completos, diagnóstico y herramientas. Fuera la tabla vieja de enfermedades de `saves` (tenía otras CD).
 - **Historial del manual**: `changelogPage` lo genera de `UPDATE_NOTES` (las 40 últimas versiones).

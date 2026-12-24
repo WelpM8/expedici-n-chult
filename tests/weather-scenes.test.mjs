@@ -162,7 +162,7 @@ settings.set("expedicion-chult.meatgrinder", false);
 // 7. Objetos de viaje: como en un libro (sin nombrar módulos ni automatismos) y hacen lo que dicen.
 const G = await imp("data/shelter-gear.mjs");
 const docs = G.shelterGearDocs();
-assert.equal(docs.length, 26);
+assert.equal(docs.length, 28);
 for (const d of docs) {
   const text = d.system.description.value;
   assert.doesNotMatch(text, /m[oó]dulo|Expedici[oó]n por Chult|autom[aá]tic|<code>|Ampliadas|undefined/i, d.name);

@@ -4478,7 +4478,7 @@
         "Active": "Hecho hoy",
         "Nobody": "Nadie del grupo está cansado",
         "Reset": "Que vuelva a estar listo",
-        "Log": "{name}: {favor}.",
+        "Log": "{name}: {favor}",
         "Hexes": "Hoy avanzan {n} hexágonos más.",
         "HexesOne": "Hoy avanzan 1 hexágono más.",
         "Found": "Ya no están perdidos.",

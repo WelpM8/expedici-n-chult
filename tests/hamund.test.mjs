@@ -54,7 +54,7 @@ assert.equal(extras.length, 6);
 for (const d of extras) assert.equal(d._id.length, 16);
 const { itemDocs } = await import("../scripts/items-pack.mjs");
 const packDocs = itemDocs();
-assert.equal(packDocs.length, 519);
+assert.equal(packDocs.length, 533);
 assert.equal(new Set(packDocs.map(d => d._id)).size, packDocs.length);
 
 // 6. Alijos y botín contienen hierbas de Hamund
@@ -169,7 +169,7 @@ const {
   medicinalHerbsQty
 } = await import("../scripts/hamund.mjs");
 assert.equal(HERBAL_MEDICINE_ITEMS.length, 34);
-assert.equal(itemDocs().length, 519);
+assert.equal(itemDocs().length, 533);
 
 const apothActor = {
   id: "a2",
@@ -410,9 +410,9 @@ console.log("MP_DEFORMULATE_OK");
 // Puente de catálogo para Armas Ampliadas
 const bridge = await import("../scripts/aa-bridge.mjs");
 const cat = bridge.chultCatalogEntries();
-assert.equal(cat.length, 485);
+assert.equal(cat.length, 499);
 const ids = new Set(cat.map(x => x.id));
-assert.equal(ids.size, 485);
+assert.equal(ids.size, 499);
 const builtHerb = bridge.buildChultCatalogItem(cat.find(x => x.chultKind === "herb").id);
 assert.equal(builtHerb.type, "consumable");
 const builtPot = bridge.buildChultCatalogItem(cat.find(x => x.chultKind === "mpPotion").id, 1, { meatgrinder: true });
@@ -428,9 +428,9 @@ const docs = packMod.itemDocs();
 assert.equal(folders.length, 22);
 const folderIds = new Set(folders.map(f => f._id));
 assert.equal(folderIds.size, 22);
-assert.equal(docs.length, 519);
+assert.equal(docs.length, 533);
 const docIds = new Set(docs.map(d => d._id));
-assert.equal(docIds.size, 519);
+assert.equal(docIds.size, 533);
 assert.ok(docs.every(d => folderIds.has(d.folder)));
 for (const f of folders) {
   const count = docs.filter(d => d.folder === f._id).length;

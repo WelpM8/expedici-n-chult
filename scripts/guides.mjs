@@ -27,6 +27,8 @@ export function currentGuide(journey = getJourney()) {
   const bond = bondOf(g.id, journey);
   return { key: g.id, ...GUIDES[g.id], fee: g.fee ?? GUIDES[g.id].fee, since: g.since ?? null, paidUntil: g.paidUntil ?? null, deal: !!g.deal, ...bond, loyal: isLoyal(bond) };
 }
+/** Con su punto, salvo que ya acabe en otro signo («¡Detrás de mí!»). */
+export const ended = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
 export const guideName = (key) => loc(`Guides.${key}.Name`);
 
 /** Su hoja en el mundo, si la hay. */
@@ -127,7 +129,7 @@ async function setLoyalty(key, value, { quiet = false } = {}) {
   if (!quiet) await postCard(card({ icon: "fa-solid fa-handshake-angle", kind: "guide", tone: loyalty < b.loyalty ? "bad" : "good", title: name, subtitle: loc("Guides.OnlyGM"), body: `<p>${esc(text)}</p>` }), { gmOnly: true, flags: { kind: "guideCue" } });
   if (loyalty >= LOYAL_AT && !b.opened) {
     await patchBond(key, { opened: true });
-    await voiceCard(key, "loyal", { subtitle: loc("Guides.Loyalty.Opened"), icon: "fa-solid fa-handshake-angle", lines: [loc(`Guides.${key}.FlawGone`), `${loc("Guides.Label.Favor")}: ${loc(`Guides.${key}.FavorName`)}. ${loc(`Guides.${key}.FavorLoyal`)}`] });
+    await voiceCard(key, "loyal", { subtitle: loc("Guides.Loyalty.Opened"), icon: "fa-solid fa-handshake-angle", lines: [loc(`Guides.${key}.FlawGone`), `${loc("Guides.Label.Favor")}: ${ended(loc(`Guides.${key}.FavorName`))} ${loc(`Guides.${key}.FavorLoyal`)}`] });
   }
   return loyalty;
 }
@@ -149,7 +151,7 @@ export async function addTrust(key, n) {
   return shared;
 }
 /** «Nombre del rango: qué hace (números)». */
-export const rankText = (key, path, n) => { const at = `Guides.${key}.Paths.${path}.${n}`; return `${loc(`${at}.Name`)}. ${loc(`${at}.Text`)} (${numbersOf(GUIDES[key].paths[path][n - 1]).join("; ")})`; };
+export const rankText = (key, path, n) => { const at = `Guides.${key}.Paths.${path}.${n}`; return `${ended(loc(`${at}.Name`))} ${loc(`${at}.Text`)} (${numbersOf(GUIDES[key].paths[path][n - 1]).join("; ")})`; };
 
 /** El guía cuenta sus dos ramas a todos; el botón de elegir es del DJ. */
 async function offerPaths(key) {

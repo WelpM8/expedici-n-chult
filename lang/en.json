@@ -4478,7 +4478,7 @@
         "Active": "Used today",
         "Nobody": "Nobody in the party is exhausted",
         "Reset": "Make it ready again",
-        "Log": "{name}: {favor}.",
+        "Log": "{name}: {favor}",
         "Hexes": "You travel {n} extra hexes today.",
         "HexesOne": "You travel 1 extra hex today.",
         "Found": "You are no longer lost.",

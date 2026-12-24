@@ -9,10 +9,10 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 Qué trae, en corto:
 
 - **El día en cuatro fases**, con clima, orientación, encuentros, campamento, cena, salvaciones y diario.
-- **La expedición entera**: temporadas, nueve guías con su lealtad, su favor y su legado, ánimo, campamentos con nombre y mejoras, marcas del clima en el mapa y crónica.
+- **La expedición entera**: temporadas, diez guías con su lealtad, su favor, dos ramas a elegir y su legado, ánimo, campamentos con nombre y mejoras, marcas del clima en el mapa y crónica.
 - **Clima vivo**: 72 sucesos que cambian el viaje, el campamento, los encuentros y el combate.
-- **20 enfermedades** por fases y sus 20 remedios.
-- **Compendios** «Manual y reglas» y «Objetos y pociones»: 18 pociones de expedición, 26 objetos de equipo, los remedios y el Herbolario (247 hierbas de Hamund, Medicina Herbal y Medica Plantarum).
+- **32 enfermedades** por fases y sus 32 remedios: malaria, dengue, fiebre amarilla, chikungunya, rabia… y las que solo existen en Chult.
+- **Compendios** «Manual y reglas» y «Objetos y pociones»: 18 pociones de expedición, 28 objetos de equipo, los remedios y el Herbolario (247 hierbas de Hamund, Medicina Herbal y Medica Plantarum).
 
 ## Instalar
 
@@ -85,7 +85,7 @@ El panel lee de cada hoja quién no come o no bebe (constructos y no muertos, ta
 La pestaña **Expedición** del panel guarda lo que dura más de un día (añadido, no oficial; cada parte se apaga en las reglas):
 
 - **Temporadas**: seca, de lluvias y de tormentas, según el calendario o fijas. Conviven con el clima del día y cambian cuánta agua hace falta.
-- **Guías**: los nueve de la aventura, con precio editable, un don, una pega, un favor que nadie más hace, lealtad, gustos y una meta en tres pasos que deja un legado al grupo. **Sin guía** también cuenta: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día.
+- **Guías**: los nueve de la aventura y Artus Cimber con Dragonbait, con precio editable, un don, una pega, un favor que nadie más hace, lealtad, gustos y una meta en tres pasos que deja un legado al grupo. Con la **confianza** que ganan juntos se elige una de sus dos **ramas**, para siempre, que sube hasta el rango 3. A Artus lo siguen los **gigantes de escarcha**. **Sin guía** también cuenta: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día.
 - **Ánimo** de −3 a 3, con un dado para la orientación y las actividades.
 - **Campamentos con nombre** y diez mejoras que se construyen; volver a ellos trae sorpresas.
 - **Marcas en el mapa** que dejan los sucesos del clima, y **crónica** para leer en voz alta.

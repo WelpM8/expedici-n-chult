@@ -5,6 +5,15 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.54.0": [
+    "<strong>Ramas para los guías:</strong> cada uno tiene dos, con tres rangos, y el grupo elige una para siempre. Se abren con la <strong>confianza</strong>, que se gana viajando con ellos y nunca baja. Los guías que ya tenían conservan lo que han vivido con ustedes.",
+    "<strong>Fichas más claras:</strong> cada rango dice qué enseña y, debajo, lo que hace en números. «Cómo se leen los números» explica CD, vigías, encuentros, lealtad y confianza.",
+    "<strong>Guía nuevo: Artus Cimber y Dragonbait.</strong> No cobran, sacan agua limpia del aire y Artus puede usar el Anillo del Invierno. Pero los gigantes de escarcha lo buscan: hay un rastro que crece cada día y que solo ves tú.",
+    "<strong>Doce enfermedades nuevas</strong> con su remedio: fiebre amarilla, chikungunya, rabia, tifoidea, enfermedad del sueño, fiebre del caracol, úlcera de los jejenes, y cinco que solo existen en Chult. La malaria y el dengue ya estaban, y ahora se llaman así. Los mosquitos traen una fiebre al azar por amanecer, no varias.",
+    "<strong>Secar comida:</strong> actividad de campamento nueva. Con el equipo de secado y ahumado, fuego y sal de curar, lo que sobra de la cena pasa a la reserva y no se estropea. Los dos objetos están en el compendio.",
+    "<strong>Reglas:</strong> las enfermedades tienen su propia sección, con el interruptor y la CD de cada una. Once salían sin nombre.",
+    "<strong>Arreglos:</strong> la crónica, el resumen y el diario ponían el texto entero de la tabla en lugar del nombre del encuentro (también en los días ya guardados); «Exponer» ya no ofrece enfermedades por casualidad (los kamadan no dan la fiebre de la risa)."
+  ],
   "1.53.1": [
     "<strong>Manual al día:</strong> página nueva del HUD, tabla con todas las actividades del campamento, las 18 pociones, y las hierbas sin identificar. Los ajustes, las herramientas y los demás módulos están repasados uno a uno.",
     "<strong>Corregido en el manual:</strong> las CD de las enfermedades (había dos tablas distintas), cuándo hay ventaja por terreno conocido, y el desgaste de los constructos, que salía como si fuera el cansancio.",

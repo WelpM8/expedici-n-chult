@@ -3,6 +3,7 @@
  * Cada página: [clave, nombre, HTML]. Sin imports: se prueba con node.
  */
 const PAGE = (html) => `<div class="exp-manual">${html}</div>`;
+const H3 = (text) => `<h3>${text}</h3>`;
 const H2 = (icon, title) => `<h2><i class="${icon}"></i> ${title}</h2>`;
 const P = (t) => `<p>${t}</p>`;
 const UL = (items) => `<ul>${items.map(i => `<li><p>${i}</p></li>`).join("")}</ul>`;
@@ -42,7 +43,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Campamento completo:")} cazar, pescar, forrajear, buscar agua, hervirla, explorar alijos, hierbas, atender heridos o descansar, más turnos de guardia y aviso de comida fresca sobrante.`,
       `${B("Reserva y necesidades:")} controla raciones, agua, pienso, repelentes, inmunidades de raza/dote/objeto y salvaciones con aplicación única de cansancio al fallar.`,
       `${B("La expedición entera:")} temporada, guía, ánimo, campamentos con nombre, marcas del clima en el mapa y crónica, en la pestaña ${B("Expedición")} del panel.`,
-      `${B("Enfermedades y clima vivo:")} veinte enfermedades por fases con su remedio, y sucesos del clima que cambian el viaje, el campamento y los encuentros.`,
+      `${B("Enfermedades y clima vivo:")} treinta y dos enfermedades por fases con su remedio, y sucesos del clima que cambian el viaje, el campamento y los encuentros.`,
       `${B("Compendios propios:")} incluye este manual actualizado, el journal oficial de reglas y el compendio ${B("Objetos y pociones")} listo para arrastrar a fichas o tiendas.`
     ])
     + CALLOUT("tip", "fa-solid fa-circle-question", "Cómo orientarte siempre", UL([
@@ -64,7 +65,7 @@ export const MANUAL_PAGES = Object.freeze([
     + OL([
       `Activa ${B("Tomb of Annihilation")} y verifica que el ${B("grupo principal")} de dnd5e contiene a los personajes y su token está colocado en el Mapa de Chult.`,
       `En el panel del DJ, elige ${B("ritmo")}, ${B("medio")} (a pie o en canoa) y ${B("orientador")}. Puedes arrastrar PNJs guías directamente al panel.`,
-      `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, o ir sin guía, que pesa.`,
+      `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, Artus Cimber con Dragonbait, o ir sin guía, que pesa.`,
       `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo.`,
       `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, etc.).`,
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
@@ -148,7 +149,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Crecida"), "Lluvia intensa o tormenta en río, lago o pantano", "A pie, barro y salvación de sanguijuelas en la cena; en canoa, +1 hex."],
       [B("Corrimiento de barro"), "Lluvia intensa o tormenta en montaña o colinas", "Barro."],
       [B("Rayos y árboles caídos"), "Tormenta con árboles", `Botón del DJ en la tarjeta: un miembro al azar, salvación de Destreza CD 13 o 2d10 contundente (mitad si la supera). El daño pasa por la hoja (lo ven ${B("Heridas Graves")} y Midi-QOL).`],
-      [B("Enjambre de insectos"), "Lluvia, fuera de montaña y yermo", "Sin ungüento, paludismo al amanecer en cualquier sitio."],
+      [B("Enjambre de insectos"), "Lluvia, fuera de montaña y yermo", "Sin ungüento, una fiebre de mosquito al amanecer en cualquier sitio."],
       [B("Nube de esporas"), "Lluvia en selva, ruinas o pantano", "Podredumbre fúngica a todos en la cena; −2 CD a las hierbas."],
       [B("Miasma del pantano"), "Niebla en el pantano", "Fiebre de la bruma azul a todos en la cena."],
       [B("Ceniza volcánica"), "Despejado o llovizna en montaña, yermo o ruinas", "Calima (orientación y caza +2, vigías −5 de día); a ritmo rápido, CON CD 11 o cansancio; la lluvia recogida es agua sin hervir."],
@@ -186,7 +187,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Mediodía negro"), "Lluvia intensa o tormenta en selva", "Orientación +2, caza −2, vigías de día −5. Botón: la oscuridad aprieta (Sabiduría CD 13 de uno al azar o desventaja en Percepción y Perspicacia hasta el descanso largo)."],
       [B("Suelo que hierve"), "Montaña, yermo o ruinas", "Encontrar agua +3. Botón: un chorro de vapor (Destreza CD 13, 2d6 de fuego, mitad si la supera). Mañana puede temblar la tierra."],
       [B("Resplandor del volcán"), "Despejado en montaña, colinas, yermo o pradera", "Orientación −2, vigías de noche +3. Mañana puede caer ceniza."],
-      [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay paludismo. Pesca −2."]
+      [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay fiebres. Pesca −2."]
     ])
     + H2("fa-solid fa-link", "Un día trae el siguiente")
     + UL([
@@ -215,7 +216,7 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["journey", "Temporadas, guías y campamentos", PAGE(
-    HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "9 guías", "10 mejoras", "Crónica para leer"])
+    HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "10 guías, 2 ramas cada uno", "10 mejoras", "Crónica para leer"])
     + H2("fa-solid fa-calendar-days", "Temporadas")
     + P(`En los libros, en Chult llueve igual todo el año: las temporadas son un añadido y se apagan en las Reglas. En automático salen del calendario (dnd5e o Calendaria); sin calendario, elígela a mano.`)
     + UL([
@@ -247,7 +248,8 @@ export const MANUAL_PAGES = Object.freeze([
       [B("River Mist y Flask of Wine"), "5 po al día; 50 po por 10 días", "Cazan por gusto y ven por necesidad: caza −3 CD y vigías de día +3.", "Guían sin permiso de Jobal: que no los vean con ellos en Puerto Nyanzaru."],
       [B("Musharib"), "4 po al día; 80 po por 20 días", "Pasa y no deja rastro: los encuentros de día son más raros (+1) y orientación −2 CD en la selva.", "No quiere llamas grandes: fuego +2 CD."],
       [B("Hew Hackinstone"), "3 po al día; 60 po por 20 días", "Lee la piedra como otros leen cartas: orientación −4 CD en montañas y colinas, y refugio −3 CD.", "Ronca, maldice y canta en sueños: de noche es más fácil que algo los encuentre (encuentro −1)."],
-      [B("Faroul y Gondolo"), "2 po al día; 20 po por 10 días", "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD, y su triceratops Zongo carga con lo que haga falta.", "Improvisan el camino: orientación +2 CD."]
+      [B("Faroul y Gondolo"), "2 po al día; 20 po por 10 días", "Noches de historias: animan al grupo cada tres días. Forrajeo −1 CD, y su triceratops Zongo carga con lo que haga falta.", "Improvisan el camino: orientación +2 CD."],
+      [B("Artus Cimber y Dragonbait"), "No cobra: solo un trato", "Artus lleva un siglo perdiéndose en esta selva y Dragonbait huele la maldad: orientación −2 CD, vigías de noche +3 y, cada noche, 4 galones de agua limpia que nadie explica del todo.", "Los gigantes de escarcha buscan su anillo. Encuentros de día −1, y hay un rastro que crece cada día (2) y cada vez que Artus lo usa: cuanto más alto, más fácil es que al amanecer los encuentren."]
     ])
     + P(`${B("Pago:")} ${btn("Pagar por adelantado…")} y ${btn("Pagar")} abren el mismo cuadro: oro por día, días que cubre y monto. El monto se calcula solo, pero se puede escribir otro, y elegir si sale del fondo del grupo. Lo último pactado con cada guía se recuerda. También se le puede contratar por días o con un trato. Cada cinco días de deuda, el DJ recibe un aviso.`)
     + P(`${B("Lealtad")} (regla opcional de la Guía del DM; el número solo lo ve el DJ): de 0 al Carisma más alto del grupo, y empieza en la mitad.`)
@@ -269,10 +271,43 @@ export const MANUAL_PAGES = Object.freeze([
       [B("River Mist y Flask of Wine"), "Un escondite con dueño. Desentierran un alijo ajeno: ungüento para todo el grupo por un día, 1 de incienso, 1d6 galones de agua y 1d6 libras de comida. Cada 5 días.", "El alijo es el doble de grande.", "La marca de las dos colas. Saben leer las señales de los contrabandistas: los encuentros de día son más raros (+1) y caza −1 CD."],
       [B("Musharib"), "El muro de los abuelos. Levanta el campamento como un salón enano: refugio −10 CD y, esta noche, los encuentros son mucho más raros (+4). Cada 4 días.", "Esta noche no los encuentra nadie.", "Runa del clan. La graba en sus escudos y en sus mochilas: refugio −3 CD y fuego −2 CD."],
       [B("Hew Hackinstone"), "Un trago de Hew. Hasta el alba, todos tienen ventaja en las salvaciones de Constitución. No pregunten de qué está hecho. Cada 4 días.", "Suman también 1d4 a esas salvaciones.", "Ojo de minero. Ven la grieta antes de pisarla: orientación −2 CD en montañas y colinas, y refugio −2 CD."],
-      [B("Faroul y Gondolo"), "¡Fíense del mapa! Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro! Cada 2 días.", "Tiran dos dados y se quedan con el mejor.", "Una copia del mapa, sin manchas. Aprendieron a mirar donde nadie mira: explorar −3 CD."]
+      [B("Faroul y Gondolo"), "¡Fíense del mapa! Tiran 1d6 y que sea lo que Gondolo quiera: 1, andan en círculos; 2, Zongo se come la compra; 3, una historia que anima; 4, un atajo; 5, un alijo; 6, ¡un tesoro! Cada 2 días.", "Tiran dos dados y se quedan con el mejor.", "Una copia del mapa, sin manchas. Aprendieron a mirar donde nadie mira: explorar −3 CD."],
+      [B("Artus Cimber y Dragonbait"), "Un poco de invierno. Artus usa el anillo y eligen qué: un puente de hielo (1 hexágono más hoy), nieve en los odres (3 galones de agua por cabeza) o un muro de hielo esta noche (encuentros mucho más raros, +4). El rastro de los gigantes sube 4. Cada 4 días.", "Lo controla mejor: 2 hexágonos, 5 galones por cabeza o +8 en los encuentros, y el rastro solo sube 2.", "Una lágrima de hielo. Un trozo de hielo que no se derrite y siempre está mojado: 3 galones de agua limpia cada noche. Cuando algo malo se acerca, cruje: vigías de noche +1."]
+    ])
+    + H3("Ramas y confianza")
+    + P(`${B("Confianza:")} lo que han vivido juntos. Nunca baja y solo la ve el DJ: +1 por cada día que el guía ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido.`)
+    + P(`${B("Ramas:")} con confianza 3, el guía cuenta en el chat qué dos cosas puede enseñarles. El grupo elige una y el DJ la marca con ${btn("Elegir rama")}, en la tarjeta o en la pestaña Expedición. ${B("Es para siempre:")} la otra se cierra, aunque el guía se vaya y vuelva. Con confianza 8 y 15, la rama sube de rango, y los tres rangos se suman. Cuenta mientras la lealtad sea 5 o más y el guía vaya con el grupo. Las ventajas, la iniciativa y la velocidad llegan como un efecto a la hoja de cada uno.`)
+    + T(["Guía y rama", "Rango 1 (confianza 3)", "Rango 2 (confianza 8)", "Rango 3 (confianza 15)"], [
+      [B("Sendas sin nombre") + "<br><small>Salida</small>", "<strong>El atajo de siempre.</strong> orientación: CD −1.", "<strong>La trocha buena.</strong> cada 4 días, 1 hexágono más.", "<strong>Lo que otros dejaron atrás.</strong> +2 al buscar alijos cuando exploran; el favor descansa 1 día menos."],
+      [B("Amistades discretas") + "<br><small>Salida</small>", "<strong>Conoce los turnos.</strong> encuentros de día más raros (+1).", "<strong>Un silbido al sur.</strong> vigías de día +2; noches más tranquilas donde la amenaza es mayor (+1).", "<strong>Territorio prestado.</strong> vigías de noche +2; encuentros de noche más raros (+1)."],
+      [B("El huerto de Kupalué") + "<br><small>Qawasha y Kupalué</small>", "<strong>Hojas para la olla.</strong> +4 lb de comida para la cena, cada noche.", "<strong>Compresas verdes.</strong> ventaja en la salvación de la mañana contra enfermedades.", "<strong>Dormir sobre musgo.</strong> cada 3 días, un nivel de cansancio menos a quien más tenga."],
+      [B("Guardianes del Enclave") + "<br><small>Qawasha y Kupalué</small>", "<strong>Elegir la pelea.</strong> menos encuentros donde hay muertos vivientes (+1).", "<strong>Corteza por dentro.</strong> 5 puntos de golpe temporales al amanecer.", "<strong>Primero la raíz.</strong> +2 a la iniciativa; menos encuentros donde hay muertos vivientes (+1)."],
+      [B("El escudo") + "<br><small>Shago</small>", "<strong>Calentamiento de arena.</strong> 5 puntos de golpe temporales al amanecer.", "<strong>Ronda doble.</strong> vigías de noche +2.", "<strong>Muralla.</strong> encuentros de noche más raros (+1); 5 puntos de golpe temporales al amanecer."],
+      [B("La lanza") + "<br><small>Shago</small>", "<strong>Partida de caza.</strong> caza: CD −2.", "<strong>A mi señal.</strong> +2 a la iniciativa.", "<strong>¡Shago! ¡Shago!</strong> el favor descansa 1 día menos; ventaja en la iniciativa."],
+      [B("El canto del agua") + "<br><small>Eku</small>", "<strong>Pide permiso al manantial.</strong> +3 galones de agua limpia, cada noche.", "<strong>Canción de cuna.</strong> cada 4 días, un nivel de cansancio menos a quien más tenga.", "<strong>Aire limpio.</strong> ventaja en la salvación de la mañana contra enfermedades; sin fiebres de mosquito."],
+      [B("Plumas en el viento") + "<br><small>Eku</small>", "<strong>Lo vio al alba.</strong> orientación: CD −1.", "<strong>Sueño vigilado.</strong> encuentros de noche más raros (+1).", "<strong>Serenidad.</strong> encuentros de día más raros (+1); ventaja en salvaciones de Sabiduría."],
+      [B("La cazadora") + "<br><small>Azaka Stormfang</small>", "<strong>Paciencia.</strong> caza: CD −2.", "<strong>La parte de la manada.</strong> +5 lb de comida para la cena, cada noche.", "<strong>El salto.</strong> ventaja en la iniciativa."],
+      [B("La sombra") + "<br><small>Azaka Stormfang</small>", "<strong>Orejas.</strong> vigías de día +2.", "<strong>Contra el viento.</strong> encuentros de día más raros (+1).", "<strong>Pies de tigresa.</strong> encuentros de noche más raros (+1); ventaja en Sigilo."],
+      [B("Los negocios de River Mist") + "<br><small>River Mist y Flask of Wine</small>", "<strong>Marcas en la corteza.</strong> +1 al buscar alijos cuando exploran.", "<strong>Humo de contrabandista.</strong> sin fiebres de mosquito.", "<strong>Deudas cobradas.</strong> el favor descansa 2 días menos."],
+      [B("Los saltos de Flask of Wine") + "<br><small>River Mist y Flask of Wine</small>", "<strong>Dormir en una rama.</strong> vigías de noche +2.", "<strong>Por arriba.</strong> cada 4 días, 1 hexágono más.", "<strong>Patas ligeras.</strong> +1 a la iniciativa; +5 pies de velocidad."],
+      [B("Maestro cantero") + "<br><small>Musharib</small>", "<strong>Tres piedras bien puestas.</strong> refugio: CD −2; fuego: CD −2.", "<strong>Tronera.</strong> vigías de noche +2.", "<strong>La puerta que no se ve.</strong> encuentros de noche más raros (+2)."],
+      [B("La memoria del clan") + "<br><small>Musharib</small>", "<strong>Runas de paso.</strong> explorar: CD −2.", "<strong>Depósitos del clan.</strong> +2 al buscar alijos cuando exploran.", "<strong>Himno de Hrakhamar.</strong> 8 puntos de golpe temporales al amanecer."],
+      [B("El brazo que le queda") + "<br><small>Hew Hackinstone</small>", "<strong>Chispa de fragua.</strong> fuego: CD −3.", "<strong>Piel de minero.</strong> 6 puntos de golpe temporales al amanecer.", "<strong>Cuando grite, peguen.</strong> +2 a la iniciativa; ventaja en salvaciones de Constitución."],
+      [B("Sendas de enanos") + "<br><small>Hew Hackinstone</small>", "<strong>Veta madre.</strong> orientación: CD −2 en montañas y colinas.", "<strong>Túnel viejo.</strong> cada 4 días, 1 hexágono más.", "<strong>Dormir en roca.</strong> encuentros de noche más raros (+2)."],
+      [B("La cocina de Gondolo") + "<br><small>Faroul y Gondolo</small>", "<strong>Sopa de lo que haya.</strong> +3 lb de comida para la cena, cada noche.", "<strong>La despensa de Zongo.</strong> 10 lb de comida fresca no se estropean.", "<strong>Desayuno de campeones.</strong> 5 puntos de golpe temporales al amanecer; anima al grupo cada 2 días."],
+      [B("La leyenda de Faroul") + "<br><small>Faroul y Gondolo</small>", "<strong>Como dice mi libro.</strong> explorar: CD −2.", "<strong>El desvío heroico.</strong> cada 5 días, 1 hexágono más.", "<strong>Héroes de verdad.</strong> +2 al buscar alijos cuando exploran; +1 a la iniciativa."],
+      [B("El Anillo del Invierno") + "<br><small>Artus Cimber y Dragonbait</small>", "<strong>Escarcha en los odres.</strong> +4 galones de agua limpia, cada noche; el rastro de los gigantes crece 1 más al día.", "<strong>Caminos de hielo.</strong> cada 3 días, 1 hexágono más.", "<strong>La noche blanca.</strong> encuentros de noche más raros (+2); el favor descansa 1 día menos."],
+      [B("El camino de Dragonbait") + "<br><small>Artus Cimber y Dragonbait</small>", "<strong>Huele la maldad.</strong> vigías de noche +2; menos encuentros donde hay muertos vivientes (+1).", "<strong>Bendición sin palabras.</strong> 6 puntos de golpe temporales al amanecer; el rastro de los gigantes crece 1 menos al día.", "<strong>Manos de paladín.</strong> ventaja en la salvación de la mañana contra enfermedades; ventaja en salvaciones de Sabiduría."]
+    ])
+    + H3("Artus Cimber y los gigantes de escarcha")
+    + P(`Artus lleva el Anillo del Invierno, y una partida de gigantes de escarcha lo busca. El DJ ve un ${B("rastro")} de 0 a 20 en la ficha del guía. Cada amanecer crece 2 (3 con la picadora de carne; 1 menos si Artus es leal; su rama también lo cambia), y cada vez que usa el anillo, 4. La lluvia fuerte y la tormenta lo bajan 2.`)
+    + UL([
+      `Al amanecer sale 1d20 en secreto: si es la mitad del rastro o menos, los encuentran. Antes hay dos avisos para todos: escarcha en las hojas y huellas heladas.`,
+      `Cuántos vienen depende del nivel medio del grupo: por debajo de 5, un gigante y un lobo invernal; de 5 a 8, un gigante y 1d2 lobos; desde 9, tres gigantes y 1d2 lobos. Buscan el anillo, no al grupo: se puede hablar, huir o engañarlos.`,
+      `Después, el DJ marca cómo acabó: vencidos o despistados, el rastro vuelve a 0; si escaparon por poco, a 8. También puede subirlo o borrarlo a mano. Si Artus deja al grupo, nadie los busca.`
     ])
     + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día (−1 al d20 que piden). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
-    + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega.`)
+    + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega (y a Artus lo siguen buscando).`)
     + H2("fa-solid fa-heart", "Ánimo")
     + UL([
       `De −3 a 3. Al amanecer va, paso a paso, hacia lo que sumó el día: para seguir arriba hacen falta días buenos.`,
@@ -285,7 +320,7 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`Al acampar, el DJ puede ponerle nombre al sitio: queda en el mapa y se puede fijar como destino. Con una obra elegida aparece la actividad ${B("Construir")} (Atletismo o Supervivencia CD 12): un trabajo si sale, dos si supera la CD por 5 o más. Las mejoras cuentan mientras el grupo duerme allí.`)
     + T(["Mejora", "Trabajos", "Qué hace"], [
       [B("Hogar de piedra"), "1", "Fuego −5 CD y, encendido, hierve toda el agua."],
-      [B("Hamacas altas"), "1", "Sin paludismo al amanecer ni noches con los pies mojados."],
+      [B("Hamacas altas"), "1", "Sin fiebres de mosquito al amanecer ni noches con los pies mojados."],
       [B("Escondite"), "1", "Guarda comida y agua para la vuelta."],
       [B("Altar de Ubtao"), "1", "Dormir aquí anima al grupo."],
       [B("Techado"), "2", "Refugio −5 CD."],
@@ -313,7 +348,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Cansancio y etiquetas:")} cada fila muestra la CD, el motivo de desventaja y chips con bonos activos (como ${B("Poción reconstituyente")}, que quita el cansancio diurno).`,
       `${B("Turnos de guardia:")} 3 turnos nocturnos. Si hay encuentro nocturno, un 1d3 secreto decide qué turno estaba vigilando.`,
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
-      `${B("Aviso de comida fresca:")} si sobra comida cazada, pescada o forrajeada respecto a las necesidades del grupo, aparece un aviso recordando que se estropeará al cerrar el campamento.`
+      `${B("Aviso de comida fresca:")} si sobra comida cazada, pescada o forrajeada respecto a las necesidades del grupo, aparece un aviso recordando que se estropeará al cerrar el campamento, y qué les falta para secarla.`
     ])
     + H2("fa-solid fa-list", "Actividades")
     + T(["Actividad", "Tirada", "Qué consigue"], [
@@ -330,12 +365,22 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Cocinar golosinas") + " / " + B("Preparar ambrosía dichosa"), "Sin tirada", "Con la dote Chef o Ambrosía y sus útiles: tantas como su bonificador de competencia."],
       [B("Destilar poción menor"), "Naturaleza o Medicina, CD 12 o 15", "Una poción de expedición, o el remedio de una enfermedad del grupo."],
       [B("Cuidar enfermos"), "Medicina, CD de la enfermedad más grave", "Mañana, ventaja en las salvaciones de enfermedad. Con Heridas Graves abre su clínica."],
+      [B("Secar comida"), "Supervivencia, CD 12; ventaja con útiles de cocinero", "Guarda lo que sobre de la cena. Hace falta el equipo de secado y ahumado. Lo explica el apartado de abajo."],
       [B("Atender heridos"), "La de Heridas Graves", "Abre la clínica."],
       [B("Mantenimiento de equipo"), "Supervivencia", "Quita desgaste del clima a un arma, una armadura o una poción. Mejor con herramientas de chapucero."],
       [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
       [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo."],
       [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],
       [B("Descansar"), "Sin tirada", "Esta noche no hace nada más."]
+    ])
+    + H2("fa-solid fa-bacon", "Secar y ahumar comida")
+    + P("En la selva la carne fresca no llega a mañana. Para guardarla hay que cortarla en tiras finas, salarla y colgarla sobre humo de leña verde toda la noche.")
+    + UL([
+      `${B("Hace falta")} que alguien del grupo lleve el equipo de secado y ahumado. Un personaje dedica la noche a ${B("Secar comida")}: Supervivencia CD 12.`,
+      `${B("El tiempo manda:")} sin lluvia −2; lluvia ligera +1, intensa +3, tormenta +5; niebla +2; temporada seca −2, de lluvias +2; en un campamento con ahumadero −4.`,
+      `${B("Resultado:")} hasta 10 lb de lo que sobre de la cena pasan a la reserva como raciones que no se estropean, o 20 lb si supera la CD por 5 o más. Con un fallo no se guarda nada, y no se gasta sal.`,
+      `${B("Materiales:")} el humo de la hoguera basta para 5 lb. Para el resto, 1 bolsa de sal de curar por cada 10 lb. Si el fuego no se encendió, solo cuenta la sal. Se descuenta sola al resolver el campamento, de quien la lleve.`,
+      `${B("Huele:")} esa noche cuenta como un cazador más para el encuentro nocturno.`
     ])
     + H2("fa-solid fa-plus", "Retocar tiradas antes de resolver")
     + UL([
@@ -474,7 +519,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Deshidratación y desnutrición:")} sólo tiran quienes no cubrieron su cuota de agua o comida.`,
       `${B("Calor extremo:")} quien no cubrió su agua hace salvación de calor (omitida si el grupo está bajo ${B("Pequeña choza de Leomund")}).`,
       `${B("Agua sin hervir:")} beberla sin hervir ni purificar expone a las sanguijuelas de la garganta y, en pantano o río, a la disentería.`,
-      `${B("Enfermedades:")} veinte, con un solo sistema de fases. Sus CD, contagios y remedios están en la página «Enfermedades y remedios».`,
+      `${B("Enfermedades:")} treinta y dos, con un solo sistema de fases. Sus CD, contagios y remedios están en la página «Enfermedades y remedios».`,
       `${B("El cansancio se gana al final del día")} y no se quita con el descanso largo de esa misma noche: espera al siguiente. El de una enfermedad se queda hasta que se cura.`
     ])
     + H2("fa-solid fa-dice-d20", "La tarjeta de salvaciones")
@@ -488,7 +533,7 @@ export const MANUAL_PAGES = Object.freeze([
       `La tarjeta de salvaciones de la mañana dice a qué fase pasa cada enfermo (${B("Fase 2 → 1")}, ${B("Curado")}).`,
       `La fase sale en el efecto del personaje y en el HUD de la expedición. El DJ ve además un reloj de arena en quien ${B("incuba")} una enfermedad, con el día en que aparecerán los síntomas.`,
       `Con Midi-QOL las desventajas las pone Midi; sin él, el módulo (pruebas, habilidades, salvaciones y ataques).`,
-      `${B("Sin PG en el descanso largo:")} el mal de los temblores y el paludismo desde la fase 3 deshacen los PG que daría el descanso largo, con aviso en el chat (funciona también con Rest Recovery).`
+      `${B("Sin PG en el descanso largo:")} el mal de los temblores y todas las enfermedades que lo digan en su fase (la malaria, desde la 3) deshacen los PG que daría el descanso largo, con aviso en el chat (funciona también con Rest Recovery).`
     ]))
     + CALLOUT("tip", "fa-solid fa-user-nurse", "Cuidados y curas", UL([
       `${B("Cuidar enfermos")} (actividad del campamento, sólo si alguien está enfermo): Medicina contra la CD de la enfermedad más grave del grupo. Si sale, a la mañana siguiente todos los enfermos tiran sus salvaciones de enfermedad ${B("con ventaja")}.`,
@@ -508,28 +553,30 @@ export const MANUAL_PAGES = Object.freeze([
     ]))
   )],
 
-  ["diseases", "Enfermedades y remedios (20)", PAGE(
+  ["diseases", "Enfermedades y remedios (32)", PAGE(
     HERO(
       "fa-solid fa-virus",
       "Enfermedades de Chult y remedios herbales",
-      "Las veinte enfermedades del módulo —incluidas las tres clásicas de Tomb of Annihilation— utilizan un único sistema de cuatro fases con salvación de Constitución diaria, cansancio propio que dura lo que la enfermedad y remedios herbales específicos.",
-      ["20 enfermedades", "20 remedios (+1d4)", "Cuatro fases", "Activación automática"]
+      "Las treinta y dos enfermedades del módulo —incluidas las tres clásicas de Tomb of Annihilation— utilizan un único sistema de cuatro fases con salvación de Constitución diaria, cansancio propio que dura lo que la enfermedad y remedios herbales específicos.",
+      ["32 enfermedades", "32 remedios (+1d4)", "Cuatro fases", "Activación automática"]
     )
     + H2("fa-solid fa-scale-balanced", "Reglas generales del sistema por fases")
     + UL([
       `${B("Salvación diaria:")} cada mañana, al finalizar un descanso largo, el personaje afectado repite la tirada de salvación de ${B("Constitución")}. Si la supera, reduce la enfermedad en ${B("1 fase")} (${B("2 fases")} si la supera por 5 o más); si la falla, empeora en ${B("1 fase")} (${B("2 fases")} si la falla por 5 o más). Al llegar a la ${B("fase 0")}, el personaje se cura.`,
       `${B("Cansancio de la enfermedad:")} los niveles que da una enfermedad ${B("se quedan hasta que se cura")}, aunque mejore de fase: no los quitan el descanso largo, la dote Gran Fortaleza ni la poción reconstituyente. El cansancio de otras causas (calor, sed, tormentas) sí se recupera con normalidad; pero nunca con el descanso de la misma jornada en que se ganó: espera al siguiente. La magia que quita cansancio funciona con los dos.`,
-      `${B("Incubación oculta:")} el ${B("paludismo")}, el ${B("dolor de huesos")}, la ${B("fiebre quebrantahuesos")}, la ${B("oncocercosis del río")} y la ${B("descamación roja")} permanecen latentes durante varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
-      `${B("Recaída:")} quienes alcancen la fase 3 de ${B("paludismo")} o ${B("fiebre quebrantahuesos")} y se curen pueden sufrir una única recaída días después.`,
-      `${B("Fase fija:")} al llegar a la fase 4 de ${B("ceguera de la jungla")}, ${B("putrefacción de sangre")}, ${B("podredumbre verde")}, ${B("oncocercosis del río")} o ${B("descamación roja")}, las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,
+      `${B("Incubación oculta:")} las fiebres de mosquito (${B("malaria")}, ${B("dengue")}, ${B("fiebre amarilla")} y ${B("chikungunya")}), la ${B("rabia")}, la ${B("enfermedad del sueño")} y otras marcadas en la tabla permanecen latentes varios días sin síntomas visibles. Solo el DJ recibe un susurro con el día en que se manifestarán.`,
+      `${B("Recaída:")} quienes alcancen la fase 3 de ${B("malaria")} o ${B("dengue")}, o la 2 de ${B("chikungunya")}, y se curen pueden sufrir una única recaída días después.`,
+      `${B("Inmunidad:")} quien se cura de la ${B("fiebre amarilla")} o del ${B("chikungunya")} no vuelve a contagiarse.`,
+      `${B("Sed:")} la ${B("fiebre tifoidea")}, la ${B("fiebre amarilla")}, la ${B("muda de la serpiente")} y la ${B("fiebre de la orquídea")} hacen beber 1 galón más al día desde la fase que dice la tabla de cada una.`,
+      `${B("Fase fija:")} al llegar a la última fase de las que lo dicen en la tabla (y a la 3 de la ${B("rabia")}), las tiradas de salvación dejan de mejorar la afección; a partir de ese punto solo la magia curativa puede sanarla.`,
       `${B("Modo Picadora de carne:")} añade ${B("+2 a todas las clases de dificultad")} de enfermedad, tanto en el contagio inicial como en las salvaciones matutinas. En la cena, el clima expone a todas las enfermedades del suceso, no solo a una, y sin tope de salvaciones por persona.`
     ])
     + H2("fa-solid fa-triangle-exclamation", "Vías de contagio")
     + GRID([
-      ["fa-solid fa-sun", "1. Al amanecer", P("Quien inicie la jornada sin ungüento repelente se expone al mal de los temblores y, en pantanos, ríos, lagos, costas o durante plagas de insectos, al paludismo.")],
-      ["fa-solid fa-cloud-showers-heavy", "2. Terreno, agua y clima", P("Beber agua sin hervir, marchar varios días empapado, acampar en ruinas o sufrir eventos climáticos concretos genera una tarjeta de exposición al cenar con las CD y el número de afectados.")],
-      ["fa-solid fa-skull", "3. Encuentros", P("Las tarjetas de encuentro incluyen el botón <em>Exponer</em> cuando la criatura o el peligro transmite una enfermedad específica.")],
-      ["fa-solid fa-user-doctor", "4. Clínica (control del DJ)", P("En la pestaña <em>Enfermedades</em> de la Clínica de Heridas Graves, el DJ puede aplicar cualquiera de las veinte enfermedades eligiendo su fase inicial (1 a 4) y si debe incubar.")]
+      ["fa-solid fa-sun", "1. Al amanecer", P("Quien inicie la jornada sin ungüento repelente se expone al mal de los temblores y, en pantanos, ríos, lagos, costas o durante plagas de insectos, a la fiebre que traigan los mosquitos esa noche: malaria, dengue, chikungunya o fiebre amarilla. Es una sola, la misma para todos.")],
+      ["fa-solid fa-cloud-showers-heavy", "2. Terreno, agua y clima", P("Beber agua sin hervir (disentería o fiebre tifoidea), marchar varios días empapado (pie de pantano o, donde se vadea, fiebre del caracol), acampar en ruinas (podredumbre fúngica o sueño del laberinto) o sufrir eventos climáticos concretos genera una tarjeta de exposición al cenar con las CD y el número de afectados.")],
+      ["fa-solid fa-skull", "3. Encuentros", P("Las tarjetas de encuentro incluyen el botón <em>Exponer</em> cuando la criatura o el peligro transmite una enfermedad. Si puede transmitir más de dos, un solo botón abre la lista y el DJ elige una o lo deja al azar.")],
+      ["fa-solid fa-user-doctor", "4. Clínica (control del DJ)", P("En la pestaña <em>Enfermedades</em> de la Clínica de Heridas Graves, el DJ puede aplicar cualquiera de las treinta y dos enfermedades eligiendo su fase inicial (1 a 4) y si debe incubar.")]
     ])
     + H2("fa-solid fa-table", "Referencia completa de enfermedades y remedios")
     + T(
@@ -538,7 +585,7 @@ export const MANUAL_PAGES = Object.freeze([
         ["Mal de los temblores", "13 / 15", "Tónico de jengibre (10 po)", "Estándar", "Amanecer sin repelente"],
         ["Sanguijuelas de la garganta", "14 / 16", "Gárgaras de sal y vinagre (5 po)", "Estándar", "Agua sin hervir, crecidas o plagas"],
         ["Fiebre de la bruma azul", "15 / 17", "Infusión de loto azul (10 po)", "Estándar", "Bruma mágica o encuentros"],
-        ["Paludismo", "14 / 16", "Corteza amarga (10 po)", "Incuba 1d4+2 días; recae desde fase 3", "Amanecer sin repelente"],
+        ["Malaria", "14 / 16", "Corteza amarga (10 po)", "Incuba 1d4+2 días; recae desde fase 3", "Amanecer sin repelente"],
         ["Disentería", "13 / 15", "Sales de rehidratación (5 po)", "Estándar", "Agua estancada sin hervir"],
         ["Pie de pantano", "12 / 14", "Polvos secantes (5 po)", "Estándar", "Segundo día consecutivo mojado a pie"],
         ["Podredumbre fúngica", "15 / 17", "Inhalación de hierbas (10 po)", "Estándar", "Ruinas, esporas o moho negro"],
@@ -548,28 +595,40 @@ export const MANUAL_PAGES = Object.freeze([
         ["Fiebre de la risa", "15 / 17", "Brebaje de valeriana (15 po)", "Estándar", "Niebla densa"],
         ["Dolor de huesos", "13 / 15", "Cataplasma de sauce (10 po)", "Incuba 1d3 días", "Plaga de hambruna"],
         ["Podredumbre verde", "14 / 16", "Pasta de ceniza y cal (15 po)", "Fase 4 fija (solo magia)", "Vaho de esporas o moho negro"],
-        ["Fiebre quebrantahuesos", "13 / 15", "Infusión de hoja de papaya (10 po)", "Incuba 1d3+1 días; recae desde fase 3", "Enjambre o monzón de sanguijuelas"],
+        ["Dengue", "13 / 15", "Infusión de hoja de papaya (10 po)", "Incuba 1d3+1 días; recae desde fase 3", "Amanecer sin repelente, enjambre o monzón de sanguijuelas"],
         ["Fiebre del veneno", "15 / 17", "Infusión de bezoar (20 po)", "Estándar", "Noche bochornosa"],
         ["Sarna de la jungla", "12 / 14", "Aceite de neem y alquitrán (10 po)", "Estándar", "Lluvia que hunde el terreno (a pie)"],
         ["Oncocercosis del río", "14 / 16", "Lavado de manzanilla (15 po)", "Incuba 1d4 días; fase 4 fija (solo magia)", "Marea de pantano (a pie)"],
         ["Pulmón de ceniza", "14 / 16", "Jarabe de miel y menta (15 po)", "Estándar", "Turbonada de ceniza"],
         ["Descamación roja", "16 / 18", "Tónico de sangre de dragón (25 po)", "Incuba 1d3 días; fase 4 fija (solo magia)", "Resplandor de calor extremo"],
-        ["Locura del pantano", "15 / 17", "Cocimiento de salvia (15 po)", "Estándar", "Marea de pantano"]
+        ["Locura del pantano", "15 / 17", "Cocimiento de salvia (15 po)", "Estándar", "Marea de pantano"],
+        ["Fiebre amarilla", "15 / 17", "Suero de palma dulce (15 po)", "Incuba 1d4+2 días; inmuniza", "Amanecer sin repelente, nube de hematófagos"],
+        ["Chikungunya", "12 / 14", "Friegas de jengibre rojo (10 po)", "Incuba 1d4+1 días; recae desde fase 2; inmuniza", "Amanecer sin repelente"],
+        ["Úlcera de los jejenes", "13 / 15", "Emplasto de copal (10 po)", "Incuba 1d6+2 días; fase 4 fija (solo magia)", "Plaga de insectos al amanecer, encuentros"],
+        ["Enfermedad del sueño", "14 / 16", "Café de los centinelas (15 po)", "Incuba 1d6+1 días; fase 4 fija (solo magia)", "Plaga de insectos al amanecer, encuentros con rebaños"],
+        ["Fiebre del caracol", "12 / 14", "Purga de pepitas de calabaza (10 po)", "Incuba 1d4 días", "Segundo día mojado en pantano, río o lago"],
+        ["Fiebre tifoidea", "13 / 15", "Caldo de arroz tostado (10 po)", "Incuba 1d3 días", "Agua estancada sin hervir, exploradores muertos"],
+        ["Rabia", "13 / 15", "Tintura de raíz perruna (20 po)", "Incuba 2d6+1 días; fase 3 fija (solo magia)", "Encuentros (murciélagos, babuinos, felinos, hienas)"],
+        ["Palidez del sepulcro", "14 / 16", "Ungüento de mirra y ceniza (20 po)", "Fase 4 fija (solo magia)", "Encuentros con no muertos"],
+        ["Sueño del laberinto", "13 / 15", "Incienso del camino recto (15 po)", "Estándar", "Acampar en ruinas, estatuas de Ubtao"],
+        ["Muda de la serpiente", "14 / 16", "Baño de áloe y coco (15 po)", "Fase 4 fija (solo magia)", "Encuentros con yuan-ti y serpientes"],
+        ["Fiebre de la orquídea", "13 / 15", "Vinagre de herbolario (10 po)", "Estándar", "Encuentros con plantas"],
+        ["Sangre de tirano", "14 / 16", "Cocimiento de pasiflora (15 po)", "Estándar", "Encuentros con dinosaurios"]
       ]
     )
-    + CALLOUT("tip", "fa-solid fa-mortar-pestle", "Integración con Heridas Graves y Armas Ampliadas", P(`Los veinte remedios están disponibles en el compendio de ${B("Expedición por Chult")}, en el módulo ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")} y dentro del generador de botín y alijos de la jungla.`))
+    + CALLOUT("tip", "fa-solid fa-mortar-pestle", "Integración con Heridas Graves y Armas Ampliadas", P(`Los treinta y dos remedios están disponibles en el compendio de ${B("Expedición por Chult")}, en el módulo ${B("Herbolario y Botica")} de ${B("Armas Ampliadas")} y dentro del generador de botín y alijos de la jungla.`))
   )],
 
-  ["gear", "Equipo de expedición (26)", PAGE(
+  ["gear", "Equipo de expedición (28)", PAGE(
     HERO(
       "fa-solid fa-backpack",
       "Equipo de refugio y supervivencia en la jungla",
-      "Veintiséis objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
-      ["26 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
+      "Veintiocho objetos especializados que el módulo detecta de forma automática en el inventario de los personajes, con desgaste real por usos y protecciones contra clima, enfermedades y navegación.",
+      ["28 objetos", "Durabilidad por usos", "Aplicación automática", "Disponible en alijos"]
     )
     + H2("fa-solid fa-screwdriver-wrench", "Durabilidad y consumo automático")
     + UL([
-      `${B("Desgaste por usos:")} diez piezas vulnerables disponen de un contador de durabilidad de entre 6 y 12 usos. Al agotarse, el objeto se considera roto y deja de otorgar su beneficio hasta que se repare o sustituya.`,
+      `${B("Desgaste por usos:")} once piezas vulnerables disponen de un contador de durabilidad de entre 6 y 15 usos. Al agotarse, el objeto se considera roto y deja de otorgar su beneficio hasta que se repare o sustituya.`,
       `${B("Protección contra humedad:")} el ${B("bote estanco")} resguarda al portador frente al deterioro climático diario en jornadas de lluvia fuerte o tormenta.`,
       `${B("Consumibles inteligentes:")} el bálsamo de azufre, el ungüento de alcanfor, el carbón activado y las sales de palma se descuentan automáticamente al realizar la tirada de salvación correspondiente. Nunca se gastan si el personaje supera la prueba de forma automática.`,
       `${B("Purificación sin hoguera:")} las ${B("sales purificadoras")} limpian el agua de la noche cuando no hay fuego ni magia. Cuanto más raras, más galones por unidad; se gastan primero las corrientes y solo las que hagan falta.`
@@ -587,13 +646,13 @@ export const MANUAL_PAGES = Object.freeze([
         ["Arnés de tormenta", "125 po", "Sin desgaste", "Ventaja en las tiradas provocadas por tormentas."],
         ["Sombrero con velo solar", "90 po", "10 usos", "Reduce en 1 la CD de calor extremo y deshidratación."],
         ["Sales de palma", "65 po", "4 unidades", "Reduce en 1 la CD de calor extremo y deshidratación (se consume automáticamente)."],
-        ["Botas de jungla", "90 po", "10 usos", "Ventaja contra pie de pantano y podredumbre verde."],
-        ["Mosquitero", "85 po", "8 usos", "Ventaja contra paludismo, fiebre quebrantahuesos y mal de los temblores."],
+        ["Botas de jungla", "90 po", "10 usos", "Ventaja contra pie de pantano, podredumbre verde y fiebre del caracol."],
+        ["Mosquitero", "85 po", "8 usos", "Ventaja contra las fiebres de mosquito, la úlcera de los jejenes, la enfermedad del sueño y el mal de los temblores."],
         ["Máscara de esporas", "110 po", "6 usos", "Ventaja contra podredumbre fúngica, pulmón de ceniza y humo."],
         ["Gafas de bronce ahumado", "120 po", "Sin desgaste", "Ventaja contra ceguera de la jungla y oncocercosis del río."],
         ["Bálsamo de azufre", "75 po", "3 unidades", "Ventaja contra viruela de mosca y sarna de la jungla (se consume automáticamente)."],
         ["Ungüento de alcanfor", "70 po", "3 unidades", "Ventaja contra locura del pantano y fiebre de la bruma azul (se consume automáticamente)."],
-        ["Carbón activado", "55 po", "3 unidades", "Ventaja contra disentería, fiebre del veneno y sanguijuelas (se consume automáticamente)."],
+        ["Carbón activado", "55 po", "3 unidades", "Ventaja contra disentería, fiebre tifoidea, fiebre del veneno y sanguijuelas (se consume automáticamente)."],
         ["Brújula de obsidiana", "250 po", "Sin desgaste", "Bonificador +2 a las pruebas de orientación (mostrado en la tarjeta de navegación)."],
         ["Vara de sondeo", "55 po", "10 usos", "Reduce en 1 el umbral de d20 para hallar alijos al explorar."],
         ["Lámpara de citronela", "80 po", "6 usos", "Ventaja para todo el grupo contra el mal de los temblores."],
@@ -603,7 +662,9 @@ export const MANUAL_PAGES = Object.freeze([
         ["Sales purificadoras de Eldath", "2500 po", "3 unidades", "Muy raro. 100 galones por lágrima."],
         ["Sal purificadora de la primera lluvia", "12 000 po", "No se gasta", "Legendario. Toda el agua que lleven, cada noche."],
         ["Machete de jungla", "75 po", "12 usos", "Reduce en 1 la CD de forrajear y explorar en campamento."],
-        ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."]
+        ["Rezón de hueso", "120 po", "Sin desgaste", "Sustituye a una cuerda al montar la lona encerada de Chult."],
+        ["Equipo de secado y ahumado", "60 po", "15 usos", "Abre la actividad Secar comida mientras alguien del grupo lo lleve. Cada noche de trabajo gasta 1 uso."],
+        ["Sal de curar", "2 po", "5 bolsas", "Cada bolsa cura 10 lb al secar comida. Se gasta solo la que haga falta."]
       ]
     )
   )],
@@ -642,7 +703,7 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + CALLOUT("tip", "fa-solid fa-stethoscope", "Qué mira el Diagnóstico", UL([
       `${B("Para viajar:")} la aventura, el mapa, el grupo, su token, el orientador y la reserva de hoy.`,
-      `${B("Los datos:")} tablas y compendios, equipo de expedición (26 objetos), remedios de la selva (20 remedios), enfermedades (20 enfermedades) y clima (72 sucesos).`,
+      `${B("Los datos:")} tablas y compendios, equipo de expedición (28 objetos), remedios de la selva (32 remedios), enfermedades (32 enfermedades) y clima (72 sucesos).`,
       `${B("La mesa:")} calendario, Rest Recovery, el equipo activo del grupo y si ha quedado alguna acción a medias. Lo que se puede arreglar trae su botón ${btn("Arreglar")}.`
     ]))
   )],
