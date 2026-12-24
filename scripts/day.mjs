@@ -17,6 +17,7 @@ import { exclusive, getState, knownGround, log, resetDay, updateState } from "./
 import { getDay, hexKey, members, moveTokenTo, partyOffset, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 import { decayGearOnDawn } from "./data/shelter-gear.mjs";
+import { cleanGrime } from "./gear-grime.mjs";
 import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
@@ -360,6 +361,8 @@ async function runDawnStep(step) {
       const wetN = await wetBlackpowderParty(members());
       if (wetN > 0) await log("weather", loc("Log.aaWet", { n: wetN }));
     }
+    const dried = w.sky === "clear" ? await cleanGrime(members(), ["soaked"]) : [];
+    if (dried.length) await log("weather", loc("Weather.Grime.DriedSun", { names: dried.join(", ") }));
     const decayed = await decayGearOnDawn(members(), { sky: w.sky, event: w.event });
     if (decayed.length) {
       const txt = decayed.map(d => `${d.actorName}: ${d.itemName} (${d.broken ? loc("Log.gearBroken") : loc("Log.gearLeft", { n: d.left })})`).join(" · ");

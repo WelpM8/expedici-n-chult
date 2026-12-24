@@ -192,6 +192,15 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Resplandor del volcán"), "Despejado en montaña, colinas, yermo o pradera", "Orientación −2, vigías de noche +3. Mañana puede caer ceniza."],
       [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay fiebres. Pesca −2."]
     ])
+    + H2("fa-solid fa-droplet", "Lo que le hace al equipo")
+    + P(`Los sucesos sucios traen un botón del DJ en su tarjeta. Primero se ensucia el equipo de cada personaje; si vuelve a pasar sin haberlo limpiado, un objeto se ${B("desgasta")}. Los más duros desgastan directamente.`)
+    + T(["Estado", "Lo traen", "Qué hace"], [
+      [B("Empapado"), "Viento de monzón, crecida, galerna, ola que remonta el río, lluvia de peces, chubasco eléctrico tropical", "−5 pies de velocidad. Se seca con el fuego encendido o con un amanecer despejado."],
+      [B("Arenilla"), "Ceniza volcánica, incendio en la selva, polvo de Calimshan, corrimiento de barro, viento hirviente", `Desventaja en Sigilo. Con ${B("Armería y Botica Ampliadas")}, +1 al número de fallo de las armas de fuego.`],
+      [B("Moho en las correas"), "Nube de esporas, miasma del pantano, bruma de vapor, calima de vapor sofocante, vaho de esporas febriles", "−2 a la iniciativa."],
+      [B("Desgaste (1 a 5)"), "Lluvia sulfurosa, bruma cáustica, lluvia de ceniza caliente, diluvio de fango, socavón en la senda, tormenta magnética de cielo negro, aguacero de sanguijuelas, marea / crecida de pantano, moho negro y termitas, tormenta de ceniza volcánica, tromba marina, viento salobre, granizada, selva anegada y las rachas de inundación", "Un objeto: el arma resta 1 por nivel al ataque y al daño con ella; la armadura, 1 por nivel a la CA mientras se lleva; la poción puede fallar al beberla."]
+    ])
+    + P(`${B("Mantenimiento de equipo")}, en el campamento, limpia el de todo el grupo y baja el desgaste de un objeto. Libran del agua y del moho la hamaca con dosel, la capa encerada y el bote estanco; del fuego, la manta ignífuga; del desgaste, el aceite de brea.`)
     + H2("fa-solid fa-link", "Un día trae el siguiente")
     + UL([
       `Los ${B("relámpagos secos")} (50 %) y el ${B("viento hirviente")} (40 %) pueden acabar en ${B("incendio")}; el ${B("temblor")}, en ${B("ceniza volcánica")} (40 %); el ${B("diluvio")}, en ${B("corrimiento de barro")} (50 %); la ${B("ola de calor")}, en ${B("pozos secos")} (40 %); la ${B("floración")}, en el ${B("paso de los gigantes")} (30 %); el ${B("suelo que hierve")}, en ${B("temblor")} (40 %); el ${B("resplandor del volcán")}, en ${B("ceniza volcánica")} (30 %); la ${B("granizada")}, en ${B("aire recién lavado")} (50 %); el ${B("monzón")}, en ${B("brote de setas")} (40 %); y la ${B("selva anegada")}, en ${B("libélulas")} (40 %). Solo si el cielo y la zona lo permiten.`,
@@ -370,7 +379,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Cuidar enfermos"), "Medicina, CD de la enfermedad más grave", "Mañana, ventaja en las salvaciones de enfermedad. Con Heridas Graves abre su clínica."],
       [B("Secar comida"), "Supervivencia, CD 12; ventaja con útiles de cocinero", "Guarda lo que sobre de la cena. Hace falta el equipo de secado y ahumado. Lo explica el apartado de abajo."],
       [B("Atender heridos"), "La de Heridas Graves", "Abre la clínica."],
-      [B("Mantenimiento de equipo"), "Supervivencia", "Quita desgaste del clima a un arma, una armadura o una poción. Mejor con herramientas de chapucero."],
+      [B("Mantenimiento de equipo"), "Supervivencia", "Limpia el equipo sucio de todo el grupo y quita desgaste a un arma, una armadura o una poción. Mejor con herramientas de hojalatero."],
       [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
       [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo."],
       [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],

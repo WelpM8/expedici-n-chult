@@ -392,10 +392,10 @@
         "quietRain": "Lluvia mansa: −1 galón de agua hoy (mín. 1) y hierbas −2 CD.",
         "washedAir": "Aire limpio tras la tormenta: orientación −2 CD y vigías de día +2.",
         "riverBore": "Ola que remonta el río: en canoa, +1 hex si se cabalga; pesca +2 CD y vigías de día −2. Puede volcar la carga.",
-        "hailstorm": "Granizada: forrajeo +2 CD y vigías de día −2; el hielo recogido ahorra 1 galón de agua (mín. 1). Las piedras grandes hieren.",
+        "hailstorm": "Granizada: forrajeo +2 CD y vigías de día −2; el hielo recogido ahorra 1 galón de agua (mín. 1). Las piedras grandes hieren y abollan el equipo.",
         "thermals": "Columnas de aire caliente: orientación −2 CD y vigías de día +2. Donde los reptiles voladores giran, suele haber agua.",
         "antMarch": "Hormigas guerreras: los animales huyen delante de ellas (caza −2 CD), forrajeo +2 CD y vigías de noche −2. Si llegan a los víveres, se los llevan.",
-        "floodedForest": "Selva anegada: a pie, el agua frena como el barro; en canoa, +1 hex entre los árboles; pesca −2 CD y sanguijuelas al cenar para quien la vadea.",
+        "floodedForest": "Selva anegada: a pie, el agua frena como el barro; en canoa, +1 hex entre los árboles; pesca −2 CD y sanguijuelas al cenar para quien la vadea. Desgasta el equipo.",
         "desertDust": "Polvo de Calimshan: calima (orientación y caza +2 CD, vigías de día −5) y +1 galón de agua. La lluvia lo limpia.",
         "graveChill": "Frío de tumba: −1 galón de agua (mín. 1), caza +3 CD y vigías de noche −3. Algo sin descanso anda cerca; una plegaria puede apaciguarlo, o despertarlo.",
         "turtleNight": "Desove de las tortugas: forrajeo −3 CD, y la playa guarda huevos para quien sepa cuáles tomar.",
@@ -558,12 +558,10 @@
         "BeeHiveButton": "Colmena alterada",
         "BeeHiveSaved": "{name} resiste las picaduras ({total} / CD {dc}): {n} de daño de veneno.",
         "BeeHiveHit": "{name} sufre la colmena ({total} / CD {dc}): {n} de daño de veneno.",
-        "GearWearButton": "Marcar desgaste en equipo",
-        "GearWearEffect": "Equipo: requiere mantenimiento",
-        "GearWearDesc": "Afectado por {cause}. Objeto: {item} (nivel {level}/5 · {pen}). Mantén tu equipo en campamento (herramientas de chapucero recomendadas en niveles altos).",
-        "GearWearApplied": "Efecto de mantenimiento añadido a: {names}.",
+        "GearWearButton": "Desgastar el equipo",
+        "GearWearDesc": "Afectado por {cause}. Objeto: {item} (nivel {level}/5 · {pen}). Mantén tu equipo en campamento (herramientas de hojalatero recomendadas en niveles altos).",
+        "GearWearApplied": "Equipo desgastado: {names}.",
         "GearWearAlready": "Todos los personajes ya tenían marcado el desgaste climático.",
-        "GearWearAA": "(Revisa también el mantenimiento de equipo en Armería y Botica).",
         "WindfallButton": "Recolectar fruta caída",
         "WindfallOk": "{name} encuentra fruta fresca ({total}/{dc}): +{n} días de raciones.",
         "WindfallFail": "{name} no encuentra fruta aprovechable ({total}/{dc}).",
@@ -590,14 +588,13 @@
         "GearWearEscalated": "Desgaste agravado: {names}.",
         "SporeNightmareEffect": "Esporas febriles: desventaja en Percepción",
         "SporeNightmareDesc": "Visiones residuales de las esporas febriles. Desventaja en pruebas de Sabiduría (Percepción) hasta descansar o limpiarse.",
-        "GearWearWeaponPen": "−{n} al ataque y daño con armas",
-        "GearWearArmorPen": "−{n} a la CA",
+        "GearWearWeaponPen": "−{n} al ataque y al daño con ella",
+        "GearWearArmorPen": "−{n} a la CA mientras la llevas",
         "GearWearPotionPen": "{pct} % de fallo al usarla (1d100)",
         "PotionCheckTitle": "Poción desgastada por el clima",
         "PotionSpoiled": "d100: {roll} (fallo ≤ {chance} %) → ¡{item} se ha estropeado y no surte efecto!",
         "PotionWorked": "d100: {roll} (fallo ≤ {chance} %) → {item} sigue funcionando.",
-        "GearWearAACrit": "Nivel crítico (4–5/5): usa la reparación o forja de Armería y Botica Ampliadas (ArmasAmpliadas.repair).",
-        "GearWearProtected": "Protegido por recubrimiento: {names}.",
+        "GearWearProtected": "Protegidos: {names}.",
         "ProtectedByGear": "protegido por equipo impermeable",
         "LocustPlagueButton": "Proteger víveres (langostas)",
         "LocustPlagueSaved": "{name} aseguró casi todos los víveres ({total} vs CD {dc}): las langostas solo devoraron la mitad ({n} lb de {raw} lb).",
@@ -616,7 +613,8 @@
         "AlreadyPending": "Ya hay una tirada pendiente en el chat para este suceso climático.",
         "ReserveLeft": "reserva restante: {n} {unit}",
         "Deficit": "déficit de {n} {unit} (toca cubrir con raciones personales o sufrir falta)",
-        "ProtectedByOil": "sellado con aceite de brea"
+        "ProtectedByOil": "sellado con aceite de brea",
+        "GearWearCrit": "Lo que está a 4 o 5 de 5 pide mantenimiento ya: a 5, solo se repara con herramientas de hojalatero."
       },
       "FollowUp": "Viene de ayer: {event}.",
       "EventEnds": "Con el cambio se acaba: {event}.",
@@ -764,6 +762,30 @@
         "half": "A la mitad: {item} ({name}).",
         "immune": "Sin daño: {item} ({name}).",
         "Left": "Le quedan {n}."
+      },
+      "Grime": {
+        "Neglect": "Se quita con «Mantenimiento de equipo» en el campamento, que limpia el de todo el grupo. Si vuelve a caer algo encima antes, un objeto se desgasta.",
+        "Guns": "Las armas de fuego quedan sucias (+1 al número de fallo): {names}.",
+        "Dried": "El fuego seca el equipo de {names}.",
+        "DriedSun": "El sol seca el equipo de {names}.",
+        "soaked": {
+          "Name": "Equipo empapado",
+          "Desc": "La ropa y la mochila pesan el doble: tu velocidad se reduce en 5 pies. También se seca junto a un fuego encendido o con un amanecer despejado.",
+          "Button": "Empapar el equipo",
+          "Applied": "Equipo empapado (−5 pies de velocidad): {names}."
+        },
+        "gritty": {
+          "Name": "Equipo lleno de arenilla",
+          "Desc": "La arenilla cruje en cada hebilla: tienes desventaja en las pruebas de Destreza (Sigilo).",
+          "Button": "Llenar de arenilla el equipo",
+          "Applied": "Equipo lleno de arenilla (desventaja en Sigilo): {names}."
+        },
+        "moldy": {
+          "Name": "Correas con moho",
+          "Desc": "El cuero se hincha y las hebillas se agarrotan, así que cuesta desenvainar: −2 a tu iniciativa.",
+          "Button": "Enmohecer el equipo",
+          "Applied": "Correas con moho (−2 a la iniciativa): {names}."
+        }
       }
     },
     "Dir": {
@@ -1328,13 +1350,13 @@
       "MaintainedClean": "{name}: {item} limpio y listo",
       "MaintainedStep": "{name}: desgaste de {item} reducido ({lvl}/5)",
       "NotMaintained": "El equipo sigue requiriendo mantenimiento",
-      "MaintainNeedsTools": "Hace falta herramientas de chapucero para reparar {item} (5/5)",
+      "MaintainNeedsTools": "Hace falta herramientas de hojalatero para reparar {item} (5/5)",
       "MaintainWorsened": "¡Reparación fallida sin herramientas! {item} empeora a {lvl}/5",
       "MaintainBroke": "¡Reparación fallida sin herramientas! {item} se ha roto (5/5)",
       "WearOne": "1 equipo desgastado",
       "WearMany": "{n} equipos desgastados",
       "HasTinkers": "Chapucero",
-      "HasTinkersHint": "Llevas herramientas de chapucero: reparas 2 niveles en 1–2/5 y puedes reparar equipo roto (5/5).",
+      "HasTinkersHint": "Llevas herramientas de hojalatero: reparas 2 niveles en 1–2/5 y puedes reparar equipo roto (5/5).",
       "WatchMultiNormal": "{name} hace {n} guardias: interrumpe su descanso largo (máx. 2 h de actividad ligera).",
       "WatchMultiGF": "{name} hace {n} guardias: interrumpe su descanso largo, pero Gran Fortaleza lo cubre contra el cansancio por no dormir.",
       "BrewTier1": "Nivel 1 (requiere herramienta + sin marcha hoy)",
@@ -1363,7 +1385,10 @@
       "TalesFail": "La historia no llegó a ningún lado",
       "WorkOne": "{n} trabajo hecho",
       "WorkMany": "{n} trabajos hechos",
-      "MedHerbs": "{n} lb de hierbas medicinales"
+      "MedHerbs": "{n} lb de hierbas medicinales",
+      "GrimeCleaned": "equipo limpio y seco: {names}",
+      "GrimeOne": "1 equipo sucio",
+      "GrimeMany": "{n} equipos sucios"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -2062,7 +2087,12 @@
         "rainRaw": "El agua de lluvia no se puede beber sin hervir",
         "gear": "El equipo se desgasta",
         "stormTomorrow": "Mañana estallará una tormenta",
-        "lowWater": "En canoa, {n} hex menos (mín. 1)"
+        "lowWater": "En canoa, {n} hex menos (mín. 1)",
+        "grime": {
+          "soaked": "El equipo se empapa",
+          "gritty": "El equipo se llena de arenilla",
+          "moldy": "El equipo cría moho"
+        }
       },
       "WoundsOpen": "Heridas: {n}. Clic para abrir la clínica"
     },
@@ -2359,7 +2389,7 @@
         "nurseHG": "Con Heridas Graves: abre la pestaña Enfermedades de la clínica y trata a cada enfermo con Medicina (CD de su enfermedad). Éxito: ventaja en su próxima salvación; por 10 o más, además baja una fase.",
         "forageFeed": "2d6 + Sab lb de pienso para monturas y animales de carga.",
         "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no pueden hervir agua (CON CD indicada).",
-        "maintain": "Reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de chapucero (Tinker's Tools) reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
+        "maintain": "Limpia el equipo empapado, con arenilla o con moho de todo el grupo y reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de hojalatero reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
         "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
         "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
         "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más.",

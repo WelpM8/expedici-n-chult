@@ -19,6 +19,7 @@ import { marchAssistKeyOf } from "../day.mjs";
 import { hgCare } from "../hg-bridge.mjs";
 import { diseasesOf, isTreated, sickMembers } from "../diseases.mjs";
 import { gearWearInfo, hasTinkersTools, wornMembers } from "../weather-day.mjs";
+import { GRIME, grimeOn, grimyMembers } from "../gear-grime.mjs";
 import { getState } from "../state.mjs";
 import { addToShelterFire, buildPendingState, isPartRolled, liveFireDC, postShelterFireRequest, resolveShelterFire, rollShelterFirePart, setShelterPlan, sfHelpDie, shelterOutcome, totalOf } from "../shelter-fire.mjs";
 import { askRollAdd } from "../saves.mjs";
@@ -300,6 +301,10 @@ export class CampApp extends ApplicationV2 {
             return `<span class="exp-result exp-bad" data-tooltip="${esc(tip)}"><i class="fa-solid fa-screwdriver-wrench"></i> ${esc(loc(wornList.length === 1 ? "Camp.WearOne" : "Camp.WearMany", { n: wornList.length }))}</span>${tools}`;
           })()
         : "";
+      const grimy = key === "maintain" ? grimyMembers() : [];
+      const grimeChip = grimy.length
+        ? `<span class="exp-result exp-bad" data-tooltip="${esc(grimy.map(a => `${a.name}: ${loc(`Weather.Grime.${grimeOn(a)}.Name`)}`).join(" | "))}"><i class="${GRIME[grimeOn(grimy[0])].icon}"></i> ${esc(loc(grimy.length === 1 ? "Camp.GrimeOne" : "Camp.GrimeMany", { n: grimy.length }))}</span>`
+        : "";
       const readBooks = key === "read" ? voloBooksOf(actor) : [];
       const curReadTarget = key === "read" ? readTargetOf(actor, s) : null;
       const readSel = key === "read" && canEdit && readBooks.length > 1
@@ -317,6 +322,7 @@ export class CampApp extends ApplicationV2 {
         sickChip,
         vigilChip,
         wearChip,
+        grimeChip,
         readChip
       ].filter(Boolean).join(" ");
       let tail = "";

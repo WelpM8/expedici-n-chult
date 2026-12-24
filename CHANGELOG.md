@@ -1,3 +1,11 @@
+## 1.58.0
+- **`gear-grime.mjs` (nuevo):** estados ligeros del equipo, uno a la vez por personaje: `soaked`, `gritty` y `moldy`. `GEAR_GRIME` dice qué suceso trae cada uno (16). El botón es el mismo del desgaste, `exp-gear-wear`; una segunda vez sin limpiar llama a `wearGear`.
+- Se quitan con «Mantenimiento de equipo» (todo el grupo, por el DJ: `campCleanGear`); lo empapado, además, al encender el fuego o con un amanecer despejado. La actividad sale también si solo hay equipo sucio.
+- Protegen la hamaca con dosel, la capa encerada y el bote estanco (agua y moho) y la manta ignífuga (incendio). Con Armería y Botica 2.11.5, la arenilla sube 1 el número de fallo de las armas de fuego equipadas (`foulFirearms`).
+- **Arreglo:** el desgaste de un arma penalizaba todos los ataques del personaje. Ahora se resta al tirar, solo con ella (`wornPenalty`). El de una armadura deja de contar si se la quita. Los efectos de mundos anteriores se corrigen al cargar.
+- **Cambio de equilibrio a propósito:** `hailstorm` y `floodedForest` también desgastan.
+- Textos del desgaste sin nombres de módulos ni de funciones; «herramientas de hojalatero», como en el SRD.
+
 ## 1.57.1
 - **Pociones:** texto nuevo en los dos idiomas (`Potion.<clave>.Look` y `.Desc`, `Potion.DrinkRule`), comprobado contra sus datos. `potionUpgrade` pone al día las repartidas.
 - **Remedios:** `Remedy.Rule` sin nombrar otros módulos; la insignia de rareza coincide con la rareza del objeto (`remedyRarity`); `remedyUpgrade`.

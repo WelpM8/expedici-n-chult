@@ -392,10 +392,10 @@
         "quietRain": "Gentle rain: −1 gallon of water today (min. 1) and herbs −2 DC.",
         "washedAir": "Clean air after the storm: navigation −2 DC and daytime watch +2.",
         "riverBore": "Bore running upriver: by canoe, +1 hex if it is ridden; fishing +2 DC and daytime watch −2. It can tip the cargo out.",
-        "hailstorm": "Hailstorm: forage +2 DC and daytime watch −2; gathered ice saves 1 gallon of water (min. 1). The big stones hurt.",
+        "hailstorm": "Hailstorm: forage +2 DC and daytime watch −2; gathered ice saves 1 gallon of water (min. 1). The big stones hurt and dent the gear.",
         "thermals": "Rising thermals: navigation −2 DC and daytime watch +2. Where the flying reptiles circle, there is usually water.",
         "antMarch": "Army ants: animals flee before them (hunt −2 DC), forage +2 DC, and night watch −2. If they reach the food, they carry it off.",
-        "floodedForest": "Drowned forest: on foot, the water slows you like mud; by canoe, +1 hex among the trees; fishing −2 DC and throat leeches at supper for those who wade.",
+        "floodedForest": "Drowned forest: on foot, the water slows you like mud; by canoe, +1 hex among the trees; fishing −2 DC and throat leeches at supper for those who wade. Gear wears down.",
         "desertDust": "Calimshan dust: haze (navigation and hunt +2 DC, daytime watch −5) and +1 gallon of water. Rain clears it.",
         "graveChill": "Grave chill: −1 gallon of water (min. 1), hunt +3 DC, and night watch −3. Something restless is near; a prayer may soothe it, or wake it.",
         "turtleNight": "Turtle nesting: forage −3 DC, and the beach holds eggs for those who know which to take.",
@@ -558,12 +558,10 @@
         "BeeHiveButton": "Disturbed hive",
         "BeeHiveSaved": "{name} resists the stings ({total} / DC {dc}): {n} poison damage.",
         "BeeHiveHit": "{name} is swarmed by the hive ({total} / DC {dc}): {n} poison damage.",
-        "GearWearButton": "Flag gear maintenance",
-        "GearWearEffect": "Gear: needs maintenance",
+        "GearWearButton": "Wear down the gear",
         "GearWearDesc": "Affected by {cause}. Item: {item} (level {level}/5 · {pen}). Maintain gear in camp (tinker's tools recommended at higher levels).",
-        "GearWearApplied": "Maintenance effect applied to: {names}.",
+        "GearWearApplied": "Worn gear: {names}.",
         "GearWearAlready": "All characters already have the weather-wear effect active.",
-        "GearWearAA": "(Also check equipment maintenance in Armory & Apothecary).",
         "WindfallButton": "Gather windfall fruit",
         "WindfallOk": "{name} gathers fresh fruit ({total}/{dc}): +{n} days of rations.",
         "WindfallFail": "{name} finds no edible fruit ({total}/{dc}).",
@@ -590,14 +588,13 @@
         "GearWearEscalated": "Wear worsened: {names}.",
         "SporeNightmareEffect": "Fever spores: Perception disadvantage",
         "SporeNightmareDesc": "Lingering visions from fever spores. Disadvantage on Wisdom (Perception) checks until rested or cleansed.",
-        "GearWearWeaponPen": "−{n} to weapon attack and damage",
-        "GearWearArmorPen": "−{n} to AC",
+        "GearWearWeaponPen": "−{n} to attack and damage rolls with it",
+        "GearWearArmorPen": "−{n} to AC while worn",
         "GearWearPotionPen": "{pct}% chance to fail when used (1d100)",
         "PotionCheckTitle": "Weather-worn potion",
         "PotionSpoiled": "d100: {roll} (fail ≤ {chance}%) → {item} has spoiled and fails to work!",
         "PotionWorked": "d100: {roll} (fail ≤ {chance}%) → {item} still works.",
-        "GearWearAACrit": "Critical wear (4–5/5): use repair or forge in Armas y Botica Ampliadas (ArmasAmpliadas.repair).",
-        "GearWearProtected": "Protected by coating: {names}.",
+        "GearWearProtected": "Protected: {names}.",
         "ProtectedByGear": "protected by waterproof gear",
         "LocustPlagueButton": "Protect rations (locusts)",
         "LocustPlagueSaved": "{name} secured most of the rations ({total} vs DC {dc}): the locusts devoured only half ({n} lb of {raw} lb).",
@@ -616,7 +613,8 @@
         "AlreadyPending": "There is already a pending roll in chat for this weather event.",
         "ReserveLeft": "remaining reserve: {n} {unit}",
         "Deficit": "shortfall of {n} {unit} (cover with personal rations or suffer deprivation)",
-        "ProtectedByOil": "sealed with pitch oil"
+        "ProtectedByOil": "sealed with pitch oil",
+        "GearWearCrit": "Anything at 4 or 5 out of 5 needs maintenance now: at 5, only tinker's tools can repair it."
       },
       "FollowUp": "Follows from yesterday: {event}.",
       "EventEnds": "The change puts an end to: {event}.",
@@ -764,6 +762,30 @@
         "half": "Halved: {item} ({name}).",
         "immune": "No damage: {item} ({name}).",
         "Left": "{n} left."
+      },
+      "Grime": {
+        "Neglect": "“Gear maintenance” in camp removes it, and cleans the whole party's gear. If something else hits it first, one item suffers wear.",
+        "Guns": "Firearms are fouled (+1 to their misfire number): {names}.",
+        "Dried": "The fire dries the gear of {names}.",
+        "DriedSun": "The sun dries the gear of {names}.",
+        "soaked": {
+          "Name": "Soaked gear",
+          "Desc": "Your clothes and pack weigh twice as much: your speed is reduced by 5 feet. It also dries by a lit fire or on a clear dawn.",
+          "Button": "Soak the gear",
+          "Applied": "Soaked gear (−5 feet of speed): {names}."
+        },
+        "gritty": {
+          "Name": "Grit in the gear",
+          "Desc": "Grit crunches in every buckle: you have disadvantage on Dexterity (Stealth) checks.",
+          "Button": "Fill the gear with grit",
+          "Applied": "Grit in the gear (disadvantage on Stealth): {names}."
+        },
+        "moldy": {
+          "Name": "Moldy straps",
+          "Desc": "The leather swells and the buckles seize up, so drawing a weapon takes longer: −2 to your initiative.",
+          "Button": "Mold the gear",
+          "Applied": "Moldy straps (−2 to initiative): {names}."
+        }
       }
     },
     "Dir": {
@@ -1363,7 +1385,10 @@
       "TalesFail": "The story went nowhere",
       "WorkOne": "{n} piece of work done",
       "WorkMany": "{n} pieces of work done",
-      "MedHerbs": "{n} lb of medicinal herbs"
+      "MedHerbs": "{n} lb of medicinal herbs",
+      "GrimeCleaned": "gear clean and dry: {names}",
+      "GrimeOne": "1 dirty kit",
+      "GrimeMany": "{n} dirty kits"
     },
     "Activity": {
       "hunt": "Hunt",
@@ -2062,7 +2087,12 @@
         "rainRaw": "Rainwater isn't safe to drink unboiled",
         "gear": "Gear wears down",
         "stormTomorrow": "A storm will break tomorrow",
-        "lowWater": "By canoe, {n} hex less (min. 1)"
+        "lowWater": "By canoe, {n} hex less (min. 1)",
+        "grime": {
+          "soaked": "Gear gets soaked",
+          "gritty": "Gear fills with grit",
+          "moldy": "Gear grows mold"
+        }
       },
       "WoundsOpen": "Wounds: {n}. Click to open the clinic"
     },
@@ -2359,7 +2389,7 @@
         "nurseHG": "With Grievous Wounds: open the clinic Diseases tab and treat each patient with Medicine (their disease DC). Success: advantage on their next save; by 10 or more, it also drops a stage.",
         "forageFeed": "2d6 + Wis lb of feed for mounts and pack animals.",
         "shelter": "Under heavy rain, storm, or monsoon, resolve this first. Shelter: success gives −3 DC to fire and squall protection; fail by 1–4 triggers a CON save or +1 exhaustion; fail by 5+ gives +2 exhaustion. Fire: if out, you cannot boil water (listed CON DC).",
-        "maintain": "Reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
+        "maintain": "Cleans the whole party's soaked, gritty or moldy gear and reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
         "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book.",
         "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale.",
         "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more.",

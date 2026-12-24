@@ -5,10 +5,11 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
-import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, SCENES, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, GEAR_WEAR_EVENTS, eventEnds, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
+import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, SCENES, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, GEAR_WEAR_EVENTS, grimeOf, eventEnds, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
 import { hasCanopyHammock, hasGear, spendPitchOil } from "./data/shelter-gear.mjs";
+import { GRIME, grimeOn, shieldedFrom, soilGear } from "./gear-grime.mjs";
 import { sceneHelp, useHelp } from "./gear-help.mjs";
-import { asGM, register } from "./socket.mjs";
+import { asGM, isAuthority, register } from "./socket.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { secretSkillRoll } from "./navigation.mjs";
 import { needsProfile, participates } from "./needs.mjs";
@@ -162,6 +163,7 @@ export function weatherCardButtons(w, rules = getRules(), { means = null } = {})
     whirlpool: { action: "exp-whirlpool", label: loc("Weather.Hazard.WhirlpoolButton"), icon: "fa-solid fa-water", gmOnly: true },
     beeHive: { action: "exp-bee-hive", label: loc("Weather.Hazard.BeeHiveButton"), icon: "fa-solid fa-mosquito", gmOnly: true },
     gearWear: { action: "exp-gear-wear", label: loc("Weather.Hazard.GearWearButton"), icon: "fa-solid fa-screwdriver-wrench", gmOnly: true },
+    gearGrime: grimeOf(w?.event) ? { action: "exp-gear-wear", label: loc(`Weather.Grime.${grimeOf(w.event)}.Button`), icon: GRIME[grimeOf(w.event)].icon, gmOnly: true } : null,
     windfallFruit: { action: "exp-windfall-fruit", label: loc("Weather.Hazard.WindfallButton"), icon: "fa-solid fa-apple-whole", gmOnly: true },
     lightningStrike: { action: "exp-lightning-strike", label: loc("Weather.Hazard.LightningButton"), icon: "fa-solid fa-bolt-lightning", gmOnly: true },
     lostInFog: { action: "exp-lost-in-fog", label: loc("Weather.Hazard.FogLostButton"), icon: "fa-solid fa-smog", gmOnly: true },
@@ -326,22 +328,27 @@ export function hasTinkersTools(actor) {
   });
 }
 
-/** Cambios mecánicos reales del ActiveEffect según el tipo de objeto y el nivel de desgaste (1–5). */
-export function gearWearChanges(itemType, level) {
+/**
+ * Cambios del ActiveEffect según el tipo de objeto y el nivel de desgaste (1–5). Los de un arma no van aquí: penalizarían a
+ * todas las del personaje. Se restan al tirar con ella (`wornPenalty`). La armadura solo pesa mientras se lleva puesta.
+ */
+export function gearWearChanges(itemType, level, { worn = true } = {}) {
   const lvl = Math.min(5, Math.max(1, Number(level) || 1));
-  if (itemType === "weapon") {
-    const pen = String(-lvl);
-    return [
-      { key: "system.rolls.attack.mwak.bonus", type: "add", value: pen },
-      { key: "system.bonuses.mwak.damage", type: "add", value: pen },
-      { key: "system.rolls.attack.rwak.bonus", type: "add", value: pen },
-      { key: "system.bonuses.rwak.damage", type: "add", value: pen }
-    ];
-  }
-  if (itemType === "equipment") {
+  if (itemType === "equipment" && worn) {
     return [{ key: "system.attributes.ac.bonus", type: "add", value: String(-lvl) }];
   }
   return [];
+}
+
+const itemOf = (actor, id) => (id ? actor?.items?.get?.(id) ?? (Array.isArray(actor?.items) ? actor.items.find(i => i.id === id) : null) ?? null : null);
+/** ¿Lleva puesta la pieza desgastada? (Sin saber cuál es, cuenta como puesta.) */
+const isWorn = (actor, id) => { const it = itemOf(actor, id); return !it || it.system?.equipped !== false; };
+
+/** Lo que resta el desgaste al ataque y al daño con esa arma (0 si no es la desgastada). */
+export function wornPenalty(item, actor = item?.actor) {
+  if (item?.type !== "weapon") return 0;
+  const info = gearWearInfo(actor);
+  return info?.itemType === "weapon" && info.itemId === item.id ? info.level : 0;
 }
 
 /** Texto corto del efecto mecánico según el tipo de objeto y el nivel (1–5). */
@@ -435,7 +442,7 @@ export async function adjustGearWear(actor, delta) {
       level: clamped, itemId: info.itemId, itemName: info.itemName, itemType: info.itemType, cause: info.cause
     }
   };
-  const ch = gearWearChanges(info.itemType, clamped);
+  const ch = gearWearChanges(info.itemType, clamped, { worn: isWorn(actor, info.itemId) });
   if (changesKey === "changes") patch.changes = ch;
   else patch["system.changes"] = ch;
   await info.eff.update(patch);
@@ -448,84 +455,83 @@ export async function clearGearWear(actor, levels = 1) {
   return { cleared: r.changed, remaining: r.remaining, itemName: r.itemName };
 }
 
-/** Desgaste climático en equipo (DJ): arma (−1/niv atq y daño), armadura (−1/niv CA) o poción (% de fallo d100), niveles 1–5. */
+/** Desgasta un punto el objeto que ya lo estuviera, o uno nuevo: `[resultado, texto]` («applied», «escalated» o «protected»). */
+async function wearGear(actor, causeKey, { cause, rand = Math.random } = {}) {
+  const oiled = async (type) => type !== "consumable" && await spendPitchOil(actor);
+  const byOil = ["protected", `${actor.name} (${loc("Weather.Hazard.ProtectedByOil")})`];
+  const existing = gearWearInfo(actor);
+  if (existing) {
+    const owned = itemOf(actor, existing.itemId);
+    if (!existing.itemId || owned) {
+      if (owned && isWeatherProtectedByAA(owned)) return ["protected", `${actor.name} (${existing.itemName})`];
+      if (await oiled(existing.itemType)) return byOil;
+      const r = await adjustGearWear(actor, 1);
+      return ["escalated", `${actor.name} (${existing.itemName} · ${r.remaining}/5)`];
+    }
+    await existing.eff.delete();
+  }
+  const gear = pickVulnerableGear(actor, { rand });
+  if (!gear) {
+    const safe = [...(actor.items?.contents ?? actor.items ?? [])].find(it => isWeatherProtectedByAA(it));
+    if (safe) return ["protected", `${actor.name} (${safe.name})`];
+  }
+  if (["weapon", "equipment"].includes(gear?.type) && await oiled(gear.type)) return byOil;
+  const itemName = gear?.name ?? loc("Weather.Hazard.GearWearGeneric"), itemType = gear?.type ?? null;
+  const ch = gearWearChanges(itemType, 1, { worn: isWorn(actor, gear?.id) });
+  await actor.createEmbeddedDocuments("ActiveEffect", [{
+    name: loc("Weather.Hazard.GearWearTier.Worn", { item: itemName }),
+    img: "icons/svg/degen.svg",
+    origin: `${MODULE_ID}.weatherWear`,
+    description: loc("Weather.Hazard.GearWearDesc", { cause, item: itemName, level: 1, pen: gearWearPenaltyText(itemType, 1) }),
+    flags: { [MODULE_ID]: { weatherWear: { level: 1, itemId: gear?.id ?? null, itemName, itemType, cause: causeKey } } },
+    ...(aeChangesKey() === "changes" ? { changes: ch } : { system: { changes: ch } })
+  }]);
+  return ["applied", `${actor.name} (${itemName})`];
+}
+
+/**
+ * El clima y el equipo (DJ): los sucesos duros lo desgastan (arma: −1 por nivel al ataque y al daño con ella; armadura: −1 a la
+ * CA; poción: % de fallo; niveles 1–5) y los demás lo ensucian (`gear-grime.mjs`). Lo que ya estaba sucio, se desgasta.
+ */
 export async function applyGearWear(message, { rand = Math.random } = {}) {
   if (message?.flags?.[MODULE_ID]?.hazardDone?.["exp-gear-wear"]) throw new Error(loc("Weather.Hazard.Done"));
   const list = members().filter(a => a.type === "character");
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const w = getState().weather ?? {};
-  const causeKey = GEAR_WEAR_EVENTS.includes(w.event) ? w.event : "flooding";
+  const hard = GEAR_WEAR_EVENTS.includes(w.event), flooding = !hard && (w.streak?.kind ?? w.streak) === "flooding";
+  const grime = hard || flooding ? null : grimeOf(w.event);
+  const causeKey = hard || grime ? w.event : "flooding";
   const cause = causeKey === "flooding" ? loc("Weather.Streak.flooding", { n: w.streak?.days ?? 3 }) : loc(`Weather.Event.${causeKey}`);
-  const changesKey = aeChangesKey();
-  const applied = [];
-  const escalated = [];
-  const protectedItems = [];
+  const out = { soiled: [], applied: [], escalated: [], protected: [] };
 
   for (const actor of list) {
     if (typeof actor.createEmbeddedDocuments !== "function") continue;
-    if (hasCanopyHammock(actor) || (causeKey === "emberRain" && hasGear(actor, "fireBlanket"))) {
-      protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByGear")})`);
-      continue;
+    const shielded = grime ? shieldedFrom(actor, grime, w.event) : hasCanopyHammock(actor) || (causeKey === "emberRain" && hasGear(actor, "fireBlanket"));
+    if (shielded) { out.protected.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByGear")})`); continue; }
+    if (!grime || grimeOn(actor)) {
+      const [key, text] = await wearGear(actor, causeKey, { cause, rand });
+      out[key].push(text);
     }
-    const existing = gearWearInfo(actor);
-    if (existing) {
-      const ownedItem = existing.itemId
-        ? (actor.items?.get?.(existing.itemId) ?? (Array.isArray(actor.items) ? actor.items.find(i => i.id === existing.itemId) : null))
-        : null;
-      const stillOwned = !existing.itemId || !!ownedItem;
-      if (stillOwned) {
-        if (ownedItem && isWeatherProtectedByAA(ownedItem)) {
-          protectedItems.push(`${actor.name} (${existing.itemName})`);
-          continue;
-        }
-        if (existing.itemType !== "consumable" && await spendPitchOil(actor)) { protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByOil")})`); continue; }
-        const r = await adjustGearWear(actor, 1);
-        escalated.push(`${actor.name} (${existing.itemName} · ${r.remaining}/5)`);
-        continue;
-      }
-      await existing.eff.delete();
-    }
-
-    const gear = pickVulnerableGear(actor, { rand });
-    const allItems = actor.items?.contents ?? (Array.isArray(actor.items) ? actor.items : []);
-    if (!gear && allItems.some(it => isWeatherProtectedByAA(it))) {
-      const prot = allItems.find(it => isWeatherProtectedByAA(it));
-      protectedItems.push(`${actor.name} (${prot.name})`);
-      continue;
-    }
-    if (["weapon", "equipment"].includes(gear?.type) && await spendPitchOil(actor)) { protectedItems.push(`${actor.name} (${loc("Weather.Hazard.ProtectedByOil")})`); continue; }
-    const itemName = gear?.name ?? loc("Weather.Hazard.GearWearGeneric");
-    const itemType = gear?.type ?? null;
-    const ch = gearWearChanges(itemType, 1);
-    const effData = {
-      name: loc("Weather.Hazard.GearWearTier.Worn", { item: itemName }),
-      img: "icons/svg/degen.svg",
-      origin: `${MODULE_ID}.weatherWear`,
-      description: loc("Weather.Hazard.GearWearDesc", {
-        cause, item: itemName, level: 1, pen: gearWearPenaltyText(itemType, 1)
-      }),
-      flags: { [MODULE_ID]: { weatherWear: { level: 1, itemId: gear?.id ?? null, itemName, itemType, cause: causeKey } } }
-    };
-    if (changesKey === "changes") effData.changes = ch;
-    else effData.system = { changes: ch };
-    await actor.createEmbeddedDocuments("ActiveEffect", [effData]);
-    applied.push(`${actor.name} (${itemName})`);
+    if (!grime) continue;
+    await soilGear(actor, grime, causeKey);
+    out.soiled.push(actor.name);
   }
+  // La arenilla se mete en los cerrojos: con Armería y Botica, las armas de fuego quedan sucias.
+  const aa = game.modules?.get?.("armas-ampliadas")?.active ? globalThis.ArmasAmpliadas : null;
+  const guns = grime === "gritty" && typeof aa?.foulFirearms === "function" ? (await Promise.all(list.filter(a => grimeOn(a) === "gritty").map(a => aa.foulFirearms(a)))).flat() : [];
 
-  const aaMod = globalThis.game?.modules?.get?.("armas-ampliadas");
-  const hasCritical = escalated.some(s => /· [45]\/5\)/.test(s));
-  const aaCanRepair = aaMod?.active && typeof globalThis.ArmasAmpliadas?.repair === "function";
-  const aaNote = aaMod?.active
-    ? ` ${loc(hasCritical && aaCanRepair ? "Weather.Hazard.GearWearAACrit" : "Weather.Hazard.GearWearAA")}`
-    : "";
   const parts = [];
-  if (applied.length) parts.push(loc("Weather.Hazard.GearWearApplied", { names: applied.join(", ") }));
-  if (escalated.length) parts.push(loc("Weather.Hazard.GearWearEscalated", { names: escalated.join(", ") }));
-  if (protectedItems.length) parts.push(loc("Weather.Hazard.GearWearProtected", { names: protectedItems.join(", ") }));
-  const text = (parts.length ? parts.join(" ") : loc("Weather.Hazard.GearWearAlready")) + aaNote;
+  if (out.soiled.length) parts.push(loc(`Weather.Grime.${grime}.Applied`, { names: out.soiled.join(", ") }));
+  if (guns.length) parts.push(loc("Weather.Grime.Guns", { names: guns.join(", ") }));
+  if (out.applied.length) parts.push(loc("Weather.Hazard.GearWearApplied", { names: out.applied.join(", ") }));
+  if (out.escalated.length) parts.push(loc("Weather.Hazard.GearWearEscalated", { names: out.escalated.join(", ") }));
+  if (out.protected.length) parts.push(loc("Weather.Hazard.GearWearProtected", { names: out.protected.join(", ") }));
+  if (!parts.length) parts.push(loc("Weather.Hazard.GearWearAlready"));
+  if (out.escalated.some(s => /· [45]\/5\)/.test(s))) parts.push(loc("Weather.Hazard.GearWearCrit"));
+  const text = parts.join(" ");
   await markDone(message, "exp-gear-wear", text);
   await log("weather", text);
-  return { applied, escalated, protected: protectedItems };
+  return out;
 }
 
 
@@ -724,6 +730,32 @@ export function initWeatherDay() {
     Promise.resolve(left > 0 ? item.update({ "system.quantity": left }) : item.delete())
       .catch(err => console.warn(`${MODULE_ID} | poción estropeada`, err));
     return false;
+  });
+
+  // El arma desgastada: −1 por nivel al ataque y al daño, solo con ella.
+  Hooks.on("dnd5e.postBuildAttackRollConfig", (process, config) => {
+    const item = process?.subject?.item, n = wornPenalty(item, process?.subject?.actor ?? item?.actor);
+    if (n && Array.isArray(config?.parts)) config.parts.push(String(-n));
+  });
+  Hooks.on("dnd5e.preRollDamage", (config) => {
+    const item = config?.subject?.item, n = wornPenalty(item, config?.subject?.actor ?? item?.actor), first = config?.rolls?.[0];
+    if (n && Array.isArray(first?.parts)) first.parts.push(String(-n));
+  });
+  // Ponerse o quitarse la armadura desgastada cambia lo que resta. Las armas de versiones anteriores dejan de restar a todas.
+  const syncWear = (actor) => {
+    const info = gearWearInfo(actor);
+    if (!info) return null;
+    const next = gearWearChanges(info.itemType, info.level, { worn: isWorn(actor, info.itemId) }), now = [...(info.eff.changes ?? info.eff.system?.changes ?? [])];
+    if (now.length === next.length) return null;
+    return info.eff.update({ [aeChangesKey()]: next });
+  };
+  Hooks.on("updateItem", (item, changes) => {
+    if (!isAuthority() || changes?.system?.equipped === undefined || gearWearInfo(item?.actor)?.itemId !== item?.id) return;
+    syncWear(item.actor)?.catch?.(err => console.warn(`${MODULE_ID} | desgaste`, err));
+  });
+  Hooks.once("ready", async () => {
+    if (!isAuthority()) return;
+    for (const a of game.actors ?? []) await Promise.resolve(syncWear(a)).catch(err => console.warn(`${MODULE_ID} | desgaste`, err));
   });
 
   // Si se borra o consume el objeto afectado por desgaste, limpia automáticamente su efecto.

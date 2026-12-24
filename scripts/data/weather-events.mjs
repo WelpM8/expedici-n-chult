@@ -157,7 +157,14 @@ export const SMOKE_EVENTS = Object.freeze(["volcanicAsh", "wildfire", "emberRain
 /** Sucesos que embarran el camino: a pie, −1 hex salvo Supervivencia del orientador. */
 export const SLOG_EVENTS = Object.freeze(["monsoon", "flashFlood", "mudslide", "lightningSquall", "deluge", "sinkholeRain", "magneticSquall", "leechMonsoon", "swampTide", "floodedForest"]);
 /** Sucesos que estropean el equipo (botón de desgaste). */
-export const GEAR_WEAR_EVENTS = Object.freeze(["sulfurRain", "acidMist", "emberRain", "deluge", "sinkholeRain", "magneticSquall", "leechMonsoon", "swampTide", "blackMold", "ashSquall", "waterspout", "saltWind"]);
+export const GEAR_WEAR_EVENTS = Object.freeze(["sulfurRain", "acidMist", "emberRain", "deluge", "sinkholeRain", "magneticSquall", "leechMonsoon", "swampTide", "blackMold", "ashSquall", "waterspout", "saltWind", "hailstorm", "floodedForest"]);
+/** Sucesos que solo lo ensucian (`gear-grime.mjs`): agua, arenilla o moho. Si no se limpia, el siguiente ya lo estropea. */
+export const GEAR_GRIME = Object.freeze({
+  soaked: ["monsoon", "flashFlood", "squall", "riverBore", "fishRain", "lightningSquall"],
+  gritty: ["volcanicAsh", "wildfire", "desertDust", "mudslide", "scirocco"],
+  moldy: ["spores", "miasma", "steamHaze", "whiteoutHeat", "feverSpore"]
+});
+export const grimeOf = (event) => Object.keys(GEAR_GRIME).find(k => GEAR_GRIME[k].includes(event)) ?? null;
 /** CD de Supervivencia para no perder el hex en el barro (+2 en Picadora de carne). */
 export const SLOG_DC = 13;
 /** CD del árbol caído (Destreza) y su daño. */
@@ -331,6 +338,7 @@ export function weatherHazardKeys(w = {}, rules = {}, { means = "foot" } = {}) {
   if ((ev === "flashFlood" || ev === "deluge") && means === "canoe") keys.push("whirlpool");
   if (ev === "insects" && has(JUNGLE, w.zone)) keys.push("beeHive");
   if (GEAR_WEAR_EVENTS.includes(ev) || streakOf(w) === "flooding") keys.push("gearWear");
+  else if (grimeOf(ev)) keys.push("gearGrime");
   if (w.after === "storm" || ev === "jungleBloom") keys.push("windfallFruit");
   if (ev === "lightningSquall") keys.push("lightningStrike");
   if (ev === "denseFog") keys.push("lostInFog");

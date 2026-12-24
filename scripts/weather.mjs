@@ -11,7 +11,8 @@ import { isPublic } from "./settings.mjs";
 import { noteNightExhaustion } from "./saves.mjs";
 import { dialogApi, expDialog, xpChip } from "./ui.mjs";
 import { SEASONS } from "./data/seasons.mjs";
-import { EVENT_ICON, EVENT_TONE, GEAR_WEAR_EVENTS, SLOG_DC, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
+import { GRIME } from "./gear-grime.mjs";
+import { EVENT_ICON, EVENT_TONE, GEAR_WEAR_EVENTS, SLOG_DC, grimeOf, TREEFALL, rollFollowUp, rollWeatherEvent, weatherMods } from "./data/weather-events.mjs";
 
 const band = (table, n) => Object.entries(table).find(([, [lo, hi]]) => n >= lo && n <= hi)?.[0];
 
@@ -170,6 +171,7 @@ export function weatherImpacts(w, rules, { means = "foot" } = {}) {
   if (m.supper.some(x => x.who !== "foot" || means === "foot")) add("contagion", "fa-virus", "coral");
   if (m.rainRaw) add("rainRaw", "fa-bottle-droplet", "amber");
   if (rules.extras?.weatherEffects !== false && GEAR_WEAR_EVENTS.includes(w.event)) add("gear", "fa-screwdriver-wrench", "amber");
+  else if (rules.extras?.weatherEffects !== false && grimeOf(w.event)) add(`grime.${grimeOf(w.event)}`, GRIME[grimeOf(w.event)].icon.replace("fa-solid ", ""), "amber");
   if (m.stormTomorrow) add("stormTomorrow", "fa-cloud-bolt", "amber");
   return out;
 }
@@ -225,6 +227,7 @@ export function effectLines(w, rules, { meatgrinder: mg = false } = {}) {
   if (e.herbMod < 0) out.push(loc("Weather.Effect.herbBonus", { n: Math.abs(e.herbMod) }));
   if (e.herbMod > 0) out.push(loc("Weather.Effect.herbPenalty", { n: e.herbMod }));
   if (tactical && w.event && w.event !== "mudslide") out.push(loc(`Weather.Effect.${w.event}`, { dc: TREEFALL.dc + (mg ? 2 : 0), damage: TREEFALL.damage }));
+  if (tactical && grimeOf(w.event)) out.push(`${loc(`Hud.Impact.grime.${grimeOf(w.event)}`)}.`);
   if (mg && (e.mods.supper?.length ?? 0) > 1) out.push(loc("Weather.Effect.supperAll"));
   if (tactical && w.from) out.push(loc("Weather.FollowUp", { event: loc(`Weather.Event.${w.from}`) }));
   if (tactical && w.after) out.push(loc(`Weather.AfterEffect.${w.after}`));

@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.58.0": [
+    "<strong>El equipo se ensucia antes de estropearse:</strong> 16 climas más tienen botón en su tarjeta. Según el clima, el equipo queda <em>empapado</em> (−5 pies de velocidad), <em>lleno de arenilla</em> (desventaja en Sigilo, y las armas de fuego quedan sucias) o con <em>moho en las correas</em> (−2 a la iniciativa).",
+    "<strong>Cómo se quita:</strong> <em>Mantenimiento de equipo</em> limpia el de todo el grupo. Lo empapado también se seca con el fuego encendido o con un amanecer despejado. Si vuelve a caer algo encima sin haberlo limpiado, un objeto se desgasta.",
+    "<strong>Desgaste corregido:</strong> un arma desgastada resta solo al atacar con ella (antes restaba a todas las del personaje), y una armadura, solo mientras se lleva puesta. Lo que ya estuviera desgastado se corrige solo.",
+    "<strong>También desgastan</strong> la granizada y la selva anegada."
+  ],
   "1.57.1": [
     "<strong>Fichas a la altura:</strong> las 18 pociones de expedición tienen ya su descripción de libro (cómo son y qué hacen, sin tecnicismos), y los 32 remedios dejan de hablar de otros módulos. Las que ya repartiste se actualizan solas.",
     "<strong>Arreglado:</strong> los remedios comprados en las tiendas de Armería y Botica no se reconocían al usarlos. Ahora valen igual, también los que ya tuvieran.",

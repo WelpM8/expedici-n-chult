@@ -33,6 +33,7 @@ import { rollShelterFire } from "./shelter-fire.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { askExtraTinderboxes, shelterDC, weatherEffects } from "./weather.mjs";
 import { herbForageBonus, adjustGearWear, clearGearWear, gearWearInfo, hasTinkersTools, wornMembers } from "./weather-day.mjs";
+import { cleanGrime, grimyMembers } from "./gear-grime.mjs";
 
 /**
  * Actividades. `skill`: la habilidad (o "best" = Percepción o Investigación); `dc`: tipo de CD; `extra`: regla añadida que la activa.
@@ -110,7 +111,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
     if (a.hg && !hgActive()) return false;
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
-    if (a.wear && !wornMembers().length) return false;
+    if (a.wear && !wornMembers().length && !grimyMembers().length) return false;
     if (a.dryer && !canPreserve(rules)) return false;
     if (a.home && !homeTonight()?.project) return false;
     if (key === "fish" && !WATER_ZONES.includes(zone)) return false;
@@ -657,6 +658,11 @@ async function applyMaintenance(actor, target, success) {
 
 /** Mantenimiento de `actor`: lo hace su cliente si puede tocar al destinatario; si es de otro jugador, lo aplica el DJ. */
 async function runMaintenance(actor, success) {
+  // Bien hecho, limpia de paso el equipo de todos.
+  const cleaned = success && grimyMembers().length ? await asGM("campCleanGear", { actorId: actor.id }, 60000) : null;
+  return { ...(cleaned?.length ? { cleanedGear: cleaned.join(", ") } : {}), ...await repairWorn(actor, success) };
+}
+async function repairWorn(actor, success) {
   const target = wearTargetOf(actor);
   if (!target) return {};
   if (target.isOwner) return applyMaintenance(actor, target, success);
@@ -819,6 +825,13 @@ export function initCamp() {
     if (s.camp.results?.[actorId]) throw new Error(loc("Errors.alreadyRolled"));
     return applyMaintenance(actor, target, !!success);
   });
+  register("campCleanGear", async ({ actorId }, from) => {
+    requireCamp();
+    const s = getState();
+    if (!owns(game.actors.get(actorId), from)) throw new Error(loc("Errors.notOwner"));
+    if (s.camp.choices?.[actorId] !== "maintain" || s.camp.results?.[actorId]) throw new Error(loc("Errors.notAvailable"));
+    return cleanGrime();
+  });
   register("campChoice", async ({ actorId, key }, from) => {
     requireCamp();
     const actor = game.actors.get(actorId);
@@ -910,7 +923,8 @@ export function gainsText(r) {
     r.cache ? loc("Camp.Cache") : "", r.key === "camp" ? loc(r.boil ? "Camp.Boiled" : "Camp.NotBoiled") : "",
     r.goodberry ? loc("Berry.Got", { n: r.goodberry }) : "", r.badBerries ? loc("Berry.Bad") : "", r.brewed ? loc("Camp.Brewed", { name: brewLabel(r.brewed, { full: true }) }) : "",
     r.key === "nurse" ? loc(r.hg ? "Camp.NursedHG" : r.success ? "Camp.Nursed" : "Camp.NotNursed") : "",
-    r.key === "maintain" ? loc(r.maintained?.needsTools ? "Camp.MaintainNeedsTools" : r.maintained?.broke ? "Camp.MaintainBroke" : r.maintained?.worsened ? "Camp.MaintainWorsened" : r.maintained ? (r.maintained.remaining ? "Camp.MaintainedStep" : "Camp.MaintainedClean") : "Camp.NotMaintained", { name: r.maintained?.name ?? "", item: r.maintained?.item ?? "", lvl: r.maintained?.remaining ?? "" }) : "",
+    r.cleanedGear ? loc("Camp.GrimeCleaned", { names: r.cleanedGear }) : "",
+    r.key === "maintain" && !(r.cleanedGear && !r.maintained) ? loc(r.maintained?.needsTools ? "Camp.MaintainNeedsTools" : r.maintained?.broke ? "Camp.MaintainBroke" : r.maintained?.worsened ? "Camp.MaintainWorsened" : r.maintained ? (r.maintained.remaining ? "Camp.MaintainedStep" : "Camp.MaintainedClean") : "Camp.NotMaintained", { name: r.maintained?.name ?? "", item: r.maintained?.item ?? "", lvl: r.maintained?.remaining ?? "" }) : "",
     r.repairedGun ? loc("Camp.MaintainRepairedGun", { gun: r.repairedGun }) : "",
     r.repairFailedGun ? loc("Camp.MaintainRepairFailedGun", { gun: r.repairFailedGun }) : "",
     r.key === "tales" ? loc(r.success ? "Camp.TalesOk" : "Camp.TalesFail") : "", r.work ? loc(r.work > 1 ? "Camp.WorkMany" : "Camp.WorkOne", { n: r.work }) : "",

@@ -23,6 +23,7 @@ import { getRules, isMeatgrinder } from "./settings.mjs";
 import { addExhaustion, askRollAdd, requestSaves } from "./saves.mjs";
 import { consumeTinderboxes, shelterDC, tinderboxCount, weatherEffects } from "./weather.mjs";
 import { adjustGearWear, gearWearInfo, isWeatherProtectedByAA } from "./weather-day.mjs";
+import { cleanGrime } from "./gear-grime.mjs";
 import { consumePitchTinder, hasCanopyHammock, inspectShelterGear, spendPitchOil } from "./data/shelter-gear.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
 
@@ -561,6 +562,8 @@ export async function resolveShelterFire({ notify = false } = {}) {
   if (p.fire?.success) {
     const dryNotes = await dryFirearmsWithFire(targets);
     p.consequences.push(...dryNotes);
+    const dried = await cleanGrime(targets, ["soaked"]);
+    if (dried.length) p.consequences.push(loc("Weather.Grime.Dried", { names: dried.join(", ") }));
     p.consequences.push(loc("Camp.ShelterFire.CookBonus"));
   } else if (p.shelter && !p.shelter.success) {
     const hg = globalThis.HeridasGraves;
