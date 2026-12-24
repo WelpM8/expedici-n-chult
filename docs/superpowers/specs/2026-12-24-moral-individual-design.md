@@ -52,3 +52,21 @@ asignarlos, botones de moral alta y baja para el DJ. Opción activada por defect
 - 8 escenas + final a tres: acierta uno de los dos rasgos más fuertes el 94 % (respuestas coherentes) u 82 % (dudosas).
 - 5 personajes, reglas nuevas, velada 6 de cada 10 noches: virtud cada 5–6 días de juego y falencia cada 16; sin veladas,
   falencia cada 6. En mala racha, falencia cada 6 (3 sin veladas). En buena racha, virtud cada 2,5.
+
+## Equilibrio (manda sobre lo anterior si se contradice)
+- **Topes:** ±3 de moral al día (la muerte va aparte). La moral solo toca actividades de la expedición, nunca ataques,
+  daño ni CA. Sustituye al dado de grupo en las actividades: no se suman. La media del grupo queda para la orientación.
+- **Solo en días de expedición:** en ciudad la moral no se mueve (parados salía una virtud cada 2 días).
+- **Apretar los dientes:** una vez al día en todo el grupo, no por persona.
+- **Quiebres:** uno por día y el día siguiente nadie; quien espera se queda en −4. (Sin esto, Picadora llegaba a 8 días
+  seguidos con quiebre.)
+- **Inspiración por ceder:** una por falencia y no se acumula si ya tiene.
+- **Virtudes:** «Voz de mando» no pasa a nadie de +4; «As en la manga» según el nivel (1, 2 desde el 5, 3 desde el 9);
+  «Arrebato» no lanza conjuros; «Hijo de la selva» no dobla pociones; «Manos firmes» gasta la acción; «Escudo» levanta a
+  1 PG después de caer, así Heridas Graves procesa la caída por su camino normal, sin tocar `preUpdateActor`.
+- **Perillas del DJ:** falencias suaves (solo interpretación), ritmo (lento, normal, rápido: multiplica lo que falta para
+  ±5), y apagar cada parte. «Solo reglas oficiales» lo apaga todo.
+- **Seguridad:** al apagar vuelve la moral de grupo guardada; los ausentes no se mueven ni se quiebran; las falencias son
+  efectos con caducidad; comprobación en `runDiagnostics`.
+- **Simulado (5 personajes, +2 a +8, CD 13 o 15), éxito en actividades hoy → nuevo:** normal 67 → 70–71 %, mala racha
+  65 → 67 %, Picadora 55 → 56 %, buena racha 69 → 73 %.
