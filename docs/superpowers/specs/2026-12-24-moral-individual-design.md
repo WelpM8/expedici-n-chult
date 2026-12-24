@@ -23,13 +23,29 @@ asignarlos, botones de moral alta y baja para el DJ. Opción activada por defect
 - Nunca quita un turno ni decide por el jugador. Todo lo que obliga a recordar algo lo aplica el módulo.
 
 ## Test
-- 12 pasos: 4 escenas de virtud y 4 de falencia alternadas, 2 finales con los 3 rasgos más votados, lo que lo anima y lo
+- 13 pasos: 4 escenas de virtud y 4 de falencia alternadas, 2 finales con los 3 rasgos más votados, lo que lo anima y lo
   que no soporta. Cada rasgo sale dos veces contra otros tres; el orden de las respuestas se baraja.
 - La falencia es secreta para el jugador hasta el primer quiebre; el DJ la ve, la cambia o la asigna sin test.
 - Lo que anima o hunde solo puede ser algo que el módulo ya detecta.
 - Textos, virtudes y falencias: en la página «Test de temple» (fuente hasta construirlo; después, `lang/`).
 
+- El resultado cita las respuestas de las que sale y deja cambiar entre los tres finalistas (la falencia, solo el DJ).
+
+## Segunda ronda de investigación (24-12-2026)
+- **Apretar los dientes** (Alien): una vez al día, repite una tirada fallada de la expedición por 2 de moral. Hay que
+  poder pagarlos: no con −3 o menos, ni si el desahogo lo impide.
+- **Ceder a la tentación por su cuenta** (Masks, Fate): también puede proponerlo el jugador, no solo el DJ.
+- **Desahogo** (RimWorld): al pasar la falencia, dos días sin bajar de −2.
+- **Descanso de la virtud:** tras usarla, cinco días sin pasar de +4.
+- **Un quiebre al día en todo el grupo** (Darkest Dungeon 2 tuvo que quitar interrupciones). Los cambios normales van en
+  una sola línea al amanecer; solo los extremos sacan tarjeta. Se avisa antes de elegir algo que anima o disgusta.
+- **Velada** (Endurance): una por noche, la misma no dos seguidas, +1 a todos hasta +2. Historias, música, cena
+  compartida, dados, plan de mañana, recordar a los caídos.
+- **Apoyo:** un compañero elegido en el test. Lo calma con hablarle; si cae a 0 PG, −2.
+- Descartado: bajón de mitad de viaje (el metaanálisis de 21 estudios no lo encuentra), tabla al azar de aflicciones y
+  personaje retirado (Darker Dungeons), y puntos de relación entre todos.
+
 ## Comprobado con simulaciones (respuestas y tiradas inventadas)
 - 8 escenas + final a tres: acierta uno de los dos rasgos más fuertes el 94 % (respuestas coherentes) u 82 % (dudosas).
-  Doblar las escenas apenas mejora (94–95 % y 85–86 %).
-- 5 personajes con +5: una virtud cada 6 días de juego y una falencia cada 12; en mala racha, falencia cada 3 o 4.
+- 5 personajes, reglas nuevas, velada 6 de cada 10 noches: virtud cada 5–6 días de juego y falencia cada 16; sin veladas,
+  falencia cada 6. En mala racha, falencia cada 6 (3 sin veladas). En buena racha, virtud cada 2,5.
