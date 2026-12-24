@@ -229,4 +229,14 @@ assert.ok(noBtn.children[0].hidden, "sin botón: se oculta el recuadro de la reg
   Object.assign(res, before);
   set({});
 }
+// La hierba activa, con el Herbolario de Armería y Botica, es la suya.
+{
+  const get = game.modules.get;
+  game.modules.get = (id) => (id === "armas-ampliadas" ? { active: true } : get.call(game.modules, id));
+  globalThis.HerbolarioAlquimia = { openHerbalism() {}, hamund: { herbStatus: () => ({ active: { id: "fanana", name: "Fanana" } }) } };
+  assert.match(hudCardHTML({ gm: true, mode: "full" }), /class="exp-hud-herb" data-herb-actor="[^"]+" title="Fanana"/);
+  globalThis.HerbolarioAlquimia.hamund.herbStatus = () => ({ active: null });
+  assert.doesNotMatch(hudCardHTML({ gm: true, mode: "full" }), /exp-hud-herb/);
+  game.modules.get = get; delete globalThis.HerbolarioAlquimia;
+}
 console.log("hud-card OK");

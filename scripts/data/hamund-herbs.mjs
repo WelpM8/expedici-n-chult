@@ -644,7 +644,7 @@ export function herbItemData(id, qty = 1, { charges = null, tincture = false, id
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
       price: { value: price, denomination: "gp" },
-      uses: { max: String(maxUses), spent: 0, autoDestroy: !h.charges || tincture, recovery: [] },
+      uses: { max: String(maxUses), spent: 0, autoDestroy: true, recovery: [] },
       description: {
         value: expCard({
           pills: [

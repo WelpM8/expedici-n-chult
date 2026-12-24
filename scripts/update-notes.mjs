@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.55.3": [
+    "<strong>Hierba activa en el HUD:</strong> con el Herbolario de Armería y Botica, el icono de la hierba que lleva encima cada uno no salía nunca. Ahora sale, y al pulsarlo abre su Herbolario.",
+    "<strong>Herbolario propio</strong> (sin Armería y Botica): el cansancio de después se pone una vez, no una por ordenador conectado; el descanso largo apaga la hierba activa; unos <em>Útiles de herbolario</em> ya no dan el máximo de cargas; y los envases vacíos desaparecen.",
+    "<strong>Pesadillas de las esporas:</strong> se quitan también cuando descansa el jugador desde su ordenador."
+  ],
   "1.55.2": [
     "<strong>Armaduras transpirables:</strong> con Armas Ampliadas 2.7.50, quien lleve una armadura <em>Transpirable</em> (coraza, madera, corteza, mimbre…) no hace la salvación por ir acorazado con calor. La de quedarse sin agua sigue igual."
   ],

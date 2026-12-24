@@ -229,16 +229,21 @@ Hooks.on("dnd5e.postUseActivity", (activity) => {
   }).catch(() => {});
 });
 
-Hooks.on("deleteActiveEffect", (effect) => {
+// El fin de una hierba lo ven todos los clientes: solo lo atiende quien lo borró o apagó (si no, el cansancio de después se
+// ponía una vez por cada dueño conectado).
+function onHerbEnd(effect, userId) {
+  if (userId !== game.user?.id) return;
   const actor = effect?.parent;
   const herbId = effect?.flags?.[MODULE_ID]?.hamundEffect;
   if (!actor || !actor.isOwner || !herbId) return;
   Hamund.handleEffectEnded(actor, effect).catch(() => {});
-  const stillHas = (actor.effects ?? []).some(e => e.id !== effect.id && e.flags?.[MODULE_ID]?.hamundEffect);
+  const stillHas = (actor.effects ?? []).some(e => e.id !== effect.id && !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect);
   if (!stillHas && actor.getFlag?.(MODULE_ID, "hamundActive")?.id === herbId) {
     actor.unsetFlag?.(MODULE_ID, "hamundActive")?.catch?.(() => {});
   }
-});
+}
+Hooks.on("deleteActiveEffect", (effect, _options, userId) => { if (!effect?.disabled) onHerbEnd(effect, userId); });
+Hooks.on("updateActiveEffect", (effect, changed, _options, userId) => { if (changed?.disabled === true) onHerbEnd(effect, userId); });
 
 Hooks.on("dnd5e.restCompleted", (actor, data) => { if (data?.longRest && actor?.isOwner) Hamund.resetHamundLongRest(actor); });
 Hooks.on("calendaria.dayChange", () => { void handleCalendariaDayChange(); });

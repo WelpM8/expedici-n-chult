@@ -728,7 +728,7 @@ export function initWeatherDay() {
 
   // Al completar un descanso largo, limpia el efecto de pesadillas por esporas febriles.
   Hooks.on("dnd5e.restCompleted", (actor, result) => {
-    if (!game.user?.isGM || !actor || result?.longRest === false) return;
+    if (!actor?.isOwner || result?.longRest === false) return; // solo avisa en el cliente que descansa
     const spores = (actor.effects ?? []).filter(e => e.flags?.[MODULE_ID]?.sporeNightmare);
     if (spores.length && typeof actor.deleteEmbeddedDocuments === "function") {
       actor.deleteEmbeddedDocuments("ActiveEffect", spores.map(e => e.id)).catch(() => {});

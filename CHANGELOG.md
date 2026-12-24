@@ -1,3 +1,8 @@
+## 1.55.3
+- **HUD:** la hierba activa sale de `herbStatus` del Herbolario compartido; se redibuja al cambiar `flags.armas-ampliadas.hamundActive` y al quitarse la marca (`-=`).
+- **Herbolario propio:** `onHerbEnd` solo en el cliente que borró o apagó el efecto; `resetHamundLongRest` borra la hierba activa sin efecto; *Recolección madura* solo por dote, rasgo o trasfondo; `autoDestroy` también con cargas.
+- **Esporas febriles:** `dnd5e.restCompleted` solo avisa en el cliente que descansa.
+
 ## 1.55.2
 - **Calor y armadura:** `heavyArmor` e `isHeavyArmorOnly` no cuentan las armaduras con `aaBreathable` (Transpirable, de Armas Ampliadas): ni salvación al final del día por llevarla puesta, ni +2 a la CD, ni desventaja. La ropa pesada y la falta de agua siguen contando.
 

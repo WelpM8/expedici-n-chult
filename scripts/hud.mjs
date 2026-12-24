@@ -34,7 +34,7 @@ import { eventLook, shelterDC, skyLook, trendChips, weatherEffects, weatherImpac
 import { forecastChip } from "./weather-day.mjs";
 import { xpChip, xpIconBtn } from "./ui.mjs";
 import { currentZone } from "./zones.mjs";
-import { AA, HG, active } from "./compat.mjs";
+import { AA, HG, active, sharedHerbalism } from "./compat.mjs";
 import { currentGuide, guideName, noGuideText } from "./guides.mjs";
 import { bondsOn, canChoosePath, loyaltyMax } from "./guide-bond.mjs";
 import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
@@ -130,7 +130,9 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
     }
   }
   if (wetPowder > 0) tips.push(loc("Hud.WetPowder", { n: wetPowder }));
-  const herbAct = hamundActive(r) ? actor.getFlag?.(MODULE_ID, "hamundActive") : null;
+  // Con el Herbolario de Armería y Botica, la hierba activa la lleva él.
+  const shared = sharedHerbalism()?.hamund?.herbStatus;
+  const herbAct = shared ? shared(actor)?.active : hamundActive(r) ? actor.getFlag?.(MODULE_ID, "hamundActive") : null;
   if (herbAct?.name) tips.push(loc("Hud.HerbActive", { herb: herbAct.name }));
   const img = actor.prototypeToken?.texture?.src || actor.img || "icons/svg/mystery-man.svg";
   const icons = [
@@ -647,7 +649,9 @@ function relevantActor(actor, changes) {
   const p = party();
   if (p && actor.id === p.id) return !!changes?.flags?.[MODULE_ID] || "system" in (changes ?? {});
   if (!members().some(m => m.id === actor.id)) return false;
-  return changes?.system?.attributes?.exhaustion !== undefined || ["hamundActive", "travelAs", "hud", "needs"].some(k => changes?.flags?.[MODULE_ID]?.[k] !== undefined) || "img" in (changes ?? {}) || "name" in (changes ?? {});
+  // Al quitar una marca, su clave puede llegar con «-=» delante.
+  const touched = (scope, keys) => Object.keys(changes?.flags?.[scope] ?? {}).some(k => keys.includes(k.replace(/^-=/, "")));
+  return changes?.system?.attributes?.exhaustion !== undefined || touched(MODULE_ID, ["hamundActive", "travelAs", "hud", "needs"]) || touched(AA, ["hamundActive"]) || "img" in (changes ?? {}) || "name" in (changes ?? {});
 }
 
 const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id === effect.parent.id);

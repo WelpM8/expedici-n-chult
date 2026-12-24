@@ -66,8 +66,9 @@ export function pickHerbForLoot({ zone = currentZone()?.zone ?? "jungle", rarity
   return rollBiomeHerb(biome, rarity, rand);
 }
 
-const hasFeature = (actor, re) => (actor?.items ?? []).some(i => re.test(i.name ?? "") || re.test(i.flags?.[MODULE_ID]?.hamundExtra ?? ""));
-export const hasRipePickings = (actor) => hasFeature(actor, /ripe pickings|recolección madura|herbolario|herbalist/i);
+// Solo dotes, rasgos y trasfondos: unos «Útiles de herbolario» en la mochila no son un rasgo.
+const hasFeature = (actor, re) => (actor?.items ?? []).some(i => (["feat", "background"].includes(i.type) && re.test(i.name ?? "")) || re.test(i.flags?.[MODULE_ID]?.hamundExtra ?? ""));
+export const hasRipePickings = (actor) => hasFeature(actor, /ripe ?pickings|recolección madura|herbolario|herbalist/i);
 export const hasNaturesBounty = (actor) => hasFeature(actor, /nature'?s bounty|generosidad de la naturaleza|naturesBounty/i);
 export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|maestría en tinturas|tinctureMaster/i);
 
@@ -466,6 +467,9 @@ export async function buyFromHarry(actor, herbId, { discount = false } = {}) {
 export async function resetHamundLongRest(actor, { rollConSave = null } = {}) {
   if (!actor) return;
   await actor.unsetFlag(MODULE_ID, "hamundHerbsUsed");
+  // Una hierba sin efecto en la ficha no tiene quien la apague: que mañana no cuente para la toxicidad.
+  const last = actor.getFlag?.(MODULE_ID, "hamundActive");
+  if (last && ![...(actor.effects ?? [])].some(e => !e.disabled && e.flags?.[MODULE_ID]?.hamundEffect === last.id)) await actor.unsetFlag(MODULE_ID, "hamundActive");
   const addictions = (actor.effects ?? []).filter(e => !e.disabled && e.flags?.[MODULE_ID]?.hmAddiction);
   for (const ef of addictions) {
     const ad = ef.flags[MODULE_ID].hmAddiction;
