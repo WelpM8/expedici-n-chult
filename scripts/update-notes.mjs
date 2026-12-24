@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.57.1": [
+    "<strong>Fichas a la altura:</strong> las 18 pociones de expedición tienen ya su descripción de libro (cómo son y qué hacen, sin tecnicismos), y los 32 remedios dejan de hablar de otros módulos. Las que ya repartiste se actualizan solas.",
+    "<strong>Arreglado:</strong> los remedios comprados en las tiendas de Armería y Botica no se reconocían al usarlos. Ahora valen igual, también los que ya tuvieran.",
+    "<strong>Tiendas y botín:</strong> pociones y remedios salían con su clave interna («bitterBark») en vez de su nombre.",
+    "La <em>Poción de sangre fría (superior)</em> dice ya que ese día basta con la mitad de agua, que lo hacía y no lo contaba."
+  ],
   "1.57.0": [
     "<strong>Los objetos de Amethyst Dragon hacen algo:</strong> 23 eran solo texto. Las túnicas dan ventaja contra el calor, las pieles contra los temblores, la carreta lleva 40 galones, y los 15 platos se comen desde la hoja, con su efecto y contando para el ánimo.",
     "<strong>Los cinco repetidos con Armería y Botica tienen papel propio:</strong> <em>Sarta de cuentas de agua</em> y <em>Ristra de azote del hambre</em> entran solas en la cena si falta agua o comida; el <em>Barrilete de ron de Sam</em> ayuda en canoa; la <em>Tetera de sidra</em>, contra el frío; y el <em>Frasco de estómago puro</em>, si bebes agua sin hervir. Los que ya tuvieran se cambian solos, con lo que les quedaba.",

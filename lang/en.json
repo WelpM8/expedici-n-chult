@@ -2889,93 +2889,112 @@
       "explorer_1": {
         "Name": "Lesser Explorer's Potion",
         "Short": "Explorer +1d4",
-        "Desc": "For 8 hours of travel, add +1d4 to navigation, foraging, hunting, water, cache, or herb rolls."
+        "Desc": "During the march you add 1d4 to your rolls to guide the party, hunt, fish, forage, find water and explore.",
+        "Look": "Green and cloudy, with a leaf at the bottom that always points the same way. Tastes of freshly trodden grass."
       },
       "explorer_2": {
         "Name": "Explorer's Potion",
         "Short": "Explorer +1d6",
-        "Desc": "For 8 hours of travel, add +1d6 to navigation, foraging, hunting, water, cache, or herb rolls."
+        "Desc": "During the march you add 1d6 to your rolls to guide the party, hunt, fish, forage, find water and explore.",
+        "Look": "The leaf at the bottom turns slowly, as if looking for something. Drinkers start noticing which side of the trunks the moss grows on."
       },
       "explorer_3": {
         "Name": "Greater Explorer's Potion",
         "Short": "Explorer +1d8",
-        "Desc": "For 8 hours, add +1d8 to exploration rolls and negate march disadvantage (includes camp survival)."
+        "Desc": "During the march you add 1d8 to your rolls to guide the party, hunt, fish, forage, find water and explore, and doing them on the move doesn't give you disadvantage. If you drink it when making camp, you add 1d8 to your activity that night.",
+        "Look": "A green so clean it looks like light through the canopy. For a few hours the jungle stops being a wall and becomes a sentence you can read."
       },
       "watcher_1": {
         "Name": "Lesser Watcher's Potion",
         "Short": "Watcher +2",
-        "Desc": "For 8 hours (march or night watch), gain +2 to passive Perception."
+        "Desc": "You add 2 to your passive Perception when you keep watch.",
+        "Look": "Pale blue and very cold. As you swallow, the sounds of the night come apart from one another."
       },
       "watcher_2": {
         "Name": "Watcher's Potion",
         "Short": "Watcher +3",
-        "Desc": "For 8 hours, gain +3 to passive Perception and negate the -5 penalty from fog, night, or fast pace."
+        "Desc": "You add 3 to your passive Perception when you keep watch, and fog, night, haze and a fast pace take nothing from you.",
+        "Look": "Dark blue, with a spark that flickers when someone moves nearby. Sentries call it “the third eye” and don't share it."
       },
       "watcher_3": {
         "Name": "Greater Watcher's Potion",
         "Short": "Watcher +5",
-        "Desc": "For 8 hours, gain +5 to passive Perception and prevent the party from being surprised on your watch."
+        "Desc": "You add 5 to your passive Perception when you keep watch, fog, night, haze and a fast pace take nothing from you, and nothing surprises you on your watch.",
+        "Look": "Black and full of stars that aren't tonight's. Drinkers hear a leaf fall and know which tree it came from."
       },
       "restorative_1": {
         "Name": "Lesser Restorative Potion",
         "Short": "No fatigue",
-        "Desc": "Clears daytime fatigue so you can perform your camp activity without disadvantage."
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity.",
+        "Look": "Light amber, smelling of oranges and a freshly made bed. It doesn't take away sleep, but talks it into waiting a while."
       },
       "restorative_2": {
         "Name": "Restorative Potion",
         "Short": "No fatigue +1d4",
-        "Desc": "Clears daytime fatigue and adds +1d4 to your camp activity."
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity, and you add 1d4 to its roll.",
+        "Look": "Amber and thick as honey. Your legs stop complaining halfway through a sentence."
       },
       "restorative_3": {
         "Name": "Greater Restorative Potion",
         "Short": "No fatigue +1d6",
-        "Desc": "Clears daytime fatigue, adds +1d6 at camp, and reduces 1 level of exhaustion."
+        "Desc": "Whatever you did during the march doesn't give you disadvantage on tonight's camp activity, you add 1d6 to its roll, and you lose 1 level of exhaustion.",
+        "Look": "A swallow of warm gold that runs down to your heels. Some swear that after drinking it their pack weighs less."
       },
       "seeker_1": {
         "Name": "Seeker's Potion (lesser)",
         "Short": "Seeker (caches −2)",
-        "Desc": "For 8 hours, lowers the d20 threshold needed to find a cache when exploring by 2 (e.g., 15+ becomes 13+)."
+        "Desc": "When you explore around the camp, you find a cache with 2 less on the d20.",
+        "Look": "Yellow, with dregs that shine when there's metal nearby, or so the seller says."
       },
       "seeker_2": {
         "Name": "Seeker's Potion",
         "Short": "Seeker (caches −3)",
-        "Desc": "For 8 hours, lowers the d20 threshold needed to find a cache when exploring by 3 (e.g., 15+ becomes 12+)."
+        "Desc": "When you explore around the camp, you find a cache with 3 less on the d20.",
+        "Look": "The dregs move by themselves and gather on one side of the flask. It's worth looking that way."
       },
       "seeker_3": {
         "Name": "Seeker's Potion (superior)",
         "Short": "Seeker (caches −5 + adv.)",
-        "Desc": "For 8 hours, lowers the d20 cache threshold by 5 and grants advantage. If you already had advantage (proficiency or Meatgrinder), lowers by an extra −1 (−6 total) and grants a double cache find."
+        "Desc": "When you explore around the camp, you find a cache with 5 less on the d20 and roll with advantage. If you already had it, that's 6 less and the cache is double.",
+        "Look": "Liquid gold with a tiny coin floating in the middle. The coin always lands on its edge, and always points at something."
       },
       "shelterer_1": {
         "Name": "Shelterer's Potion (lesser)",
         "Short": "Shelter (−2 DC)",
-        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks in bad weather by 2."
+        "Desc": "When you raise the shelter in bad weather, the DC drops by 2.",
+        "Look": "Brown, smelling of dry firewood. Your hands remember knots no one taught them."
       },
       "shelterer_2": {
         "Name": "Shelterer's Potion",
         "Short": "Shelter (−3 DC)",
-        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks by 3 and helps resist night chill."
+        "Desc": "When you raise the shelter in bad weather, the DC drops by 3. If it fails anyway, you have advantage on the save you make for the party.",
+        "Look": "Brown and warm to the touch, even after a month in the pack. Drinkers know where the water will come in before it does."
       },
       "shelterer_3": {
         "Name": "Shelterer's Potion (superior)",
         "Short": "Shelter (−5 DC)",
-        "Desc": "For 8 hours, lowers the DC of your Shelter & fire checks by 5 and shields you from night chill."
+        "Desc": "When you raise the shelter in bad weather, the DC drops by 5. If it fails anyway, you pass the save you make for the party without rolling.",
+        "Look": "Red as an ember and almost as hot. A night in the open with this inside you feels a lot like a night at home."
       },
       "acclimate_1": {
         "Name": "Cold-Blood Potion (lesser)",
         "Short": "Cold-Blood (−2 DC)",
-        "Desc": "For 8 hours, lowers the DC of your heat and dehydration saving throws by 2."
+        "Desc": "The DC of your saves against extreme heat and dehydration drops by 2.",
+        "Look": "Pale green, tasting of cucumber and shade. Lizards come over to sniff it."
       },
       "acclimate_2": {
         "Name": "Cold-Blood Potion",
         "Short": "Cold-Blood (adv.)",
-        "Desc": "For 8 hours, grants advantage on heat and dehydration saving throws."
+        "Desc": "You have advantage on saves against extreme heat and dehydration.",
+        "Look": "The flask sweats even when it isn't hot. Whoever drinks it, on the other hand, stops."
       },
       "acclimate_3": {
         "Name": "Cold-Blood Potion (superior)",
         "Short": "Cold-Blood (auto-pass)",
-        "Desc": "For 8 hours, you automatically succeed on extreme heat and dehydration saving throws."
-      }
+        "Desc": "You pass saves against extreme heat and dehydration without rolling, and that day half the water is enough for you.",
+        "Look": "Blue and still as a mountain lake. For a few hours your blood runs cool and the midday sun is somebody else's problem."
+      },
+      "DrinkRule": "<strong>Drinking it:</strong> takes an action. It lasts 8 hours: that day's march or camp, depending on when you take it."
     },
     "Badge": {
       "Enhance": "Enhanced"
@@ -3005,7 +3024,7 @@
       "How": "How to show it"
     },
     "Remedy": {
-      "Rule": "Take it before the morning save: +1d4 to the next save against {disease}. Only one at a time per disease. To give it to someone else, target them before using it (or give it from the Grievous Wounds clinic).",
+      "Rule": "Take it before the morning save: you add 1d4 to the next one against {disease}. A second dose adds nothing more until you make that save. You can also give it to someone else.",
       "NotSick": "{name} does not have {disease}: the remedy is not used up.",
       "Already": "{name} has already taken a remedy against {disease}; it works on the next save.",
       "Taken": "{name} takes the remedy: +1d4 to the next save against {disease}.",

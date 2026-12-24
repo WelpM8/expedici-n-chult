@@ -5,7 +5,7 @@
  */
 import { loc } from "./constants.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
-import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
+import { REMEDIES, remedyItemData, remedyRarity } from "./data/remedies.mjs";
 import { MEALS, MEAL_BY_ID, mealItemData } from "./data/meals.mjs";
 import { SHELTER_GEAR_ITEMS, SHELTER_GEAR_BY_KEY, buildShelterGearItem } from "./data/shelter-gear.mjs";
 
@@ -20,8 +20,7 @@ export function chultCatalogEntries() {
   const out = [];
 
   for (const p of Object.values(EXPEDITION_POTIONS)) {
-    const label = loc(`Potion.${p.key}.name`);
-    const safeName = label && label !== `EXP.Potion.${p.key}.name` ? label : p.key;
+    const name = loc(`Potion.${p.key}.Name`);
     out.push({
       id: `ec_pot_${p.key}`,
       rawId: p.key,
@@ -29,8 +28,8 @@ export function chultCatalogEntries() {
       chultKind: "expPotion",
       book: "expedicionChult",
       cat: "potions",
-      es: safeName,
-      en: safeName,
+      es: name,
+      en: name,
       rarity: p.rarity || "common",
       cost: Math.max(1, Number(p.price) || 25),
       tags: ["expedition", p.kind],
@@ -39,8 +38,7 @@ export function chultCatalogEntries() {
   }
 
   for (const [disease, r] of Object.entries(REMEDIES)) {
-    const label = loc(`Remedy.${r.key}.name`);
-    const safeName = label && label !== `EXP.Remedy.${r.key}.name` ? label : r.key;
+    const name = loc(`Remedy.${disease}.Name`);
     out.push({
       id: `ec_rem_${disease}`,
       rawId: disease,
@@ -48,9 +46,9 @@ export function chultCatalogEntries() {
       chultKind: "remedy",
       book: "expedicionChult",
       cat: "potions",
-      es: safeName,
-      en: safeName,
-      rarity: "common",
+      es: name,
+      en: name,
+      rarity: remedyRarity(r),
       cost: Math.max(1, Number(r.price) || 10),
       tags: ["expedition", "remedy"],
       img: r.img || "icons/svg/regen.svg"

@@ -281,4 +281,33 @@ empty();
   const salts = gear(ana, "waterSalts"); salts.system.quantity = 3; salts.system.price = { value: 65, denomination: "gp" };
   await G.refreshGearDescriptions([ana]); assert.equal(salts.system.price.value, 13); assert.equal(salts.system.quantity, 3);
 }
+/* 13. Fichas de todo el compendio: como en un libro, con cuerpo, y en el catálogo con su nombre y no con su clave. */
+{
+  const P = await import("../scripts/data/potions.mjs"), R = await import("../scripts/data/remedies.mjs"), { chultCatalogEntries } = await import("../scripts/aa-bridge.mjs");
+  const { readFileSync } = await import("node:fs");
+  const { T: EN } = await import("./helpers/world.mjs");
+  const flat = (o, p = "") => Object.entries(o).reduce((a, [k, v]) => { const key = p ? `${p}.${k}` : k; return v && typeof v === "object" ? Object.assign(a, flat(v, key)) : (a[key] = v, a); }, {});
+  const es = flat(JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url), "utf8")));
+  const talk = /m[oó]dulo|Foundry|\bHUD\b|cl[ií]nica|clinic\b|Picadora|\bmodule\b|undefined|\[object|EXP\.|\{\w+\}|aros\b del|\b(pod[eé]is|ten[eé]is|vuestr[oa]s?|venid|perderos|contagiaros)\b/i;
+  const plain = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  for (const dict of [es, { ...EN }]) {
+    const old = game.i18n; game.i18n = { ...old, localize: (k) => dict[k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), dict[k] ?? k), has: (k) => k in dict };
+    for (const d of itemDocs()) { const t = plain(d.system.description.value); assert.doesNotMatch(t, talk, d.name); assert.ok(t.length > 260, `${d.name}: ficha floja (${t.length})`); }
+    game.i18n = old;
+  }
+  for (const e of chultCatalogEntries()) assert.match(e.es, /[ A-ZÁÉÍÓÚÑ]/, `${e.id}: sale con su clave (${e.es})`), assert.notEqual(e.es, e.rawId);
+  // Lo que dice cada poción es lo que hace.
+  for (const p of Object.values(P.EXPEDITION_POTIONS)) {
+    const t = es[`EXP.Potion.${p.key}.Desc`];
+    for (const v of [p.die, p.passive, p.cacheMod, p.shelterDCMod && -p.shelterDCMod, p.heatBonus]) if (v) assert.ok(t.includes(String(v)), `${p.key}: falta ${v}`);
+    if (p.halfWater) assert.match(t, /mitad de agua/); if (p.exhaustion) assert.match(t, /1 nivel de cansancio/); if (p.chillAdv || p.heatAdv || p.cacheAdv) assert.match(t, /ventaja/);
+    assert.doesNotMatch(t, /</, "sin etiquetas: también se enseña como texto");
+  }
+  // Los comprados en Armería y Botica llevan su marca y valen igual; los antiguos se ponen al día una vez.
+  const bought = { name: "Corteza amarga", type: "consumable", flags: { "armas-ampliadas": { remedy: "malaria" } }, system: { type: { value: "potion" }, description: { value: "… dáselo desde la clínica de Heridas Graves" } } };
+  assert.equal(R.remedyOf(bought), "malaria");
+  assert.ok(R.remedyUpgrade(bought)["system.description.value"]); assert.equal(R.remedyUpgrade(R.remedyItemData("malaria")), null);
+  const flask = { name: "Rara", type: "consumable", flags: { "armas-ampliadas": { potion: "watcher_3" } }, system: { type: { value: "potion" }, description: { value: "El módulo aplica el efecto" } } };
+  assert.equal(P.potionKeyOf(flask), "watcher_3"); assert.ok(P.isExpeditionPotion(flask) && P.potionUpgrade(flask)); assert.equal(P.potionUpgrade(P.potionItemData("watcher_3")), null);
+}
 console.log("expedition-gear OK");

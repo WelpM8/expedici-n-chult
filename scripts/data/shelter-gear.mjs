@@ -167,7 +167,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     re: /br[uú]jula de obsidiana|obsidian compass/i,
     look: "La aguja es una esquirla de obsidiana de los Picos de las Llamas, montada en latón y flotando en aceite. No señala el norte: señala la montaña de la que salió. Con un poco de práctica, sirve igual y se equivoca menos.",
     traits: [
-      ["Siempre hacia la montaña", "Cuando orientas al grupo con ella, sumas <b>2</b> a la prueba para no perderos."],
+      ["Siempre hacia la montaña", "Cuando orientas al grupo con ella, sumas <b>2</b> a la prueba para no perder el rumbo."],
       ["En un aprieto", "Da <b>ventaja</b> al grupo para no dejarse engañar por un espejismo: la montaña no se mueve."]
     ],
     origin: "Orfebres enanos de las montañas"
@@ -210,7 +210,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     look: "Un farol cerrado que quema aceite de citronela con una llama pequeña y verdosa. Alumbra lo justo y perfuma demasiado. Los insectos se quedan en el borde de la luz, como si alguien hubiera trazado un círculo.",
     traits: [
       ["Luz", "Da luz brillante en un radio de 20 pies y luz tenue 20 pies más allá."],
-      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tienen <b>ventaja</b> en las tiradas de salvación para no contagiaros del mal de los temblores."],
+      ["Círculo limpio", "Mientras alguien del grupo la lleva, todos tienen <b>ventaja</b> en las tiradas de salvación para no contagiarse del mal de los temblores."],
       ["En un aprieto", "Con ella encendida, las salvaciones contra una colmena alterada tienen <b>ventaja</b>."]
     ],
     origin: "Perfumistas del Gran Zoco"
@@ -737,7 +737,7 @@ export const SHELTER_GEAR_ITEMS = Object.freeze([
     type: "equipment", subtype: "gear", img: "icons/tools/instruments/flute-simple-wood.webp",
     cost: 45, weight: 0.1, quantity: 1, flag: "boneWhistle",
     re: /silbato de hueso|bone whistle/i,
-    look: "Tallado en la pata de un ave zancuda, con dos notas que la niebla no se traga. Los guías tienen un código entero: una para «aquí», dos para «venid» y tres, muy seguidas, para algo que nunca explican a los clientes.",
+    look: "Tallado en la pata de un ave zancuda, con dos notas que la niebla no se traga. Los guías tienen un código entero: una para «aquí», dos para «vengan» y tres, muy seguidas, para algo que nunca explican a los clientes.",
     traits: [
       ["Dos notas", "Mientras alguien del grupo lo lleva, hay <b>ventaja</b> en la prueba para no perder la pista en la niebla espesa."]
     ],
@@ -1135,6 +1135,8 @@ export function gearUpgrade(it) {
       out["system.description.value"] = desc.includes('<p class="exp-source">') ? desc.replace('<p class="exp-source">', `${add}<p class="exp-source">`) : `${desc}${add}`;
     }
   }
+  // Tres fichas que trataban de «vosotros».
+  if (!out["system.description.value"] && /no contagiaros|no perderos|«venid»/.test(desc)) out["system.description.value"] = doc.system.description.value;
   if (OLD_ICONS.has(it.img)) out.img = def.img;
   // Hasta la 1.56.0, cada unidad llevaba el precio y el peso del paquete.
   if (def.quantity > 1 && Number(it.system?.price?.value) === def.cost && (it.system?.price?.denomination ?? "gp") === "gp") Object.assign(out, { "system.price": doc.system.price, "system.weight": doc.system.weight });

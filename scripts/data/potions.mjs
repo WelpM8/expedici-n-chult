@@ -50,12 +50,13 @@ export const DRINK_ACTIVITY_ID = "expPotionDrink01";
  */
 export function isExpeditionPotion(item) {
   if (!item) return false;
-  if (EXPEDITION_POTIONS[item.flags?.[MODULE_ID]?.potion]) return true;
+  if (EXPEDITION_POTIONS[item.flags?.[MODULE_ID]?.potion ?? item.flags?.["armas-ampliadas"]?.potion]) return true;
   return item.type === "consumable" && item.system?.type?.value === "potion" && !!potionKeyOf(item);
 }
 
 export function potionKeyOf(item) {
-  const flagged = item?.flags?.[MODULE_ID]?.potion;
+  // La de una tienda o un botín de Armería y Botica lleva su marca.
+  const flagged = item?.flags?.[MODULE_ID]?.potion ?? item?.flags?.["armas-ampliadas"]?.potion;
   if (flagged && EXPEDITION_POTIONS[flagged]) return flagged;
   const name = String(item?.name ?? "").toLowerCase();
   if (!name) return null;
@@ -68,11 +69,20 @@ export function potionKeyOf(item) {
   return null;
 }
 
+/** Pone al día la ficha de una poción repartida antes de la 1.57.1, o null. Solo las que llevan nuestro texto antiguo. */
+export function potionUpgrade(it) {
+  const key = isExpeditionPotion(it) ? potionKeyOf(it) : null;
+  if (!key || !/(Hace efecto durante la marcha o la acampada|El módulo aplica el efecto|The module applies the effect)/.test(it.system?.description?.value ?? "")) return null;
+  return { "system.description.value": potionItemData(key).system.description.value };
+}
+
+/** Cómo es y qué hace. */
+export const potionText = (key) => `<p>${loc(`Potion.${key}.Look`)}</p><p>${loc(`Potion.${key}.Desc`)}</p>`;
+
 export function potionItemData(key, qty = 1) {
   const spec = potionSpec(key);
   if (!spec) return null;
   const name = loc(`Potion.${key}.Name`);
-  const desc = loc(`Potion.${key}.Desc`);
   return {
     name,
     type: "consumable",
@@ -91,8 +101,8 @@ export function potionItemData(key, qty = 1) {
             rarityPill(spec.rarity),
             { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
           ],
-          body: `<p>${desc}</p>`,
-          rule: `<strong>Beberla:</strong> es una acción. Hace efecto durante la marcha o la acampada de ese día.`
+          body: potionText(key),
+          rule: loc("Potion.DrinkRule")
         })
       },
       // «Usar» desde la hoja (o un HUD): el módulo la intercepta y la bebe como los botones de Marcha y Campamento.

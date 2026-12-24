@@ -2889,93 +2889,112 @@
       "explorer_1": {
         "Name": "Poción del explorador (menor)",
         "Short": "Explorador +1d4",
-        "Desc": "Durante 8 horas de marcha, añade +1d4 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+        "Desc": "Durante la marcha sumas 1d4 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar.",
+        "Look": "Verde y turbia, con una hoja en el fondo que siempre apunta al mismo lado. Sabe a hierba recién pisada."
       },
       "explorer_2": {
         "Name": "Poción del explorador",
         "Short": "Explorador +1d6",
-        "Desc": "Durante 8 horas de marcha, añade +1d6 a tus tiradas de orientación, forrajeo, caza, agua, alijos o hierbas."
+        "Desc": "Durante la marcha sumas 1d6 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar.",
+        "Look": "La hoja del fondo gira despacio, como si buscara algo. Quien bebe empieza a fijarse en qué lado de los troncos crece el musgo."
       },
       "explorer_3": {
         "Name": "Poción del explorador (superior)",
         "Short": "Explorador +1d8",
-        "Desc": "Durante 8 horas, añade +1d8 a tus tiradas de exploración y anula la desventaja de marcha (incluye supervivencia en campamento)."
+        "Desc": "Durante la marcha sumas 1d8 a tus tiradas para orientar al grupo, cazar, pescar, forrajear, buscar agua y explorar, y hacerlas mientras caminas no te da desventaja. Si la bebes al acampar, sumas 1d8 a tu actividad de la noche.",
+        "Look": "De un verde tan limpio que parece luz entre las copas. Durante unas horas, la selva deja de ser un muro y pasa a ser una frase que se puede leer."
       },
       "watcher_1": {
         "Name": "Poción del vigía (menor)",
         "Short": "Vigía +2",
-        "Desc": "Durante 8 horas (marcha o guardia nocturna), suma +2 a tu Percepción pasiva."
+        "Desc": "Sumas 2 a tu Percepción pasiva cuando vigilas.",
+        "Look": "Azul pálido y muy fría. Al tragarla, los ruidos de la noche se separan unos de otros."
       },
       "watcher_2": {
         "Name": "Poción del vigía",
         "Short": "Vigía +3",
-        "Desc": "Durante 8 horas, suma +3 a tu Percepción pasiva y anula la penalización de -5 por niebla, noche o ritmo rápido."
+        "Desc": "Sumas 3 a tu Percepción pasiva cuando vigilas, y ni la niebla, ni la noche, ni la calima, ni el paso rápido te restan nada.",
+        "Look": "Azul oscuro, con una chispa que parpadea si alguien se mueve cerca. Los centinelas la llaman «el tercer ojo» y no la comparten."
       },
       "watcher_3": {
         "Name": "Poción del vigía (superior)",
         "Short": "Vigía +5",
-        "Desc": "Durante 8 horas, suma +5 a tu Percepción pasiva y evita que el grupo sea sorprendido en tu turno."
+        "Desc": "Sumas 5 a tu Percepción pasiva cuando vigilas, ni la niebla, ni la noche, ni la calima, ni el paso rápido te restan nada, y nada te sorprende en tu guardia.",
+        "Look": "Negra y llena de estrellas que no son las de esta noche. Quien la bebe oye caer una hoja y sabe de qué árbol."
       },
       "restorative_1": {
         "Name": "Poción reconstituyente (menor)",
         "Short": "Sin cansancio",
-        "Desc": "Elimina el cansancio del día para hacer tu actividad de campamento sin desventaja."
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche.",
+        "Look": "Ámbar claro, con olor a naranja y a cama hecha. No quita el sueño, pero lo convence de esperar un rato."
       },
       "restorative_2": {
         "Name": "Poción reconstituyente",
         "Short": "Sin cansancio +1d4",
-        "Desc": "Elimina el cansancio del día y añade +1d4 a tu actividad de campamento."
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche, y sumas 1d4 a su tirada.",
+        "Look": "Ámbar y espesa como la miel. Las piernas dejan de quejarse a media frase."
       },
       "restorative_3": {
         "Name": "Poción reconstituyente (superior)",
         "Short": "Sin cansancio +1d6",
-        "Desc": "Elimina el cansancio del día, añade +1d6 en campamento y reduce 1 nivel de cansancio."
+        "Desc": "Lo que hicieras durante la marcha no te da desventaja en tu actividad de campamento de esta noche, sumas 1d6 a su tirada y pierdes 1 nivel de cansancio.",
+        "Look": "Un trago de oro tibio que baja hasta los talones. Hay quien asegura que, después de beberla, la mochila pesa menos."
       },
       "seeker_1": {
         "Name": "Poción del buscador (menor)",
         "Short": "Buscador (alijos −2)",
-        "Desc": "Durante 8 horas, reduce en 2 el número necesario en el d20 para encontrar un alijo al explorar (p. ej. de 15+ a 13+)."
+        "Desc": "Cuando exploras los alrededores del campamento, encuentras un alijo con 2 menos en el d20.",
+        "Look": "Amarilla y con posos que brillan si hay metal cerca, o eso dice quien la vende."
       },
       "seeker_2": {
         "Name": "Poción del buscador",
         "Short": "Buscador (alijos −3)",
-        "Desc": "Durante 8 horas, reduce en 3 el número necesario en el d20 para encontrar un alijo al explorar (p. ej. de 15+ a 12+)."
+        "Desc": "Cuando exploras los alrededores del campamento, encuentras un alijo con 3 menos en el d20.",
+        "Look": "Los posos se mueven solos y se juntan en un lado del frasco. Conviene mirar hacia allí."
       },
       "seeker_3": {
         "Name": "Poción del buscador (superior)",
         "Short": "Buscador (alijos −5 + vent.)",
-        "Desc": "Durante 8 horas, reduce en 5 el umbral del d20 para encontrar un alijo al explorar y otorga ventaja. Si ya tenías ventaja (competencia o Picadora), reduce −1 extra (−6 total) y duplica el hallazgo."
+        "Desc": "Cuando exploras los alrededores del campamento, encuentras un alijo con 5 menos en el d20 y tiras con ventaja. Si ya la tenías, son 6 menos y el alijo es doble.",
+        "Look": "Oro líquido con una moneda diminuta flotando en el centro. La moneda siempre cae de canto, y siempre apunta a algo."
       },
       "shelterer_1": {
         "Name": "Poción del refugio (menor)",
         "Short": "Refugio (−2 CD)",
-        "Desc": "Durante 8 horas, reduce en 2 la CD de tus pruebas de Refugio y fuego bajo mal tiempo."
+        "Desc": "Cuando levantas el refugio con mal tiempo, la CD se reduce en 2.",
+        "Look": "Parda, con olor a leña seca. Las manos recuerdan nudos que nadie les enseñó."
       },
       "shelterer_2": {
         "Name": "Poción del refugio",
         "Short": "Refugio (−3 CD)",
-        "Desc": "Durante 8 horas, reduce en 3 la CD de tus pruebas de Refugio y fuego y ayuda contra escalofríos."
+        "Desc": "Cuando levantas el refugio con mal tiempo, la CD se reduce en 3. Si aun así falla, tienes ventaja en la salvación que haces por el grupo.",
+        "Look": "Parda y tibia al tacto, aunque lleve un mes en la mochila. Al beberla, uno sabe por dónde va a entrar el agua antes de que entre."
       },
       "shelterer_3": {
         "Name": "Poción del refugio (superior)",
         "Short": "Refugio (−5 CD)",
-        "Desc": "Durante 8 horas, reduce en 5 la CD de tus pruebas de Refugio y fuego e inmuniza contra el frío nocturno."
+        "Desc": "Cuando levantas el refugio con mal tiempo, la CD se reduce en 5. Si aun así falla, superas sin tirar la salvación que haces por el grupo.",
+        "Look": "Roja como una brasa y casi igual de caliente. Una noche al raso con esto dentro se parece mucho a una noche en casa."
       },
       "acclimate_1": {
         "Name": "Poción de sangre fría (menor)",
         "Short": "Sangre fría (−2 CD)",
-        "Desc": "Durante 8 horas, reduce en 2 la CD de tus salvaciones contra calor y deshidratación."
+        "Desc": "La CD de tus salvaciones contra el calor extremo y la deshidratación se reduce en 2.",
+        "Look": "Verde agua, con sabor a pepino y a sombra. Los lagartos se acercan a olerla."
       },
       "acclimate_2": {
         "Name": "Poción de sangre fría",
         "Short": "Sangre fría (ventaja)",
-        "Desc": "Durante 8 horas, otorga ventaja en tus salvaciones contra calor extremo y deshidratación."
+        "Desc": "Tienes ventaja en las salvaciones contra el calor extremo y la deshidratación.",
+        "Look": "El frasco suda aunque no haga calor. Quien la bebe, en cambio, deja de hacerlo."
       },
       "acclimate_3": {
         "Name": "Poción de sangre fría (superior)",
         "Short": "Sangre fría (inmune)",
-        "Desc": "Durante 8 horas, superas automáticamente las salvaciones contra calor extremo y deshidratación."
-      }
+        "Desc": "Superas sin tirar las salvaciones contra el calor extremo y la deshidratación, y ese día te basta con la mitad de agua.",
+        "Look": "Azul y quieta como un lago de montaña. Durante unas horas, la sangre corre fresca y el sol del mediodía es asunto de otros."
+      },
+      "DrinkRule": "<strong>Beberla:</strong> es una acción. Dura 8 horas: la marcha o la acampada de ese día, según cuándo la tomes."
     },
     "Badge": {
       "Enhance": "Potenciada"
@@ -3005,7 +3024,7 @@
       "How": "Cómo mostrarlo"
     },
     "Remedy": {
-      "Rule": "Tómalo antes de la salvación de la mañana: +1d4 a la próxima salvación contra {disease}. Sólo uno a la vez por enfermedad. Para dárselo a otro, márcalo como objetivo antes de usarlo (o dáselo desde la clínica de Heridas Graves).",
+      "Rule": "Tómalo antes de la salvación de la mañana: sumas 1d4 a la próxima contra {disease}. Una segunda dosis no suma nada más hasta que hagas esa salvación. También puedes dárselo a otra persona.",
       "NotSick": "{name} no tiene {disease}: el remedio no se gasta.",
       "Already": "{name} ya ha tomado un remedio contra {disease}; hará efecto en la próxima salvación.",
       "Taken": "{name} toma el remedio: +1d4 a su próxima salvación contra {disease}.",

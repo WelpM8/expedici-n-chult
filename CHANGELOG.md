@@ -1,3 +1,10 @@
+## 1.57.1
+- **Pociones:** texto nuevo en los dos idiomas (`Potion.<clave>.Look` y `.Desc`, `Potion.DrinkRule`), comprobado contra sus datos. `potionUpgrade` pone al día las repartidas.
+- **Remedios:** `Remedy.Rule` sin nombrar otros módulos; la insignia de rareza coincide con la rareza del objeto (`remedyRarity`); `remedyUpgrade`.
+- **Arreglo:** `remedyOf` y `potionKeyOf` aceptan también la marca de Armería y Botica (`flags.armas-ampliadas`): lo comprado en sus tiendas no hacía nada.
+- **Arreglo:** el catálogo que lee Armería y Botica llevaba las claves internas como nombre.
+- Tres fichas de equipo ya no tratan de «vosotros».
+
 ## 1.57.0
 - **`data/meals.mjs` y `meals.mjs`** (sustituyen a `amethyst-dragon-expedition.mjs`): 15 platos con actividad «Comer», propiedad `nutritious` o `hydrating` y efecto. Uno por persona y día (`camp.meals`). Los que llenan quitan la comida de esa cena; los fríos bajan la CD de calor y deshidratación; motivo de ánimo `meals` con al menos medio grupo.
 - **`shelter-gear.mjs`: 42 objetos.** Entran 8 de Amethyst Dragon (túnicas, pieles, carreta y los cinco que se repetían en Armería y Botica, rehechos) y 6 nuevos.

@@ -50,9 +50,21 @@ export const REMEDIES = Object.freeze({
 
 /** Enfermedad que trata un objeto (por su bandera), o null. */
 export const remedyOf = (item) => {
-  const key = item?.flags?.[MODULE_ID]?.remedy;
+  // El de una tienda o un botín de Armería y Botica lleva su marca: vale igual.
+  const key = item?.flags?.[MODULE_ID]?.remedy ?? item?.flags?.["armas-ampliadas"]?.remedy;
   return key && REMEDIES[key] ? key : null;
 };
+
+/** Rareza de un remedio: por lo que cuesta. */
+export const remedyRarity = (r) => r.rarity ?? (r.price >= 20 ? "rare" : r.price >= 10 ? "uncommon" : "common");
+
+/** Pone al día la ficha de un remedio repartido antes de la 1.57.1 (hablaba de la clínica de otro módulo), o null. */
+export function remedyUpgrade(it) {
+  const key = remedyOf(it), desc = String(it?.system?.description?.value ?? "");
+  if (!key || !/(clínica de Heridas Graves|Grievous Wounds clinic)/.test(desc)) return null;
+  const { system } = remedyItemData(key);
+  return { "system.description.value": system.description.value, "system.rarity": system.rarity };
+}
 
 /** Datos de objeto del remedio de una enfermedad. */
 export function remedyItemData(disease, qty = 1) {
@@ -64,7 +76,7 @@ export function remedyItemData(disease, qty = 1) {
     img: r.img,
     system: {
       type: { value: r.type },
-      rarity: r.rarity ?? (r.price >= 20 ? "rare" : r.price >= 10 ? "uncommon" : "common"),
+      rarity: remedyRarity(r),
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
       price: { value: r.price, denomination: "gp" },
@@ -73,7 +85,7 @@ export function remedyItemData(disease, qty = 1) {
         value: expCard({
           pills: [
             { text: "Remedio herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
-            rarityPill("common"),
+            rarityPill(remedyRarity(r)),
             { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,

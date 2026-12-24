@@ -55,6 +55,8 @@ import { needsProfile, setNeedOverride } from "./needs.mjs";
 import { handleCalendariaDayChange, setDayTo, syncDeathCurse } from "./days.mjs";
 import { gearUpgrade, refreshGearDescriptions } from "./data/shelter-gear.mjs";
 import { mealUpgrade } from "./data/meals.mjs";
+import { potionUpgrade } from "./data/potions.mjs";
+import { remedyUpgrade } from "./data/remedies.mjs";
 import { initMeals } from "./meals.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
@@ -193,7 +195,7 @@ Hooks.once("ready", () => {
     if (game.users?.activeGM?.isSelf ?? true) adoptHerbs().catch(err => console.warn(`${MODULE_ID} | hierbas`, err));
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
-    if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])], [...(game.items ?? [])], (it) => gearUpgrade(it) ?? mealUpgrade(it)).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));
+    if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])], [...(game.items ?? [])], (it) => gearUpgrade(it) ?? mealUpgrade(it) ?? remedyUpgrade(it) ?? potionUpgrade(it)).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));
     if (game.users?.activeGM?.isSelf ?? true) migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => console.warn(`${MODULE_ID} | ventajas`, err));
   }
   register("openCamp", () => openCamp());
