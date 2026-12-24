@@ -16,7 +16,7 @@ const G = (key, k) => loc(`Guides.${key}.${k}`);
 /** Tras dos puntos, en minúscula. */
 const low = (t) => t.charAt(0).toLowerCase() + t.slice(1);
 const label = (k) => loc(`Guides.Label.${k}`);
-const act = (key, icon, text, { primary = false, data = {}, disabled = false, cls = "" } = {}) => xpBtn({ action: "panelAction", icon, label: text, primary, disabled, cls, tip: game.i18n?.has?.(`EXP.Tip.${key}`) ? loc(`Tip.${key}`) : "", data: { key, ...data } });
+const act = (key, icon, text, { primary = false, data = {}, disabled = false, cls = "", tip = "" } = {}) => xpBtn({ action: "panelAction", icon, label: text, primary, disabled, cls, tip: tip || (game.i18n?.has?.(`EXP.Tip.${key}`) ? loc(`Tip.${key}`) : ""), data: { key, ...data } });
 const small = (key, icon, tip, data = {}) => xpIconBtn({ action: "panelAction", icon, tip, data: { key, ...data } });
 
 /**
@@ -82,7 +82,7 @@ export async function askPath() {
 }
 
 /** Cómo se leen los números de las fichas. */
-const helpHTML = () => `<details class="xg-help"><summary><i class="fa-solid fa-circle-question" inert></i> ${esc(loc("Guides.Help.Title"))}</summary><ul>${[1, 2, 3, ...(bondsOn() ? [4, 5] : [])].map(n => `<li>${esc(loc(`Guides.Help.L${n}`))}</li>`).join("")}</ul></details>`;
+const helpHTML = () => `<details class="xg-help"><summary><i class="fa-solid fa-circle-question" inert></i> ${esc(loc("Guides.Help.Title"))}</summary><ul>${[1, 2, 3, ...(bondsOn() ? [4, 6, 5] : [])].map(n => `<li>${esc(loc(`Guides.Help.L${n}`))}</li>`).join("")}</ul></details>`;
 
 const priceText = (key) => { if (GUIDES[key].noPay) return loc("Guides.NoFee"); const x = guidePrice(key); return loc("Guides.Fee", { gp: x.fee, days: x.days, total: x.gp }); };
 
@@ -197,7 +197,7 @@ function loyaltyHTML(g) {
   return `<div class="xg-loyalty is-${state}"><div class="xg-loyalty-head"><strong>${esc(loc(`Guides.Loyalty.State.${state}`))}</strong><span>${esc(loc("Guides.Loyalty.Title", { n: g.loyalty, max }))}</span></div>`
     + `<div class="xg-meter" role="img" aria-label="${esc(loc("Guides.Loyalty.Title", { n: g.loyalty, max }))}"><span style="width:${100 * g.loyalty / max}%"></span>${[FAVOR_AT, LOYAL_AT].filter(n => n < max).map(mark).join("")}</div>`
     + p(loc(`Guides.Loyalty.${state}`)) + `<p class="xp-sub"><span class="xg-pips" aria-hidden="true">${pips}</span> ${esc(trust + last)}</p>`
-    + `<div class="xp-row-btns">${Object.entries(LOYALTY_MOVES).map(([move, die]) => act("guideLoyalty", `fa-solid ${moves[move]}`, `${loc(`Guides.Loyalty.Move.${move}`)} (${die.replace("-", "−")})`, { data: { move } })).join("")}</div></div>`;
+    + `<div class="xp-row-btns">${Object.entries(LOYALTY_MOVES).map(([move, die]) => act("guideLoyalty", `fa-solid ${moves[move]}`, loc("Guides.Loyalty.MoveBtn", { what: loc(`Guides.Loyalty.Move.${move}`), die: die.startsWith("-") ? die.replace("-", "−") : `+${die}` }), { data: { move }, tip: loc(`Guides.Loyalty.MoveTip.${move}`) })).join("")}</div></div>`;
 }
 
 /** La confianza: lo vivido juntos, con las marcas de los rangos de su rama. */

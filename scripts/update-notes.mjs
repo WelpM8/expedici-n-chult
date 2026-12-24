@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.59.0": [
+    "<strong>Curar, al acampar:</strong> con Heridas Graves 3.22.0, el aviso de heridas por tratar llega al montar el campamento, en una sola tarjeta, y no al amanecer.",
+    "<strong>Lealtad del guía, explicada:</strong> los tres botones del DJ dicen que lo que suman o restan es lealtad (+1d4, −1d4 y −2d4) y, al pasar el ratón, cuándo usarlos. El manual lo cuenta con una tabla y un ejemplo."
+  ],
   "1.58.1": [
     "<strong>Al cargar el mundo:</strong> si un efecto antiguo acababa de borrarse, los demás de ese personaje se quedaban sin poner al día. Corregido."
   ],

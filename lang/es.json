@@ -4339,7 +4339,13 @@
           "against": "Van contra sus valores",
           "harm": "Lo engañan o maltratan"
         },
-        "Log": "Lealtad de {name}: {before} → {now} ({state})."
+        "Log": "Lealtad de {name}: {before} → {now} ({state}).",
+        "MoveBtn": "{what} ({die} de lealtad)",
+        "MoveTip": {
+          "help": "Hacen algo que lo acerca a lo que busca, aunque no cumplan un paso entero: +1d4 de lealtad y +2 de confianza.",
+          "against": "Hacen algo que le parece mal, aunque no sea contra él: −1d4 de lealtad. La confianza no baja.",
+          "harm": "Se lo hacen a él: le mienten en algo grave, lo amenazan, lo hieren o lo dejan tirado. −2d4 de lealtad. La confianza no baja."
+        }
       },
       "Label": {
         "Perk": "Don",
@@ -4579,7 +4585,8 @@
         "L2": "Vigías +3: se suma a la Percepción pasiva de quien vigila; decide si algo los sorprende.",
         "L3": "Encuentros +1 o −1: cada franja del día se tira 1d20 y hay encuentro a partir de un número. Un +1 sube ese número (más raros) y un −1 lo baja (más frecuentes).",
         "L4": "Lealtad: lo que siente hoy, y puede bajar. Con 5 hace favores y su rama cuenta; con 10, su pega desaparece y el favor mejora.",
-        "L5": "Confianza: lo que han vivido juntos, y nunca baja. Con 3 eligen rama; con 8 y 15, la rama sube de rango."
+        "L5": "Confianza: lo que han vivido juntos, y nunca baja. Con 3 eligen rama; con 8 y 15, la rama sube de rango.",
+        "L6": "Los tres botones de lealtad son para el DJ, cuando pasa algo importante en la partida: el dado se tira solo y suma o resta esa lealtad. No es una ayuda para las tiradas de nadie."
       },
       "AuraName": "Lo que enseña {name}",
       "AuraDesc": "Mientras {name} vaya con el grupo y confíe en él.",

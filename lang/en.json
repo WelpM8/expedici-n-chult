@@ -4339,7 +4339,13 @@
           "against": "They go against their values",
           "harm": "They deceive or mistreat them"
         },
-        "Log": "{name}'s loyalty: {before} → {now} ({state})."
+        "Log": "{name}'s loyalty: {before} → {now} ({state}).",
+        "MoveBtn": "{what} ({die} loyalty)",
+        "MoveTip": {
+          "help": "They do something that brings the guide closer to what they're after, even without completing a step: +1d4 loyalty and +2 trust.",
+          "against": "They do something the guide finds wrong, even if it isn't aimed at them: −1d4 loyalty. Trust doesn't go down.",
+          "harm": "They do it to the guide: a serious lie, a threat, a wound or leaving them behind. −2d4 loyalty. Trust doesn't go down."
+        }
       },
       "Label": {
         "Perk": "Gift",
@@ -4579,7 +4585,8 @@
         "L2": "Watch +3: added to the passive Perception of whoever keeps watch; it decides whether something surprises you.",
         "L3": "Encounters +1 or −1: each part of the day rolls 1d20 and there is an encounter from a certain number up. A +1 raises that number (rarer) and a −1 lowers it (likelier).",
         "L4": "Loyalty: how they feel today, and it can go down. At 5 they do favors and their path counts; at 10 their drawback disappears and the favor improves.",
-        "L5": "Trust: what you have lived through together, and it never goes down. At 3 you choose a path; at 8 and 15 the path goes up a rank."
+        "L5": "Trust: what you have lived through together, and it never goes down. At 3 you choose a path; at 8 and 15 the path goes up a rank.",
+        "L6": "The three loyalty buttons are for the DM, when something important happens at the table: the die is rolled for you and adds or subtracts that loyalty. It isn't a bonus to anyone's rolls."
       },
       "AuraName": "What {name} teaches",
       "AuraDesc": "While {name} travels with the party and trusts it.",

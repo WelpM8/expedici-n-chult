@@ -1,3 +1,8 @@
+## 1.59.0
+- Al acampar, `remindWounds` (Heridas Graves 3.22.0) avisa de los heridos por tratar. `api.dawnRest()` dice si el grupo está en el descanso del amanecer.
+- Botones de lealtad: «(+1d4 de lealtad)», con su explicación al pasar el ratón (`Guides.Loyalty.MoveTip`), y una línea más en «Cómo se leen los números».
+- Manual: tabla de los tres botones, con cuándo usarlos y un caso completo.
+
 ## 1.58.1
 - `migrateRollModes`: la puesta al día de los efectos al cargar va de uno en uno: si uno acaba de borrarse, los demás no se quedan sin arreglar.
 

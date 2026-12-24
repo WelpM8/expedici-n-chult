@@ -60,6 +60,12 @@ for (const [key, packs] of [["dryingKit", 1], ["curingSalt", 6]]) { const it = b
 const favors = {}, useIfReady = async () => { const g = G.currentGuide(); if (!F.favorState(g)?.ready) return; await F.useFavor(); (favors[g.key] ??= []).push(getDay()); };
 await updateState({ plan: { navigatorId: "guide" } });
 
+// 1.59.0: con Heridas Graves, el aviso de heridas llega al acampar, y en el amanecer se le dice que calle.
+const { dawnRest } = await imp("day"), asked = [], resting = new Set(), oldModules = game.modules;
+const fakeHG = { active: true, api: { remindWounds: async (l) => { asked.push([getDay(), getState().phase, l.length]); return []; } } };
+game.modules = { ...oldModules, get: (id) => (id === "heridas-graves" ? fakeHG : oldModules.get(id)) };
+const oldRest = members.map(a => a.longRest); setting("longRest", "always");
+for (const [i, a] of members.entries()) a.longRest = async (...x) => { resting.add(dawnRest()); return oldRest[i]?.(...x); };
 const DAYS = 100, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0, dried: 0, giants: 0 };
 const clean = (html, where) => assert.doesNotMatch(html, /undefined|NaN|\[object|EXP\.[A-Z]/, `día ${getDay()}, ${where}`);
 for (let d = 0; d < DAYS; d++) {
@@ -108,6 +114,8 @@ for (let d = 0; d < DAYS; d++) {
 }
 for (const c of C.allCamps()) seen.upgrades += C.upgradesOf(c).length;
 assert.equal(dayStats().length, DAYS);
+assert.equal(asked.length, DAYS, "un aviso por día"); assert.ok(asked.every(([, phase, n]) => phase === "camp" && n === members.length)); assert.deepEqual([...resting], [true]); assert.equal(dawnRest(), false);
+game.modules = oldModules;
 assert.ok(seen.dried > 0 && seen.dried % 1 >= 0, "secaron comida"); assert.ok(members[4].items[1].system.quantity < 30 && members[4].items[1].system.quantity >= 0);
 assert.ok(Object.entries(getJourney().bonds).filter(([, b]) => b.path).length >= 5, "casi todos enseñaron su rama");
 assert.ok(seen.moved > 40 && seen.scars > 0 && seen.home > 10 && seen.upgrades > 5 && seen.morale.size >= 4, JSON.stringify({ ...seen, morale: [...seen.morale] }));

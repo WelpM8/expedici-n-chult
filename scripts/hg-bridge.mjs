@@ -16,6 +16,12 @@ export const hgCare = () => typeof hgAfflictions()?.register === "function";
 /** Abre la clínica de Heridas Graves (si está). */
 export const openHGClinic = (options) => game.modules?.get?.(HG_ID)?.api?.openClinic?.(options);
 
+/** Al acampar: un aviso con los heridos del grupo por tratar (Heridas Graves 3.22.0+). Nunca falla. */
+export async function remindWounds(list) {
+  try { return await game.modules?.get?.(HG_ID)?.api?.remindWounds?.(list) ?? []; }
+  catch (err) { console.warn("expedicion-chult | aviso de heridas", err); return []; }
+}
+
 /** Heridas Graves por tratar de un personaje, como lista (las permanentes no se tratan). La API da `{ grievous, permanent }`. */
 export function grievousOf(actor) {
   const mod = game.modules?.get?.(HG_ID);

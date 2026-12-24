@@ -26,6 +26,7 @@ import { applyWeatherShift, weatherCardButtons, weatherForToday } from "./weathe
 import { sceneHelp, useHelp } from "./gear-help.mjs";
 import { SLOG_DC, weatherDistance, weatherMods } from "./data/weather-events.mjs";
 import { wetBlackpowderParty } from "./compat.mjs";
+import { remindWounds } from "./hg-bridge.mjs";
 import { currentZone } from "./zones.mjs";
 import { announceSeason, currentSeason } from "./seasons.mjs";
 import { SCARS } from "./data/scars.mjs";
@@ -676,6 +677,7 @@ async function endTravelImpl() {
   // Clima vivo: el cambio de tiempo de la tarde llega al acampar (fuego, refugio, recolectores y caza lo usan).
   await applyWeatherShift("afternoon").catch(err => console.warn(`${MODULE_ID} | cambio de tiempo`, err));
   await returnToCamp().catch(err => console.warn(`${MODULE_ID} | volver al campamento`, err));
+  await remindWounds(members());
   emit("openCamp", {}, "all");
   Hooks.callAll(`${MODULE_ID}.openCamp`);
   return getState();
@@ -749,6 +751,9 @@ async function dawnImpl() {
   return getState();
 }
 
+let dawnResting = false;
+/** ¿Está descansando el grupo al amanecer? Heridas Graves lo mira para no avisar entonces, sino al acampar. */
+export const dawnRest = () => dawnResting;
 /** Descanso largo de todo el grupo. @returns {Promise<boolean>} si lo hubo. */
 async function longRest({ allowed = true } = {}) {
   const mode = getSetting("longRest");
@@ -759,9 +764,11 @@ async function longRest({ allowed = true } = {}) {
     const ok = await expDialog("confirm", { title: loc("Dawn.RestTitle"), icon: "fa-solid fa-bed", lead: loc("Dawn.RestAsk"), rejectClose: false });
     if (!ok) return false;
   }
+  dawnResting = true;
   for (const actor of members()) {
     try { await actor.longRest?.({ dialog: false, chat: true, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso largo`, err); }
   }
+  dawnResting = false;
   Hooks.callAll(`${MODULE_ID}.longRest`);
   return true;
 }

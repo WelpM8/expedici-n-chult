@@ -271,7 +271,14 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("10 o más, leal:")} los sigue a donde sea, su pega deja de contar, su favor es mejor y tarda un día menos en volver.`,
       `${B("0:")} se marcha en cuanto puede. El DJ recibe un aviso.`
     ])
-    + P(`${B("Gestos:")} cada guía tiene dos cosas que le gustan y dos que no soporta. Al amanecer, el día que han pasado suma o quita un gesto, y tres gestos mueven 1 de lealtad. Deberle 5 días o más le molesta a cualquiera. El DJ también la mueve a mano: ayudarlo con su meta, 1d4; ir contra sus valores, −1d4; engañarlo o maltratarlo, −2d4.`)
+    + P(`${B("Gestos:")} cada guía tiene dos cosas que le gustan y dos que no soporta. Al amanecer, el día que han pasado suma o quita un gesto, y tres gestos mueven 1 de lealtad. Deberle 5 días o más le molesta a cualquiera. Eso va solo.`)
+    + P(`${B("Los tres botones del DJ:")} para cuando pasa algo importante en la partida que el módulo no puede ver. Se pulsa uno, el dado se tira solo y la lealtad sube o baja eso. No es un dado de ayuda: no se suma a ninguna tirada de los jugadores.`)
+    + T(["Botón", "Lealtad", "Cuándo", "Ejemplo"], [
+      [B("Ayudan con su meta"), "+1d4, y +2 de confianza", "Lo acercan a lo que busca, sin cumplir todavía un paso entero.", "Preguntan en una aldea por Nanny Pu'pu, porque Eku lo necesita."],
+      [B("Van contra sus valores"), "−1d4", "Hacen algo que le parece mal, aunque no sea contra él.", "Talan un árbol sagrado delante de Qawasha."],
+      [B("Lo engañan o maltratan"), "−2d4", "Se lo hacen a él: una mentira grave, una amenaza, una herida, dejarlo tirado.", "Usan a Shago de cebo y se entera."]
+    ])
+    + P(`${B("Un caso:")} Qawasha tiene lealtad 9 de 17. Pierden medio día buscando las semillas que necesita y el DJ pulsa ${btn("Ayudan con su meta")}: sale un 3 y pasa a 12. Ya es leal: entrará en Omu, su pega deja de contar y su favor mejora. Si después lo engañan y sale un 5, baja a 7 y pierde todo eso, pero sigue haciendo favores. Con lealtad 0 se marcha. Si lo que hicieron cumple un paso de su meta, se marca ${btn("Paso cumplido")} en vez del botón: ya suma su 1d4 y 3 de confianza.`)
     + P(`${B("Favor:")} algo que solo hace ese guía. El DJ lo usa desde el HUD o el Panel; un jugador lo pide desde el HUD con ${btn("Pedir favor")} y el DJ lo concede en el chat.`)
     + P(`${B("Meta y legado:")} cada guía busca algo, en tres pasos que el DJ marca en la pestaña Expedición (al llegar al lugar del mapa que toca, se lo recuerda). Cada paso suma 1d4 de lealtad. Con el tercero, la lealtad llega al tope y el grupo gana su legado para siempre, aunque el guía se vaya. Si lo despiden y vuelve, vuelve como lo dejaron.`)
     + T(["Guía", "Favor", "Con lealtad 10", "Legado"], [

@@ -81,6 +81,7 @@ const api = {
   startDay: Day.startDay,
   endTravel: Day.endTravel,
   dawn: Day.dawn,
+  dawnRest: Day.dawnRest,
   setDay: setDayTo,
   clearHistory,
   cancelDay,
