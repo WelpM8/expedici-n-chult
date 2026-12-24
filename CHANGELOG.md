@@ -1,3 +1,7 @@
+## 1.55.4
+- **Forrajeo y alijos:** `rollBiomeHerb` usa la del Herbolario compartido, que incluye la flora de *Amethyst Dragon*; `giveHamundHerb` ya no descarta las que no están en su propia lista.
+- Los nombres de lo encontrado, en el idioma de Foundry.
+
 ## 1.55.3
 - **HUD:** la hierba activa sale de `herbStatus` del Herbolario compartido; se redibuja al cambiar `flags.armas-ampliadas.hamundActive` y al quitarse la marca (`-=`).
 - **Herbolario propio:** `onHerbEnd` solo en el cliente que borró o apagó el efecto; `resetHamundLongRest` borra la hierba activa sin efecto; *Recolección madura* solo por dote, rasgo o trasfondo; `autoDestroy` también con cargas.

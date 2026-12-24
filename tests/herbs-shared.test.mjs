@@ -24,6 +24,13 @@ assert.equal(own.items.length, 0, "nada con la marca de Expedición");
 const found = { hamundHerbs: [{ id: "ghostLeaf", name: "Ghost Leaf" }], wildHerbalMed: { id: "hmTrollOil", name: "Troll Oil" }, medicinalHerbs: 2 };
 assert.doesNotMatch(Camp.gainsText(found), /Ghost|Troll/); needId = false; assert.match(Camp.gainsText(found), /Ghost Leaf, Troll Oil/); needId = true;
 
+// Lo que se encuentra sale de su tabla, que trae la flora de Amethyst Dragon; y esa también se entrega.
+globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb = (biome, rarity) => ({ id: "ad_umbraleaf", name: "Hojaumbra", en: "Umbraleaf", biome, rarity });
+assert.deepEqual(Ham.herbsFromForage(21, "forest").map(h => [h.id, h.rarity]), [["ad_umbraleaf", "common"], ["ad_umbraleaf", "rare"]]);
+assert.equal(Ham.pickHerbForLoot({ rarity: "rare" }).id, "ad_umbraleaf", "en los alijos, también");
+calls.length = 0; await Ham.giveHamundHerb(own, "ad_umbraleaf", 1, { identified: false }); assert.deepEqual(calls, [["hamund", "ad_umbraleaf", 1, { identified: null }]]);
+delete globalThis.HerbolarioAlquimia.hamund.rollBiomeHerb; assert.ok(Ham.herbsFromForage(21, "forest").every(h => !h.id.startsWith("ad_")));
+
 // 2. Las de antes se pasan, con su cantidad y sus cargas; las tinturas y lo demás, ni tocarlos.
 const mk = (flags, system = {}) => ({ flags: { "expedicion-chult": flags }, system: { quantity: 1, identified: false, ...system }, delete: async function () { own.items.splice(own.items.indexOf(this), 1); } });
 own.items = [mk({ hamundHerb: "ghostLeaf" }, { quantity: 3 }), mk({ hamundHerb: "ghostLeaf" }, { identified: true, uses: { max: "4", spent: 1 } }), mk({ hamundHerb: "ghostLeaf", tincture: true }), mk({ herbalMedExtra: "medicinalHerbs" }, { quantity: 5 }), { flags: {}, system: {} }];

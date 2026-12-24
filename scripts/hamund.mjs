@@ -5,7 +5,7 @@
  */
 import { card, postCard } from "./chat.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
-import { aeChange, giveShared } from "./compat.mjs";
+import { aeChange, giveShared, sharedHerbalism } from "./compat.mjs";
 import { HAMUND_HERBS, HAMUND_TABLES, HERBS_BY_ID, HERB_BIOMES, herbItemData, zoneToHerbBiomes } from "./data/hamund-herbs.mjs";
 import { buildHerbEffectData } from "./data/hamund-effects.mjs";
 import { HAMUND_DESCRIPTIONS } from "./data/hamund-descriptions.mjs";
@@ -30,6 +30,9 @@ export function evalDiceFormula(formula, { max = false, rand = Math.random } = {
 
 /** Tira una hierba común o rara del bioma indicado (mantiene 2d8 clásico en tablas de 15 raras y reparto uniforme en tablas ampliadas). */
 export function rollBiomeHerb(biome = "forest", rarity = "common", rand = Math.random) {
+  // Con el Herbolario de Armería y Botica, su tabla: trae también la flora de Amethyst Dragon.
+  const shared = sharedHerbalism()?.hamund?.rollBiomeHerb;
+  if (typeof shared === "function") return shared(biome, rarity, rand);
   const b = HAMUND_TABLES[biome] ? biome : "forest";
   const table = HAMUND_TABLES[b];
   if (rarity === "rare") {
@@ -74,10 +77,11 @@ export const hasTinctureMaster = (actor) => hasFeature(actor, /tincture master|m
 
 /** Entrega una hierba de Hamund a un actor, evaluando cargas iniciales y dotes/rasgos. */
 export async function giveHamundHerb(actor, herbId, qty = 1, { rand = Math.random, identified = true } = {}) {
-  const spec = HERBS_BY_ID[herbId];
-  if (!actor || !spec) return [];
+  if (!actor || !herbId) return [];
   const shared = await giveShared("hamund", actor, herbId, qty, identified);
   if (shared !== undefined) return shared;
+  const spec = HERBS_BY_ID[herbId];
+  if (!spec) return [];
   const maxCharges = hasRipePickings(actor);
   const charges = spec.charges ? evalDiceFormula(spec.charges, { max: maxCharges, rand }) : 1;
   let totalQty = qty;

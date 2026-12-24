@@ -5,6 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.55.4": [
+    "<strong>Más plantas al forrajear:</strong> con Armería y Botica, el forrajeo y los alijos usan la tabla de su Herbolario, que incluye la flora de <em>Amethyst Dragon</em>. Antes solo podían salir las de Hamund. Llegan sin identificar, como las demás."
+  ],
   "1.55.3": [
     "<strong>Hierba activa en el HUD:</strong> con el Herbolario de Armería y Botica, el icono de la hierba que lleva encima cada uno no salía nunca. Ahora sale, y al pulsarlo abre su Herbolario.",
     "<strong>Herbolario propio</strong> (sin Armería y Botica): el cansancio de después se pone una vez, no una por ordenador conectado; el descanso largo apaga la hierba activa; unos <em>Útiles de herbolario</em> ya no dan el máximo de cargas; y los envases vacíos desaparecen.",

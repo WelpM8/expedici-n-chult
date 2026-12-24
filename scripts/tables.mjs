@@ -162,7 +162,7 @@ export async function distributeCache(c, { toActorId } = {}) {
         const herb = pickHerbForLoot({ rarity: g.rarity ?? "common" });
         if (herb) {
           await giveHamundHerb(actor, herb.id, qty, { identified: false });
-          out.items.push({ name: herbsArriveUnknown() ? loc("Hamund.Unid.Herb") : herb.name, qty });
+          out.items.push({ name: herbsArriveUnknown() ? loc("Hamund.Unid.Herb") : (game.i18n?.lang === "en" ? herb.en : null) ?? herb.name, qty });
         } else out.skipped.push(label);
         continue;
       }

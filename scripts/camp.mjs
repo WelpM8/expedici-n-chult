@@ -436,13 +436,13 @@ async function settleActivity(actor, key, res, total, { ctx, skill, info, brewTa
     if (hamundActive(ctx.rules)) {
       const biome = zoneToHerbBiomes(ctx.zone)[0] ?? "forest";
       const found = herbsFromForage(total, biome);
-      if (found.length) res.hamundHerbs = found.map(h => ({ id: h.id, name: h.name }));
+      if (found.length) res.hamundHerbs = found.map(h => ({ id: h.id, name: saidName(h) }));
       if (hasApothecary(actor)) res.medicinalHerbs = Math.max(1, (await yieldRoll(`1d6 + ${wis}`)));
       const wildHm = wildHerbalMedForage(total, biome);
-      if (wildHm) res.wildHerbalMed = { id: wildHm.id, name: wildHm.name };
+      if (wildHm) res.wildHerbalMed = { id: wildHm.id, name: saidName(wildHm) };
       const mpBiome = zoneToMpBiomes(ctx.zone)[0] ?? "tropicalForest";
       const mpIng = Math.random() < 0.35 ? mpRollForage(mpBiome, total, { actor }) : null;
-      if (mpIng) res.mpIngredient = { id: mpIng.id, name: mpIng.name };
+      if (mpIng) res.mpIngredient = { id: mpIng.id, name: saidName(mpIng) };
     }
   }
   else if (key === "forageFeed") { res.feed = await yieldRoll(`2d6 + ${wis}`); }
@@ -491,6 +491,9 @@ function activityPrep(actor, key, ctx) {
   const brewUsesHerbs = key === "brew" ? (brewTier === 2 ? 2 : herbsAvailable >= 1 ? 1 : 0) : 0;
   return { ctx, s, skill: skillFor(actor, ACTIVITIES[key]), info, brewTarget, brewUsesHerbs };
 }
+
+/** Nombre de una hierba, remedio o ingrediente en el idioma de Foundry. */
+const saidName = (h) => (game.i18n?.lang === "en" ? h.en ?? h.enName : null) ?? h.name;
 
 /** Entrega lo que una actividad pone en el inventario de quien la hizo (hierbas, ingredientes, pociones). */
 async function deliverActivityItems(actor, key, result) {
