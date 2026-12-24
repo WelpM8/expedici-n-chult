@@ -100,7 +100,7 @@ Una tarjeta sobre el mapa de Chult. Se arrastra, se pliega y se oculta con **Alt
 
 ## Con otros módulos
 
-- **Dice So Nice**: dados con los colores de la expedición (azul el clima, verde la jungla, rojo los encuentros, naranja la hoguera, dorado los alijos) sin tocar los dados preferidos de nadie. Los del clima los ve rodar toda la mesa si su tarjeta es pública; la orientación, los encuentros y el d6 de perdidos, solo el DM. Ajuste **Dados temáticos**.
+- **Dice So Nice**: un juego de dados 3D por tipo de tirada (tormenta para el clima, espesura para la orientación, escamas para los encuentros, brasas para la hoguera y oro para los alijos) sin tocar los dados preferidos de nadie. Los del clima los ve rodar toda la mesa si su tarjeta es pública; la orientación, los encuentros y el d6 de perdidos, solo el DM. Ajuste **Dados temáticos**.
 - **Inspiración Heroica** (con la suerte de Afortunado): las salvaciones y las actividades se tiran en el cliente de cada jugador con las tiradas de dnd5e, así que sus avisos salen al caer el dado y cuenta el dado repetido. La orientación secreta la tira el DM sin mensaje ni avisos.
 - **Gestas** (añadido, no oficial): un 20 natural en una actividad del campamento da 1 de inspiración (la de Inspiración Heroica o la de dnd5e). Se apaga en Reglas de la expedición.
 - **Midi-QOL, DAE y Automated Conditions 5e**: las ventajas y desventajas usan los campos de dnd5e 6, que leen los tres. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5e.

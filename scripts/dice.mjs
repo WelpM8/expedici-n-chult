@@ -3,8 +3,9 @@
  * Ningún resultado se enseña hasta que el dado termina de rodar.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
+import { registerModels, systemFor } from "./dice-models.mjs";
 
-/** Colores de la expedición en Dice So Nice (uno por tipo de tirada). */
+/** Temas de la expedición en Dice So Nice (uno por tipo de tirada): modelo en `dice-models.mjs` y color de respaldo aquí. */
 export const THEMES = Object.freeze({
   weather: "chult-clima",
   jungle: "chult-jungla",
@@ -13,12 +14,13 @@ export const THEMES = Object.freeze({
   loot: "chult-tesoro"
 });
 
+// También se usan con los modelos: el material decide cómo suena y rebota el dado.
 const COLORSETS = Object.freeze([
-  { name: THEMES.weather, foreground: "#f4f1e8", background: "#2c6e8a", outline: "#0f2f3d", edge: "#1d4a60", material: "glass" },
-  { name: THEMES.jungle, foreground: "#efe6c2", background: "#2f5a2b", outline: "#14260f", edge: "#1f3d1c", material: "wood" },
-  { name: THEMES.danger, foreground: "#f6e7c1", background: "#7a1f1a", outline: "#2a0806", edge: "#4a110d", material: "plastic" },
-  { name: THEMES.camp, foreground: "#2b1600", background: "#d27a24", outline: "#5a2c05", edge: "#a2541a", material: "plastic" },
-  { name: THEMES.loot, foreground: "#2a1d05", background: "#c9a13b", outline: "#5c4410", edge: "#8f6e1f", material: "metal" }
+  { name: THEMES.weather, foreground: "#f4f8fb", background: "#3f6f96", outline: "#0b1a2b", edge: "#16304a", texture: "cloudy", material: "glass" },
+  { name: THEMES.jungle, foreground: "#f6ebc6", background: "#3d7a35", outline: "#14260f", edge: "#3a2412", texture: "wood", material: "wood" },
+  { name: THEMES.danger, foreground: "#f7e6bf", background: "#8f1f1a", outline: "#1c0504", edge: "#c9a877", texture: "lizard", material: "plastic" },
+  { name: THEMES.camp, foreground: "#ffc25a", background: "#c9581a", outline: "#1a0a04", edge: "#1a1210", texture: "lava", material: "stone" },
+  { name: THEMES.loot, foreground: "#241505", background: "#dcae45", outline: "#f7dc92", edge: "#8f6e1f", texture: "metal", material: "metal" }
 ]);
 
 /** Lo más que se espera a que Dice So Nice termine de animar (con el contexto 3D perdido, a veces no termina). */
@@ -38,16 +40,27 @@ export function registerColorsets(dice3d) {
   const category = loc("Dice.Category");
   for (const c of COLORSETS) {
     try {
-      const r = dice3d.addColorset({ ...c, category, description: loc(`Dice.${c.name}`), texture: "none", font: "Signika" }, "default");
+      const r = dice3d.addColorset({ ...c, category, description: loc(`Dice.${c.name}`), font: "Signika" }, "default");
       r?.catch?.(err => console.warn(`${MODULE_ID} | colores de Dice So Nice`, err));
     } catch (err) { console.warn(`${MODULE_ID} | colores de Dice So Nice`, err); }
   }
 }
 
-/** Pone el color de la expedición en los dados de una tirada (si el DM no lo ha apagado). */
+/** Al arrancar Dice So Nice: primero los colores y luego los modelos; si estos fallan, quedan los colores. */
+export async function registerDice(dice3d, options) {
+  registerColorsets(dice3d);
+  try { await registerModels(dice3d, options); }
+  catch (err) { console.warn(`${MODULE_ID} | modelos de Dice So Nice`, err); }
+}
+
+/**
+ * Viste los dados de una tirada con un tema (si el DM no lo ha apagado).
+ * El juego (`system`) va siempre: sin él se usaría el del jugador, y si es de modelos 3D taparía el tema.
+ */
 export function applyTheme(roll, theme) {
   if (!theme || !themed()) return roll;
-  for (const die of roll?.dice ?? []) die.options = { ...(die.options ?? {}), flavor: theme, colorset: theme };
+  for (const die of roll?.dice ?? [])
+    die.options = { ...(die.options ?? {}), colorset: theme, appearance: { ...(die.options?.appearance ?? {}), colorset: theme, system: systemFor(theme) } };
   return roll;
 }
 

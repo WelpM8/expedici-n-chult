@@ -35,6 +35,12 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
 
+## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)
+- Toda tirada propia pasa por `secretRoll`, `rollD20` o `waitDice` con `theme` (clave de `THEMES`). `applyTheme` manda siempre `colorset` **y** `appearance.system`: solo con el color, un jugador con dados de modelo 3D no vería el tema.
+- Tema nuevo: clave en `THEMES`, color completo en `COLORSETS`, entrada en `MODELS`, textos `EXP.Dice.<id>` y sus GLB en `models/<carpeta>/`. Lo vigila `tests/dice-themes.test.mjs`.
+- La API de Dice So Nice se importa dentro de `registerModels`, nunca arriba: el módulo carga sin ella.
+- Los GLB se generan en el repo de Forja de Dados: `node tools/generate-dice.js chult <ruta>/models [juego…]` (`tools/sets/chult.js`, `tools/dice/chult-textures.js`).
+
 ## 2. Reserva del grupo y recursos (`scripts/supplies.mjs`, `scripts/inventory.mjs`)
 - `RESERVE_KEYS` contiene: `water`, `raw`, `food`, `feed`, `repellent`, `incense`, `catchers`, `canoes`, `tinderbox`.
 - `tinderbox` (yesqueros) se carga desde los inventarios en `inventory.mjs` y se consume **primero de la reserva del grupo** al usar *Refugio y fuego*; solo si la reserva está en 0 se busca en inventarios personales.

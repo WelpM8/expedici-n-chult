@@ -41,7 +41,7 @@
       },
       "dsnTheme": {
         "Name": "Themed dice (Dice So Nice)",
-        "Hint": "Expedition rolls use their own colors: blue for weather, green for the jungle, red for encounters, orange for the campfire and gold for caches. Everyone sees the weather dice roll if the weather card is public."
+        "Hint": "Expedition rolls use their own 3D dice: a storm for weather, foliage for the jungle, scales for encounters, embers for the campfire and gold for caches. Everyone sees the weather dice roll if the weather card is public."
       },
       "hudPlayers": {
         "Name": "Chult HUD for players",

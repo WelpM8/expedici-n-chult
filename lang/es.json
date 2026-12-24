@@ -41,7 +41,7 @@
       },
       "dsnTheme": {
         "Name": "Dados temáticos (Dice So Nice)",
-        "Hint": "Las tiradas de la expedición ruedan con sus colores: azul el clima, verde la jungla, rojo los encuentros, naranja la hoguera y dorado los alijos. Los dados del clima los ve rodar toda la mesa si su tarjeta es pública."
+        "Hint": "Las tiradas de la expedición ruedan con sus propios dados 3D: tormenta para el clima, espesura para la jungla, escamas para los encuentros, brasas para la hoguera y oro para los alijos. Los dados del clima los ve rodar toda la mesa si su tarjeta es pública."
       },
       "hudPlayers": {
         "Name": "HUD de Chult para los jugadores",

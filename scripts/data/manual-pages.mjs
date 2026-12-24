@@ -718,7 +718,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Rest Recovery"), "Aviso para pausar su consumo de agua y comida mientras dure la expedición."],
       [B("Midi-QOL, DAE y AC5E"), "Las ventajas y desventajas usan los campos de dnd5e 6, que los tres entienden. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5E."],
       [B("Calendaria y el calendario de dnd5e"), "Amanecer mueve el reloj, la temporada sale de la fecha y el clima del día se puede enviar a Calendaria."],
-      [B("Dice So Nice"), "Dados con los colores de la expedición. Las tarjetas esperan a que el dado se pare."]
+      [B("Dice So Nice"), "Un juego de dados 3D para cada tipo de tirada. Las tarjetas esperan a que el dado se pare."]
     ])
   )],
 
@@ -740,7 +740,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Rastro del viaje en el mapa") + " y " + B("Marcas del clima en el mapa"), "Quién los ve."],
       [B("Lluvia y niebla en el mapa") + " y " + B("Avisar del clima en combate"), "El efecto de tiempo de Foundry en el mapa de Chult, y la oferta de ponerlo en la escena de la pelea."],
       [B("Sustituir el Rastreador de Aventuras"), "Sus botones abren la Expedición."],
-      [B("Dados temáticos (Dice So Nice)"), "Un color para cada tipo de tirada."],
+      [B("Dados temáticos (Dice So Nice)"), "Un juego de dados 3D para cada tipo de tirada."],
       [B("Solo para ti"), `${B("Plegar el HUD en combate")}, ${B("Ocultar el recuadro de la región de la aventura")}, ${B("Sonido ambiente")} y ${B("Volumen del ambiente")}.`]
     ])
     + H2("fa-solid fa-scale-balanced", "Reglas de la expedición")

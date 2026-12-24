@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.55.0": [
+    "<strong>Dados nuevos en 3D (Dice So Nice):</strong> antes solo cambiaba el color. Ahora cada tipo de tirada tiene su juego esculpido: tormenta con rayos para el clima, espesura con brújula para la orientación, escamas y zarpazos para el peligro, brasas para el campamento y oro con gemas para los alijos.",
+    "<strong>Arreglado:</strong> si quien tiraba usaba un juego de dados con modelo 3D propio, los dados de la expedición no se veían.",
+    "Los cinco juegos salen también en los ajustes de Dice So Nice, por si alguien quiere usarlos siempre. El ajuste «Dados temáticos» los sigue apagando."
+  ],
   "1.54.3": [
     "<strong>Más ligero:</strong> el HUD y el panel leen los ajustes una sola vez y no en cada dato. Se nota sobre todo con muchos módulos.",
     "<strong>Arreglado:</strong> el error «efecto del guía» que salía en la consola al arrancar. El efecto del guía se reparte cuando el mundo ya ha cargado."

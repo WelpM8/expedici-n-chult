@@ -56,7 +56,7 @@ import { handleCalendariaDayChange, setDayTo, syncDeathCurse } from "./days.mjs"
 import { refreshGearDescriptions } from "./data/shelter-gear.mjs";
 import { migrateRollModes } from "./roll-modes.mjs";
 import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, sourcesOf } from "./provisions.mjs";
-import { registerColorsets } from "./dice.mjs";
+import { registerDice } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
 import { HamundApp, openHerbalism } from "./apps/hamund-app.mjs";
 import * as Hamund from "./hamund.mjs";
@@ -219,7 +219,7 @@ Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
   catch (err) { ui.notifications.error(err.message); }
 });
 Hooks.on("renderChatMessageHTML", Day.onRenderChatMessage);
-Hooks.once("diceSoNiceReady", registerColorsets);
+Hooks.once("diceSoNiceReady", (dice3d) => registerDice(dice3d));
 Hooks.on("dnd5e.postUseActivity", (activity) => {
   const item = activity?.item;
   const actor = item?.actor;
