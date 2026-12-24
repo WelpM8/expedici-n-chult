@@ -112,7 +112,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Clima"), "El cielo, el suceso del día y lo que le hace al viaje. Al pasar el ratón, el detalle."],
       [B("Reserva"), "Agua, comida, pienso, repelente, incienso y yesqueros, con los días que dan. En ámbar si queda poco; en rojo si no llega."],
       [B("Guía"), `Su cara, su favor y el botón para usarlo. Un jugador lo pide con ${btn("Pedir favor")} y el DJ lo concede en el chat. Sin guía, dice cuánto les pesa.`],
-      [B("Grupo"), "El ánimo y el retrato de cada uno: qué hace hoy, cansancio, heridas graves, enfermedades, hierba activa, armadura con calor y pólvora mojada. Un clic selecciona su ficha."],
+      [B("Grupo"), "El ánimo y el retrato de cada uno: qué hace hoy, cansancio, heridas graves, enfermedades, hierba activa, armadura con calor y pólvora mojada. Un clic abre su hoja; con Mayúsculas, selecciona su ficha. Los animales van en su propia fila, sin actividades ni guardias, y el guía contratado solo sale aquí si está cansado, enfermo o herido. Con el botón de al lado del ánimo eliges cómo viaja cada uno y quién sale."],
       [B("CD de hoy") + "<br><small>Solo el DJ</small>", "Orientación, forrajeo, caza, agua, refugio y fuego, con el motivo de cada cambio, y los tres encuentros del día con el d20 que piden."],
       [B("Botones del momento") + "<br><small>Solo el DJ</small>", "Lo que toca hacer ahora, sin abrir el panel."]
     ])

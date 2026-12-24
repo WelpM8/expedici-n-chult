@@ -1,3 +1,10 @@
+## 1.54.1
+- **Ventana de elegir guía:** los botones de opción invisibles contaban fuera de su lista y estiraban la ventana; al recibir el foco, la desplazaban. `position: relative` en `.xg-item`, `.xg-list` y `.xg-detail`; altura según la pantalla.
+- **Elegir guía:** `guideHelps(key, need)` y los filtros `NEED_KEYS`; ficha en pestañas (`data-xg-tab`), que se conservan al pasar de un guía a otro.
+- **Quién va** (`company.mjs`): `travelAs` y `hud` en cada actor, `cardCompany`, `standDown` (quien deja de participar suelta orientación, papel, actividad y guardia) y el cuadro `editCompany`. `isAnimal` pasa a `needs.mjs`.
+- **HUD:** `roleOf` respeta `participates`; fila `.xh-others`; el guía contratado solo sale en el grupo si le pasa algo.
+- **Prueba nueva** `company`.
+
 ## 1.54.0
 - **Ramas** (`paths` en `data/guides.mjs`): dos por guía, tres rangos (`PATH_AT` 3, 8, 15) que se suman. `journey.bonds[k].shared` (confianza, nunca baja) y `.path` (no se cambia). `activeRanks` entra como una fuente más en `sources()`; hace falta lealtad 5.
 - **Campos nuevos** de guía, rama o legado: `supplyFood`, `supplyWater`, `keepFood`, `nurse`, `noMosquitoes`, `cache`, `favorRest`, `stride`, `restEvery`, `dawnHP`, `init`, `speed`, `adv`, `trail`. `numbersOf(def)` los dice en claro; `guideTurn` para lo que toca cada tantos días.

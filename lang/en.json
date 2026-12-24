@@ -4685,7 +4685,21 @@
       "AuraDesc": "While {name} travels with the party and trusts it.",
       "Morning": "{name} at dawn",
       "MorningHP": "Temporary hit points ({n}): {names}.",
-      "Stride": "{name} knows a trail: 1 more hex today."
+      "Stride": "{name} knows a trail: 1 more hex today.",
+      "Tab": {
+        "sheet": "Profile",
+        "paths": "Paths",
+        "gm": "For the DM only"
+      },
+      "Need": {
+        "Label": "What do you need?",
+        "route": "Not getting lost",
+        "food": "Food",
+        "water": "Water",
+        "night": "Quiet nights",
+        "health": "Health",
+        "fight": "Fighting better"
+      }
     },
     "Preserve": {
       "Base": "Dry food",
@@ -4730,6 +4744,24 @@
       "Ask": "What does he use the ring for?",
       "WallDone": "Tonight a wall of ice surrounds the camp: encounters far rarer (+{n}).",
       "Links": "Creatures"
+    },
+    "Company": {
+      "Title": "Who's on the expedition",
+      "Lead": "Animals eat fodder and take no activities or watches. The hired guide already has their own strip, so they only show with the party when tired, sick or wounded.",
+      "As": "Travels as",
+      "Card": "On the card",
+      "Auto": "Automatic ({what})",
+      "AutoShow": "shown",
+      "AutoGuide": "only if something's wrong",
+      "person": "Traveller",
+      "animal": "Animal",
+      "Show": "Always shown",
+      "Hide": "Not shown",
+      "Save": "Save",
+      "Edit": "Who's travelling and who shows on the card",
+      "Button": "Who's travelling",
+      "Animals": "Animals",
+      "Others": "Along for the ride"
     }
   }
 }

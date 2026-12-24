@@ -2,7 +2,8 @@
  * Sección del panel «El grupo»: qué necesita cada miembro (comida, agua) y qué le protege (enfermedades,
  * cansancio, calor), con lo detectado en su hoja. Un clic cambia lo detectado; otro lo devuelve a automático.
  */
-import { xpSection } from "../ui.mjs";
+import { xpBtn, xpSection } from "../ui.mjs";
+import { editCompany, standDown } from "../company.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
 import { NEED_KEYS, needsProfile, setNeedOverride } from "../needs.mjs";
 import { members } from "../toa.mjs";
@@ -41,6 +42,7 @@ export function needsSection() {
     return `<div class="xp-tr exp-needs-row"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong>${note || (exh ? `<small>${esc(loc("Hud.Exhaustion", { n: exh }))}</small>` : "")}</span><span class="xp-cell exp-needs-chips">${woundBtn}${NEED_KEYS.map(k => chip(a, k, p)).join("")}</span></div>`;
   }).join("");
   return xpSection({ icon: "fa-solid fa-users", title: loc("Needs.Title"), note: loc("Needs.Hint"),
+    tools: xpBtn({ action: "panelAction", icon: "fa-solid fa-users-gear", label: loc("Company.Button"), tip: loc("Company.Edit"), data: { key: "company" } }),
     body: `<div class="xp-table exp-needs" style="--xp-cols: 44px minmax(120px, 1fr) minmax(200px, 2fr)">${rows}</div>` });
 }
 needsSection.panelTab = "party";
@@ -68,11 +70,13 @@ export function registerNeedsSection() {
       if (actor) openHGClinic({ patient: actor, tab: "wounds" });
       return;
     }
+    if (key === "company") return void await editCompany();
     if (key !== "need") return;
     const actor = game.actors.get(target.dataset.needActor);
     const need = target.dataset.need;
     if (!actor || !NEED_KEYS.includes(need)) return;
     const p = needsProfile(actor);
     await setNeedOverride(actor, need, p.overridden[need] ? null : !p[need]);
+    if (need === "acts" && !needsProfile(actor).acts) await standDown(actor);
   });
 }

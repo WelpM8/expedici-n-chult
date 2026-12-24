@@ -13,7 +13,7 @@ import { activePotions, potionSpec } from "./data/potions.mjs";
 import { members, party } from "./toa.mjs";
 import { xpIconBtn, xpBtn, xpSection } from "./ui.mjs";
 import { weatherEffects } from "./weather.mjs";
-import { needsProfile } from "./needs.mjs";
+import { isAnimal, needsProfile } from "./needs.mjs";
 import { diseaseThirst } from "./diseases.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
@@ -52,8 +52,7 @@ export function hasNoNeeds(actor) {
   return !p.food && !p.water;
 }
 
-/** ¿Es un animal del grupo (bestia PNJ: montura, mascota, dinosaurio)? Come pienso. */
-export const isAnimal = (actor) => actor?.type === "npc" && actor?.system?.details?.type?.value === "beast";
+export { isAnimal };
 
 /**
  * Agua (galones) y comida (libras) que necesita hoy un miembro, o null si no las necesita.

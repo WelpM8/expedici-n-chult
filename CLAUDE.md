@@ -31,6 +31,8 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Terreno conocido:** `knownGround(s, key)`, nunca `visitedHexes.includes(...)` a secas (dormir en un sitio ya lo apunta).
 - **Hierbas:** se dan con `giveHamundHerb`, `giveWildHerbalMed`, `giveMedicinalHerbs` y `giveMpIngredient` de este módulo, que ya pasan por el Herbolario de Armas Ampliadas si está activo. `identified: false` en todo lo que se recoge.
 - **Solo para el DJ:** número de lealtad y de confianza, rastro de los gigantes, `Goal*`, `Secret`, `Cue` y el legado que aún no se ha ganado. `guide-bond.test.mjs` comprueba que no salgan en la ficha ni en el HUD de un jugador.
+- **Quién participa:** `participates(actor)` antes de enseñar o usar un papel, una actividad o una guardia (el estado guarda papeles viejos). Cómo viaja y si sale en el HUD: `company.mjs`.
+- **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
 
 ## 2. Reserva del grupo y recursos (`scripts/supplies.mjs`, `scripts/inventory.mjs`)

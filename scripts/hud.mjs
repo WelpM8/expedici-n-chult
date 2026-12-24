@@ -26,7 +26,8 @@ import { encounterTarget } from "./encounters.mjs";
 import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
 import { getState } from "./state.mjs";
 import { getReserve, supplyDays } from "./supplies.mjs";
-import { needsProfile } from "./needs.mjs";
+import { isAnimal, needsProfile, participates } from "./needs.mjs";
+import { cardCompany, editCompany } from "./company.mjs";
 import { heavyArmor, isHeavyArmorOnly } from "./saves.mjs";
 import { getDay, members, party, regionScene, travelFlags } from "./toa.mjs";
 import { eventLook, shelterDC, skyLook, trendChips, weatherEffects, weatherImpacts } from "./weather.mjs";
@@ -76,7 +77,8 @@ const ROLE_ICONS = Object.freeze({ navigate: "fa-compass", watch: "fa-eye", help
 /** Qué hace hoy un miembro: en el viaje, su papel; en el campamento, su actividad; de noche, su guardia. */
 export function roleOf(actor, s = getState()) {
   const id = actor?.id;
-  if (!id) return null;
+  // Quien no participa (un animal de carga) no tiene papel, aunque quedara uno apuntado de antes.
+  if (!id || !participates(actor)) return null;
   if (s.phase === PHASE.CAMP || s.phase === PHASE.NIGHT) {
     const shift = (s.camp?.watches ?? []).findIndex(w => (w ?? []).includes(id));
     if (s.phase === PHASE.NIGHT && shift >= 0) return { icon: "fa-solid fa-eye", label: loc("Camp.Shift", { n: shift + 1 }) };
@@ -279,6 +281,16 @@ function dcCell(label, value, { parts = null, disadvantage = false } = {}) {
   return `<div class="${tone}"${why ? ` data-tooltip="${esc(why)}"` : ""}><dt>${esc(label)}</dt><dd>${esc(value)}${disadvantage ? `<i class="fa-solid fa-angles-down" inert></i>` : ""}</dd></div>`;
 }
 
+/** El grupo: quienes viajan haciendo algo y, en una fila más discreta, los animales y demás acompañantes. */
+function companyHTML(s, { gm }) {
+  if (!members().length) return "";
+  const { people, others } = cardCompany({ wounds: woundsOf });
+  const chips = (list) => list.map(a => memberChip(a, { s, mine: !gm && !!a.isOwner })).join("");
+  const edit = gm ? `<button type="button" class="xh-edit" data-action="editCompany" data-tooltip="${esc(loc("Company.Edit"))}" aria-label="${esc(loc("Company.Edit"))}"><i class="fa-solid fa-users-gear" inert></i></button>` : "";
+  return `<div class="xh-company"><div class="xh-company-head">${moodHTML()}${edit}</div>${people.length ? `<div class="xh-party">${chips(people)}</div>` : ""}`
+    + (others.length ? `<div class="xh-others"><span>${esc(loc(others.every(isAnimal) ? "Company.Animals" : "Company.Others"))}</span>${chips(others)}</div>` : "") + `</div>`;
+}
+
 /** Tarjeta del HUD para este usuario. `mode`: "full", "basic" o "none" (el DJ siempre "full"). */
 export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLevel() } = {}) {
   if (!gm && mode === "none") return "";
@@ -330,8 +342,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
       tip: loc("Reserve.Hint.tinderbox"), tone: fireNeeded && tinderN <= 0 ? "coral" : tinderN <= 1 ? "amber" : "" }));
     // En filas completas: hasta cinco en una; seis, en dos de tres.
     body.push(`<div class="xh-supplies" style="--xh-cols:${tiles.length > 5 ? 3 : tiles.length}">${tiles.join("")}</div>`);
-    const list = members();
-    if (list.length) body.push(`${guideHTML(s, { gm })}<div class="xh-company">${moodHTML()}<div class="xh-party">${list.map(a => memberChip(a, { s, mine: !gm && !!a.isOwner })).join("")}</div></div>`);
+    if (members().length) body.push(guideHTML(s, { gm }) + companyHTML(s, { gm }));
   } else { const g = guideHTML(s, { gm }); if (g) body.push(g); }
 
   if (gm && zone && zone.zone !== "ocean") {
@@ -460,6 +471,7 @@ function wireCard(el) {
     if (ev.shiftKey) { selectActorToken(a); return; }
     if (a.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.({ force: true });
   }));
+  el.querySelector('[data-action="editCompany"]')?.addEventListener("click", () => editCompany().catch(err => ui.notifications?.warn?.(err.message)));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {
     if (b.disabled) return;
@@ -629,7 +641,7 @@ function relevantActor(actor, changes) {
   const p = party();
   if (p && actor.id === p.id) return !!changes?.flags?.[MODULE_ID] || "system" in (changes ?? {});
   if (!members().some(m => m.id === actor.id)) return false;
-  return changes?.system?.attributes?.exhaustion !== undefined || changes?.flags?.[MODULE_ID]?.hamundActive !== undefined || "img" in (changes ?? {}) || "name" in (changes ?? {});
+  return changes?.system?.attributes?.exhaustion !== undefined || ["hamundActive", "travelAs", "hud", "needs"].some(k => changes?.flags?.[MODULE_ID]?.[k] !== undefined) || "img" in (changes ?? {}) || "name" in (changes ?? {});
 }
 
 const memberEffect = (effect) => !!effect?.parent && members().some(m => m.id === effect.parent.id);

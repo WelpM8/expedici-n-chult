@@ -779,13 +779,26 @@
 :not(.xp-off) .xg-giants { --xg-tone: var(--xp-muted); }
 :not(.xp-off) .xg-giants.is-near { --xg-tone: var(--xp-coral); }
 :not(.xp-off) .xg-legacies { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
-:not(.xp-off) .xg-choose { display: grid; grid-template-columns: 250px 1fr; gap: 18px; height: min(62vh, 560px); }
-:not(.xp-off) :is(.xg-list, .xg-detail) { min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+:not(.xp-off) .xg-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+:not(.xp-off) .xg-needs > span { margin-right: 4px; color: var(--xp-muted); font-size: 13px; }
+:not(.xp-off) .exp-dialog .xg-needs button, :not(.xp-off) .exp-dialog .xg-tabs button { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 30px; height: auto; margin: 0; padding: 4px 12px; border: 1px solid var(--xp-line-strong); border-radius: 15px; background: none; color: var(--xp-ink); font: 600 12.5px/1.2 var(--xp-body); cursor: pointer; }
+:not(.xp-off) .exp-dialog .xg-needs button:hover, :not(.xp-off) .exp-dialog .xg-tabs button:hover { border-color: var(--xp-jade); }
+:not(.xp-off) .exp-dialog .xg-needs button[aria-pressed="true"] { border-color: var(--xp-jade); background: var(--xp-jade); color: var(--xp-canopy); }
+/* Cada parte de la ficha en su pestaña: al cambiar de guía se queda en la misma, para comparar. */
+:not(.xp-off) .xg-tabs { position: sticky; top: 0; z-index: 1; display: flex; gap: 4px; margin: 0; padding: 0 0 8px; background: var(--xp-canopy); }
+:not(.xp-off) .exp-dialog .xg-tabs button { flex: 1; justify-content: center; border-radius: 8px; border-color: transparent; color: var(--xp-muted); }
+:not(.xp-off) .exp-dialog .xg-tabs button[aria-selected="true"] { border-color: color-mix(in srgb, var(--xp-jade) 55%, transparent); background: var(--xp-jade-soft); color: var(--xp-ink); }
+:not(.xp-off) .xg-part { display: flex; flex-direction: column; gap: 12px; }
+:not(.xp-off) .xg-part[hidden] { display: none; }
+:not(.xp-off) .xg-item.is-out { opacity: .38; }
+:not(.xp-off) .xg-choose { display: grid; grid-template-columns: 250px 1fr; gap: 18px; height: min(100vh - 330px, 580px); min-height: 300px; }
+/* `relative`: los botones de opción, invisibles, cuentan dentro de la lista y no estiran la ventana (se quedaba desplazada). */
+:not(.xp-off) :is(.xg-list, .xg-detail) { position: relative; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 :not(.xp-off) .xg-detail { padding: 2px 10px 2px 2px; }
 :not(.xp-off) .xg-list { display: flex; flex-direction: column; gap: 2px; padding: 2px 8px 2px 2px; border-right: 1px solid var(--xp-line); }
 :not(.xp-off) .xg-list h4 { margin: 10px 0 2px; border: 0; font: 400 12.5px/1.3 var(--xp-body); color: var(--xp-muted); }
 :not(.xp-off) .xg-list h4:first-child { margin-top: 0; }
-:not(.xp-off) .xg-item { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
+:not(.xp-off) .xg-item { position: relative; display: flex; align-items: center; gap: 10px; padding: 5px 8px; border: 1px solid transparent; border-radius: 10px; cursor: pointer; }
 :not(.xp-off) .xg-item:hover { background: var(--xp-sunk); }
 :not(.xp-off) .xg-item:has(input:checked) { background: var(--xp-jade-soft); border-color: color-mix(in srgb, var(--xp-jade) 55%, transparent); }
 :not(.xp-off) .xg-item:has(input:focus-visible) { outline: 2px solid var(--xp-jade); outline-offset: 1px; }
@@ -808,6 +821,23 @@
 :not(.xp-off) #expedicion-hud .xh-guide.is-ready .xh-guide-text small { color: var(--xp-jade); }
 :not(.xp-off) #expedicion-hud .xh-guide > .xp-btn { flex: 0 0 auto; min-height: 32px; padding: 4px 12px; white-space: nowrap; }
 :not(.xp-off) #expedicion-hud .xh-company { display: flex; flex-direction: column; gap: 6px; }
+:not(.xp-off) #expedicion-hud .xh-company-head { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+:not(.xp-off) #expedicion-hud .xh-company-head .xh-mood { flex: 1; }
+:not(.xp-off) #expedicion-hud .xh-edit { flex: none; display: grid; place-items: center; width: 26px; height: 26px; min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 7px; background: none; color: var(--xp-muted); font-size: 13px; cursor: pointer; }
+:not(.xp-off) #expedicion-hud .xh-edit:hover { background: var(--xp-jade-soft); color: var(--xp-jade); }
+:not(.xp-off) #expedicion-hud .xh-edit:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: 1px; }
+/* Animales y acompañantes: en línea, más pequeños, sin confundirse con quien viaja y hace guardias. */
+:not(.xp-off) #expedicion-hud .xh-others { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-top: 6px; border-top: 1px solid var(--xp-line); }
+:not(.xp-off) #expedicion-hud .xh-others > span { color: var(--xp-muted); font-size: 12px; margin-right: 2px; }
+:not(.xp-off) #expedicion-hud .xh-others .xh-member { flex-direction: row; gap: 6px; padding: 2px 8px 2px 2px; border-radius: 16px; }
+:not(.xp-off) #expedicion-hud .xh-others .xh-portrait, :not(.xp-off) #expedicion-hud .xh-others .xh-portrait img { width: 26px; height: 26px; }
+/* Cuadro «Quién va en la expedición». */
+:not(.xp-off) .xc-list { display: flex; flex-direction: column; max-height: min(56vh, 460px); overflow-y: auto; }
+:not(.xp-off) .xc-row { display: grid; grid-template-columns: 36px minmax(90px, 1fr) 190px 200px; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--xp-line); }
+:not(.xp-off) .xc-row.xc-head { position: sticky; top: 0; z-index: 1; padding: 0 0 6px; border: 0; background: var(--xp-canopy); color: var(--xp-muted); font-size: 12.5px; }
+:not(.xp-off) .xc-row img { width: 36px; height: 36px; border: 0; border-radius: 50%; object-fit: cover; object-position: top; }
+:not(.xp-off) .xc-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:not(.xp-off) .xc-row select { width: 100%; }
 :not(.xp-off) #expedicion-hud .xh-mood { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--xp-muted); }
 :not(.xp-off) #expedicion-hud .xh-mood b { margin-left: auto; }
 :not(.xp-off) #expedicion-hud .xh-mood.is-jade { color: var(--xp-jade); } :not(.xp-off) #expedicion-hud .xh-mood.is-amber { color: var(--xp-amber); } :not(.xp-off) #expedicion-hud .xh-mood.is-coral { color: var(--xp-coral); }

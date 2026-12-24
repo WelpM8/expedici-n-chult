@@ -131,5 +131,17 @@ export const GUIDES = Object.freeze({
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
+/** En qué ayuda cada campo, para buscar guía por lo que hace falta. */
+const HELPS = Object.freeze({
+  route: { dc: ["nav"], fields: ["stride", "speed"] }, food: { dc: ["forage", "hunt"], fields: ["supplyFood", "keepFood"] }, water: { dc: ["water"], fields: ["supplyWater"] },
+  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv"] }
+});
+export const NEED_KEYS = Object.freeze(Object.keys(HELPS));
+/** En qué ayuda un guía: con su don («now») o con alguna de sus ramas («path»). */
+export function guideHelps(key, need) {
+  const { dc, fields } = HELPS[need], g = GUIDES[key];
+  const good = (def) => (def.dc ?? []).some(p => p.value < 0 && p.kinds.some(k => dc.includes(k))) || fields.some(f => (["shelter", "fire", "herb"].includes(f) ? def[f] < 0 : Array.isArray(def[f]) ? def[f].length : def[f] > 0));
+  return good(g) ? "now" : Object.values(g.paths).flat().some(good) ? "path" : null;
+}
 /** Momentos en los que habla. */
 export const SAY = Object.freeze(["hello", "clear", "light", "heavy", "storm", "bad", "good", "lost", "camp", "home", "low", "scar", "clear2", "light2", "camp2", "favor", "loyal", "path", "rank", "goal1", "goal2", "legacy"]);

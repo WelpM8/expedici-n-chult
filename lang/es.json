@@ -4685,7 +4685,21 @@
       "AuraDesc": "Mientras {name} vaya con el grupo y confíe en él.",
       "Morning": "{name} al amanecer",
       "MorningHP": "Puntos de golpe temporales ({n}): {names}.",
-      "Stride": "{name} conoce una senda: hoy, 1 hexágono más."
+      "Stride": "{name} conoce una senda: hoy, 1 hexágono más.",
+      "Tab": {
+        "sheet": "Ficha",
+        "paths": "Ramas",
+        "gm": "Solo para el DJ"
+      },
+      "Need": {
+        "Label": "¿Qué necesitan?",
+        "route": "No perderse",
+        "food": "Comida",
+        "water": "Agua",
+        "night": "Noches tranquilas",
+        "health": "Salud",
+        "fight": "Pelear mejor"
+      }
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -4730,6 +4744,24 @@
       "Ask": "¿Para qué usa el anillo?",
       "WallDone": "Esta noche, un muro de hielo rodea el campamento: encuentros mucho más raros (+{n}).",
       "Links": "Criaturas"
+    },
+    "Company": {
+      "Title": "Quién va en la expedición",
+      "Lead": "Los animales comen forraje y no hacen actividades ni guardias. El guía contratado ya tiene su franja, así que solo sale en el grupo si está cansado, enfermo o herido.",
+      "As": "Viaja como",
+      "Card": "En la tarjeta",
+      "Auto": "Automático ({what})",
+      "AutoShow": "sale",
+      "AutoGuide": "solo si le pasa algo",
+      "person": "Viajero",
+      "animal": "Animal",
+      "Show": "Sale siempre",
+      "Hide": "No sale",
+      "Save": "Guardar",
+      "Edit": "Quién va y quién sale en la tarjeta",
+      "Button": "Quién va",
+      "Animals": "Animales",
+      "Others": "Acompañan"
     }
   }
 }

@@ -58,6 +58,13 @@ export function creatureType(actor) {
   return actor?.system?.details?.type?.value ?? actor?.system?.details?.race?.system?.type?.value ?? null;
 }
 
+/** ¿Viaja como animal del grupo (montura, mascota, dinosaurio)? Lo que diga el DJ; si no, las bestias PNJ. Come forraje. */
+export function isAnimal(actor) {
+  const as = actor?.getFlag?.(MODULE_ID, "travelAs");
+  if (as === "animal" || as === "person") return as === "animal";
+  return actor?.type === "npc" && actor?.system?.details?.type?.value === "beast";
+}
+
 const worn = (item) => {
   const sys = item?.system ?? {};
   if (sys.equipped === false) return false;
@@ -78,10 +85,12 @@ export function detectNeeds(actor) {
   // Los PNJ vienen preparados por defecto (no piden comida, agua ni repelente, y son inmunes a enfermedades,
   // cansancio y calor). Las bestias PNJ siguen necesitando comida (pienso) y agua, pero no hacen actividades ni guardias.
   // El DJ puede activar o desactivar cualquier clave manualmente desde «El grupo».
+  const animal = isAnimal(actor), beast = type === "beast";
+  if (animal && !(actor.type === "npc" && beast)) mark("acts", false, loc("Company.animal"));
   if (actor.type === "npc") {
-    if (type === "beast") {
-      const beastLabel = game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.beast?.label ?? "beast") ?? "beast";
-      mark("acts", false, beastLabel);
+    if (beast || animal) {
+      const beastLabel = animal && !beast ? loc("Company.animal") : game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.beast?.label ?? "beast") ?? "beast";
+      if (animal && beast) mark("acts", false, beastLabel);
       mark("diseaseImmune", true, beastLabel);
       mark("exhaustionImmune", true, beastLabel);
       mark("heatAdapted", true, beastLabel);

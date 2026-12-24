@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.54.1": [
+    "<strong>Elegir guía, arreglado:</strong> al marcar uno de los de abajo, la ventana se desplazaba y dejaba un hueco vacío.",
+    "<strong>Elegir guía, más fácil:</strong> botones «¿Qué necesitan?» que apagan a quien no ayuda en eso, y la ficha en tres pestañas (la ficha, sus ramas y lo que solo sabes tú).",
+    "<strong>Animales fuera de las guardias:</strong> la tarjeta del HUD enseñaba papeles viejos de quien ya no participa. Los animales van ahora aparte, en su propia fila, y el guía contratado no sale repetido.",
+    "<strong>«Quién va en la expedición»:</strong> botón nuevo en la tarjeta y en la pestaña Grupo. Para cada uno eliges si viaja como viajero o como animal, y si sale en la tarjeta."
+  ],
   "1.54.0": [
     "<strong>Ramas para los guías:</strong> cada uno tiene dos, con tres rangos, y el grupo elige una para siempre. Se abren con la <strong>confianza</strong>, que se gana viajando con ellos y nunca baja. Los guías que ya tenían conservan lo que han vivido con ustedes.",
     "<strong>Fichas más claras:</strong> cada rango dice qué enseña y, debajo, lo que hace en números. «Cómo se leen los números» explica CD, vigías, encuentros, lealtad y confianza.",
