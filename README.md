@@ -86,7 +86,7 @@ La pestaña **Expedición** del panel guarda lo que dura más de un día (añadi
 
 - **Temporadas**: seca, de lluvias y de tormentas, según el calendario o fijas. Conviven con el clima del día y cambian cuánta agua hace falta.
 - **Guías**: los nueve de la aventura y Artus Cimber con Dragonbait, con precio editable, un don, una pega, un favor que nadie más hace, lealtad, gustos y una meta en tres pasos que deja un legado al grupo. Con la **confianza** que ganan juntos se elige una de sus dos **ramas**, para siempre, que sube hasta el rango 3. A Artus lo siguen los **gigantes de escarcha**. **Sin guía** también cuenta: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día.
-- **Ánimo** de −3 a 3, con un dado para la orientación y las actividades.
+- **Moral de cada uno** de −5 a +5: un test, una virtud de un solo uso arriba, una falencia abajo, veladas junto al fuego y «Apretar los dientes». La media es el **ánimo del grupo**, con un dado para la orientación. Se apaga en las reglas.
 - **Campamentos con nombre** y diez mejoras que se construyen; volver a ellos trae sorpresas.
 - **Marcas en el mapa** que dejan los sucesos del clima, y **crónica** para leer en voz alta.
 
@@ -157,6 +157,7 @@ Arrástralos al mundo si quieres editarlos. El JSON del journal está también e
 | `placeCreatures(uuidDeLaPágina, { feet })` | Colocar criaturas de un encuentro en la escena abierta. |
 | `summary()` / `dayStats()` / `chronicle()` | Tarjeta y página del resumen; cifras de cada día; crónica. |
 | `journey()` / `season()` | Guía, ánimo, campamentos y marcas; temporada de hoy. |
+| `temper(actor)` / `openTemper(id)` / `openTemperQuiz(id)` | Moral de un personaje, su ficha y su test. |
 | `applyCombatWeather()` / `clearCombatWeather()` | Pone o quita el clima de hoy en la escena abierta. |
 | `runTestDay()` | Simula un día sin tocar la partida. |
 

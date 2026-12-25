@@ -19,7 +19,7 @@ import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
-import { moraleDie } from "./morale.mjs";
+import { activityDie, hasFlaw, noteRoll, payPush, pushBlocked, stuckChoice, sureActivity, temperOn, travellers } from "./temper.mjs";
 import { placeBonus } from "./place-bonus.mjs";
 import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
@@ -358,6 +358,7 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   if (!a.skill || !info) return res;
   if (a.requires === "goodberry" && !berryReady(actor)) throw new Error(loc("Errors.noBerrySpell"));
   const skill = skillFor(actor, a);
+  if (sureActivity(actor, s) && !NO_ADD.has(key)) return sureOutcome(actor, key, res, ctx, { skill, info });
   const enhanced = !!ctx.march && ctx.rules?.extras?.enhanceAbility !== false && !!s.camp?.enhance?.[actor.id];
   const pots = ctx.rules?.extras?.expeditionPotions !== false ? activePotions(s, actor.id) : {};
   const expPot = potionSpec(pots.explorer?.key);
@@ -381,8 +382,8 @@ export async function rollActivity(actor, key, ctx = campContext()) {
   const flavor = loc("Camp.Flavor", { activity: loc(`Activity.${key}`), dc: info.dc }) + (res.why.length ? ` · ${loc("Why.Label", { why: res.why.join(", ") })}` : "");
   const rolls = await actor.rollSkill(
     { skill, target: info.dc, advantage: advantage || undefined, disadvantage: disadvantage || undefined },
-    { configure: true },
-    managedMessage({ data: { flavor } })
+    { configure: ctx.configure !== false },
+    managedMessage({ data: { flavor } }, { noPrompt: ctx.configure === false })
   );
   return finishActivityRoll(actor, key, res, rolls?.[0]?.total ?? 0, naturalD20(rolls?.[0]), { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs });
 }
@@ -391,7 +392,8 @@ async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, ski
   let total = baseTotal;
   if (ctx.march) {
     const helper = marchHelperFor(key, s.plan, ctx.rules);
-    if (helper?.formula) {
+    // «Paranoico» (moral individual) no acepta la ayuda de nadie.
+    if (helper?.formula && !hasFlaw(actor, "paranoid")) {
       const hRoll = await new Roll(helper.formula).evaluate();
       await waitDice(hRoll, { theme: "camp" });
       total += hRoll.total;
@@ -405,8 +407,8 @@ async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, ski
     total += pRoll.total;
     res.potion = { key: potBonus.key, formula: potBonus.die, total: pRoll.total };
   }
-  // El ánimo del grupo: un dado que suma o resta (no a quien intenta levantarlo).
-  const mood = key === "tales" ? null : moraleDie();
+  // La moral de cada uno (o el ánimo del grupo): un dado que suma o resta (no a quien intenta levantarlo).
+  const mood = key === "tales" ? null : activityDie(actor);
   if (mood) {
     const mRoll = await new Roll(mood).evaluate();
     await waitDice(mRoll, { theme: "camp" });
@@ -415,6 +417,14 @@ async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, ski
   }
   res.nat = nat ?? null;
   return settleActivity(actor, key, res, total, { ctx, skill, info, brewTarget, brewUsesHerbs });
+}
+
+/** «Hijo de la selva»: sale bien sin tirar y da el doble de comida, agua y hierbas. */
+async function sureOutcome(actor, key, res, ctx, { skill, info }) {
+  const prep = activityPrep(actor, key, ctx);
+  const out = await settleActivity(actor, key, { ...res, ...(ctx.march ? { march: true } : {}), nat: null, sure: true }, info.dc, { ...prep, skill, info });
+  for (const k of ["food", "feed", "water", "raw", "herbs", "medicinalHerbs"]) if (out[k]) out[k] *= 2;
+  return out;
 }
 
 /**
@@ -529,6 +539,26 @@ export async function addToActivity(actorId, where = "results", { formula = "", 
     await deliverActivityItems(actor, prev.key, result);
   } else result.total = total;
   await asGM("campAdjust", { actorId, where, result, messageId: messageId ?? prev.messageId ?? null });
+  return result;
+}
+
+/** ¿Se puede apretar los dientes con este resultado? Falló, sin pifia, y no se ha repetido ya. */
+const canPush = (r) => !!r && r.total != null && !r.success && !r.pushed && r.nat !== 1 && !NO_ADD.has(r.key);
+
+/** Apretar los dientes (moral individual): paga 2 de moral y repite la actividad. Vale la nueva. */
+export async function pushActivity(actorId, where = "results", { messageId = null } = {}) {
+  const s = getState(), prev = s.camp?.[where]?.[actorId], actor = game.actors.get(actorId);
+  const phaseOk = where === "march" ? s.phase === PHASE.TRAVEL : s.phase === PHASE.CAMP;
+  if (!phaseOk || s.camp?.resolved) throw new Error(loc("Camp.AddClosed"));
+  if (!canPush(prev)) throw new Error(loc("Camp.AddNothing"));
+  if (!actor || !(game.user.isGM || actor.testUserPermission?.(game.user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
+  const no = pushBlocked(actor);
+  if (no) throw new Error(no);
+  await payPush(actorId);
+  const again = await rollActivity(actor, prev.key, { ...campContext(), ...(where === "march" ? { march: true } : {}), configure: false });
+  const result = { ...again, pushed: true, adds: [] };
+  await asGM("campAdjust", { actorId, where, result, messageId: messageId ?? prev.messageId ?? null });
+  await deliverActivityItems(actor, prev.key, result);
   return result;
 }
 
@@ -840,6 +870,9 @@ export function initCamp() {
     const s = getState();
     if (s.camp.results[actorId]) throw new Error(loc("Errors.alreadyRolled"));
     if (key && !availableActivities(campContext()).includes(key)) throw new Error(loc("Errors.notAvailable"));
+    // «Testarudo»: hasta que se le pase, lo mismo de ayer (si hoy se puede).
+    const stuck = stuckChoice(actor);
+    if (stuck && key && key !== stuck && availableActivities(campContext()).includes(stuck) && canDo(actor, stuck)) throw new Error(loc("Temper.Err.Stuck", { name: actor.name, what: activityLabel(actor, stuck) }));
     if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : "Errors.noBerrySpell"));
     await updateState({ camp: { choices: { [actorId]: key || null } } });
     return true;
@@ -847,7 +880,7 @@ export function initCamp() {
   register("campAutoWatches", async (_, from) => {
     requireCamp();
     if (!game.users.get(from)?.isGM) throw new Error(loc("Errors.gmOnly"));
-    const list = members().filter(participates);
+    const list = members().filter(a => participates(a) && !hasFlaw(a, "absent"));
     const watches = [[], [], []];
     list.forEach((a, i) => watches[i % 3].push(a.id));
     await updateState({ camp: { watches } });
@@ -858,6 +891,7 @@ export function initCamp() {
     const actor = game.actors.get(actorId);
     if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
     if (shift != null && !participates(actor)) throw new Error(loc("Errors.notParticipating"));
+    if (shift != null && hasFlaw(actor, "absent")) throw new Error(loc("Temper.Err.NoWatch", { name: actor.name }));
     const s = getState();
     const watches = s.camp.watches.map(w => w.filter(id => id !== actorId));
     if (shift != null && shift >= 0 && shift < 3) watches[shift].push(actorId);
@@ -888,6 +922,7 @@ export function initCamp() {
     await postActivityCard(actorId, saved, { messageId: targetMsgId }).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
     if ((result.work ?? 0) > (prev.work ?? 0)) await addWork(result.work - (prev.work ?? 0));
     if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, saved);
+    if (result.pushed && !prev.pushed && result.nat === 1) await noteRoll(actorId, { nat: 1, activity: true });
     return true;
   });
   register("campResult", async ({ actorId, result }, from) => {
@@ -899,6 +934,12 @@ export function initCamp() {
     return true;
   });
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
+    if (action === "exp-act-push") {
+      if (button) button.disabled = true;
+      try { await pushActivity(button?.dataset?.actor, button?.dataset?.where, { messageId: message?.id ?? null }); }
+      catch (err) { ui.notifications?.warn?.(err.message); if (button) button.disabled = false; }
+      return;
+    }
     if (action !== "exp-act-add") return;
     try {
       const { actor: actorId, where } = button?.dataset ?? {};
@@ -941,7 +982,9 @@ function activityCardHTML(actorId, r) {
   ];
   if (r.help) rows.push({ label: loc("ActCard.Help"), value: `${r.help.name}: ${r.help.formula} = +${r.help.total}` });
   if (r.potion) rows.push({ label: loc("ActCard.Potion"), value: `${loc(`Potion.${r.potion.key}.Name`)} (${r.potion.formula}) = +${r.potion.total}` });
-  if (r.mood) rows.push({ label: loc("Morale.Title"), value: `${r.mood.formula} = ${r.mood.total > 0 ? "+" : ""}${r.mood.total}` });
+  if (r.sure) rows.push({ label: loc("Temper.Virtue.Label"), value: loc("Temper.Virtue.tracker.Name"), tone: "good" });
+  if (r.pushed) rows.push({ label: loc("Temper.Title"), value: loc("Temper.Pushed") });
+  if (r.mood) rows.push({ label: loc(temperOn() ? "Temper.Title" : "Morale.Title"), value: `${r.mood.formula} = ${r.mood.total > 0 ? "+" : ""}${r.mood.total}` });
   if (r.usedHerbs) rows.push({ label: loc("ActCard.Herbs"), value: loc(Number(r.usedHerbs) > 1 ? "ActCard.HerbsUsedN" : "ActCard.HerbsUsed", { n: Number(r.usedHerbs) || 1 }) });
   if (r.enhancedCancel) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceCancel") });
   else if (r.enhancedAdv) rows.push({ label: loc("ActCard.Enhance"), value: loc("ActCard.EnhanceAdv") });
@@ -951,6 +994,8 @@ function activityCardHTML(actorId, r) {
   // «Añadir» (Guía, inspiración bárdica, una dote…) mientras no se resuelve el campamento; solo quien lleva al personaje y el DJ.
   const buttons = NO_ADD.has(r.key) ? [] : [{ action: "exp-act-add", label: loc("Save.Add"), icon: "fa-solid fa-plus",
     data: { actor: actorId, where: r.march ? "march" : "results", "owner-only": "" } }];
+  if (canPush(r) && temperOn() && travellers().some(a => a.id === actorId)) buttons.push({ action: "exp-act-push", label: loc("Temper.Btn.Push"), icon: "fa-solid fa-hand-fist", tooltip: loc("Temper.Tip.Push"),
+    data: { actor: actorId, where: r.march ? "march" : "results", "owner-only": "" } });
   return card({ icon: ACTIVITIES[r.key]?.icon ?? "fa-solid fa-dice-d20", kind: "activity", tone: r.success ? "good" : "bad",
     title: `${actor?.name ?? "—"} · ${what}`, rows, buttons });
 }
@@ -987,6 +1032,10 @@ async function recordResults(results, where = "results") {
     if (result.nat === 20 && rules.extras?.campInspiration) {
       await awardInspiration(game.actors.get(actorId), { activity: loc(`Activity.${result.key}`).toLowerCase() });
     }
+  }
+  for (const [actorId, result] of Object.entries(results)) {
+    if (result.sure) await updateState({ camp: { sure: { [actorId]: false } } });
+    if (result.nat === 1) await noteRoll(actorId, { nat: 1, activity: true });
   }
 }
 

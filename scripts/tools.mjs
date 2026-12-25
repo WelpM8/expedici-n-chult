@@ -16,6 +16,7 @@ import { syncDeathCurse } from "./days.mjs";
 import { clearTrails } from "./route.mjs";
 import { clearStats } from "./summary.mjs";
 import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
+import { tidyFlawEffects } from "./temper.mjs";
 
 /** Partes del historial que se pueden borrar. */
 export const CLEAR_PARTS = Object.freeze(["log", "diary", "cards", "trail", "day", "reserve", "marks", "diseases", "journey"]);
@@ -50,7 +51,7 @@ export async function restoreSnapshot() {
   const snap = getSnapshot();
   if (!snap) throw new Error(loc("Tools.NoSnapshot"));
   await replaceState(snap.state);
-  if (snap.journey) await replaceJourney(snap.journey);
+  if (snap.journey) { await replaceJourney(snap.journey); await tidyFlawEffects(); }
   await setReserve(snap.reserve ?? {});
   for (const [id, marks] of Object.entries(snap.marks ?? {})) {
     const a = game.actors.get(id);
@@ -95,7 +96,7 @@ export async function clearHistory(parts = {}) {
   if (want.marks) for (const a of members()) await a.update(Object.fromEntries(MARK_FLAGS.map(k => [`flags.${MODULE_ID}.${k}`, k === "daysUnfed" ? 0 : false])));
   if (want.reserve) await setReserve({});
   if (want.trail) await clearTrails();
-  if (want.journey) await replaceJourney({});
+  if (want.journey) { await replaceJourney({}); await tidyFlawEffects(); }
   if (want.diary) {
     await clearStats();
     for (const j of [...(game.journal ?? [])].filter(j => j.getFlag?.(MODULE_ID, "diary"))) await j.delete();

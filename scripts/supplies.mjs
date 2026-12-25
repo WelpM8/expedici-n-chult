@@ -15,6 +15,7 @@ import { xpIconBtn, xpBtn, xpSection } from "./ui.mjs";
 import { weatherEffects } from "./weather.mjs";
 import { isAnimal, needsProfile } from "./needs.mjs";
 import { diseaseThirst } from "./diseases.mjs";
+import { hasFlaw } from "./temper.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
 export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
@@ -76,8 +77,10 @@ export function needsFor(actor, weather, rules = getRules()) {
   need.water += diseaseThirst(actor);
   const accEntry = activePotions(getState(), actor.id)?.acclimate;
   const accPot = accEntry?.key ? potionSpec(accEntry.key) : null;
-  const foodMult = p.halfNeeds ? 0.5 : 1;
-  const waterMult = (p.halfNeeds || accPot?.halfWater) ? 0.5 : 1;
+  // Acaparador (moral individual): come y bebe el doble.
+  const greedy = hasFlaw(actor, "hoarder") ? 2 : 1;
+  const foodMult = (p.halfNeeds ? 0.5 : 1) * greedy;
+  const waterMult = ((p.halfNeeds || accPot?.halfWater) ? 0.5 : 1) * greedy;
   return { water: p.water ? round(need.water * waterMult) : 0, food: p.food ? round(need.food * foodMult) : 0 };
 }
 

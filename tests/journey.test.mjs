@@ -170,6 +170,8 @@ const G = await imp("guides"), { GUIDE_KEYS, SAY } = await imp("data/guides");
 // 5. Ánimo -----------------------------------------------------------------
 const M = await imp("morale");
 {
+  // El ánimo del grupo de siempre (la moral de cada uno, apagada; la suya, en temper.test.mjs).
+  settings.set("expedicion-chult.rules", (() => { const r = noAlone(); r.extras.temper = false; return r; })());
   members[1].system.attributes.exhaustion = 0; members[2].system.attributes.exhaustion = 0;
   assert.equal(M.moraleShift(0, []), 0); assert.equal(M.moraleShift(3, []), -1); assert.equal(M.moraleShift(-2, []), 1, "sin nada que contar, vuelve a la calma");
   assert.equal(M.moraleShift(0, ["cook", "thirst"]), 0); assert.equal(M.moraleShift(0, ["death"]), -2); assert.equal(M.moraleShift(0, ["cook", "fresh", "omen"]), 2);
@@ -229,8 +231,10 @@ const C = await imp("named-camps"), Camp = await imp("camp"), { UPGRADES, UPGRAD
 {
   const { journeySection } = await imp("apps/journey-section");
   await G.hireGuide("azaka", "daily"); setDay(85); await updateJourney({ hexes: { [key(9, 24)]: { kind: "ash", from: 80, until: 90 } } });
+  const off = noAlone(); off.extras.temper = false; settings.set("expedicion-chult.rules", off);
+  assert.match(journeySection(), /exp-mood is-now/, "sin la moral de cada uno, el ánimo del grupo"); settings.set("expedicion-chult.rules", noAlone());
   const html = journeySection();
-  for (const x of [/data-season/, /Azaka Stormfang/, /exp-mood is-now/, /Fuerte Mosquito/, /Blanket of ash/, /data-key="guidePay"/]) assert.match(html, x);
+  for (const x of [/data-season/, /Azaka Stormfang/, /xt-row/, /data-key="temperQuizAll"/, /Fuerte Mosquito/, /Blanket of ash/, /data-key="guidePay"/]) assert.match(html, x);
   assert.doesNotMatch(html, /EXP\.|undefined|NaN/);
   const { hudCardHTML } = await imp("hud");
   user.isGM = true; assert.match(hudCardHTML({ gm: true }), /Azaka Stormfang/); assert.match(hudCardHTML({ gm: true }), /Fuerte Mosquito/);

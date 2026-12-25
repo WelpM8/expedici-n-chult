@@ -45,7 +45,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Marcha de hoy en tiempo real:")} los jugadores eligen su rol antes de salir y tiran su recolección durante el viaje (con ayuda modular de un compañero, ${B("Potenciar característica")}, ${B("Pasar sin rastro")} y pociones de 8 h).`,
       `${B("Campamento completo:")} cazar, pescar, forrajear, buscar agua, hervirla, explorar alijos, hierbas, atender heridos o descansar, más turnos de guardia y aviso de comida fresca sobrante.`,
       `${B("Reserva y necesidades:")} controla raciones, agua, pienso, repelentes, inmunidades de raza/dote/objeto y salvaciones con aplicación única de cansancio al fallar.`,
-      `${B("La expedición entera:")} temporada, guía, ánimo, campamentos con nombre, marcas del clima en el mapa y crónica, en la pestaña ${B("Expedición")} del panel.`,
+      `${B("La expedición entera:")} temporada, guía, moral de cada personaje, campamentos con nombre, marcas del clima en el mapa y crónica, en la pestaña ${B("Expedición")} del panel.`,
       `${B("Enfermedades y clima vivo:")} treinta y dos enfermedades por fases con su remedio, y sucesos del clima que cambian el viaje, el campamento y los encuentros.`,
       `${B("Compendios propios:")} incluye este manual actualizado, el journal oficial de reglas y el compendio ${B("Objetos y pociones")} listo para arrastrar a fichas o tiendas.`
     ])
@@ -89,7 +89,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Reserva del grupo"), `Agua potable, sin hervir, comida, ungüento, incienso, recolectores y canoas con +/− (Mayús: ±5). Botones para cargar o devolver a inventarios.`],
       [B("El grupo"), "Necesidades e inmunidades leídas de cada hoja. Clic en cualquier icono para forzar un ajuste manual."],
       [B("Fases y brújula"), `6 flechas de dirección; si están perdidos, el registro revela dirección deseada vs. real. Incluye ${btn("Avanzar por la ruta")}.`],
-      [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), ánimo, campamentos con nombre, marcas del mapa y crónica."],
+      [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), moral de cada uno, campamentos con nombre, marcas del mapa y crónica."],
       [B("Botón principal"), `${btn("Empezar el día")} → ${btn("Final del viaje")} → ${btn("Resolver campamento")} → ${btn("Amanecer")}. En tormenta o encuentro ofrece continuar o refugiarse.`],
       [B("Herramientas"), `${btn("Herbolario")}, ${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Ver los dados de la expedición")} (con Dice So Nice), ${btn("Deshacer el último hexágono")}, ${btn("Cancelar el día de hoy")}, ${btn("Borrar el historial…")}, cuidados de los enfermos y limpieza del grupo.`]
     ])
@@ -115,7 +115,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Clima"), "El cielo, el suceso del día y lo que le hace al viaje. Al pasar el ratón, el detalle."],
       [B("Reserva"), "Agua, comida, pienso, repelente, incienso y yesqueros, con los días que dan. En ámbar si queda poco; en rojo si no llega."],
       [B("Guía"), `Su cara, su favor y el botón para usarlo. Un jugador lo pide con ${btn("Pedir favor")} y el DJ lo concede en el chat. Sin guía, dice cuánto les pesa.`],
-      [B("Grupo"), "El ánimo y el retrato de cada uno: qué hace hoy, cansancio, heridas graves, enfermedades, hierba activa, armadura con calor y pólvora mojada. Un clic abre su hoja; con Mayúsculas, selecciona su ficha. Los animales van en su propia fila, sin actividades ni guardias, y el guía contratado solo sale aquí si está cansado, enfermo o herido. Con el botón de al lado del ánimo eliges cómo viaja cada uno y quién sale."],
+      [B("Grupo"), "El ánimo y el retrato de cada uno (con una señal si tiene la virtud lista, está a punto de quebrarse o lleva la falencia encima; un clic en el ánimo abre su moral): qué hace hoy, cansancio, heridas graves, enfermedades, hierba activa, armadura con calor y pólvora mojada. Un clic abre su hoja; con Mayúsculas, selecciona su ficha. Los animales van en su propia fila, sin actividades ni guardias, y el guía contratado solo sale aquí si está cansado, enfermo o herido. Con el botón de al lado del ánimo eliges cómo viaja cada uno y quién sale."],
       [B("CD de hoy") + "<br><small>Solo el DJ</small>", "Orientación, forrajeo, caza, agua, refugio y fuego, con el motivo de cada cambio, y los tres encuentros del día con el d20 que piden."],
       [B("Botones del momento") + "<br><small>Solo el DJ</small>", "Lo que toca hacer ahora, sin abrir el panel."]
     ])
@@ -227,6 +227,70 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("warn", "fa-solid fa-bolt", "72 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("72 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
+  ["temper", "Moral de cada uno", PAGE(
+    HERO("fa-solid fa-heart", "Moral de cada uno", "Cada personaje lleva su propia moral. Arriba del todo tiene una virtud de un solo uso; abajo del todo se quiebra y le puede salir la falencia.", ["De −5 a +5", "8 virtudes", "8 falencias", "6 veladas"])
+    + H2("fa-solid fa-comments", "El test")
+    + P(`Para tener virtud y falencia hay que hacer el test: una charla de guardia de trece preguntas, unos cuatro minutos. En la pestaña ${B("Expedición")} del Panel, ${btn("Mandar el test")} lo abre en la pantalla de cada jugador conectado; si falta alguien, ${btn("Cambiar")} y ${btn("Hacer el test aquí")}.`)
+    + UL([
+      `${B("Qué sale:")} una virtud, una falencia, lo que lo anima, lo que no soporta y su apoyo (el compañero al que acude).`,
+      `${B("La falencia es secreta:")} el jugador no la ve hasta su primer quiebre. Tú sí, en el Panel y en una tarjeta para el DJ.`,
+      `${B("Si no le encaja:")} el jugador puede cambiar entre sus tres virtudes finalistas antes de guardar. Después, solo tú, con ${btn("Cambiar")}.`
+    ])
+    + H2("fa-solid fa-arrows-up-down", "Cómo se mueve")
+    + P(`Se mueve al amanecer, con lo que pasó ese día, y la tarjeta del alba lo cuenta en una línea. Solo cuentan los días de expedición: en la ciudad no se mueve, y un día sin viajar no sube a nadie de +2.`)
+    + T(["Qué", "Cuánto"], [
+      ["Acertar más actividades de las que falla, o al revés", "1 al día, entre −2 y +2. Superar una salvación no suma; fallarla resta."],
+      ["Un 20 natural o una pifia en una actividad o una salvación", "+2 o −2 (una de cada al día)"],
+      ["Llegar a un sitio, dormir en un campamento propio, un buen suceso del clima, una cena especial, el guía", "+1 cada cosa"],
+      ["Sed, hambre, dormir calados, andar perdidos, un suceso terrible, una noche sin descanso, 3 o más de cansancio", "−1 cada cosa"],
+      ["Lo que lo anima o lo que no soporta", "+1 o −1, una vez al día"],
+      ["Su apoyo cae a 0 PG", "−2"],
+      ["Una muerte en el grupo", "−3 a todos, aparte del tope"]
+    ])
+    + P(`Lo que destaca suma como mucho 3 al día. Con ${B("+3 o más")}, +1d4 a sus actividades de la expedición; con ${B("−3 o menos")}, −1d4. Nunca toca ataques, daño ni CA. La media del grupo es la que cuenta para la orientación y los vigías.`)
+    + H2("fa-solid fa-star", "La virtud")
+    + P(`Con +5 queda lista. Se usa una vez, desde la tarjeta, el HUD o su ficha, y no se pierde aunque baje la moral. Al usarla la moral vuelve a 0 y en cinco días no pasa de +4.`)
+    + T(["Virtud", "Qué hace"], [
+      [B("Escudo"), "Justo después de que un aliado que ve caiga a 0 PG, vuelve a 1 PG. Heridas Graves cuenta la caída como siempre."],
+      [B("Voz de mando"), "Cada aliado que lo oye suma 1d6 a una tirada de ese día y sube 1 de moral, hasta +4."],
+      [B("Sangre fría"), "Tras ver el dado, cambia el d20 de una tirada suya por un 15."],
+      [B("Incansable"), "Pierde un nivel de cansancio y ese día no gana ninguno por el viaje."],
+      [B("Hijo de la selva"), "Su próxima actividad de hoy sale bien sin tirar. Comida, agua y hierbas, el doble."],
+      [B("Arrebato"), "Una acción más en su turno, que no puede ser lanzar un conjuro."],
+      [B("As en la manga"), "Recupera un rasgo de descanso corto o un espacio de conjuro: de nivel 1, de nivel 2 desde el nivel 5 de personaje o de nivel 3 desde el 9."],
+      [B("Manos firmes"), "Con una acción, un aliado recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad."]
+    ])
+    + CALLOUT("tip", "fa-solid fa-hand", "Lo que se resuelve en la mesa", P(`Los PG, el cansancio, la actividad segura, la moral y la salvación contra enfermedades se aplican solos. El 1d6 de Voz de mando, el 15 de Sangre fría, la acción de Arrebato y lo que recupera As en la manga los aplican ustedes.`))
+    + H2("fa-solid fa-heart-crack", "Quebrarse")
+    + P(`Con −5 está a punto de quebrarse. Si el jugador elige la escena (${btn("Quebrarse ahora")}), tira dos dados y se queda el mejor. Si no, al amanecer se tira uno solo. Una pifia con −3 o menos lo quiebra al momento.`)
+    + T(["1d20", "Qué pasa"], [["1", "Le sale la falencia y cada compañero pierde 1 de moral."], ["2 a 15", "Le sale la falencia."], ["16 a 19", "Se sobrepone y vuelve a 0."], ["20", "No se quiebra, y tiene lista su virtud."]])
+    + P(`Solo se quiebra uno por día, y al día siguiente nadie: si otro llega al fondo, espera en −4. La falencia dura hasta el amanecer siguiente (si salta de noche, hasta el de después). Se le pasa antes de tres maneras:`)
+    + UL([
+      `${B("Ceder a la tentación:")} pasa lo que dice, con sus consecuencias. Gana inspiración, si no tenía.`,
+      `${B("Aguantarse:")} salvación de Sabiduría CD 13, una vez. Con fallo le dura un día más.`,
+      `${B("Que lo calmen:")} un compañero hace lo que dice la tarjeta, o su apoyo le habla un rato, y tú pulsas ${btn("Lo calmó un compañero")}. Cada vez que pasa, le baja en 1 el 16 que necesita para sobreponerse, hasta 11.`
+    ])
+    + P(`Al pasársele, vuelve a 0 y en dos días no baja de −2.`)
+    + T(["Falencia", "Qué hace", "Lo pone el módulo"], [
+      [B("Paranoico"), "No acepta Ayudar ni dados de otros.", "En las actividades de marcha"], [B("Acaparador"), "Come y bebe el doble.", "Sí"],
+      [B("Temerario"), "Ventaja contra él en la primera ronda de cada combate.", "No: aplíquenlo ustedes"], [B("Derrotista"), "Si falla una tirada de la expedición, otro pierde 1 de moral.", "Sí"],
+      [B("Ausente"), "Desventaja en Percepción y sin guardias.", "Sí"], [B("Irascible"), "Desventaja en Carisma, salvo Intimidación.", "En Engaño, Interpretación y Persuasión"],
+      [B("Testarudo"), "En el campamento repite la actividad de ayer.", "Sí"], [B("Asustadizo"), "Desventaja en iniciativa y contra quedar asustado.", "Sí (lo del miedo, con AC5e)"]
+    ])
+    + H2("fa-solid fa-hand-fist", "Apretar los dientes")
+    + P(`En la tarjeta de una actividad o una salvación fallada, ${btn("Apretar los dientes")} la repite por 2 de moral, que se pagan al momento. Es una vez al día en todo el grupo, no vale tras una pifia y hay que poder pagarlo.`)
+    + H2("fa-solid fa-fire", "La velada")
+    + P(`En la ventana del campamento, el grupo elige una cada noche. Todos suben 1, hasta +2, y la misma no sirve dos noches seguidas.`)
+    + T(["Velada", "Qué pide o qué añade"], [[B("Historias junto al fuego"), "Que alguien elija Contar historias y supere su CD 12. Si nadie elige otra, cuenta sola."], [B("Música"), "Un instrumento."], [B("Cena compartida"), "1 lb más de comida por persona."], [B("Dados"), "Todos tiran 1d20: quien gana sube 1 más."], [B("Plan de mañana"), "Si mañana avanzan sin perderse, todos suben 1 más. Si se pierden, bajan 1."], [B("Recordar a los caídos"), "Tras una muerte: todos recuperan 2 más."]])
+    + H2("fa-solid fa-user-shield", "Para el DJ")
+    + UL([
+      `${btn("Moral alta")} le da la virtud ya. ${btn("Moral baja")} lo quiebra ya, con una tirada. Estos botones no esperan a nada.`,
+      `${btn("Tentarlo")} vuelve a poner la tarjeta de su falencia cuando te venga bien en la escena.`,
+      `El más y el menos mueven a uno o a todos. ${btn("Reiniciar moral…")} borra el test y la moral de todos.`,
+      `En los ajustes, ${B("Moral individual: ritmo")} hace que haya más o menos virtudes y quiebres. En las reglas, ${B("Falencias suaves")} las deja solo para interpretar, y al apagar ${B("Moral de cada personaje")} vuelve el ánimo del grupo que tenían.`
+    ])
+  )],
+
   ["journey", "Temporadas, guías y campamentos", PAGE(
     HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "10 guías, 2 ramas cada uno", "10 mejoras", "Crónica para leer"])
     + H2("fa-solid fa-calendar-days", "Temporadas")
@@ -328,7 +392,8 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`${B("Sin guía:")} se elige como uno más en ${btn("Elegir guía")}. Nadie conoce la selva: orientación +3 CD, encontrar agua +2, forrajeo +2 y más encuentros de día (−1 al d20 que piden). No cuenta donde ya habían estado ni si el DJ ha puesto un PNJ guía en el Panel. Las cifras se cambian en las reglas.`)
     + P(`${B("Empezar de cero:")} ${btn("Reiniciar guías…")}, en la parte del DJ de la pestaña Expedición, borra lo vivido con el guía de ahora o con todos: lealtad, confianza, rama, meta, legado y descanso del favor. Quien esté contratado sigue contratado.`)
     + P(`Para jugar sin nada de esto, apaga ${B("Lealtad, favores y legados de los guías")} en las reglas: quedan el don y la pega (y a Artus lo siguen buscando).`)
-    + H2("fa-solid fa-heart", "Ánimo")
+    + H2("fa-solid fa-heart", "Ánimo del grupo")
+    + P(`Con la moral de cada uno (página ${B("Moral de cada uno")}), el ánimo es la media de todos y solo cuenta para la orientación y los vigías. Si la apagas en las reglas, funciona así:`)
     + UL([
       `De −3 a 3. Al amanecer va, paso a paso, hacia lo que sumó el día: para seguir arriba hacen falta días buenos.`,
       `${B("Suma:")} comida fresca, golosinas, un plato especial para al menos medio grupo, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar.`,
@@ -389,7 +454,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Atender heridos"), "La de Heridas Graves", "Abre la clínica."],
       [B("Mantenimiento de equipo"), "Supervivencia", "Limpia el equipo sucio de todo el grupo y quita desgaste a un arma, una armadura o una poción. Mejor con herramientas de hojalatero."],
       [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
-      [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo."],
+      [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo. Con la moral de cada uno, cuenta como velada."],
       [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],
       [B("Descansar"), "Sin tirada", "Esta noche no hace nada más."]
     ])
@@ -747,6 +812,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Modo del día") + " y " + B("Tirada de orientación"), "Automático o paso a paso; en secreto o la tira el jugador."],
       [B("Tablas de jungla nuevas"), "Las del módulo para las tres junglas, en vez de las de la aventura."],
       [B("Temporada"), "Según el calendario, o fija."],
+      [B("Moral individual: ritmo"), "Lento, normal o rápido: cuánto pesa lo que destaca del día."],
       [B("Descanso largo al amanecer") + " y " + B("Regla de la casa: sin incienso no hay descanso largo"), "Preguntar, siempre o nunca; y si hace falta encender incienso."],
       [B("Dotes y rasgos del campamento"), "Chef, Ambrosía y Mantenimiento de constructo."],
       [B("Usar el Herbolario de Armería y Botica") + " y " + B("Picadora de carne (Herbolario)"), "Qué Herbolario se abre, y si el propio va con +2 a sus CD."],

@@ -39,7 +39,8 @@ import { currentGuide, guideName, noGuideText } from "./guides.mjs";
 import { bondsOn, canChoosePath, loyaltyMax } from "./guide-bond.mjs";
 import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
 import { chooseGuide, guideFace, openGuideSheet } from "./apps/guide-view.mjs";
-import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText } from "./morale.mjs";
+import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, temperOn } from "./morale.mjs";
+import { openTemperSheet, runTemper, temperMark, temperPending } from "./apps/temper-view.mjs";
 import { getJourney } from "./journey.mjs";
 import { campHere, upgradesOf } from "./named-camps.mjs";
 import { nightOrDay } from "./day.mjs";
@@ -114,6 +115,8 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
   const incub = game.user?.isGM ? incubatingOf(actor) : [];
   for (const x of incub) tips.push(loc("Hud.Incubating", { disease: loc(`Save.${x.key}`), day: x.day }));
   if (wounds) tips.push(loc("Hud.Wounds", { n: wounds }));
+  const temper = temperMark(actor);
+  if (temper) tips.push(temper.tip);
   const role = roleOf(actor, s);
   if (role) tips.splice(1, 0, role.label);
   const w = getState().weather ?? {}, r = getRules();
@@ -143,7 +146,7 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
   const short = String(actor.name ?? "").split(/\s+/)[0];
   return `<button type="button" class="xh-member${exh >= 4 ? " is-danger" : exh ? " is-tired" : ""}${mine ? " is-mine" : ""}" data-actor-id="${actor.id}" data-tooltip="${esc(tips.join(" · "))}" aria-label="${esc(tips.join(" · "))}">`
     + `<span class="xh-portrait"><img src="${esc(img)}" alt="">${exh ? `<span class="xh-exh">${exh}</span>` : ""}`
-    + (role ? `<span class="xh-role"><i class="${role.icon}" inert></i></span>` : "") + `</span>`
+    + (role ? `<span class="xh-role"><i class="${role.icon}" inert></i></span>` : "") + (temper?.mark ?? "") + `</span>`
     + `<span class="xh-name">${esc(short)}</span>`
     + (icons ? `<span class="xh-icons">${icons}</span>` : "")
     + `</button>`;
@@ -248,6 +251,11 @@ function moodHTML() {
   if (!moraleOn()) return "";
   const v = moraleValue(), look = moraleLook(v), die = moraleDie(v), why = getJourney().morale?.last?.reasons ?? [];
   const tip = [die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"), why.length ? loc("Morale.Because", { why: reasonsText(why) }) : ""].filter(Boolean).join(" ");
+  if (temperOn()) {
+    // Con la moral de cada uno, esto es la media: un clic abre su ficha (o la sección del Panel, para el DJ).
+    const todo = temperPending().map(x => `<button type="button" class="exp-btn xp-btn xh-temper-do" data-temper-run="${x.key}" data-id="${esc(x.id)}" data-tooltip="${esc(x.name)}"><i class="${x.icon}" inert></i><span>${esc(x.label)}</span></button>`).join("");
+    return `<button type="button" class="xh-mood is-link${look.tone ? ` is-${look.tone}` : ""}" data-temper-run="sheet" data-tooltip="${esc(`${loc("Temper.HudTip")} ${tip}`)}"><i class="${esc(look.icon)}" inert></i><span>${esc(look.label)}</span></button>${todo}`;
+  }
   return `<div class="xh-mood${look.tone ? ` is-${look.tone}` : ""}" data-tooltip="${esc(tip)}"><i class="${esc(look.icon)}" inert></i><span>${esc(look.label)}</span>${die ? `<b>${esc(die.startsWith("-") ? die.replace("-", "−") : `+${die}`)}</b>` : ""}</div>`;
 }
 
@@ -477,6 +485,14 @@ function wireCard(el) {
     if (a.testUserPermission?.(game.user, "OBSERVER")) a.sheet?.render?.({ force: true });
   }));
   el.querySelector('[data-action="editCompany"]')?.addEventListener("click", () => editCompany().catch(err => ui.notifications?.warn?.(err.message)));
+  // La moral de cada uno.
+  el.querySelectorAll("[data-temper-run]").forEach(b => b.addEventListener("click", async () => {
+    try {
+      if (b.dataset.temperRun !== "sheet") await runTemper(b.dataset.temperRun, b.dataset.id);
+      else if (game.user.isGM) globalThis.ExpedicionChult?.openAt?.("journey");
+      else await openTemperSheet();
+    } catch (err) { ui.notifications?.warn?.(err.message); }
+  }));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {
     if (b.disabled) return;

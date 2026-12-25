@@ -35,6 +35,7 @@ import { scarHere } from "./trip-mods.mjs";
 import { currentGuide, guideCue, guideName, guideNumber, guideNumberParts, guideTurn, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
 import { wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
+import { moveLine, temperMorning } from "./temper.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
 import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
@@ -744,6 +745,7 @@ async function dawnImpl() {
   await resetDay({ day });
   await log("dawn", loc("Log.newDay", { day: newDay }));
   await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never", mood });
+  await temperMorning(mood?.temper).catch(err => console.warn(`${MODULE_ID} | moral`, err));
   // Nuevo día: cada uno elige qué hace en la marcha.
   emit("openMarch", {}, "all");
   Hooks.callAll(`${MODULE_ID}.openMarch`);
@@ -778,6 +780,7 @@ async function postDawnCard(prevDay, newDay, { noRest = false, mood = null } = {
     body: readAloud(pickText("dawn", currentZone()?.zone, { day: newDay }))
       + (noRest ? `<p class="exp-bad"><i class="fa-solid fa-fire-flame-curved"></i> ${esc(loc("Dawn.NoIncense"))}</p>` : "")
       + (mood && (mood.value !== mood.before || mood.reasons.length) ? `<p class="${mood.value < mood.before ? "exp-bad" : mood.value > mood.before ? "exp-good" : "exp-hint"}"><i class="fa-solid fa-heart" inert></i> ${esc(loc(mood.reasons.length ? "Morale.Dawn" : "Morale.DawnCalm", { level: moraleLabel(mood.value), why: reasonsText(mood.reasons) }))}</p>` : "")
+      + (moveLine(mood?.temper?.people) ? `<p class="exp-hint">${esc(loc("Temper.DawnLine", { moves: moveLine(mood.temper.people) }))}</p>` : "")
       + `<p class="exp-hint">${esc(loc("Dawn.Diary", { day: prevDay }))}</p>` });
   return postCard(html, { gmOnly: !isPublic("dawn"), flags: { kind: "dawn" } });
 }

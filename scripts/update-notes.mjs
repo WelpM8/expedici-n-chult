@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.61.0": [
+    "<strong>Moral de cada uno:</strong> cada personaje lleva su moral, de −5 a +5. Con +5 tiene lista su <em>virtud</em>, de un solo uso. Con −5 se quiebra y le puede salir su <em>falencia</em> hasta el amanecer siguiente. Después, vuelta a 0. Está en la pestaña <em>Expedición</em>, y se apaga en las reglas.",
+    "<strong>El test:</strong> una charla de guardia de trece preguntas de la que salen la virtud, la falencia, lo que anima al personaje, lo que no soporta y su apoyo. Mándalo con <em>Mandar el test</em>. La falencia es secreta para el jugador hasta su primer quiebre.",
+    "<strong>Apretar los dientes:</strong> una vez al día en todo el grupo, alguien repite una actividad o una salvación fallada por 2 de moral.",
+    "<strong>La velada:</strong> cada noche, en el campamento, el grupo elige historias, música, cena, dados, plan de mañana o recordar a los caídos. Todos suben 1, hasta +2.",
+    "<strong>Tus botones:</strong> <em>Moral alta</em> da la virtud ya, <em>Moral baja</em> quiebra ya y <em>Tentarlo</em> pone la tentación en el chat. En los ajustes hay un ritmo (lento, normal o rápido) y en las reglas, falencias suaves, solo para interpretar.",
+    "<strong>El ánimo del grupo</strong> pasa a ser la media de todos y cuenta para la orientación y los vigías. Cada uno suma o resta su propio dado en las actividades. Todos empiezan en 0."
+  ],
   "1.60.0": [
     "<strong>Ventanas que se quedaban pegadas:</strong> en la ficha del guía y en los demás cuadros se desplaza ya el contenido, con los botones siempre a la vista.",
     "<strong>Elegir la rama del guía:</strong> los jugadores tienen por fin su botón, <em>Queremos…</em>, en la ficha del guía. Sale en el chat y tú lo confirmas allí. Al elegirla tú, basta un clic, y si no se puede, dice por qué.",

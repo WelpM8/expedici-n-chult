@@ -1,0 +1,159 @@
+/** 1.61.0: moral individual. El test, cómo se mueve, el quiebre, la virtud, apretar los dientes, la velada y lo secreto. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { T, members, setState, settings, user } from "./helpers/world.mjs";
+import { dialogs, dice, hooks, liven, messages, partyActor, setDay } from "./helpers/live.mjs";
+
+const imp = (f) => import(`../scripts/${f}.mjs`);
+const D = await imp("data/temper"), M = await imp("temper"), V = await imp("apps/temper-view"), Morale = await imp("morale"), Camp = await imp("camp"), Saves = await imp("saves"), W = await imp("vigil");
+const { replaceJourney } = await imp("journey"), { getState, updateState } = await imp("state"), { needsFor, setReserve, getReserve } = await imp("supplies"), { DEFAULT_RULES } = await imp("data/rules");
+for (const a of members) { liven(a); a.testUserPermission = () => true; a.statuses = new Set(); a.system.attributes.hp = { value: 20, max: 20 }; a.system.skills.prf = { total: 3 }; }
+const [ana, bru, ciri, , eva] = members;
+settings.set("expedicion-chult.temperPace", "normal"); settings.set("expedicion-chult.publicCards", {});
+Camp.initCamp(); Saves.initSaves(); M.initTemper(); W.initVigil(); V.initTemperView();
+// Un jugador de verdad: pide por el canal y el DJ contesta.
+const { initSocket } = await imp("socket"), player = { id: "pl", isGM: false, active: true };
+let hear = null; game.socket = { on: (_c, f) => { hear = f; }, emit: (_c, m) => setTimeout(async () => { if (m.reply) { game.user = player; return hear(m); } game.user = user; try { await hear(m); } finally { game.user = player; } }, 0) };
+initSocket(); game.users.get = (id) => (id === "pl" ? player : user);
+const asPlayer = async (fn) => { game.user = player; try { return await fn(); } finally { game.user = user; } };
+const last = () => messages.at(-1)?.content ?? "", clean = (h) => { assert.doesNotMatch(h, /undefined|NaN|\[object|EXP\.[A-Z]/); return h; };
+const set = (a, p) => M.editTemper(a.id, p), t = (a) => M.temperOf(a), press = async (action, data) => { for (const f of hooks["expedicion-chult.cardAction"] ?? []) await f(action, { id: "m" }, { dataset: data }); };
+const wipe = async () => { await replaceJourney({}); for (const a of members) { a.effects.length = 0; a.system.attributes.exhaustion = 0; a.system.attributes.hp.value = 20; } };
+const rules = (x = {}) => { const r = structuredClone(DEFAULT_RULES); Object.assign(r.extras, x); settings.set("expedicion-chult.rules", r); };
+rules(); setDay(50);
+
+// 1. El test: cada rasgo dos veces, contra otros tres; textos en los dos idiomas; y nada que no exista.
+{
+  const seen = {};
+  for (const q of D.QUIZ.filter(x => x.picks)) { assert.equal(q.picks.length, 4); for (const k of q.picks) seen[k] = (seen[k] ?? 0) + 1; }
+  assert.deepEqual(Object.keys(seen).sort(), [...D.VIRTUE_KEYS, ...D.FLAW_KEYS].sort()); assert.ok(Object.values(seen).every(n => n === 2));
+  for (const l of ["es", "en"]) {
+    const x = JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP.Temper;
+    for (const q of D.QUIZ) { assert.ok(x.Quiz[q.id].Q, `${l} ${q.id}`); assert.equal(!!x.Quiz[q.id].Beat, !!q.beat, `${l} ${q.id} gesto`); for (const k of q.picks ?? (q.final ? (q.kind === "virtue" ? D.VIRTUE_KEYS : D.FLAW_KEYS) : [])) assert.ok(x.Quiz[q.id].A[k], `${l} ${q.id}.${k}`); }
+    for (const k of D.VIRTUE_KEYS) for (const f of ["Name", "Effect", "Say", "Seen"]) assert.ok(x.Virtue[k][f]);
+    for (const k of D.FLAW_KEYS) for (const f of ["Name", "Effect", "Tempt", "Calm", "Say", "Seen"]) assert.ok(x.Flaw[k][f]);
+    for (const k of D.VIGIL_KEYS) for (const f of ["Name", "Hint", "Told"]) assert.ok(x.Vigil[k][f]);
+  }
+  const a = { job: "protector", beast: "protector", proud: "caring", fever: "caring" };
+  assert.deepEqual(D.finalists(a, "virtue").slice(0, 2).sort(), ["caring", "protector"]); assert.equal(D.finalists(a, "virtue").length, 3);
+}
+// 2. Contestarlo en la ventana: atrás, cambiar de finalista, y el jugador no ve su falencia.
+{
+  const Q = new V.TemperQuiz({ actorId: "a" }); Q.close = async () => {};
+  assert.match(clean(await Q._renderHTML()), /Azaka is on watch/);
+  Q.answer("protector"); Q.back(); assert.equal(Q.step, 0);
+  for (const [i, q] of D.QUIZ.entries()) { const opts = V.quizOptions(q, Q.answers, { seed: Q.seed, actorId: "a" }); clean(Q.html()); assert.ok(opts.length >= 3, q.id); assert.equal(Q.step, i); Q.answer(opts[0][0]); }
+  const mine = Q.html({ gm: false }), dm = Q.html({ gm: true }), flaw = T[`EXP.Temper.Flaw.${Q.answers.tell}.Name`], clue = T[`EXP.Temper.Flaw.${Q.answers.tell}.Seen`].slice(0, 20);
+  assert.ok(dm.includes(flaw) && dm.includes(clue)); assert.ok(!mine.includes(`> ${flaw}<`) && !mine.includes(clue), "la falencia, en secreto"); clean(mine); clean(dm);
+  const first = Q.answers.call; Q.swap("virtue"); assert.notEqual(Q.answers.call, first); Q.swap("virtue"); Q.swap("virtue"); assert.equal(Q.answers.call, first, "entre sus tres");
+  await Q.save(); assert.equal(t(ana).known, true); assert.equal(t(ana).virtue, first); assert.ok(messages.at(-1).whisper !== undefined);
+  assert.ok(!V.sheetHTML("a", { gm: false }).includes(`> ${flaw}<`)); assert.ok(clean(V.sheetHTML("a", { gm: true })).includes(flaw)); assert.match(clean(V.temperSection()), new RegExp(flaw));
+  await asPlayer(() => assert.rejects(M.saveQuiz("a", { virtue: "steady", flaw: "absent" }), /already done/)); await asPlayer(() => M.saveQuiz("b", { virtue: "steady", flaw: "absent", support: "a" })); assert.equal(t(bru).support, "a");
+}
+// 3. Cómo se mueve un día.
+{
+  const go = (v, o) => D && M.dayMove(v, o).value, ok = { nat: 12, success: true }, bad = { nat: 5, success: false };
+  assert.equal(go(0, { rolls: [ok, ok, ok] }), 1, "lo de cada día, de uno en uno"); assert.equal(go(2, { rolls: [ok] }), 2); assert.equal(go(-2, { rolls: [bad, bad] }), -2); assert.equal(go(4, { rolls: [ok] }), 4, "no baja a quien ya está arriba");
+  assert.equal(go(4, { rolls: [bad] }), 3); assert.equal(go(0, { rolls: [{ nat: 10, success: true, save: true }] }), 0, "superar una salvación no anima");
+  assert.equal(go(0, { rolls: [{ nat: 1 }, { nat: 1 }] }), -2, "una pifia al día"); assert.equal(go(2, { rolls: [{ nat: 20 }] }), 4);
+  assert.equal(go(0, { events: Array(6).fill({ key: "x", n: 1 }) }), 3, "tope del día"); assert.equal(go(0, { events: [{ key: "x", n: -1 }], extra: -3 }), -4, "la muerte va aparte");
+  assert.equal(go(1, { events: Array(4).fill({ key: "x", n: 1 }), still: true }), 2, "sin viajar no pasa de +2"); assert.equal(go(4, { events: [{ key: "x", n: 1 }], still: true }), 4);
+  assert.equal(go(1, { vigil: 2 }), 2); assert.equal(go(0, { events: [{ key: "x", n: 2 }], speed: .5 }), 1); assert.equal(go(0, { events: [{ key: "x", n: 2 }], speed: 1.5 }), 3);
+  assert.equal(go(-1, { events: Array(3).fill({ key: "x", n: -1 }), floor: -2 }), -2); assert.equal(go(3, { events: Array(3).fill({ key: "x", n: 1 }), ceil: 4 }), 4);
+  assert.deepEqual([1, 2, 15, 16, 19, 20].map(n => M.crackOutcome(n)), ["worst", "flaw", "flaw", "steady", "steady", "virtue"]); assert.equal(M.crackOutcome(11, 9), "steady"); assert.equal(M.crackOutcome(10, 9), "flaw");
+}
+// 4. El amanecer: cada uno lo suyo; del fondo se cae de uno en uno; la media es el ánimo del grupo.
+const day = (o = {}) => { setState({ inPlace: false, hexes: { allowed: 1, moved: 1, path: [] }, weather: { sky: "light", temp: "humid", event: null }, plan: { pace: "normal" }, encounters: [], camp: { resolved: true, results: {}, march: {}, choices: {}, vigil: null, consumption: {}, watches: [[], [], []], ...o.camp }, ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== "camp")) }); return getState(); };
+let today = 60;
+const dawn = async (s, reasons = []) => { const r = await M.settleTemper(s, { reasons, rested: true }); setDay(++today); await M.temperMorning(r); return r; };
+{
+  await wipe(); setDay(today);
+  await set(ana, { virtue: "protector", flaw: "absent", like: "clear", hate: "rush" }); await set(bru, { virtue: "steady", flaw: "hoarder", support: ciri.id });
+  let r = await dawn(day({ weather: { sky: "clear", temp: "humid", event: null }, camp: { results: { a: { key: "hunt", total: 15, nat: 12, success: true }, c: { key: "hunt", total: 6, nat: 5, success: false } } } }));
+  assert.deepEqual([ana, bru, ciri].map(a => t(a).value), [2, 0, -1]); assert.match(M.moveLine(r.people), /Azaka 0 → \+2, Ciri 0 → −1/); assert.match(M.reasonLabel(t(ana).last.reasons[1]), /Clear mornings/);
+  assert.equal(Morale.moraleValue(), 0); for (const a of members) await set(a, { value: 5 }); assert.equal(Morale.moraleValue(), 3); assert.equal(Morale.moraleDie(), "1d6", "la media, para la orientación");
+  for (const a of members) await set(a, { value: -4 });
+  await set(eva, { value: 1 });
+  r = await dawn(day(), ["lost"]);
+  assert.deepEqual(members.map(a => t(a).value).sort(), [-4, -4, -4, -5, 0].sort()); assert.equal(members.filter(a => t(a).edge).length, 1, "uno al borde; los demás esperan"); assert.match(last(), /exp-temper-crack/);
+  // No elige: al amanecer siguiente se quiebra solo, con un dado.
+  dice.queue.push(9); r = await dawn(day()); const who = members.find(a => t(a).broken);
+  assert.ok(who && t(who).revealed && t(who).flaw); assert.equal(r.breaker, who.id); assert.equal(who.effects.filter(e => e.flags["expedicion-chult"].temperFlaw).length, 1); clean(last()); assert.match(last(), /exp-temper-yield/);
+  // Todo ese día sigue encima; nadie más se quiebra; al amanecer se le pasa y queda desahogado.
+  for (const a of members) if (a !== who) await set(a, { value: -4 });
+  r = await dawn(day(), ["lost"]); assert.equal(t(who).broken, null); assert.equal(t(who).value, 0); assert.equal(who.effects.length, 0);
+  assert.equal(members.filter(a => t(a).edge).length, 0, "al día siguiente de un quiebre, nadie"); assert.ok(members.every(a => t(a).value >= -4));
+  for (const a of members) if (a !== who) await set(a, { value: -4 });
+  await dawn(day(), ["lost"]); assert.equal(members.filter(a => t(a).edge).length, 1, "pasado el respiro, el siguiente");
+  for (const a of members) await set(a, { edge: false }); assert.equal(t(who).value, -1); await dawn(day(), ["lost", "hardship", "noRest"]); assert.equal(t(who).value, -2, "dos días sin bajar de −2");
+}
+// 5. Falencias: qué cambia cada una mientras dura.
+const breakNow = async (a, flaw, n = 9) => { await wipe(); await set(a, { virtue: "steady", flaw, value: -5, edge: true }); dice.queue.push(n); await M.crack(a.id); };
+{
+  await breakNow(ana, "hoarder"); const normal = needsFor(bru, {}); assert.equal(needsFor(ana, {}).food, normal.food * 2); assert.equal(needsFor(ana, {}).water, normal.water * 2);
+  day({ camp: { resolved: false, watches: [["a"], [], []] } }); await updateState({ phase: "camp" });
+  await breakNow(ana, "absent"); assert.deepEqual(getState().camp.watches, [[], [], []]); await assert.rejects(Camp.setWatch("a", 1)); await Camp.autoAssignWatches(); assert.ok(!getState().camp.watches.flat().includes("a"));
+  assert.ok(JSON.stringify(ana.effects[0].changes ?? ana.effects[0].system.changes).includes("system.skills.prc.roll.mode"));
+  await breakNow(ana, "stubborn"); await set(ana, { choice: "hunt" }); await assert.rejects(Camp.setChoice("a", "forage"), /won't budge/); await Camp.setChoice("a", "hunt"); assert.equal(getState().camp.choices.a, "hunt");
+  await breakNow(ana, "paranoid"); assert.ok(M.hasFlaw(ana, "paranoid")); rules({ temperSoft: true }); assert.ok(!M.hasFlaw(ana, "paranoid"), "suaves: sin efectos"); assert.equal(M.activeFlaw(ana, { rules: false }), "paranoid"); rules();
+  // La peor: arrastra a los demás, pero a nadie hasta el fondo.
+  await wipe(); await set(ana, { flaw: "jumpy", virtue: "steady", value: -5, edge: true }); await set(bru, { value: -4 }); dice.queue.push(1); await M.crack("a"); assert.equal(t(bru).value, -4); assert.equal(t(ciri).value, -1);
+  const day0 = t(ana).broken.until; assert.equal(day0, today + 1, "de noche o en el campamento, hasta después del día siguiente");
+  // Ceder, aguantarse y calmarlo.
+  await breakNow(ana, "jumpy"); await M.yieldFlaw("a"); assert.equal(t(ana).broken, null); assert.equal(ana.system.attributes.inspiration, true); assert.equal(ana.effects.length, 0);
+  await breakNow(ana, "jumpy"); ana.rollSavingThrow = async () => [{ total: 5 }]; const until = t(ana).broken.until; await M.holdFlaw("a"); assert.equal(t(ana).broken.until, until + 1); await assert.rejects(M.holdFlaw("a")); assert.ok(!V.temperActions(t(ana)).some(x => x[0] === "hold"));
+  await M.calmFlaw("a"); assert.equal(t(ana).calmed, 1); await set(ana, { edge: true, value: -5 }); dice.queue.push(15); await M.crack("a"); assert.equal(t(ana).broken, null, "calmado una vez: con 15 se sobrepone"); assert.equal(t(ana).value, 0);
+  await asPlayer(() => assert.rejects(M.crack("a", { force: true }), /about to break/)); await breakNow(bru, "absent"); await asPlayer(() => assert.rejects(M.calmFlaw("b"))); await wipe(); await set(ana, { virtue: "steady", flaw: "jumpy" }); dice.queue.push(20); await M.crack("a", { force: true }); assert.equal(t(ana).ready, true, "con 20, su virtud");
+}
+// 6. Pifia con la moral por los suelos: ahí mismo. Con desahogo, no.
+{
+  await wipe(); await set(ana, { flaw: "irritable", virtue: "steady", value: -3 }); dice.queue.push(7); await M.noteRoll("a", { nat: 1 }); assert.ok(t(ana).broken);
+  await set(bru, { value: -4, flaw: "jumpy" }); await M.noteRoll("b", { nat: 1 }); assert.equal(t(bru).broken, null, "no el mismo día");
+  await wipe(); await set(ana, { value: -3, easeUntil: 999 }); await M.noteRoll("a", { nat: 1 }); assert.equal(t(ana).broken, null);
+  await wipe(); await set(bru, { support: "c" }); for (const f of hooks.updateActor ?? []) f(ciri, { system: { attributes: { hp: { value: 0 } } } }); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(t(bru).today.notes, [{ key: "support", n: -2 }]);
+}
+// 7. La virtud: una vez, vuelta a 0 y cinco días sin otra. Se conserva aunque baje la moral.
+{
+  await wipe(); await set(ana, { virtue: "protector", flaw: "absent", value: 4, like: "clear" });
+  await dawn(day({ weather: { sky: "clear", temp: "humid", event: null } })); assert.ok(t(ana).ready); assert.match(clean(last()), /exp-temper-use/);
+  await dawn(day(), ["lost", "hardship", "noRest"]); assert.equal(t(ana).value, 2); assert.ok(t(ana).ready, "no la pierde");
+  await assert.rejects(M.useVirtue("a", { targetId: "b" })); bru.system.attributes.hp.value = 0; dialogs.answer = (o) => { clean(o.content); return o.buttons[0].callback(null, { form: { elements: { target: { value: "b" } } } }); };
+  await press("exp-temper-use", { actor: "a" }); assert.equal(bru.system.attributes.hp.value, 1); assert.equal(t(ana).value, 0); assert.ok(!t(ana).ready); await assert.rejects(M.useVirtue("a"));
+  await set(ana, { value: 4 }); await dawn(day({ weather: { sky: "clear", temp: "humid", event: null } }), ["omen"]); assert.equal(t(ana).value, 4, "cinco días sin pasar de +4");
+  const use = async (a, virtue, targetId) => { await set(a, { virtue, flaw: "jumpy", ready: true, value: 5 }); return M.useVirtue(a.id, { targetId }); };
+  await wipe(); await set(bru, { value: 4 }); await use(ana, "inspirer"); assert.equal(t(bru).value, 4); assert.equal(t(ciri).value, 1);
+  bru.system.attributes.hp.value = 4; await use(ana, "caring", "b"); assert.equal(bru.system.attributes.hp.value, 14); assert.equal(Saves.saveSpec("leeches", bru).auto, "pass"); assert.notEqual(Saves.saveSpec("heat", bru)?.auto, "pass", "solo contra enfermedades");
+  ana.system.attributes.exhaustion = 2; await use(ana, "tireless"); assert.equal(ana.system.attributes.exhaustion, 1); await Saves.addExhaustion(ana, 1, "heat"); assert.equal(ana.system.attributes.exhaustion, 1);
+  day(); await updateState({ phase: "night" }); await assert.rejects(use(ana, "tracker"), /traveling or at camp/);
+  await updateState({ phase: "camp", camp: { resolved: false } }); await use(ana, "tracker"); dice.queue.push(4, 3); const r = await Camp.rollActivity(ana, "hunt"); assert.ok(r.success && r.sure); assert.equal(r.food % 2, 0); assert.ok(r.food > 0);
+}
+// 8. Apretar los dientes: una vez al día entre todos, y solo si se puede pagar.
+{
+  await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: { a: "hunt" }, results: { a: { key: "hunt", actorId: "a", total: 5, dc: 15, nat: 4, success: false } }, march: {}, watches: [[], [], []] } });
+  ana.rollSkill = async () => [{ total: 25, dice: [{ faces: 20, total: 18 }] }]; await Camp.pushActivity("a"); const r = getState().camp.results.a; assert.ok(r.success && r.pushed && r.food > 0); assert.equal(t(ana).value, -2);
+  await assert.rejects(Camp.pushActivity("a")); assert.match(M.pushBlocked(bru), /already gritted/); setDay(++today); assert.equal(M.pushBlocked(bru), ""); assert.equal(M.pushBlocked(ana), ""); await set(ana, { value: -3 }); assert.match(M.pushBlocked(ana), /doesn't have the morale/);
+  await set(ana, { value: -1, easeUntil: 999 }); assert.ok(M.pushBlocked(ana), "con el desahogo no sale gratis");
+  assert.equal(M.activityDie(ana), null); await set(ana, { value: 3 }); assert.equal(M.activityDie(ana), "1d4"); await set(ana, { value: -4 }); assert.equal(M.activityDie(ana), "-1d4");
+}
+// 9. La velada.
+{
+  await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: {}, results: {}, watches: [[], [], []], vigil: null } }); await setReserve({ ...getReserve(), food: 5 });
+  await assert.rejects(W.chooseVigil("tales")); await assert.rejects(W.chooseVigil("fallen")); await assert.rejects(W.chooseVigil("music")); assert.match(clean(V.vigilHTML(getState(), { open: true })), /No one carries an instrument/);
+  await W.chooseVigil("dinner"); await W.runVigil(); assert.equal(getReserve().food, 0); assert.match(clean(last()), /second helpings/);
+  let r = await dawn(getState()); assert.ok(members.every(a => t(a).value === 1)); assert.equal(r.vigil, "dinner"); await updateState({ phase: "camp", camp: { resolved: false, vigil: null } }); await assert.rejects(W.chooseVigil("dinner"));
+  await W.chooseVigil("dice"); dice.queue.push(3, 19, 4, 5, 6); await W.runVigil(); r = await dawn(getState()); assert.equal(t(bru).value, 2, "hasta +2"); assert.equal(t(ana).value, 2);
+  await updateState({ camp: { resolved: false, vigil: null } }); await W.chooseVigil("plan"); await W.runVigil(); await dawn(getState()); await dawn(day({ nav: { success: true } })); assert.equal(t(ana).value, 3);
+  await dawn(day(), ["death"]); assert.equal(t(ana).value, 0); assert.ok(M.partyTemper().fallen); await updateState({ phase: "camp", camp: { resolved: false } }); await W.chooseVigil("fallen"); await W.runVigil(); await dawn(getState()); assert.ok(t(ana).value >= 2); assert.ok(!M.partyTemper().fallen);
+}
+// 10. El DJ y el resto: subir, bajar, dar la virtud, cambiar, reiniciar; y apagada, como siempre.
+{
+  await wipe(); await M.nudgeTemper(null, 1); assert.ok(members.every(a => t(a).value === 1)); await M.nudgeTemper("a", -1); assert.equal(t(ana).value, 0); await set(ana, { virtue: "steady", flaw: "jumpy" }); await M.grantVirtue("a"); assert.ok(t(ana).ready);
+  for (const a of V.temperActions(t(ana), { gm: true })) assert.ok(a[2]); clean(V.temperSection()); clean(V.sheetHTML("a"));
+  const { hudCardHTML } = await imp("hud"); const hud = clean(hudCardHTML()); assert.match(hud, /xh-temper is-jade is-calling/); user.isGM = false; const own = hudCardHTML(); user.isGM = true; assert.match(own, /data-temper-run="use"/); assert.match(own, /data-temper-run="quiz"/);
+  assert.ok(!own.includes(T["EXP.Temper.Flaw.jumpy.Name"]));
+  await breakNow(ana, "jumpy"); await M.resetTemper(); assert.equal(ana.effects.length, 0); assert.equal(t(ana).known, false); assert.equal(t(ana).broken, null);
+  await set(ana, { value: 5 }); rules({ temper: false }); assert.equal(Morale.moraleValue(), 0); assert.equal(M.activityDie(ana), null); assert.equal(await M.settleTemper(day()), null); assert.equal(V.vigilHTML(getState(), { open: true }), ""); assert.deepEqual(V.temperPending({ gm: false }), []); assert.equal(M.pushBlocked(ana) !== "", true);
+  rules(); assert.equal(t(ana).value, 5, "apagarla no borra nada");
+}
+assert.ok(partyActor);
+console.log("TEMPER_OK");

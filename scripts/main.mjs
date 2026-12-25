@@ -37,6 +37,9 @@ import { initGuideFavors } from "./guide-favors.mjs";
 import { initGuidePaths } from "./guide-paths.mjs";
 import { initGiants } from "./giants.mjs";
 import { initMorale } from "./morale.mjs";
+import { initTemper, temperOf } from "./temper.mjs";
+import { initVigil } from "./vigil.mjs";
+import { initTemperView, openQuiz, openTemperSheet } from "./apps/temper-view.mjs";
 import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./combat-weather.mjs";
 import { initAmbience } from "./ambience.mjs";
 import { initChronicle, tellChronicle } from "./chronicle.mjs";
@@ -98,6 +101,10 @@ const api = {
   /** Cuenta lo que ha pasado desde la última vez (tarjeta para todos y diario). */
   chronicle: tellChronicle,
   journey: getJourney,
+  /** Moral individual: lo guardado de un personaje, su ficha y su test. */
+  temper: temperOf,
+  openTemper: openTemperSheet,
+  openTemperQuiz: openQuiz,
   season: currentSeason,
   /** Pone o quita el clima de hoy en la escena abierta. */
   applyCombatWeather,
@@ -145,6 +152,9 @@ Hooks.once("init", () => {
   registerToolsSection();
   initTripMods();
   initMorale();
+  initTemper();
+  initVigil();
+  initTemperView();
   initGuides();
   initGuideFavors();
   initGuidePaths();

@@ -57,6 +57,8 @@ export function registerSettings() {
   reg("combatWeather", { name: "EXP.Settings.combatWeather.Name", hint: "EXP.Settings.combatWeather.Hint", config: true, type: Boolean, default: true });
   reg("ambience", { name: "EXP.Settings.ambience.Name", hint: "EXP.Settings.ambience.Hint", scope: "client", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });
   reg("ambienceVolume", { name: "EXP.Settings.ambienceVolume.Name", hint: "EXP.Settings.ambienceVolume.Hint", scope: "client", config: true, type: Number, range: { min: 0, max: 1, step: 0.05 }, default: 0.35, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });
+  reg("temperPace", { name: "EXP.Settings.temperPace.Name", hint: "EXP.Settings.temperPace.Hint", config: true, type: String,
+    choices: opts("temperPace", ["slow", "normal", "fast"]), default: "normal" });
   reg("journey", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   reg("dsnTheme", { name: "EXP.Settings.dsnTheme.Name", hint: "EXP.Settings.dsnTheme.Hint", config: true, type: Boolean, default: true });
   reg("replaceTracker", { name: "EXP.Settings.replaceTracker.Name", hint: "EXP.Settings.replaceTracker.Hint", config: true, type: Boolean, default: true });

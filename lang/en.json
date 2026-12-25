@@ -112,6 +112,13 @@
       "ambienceVolume": {
         "Name": "Ambient volume",
         "Hint": "Combined with Foundry's own Environment volume."
+      },
+      "temperPace": {
+        "Name": "Individual morale: pace",
+        "Hint": "How much the day's standout moments weigh on each character's morale. Slow means fewer virtues and fewer breaks; fast means more.",
+        "slow": "Slow",
+        "normal": "Normal",
+        "fast": "Fast"
       }
     },
     "Zone": {
@@ -1976,7 +1983,9 @@
         "diseaseSerpentMolt": "Disease: serpent molt (yuan-ti)",
         "diseaseOrchidFever": "Disease: orchid fever (plants)",
         "diseaseTyrantBlood": "Disease: tyrant's blood (dinosaurs)",
-        "preserveFood": "Drying food: with the drying kit, salt and a fire, fresh food keeps"
+        "preserveFood": "Drying food: with the drying kit, salt and a fire, fresh food keeps",
+        "temper": "Individual morale: test, virtue, flaw and evenings by the fire (off, the party's shared morale stays)",
+        "temperSoft": "Soft flaws: roleplay only, with no effect on the rules"
       },
       "Mg": {
         "dc": "+ to travel DCs",
@@ -2644,6 +2653,12 @@
         "label": "Calendaria: advance time on rest",
         "warn": "“Advance time on rest” is enabled in Calendaria. Dawn is already protected with advanceTime: false, but a manual long rest from a character sheet will advance the clock without incrementing the expedition day.",
         "ok": "Disabled: manual rests will not desync the clock from the expedition."
+      },
+      "temper": {
+        "label": "Individual morale",
+        "ok": "{n}/{total} characters have taken the test.",
+        "info": "{n}/{total} characters have taken the test. Send it from the Expedition tab.",
+        "warn": "The flaw effect is out of sync for: {names}. Use Fix."
       }
     },
     "Route": {
@@ -4711,6 +4726,476 @@
       "Unid": "Unidentified herb",
       "NeedsAA": "Herbalism lives in Armería y Botica Ampliadas: enable that module to use it.",
       "Adopted": "{n} items from the old herbalism moved to Armería y Botica's, with their quantity and doses."
+    },
+    "Temper": {
+      "Title": "Everyone's morale",
+      "Sheet": "Morale",
+      "ValueLabel": "Morale {n}",
+      "ValueTip": "Morale {n} ({state})",
+      "Move": "{name} {before} → {now}",
+      "DawnLine": "Morale: {moves}.",
+      "LastDay": "Yesterday: {why}.",
+      "HudTip": "The party's average. Click to open each character's morale.",
+      "CalmIf": "Calms down if",
+      "Tempt": "Temptation",
+      "Until": "Until next dawn",
+      "Soft": "No effect on the rules: for roleplay only.",
+      "Pushed": "Gritted their teeth and rolled again (−2 morale)",
+      "PushLog": "{name} grits their teeth: −2 morale.",
+      "PushFlavor": "{name} grits their teeth: {kind} (DC {dc})",
+      "HoldFlavor": "Resist the temptation (Wisdom DC {dc})",
+      "YieldWhy": "Gave in to temptation.",
+      "Empty": "There are no characters in the expedition.",
+      "PlanGoing": "There's a plan for today: if you make progress without getting lost, everyone gains 1. If you get lost, everyone loses 1.",
+      "ResetAsk": "This erases every character's test, morale and anything pending. It can't be undone.",
+      "LowAsk": "{name} breaks right now, with a single roll.",
+      "State": {
+        "broken": "Flaw showing",
+        "edge": "About to break",
+        "ready": "Virtue ready",
+        "high": "In high spirits",
+        "low": "At their limit",
+        "good": "Good",
+        "calm": "Calm",
+        "uneasy": "Uneasy"
+      },
+      "Note": {
+        "high": "+1d4 to their expedition activities.",
+        "low": "−1d4 to their expedition activities. A natural 1 breaks them on the spot.",
+        "calm": "No change to rolls.",
+        "section": "From −5 to +5. It moves at dawn, based on what happened that expedition day."
+      },
+      "Why": {
+        "well": "the day went well",
+        "badly": "the day went badly",
+        "vigil": "the evening by the fire",
+        "nat20": "a natural 20",
+        "nat1": "a natural 1",
+        "support": "the one they lean on fell",
+        "gloom": "a companion's gloom",
+        "push": "gritted their teeth",
+        "planOk": "the plan worked out",
+        "planLost": "got lost with a plan made",
+        "fallen": "remembered the fallen",
+        "gm": "the DM",
+        "calmed": "someone calmed them"
+      },
+      "Btn": {
+        "Yield": "Give in",
+        "Hold": "Hold it in (Wisdom DC {dc})",
+        "Calm": "A companion calmed them",
+        "Crack": "Break now",
+        "Use": "Use virtue",
+        "Quiz": "Take the test",
+        "OpenQuiz": "Take the test here",
+        "SendQuiz": "Send them the test",
+        "SendAll": "Send the test ({n})",
+        "TemptGM": "Tempt them",
+        "High": "High morale",
+        "Low": "Low morale",
+        "Edit": "Change",
+        "AllUp": "Everyone +1",
+        "AllDown": "Everyone −1",
+        "Reset": "Reset morale…",
+        "Push": "Grit your teeth"
+      },
+      "Tip": {
+        "Yield": "What the temptation says happens. They gain inspiration, if they had none, and it passes.",
+        "Hold": "On a success it passes. On a failure it lasts one more day. One try only.",
+        "Calm": "A companion did what calms them, or the one they lean on talked to them for a while. Next time it will be easier to pull through.",
+        "Crack": "Choose this moment: roll two dice and keep the best. Otherwise, one die at dawn.",
+        "Push": "Roll again for 2 morale. Once per day for the whole party.",
+        "TemptGM": "Posts their card again, with the temptation.",
+        "High": "Gives them their virtue now.",
+        "Low": "They break now, with one roll.",
+        "Up": "Up 1",
+        "Down": "Down 1",
+        "SendQuiz": "It opens on their player's screen. If they're away, on yours."
+      },
+      "Err": {
+        "NotBroken": "They have no flaw showing.",
+        "Tried": "They already tried to hold it in.",
+        "NotReady": "Their virtue isn't ready yet.",
+        "Phase": "Only while traveling or at camp.",
+        "fallen": "No one in the party is at 0 HP.",
+        "ally": "There's no one to help.",
+        "Pick": "Something is still unchosen.",
+        "Off": "Individual morale is turned off.",
+        "Pushed": "Someone in the party already gritted their teeth today.",
+        "CantPay": "{name} doesn't have the morale to pay for it.",
+        "Done": "That test is already done. The DM can change it.",
+        "NotEdge": "They aren't about to break.",
+        "Stuck": "{name} won't budge: today it's “{what}” again.",
+        "NoWatch": "{name} is absent and can't stand watch."
+      },
+      "Crack": {
+        "Chosen": "{name} stops holding back. Rolls {n}.",
+        "Alone": "{name} can't take any more. Rolls {n}.",
+        "Fumble": "A natural 1, with morale at rock bottom. {name} rolls {n}.",
+        "VirtueTitle": "{name} doesn't break",
+        "Virtue": "They come out of it stronger than before: their virtue is ready.",
+        "SteadyTitle": "{name} pulls through",
+        "Steady": "Their morale goes back to 0.",
+        "Worst": "Every companion loses 1 morale.",
+        "Log": {
+          "virtue": "{name} doesn't break, and their virtue is ready ({n}).",
+          "steady": "{name} pulls through ({n}).",
+          "flaw": "{name} breaks ({n}).",
+          "worst": "{name} breaks and drags the others down ({n})."
+        }
+      },
+      "Edge": {
+        "Title": "{name} is about to break",
+        "Body": "They can choose the scene themselves and roll two dice. Otherwise, at dawn they break on their own, with one."
+      },
+      "Ready": {
+        "Title": "{name}: {virtue} ready",
+        "NoTest": "{name} hit their highest point",
+        "TakeTest": "You need to take the test to have a virtue.",
+        "Keep": "One use, whenever they want. They don't lose it if morale drops."
+      },
+      "End": {
+        "Title": "It passes for {name}",
+        "yield": "{name} gives in. It has consequences, but it's off their chest.",
+        "hold": "{name} rolls {total} and keeps it together.",
+        "calm": "A companion calms them down. Next time they pull through on {need} or higher.",
+        "Ease": "Their morale goes back to 0 and can't drop below −2 for two days.",
+        "HoldFail": "{name} bottles it up",
+        "HoldFailBody": "Rolls {total}. The flaw lasts one more day.",
+        "Log": "{name}'s flaw passes."
+      },
+      "Use": {
+        "Who": "Who?",
+        "Reset": "One use. Their morale goes back to 0 and can't go above +4 for five days."
+      },
+      "Edit": {
+        "Title": "{name}'s morale",
+        "Lead": "Change what came out of the test, or set it by hand.",
+        "Revealed": "The player already knows their flaw"
+      },
+      "Like": {
+        "Label": "Lifts them",
+        "fresh": "Eating what we caught that same day",
+        "tales": "The stories at night",
+        "cache": "Finding what someone else hid",
+        "dry": "Sleeping dry, when we can",
+        "clear": "Clear mornings",
+        "newPlace": "Getting somewhere that isn't on the map"
+      },
+      "Hate": {
+        "Label": "Can't stand",
+        "wet": "Spending the night in wet clothes",
+        "lost": "Going in circles with no idea where we are",
+        "rations": "Rationing food and water",
+        "heat": "The midday heat",
+        "rush": "Being rushed",
+        "wake": "Being woken in the middle of the night"
+      },
+      "Support": {
+        "Label": "Leans on"
+      },
+      "How": {
+        "Title": "How it works",
+        "L1": "Succeeding or failing at expedition activities and saves moves it by 1 a day, between −2 and +2. What stands out (a natural 20, a natural 1, hunger, reaching a place) goes further.",
+        "L2": "At +5 your virtue is ready. At +3 or more, +1d4 to activities; at −3 or less, −1d4.",
+        "L3": "At −5 you're about to break. On 2 to 15 your flaw shows; on 16 or higher you pull through; on 20 you get your virtue.",
+        "L4": "The flaw lasts until next dawn, or less if you give in to the temptation, hold it in, or someone calms you down.",
+        "L5": "“Grit your teeth” rolls a failed expedition roll again for 2 morale, once per day for the whole party.",
+        "L6": "The person you lean on calms you just by talking to you for a while. If they drop to 0 HP, you lose 2 morale."
+      },
+      "Vigil": {
+        "Title": "The evening",
+        "Note": "One each night, by the fire. Everyone gains 1 morale, up to +2. The same one doesn't work two nights in a row.",
+        "Same": "That was last night's.",
+        "NeedTales": "Someone has to choose “Tell tales”.",
+        "NeedMusic": "No one carries an instrument.",
+        "NeedFood": "You need {n} lb of food in the reserve.",
+        "NeedFallen": "Only after losing a companion.",
+        "TalesFail": "The story went nowhere, and they turn in.",
+        "NoFood": "In the end there was no food left for it.",
+        "DiceWon": "{names} wins and gains 1 more. ({rolls})",
+        "tales": {
+          "Name": "Stories by the fire",
+          "Hint": "Performance DC 12 from whoever tells them.",
+          "Told": "Someone starts a story and nobody goes to sleep until it's over."
+        },
+        "music": {
+          "Name": "Music",
+          "Hint": "With an instrument.",
+          "Told": "Someone plays a tune they all know, and two or three join in singing, rather badly."
+        },
+        "dinner": {
+          "Name": "Shared supper",
+          "Hint": "1 lb more food per person.",
+          "Told": "Tonight there are second helpings."
+        },
+        "dice": {
+          "Name": "Dice",
+          "Hint": "Everyone rolls 1d20. The winner gains 1 more.",
+          "Told": "They bet their watches, their boots and a favor no one will ever call in."
+        },
+        "plan": {
+          "Name": "Tomorrow's plan",
+          "Hint": "If you make progress tomorrow without getting lost, everyone gains 1 more. If you get lost, everyone loses 1.",
+          "Told": "They spread the map on the ground and decide how far to get tomorrow."
+        },
+        "fallen": {
+          "Name": "Remember the fallen",
+          "Hint": "After a death. Everyone recovers 2.",
+          "Told": "Each of them tells a story about the one who's gone."
+        }
+      },
+      "Virtue": {
+        "Label": "Virtue",
+        "Log": "{name} uses their virtue: {virtue}.",
+        "protector": {
+          "Name": "Shield",
+          "Effect": "Right after an ally you can see drops to 0 HP, they go back up to 1 HP and you move next to them. It doesn't use your reaction.",
+          "Say": "Behind me. Now.",
+          "Seen": "They sat on the side the noises were coming from. I don't know if they noticed."
+        },
+        "inspirer": {
+          "Name": "Voice of command",
+          "Effect": "Each ally who can hear you adds 1d6 to one roll that day and recovers 1 morale, up to +4.",
+          "Say": "Up. A little longer and we stop.",
+          "Seen": "As tired as we are, and they left me wanting to set out right away."
+        },
+        "steady": {
+          "Name": "Cool head",
+          "Effect": "After you see the die, replace the d20 of one of your rolls with a 15.",
+          "Say": "Wait… Now.",
+          "Seen": "I asked them everything for four hours and they didn't raise their voice once."
+        },
+        "tireless": {
+          "Name": "Tireless",
+          "Effect": "You lose one level of exhaustion and can't gain any from the journey until next dawn.",
+          "Say": "I'm going on. Who's coming?",
+          "Seen": "They were supposed to wake the next watch and didn't. They stayed up till dawn."
+        },
+        "tracker": {
+          "Name": "Child of the jungle",
+          "Effect": "Your next travel or camp activity today succeeds without a roll. If it gives food, water or herbs, it gives double.",
+          "Say": "People came this way. Come on.",
+          "Seen": "They heard the monkeys before I did, and knew what had scared them."
+        },
+        "daring": {
+          "Name": "Outburst",
+          "Effect": "You take one more action on your turn, which can't be casting a spell.",
+          "Say": "I'm on it!",
+          "Seen": "A branch snapped and they were already on their feet."
+        },
+        "resourceful": {
+          "Name": "Ace up the sleeve",
+          "Effect": "You regain one spent short-rest feature, or one spell slot: 1st level, 2nd level from character level 5, or 3rd level from character level 9.",
+          "Say": "Hold on, I've got something left.",
+          "Seen": "While we talked they fixed the buckle on my pack with a fishhook."
+        },
+        "caring": {
+          "Name": "Steady hands",
+          "Effect": "As an action, an ally you touch regains half their maximum HP and succeeds on their next save against a disease.",
+          "Say": "Let me see. Does it hurt here?",
+          "Seen": "They changed my bandage without me asking."
+        }
+      },
+      "Flaw": {
+        "Label": "Flaw",
+        "Hidden": "You'll find out the first time your character breaks. Until then only the DM can see it.",
+        "StillSecret": "The player doesn't know it yet",
+        "paranoid": {
+          "Name": "Paranoid",
+          "Effect": "Doesn't accept the Help action or dice from their companions.",
+          "Tempt": "Someone offers them help. Giving in means turning it down in front of everyone.",
+          "Calm": "Someone stands watch with them.",
+          "Say": "What were you talking about?",
+          "Seen": "They counted the packs twice. They think I didn't see."
+        },
+        "hoarder": {
+          "Name": "Hoarder",
+          "Effect": "Eats and drinks double.",
+          "Tempt": "Something valuable or edible is within reach. Giving in means keeping it and saying nothing.",
+          "Calm": "They share something of their own.",
+          "Say": "That's mine.",
+          "Seen": "They ate something on the sly. I didn't say anything."
+        },
+        "reckless": {
+          "Name": "Reckless",
+          "Effect": "In the first round of each combat, attacks against them have advantage.",
+          "Tempt": "There's a door, a noise or a jump. Giving in means going first, without waiting.",
+          "Calm": "They let someone else go ahead.",
+          "Say": "You stay here. I'm going in.",
+          "Seen": "They wanted to go see what the noise was, with no light and without telling anyone."
+        },
+        "defeatist": {
+          "Name": "Defeatist",
+          "Effect": "If they fail an expedition roll that day, one companion loses 1 morale.",
+          "Tempt": "The plan has a flaw. Giving in means saying out loud that it won't work.",
+          "Calm": "They succeed on a roll of DC 15 or higher.",
+          "Say": "We're not going to make it.",
+          "Seen": "They asked me who to tell if I die."
+        },
+        "absent": {
+          "Name": "Absent",
+          "Effect": "Disadvantage on Perception, and can't stand watch.",
+          "Tempt": "Something important starts. Giving in means noticing late: they act last in the first round.",
+          "Calm": "Someone tells them stories by the fire.",
+          "Say": "What? I didn't hear you.",
+          "Seen": "I did have to repeat almost everything."
+        },
+        "irritable": {
+          "Name": "Irritable",
+          "Effect": "Disadvantage on Charisma checks, except Intimidation.",
+          "Tempt": "Someone contradicts them. Giving in means snapping at the wrong person.",
+          "Calm": "They apologize to someone.",
+          "Say": "You too? Leave me alone.",
+          "Seen": "In the end I stopped asking. You could see it in their jaw."
+        },
+        "stubborn": {
+          "Name": "Stubborn",
+          "Effect": "At camp they repeat yesterday's activity: they can't change it.",
+          "Tempt": "The party wants to change the plan. Giving in means sticking to theirs.",
+          "Calm": "They admit in front of everyone that they were wrong.",
+          "Say": "It's this way. I already said so.",
+          "Seen": "I told them three times the fire was badly laid. It's still like that."
+        },
+        "jumpy": {
+          "Name": "Jumpy",
+          "Effect": "Disadvantage on initiative and on saves against being frightened.",
+          "Tempt": "Something moves in the undergrowth. Giving in means getting as far away as they can on their first move.",
+          "Calm": "They spend the night with someone on each side.",
+          "Say": "Put that out, they'll see us.",
+          "Seen": "They didn't let go of their knife the whole watch."
+        }
+      },
+      "Quiz": {
+        "Title": "A talk on watch",
+        "Intro": "{name} is on watch with someone from the party. It's four hours until dawn and, to stay awake, they get talking. Pick whatever is closest to what they'd say.",
+        "Back": "Back to the previous one",
+        "Redo": "Change the last answer",
+        "Nobody": "I have no one",
+        "EndTitle": "Dawn breaks and the watch is over",
+        "EndLead": "What the one who stayed up with you thinks:",
+        "Because": "Because you said: {said}",
+        "And": "and",
+        "Other": "Not my character, show another",
+        "Save": "Save",
+        "Saved": "Saved: {name}'s morale.",
+        "Missing": "Hasn't taken the test yet.",
+        "Sent": "Test sent to {n}.",
+        "Away": "No player connected: {names}.",
+        "DoneTitle": "{name}'s test",
+        "job": {
+          "Q": "So what do you do in this party? When there's no fighting, I mean.",
+          "A": {
+            "protector": "I bring up the rear, so nobody gets left behind.",
+            "steady": "I'm the one they ask when they can't agree.",
+            "tracker": "I find the way, the water and somewhere to sleep.",
+            "resourceful": "I fix what breaks. Something breaks every day."
+          }
+        },
+        "left": {
+          "Q": "Why did you leave the last group you traveled with?",
+          "A": {
+            "paranoid": "Money went missing twice and nobody could tell me why.",
+            "reckless": "They said I'd get them killed one day. I think they were exaggerating.",
+            "absent": "Nothing happened. We went our separate ways and it took me a while to notice.",
+            "stubborn": "They wanted to take the coast. I didn't."
+          }
+        },
+        "proud": {
+          "Q": "Tell me about something you did well. Really well.",
+          "Beat": "Throws another stick on the fire.",
+          "A": {
+            "inspirer": "I once talked twenty people into crossing a swamp at night. All twenty-one of us made it.",
+            "tireless": "I carried a wounded man to the village. A whole day and part of the next.",
+            "daring": "A thief got into our camp. By the time the others woke up, I had him on the ground.",
+            "caring": "A little girl with a fever, on a ship. I sat with her for five nights. She still writes to me."
+          }
+        },
+        "worst": {
+          "Q": "What's the worst part of traveling with you?",
+          "A": {
+            "hoarder": "I don't lend my things. I've lost too many already.",
+            "defeatist": "I point out everything that could go wrong. It gets tiring, I know.",
+            "irritable": "I snap over any little thing. It passes after a while.",
+            "jumpy": "I wake people up over every noise."
+          }
+        },
+        "beast": {
+          "Q": "Last time something came at us out of the river, what was the first thing you did?",
+          "A": {
+            "protector": "Pulled whoever was closest out of the water.",
+            "inspirer": "Called them by name and told each one what to do. Otherwise they just stand there.",
+            "tracker": "Checked if there were more coming.",
+            "daring": "Hit it. What else was I going to do?"
+          }
+        },
+        "quiet": {
+          "Q": "You haven't said much for a couple of days. Something wrong?",
+          "Beat": "A while goes by without a word.",
+          "A": {
+            "paranoid": "Last night they were whispering and stopped when I got there. You tell me.",
+            "hoarder": "I counted the rations and three are missing. From now on I'm keeping mine.",
+            "absent": "A couple of days? I thought we'd left yesterday.",
+            "irritable": "What's wrong is you've been asking questions all night."
+          }
+        },
+        "fever": {
+          "Q": "If I wake up tomorrow with a fever and can't walk, what do you all do with me?",
+          "A": {
+            "steady": "We stop for a day and see how you're doing. One day isn't the end of the world.",
+            "tireless": "I'll carry you. You're not that heavy.",
+            "resourceful": "Give me the tarp and a couple of poles and I'll rig something to drag you on.",
+            "caring": "I'm staying with you. The rest can go on if they want."
+          }
+        },
+        "wrong": {
+          "Q": "If this ends badly, why do you think it'll be?",
+          "Beat": "Looks at the trees before asking.",
+          "A": {
+            "reckless": "Because we're going so slowly.",
+            "defeatist": "Take your pick. Look at the state of us.",
+            "stubborn": "Because someone's going to want to change the plan halfway there.",
+            "jumpy": "Because of whatever's already following us. You really haven't heard it?"
+          }
+        },
+        "call": {
+          "Q": "When things get ugly, what do I call you for?",
+          "A": {
+            "protector": "To hold the door while the rest get out.",
+            "inspirer": "To talk to people when nobody wants to go on.",
+            "steady": "For anything that needs a steady hand.",
+            "tireless": "For the watch nobody wants.",
+            "tracker": "To get us out of here when the map's no good anymore.",
+            "daring": "To go in first.",
+            "resourceful": "When the usual things haven't worked.",
+            "caring": "For the wounded."
+          }
+        },
+        "tell": {
+          "Q": "And if you're the one who's in a bad way, how will I know?",
+          "A": {
+            "paranoid": "I won't turn my back on you.",
+            "hoarder": "I'll be eating on my own.",
+            "reckless": "I won't wait for anyone.",
+            "defeatist": "I'll start talking about going back.",
+            "absent": "You'll have to repeat things to me.",
+            "irritable": "You'll hear me. You and the whole camp.",
+            "stubborn": "I'll tell you I'm fine and keep walking.",
+            "jumpy": "I'll be sleeping with my boots on."
+          }
+        },
+        "likes": {
+          "Q": "Come on, there must be something you like about being out here.",
+          "Beat": "The sky is starting to show."
+        },
+        "hates": {
+          "Q": "And what's the hardest part?"
+        },
+        "who": {
+          "Q": "Last one and I'll leave you alone. If one day you can't go on, who would you tell?"
+        }
+      },
+      "Quote": "“{t}”"
     }
   }
 }

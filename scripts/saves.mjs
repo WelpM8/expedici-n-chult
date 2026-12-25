@@ -8,7 +8,8 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
-import { AA, inspirationCount, managedMessage, spendInspiration } from "./compat.mjs";
+import { AA, inspirationCount, managedMessage, naturalD20, spendInspiration } from "./compat.mjs";
+import { noteRoll, payPush, pushBlocked, temperOn, tirelessToday, travellers } from "./temper.mjs";
 import { mealToday } from "./meals.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
@@ -61,7 +62,14 @@ export const saveContext = () => ({ pace: getState().plan.pace, rules: getRules(
  * Cómo es una salvación para un actor, o null si no la necesita.
  * @returns {{kind: string, ability: "con", dc: number, advantage: boolean, disadvantage: boolean, auto: "pass"|"fail"|null, check: boolean}|null}
  */
-export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), meatgrinder = false } = {}) {
+export function saveSpec(kind, actor, ctx = {}) {
+  const spec = plainSpec(kind, actor, ctx);
+  return spec && !spec.auto && sureSaveFor(actor, kind) ? { ...spec, auto: "pass" } : spec;
+}
+/** «Manos firmes»: la próxima salvación contra una enfermedad, superada. */
+const sureSaveFor = (actor, kind) => !!actor?.getFlag?.(MODULE_ID, "sureSave") && (kind in DISEASE_KINDS || kind.endsWith("Cure"));
+
+function plainSpec(kind, actor, { pace = "normal", rules = getRules(), meatgrinder = false } = {}) {
   if (!actor) return null;
   const S = rules.saves, mg = meatgrinder ? rules.meatgrinder.saves : 0;
   const p = needsProfile(actor);
@@ -147,6 +155,8 @@ export function saveSpec(kind, actor, { pace = "normal", rules = getRules(), mea
 export async function addExhaustion(actor, n = 1, source = "") {
   if (!actor || !isAuthority()) return null;
   const cur = Number(actor.system?.attributes?.exhaustion) || 0;
+  // «Incansable» (moral individual): hoy no gana cansancio.
+  if (n > 0 && tirelessToday(actor)) return cur;
   const next = Math.min(6, Math.max(0, cur + n));
   if (next === cur) return cur;
   await actor.update({ "system.attributes.exhaustion": next });
@@ -212,6 +222,8 @@ function breakdown(x) {
   return `<small class="exp-save-breakdown">${parts.join(" ")}${x.rerolls ? ` · <i class="fa-solid fa-star" inert></i> ${esc(loc("Save.Rerolled"))}` : ""}</small>`;
 }
 
+const canPushRow = (x) => temperOn() && x.rolled && !x.done && !x.auto && !x.success && !x.pushed && x.nat !== 1 && travellers().some(a => a.id === x.actorId);
+
 function rowStatus(x, i, actor) {
   if (x.done) {
     const outcome = x.outcome ?? saveOutcome(x, actor);
@@ -221,7 +233,8 @@ function rowStatus(x, i, actor) {
     const outcome = saveOutcome(x, actor);
     const tools = x.auto ? "" : `<span class="exp-save-tools">`
       + `<button type="button" class="exp-btn exp-mini" data-action="exp-save-add" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save-add"))}"><i class="fa-solid fa-plus"></i> ${esc(loc("Save.Add"))}</button>`
-      + `<button type="button" class="exp-btn exp-mini" data-action="exp-save-reroll" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save-reroll"))}"><i class="fa-solid fa-star"></i> ${esc(loc("Save.Reroll"))}</button></span>`;
+      + `<button type="button" class="exp-btn exp-mini" data-action="exp-save-reroll" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Tip.card.exp-save-reroll"))}"><i class="fa-solid fa-star"></i> ${esc(loc("Save.Reroll"))}</button>`
+      + (canPushRow(x) ? `<button type="button" class="exp-btn exp-mini" data-action="exp-save-push" ${ownerOnly(x, i)} data-tooltip="${esc(loc("Temper.Tip.Push"))}"><i class="fa-solid fa-hand-fist"></i> ${esc(loc("Temper.Btn.Push"))}</button>` : "") + `</span>`;
     return `<span class="exp-result ${x.success ? "exp-good" : "exp-bad"} is-pending"><i class="fa-solid ${x.success ? "fa-check" : "fa-xmark"}"></i> ${x.total ?? "—"}`
       + `${outcome ? ` · ${esc(outcome)}` : ""} <em>${esc(loc("Save.AwaitResolve"))}</em></span>${breakdown(x)}${tools}`;
   }
@@ -331,7 +344,7 @@ async function rollWith(actor, spec, { configure, mode = null, flavor, noPrompt 
   const roll = Array.isArray(rolls) ? rolls[0] : rolls;
   if (!roll || roll.total == null) return null; // cuadro cancelado
   const am = Number(roll.options?.advantageMode);
-  return { total: Number(roll.total), mode: Number.isFinite(am) ? am : 0 };
+  return { total: Number(roll.total), mode: Number.isFinite(am) ? am : 0, nat: naturalD20(roll) };
 }
 
 /**
@@ -363,7 +376,7 @@ export async function rollSave(actorId, kind, { messageId = null, index = null, 
       }
     }
   }
-  const result = { actorId, kind, total: res.total, mode: res.mode, auto: spec.auto ?? null, messageId, index };
+  const result = { actorId, kind, total: res.total, mode: res.mode, nat: res.nat ?? null, auto: spec.auto ?? null, messageId, index };
   if (messageId == null) {
     // Sin tarjeta (tiradas sueltas): se aplica en el momento, como siempre.
     return asGM("saveResult", { ...result, success: spec.auto ? spec.auto === "pass" : res.total >= spec.dc });
@@ -391,7 +404,19 @@ export async function rerollSave(messageId, index) {
   const spec = saveSpec(x.kind, actor, saveContext());
   const res = await rollWith(actor, spec, { configure: false, mode: x.mode ?? null, noPrompt: true, flavor: loc("Save.RerollFlavor", { name: actor.name, kind: loc(`Save.${x.kind}`), dc: x.dc ?? spec.dc }) });
   if (!res) return null;
-  return asGM("saveRerolled", { messageId, index, total: res.total });
+  return asGM("saveRerolled", { messageId, index, total: res.total, nat: res.nat });
+}
+
+/** Apretar los dientes (moral individual): paga 2 de moral y repite una salvación fallada (sin pifia). */
+export async function pushSave(messageId, index) {
+  const { x, actor } = rowFor(messageId, index);
+  if (!canPushRow(x)) throw new Error(loc("Save.AlreadyResolved"));
+  const no = pushBlocked(actor);
+  if (no) throw new Error(no);
+  await payPush(actor.id);
+  const spec = saveSpec(x.kind, actor, saveContext());
+  const res = await rollWith(actor, spec, { configure: false, mode: x.mode ?? null, noPrompt: true, flavor: loc("Temper.PushFlavor", { name: actor.name, kind: loc(`Save.${x.kind}`), dc: x.dc ?? spec.dc }) });
+  return res ? asGM("saveRerolled", { messageId, index, total: res.total, nat: res.nat, pushed: true }) : null;
 }
 
 /** DM: tira de golpe (sin cuadro) las salvaciones de la tarjeta que nadie ha tirado. */
@@ -442,7 +467,7 @@ const onSaveRolled = (p, from) => editRow(p, from, (x) => {
   if (x.rolled) return false;
   x.rolled = true;
   if (p.auto) { x.auto = true; x.success = p.auto === "pass"; return true; }
-  x.base = Number(p.total); x.mode = Number(p.mode) || 0;
+  x.base = Number(p.total); x.mode = Number(p.mode) || 0; x.nat = p.nat ?? null;
   return true;
 });
 const onSaveAdjust = (p, from) => editRow(p, from, (x) => {
@@ -452,7 +477,7 @@ const onSaveAdjust = (p, from) => editRow(p, from, (x) => {
 });
 const onSaveRerolled = (p, from) => editRow(p, from, (x) => {
   if (!x.rolled || x.auto) return false;
-  x.base = Number(p.total); x.rerolls = (x.rerolls ?? 0) + 1;
+  x.base = Number(p.total); x.nat = p.nat ?? null; x.rerolls = (x.rerolls ?? 0) + 1; if (p.pushed) x.pushed = true;
   return true;
 });
 
@@ -464,7 +489,10 @@ async function applyEffects(actor, kind, success, total, row = null) {
     for (const id of row?.group ?? [actor.id]) { const a = game.actors.get(id); if (a) await addExhaustion(a, 1, kind); }
   }
   if (!success && DISEASE_KINDS[kind]) Hooks.callAll(`${MODULE_ID}.disease`, actor, DISEASE_KINDS[kind]);
+  // «Manos firmes» (moral individual) solo vale para la siguiente salvación contra una enfermedad.
+  if (sureSaveFor(actor, kind)) await actor.unsetFlag?.(MODULE_ID, "sureSave");
   Hooks.callAll(`${MODULE_ID}.saveResolved`, actor, kind, success, { total, dc: row?.dc ?? saveSpec(kind, actor, saveContext())?.dc ?? null });
+  if (!row?.auto) await noteRoll(actor.id, { nat: row?.nat ?? null, success });
 }
 
 /** DM: resuelve las salvaciones tiradas de la tarjeta (una sola vez cada una). Devuelve cuántas. */
@@ -560,6 +588,7 @@ export function initSaves() {
         const answer = x ? await askRollAdd(loc(`Save.${x.kind}`)) : null;
         if (answer && typeof answer === "object") await addToSave(message.id, index, answer);
       } else if (action === "exp-save-reroll") await rerollSave(message.id, index);
+      else if (action === "exp-save-push") await pushSave(message.id, index);
       else if (action === "exp-save-pending" && game.user.isGM) await rollPending(message);
       else if (action === "exp-save-resolve" && game.user.isGM) await resolveSaves(message);
     } catch (err) { ui.notifications?.warn?.(err.message); }

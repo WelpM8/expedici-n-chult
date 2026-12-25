@@ -112,6 +112,13 @@
       "ambienceVolume": {
         "Name": "Volumen del ambiente",
         "Hint": "Se suma al volumen «Ambiente» de Foundry."
+      },
+      "temperPace": {
+        "Name": "Moral individual: ritmo",
+        "Hint": "Cuánto pesa en la moral de cada personaje lo que destaca del día. En lento hay menos virtudes y menos quiebres; en rápido, más.",
+        "slow": "Lento",
+        "normal": "Normal",
+        "fast": "Rápido"
       }
     },
     "Zone": {
@@ -1976,7 +1983,9 @@
         "diseaseSerpentMolt": "Enfermedad: muda de la serpiente (yuan-ti)",
         "diseaseOrchidFever": "Enfermedad: fiebre de la orquídea (plantas)",
         "diseaseTyrantBlood": "Enfermedad: sangre de tirano (dinosaurios)",
-        "preserveFood": "Secar comida: con el equipo de secado, sal y fuego, lo fresco se conserva"
+        "preserveFood": "Secar comida: con el equipo de secado, sal y fuego, lo fresco se conserva",
+        "temper": "Moral de cada personaje: test, virtud, falencia y veladas (apagada, queda el ánimo del grupo)",
+        "temperSoft": "Falencias suaves: solo para interpretar, sin efectos en las reglas"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",
@@ -2644,6 +2653,12 @@
         "label": "Calendaria: avanzar tiempo al descansar",
         "warn": "«Advance time on rest» está activo en Calendaria. Amanecer ya está protegido con advanceTime: false, pero un descanso largo manual desde la hoja adelantará el reloj sin sumar el día de expedición.",
         "ok": "Desactivado: los descansos manuales no desincronizan el reloj con la expedición."
+      },
+      "temper": {
+        "label": "Moral de cada uno",
+        "ok": "{n}/{total} personajes con su test hecho.",
+        "info": "{n}/{total} personajes con su test hecho. Mándalo desde la pestaña Expedición.",
+        "warn": "El efecto de la falencia no cuadra en: {names}. Usa Arreglar."
       }
     },
     "Route": {
@@ -4711,6 +4726,476 @@
       "Unid": "Hierba sin identificar",
       "NeedsAA": "El Herbolario está en Armería y Botica Ampliadas: activa ese módulo para usarlo.",
       "Adopted": "{n} objetos del herbolario antiguo pasados al de Armería y Botica, con su cantidad y sus dosis."
+    },
+    "Temper": {
+      "Title": "Moral de cada uno",
+      "Sheet": "Moral",
+      "ValueLabel": "Moral {n}",
+      "ValueTip": "Moral {n} ({state})",
+      "Move": "{name} {before} → {now}",
+      "DawnLine": "Moral: {moves}.",
+      "LastDay": "Ayer: {why}.",
+      "HudTip": "La media del grupo. Un clic abre la moral de cada uno.",
+      "CalmIf": "Se calma si",
+      "Tempt": "Tentación",
+      "Until": "Hasta el próximo amanecer",
+      "Soft": "Sin efecto en las reglas: solo para interpretarla.",
+      "Pushed": "Apretó los dientes y repitió (−2 de moral)",
+      "PushLog": "{name} aprieta los dientes: −2 de moral.",
+      "PushFlavor": "{name} aprieta los dientes: {kind} (CD {dc})",
+      "HoldFlavor": "Aguantarse la tentación (Sabiduría CD {dc})",
+      "YieldWhy": "Cedió a la tentación.",
+      "Empty": "No hay personajes en la expedición.",
+      "PlanGoing": "Hoy hay un plan: si avanzan sin perderse, todos suben 1. Si se pierden, bajan 1.",
+      "ResetAsk": "Se borran el test, la moral y lo pendiente de todos los personajes. No se puede deshacer.",
+      "LowAsk": "{name} se quiebra ahora mismo, con una sola tirada.",
+      "State": {
+        "broken": "Con la falencia encima",
+        "edge": "A punto de quebrarse",
+        "ready": "Virtud lista",
+        "high": "Con brío",
+        "low": "Al límite",
+        "good": "Bien",
+        "calm": "En calma",
+        "uneasy": "Inquieto"
+      },
+      "Note": {
+        "high": "+1d4 a sus actividades de la expedición.",
+        "low": "−1d4 a sus actividades de la expedición. Con una pifia se quiebra al momento.",
+        "calm": "No cambia las tiradas.",
+        "section": "De −5 a +5. Se mueve al amanecer, con lo que pasó ese día de expedición."
+      },
+      "Why": {
+        "well": "el día le salió bien",
+        "badly": "el día le salió mal",
+        "vigil": "la velada",
+        "nat20": "un 20 natural",
+        "nat1": "una pifia",
+        "support": "su apoyo cayó",
+        "gloom": "el desánimo de un compañero",
+        "push": "apretó los dientes",
+        "planOk": "cumplieron el plan",
+        "planLost": "se perdieron con un plan hecho",
+        "fallen": "recordaron a los caídos",
+        "gm": "el DJ",
+        "calmed": "lo calmaron"
+      },
+      "Btn": {
+        "Yield": "Ceder",
+        "Hold": "Aguantarse (Sabiduría CD {dc})",
+        "Calm": "Lo calmó un compañero",
+        "Crack": "Quebrarse ahora",
+        "Use": "Usar la virtud",
+        "Quiz": "Hacer el test",
+        "OpenQuiz": "Hacer el test aquí",
+        "SendQuiz": "Mandarle el test",
+        "SendAll": "Mandar el test ({n})",
+        "TemptGM": "Tentarlo",
+        "High": "Moral alta",
+        "Low": "Moral baja",
+        "Edit": "Cambiar",
+        "AllUp": "Todos +1",
+        "AllDown": "Todos −1",
+        "Reset": "Reiniciar moral…",
+        "Push": "Apretar los dientes"
+      },
+      "Tip": {
+        "Yield": "Pasa lo que dice la tentación. Gana inspiración, si no tenía, y se le pasa.",
+        "Hold": "Con éxito se le pasa. Con fallo le dura un día más. Se intenta una vez.",
+        "Calm": "Un compañero hizo lo que lo calma, o su apoyo le habló un rato. La próxima vez le costará menos sobreponerse.",
+        "Crack": "Elige este momento: tira dos dados y se queda el mejor. Si no, al amanecer tira uno.",
+        "Push": "Repite la tirada por 2 de moral. Una vez al día en todo el grupo.",
+        "TemptGM": "Vuelve a poner su tarjeta, con la tentación.",
+        "High": "Le da su virtud ya.",
+        "Low": "Se quiebra ya, con una tirada.",
+        "Up": "Sube 1",
+        "Down": "Baja 1",
+        "SendQuiz": "Se abre en la pantalla de quien lo lleva. Si no está, en la tuya."
+      },
+      "Err": {
+        "NotBroken": "No tiene ninguna falencia encima.",
+        "Tried": "Ya intentó aguantarse.",
+        "NotReady": "Todavía no tiene la virtud lista.",
+        "Phase": "Solo durante la marcha o en el campamento.",
+        "fallen": "Nadie del grupo está a 0 PG.",
+        "ally": "No hay a quién ayudar.",
+        "Pick": "Falta elegir.",
+        "Off": "La moral individual está apagada.",
+        "Pushed": "Hoy ya apretó los dientes alguien del grupo.",
+        "CantPay": "{name} no tiene moral para pagarlo.",
+        "Done": "Ese test ya está hecho. El DJ puede cambiarlo.",
+        "NotEdge": "No está a punto de quebrarse.",
+        "Stuck": "{name} no cambia de idea: hoy repite «{what}».",
+        "NoWatch": "{name} está ausente y no puede hacer guardias."
+      },
+      "Crack": {
+        "Chosen": "{name} deja de contenerse. Saca {n}.",
+        "Alone": "{name} no aguanta más. Saca {n}.",
+        "Fumble": "Una pifia, con la moral por los suelos. {name} saca {n}.",
+        "VirtueTitle": "{name} no se quiebra",
+        "Virtue": "Sale de esta con más fuerza que antes: su virtud queda lista.",
+        "SteadyTitle": "{name} se sobrepone",
+        "Steady": "Su moral vuelve a 0.",
+        "Worst": "Cada compañero pierde 1 de moral.",
+        "Log": {
+          "virtue": "{name} no se quiebra y tiene lista su virtud ({n}).",
+          "steady": "{name} se sobrepone ({n}).",
+          "flaw": "{name} se quiebra ({n}).",
+          "worst": "{name} se quiebra y arrastra a los demás ({n})."
+        }
+      },
+      "Edge": {
+        "Title": "{name} está a punto de quebrarse",
+        "Body": "Puede elegir él la escena y tirar dos dados. Si no, al amanecer se quiebra solo, con uno."
+      },
+      "Ready": {
+        "Title": "{name}: {virtue} lista",
+        "NoTest": "{name} llegó a lo más alto",
+        "TakeTest": "Para tener una virtud hay que hacer el test.",
+        "Keep": "Se usa una vez, cuando quiera. Aunque baje la moral, no la pierde."
+      },
+      "End": {
+        "Title": "A {name} se le pasa",
+        "yield": "{name} cede. Tiene consecuencias, pero se lo saca de encima.",
+        "hold": "{name} saca {total} y se domina.",
+        "calm": "Un compañero lo calma. La próxima vez se sobrepone con {need} o más.",
+        "Ease": "Su moral vuelve a 0 y en dos días no baja de −2.",
+        "HoldFail": "{name} se lo guarda dentro",
+        "HoldFailBody": "Saca {total}. La falencia le dura un día más.",
+        "Log": "A {name} se le pasa la falencia."
+      },
+      "Use": {
+        "Who": "¿A quién?",
+        "Reset": "Se usa una vez. Su moral vuelve a 0 y en cinco días no pasa de +4."
+      },
+      "Edit": {
+        "Title": "Moral de {name}",
+        "Lead": "Cambia lo que salió del test o ponlo a mano.",
+        "Revealed": "El jugador ya conoce su falencia"
+      },
+      "Like": {
+        "Label": "Lo anima",
+        "fresh": "Comer lo que se cazó ese mismo día",
+        "tales": "Las historias de la noche",
+        "cache": "Encontrar cosas que otro dejó escondidas",
+        "dry": "Dormir en seco, cuando se puede",
+        "clear": "Las mañanas despejadas",
+        "newPlace": "Llegar a un sitio que no está en el mapa"
+      },
+      "Hate": {
+        "Label": "No lo soporta",
+        "wet": "Pasar la noche con la ropa mojada",
+        "lost": "Dar vueltas sin saber dónde estamos",
+        "rations": "Racionar la comida y el agua",
+        "heat": "El calor del mediodía",
+        "rush": "Ir con prisa",
+        "wake": "Que me despierten a media noche"
+      },
+      "Support": {
+        "Label": "Su apoyo"
+      },
+      "How": {
+        "Title": "Cómo funciona",
+        "L1": "Acertar o fallar actividades y salvaciones de la expedición mueve 1 al día, entre −2 y +2. Lo que destaca (un 20 natural, una pifia, el hambre, llegar a un sitio) llega más lejos.",
+        "L2": "Con +5 tienes lista tu virtud. Con +3 o más, +1d4 a las actividades; con −3 o menos, −1d4.",
+        "L3": "Con −5 estás a punto de quebrarte. De 2 a 15 te salta la falencia; con 16 o más te sobrepones; con 20 sale tu virtud.",
+        "L4": "La falencia dura hasta el amanecer siguiente, o menos si cedes a la tentación, la aguantas o alguien te calma.",
+        "L5": "«Apretar los dientes» repite una tirada fallada de la expedición por 2 de moral, una vez al día en todo el grupo.",
+        "L6": "Tu apoyo te calma con solo hablarte un rato. Si cae a 0 PG, pierdes 2 de moral."
+      },
+      "Vigil": {
+        "Title": "La velada",
+        "Note": "Una cada noche, junto al fuego. Todos suben 1 de moral, hasta +2. La misma no sirve dos noches seguidas.",
+        "Same": "Fue la de anoche.",
+        "NeedTales": "Alguien tiene que elegir «Contar historias».",
+        "NeedMusic": "Nadie lleva un instrumento.",
+        "NeedFood": "Hacen falta {n} lb de comida en la reserva.",
+        "NeedFallen": "Solo tras perder a un compañero.",
+        "TalesFail": "La historia no llegó a ningún lado, y se van a dormir.",
+        "NoFood": "Al final no quedó comida para eso.",
+        "DiceWon": "Gana {names}, que sube 1 más. ({rolls})",
+        "tales": {
+          "Name": "Historias junto al fuego",
+          "Hint": "Interpretación CD 12 de quien las cuente.",
+          "Told": "Alguien empieza una historia y nadie se va a dormir hasta que acaba."
+        },
+        "music": {
+          "Name": "Música",
+          "Hint": "Con un instrumento.",
+          "Told": "Suena algo conocido y dos o tres se animan a cantar, bastante mal."
+        },
+        "dinner": {
+          "Name": "Cena compartida",
+          "Hint": "1 lb más de comida por persona.",
+          "Told": "Esta noche se repite plato."
+        },
+        "dice": {
+          "Name": "Dados",
+          "Hint": "Todos tiran 1d20. Quien gana sube 1 más.",
+          "Told": "Se juegan las guardias, las botas y un favor que nadie va a cobrar."
+        },
+        "plan": {
+          "Name": "Plan de mañana",
+          "Hint": "Si mañana avanzan sin perderse, todos suben 1 más. Si se pierden, bajan 1.",
+          "Told": "Extienden el mapa en el suelo y deciden hasta dónde llegar mañana."
+        },
+        "fallen": {
+          "Name": "Recordar a los caídos",
+          "Hint": "Tras una muerte. Todos recuperan 2.",
+          "Told": "Cada uno cuenta algo de quien ya no está."
+        }
+      },
+      "Virtue": {
+        "Label": "Virtud",
+        "Log": "{name} usa su virtud: {virtue}.",
+        "protector": {
+          "Name": "Escudo",
+          "Effect": "Justo después de que un aliado que ves caiga a 0 PG, vuelve a 1 PG y tú te colocas a su lado. No gasta tu reacción.",
+          "Say": "Detrás de mí. Ya.",
+          "Seen": "Se sentó del lado de donde venían los ruidos. No sé si se dio cuenta."
+        },
+        "inspirer": {
+          "Name": "Voz de mando",
+          "Effect": "Cada aliado que te oye suma 1d6 a una tirada de ese día y recupera 1 de moral, sin pasar de +4.",
+          "Say": "Arriba. Un rato más y paramos.",
+          "Seen": "Con lo cansados que estamos, y me dejó con ganas de salir ya."
+        },
+        "steady": {
+          "Name": "Sangre fría",
+          "Effect": "Después de ver el dado, cambias el d20 de una tirada tuya por un 15.",
+          "Say": "Espera… Ahora sí.",
+          "Seen": "Le pregunté de todo durante cuatro horas y no levantó la voz ni una vez."
+        },
+        "tireless": {
+          "Name": "Incansable",
+          "Effect": "Pierdes un nivel de cansancio y no puedes ganar ninguno por el viaje hasta el próximo amanecer.",
+          "Say": "Yo sigo. ¿Quién viene?",
+          "Seen": "Tenía que despertar al relevo y no lo hizo. Siguió hasta que amaneció."
+        },
+        "tracker": {
+          "Name": "Hijo de la selva",
+          "Effect": "Tu próxima actividad de marcha o de campamento de hoy sale bien sin tirar. Si da comida, agua o hierbas, da el doble.",
+          "Say": "Por aquí pasó gente. Vengan.",
+          "Seen": "Oyó a los monos antes que yo, y supo qué los había asustado."
+        },
+        "daring": {
+          "Name": "Arrebato",
+          "Effect": "En tu turno haces una acción más, que no puede ser lanzar un conjuro.",
+          "Say": "¡Voy!",
+          "Seen": "Sonó una rama y ya estaba de pie."
+        },
+        "resourceful": {
+          "Name": "As en la manga",
+          "Effect": "Recuperas un rasgo de descanso corto ya gastado, o un espacio de conjuro: de nivel 1, de nivel 2 desde el nivel 5 de personaje o de nivel 3 desde el 9.",
+          "Say": "Esperen, que algo me queda.",
+          "Seen": "Mientras hablaba me arregló la hebilla de la mochila con un anzuelo."
+        },
+        "caring": {
+          "Name": "Manos firmes",
+          "Effect": "Con una acción, un aliado al que tocas recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad.",
+          "Say": "A ver, enséñame. ¿Te duele aquí?",
+          "Seen": "Me cambió la venda sin que se lo pidiera."
+        }
+      },
+      "Flaw": {
+        "Label": "Falencia",
+        "Hidden": "La sabrás la primera vez que tu personaje se quiebre. Hasta entonces solo la ve el DJ.",
+        "StillSecret": "El jugador aún no la conoce",
+        "paranoid": {
+          "Name": "Paranoico",
+          "Effect": "No acepta la acción de Ayudar ni dados de sus compañeros.",
+          "Tempt": "Alguien le ofrece ayuda. Ceder es rechazarla delante de todos.",
+          "Calm": "Alguien hace la guardia con él.",
+          "Say": "¿De qué estaban hablando?",
+          "Seen": "Contó las mochilas dos veces. Cree que no lo vi."
+        },
+        "hoarder": {
+          "Name": "Acaparador",
+          "Effect": "Come y bebe el doble.",
+          "Tempt": "Hay algo de valor o de comer a mano. Ceder es guardárselo sin decirlo.",
+          "Calm": "Reparte algo suyo.",
+          "Say": "Eso es mío.",
+          "Seen": "Comió algo a escondidas. No dije nada."
+        },
+        "reckless": {
+          "Name": "Temerario",
+          "Effect": "En la primera ronda de cada combate, los ataques contra él tienen ventaja.",
+          "Tempt": "Hay una puerta, un ruido o un salto. Ceder es ir primero, sin esperar.",
+          "Calm": "Deja que otro vaya delante.",
+          "Say": "Quédense ustedes. Yo entro.",
+          "Seen": "Quiso ir a ver qué era el ruido, sin luz y sin avisar a nadie."
+        },
+        "defeatist": {
+          "Name": "Derrotista",
+          "Effect": "Si ese día falla una tirada de la expedición, un compañero pierde 1 de moral.",
+          "Tempt": "El plan tiene un fallo. Ceder es decir en voz alta que no va a salir.",
+          "Calm": "Supera una tirada de CD 15 o más.",
+          "Say": "No vamos a llegar.",
+          "Seen": "Me preguntó a quién habría que avisar si me muero."
+        },
+        "absent": {
+          "Name": "Ausente",
+          "Effect": "Desventaja en Percepción, y no puede hacer guardias.",
+          "Tempt": "Empieza algo importante. Ceder es enterarse tarde: actúa el último en la primera ronda.",
+          "Calm": "Le cuentan historias junto al fuego.",
+          "Say": "¿Qué? No te oí.",
+          "Seen": "Eso sí, tuve que repetirle casi todo."
+        },
+        "irritable": {
+          "Name": "Irascible",
+          "Effect": "Desventaja en las pruebas de Carisma, salvo Intimidación.",
+          "Tempt": "Alguien le lleva la contraria. Ceder es contestarle mal a quien no debe.",
+          "Calm": "Se disculpa con alguien.",
+          "Say": "¿Tú también? Déjame en paz.",
+          "Seen": "Al final dejé de preguntar. Se le notaba en la mandíbula."
+        },
+        "stubborn": {
+          "Name": "Testarudo",
+          "Effect": "En el campamento repite la actividad de ayer: no puede cambiarla.",
+          "Tempt": "El grupo quiere cambiar de plan. Ceder es seguir con el suyo.",
+          "Calm": "Reconoce delante de todos que se equivocó.",
+          "Say": "Es por aquí. Ya lo dije.",
+          "Seen": "Le dije tres veces que el fuego estaba mal puesto. Ahí sigue."
+        },
+        "jumpy": {
+          "Name": "Asustadizo",
+          "Effect": "Desventaja en iniciativa y en las salvaciones contra quedar asustado.",
+          "Tempt": "Algo se mueve en la maleza. Ceder es alejarse todo lo que pueda en su primer movimiento.",
+          "Calm": "Pasa la noche con alguien a cada lado.",
+          "Say": "Apaguen eso, que nos ven.",
+          "Seen": "No soltó el cuchillo en toda la guardia."
+        }
+      },
+      "Quiz": {
+        "Title": "Una charla de guardia",
+        "Intro": "{name} hace la guardia con alguien del grupo. Faltan cuatro horas para que amanezca y, para no dormirse, se ponen a hablar. Elige lo que más se parezca a lo que diría.",
+        "Back": "Volver a la anterior",
+        "Redo": "Cambiar la última respuesta",
+        "Nobody": "No tengo a quién",
+        "EndTitle": "Amanece y se acaba la guardia",
+        "EndLead": "Lo que piensa quien se quedó despierto contigo:",
+        "Because": "Por lo que contestaste: {said}",
+        "And": "y",
+        "Other": "No va con mi personaje, ver otra",
+        "Save": "Guardar",
+        "Saved": "Guardado: la moral de {name}.",
+        "Missing": "Le falta hacer el test.",
+        "Sent": "Test enviado a {n}.",
+        "Away": "Sin jugador conectado: {names}.",
+        "DoneTitle": "Test de {name}",
+        "job": {
+          "Q": "¿Y tú qué haces en el grupo? Cuando no hay que pelear, digo.",
+          "A": {
+            "protector": "Cierro la fila, para que no se quede nadie atrás.",
+            "steady": "A mí me preguntan cuando no se ponen de acuerdo.",
+            "tracker": "Busco el camino, el agua y dónde dormir.",
+            "resourceful": "Arreglo lo que se rompe. Todos los días se rompe algo."
+          }
+        },
+        "left": {
+          "Q": "¿Por qué dejaste el último grupo con el que viajaste?",
+          "A": {
+            "paranoid": "Faltó dinero dos veces y nadie me supo explicar por qué.",
+            "reckless": "Decían que un día los iba a matar. Yo creo que exageraban.",
+            "absent": "No pasó nada. Cada uno se fue por su lado y tardé en darme cuenta.",
+            "stubborn": "Querían ir por la costa. Yo no."
+          }
+        },
+        "proud": {
+          "Q": "Cuéntame algo que te haya salido bien. Bien de verdad.",
+          "Beat": "Echa otro palo al fuego.",
+          "A": {
+            "inspirer": "Una vez convencí a veinte personas de cruzar un pantano de noche. Llegamos los veintiuno.",
+            "tireless": "Cargué a un herido hasta el pueblo. Un día entero y parte del siguiente.",
+            "daring": "Se nos metió un ladrón en el campamento. Cuando los demás se despertaron, ya lo tenía en el suelo.",
+            "caring": "Una niña con fiebre, en un barco. Me quedé con ella cinco noches. Me escribe todavía."
+          }
+        },
+        "worst": {
+          "Q": "¿Qué es lo peor de viajar contigo?",
+          "A": {
+            "hoarder": "Que no presto mis cosas. Ya he perdido demasiadas.",
+            "defeatist": "Que aviso de todo lo que puede salir mal. Cansa, ya lo sé.",
+            "irritable": "Que salto por cualquier tontería. Al rato se me pasa.",
+            "jumpy": "Que despierto a la gente por cualquier ruido."
+          }
+        },
+        "beast": {
+          "Q": "La última vez que nos salió un bicho del río, ¿qué fue lo primero que hiciste?",
+          "A": {
+            "protector": "Sacar del agua al que estaba más cerca.",
+            "inspirer": "Llamarlos por su nombre y decirle a cada uno qué hacer. Si no, se quedan mirando.",
+            "tracker": "Ver si venían más.",
+            "daring": "Darle. ¿Qué iba a hacer?"
+          }
+        },
+        "quiet": {
+          "Q": "Llevas un par de días sin hablar mucho. ¿Pasa algo?",
+          "Beat": "Pasa un rato sin decir nada.",
+          "A": {
+            "paranoid": "Anoche hablaban bajito y se callaron cuando llegué. Dímelo tú.",
+            "hoarder": "Conté las raciones y faltan tres. Desde hoy las mías las guardo yo.",
+            "absent": "¿Un par de días? Pensé que habíamos salido ayer.",
+            "irritable": "Pasa que llevas toda la noche preguntando."
+          }
+        },
+        "fever": {
+          "Q": "Si mañana amanezco con fiebre y no puedo caminar, ¿qué hacen conmigo?",
+          "A": {
+            "steady": "Paramos un día y vemos cómo sigues. Por un día no se acaba el mundo.",
+            "tireless": "Te cargo yo. Tampoco pesas tanto.",
+            "resourceful": "Con la lona y un par de palos te armo algo para arrastrarte.",
+            "caring": "Me quedo contigo. Los demás que sigan, si quieren."
+          }
+        },
+        "wrong": {
+          "Q": "Si esto acaba mal, ¿por qué crees que va a ser?",
+          "Beat": "Mira hacia los árboles antes de preguntar.",
+          "A": {
+            "reckless": "Por ir tan despacio.",
+            "defeatist": "Por cualquier cosa. Mira cómo venimos.",
+            "stubborn": "Porque alguien va a querer cambiar el plan a mitad de camino.",
+            "jumpy": "Por algo que ya nos viene siguiendo. ¿De verdad no lo has oído?"
+          }
+        },
+        "call": {
+          "Q": "Cuando las cosas se pongan feas, ¿para qué te llamo?",
+          "A": {
+            "protector": "Para aguantar en la puerta mientras salen los demás.",
+            "inspirer": "Para hablar con la gente cuando ya nadie quiera seguir.",
+            "steady": "Para lo que haya que hacer con buen pulso.",
+            "tireless": "Para la guardia que no quiere nadie.",
+            "tracker": "Para sacarnos de aquí cuando el mapa ya no sirva.",
+            "daring": "Para entrar primero.",
+            "resourceful": "Para cuando lo normal ya no haya funcionado.",
+            "caring": "Para los heridos."
+          }
+        },
+        "tell": {
+          "Q": "Y si quien está mal eres tú, ¿en qué lo voy a notar?",
+          "A": {
+            "paranoid": "En que no te voy a dar la espalda.",
+            "hoarder": "En que voy a comer aparte.",
+            "reckless": "En que no voy a esperar a nadie.",
+            "defeatist": "En que voy a empezar a hablar de volver.",
+            "absent": "En que vas a tener que repetirme las cosas.",
+            "irritable": "Me vas a oír. Tú y todo el campamento.",
+            "stubborn": "Te voy a decir que estoy bien y voy a seguir caminando.",
+            "jumpy": "En que voy a dormir con las botas puestas."
+          }
+        },
+        "likes": {
+          "Q": "Bueno, algo te gustará de andar por aquí.",
+          "Beat": "Ya se empieza a ver el cielo."
+        },
+        "hates": {
+          "Q": "¿Y lo que peor llevas?"
+        },
+        "who": {
+          "Q": "La última y te dejo en paz. Si un día no puedes más, ¿a quién se lo dirías?"
+        }
+      },
+      "Quote": "«{t}»"
     }
   }
 }

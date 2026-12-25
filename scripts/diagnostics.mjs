@@ -2,6 +2,7 @@
  * Diagnóstico: comprueba todo lo que la expedición necesita y ofrece arreglar lo que se puede con un clic.
  * Cada comprobación: { id, status: "ok" | "info" | "warn" | "error", label, detail, fix }.
  */
+import { temperOf, temperOn, tidyFlawEffects, travellers } from "./temper.mjs";
 import { navigatorOf } from "./guides.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { AA, FTB } from "./compat.mjs";
@@ -129,6 +130,11 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   const activeGear = partyGearSummary(list);
   out.push(row("partyGear", "info", { n: activeGear.length, list: activeGear.length ? activeGear.join(", ") : loc("Diag.none") }));
 
+  // Moral individual: test hecho y falencias sin efecto suelto.
+  if (temperOn()) {
+    const all = travellers(), done = all.filter(a => temperOf(a).known).length, loose = all.filter(a => !temperOf(a).broken !== ![...(a.effects ?? [])].some(e => e.flags?.[MODULE_ID]?.temperFlaw));
+    out.push(row("temper", loose.length ? "warn" : done < all.length ? "info" : "ok", { n: done, total: all.length, names: loose.map(a => a.name).join(", ") }, loose.length ? "temper" : null));
+  }
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));
   return out;
 }
@@ -142,6 +148,7 @@ export async function fixDiagnostic(fix) {
     case "manual": return syncManual({ force: true });
     case "objetos": return syncItemsPack({ force: true });
     case "rrPause": return pauseRestRecovery();
+    case "temper": await tidyFlawEffects(); return true;
     case "unlock": forceUnlock(); return true;
     case "setParty": {
       const g = game.actors.find(a => a.type === "group");

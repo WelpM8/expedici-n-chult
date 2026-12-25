@@ -1,4 +1,4 @@
-# Moral individual (diseño, pendiente de probar el test y construir)
+# Moral individual (diseño, construido en la 1.61.0)
 
 ## Pedido del usuario (24-12-2026)
 Moral por personaje al estilo Darkest Dungeon: sube y baja con las actividades y salvaciones de la expedición, peor con

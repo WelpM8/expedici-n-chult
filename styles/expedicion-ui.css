@@ -827,3 +827,71 @@
 :not(.xp-off) #expedicion-hud .xh-guide div.xh-guide-who { cursor: default; }
 :not(.xp-off) .exp-guide-now.is-empty p.is-owed { color: var(--xp-amber); }
 :not(.xp-off) .exp-dialog button[hidden] { display: none; }
+
+/* ---------- 1.61.0: moral individual ---------- */
+:not(.xp-off) .xt-scale { display: flex; gap: 2px; width: 100%; max-width: 260px; }
+:not(.xp-off) .xt-scale i { flex: 1 1 0; height: 8px; border-radius: 2px; background: var(--xp-line-strong); }
+:not(.xp-off) .xt-scale i.is-low { background: color-mix(in srgb, var(--xp-coral) 38%, transparent); }
+:not(.xp-off) .xt-scale i.is-high { background: color-mix(in srgb, var(--xp-jade) 38%, transparent); }
+:not(.xp-off) .xt-scale i.is-now { background: var(--xp-ink); box-shadow: 0 0 0 1px var(--xp-ink); }
+:not(.xp-off) .xt-list { display: flex; flex-direction: column; }
+:not(.xp-off) .xt-row { display: grid; grid-template-columns: 40px minmax(90px, 1fr) auto minmax(110px, 1.2fr); gap: 4px 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .xt-row > img { width: 40px; height: 40px; border: 0; border-radius: 50%; object-fit: cover; }
+:not(.xp-off) .xt-row .xt-who strong { display: block; }
+:not(.xp-off) .xt-row .xt-who small { color: var(--xp-muted); }
+:not(.xp-off) .xt-row.is-jade .xt-who small { color: var(--xp-jade); }
+:not(.xp-off) .xt-row.is-amber .xt-who small { color: var(--xp-amber); }
+:not(.xp-off) .xt-row.is-coral .xt-who small { color: var(--xp-coral); }
+:not(.xp-off) .xt-val { display: flex; align-items: center; gap: 4px; }
+:not(.xp-off) .xt-val b { min-width: 28px; text-align: center; font-size: 17px; }
+:not(.xp-off) .xt-more { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 6px; }
+:not(.xp-off) .xt-more p { margin: 0; }
+:not(.xp-off) .xt-pair { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+:not(.xp-off) .xt-pair .is-jade { color: var(--xp-jade); }
+:not(.xp-off) .xt-pair .is-coral { color: var(--xp-coral); }
+:not(.xp-off) .xt-all { margin-top: 10px; }
+:not(.xp-off) .xt-head { display: flex; gap: 14px; align-items: center; }
+:not(.xp-off) .xt-head img { width: 64px; height: 64px; border: 0; border-radius: 50%; object-fit: cover; }
+:not(.xp-off) .xt-head > div { flex: 1; }
+:not(.xp-off) .xt-head h3 { margin: 0; font-size: 22px; border: 0; }
+:not(.xp-off) .xt-head p { margin: 2px 0 8px; color: var(--xp-muted); }
+:not(.xp-off) .xt-head p.is-jade { color: var(--xp-jade); }
+:not(.xp-off) .xt-head p.is-amber { color: var(--xp-amber); }
+:not(.xp-off) .xt-head p.is-coral { color: var(--xp-coral); }
+:not(.xp-off) .xt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+:not(.xp-off) .xt-traits { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px 24px; margin: 14px 0; }
+:not(.xp-off) .xt-traits h4 { margin: 0 0 4px; font-size: 18px; border: 0; }
+:not(.xp-off) .xt-traits .is-virtue h4 { color: var(--xp-jade); }
+:not(.xp-off) .xt-traits .is-flaw h4 { color: var(--xp-coral); }
+:not(.xp-off) .xt-traits p { margin: 0 0 6px; line-height: 1.45; }
+:not(.xp-off) .xt-facts { display: grid; gap: 6px; margin: 8px 0; }
+:not(.xp-off) .xt-facts dt { font-size: 12px; color: var(--xp-muted); font-weight: 400; }
+:not(.xp-off) .xt-facts dd { margin: 0; }
+:not(.xp-off) .xt-how { margin-top: 10px; }
+:not(.xp-off) .xt-how summary { cursor: pointer; color: var(--xp-muted); }
+:not(.xp-off) .xt-scene { display: block; flex: 0 0 auto; width: 100%; height: 170px; }
+:not(.xp-off) .xt-bar { display: flex; gap: 4px; margin-bottom: 14px; }
+:not(.xp-off) .xt-bar i { flex: 1; height: 5px; border-radius: 3px; background: var(--xp-line-strong); }
+:not(.xp-off) .xt-bar i.is-on { background: var(--xp-jade); }
+:not(.xp-off) .xt-beat { margin: 0 0 8px; color: var(--xp-muted); line-height: 1.5; }
+:not(.xp-off) .xt-q { margin: 0 0 14px; border: 0; font-size: 25px; line-height: 1.2; text-wrap: balance; }
+:not(.xp-off) .xt-opts { display: grid; gap: 8px; }
+:not(.xp-off) .xt-opts .xt-opt { display: block; width: 100%; height: auto; min-height: 44px; margin: 0; padding: 10px 14px; text-align: left; white-space: normal; font-size: 15px; line-height: 1.4; }
+:not(.xp-off) .xt-read { margin: 0; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1.45; font-style: italic; color: var(--xp-ink); }
+:not(.xp-off) .xt-vigils { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+:not(.xp-off) .xt-vigil { display: flex; align-items: flex-start; gap: 10px; width: 100%; height: auto; margin: 0; padding: 10px 12px; text-align: left; white-space: normal; line-height: 1.35; }
+:not(.xp-off) .xt-vigil > i { margin-top: 3px; }
+:not(.xp-off) .xt-vigil strong { display: block; }
+:not(.xp-off) .xt-vigil small { color: var(--xp-muted); }
+:not(.xp-off) .xt-vigils .xt-vigil.is-now { border-color: var(--xp-jade); background: var(--xp-jade-soft); }
+:not(.xp-off) .xt-vigil:disabled { opacity: .55; }
+:not(.xp-off) .xt-say { font-size: 16px; font-style: italic; }
+:not(.xp-off) #expedicion-hud .xh-mood.is-link { width: auto; height: auto; min-height: 26px; margin: 0; padding: 2px 6px; border: 1px solid transparent; background: none; font: inherit; font-size: 12.5px; cursor: pointer; justify-content: flex-start; }
+:not(.xp-off) #expedicion-hud .xh-mood.is-link:hover { border-color: var(--xp-line); background: var(--xp-jade-soft); }
+:not(.xp-off) #expedicion-hud .xh-temper-do { flex: 0 1 auto; width: auto; min-height: 26px; padding: 2px 8px; font-size: 12px; }
+:not(.xp-off) #expedicion-hud .xh-temper { position: absolute; bottom: -4px; left: -5px; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--xp-canopy); font-size: 10px; box-shadow: 0 0 0 1px currentColor; }
+:not(.xp-off) #expedicion-hud .xh-temper.is-jade { color: var(--xp-jade); }
+:not(.xp-off) #expedicion-hud .xh-temper.is-amber { color: var(--xp-amber); }
+:not(.xp-off) #expedicion-hud .xh-temper.is-coral { color: var(--xp-coral); }
+:not(.xp-off) #expedicion-hud .xh-temper.is-calling { background: currentColor; }
+:not(.xp-off) #expedicion-hud .xh-temper.is-calling i { color: var(--xp-canopy); }

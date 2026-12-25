@@ -12,7 +12,8 @@ import { resetFavor, useFavor } from "../guide-favors.mjs";
 import { askPath, askReset, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
 import { giantsOver, raiseTrail } from "../giants.mjs";
 import { getJourney } from "../journey.mjs";
-import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale } from "../morale.mjs";
+import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale, temperOn } from "../morale.mjs";
+import { temperRun, temperSection } from "./temper-view.mjs";
 import { allCamps, askCampName, askStash, campHas, campHere, campsOn, leaveCamp, setProject, upgradesOf } from "../named-camps.mjs";
 import { setDestination } from "../route.mjs";
 import { clearScars } from "../scars.mjs";
@@ -37,6 +38,7 @@ function seasonHTML() {
 }
 
 function moraleHTML() {
+  if (temperOn()) return temperSection();
   if (!moraleOn()) return "";
   const v = moraleValue(), look = moraleLook(v), last = getJourney().morale?.last, die = moraleDie(v);
   const steps = [-3, -2, -1, 0, 1, 2, 3].map(n => { const l = moraleLook(n); return `<button type="button" class="exp-mood${n === v ? " is-now" : ""}${l.tone ? ` is-${l.tone}` : ""}" data-action="panelAction" data-key="moraleSet" data-value="${n}" aria-pressed="${n === v}" aria-label="${esc(l.label)}" data-tooltip="${esc(l.label)}"><i class="${l.icon}" inert></i></button>`; }).join("");
@@ -100,7 +102,7 @@ export function registerJourneySection() {
     guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
     guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
     guideLeave: async () => { if (await sure(loc("Guides.Leave"), loc("Guides.LeaveAsk", { name: guideName(currentGuide().key) }))) await dismissGuide(); },
-    moraleSet: (el) => setMorale(el.dataset.value),
+    moraleSet: (el) => setMorale(el.dataset.value), ...temperRun,
     campFound: () => askCampName(), campRename: (el) => askCampName(camp(el)), campStash: (el) => askStash(camp(el)),
     campGo: (el) => setDestination(camp(el).key, camp(el).name),
     campLeave: async (el) => { if (await sure(loc("NamedCamp.Leave"), loc("NamedCamp.LeaveAsk", { name: camp(el).name }))) await leaveCamp(el.dataset.id); },

@@ -36,6 +36,15 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
 
+## 1d. Moral individual (`scripts/temper.mjs`, desde la 1.61.0)
+- Claves y topes en `data/temper.mjs`; textos en `EXP.Temper`. Diseño y simulaciones: `docs/superpowers/specs/2026-12-24-moral-individual-design.md`. Antes de cambiar un tope, repite la simulación o mira los quiebres de `full-days.test.mjs`.
+- **Solo escribe `temper.mjs`, con `inLine`** (una escritura detrás de otra). No llames a una función que use `inLine` desde dentro de otra: se queda esperando.
+- **Dos momentos:** `settleTemper` cierra el día (antes de cambiar la fecha) y `temperMorning` hace los quiebres del día nuevo. Las actividades se leen del estado; las salvaciones, de `today.rolls`.
+- **Nunca toca ataques, daño ni CA.** Para saber si una falencia cuenta, `hasFlaw(actor, clave)` (da falso con «falencias suaves»).
+- **La falencia es secreta** para el jugador hasta `revealed`: `temper.test.mjs` comprueba que no salga en su test, su ficha ni su HUD.
+- **El test es una conversación:** respuestas habladas, con hechos concretos y largos distintos. Nada de frases redondas ni respuestas que expliquen el rasgo (lo pidió el usuario). Cada rasgo sale dos veces; si añades uno, rehaz el reparto.
+- Lo que anima o no se soporta tiene que ser algo que `temperFacts` detecte.
+
 ## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)
 - Toda tirada propia pasa por `secretRoll`, `rollD20` o `waitDice` con `theme` (clave de `THEMES`). `applyTheme` manda siempre `colorset` **y** `appearance.system`: solo con el color, un jugador con dados de modelo 3D no vería el tema.
 - Tema nuevo: clave en `THEMES`, color completo en `COLORSETS`, entrada en `MODELS`, textos `EXP.Dice.<id>` y sus GLB en `models/<carpeta>/`. Lo vigila `tests/dice-themes.test.mjs`.

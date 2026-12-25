@@ -23,6 +23,8 @@ export const defaultJourney = () => ({
   giants: { trail: 0 },
   /** Ánimo: valor de −3 a 3, los motivos del último cambio y lo que se apunta durante el día. */
   morale: { value: 0, last: null, pending: [] },
+  /** Moral individual (temper.mjs): lo de cada personaje y lo que es de todos. */
+  temper: { chars: {}, party: {} },
   /** Campamentos con nombre: id → campamento. */
   camps: {},
   /** Momentos para la crónica. */

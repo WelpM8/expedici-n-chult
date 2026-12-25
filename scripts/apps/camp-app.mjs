@@ -30,6 +30,7 @@ import { inspectShelterGear, partyGearSummary } from "../data/shelter-gear.mjs";
 import { hasGreatFortitude } from "../feats.mjs";
 import { askCampName, askStash, campHas, campsOn, homeTonight, setProject } from "../named-camps.mjs";
 import { projectSelect, upgradesHTML } from "./journey-section.mjs";
+import { pickVigil, vigilHTML } from "./temper-view.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -174,6 +175,7 @@ export class CampApp extends ApplicationV2 {
       }),
       usePotion: run((ev, t) => useExpeditionPotion(t.dataset.actor, t.dataset.item, "camp")),
       fillWater: run(function () { return this.#openFillWaterDialog(); }),
+      vigil: run((ev, t) => pickVigil(t.dataset.vigil)),
       nameCamp: run(() => askCampName()),
       campStash: run(() => askStash(homeTonight())),
       openHerbalism: () => openHerbalism(),
@@ -362,6 +364,7 @@ export class CampApp extends ApplicationV2 {
       })()
       + incenseCampHTML(s, { gm, open }) }));
 
+    out.push(vigilHTML(s, { open }));
     out.push(this.#potionsHTML(s, ctx, open, gm));
     out.push(this.#magicHTML(s, open, gm, ctx));
 

@@ -57,6 +57,12 @@ Camp.initCamp(); (await imp("trip-mods")).initTripMods(); (await imp("shelter-fi
 foundry.applications.api.DialogV2.wait = async (o) => ["avoid", "water"].find(x => o.buttons?.some(b => b.action === x)) ?? null;
 // El equipo de secado y la sal, que se gastan de verdad.
 for (const [key, packs] of [["dryingKit", 1], ["curingSalt", 6]]) { const it = buildShelterGearItem(GEAR[key], packs); if (it.system.uses) it.system.uses.max = "99"; it.update = set(it); members[4].items.push(it); }
+// 1.61.0: cada uno con su moral. Hacen la velada, usan la virtud, aprietan los dientes y a veces eligen su quiebre.
+const Temper = await imp("temper"), Vigil = await imp("vigil"), TD = await imp("data/temper"); Temper.initTemper(); Vigil.initVigil();
+for (const [i, a] of members.entries()) { a.statuses = new Set(); a.system.attributes.hp ??= { value: 20, max: 20 }; await Temper.editTemper(a.id, { virtue: ["tireless", "inspirer", "tracker", "steady", "daring"][i], flaw: ["hoarder", "defeatist", "stubborn", "jumpy", "absent"][i], like: TD.LIKES[i], hate: TD.HATES[i], support: members[(i + 1) % 5].id }); }
+const mood = { used: 0, cracks: [], kinds: {}, pushes: 0, avg: new Set(), pairs: 0, tasks: [0, 0] };
+Hooks.on("expedicion-chult.temper", (what, id) => { if (what === "used") mood.used++; else { mood.cracks.push(getDay()); mood.kinds[what] = (mood.kinds[what] ?? 0) + 1; } });
+const useVirtues = async () => { for (const a of members) if (Temper.temperOf(a).ready && !Temper.virtueBlocked(a.id)) await Temper.useVirtue(a.id); };
 const favors = {}, useIfReady = async () => { const g = G.currentGuide(); if (!F.favorState(g)?.ready) return; await F.useFavor(); (favors[g.key] ??= []).push(getDay()); };
 await updateState({ plan: { navigatorId: "guide" } });
 
@@ -98,7 +104,11 @@ for (let d = 0; d < DAYS; d++) {
   const acts = Camp.availableActivities(Camp.campContext());
   for (const [i, a] of members.entries()) await Camp.setChoice(a.id, i === 0 ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : i === 3 && acts.includes("preserve") ? "preserve" : "forage");
   await useIfReady();
+  await useVirtues();
+  for (const k of ["tales", "dinner", "dice", "plan"].slice(d % 4)) if (d % 5 < 3 && !Vigil.vigilBlocked(k)) { await Vigil.chooseVigil(k); break; }
+  if (d % 3 === 0) for (const a of members) if (Temper.temperOf(a).edge) await Temper.crack(a.id);
   await Camp.rollForAbsent();
+  for (const a of members) { const r = getState().camp.results[a.id]; if (r?.total != null) { mood.tasks[0]++; if (r.success) mood.tasks[1]++; } if (r?.total != null && !r.success && d % 2 && !Temper.pushBlocked(a)) { try { await Camp.pushActivity(a.id); mood.pushes++; } catch { /* no se puede repetir */ } } }
   clean(await new ExpeditionPanel()._renderHTML(), "Panel");
   seen.dried += (await resolveCamp()).dried;
   assert.equal(getState().phase, "night");
@@ -106,12 +116,15 @@ for (let d = 0; d < DAYS; d++) {
   await Day.dawn();
   assert.equal(getDay(), day + 1); assert.equal(getState().phase, "idle");
   const j = getJourney(), res = getReserve();
-  assert.ok(j.morale.value >= -3 && j.morale.value <= 3); seen.morale.add(j.morale.value);
+  { const v = (await imp("morale")).moraleValue(); assert.ok(v >= -3 && v <= 3); seen.morale.add(v); }
+  for (const a of members) { const c = Temper.temperOf(a); assert.ok(c.value >= -5 && c.value <= 5, `día ${day}: moral ${c.value}`); assert.ok(!(c.broken && c.edge)); assert.equal(c.today.rolls.length, 0); }
+  assert.ok(members.filter(a => Temper.temperOf(a).broken || Temper.temperOf(a).edge).length <= 1, `día ${day}: más de uno a la vez`); mood.avg.add((await imp("morale")).moraleValue());
   seen.scars = Math.max(seen.scars, Object.keys(j.hexes).length);
   for (const [k, v] of Object.entries(res)) assert.ok(Number.isFinite(v) && v >= 0, `día ${day}: ${k} = ${v}`);
   for (const s of Object.values(j.hexes)) assert.ok(s.until >= day, "marca caducada");
   for (const a of members) a.system.attributes.exhaustion = Math.min(3, a.system.attributes.exhaustion);
 }
+for (const [i, x] of mood.cracks.entries()) if (i) assert.ok(x - mood.cracks[i - 1] >= 2, `quiebres demasiado seguidos: ${mood.cracks}`);
 for (const c of C.allCamps()) seen.upgrades += C.upgradesOf(c).length;
 assert.equal(dayStats().length, DAYS);
 assert.equal(asked.length, DAYS, "un aviso por día"); assert.ok(asked.every(([, phase, n]) => phase === "camp" && n === members.length)); assert.deepEqual([...resting], [true]); assert.equal(dawnRest(), false);

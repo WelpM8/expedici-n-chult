@@ -2,6 +2,9 @@
  * El ánimo del grupo, de −3 a 3. Cambia al amanecer, un paso o dos, hacia lo que sumó el día anterior, y sin nada
  * que contar vuelve a la calma. Con ánimo alto se suma un dado a la orientación y a las actividades; bajo,
  * se resta.
+ *
+ * Con la moral individual (temper.mjs, puesta por defecto) cada personaje lleva la suya: este ánimo pasa a ser la media de
+ * todos, cuenta para la orientación y los vigías, y lo guardado aquí se queda tal cual por si se apaga.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
@@ -9,11 +12,21 @@ import { getRules } from "./settings.mjs";
 import { getJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
 import { mealsCheer } from "./meals.mjs";
+import { participates } from "./needs.mjs";
 import { log } from "./state.mjs";
 import { members } from "./toa.mjs";
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 export const moraleOn = () => { try { return getRules().extras?.morale !== false; } catch { return false; } };
+/** ¿Lleva cada uno su moral? */
+export const temperOn = () => { try { const x = getRules().extras; return x?.morale !== false && x?.temper !== false; } catch { return false; } };
+/** Los personajes que viajan y hacen algo (ni animales, ni PNJ, ni ausentes): los únicos con moral propia. */
+export const travellers = () => members().filter(a => a?.type === "character" && participates(a));
+/** La media del grupo, en la escala del ánimo (−3 a 3). */
+function averageTemper(journey) {
+  const all = travellers().map(a => Number(journey.temper?.chars?.[a.id]?.value) || 0);
+  return all.length ? clamp(Math.round((all.reduce((n, v) => n + v, 0) / all.length) * 3 / 5), -3, 3) : 0;
+}
 
 /** Puntos de cada motivo. Los que no salen del estado del día se apuntan con `noteMorale`. */
 export const MORALE_REASONS = Object.freeze({
@@ -21,7 +34,7 @@ export const MORALE_REASONS = Object.freeze({
   thirst: -1, hunger: -1, lost: -1, hardship: -1, soaked: -1, spent: -1, noRest: -1, death: -3
 });
 
-export const moraleValue = (journey = getJourney()) => (moraleOn() ? clamp(Math.round(Number(journey.morale?.value) || 0), -3, 3) : 0);
+export const moraleValue = (journey = getJourney()) => (temperOn() ? averageTemper(journey) : moraleOn() ? clamp(Math.round(Number(journey.morale?.value) || 0), -3, 3) : 0);
 export const moraleLabel = (v = moraleValue()) => loc(`Morale.Level.${v < 0 ? `m${-v}` : v}`);
 export const moraleLook = (v = moraleValue()) => ({
   icon: `fa-solid ${v >= 3 ? "fa-face-grin-stars" : v === 2 ? "fa-face-laugh-beam" : v === 1 ? "fa-face-smile" : v === 0 ? "fa-face-meh" : v === -1 ? "fa-face-frown-open" : v === -2 ? "fa-face-sad-tear" : "fa-face-dizzy"}`,
@@ -80,6 +93,12 @@ export async function settleMorale(s, ctx = {}) {
   if (!moraleOn()) return null;
   const j = getJourney(), before = moraleValue(j);
   const reasons = dayReasons(s, { ...ctx, pending: j.morale?.pending ?? [] });
+  if (temperOn()) {
+    const { settleTemper } = await import("./temper.mjs");
+    const temper = await settleTemper(s, { reasons, rested: ctx.rested });
+    await updateJourney({ morale: { last: { before, reasons }, pending: [] } });
+    return { before, value: moraleValue(), reasons, temper };
+  }
   const value = clamp(before + moraleShift(before, reasons), -3, 3);
   await updateJourney({ morale: { value, last: { before, reasons }, pending: [] } });
   if (value !== before) await log("morale", loc(value > before ? "Morale.LogUp" : "Morale.LogDown", { level: moraleLabel(value) }));

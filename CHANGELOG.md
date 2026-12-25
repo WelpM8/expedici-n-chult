@@ -1,3 +1,11 @@
+## 1.61.0
+- **Moral individual** (`scripts/temper.mjs`, datos en `scripts/data/temper.mjs`, ventanas en `scripts/apps/temper-view.mjs`, velada en `scripts/vigil.mjs`). Regla añadida `extras.temper`, puesta por defecto; `extras.temperSoft` y el ajuste `temperPace`. Se guarda en `journey.temper`.
+- Se mueve al amanecer (`settleTemper`, dentro de `settleMorale`); los quiebres del día nuevo y los avisos, en `temperMorning`. El ánimo del grupo es la media (`moraleValue`) y su valor guardado no se toca.
+- **Cambios de equilibrio a propósito:** en las actividades, el dado es el de cada uno (±1d4 desde 3) en vez del del grupo (hasta ±1d6). Topes: ±3 al día, lo rutinario entre −2 y +2, un quiebre por día y uno de respiro, cinco días entre virtudes. Simulado: la media de aciertos sube de 1 a 4 puntos.
+- Actividades: `pushActivity`, `sure` («Hijo de la selva»), `ctx.configure`. Salvaciones: guardan el dado natural, `pushSave`, `sureSave` («Manos firmes»).
+- Diagnóstico: test hecho y efectos de falencia sueltos. `tidyFlawEffects` tras deshacer el día o borrar.
+- Pruebas: `temper.test.mjs`, y `full-days` juega 100 días con ella.
+
 ## 1.60.0
 - **Arreglo:** los cuadros de diálogo (`.exp-dialog`) no se desplazaban: con `overflow: hidden`, el foco en el botón los dejaba bajados. Ahora baja `.dialog-content` y el pie queda fijo.
 - **Ramas:** `askPath` elige con un clic (sin la segunda ventana) y `pathBlocked` dice por qué no se puede. `proposePath`: un jugador pide una desde la ficha del guía o la tarjeta del chat, y el DJ la confirma. Botón «Ver las dos ramas» para todos.

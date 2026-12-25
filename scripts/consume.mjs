@@ -32,6 +32,7 @@ export function weatherSupperSaves(s, ids, rules = getRules()) {
   return ids.map(actorId => ({ actorId, kind: "smoke" }));
 }
 import { runNight } from "./day.mjs";
+import { runVigil } from "./vigil.mjs";
 import { campMagic } from "./provisions.mjs";
 import { supperExposures } from "./diseases.mjs";
 
@@ -249,6 +250,7 @@ async function resolveCampImpl() {
   try { await applyWeatherShift("night"); await prepareForecast(); } catch (err) { console.warn(`${MODULE_ID} | clima de la noche`, err); }
   await log("camp", loc("Log.camp", { water: r2(usedWater + (reserve.raw - raw)), food: r2(usedFood), rain }));
   Hooks.callAll(`${MODULE_ID}.campResolved`);
+  await runVigil().catch(err => console.warn(`${MODULE_ID} | velada`, err));
   await runNight();
   return consumption;
 }
