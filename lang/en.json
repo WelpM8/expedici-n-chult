@@ -384,7 +384,7 @@
         "swampTide": "Flooded tide: navigation and water +2 DC, mud (−1 hex on foot), +1 hex by canoe, gear wear, and at supper throat leeches, swamp madness, or river blindness (the last only on foot).",
         "stiflingNight": "Stifling night: +2 gal water, night watch −3, mosquito fevers in any zone, and venom fever risk at supper.",
         "blackMold": "Damp blight: forage +2 DC, herbs −2 DC, fungal rot or green rot risk at supper, and accelerated gear wear.",
-        "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −5, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear.",
+        "ashSquall": "Volcanic squall: navigation +4 DC, hunt +3 DC, daytime watch −10, +1 gal water, dirty rain, smoke, ash lung risk at supper, and gear wear.",
         "earthTremor": "Tremor: hunt +2 DC and night watch −2; the cracks lay hiding places bare (explore −2 DC). One may open beneath someone's feet.",
         "whisperFog": "Whispering fog: navigation and hunt +2 DC, night watch −3. The voices can get under a listener's skin.",
         "giantMigration": "Passage of giants: hunt −4 DC and daytime watch −2. Following the herd's track can gain 1 hex, or lose it.",

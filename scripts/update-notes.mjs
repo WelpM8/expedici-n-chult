@@ -5,9 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.66.6": [
+    "<strong>Tormenta de ceniza volcánica:</strong> apenas se ve nada, así que los vigías de día van con −10. Orientación +4 y caza +3, como decía su tarjeta."
+  ],
   "1.66.5": [
     "<strong>Manual al día:</strong> la página del clima explica ya los 72 sucesos (faltaban 29), y las demás cuentan la velada en el campamento, el aviso de heridas por tratar, las armaduras transpirables, todas las reglas que se apagan y el compendio de personajes.",
-    "<strong>Tormenta de ceniza volcánica:</strong> era más dura de lo que decía su tarjeta (orientación +6, caza +5 y vigías −10). Ahora hace lo que dice: +4, +3 y −5.",
+    "<strong>Tormenta de ceniza volcánica:</strong> era más dura de lo que decía su tarjeta (orientación +6, caza +5 y vigías −10). Ahora orientación y caza hacen lo que dice: +4 y +3.",
     "<strong>Tarjetas del clima:</strong> cuatro sucesos no avisaban de que desgastan el equipo, y el moho negro, de que ayuda a encontrar hierbas."
   ],
   "1.66.4": [

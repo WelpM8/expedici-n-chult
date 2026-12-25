@@ -384,7 +384,7 @@
         "swampTide": "Crecida anegada: orientación y agua +2 CD, barro (−1 hex a pie), +1 hex en canoa, desgaste de equipo y, al cenar, sanguijuelas, locura del pantano u oncocercosis del río (esta, solo a pie).",
         "stiflingNight": "Noche bochornosa: +2 gal agua, vigías de noche −3, fiebres de mosquito en cualquier zona y riesgo de fiebre del veneno al cenar.",
         "blackMold": "Plaga de humedad: forrajeo +2 CD, hierbas −2 CD, riesgo de podredumbre fúngica o podredumbre verde al cenar, y desgaste acelerado de equipo.",
-        "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −5, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo.",
+        "ashSquall": "Tormenta volcánica: orientación +4 CD, caza +3 CD, vigías de día −10, +1 gal agua, lluvia sucia, humo, riesgo de pulmón de ceniza al cenar y desgaste de equipo.",
         "earthTremor": "Temblor: caza +2 CD y vigías de noche −2; las grietas dejan escondrijos a la vista (explorar −2 CD). Una puede abrirse bajo los pies de alguien.",
         "whisperFog": "Niebla que susurra: orientación y caza +2 CD, vigías de noche −3. Las voces pueden calar en quien las escuche.",
         "giantMigration": "Paso de los gigantes: caza −4 CD y vigías de día −2. Seguir la trocha de la manada puede ganar 1 hex, o perderlo.",

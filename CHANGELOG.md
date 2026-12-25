@@ -1,3 +1,6 @@
+## 1.66.6
+- `ashSquall`: vigías de día −10 (decisión de la mesa), en `weatherMods`, la tarjeta (es y en) y el manual.
+
 ## 1.66.5
 - `weatherMods`: `ashSquall` ya no suma la calima genérica (`HAZE_EVENTS`) a sus propias cifras. Baja su dureza a la que anuncian la tarjeta y el manual.
 - Textos de `Weather.Effect`: desgaste en `sulfurRain`, `acidMist`, `sinkholeRain` y `hailstorm`; hierbas en `blackMold`; barro en `sinkholeRain`.

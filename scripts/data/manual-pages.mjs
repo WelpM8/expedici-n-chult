@@ -219,7 +219,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Marea / crecida de pantano"), "Lluvia intensa o tormenta en pantano, costa, río o lago", "A pie, barro; en canoa, +1 hex. Orientación +2, encontrar agua +2; sanguijuelas, locura del pantano o, a pie, oncocercosis en la cena; desgaste de equipo."],
       [B("Noche bochornosa sin brisa"), "Calor, despejado o llovizna", "+2 galones de agua, vigías de noche −3; fiebre de mosquito en cualquier sitio; fiebre del veneno a todos en la cena."],
       [B("Moho negro y termitas"), "Lluvia o tormenta en selva, pantano o ruinas", "Forrajeo +2, hierbas −2; podredumbre fúngica o verde en la cena; desgaste de equipo."],
-      [B("Tormenta de ceniza volcánica"), "Lluvia intensa o tormenta en montaña, yermo, ruinas o selva profunda", "Orientación +4, caza +3, vigías de día −5, +1 galón de agua, humo a ritmo rápido; la lluvia recogida es agua sin hervir; pulmón de ceniza a todos en la cena; desgaste de equipo."]
+      [B("Tormenta de ceniza volcánica"), "Lluvia intensa o tormenta en montaña, yermo, ruinas o selva profunda", "Orientación +4, caza +3, vigías de día −10, +1 galón de agua, humo a ritmo rápido; la lluvia recogida es agua sin hervir; pulmón de ceniza a todos en la cena; desgaste de equipo."]
     ])
     + H2("fa-solid fa-droplet", "Lo que le hace al equipo")
     + P(`Los sucesos sucios traen un botón del DJ en su tarjeta. Primero se ensucia el equipo de cada personaje; si vuelve a pasar sin haberlo limpiado, un objeto se ${B("desgasta")}. Los más duros desgastan directamente.`)

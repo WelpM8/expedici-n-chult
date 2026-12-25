@@ -285,7 +285,7 @@ export function weatherMods(w = {}, rules = {}) {
   if (ev === "swampTide") { add("nav", "swampTide", 2); add("water", "swampTide", 2); out.canoeHex += 1; out.supper.push({ kind: "leeches", who: "all" }, { kind: "swampMadness", who: "all" }, { kind: "riverBlind", who: "foot" }); }
   if (ev === "stiflingNight") { out.extraWater += 2; out.watchNight -= 3; out.malariaAnywhere = true; out.supper.push({ kind: "venomFever", who: "all" }); }
   if (ev === "blackMold") { add("forage", "blackMold", 2); out.herb -= 2; out.supper.push({ kind: "fungal", who: "all" }, { kind: "greenRot", who: "all" }); }
-  if (ev === "ashSquall") { out.rainRaw = true; add("nav", "ashSquall", 4); add("hunt", "ashSquall", 3); out.watchDay -= 5; out.extraWater += 1; out.supper.push({ kind: "ashLung", who: "all" }); }
+  if (ev === "ashSquall") { out.rainRaw = true; add("nav", "ashSquall", 4); add("hunt", "ashSquall", 3); out.watchDay -= 10; out.extraWater += 1; out.supper.push({ kind: "ashLung", who: "all" }); }
   if (ev === "earthTremor") { add("hunt", "earthTremor", 2); add("explore", "earthTremor", -2); out.watchNight -= 2; }
   if (ev === "whisperFog") { add("nav", "whisperFog", 2); add("hunt", "whisperFog", 2); out.watchNight -= 3; }
   if (ev === "giantMigration") { add("hunt", "giantMigration", -4); out.watchDay -= 2; }
