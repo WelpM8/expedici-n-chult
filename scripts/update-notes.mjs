@@ -5,8 +5,9 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
-  "1.66.2": [
-    "<strong>Tarjetas nuevas de Roshan, Beatrix, Lyricus y Trece:</strong> ahora se presentan como los guías de la aventura. Cada uno cuenta qué sabe, qué sitios conoce, qué busca, qué opina de los demás guías y cuánto cobra. El dibujo y la letra también son nuevos."
+  "1.66.3": [
+    "<strong>Tarjetas de Roshan, Beatrix, Lyricus y Trece:</strong> texto nuevo. Cada uno cuenta qué sabe, qué sitios conoce, qué busca y cuánto cobra. Trece enseña las tres cartas que echó antes de que ustedes llegaran.",
+    "<strong>Nombres de lugares:</strong> Fuerte Beluarian, Campamento Venganza, Fondeadero Jahaka y Dedo de Fuego se llaman igual en todas partes."
   ],
   "1.66.1": [
     "<strong>HUD y panel más ligeros:</strong> con una expedición larga se redibujaban despacio, porque releían el diario entero muchas veces. Ahora lo leen una sola.",

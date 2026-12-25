@@ -1,3 +1,7 @@
+## 1.66.3
+- `assets/cards/*.webp`: vuelve el diseño de 1.66.0 con textos nuevos y más cortos que en 1.66.2. Las tres cartas de Trece van boca arriba (0, XIII y XVIII).
+- Lugares en español en `es.json` y en el manual: Fuerte Beluarian, Campamento Venganza, Fondeadero Jahaka, Dedo de Fuego.
+
 ## 1.66.2
 - `assets/cards/*.webp` rehechas: textos más largos (saberes, lugares, encargo propio, precio y el otro trato de `Deal`), retratos recortados y papel claro.
 
