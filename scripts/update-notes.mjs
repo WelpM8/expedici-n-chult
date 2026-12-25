@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.64.0": [
+    "<strong>Guía nuevo: Lyricus Notadorada.</strong> Un grung bardo, coqueto y buena gente, con una rana al hombro. Cobra 4 po al día (100 po por 30 días), o en historias. Huele el agua, anima al grupo y con él nadie coge fiebres de mosquito, pero no se calla: espanta la caza y de noche ensaya.",
+    "<strong>Su favor:</strong> cada 4 días, una canción a petición: para animar (inspiración), para dormir (noche más tranquila) o para caminar (1 hexágono más). Cada una empieza con un verso suyo. Lo sentimos.",
+    "<strong>Sus ramas:</strong> <em>La música</em>, que es buena, o <em>La poesía</em>, que es tan mala que las bestias se van.",
+    "<strong>Trae su ficha</strong>, con retrato y token, como Roshan y Beatrix."
+  ],
   "1.63.0": [
     "<strong>Guía nueva: Beatrix Flint.</strong> Una tabaxi pistolera, alegre y despistada, que viene de muy lejos. Cobra 9 po al día (225 po por 30 días). Cada 2 días limpia el equipo de todos y quita desgaste; ayuda a los vigías de día y a la caza, pero de noche se distrae.",
     "<strong>Su favor:</strong> cada 4 días repasa el equipo de todo el grupo, y hoy y mañana suman +1 al daño con armas. <strong>Sus ramas:</strong> <em>La niña de la puerta</em> (mantenimiento) o <em>Lo que hacían los clientes</em> (pelea).",

@@ -4447,7 +4447,14 @@
         "Guns": "Firearms in good order: {names}.",
         "Honed": "Today and tomorrow, +1 to weapon damage: {names}.",
         "HonedLoyal": "And +1 to weapon attack rolls.",
-        "HonedEffect": "Gone over by Beatrix"
+        "HonedEffect": "Gone over by Beatrix",
+        "SongAsk": "Which song do you ask for?",
+        "SongCheer": "To cheer you up",
+        "SongSleep": "To sleep to",
+        "SongMarch": "To walk to",
+        "AllInspired": "Everyone already had inspiration. It sounded great, though.",
+        "Lulled": "Tonight, encounters are rarer (+{n}).",
+        "Encore": "And an encore: {n} temporary hit points for everyone."
       },
       "PerDay": "{gp} gp a day",
       "Close": "Close",
@@ -4824,6 +4831,98 @@
             "3": {
               "Name": "High noon",
               "Text": "Breathe, wait, and don't waste the blow. She heard her father say it a thousand times."
+            }
+          }
+        }
+      },
+      "lyricus": {
+        "Name": "Lyricus Notadorada",
+        "Title": "grung bard, and single",
+        "Perk": "He's a grung and a bard: he can smell clean water (finding water −2 DC), he cheers the party every 3 days, and his frog, Chorus, eats the mosquitoes, so nobody catches mosquito fevers.",
+        "Flaw": "He never shuts up. By day he scares off the game (hunting +2 DC) and by night he rehearses (night encounters −1).",
+        "Deal": "If there's no gold, he takes stories: every night, one of you tells him something you've never told anyone. He promises to change the names in the song. Sometimes he remembers.",
+        "Secret": "He was born in Dungrunglung, the grung village, into the green caste: the lowest, the ones who hunt, carry and don't speak in front of the golds. That's why he can't stand being told to be quiet or being interrupted, and he flares up at once. He wrote King Groak a song about his love for the goddess Nangnang. The king wasn't amused, and Lyricus left that very night. “Notadorada”, golden note, is a name he gave himself: he wants to be invited to become gold one day. The lute belonged to Odalys Vell, an explorer who died near the village and had first taught him to read and play. On the last page of her notebook were the names of her expedition and one line: “somebody tell them”. That's what he does. He writes down the name of every dead person he finds in the jungle, and he doesn't mention it, because there's nothing funny about it. He knows Dungrunglung from the inside, and he knows the password to the shrine. His poetry is horrible. He doesn't know.",
+        "Cue": "Everyone's asleep. Lyricus opens an old notebook that isn't his and reads out names under his breath, one by one. Chorus doesn't croak until he's done. If anyone interrupts, he gets properly angry. Two minutes later he comes back, apologizes and offers half a biscuit.",
+        "Say": {
+          "hello": "Lyricus Notadorada! Bard, guide and single. Four gold a day, and the first song's on me. This is Chorus. No, she doesn't sing. She has opinions.",
+          "clear": "What light! It suits me, doesn't it? Don't all answer at once.",
+          "light": "At last. Open those collars, everyone, this is wonderful for the skin.",
+          "heavy": "Now this is weather! Chorus, we're singing at the top of our lungs, nobody can hear a thing today!",
+          "storm": "A thunderclap in C. Another in C. So little variety. Let's take cover.",
+          "bad": "It's not fear. My throat goes out of tune, that's all. But let's walk a bit closer together, yes?",
+          "good": "This has to be told. Right, do all of it again, slower, so I can write it down.",
+          "lost": "“Lost” is such an ugly word. We're in the second verse.",
+          "camp": "Who's sitting with me? You. Yes, you. What a coincidence, there was a spot left.",
+          "home": "Oooooh! Hear that? Good acoustics. We're staying.",
+          "low": "No, no, no. This won't do. Chorus, the one about the toad and the marchioness. Clap along!",
+          "scar": "Something happened here. Does anyone see a boot, a name, anything? Tell me and I'll write it down.",
+          "clear2": "My back's drying out. Who'll pour a little water on me? Tenderly.",
+          "light2": "Listen to it falling on the leaves. Nobody can improve on that. Well, I could, slightly.",
+          "camp2": "Quiet, I'm going to recite. Where are you going? Come back. Oh, come back!",
+          "favor": "A request? One to cheer you up, one to sleep to or one to walk to? I don't know that one. Or that one. One of those three.",
+          "loyal": "I always tell what happened to other people. I'm in this story, and so are you, and I'm not changing a single name.",
+          "goal1": "He offered to make me blue. Blue! Because blues have a trade. I told him I already had one.",
+          "goal2": "Seven names. In my best handwriting, one under the other. There. They're not lost any more.",
+          "legacy": "Hear that? They know it. The whole port knows it. And the part they shout loudest is yours.",
+          "path": "I offer you two things. My music, which is good. Or my poetry, which is sublime. Chorus, don't make that face.",
+          "rank": "That's it! From the belly! I'm so proud. One of my eyes is drying up."
+        },
+        "FavorName": "By request",
+        "Favor": "You pick a song, and it always opens with a verse of his. To cheer you up: inspiration for each character who has none. To sleep to: tonight, encounters are rarer (+3). To walk to, only while traveling: 1 more hex today.",
+        "FavorLoyal": "There's an encore on the house, and everyone gains 5 temporary hit points.",
+        "FlawGone": "You've agreed on a sign for “not now”, and Chorus covers his mouth if he misses it: no more +2 DC to hunting or −1 to night encounters.",
+        "LegacyName": "Your song",
+        "Legacy": "They sing it in every port, and there's always someone humming it on the road: it cheers the party every 5 days, with or without him.",
+        "Goal": "The songbook of those who didn't come back",
+        "Goal1": "Lyricus sings before King Groak, in Dungrunglung, and nobody tells him to be quiet",
+        "Goal2": "You find what was left of a lost expedition and write down everyone's names",
+        "Goal3": "He sings the whole song in Port Nyanzaru, with every name in it, and nobody leaves before the end",
+        "Poems": {
+          "1": "Chult, oh Chult, your heat I dread: I sweat so much my sweat turned red.",
+          "2": "Great dinosaur with teeth like knives, please eat me later. I'm busy. Lives.",
+          "3": "The jungle's green, and so am I. And he who crosses it… goes by.",
+          "4": "Your eyes, my love, are like two bogs: dark and deep and full of frogs.",
+          "5": "The brave man fell, the coward too. I was late. I missed the queue.",
+          "6": "Oh moon so round, so white, so far, you look like cheese. I think you are.",
+          "7": "My dearest friend, why do you cry? A coconut fell. From up high.",
+          "8": "It rains, it rains, it doesn't end. That's all I have. I can't pretend.",
+          "9": "For you I'd cross the hills and streams. And if there's zombies, you go first. (Not everything has to rhyme.)",
+          "10": "Fire is hot and water is wet. Think about that. I haven't yet.",
+          "11": "Oh hero strong of noble stare, that soggy shirt looks good. Stay there.",
+          "12": "Death is calling, death knows my name. I won't answer. Two can play that game."
+        },
+        "PoemLine": "Lyricus improvises: “{t}”",
+        "Paths": {
+          "songs": {
+            "Name": "The music",
+            "Lead": "What he's truly good at. When he plays in earnest, even Chorus closes her eyes.",
+            "1": {
+              "Name": "It'll get stuck in your head",
+              "Text": "And it does. By the third day even the ones who swore they wouldn't are singing it."
+            },
+            "2": {
+              "Name": "Odalys's lullaby",
+              "Text": "He plays it softly and makes no jokes. Nobody knows who Odalys is, and he doesn't say."
+            },
+            "3": {
+              "Name": "The party's anthem",
+              "Text": "It has everyone's name in it. It's hard to be afraid while they're singing your part."
+            }
+          },
+          "poems": {
+            "Name": "The poetry",
+            "Lead": "A recital every night. Its effects on wildlife are proven.",
+            "1": {
+              "Name": "Deterrent verses",
+              "Text": "He recites as you walk. The beasts that hear him from afar decide to stay afar."
+            },
+            "2": {
+              "Name": "Ode to myself",
+              "Text": "It's so long that everyone ends up staring at the ground. And if you stare at the ground, you find things."
+            },
+            "3": {
+              "Name": "Full recital, in three acts",
+              "Text": "By the second act there's nothing alive for a mile around. He thinks they've gone quiet out of respect."
             }
           }
         }
@@ -5608,6 +5707,120 @@
           "Satchel": {
             "Name": "Satchel",
             "Text": "It holds her savings, two odd socks, half a biscuit and things she thought she'd lost."
+          }
+        }
+      },
+      "lyricus": {
+        "Name": "Lyricus Notadorada",
+        "Subtype": "grung",
+        "Alignment": "Chaotic Good",
+        "Language": "Grung",
+        "Public": "A green grung with striped sleeves, a hat with a ridiculous feather and a frog on his shoulder. He winks at everyone, including the frog. Nobody plays the lute like him. Nobody recites like him either, for other reasons.",
+        "Ideal": "Nobody should be forgotten just because they didn't come back.",
+        "Bond": "Odalys Vell's notebook and the names inside it.",
+        "Flaw": "If he's interrupted, he gets as angry as if his life depended on it, and then he's embarrassed.",
+        "Bio": {
+          "Look": {
+            "Title": "Appearance",
+            "Text": "Small, green and always a little damp. A carefully kept little black mustache, slashed sleeves in red and cream stripes, brown hose, a pointed hat with a red feather and a black horn on his belt. On his shoulder sits Chorus, an actual frog, who watches him patiently."
+          },
+          "Manner": {
+            "Title": "What he's like",
+            "Text": "Bard, bard and bard. He flirts with anyone, meaning no harm and having no success, and if they say no, he bows and carries on just as happy. He takes a real interest in people: he asks, listens and remembers. Three things set him off: being interrupted, being told to be quiet and being called a toad. It passes in two minutes."
+          },
+          "Wants": {
+            "Title": "What he wants in Chult",
+            "Text": "Stories. He's writing a songbook of adventures and wants the next great song to be about this party. He likes nights of storytelling and, to everyone's amazement, sleeping soaked. He can't stand slipping around encounters (what's he supposed to sing about then?) or staying put."
+          },
+          "Knows": {
+            "Title": "What he knows",
+            "Text": "Dungrunglung from the inside: the thorn maze, who's in charge, and that King Groak goes from hugs to screaming without warning. He knows the password to the shrine: “Roook, roooook, erp”. He knows by hearsay half the expeditions that have gone into the jungle, because he asks after them everywhere."
+          },
+          "Hides": {
+            "Title": "What he keeps quiet",
+            "Text": "That he fled his village. That he's from the lowest caste and gave himself the name “Notadorada”. That the lute belonged to Odalys Vell, the explorer who taught him to read, and that he promised her he'd tell the names of those who didn't come back. He has written down a lot of them."
+          },
+          "Play": {
+            "Title": "Playing him",
+            "Text": "A big voice for a small body. Take a long pause before a bad rhyme. When he gets angry, his neck swells and he croaks mid-sentence. When he talks about the dead, not a single joke: that's when you see who he is."
+          }
+        },
+        "Item": {
+          "Amphibious": {
+            "Name": "Amphibious",
+            "Text": "Lyricus can breathe air and water."
+          },
+          "Water": {
+            "Name": "Needs a Soak",
+            "Text": "If he doesn't spend at least 1 hour a day immersed in water, he gains 1 level of exhaustion at the end of that day. Only magic or at least 1 hour immersed in water removes it. A barrel will do. So will a large puddle, but he complains."
+          },
+          "Leap": {
+            "Name": "Standing Leap",
+            "Text": "His long jump is up to 25 feet and his high jump is up to 15 feet, with or without a running start."
+          },
+          "Skin": {
+            "Name": "Poisonous Skin",
+            "Text": "Anyone who grapples him or touches his skin directly must succeed on a DC 12 Constitution saving throw or be poisoned for 1 minute. They can repeat the save at the end of each of their turns. Lyricus always gives fair warning before a hug."
+          },
+          "Multi": {
+            "Name": "Multiattack",
+            "Text": "Lyricus makes two attacks with his dagger, or one with his dagger and recites a sonnet."
+          },
+          "Dagger": {
+            "Name": "Dagger with a Bit of Himself",
+            "Text": "Melee or ranged weapon attack: +5 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 5 (1d4 + 3) piercing damage, and the target must succeed on a DC 12 Constitution saving throw or take 5 (2d4) poison damage."
+          },
+          "Sonnet": {
+            "Name": "Sonnet",
+            "Text": "He recites a sonnet at a creature within 60 feet that can hear him. It must make a DC 14 Wisdom saving throw. On a failure, it takes 10 (3d6) psychic damage and uses its reaction, if it can, to move as far away from him as its speed allows. He thinks they leave because they're moved."
+          },
+          "Inspire": {
+            "Name": "Bardic Inspiration (3/Day)",
+            "Text": "Bonus action. An ally within 60 feet who can hear him gains a Bardic Inspiration die, 1d8. Once within the next 10 minutes, they can add it to an ability check, an attack roll or a saving throw."
+          },
+          "Eyes": {
+            "Name": "Batting His Eyes",
+            "Text": "Bonus action. He winks at a creature within 30 feet that can see him. It must succeed on a DC 14 Wisdom saving throw or be charmed by him until the end of its next turn. It works more out of bewilderment than anything else."
+          },
+          "Tantrum": {
+            "Name": "Don't Interrupt Me! (Recharge 5–6)",
+            "Text": "Reaction. When a creature within 10 feet deals damage to him, Lyricus croaks with all his might. Each creature of his choice within a 10-foot radius makes a DC 14 Constitution saving throw. On a failure, it takes 9 (2d8) thunder damage; on a success, half as much."
+          },
+          "Doublet": {
+            "Name": "Striped Doublet",
+            "Text": "Padded leather under enormous sleeves. He sewed it himself. You can tell from the left one."
+          },
+          "Lute": {
+            "Name": "Odalys's Lute",
+            "Text": "An old lute, covered in pasted pictures: a ship, a dancer, a port that no longer exists. It's the only thing Lyricus won't let anyone touch."
+          },
+          "Horn": {
+            "Name": "Black Horn",
+            "Text": "It can be heard 600 feet away. He blows it to announce that he's about to recite, so people know when to leave."
+          },
+          "Frog": {
+            "Name": "Chorus",
+            "Text": "An ordinary frog, with no magic at all. She eats mosquitoes, croaks in time and makes a very clear face when a rhyme doesn't work."
+          },
+          "Songs": {
+            "Name": "The Songbook",
+            "Text": "Adventures from half of Chult, with the music noted in the margins. The songs are good. He asked other people for the words."
+          },
+          "Names": {
+            "Name": "Odalys's Notebook",
+            "Text": "Maps, drawings of plants and, at the end, a list of names. The first seven are in someone else's handwriting. The rest, many more, are in Lyricus's."
+          },
+          "Poems": {
+            "Name": "Complete Poems, Volume One",
+            "Text": "An enormous stack tied with a ribbon. On the cover: “For posterity”. Chorus uses it as a bed."
+          },
+          "Wax": {
+            "Name": "Mustache Wax",
+            "Text": "Half a tin. He rations it as if it were water."
+          },
+          "Purse": {
+            "Name": "Velvet Purse",
+            "Text": "What he earns by singing. It doesn't last him long: he buys the rounds."
           }
         }
       }

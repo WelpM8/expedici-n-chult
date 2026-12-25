@@ -23,8 +23,8 @@ const die = (number, denomination, types, bonus = "") => ({ number, denomination
 
 const inch = { count: "", contiguous: false, width: "", height: "", units: "ft" };
 /** Salvación: `dc`, característica, daño (`parts`) y lo que deja si falla. */
-const save = (id, activation, { ability, dc, parts = [], fails = null, reach, target = one(), uses = false }) => act(id, "save", activation, { ...(uses ? { consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true } } : {}),
-  damage: { onSave: "half", parts }, save: { ability: [ability], dc: { calculation: "", formula: String(dc) } }, range: range(reach), target, effects: fails ? [{ _id: fails, onSave: false }] : [] });
+const save = (id, activation, { ability, dc, parts = [], fails = null, reach, target = one(), uses = false, onSave = "half", name = "" }) => act(id, "save", activation, { ...(uses ? { consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true } } : {}),
+  name, damage: { onSave, parts }, save: { ability: [ability], dc: { calculation: "", formula: String(dc) } }, range: range(reach), target, effects: fails ? [{ _id: fails, onSave: false }] : [] });
 const recharge = { max: "1", spent: 0, recovery: [{ period: "recharge", formula: "5", type: "recoverAll" }] };
 
 /* Objetos. `at` es la clave de sus textos: `EXP.Cast.<quien>.Item.<at>`. */
@@ -117,8 +117,43 @@ function beatrix() {
   });
 }
 
+/** Lyricus Notadorada, grung bardo. Valor de desafío 2. */
+function lyricus() {
+  const who = "lyricus", m = maker(who), hypno = "icons/magic/control/hypnosis-mesmerism-eye.webp", drip = "icons/magic/acid/dissolve-drip-droplet-smoke.webp";
+  const around = { template: { ...inch, type: "radius", size: "10" }, affects: { count: "", type: "creature", choice: true, special: "" }, prompt: true, override: false };
+  const items = [
+    m.feat("expLyricusAmphib", "Amphibious", "icons/creatures/fish/fish-man-eye-green.webp"),
+    m.feat("expLyricusWater0", "Water", "icons/consumables/potions/bottle-round-corked-blue.webp"),
+    m.feat("expLyricusLeap00", "Leap", "icons/skills/movement/feet-winged-boots-brown.webp"),
+    m.feat("expLyricusSkin00", "Skin", drip, { activities: save("expLyricusSkinAc", "special", { ability: "con", dc: 12, reach: 5, fails: "expLyricusSkinEf" }), effects: [effect("expLyricusSkinEf", m.T("Skin", "Name"), drip, [], { transfer: false, statuses: ["poisoned"], text: m.T("Skin", "Text") })] }),
+    m.feat("expLyricusMulti0", "Multi", "icons/skills/melee/blade-tips-triple-steel.webp", { activities: act("expLyricusMultiA", "utility", "action", { range: { units: "self" }, target: self }) }),
+    m.weapon("expLyricusDagger", "Dagger", "icons/weapons/daggers/knife-green.webp", { kind: "simpleM", baseItem: "dagger", properties: ["fin", "lgt", "thr"], damage: die(1, 4, ["piercing"]), weight: 1, gp: 2, thrown: [20, 60],
+      activities: { ...attack("expLyricusDaggAt", "melee", 5), ...save("expLyricusDaggSv", "special", { ability: "con", dc: 12, parts: [die(2, 4, ["poison"])], reach: 5, onSave: "none", name: m.T("Skin", "Name") }) } }),
+    m.feat("expLyricusSonnet", "Sonnet", "icons/skills/social/diplomacy-writing-letter.webp", { activities: save("expLyricusSonnAc", "action", { ability: "wis", dc: 14, parts: [die(3, 6, ["psychic"])], reach: 60, onSave: "none" }) }),
+    m.feat("expLyricusInspir", "Inspire", "icons/magic/light/explosion-star-glow-yellow.webp", { uses: { max: "3", spent: 0, recovery: [{ period: "day", formula: "", type: "recoverAll" }] },
+      activities: act("expLyricusInspAc", "utility", "bonus", { consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true }, roll: { formula: "1d8", name: "", prompt: false, visible: false }, range: range(60), target: one("ally") }) }),
+    m.feat("expLyricusEyes00", "Eyes", hypno, { activities: save("expLyricusEyesAc", "bonus", { ability: "wis", dc: 14, reach: 30, fails: "expLyricusEyesEf" }), effects: [effect("expLyricusEyesEf", m.T("Eyes", "Name"), hypno, [], { transfer: false, statuses: ["charmed"], text: m.T("Eyes", "Text") })] }),
+    m.feat("expLyricusAngry0", "Tantrum", "icons/magic/sonic/explosion-shock-sound-wave.webp", { uses: recharge, activities: save("expLyricusAngryA", "reaction", { ability: "con", dc: 14, parts: [die(2, 8, ["thunder"])], reach: 10, target: around, uses: true }) }),
+    m.armor("expLyricusDouble", "Doublet", "icons/equipment/chest/coat-collared-red-gold.webp", 10, 10, { value: 11, kind: "light", baseItem: "leather" }),
+    m.tool("expLyricusLute00", "Lute", "icons/tools/instruments/lute-gold-brown.webp", 2, 35, "lute", "music", "cha"),
+    m.loot("expLyricusHorn00", "Horn", "icons/tools/instruments/horn-flared-wood.webp", 2, 3),
+    m.loot("expLyricusFrog00", "Frog", "icons/creatures/amphibians/frog-confused-green-blue.webp", 0.1, 0),
+    m.loot("expLyricusSongs0", "Songs", "icons/sundries/books/book-worn-brown.webp", 2, 0),
+    m.loot("expLyricusNames0", "Names", "icons/sundries/documents/document-torn-diagram-tan.webp", 1, 0),
+    m.loot("expLyricusPoems0", "Poems", "icons/sundries/documents/document-writing-pink.webp", 4, 0),
+    m.loot("expLyricusWax000", "Wax", "icons/consumables/potions/bottle-round-label-cork-yellow.webp", 0.1, 1),
+    m.bag("expLyricusPurse0", "Purse", "icons/containers/bags/coinpouch-simple-leather-tan.webp", 0.5, { gp: 11, sp: 23, cp: 40 })
+  ];
+  return sheet(who, "expCastLyricus00", items, {
+    abilities: { str: ability(8), dex: ability(16, 1), con: ability(14), int: ability(12), wis: ability(10), cha: ability(18, 1) }, cr: 2, languages: ["common"], size: "sm", immune: ["poison"], unaffected: ["poisoned"],
+    attributes: { ac: { calc: "default" }, hp: { value: 66, max: 66, formula: "12d6 + 24" }, movement: { walk: 25, climb: 25, swim: 25, units: "ft" }, senses: { units: "ft", special: "" } },
+    skills: { acr: { value: 1 }, per: { value: 1 }, prc: { value: 1 }, prf: { value: 2 }, sur: { value: 2 } },
+    tools: { lute: { value: 1, ability: "cha" }, horn: { value: 1, ability: "cha" } }, currency: { sp: 6, cp: 12 }
+  });
+}
+
 /** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla, solo para el DJ) y textos. */
-function sheet(who, _id, items, { cr, languages, currency = {}, ...system }) {
+function sheet(who, _id, items, { cr, languages, currency = {}, size = "med", immune = [], unaffected = [], ...system }) {
   const C = (k) => loc(`Cast.${who}.${k}`), sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${p(C(`Bio.${k}.Text`))}`;
   return {
     _id, name: C("Name"), type: "npc", img: `${CAST_ART}/${who}.webp`, items, effects: [], ownership: { default: 0 }, flags: { [MODULE_ID]: { cast: who } },
@@ -126,11 +161,11 @@ function sheet(who, _id, items, { cr, languages, currency = {}, ...system }) {
     system: { ...system,
       details: { alignment: C("Alignment"), type: { value: "humanoid", subtype: C("Subtype"), swarm: "", custom: "" }, cr,
         biography: { value: ["Look", "Manner", "Wants", "Knows", "Hides", "Play"].map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
-      traits: { size: "med", languages: { value: languages, custom: C("Language") } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
+      traits: { size, languages: { value: languages, custom: C("Language") }, di: { value: immune, bypasses: [], custom: "" }, ci: { value: unaffected, custom: "" } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
   };
 }
 
-const CAST = Object.freeze({ roshan, beatrix });
+const CAST = Object.freeze({ roshan, beatrix, lyricus });
 /** Quién tiene ficha propia. */
 export const CAST_KEYS = Object.freeze(Object.keys(CAST));
 /** Los documentos del compendio de personajes, en el idioma de quien lo pone al día. */

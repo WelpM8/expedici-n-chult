@@ -139,7 +139,7 @@ export async function cancelDay() {
   // El favor que el guía hizo hoy tampoco ha pasado, ni lo que dejó puesto.
   await clearGrog(); await clearHoned();
   const g = getJourney().guide?.id;
-  if (g && getJourney().bonds?.[g]?.favorDay === getDay()) await updateJourney({ bonds: { [g]: { favorDay: null } } });
+  if (g && getJourney().bonds?.[g]?.favorDay === getDay()) await updateJourney({ bonds: { [g]: { favorDay: null, lull: null } } });
   await log("tools", loc("Tools.Cancelled"));
   return true;
 }

@@ -330,6 +330,8 @@ export function numbersOf(def) {
 /*  Lo que dice                                 */
 /* -------------------------------------------- */
 
+/** Cuántos versos hay en `Guides.lyricus.Poems`. */
+export const POEMS = 12;
 /** Momento del que habla al empezar el día: el suceso, el rastro que pisan o el cielo. */
 export function remarkFor(weather, { low = false, scar = false } = {}) {
   if (low) return "low";
@@ -347,6 +349,12 @@ export function guideSays(moment, g = currentGuide(), day = getDay()) {
 }
 /** La frase con su nombre, para meterla en otra tarjeta. */
 export const remarkHTML = (moment, g = currentGuide()) => (g ? `<p class="exp-remark"><i class="${esc(g.icon)}" inert></i> <strong>${esc(guideName(g.key))}:</strong> ${esc(guideSays(moment, g))}</p>` : "");
+
+/** Un verso de Lyricus, al azar. Los hay malos y peores. */
+export function poem() {
+  const n = 1 + Math.floor(Math.random() * POEMS);
+  return loc("Guides.lyricus.PoemLine", { t: loc(`Guides.lyricus.Poems.${n}`) });
+}
 
 /** Tarjeta con su voz y, debajo, lo que pasa (`lines`). */
 export const voiceCard = (key, moment, { subtitle = loc(`Guides.${key}.Title`), icon = GUIDES[key].icon, lines = [] } = {}) => postCard(card({ icon, kind: "guide", tone: lines.length ? "good" : "", title: guideName(key), subtitle,

@@ -4447,7 +4447,14 @@
         "Guns": "Armas de fuego a punto: {names}.",
         "Honed": "Hoy y mañana, +1 al daño con armas: {names}.",
         "HonedLoyal": "Y +1 a las tiradas de ataque con armas.",
-        "HonedEffect": "Repasada por Beatrix"
+        "HonedEffect": "Repasada por Beatrix",
+        "SongAsk": "¿Qué canción le piden?",
+        "SongCheer": "Para animar",
+        "SongSleep": "Para dormir",
+        "SongMarch": "Para caminar",
+        "AllInspired": "Todos tenían ya inspiración. Pero qué bien ha sonado.",
+        "Lulled": "Esta noche, los encuentros son más raros (+{n}).",
+        "Encore": "Y un bis: {n} puntos de golpe temporales para todos."
       },
       "PerDay": "{gp} po al día",
       "Close": "Cerrar",
@@ -4824,6 +4831,98 @@
             "3": {
               "Name": "Al mediodía",
               "Text": "Respirar, esperar y no gastar el golpe. Se lo oyó mil veces a su padre."
+            }
+          }
+        }
+      },
+      "lyricus": {
+        "Name": "Lyricus Notadorada",
+        "Title": "grung bardo, y soltero",
+        "Perk": "Es grung y es bardo: huele el agua limpia (encontrar agua −2 CD), anima al grupo cada 3 días y su rana, Estribillo, se come los mosquitos, así que nadie coge fiebres de mosquito.",
+        "Flaw": "No se calla nunca. De día espanta la caza (+2 CD) y de noche ensaya (encuentros de noche −1).",
+        "Deal": "Si no hay oro, cobra en historias: cada noche, uno del grupo le cuenta algo que no le haya contado a nadie. Promete cambiar los nombres en la canción. A veces se acuerda.",
+        "Secret": "Nació en Dungrunglung, la aldea grung, en la casta verde: la más baja, la de los que cazan, cargan y no hablan delante de los dorados. Por eso no soporta que lo manden callar ni que lo interrumpan, y salta enseguida. Le compuso al rey Groak una canción sobre su amor por la diosa Nangnang. Al rey no le hizo gracia y Lyricus se fue esa misma noche. Se puso «Notadorada» él solo: quiere que un día lo inviten a ser dorado. El laúd era de Odalys Vell, una exploradora que murió cerca de la aldea y que antes le enseñó a leer y a tocar. En la última página de su cuaderno estaban los nombres de su expedición y una frase: «que alguien los cuente». Eso es lo que hace. Apunta el nombre de cada muerto que encuentra en la selva, y no lo dice, porque no tiene gracia. Conoce Dungrunglung por dentro, y sabe la contraseña del santuario. Su poesía es horrible. Él no lo sabe.",
+        "Cue": "Todos duermen. Lyricus abre un cuaderno viejo que no es suyo y lee nombres en voz baja, uno por uno. Estribillo no croa hasta que termina. Si alguien lo interrumpe, se enfada de verdad. A los dos minutos vuelve, pide perdón y ofrece media galleta.",
+        "Say": {
+          "hello": "¡Lyricus Notadorada! Bardo, guía y soltero. Cuatro de oro al día, y la primera canción va por cuenta mía. Ella es Estribillo. No, no canta. Opina.",
+          "clear": "¡Qué luz! Me favorece, ¿verdad? No contesten todos a la vez.",
+          "light": "Por fin. Ábranse el cuello, que esto es buenísimo para la piel.",
+          "heavy": "¡Esto sí es clima! ¡Estribillo, a cantar a gritos, que hoy no se oye nada!",
+          "storm": "Un trueno en do. Otro en do. Qué poca variedad. Vamos a cubierto.",
+          "bad": "No es miedo. Es que se me desafina la garganta. Pero vamos más juntitos, ¿sí?",
+          "good": "Esto hay que contarlo. A ver, repítanlo todo, más despacio, que lo apunto.",
+          "lost": "«Perdidos» es una palabra muy fea. Estamos en la segunda estrofa.",
+          "camp": "¿Quién se sienta conmigo? Tú. Sí, tú. Qué casualidad, si quedaba un sitio.",
+          "home": "¡Ooooh! ¿Oyen eso? Buena acústica. Nos quedamos.",
+          "low": "No, no, no. Así no se puede. Estribillo, la del sapo y la marquesa. ¡Palmas!",
+          "scar": "Aquí pasó algo. ¿Alguien ve una bota, un nombre, lo que sea? Díganmelo, que lo apunto.",
+          "clear2": "Se me está secando la espalda. ¿Quién me echa un poco de agua? Con cariño.",
+          "light2": "Escuchen cómo cae en las hojas. Eso no lo mejora nadie. Bueno, yo, un poquito.",
+          "camp2": "Silencio, que voy a recitar. ¿Adónde van? Vuelvan. ¡Pero vuelvan!",
+          "favor": "¿Una a petición? ¿Para animar, para dormir o para caminar? Esa no me la sé. Esa tampoco. De esas tres.",
+          "loyal": "Yo siempre cuento lo que les pasó a otros. En esta historia salgo yo, y salen ustedes, y no pienso cambiar ni un nombre.",
+          "goal1": "Me ha ofrecido ser azul. ¡Azul! Porque los azules tienen un oficio. Le he dicho que yo ya tenía uno.",
+          "goal2": "Siete nombres. Con buena letra, uno debajo del otro. Ya está. Ya no andan perdidos.",
+          "legacy": "¿Lo oyen? Se la saben. El puerto entero se la sabe. Y donde más gritan es en la parte de ustedes.",
+          "path": "Les ofrezco dos cosas. Mi música, que es buena. O mi poesía, que es sublime. Estribillo, no pongas esa cara.",
+          "rank": "¡Eso! ¡Con la barriga! Qué orgullo. Se me va a secar un ojo."
+        },
+        "FavorName": "Una a petición",
+        "Favor": "Eligen canción, y siempre empieza con un verso suyo. Para animar: inspiración para cada personaje que no tenga. Para dormir: esta noche, los encuentros son más raros (+3). Para caminar, solo durante el viaje: 1 hexágono más hoy.",
+        "FavorLoyal": "De propina hay un bis, y todos ganan 5 puntos de golpe temporales.",
+        "FlawGone": "Han inventado una seña para «ahora no», y Estribillo le tapa la boca si no la ve: se acabaron el +2 CD a la caza y el −1 a los encuentros de noche.",
+        "LegacyName": "La canción de ustedes",
+        "Legacy": "Se canta en todos los puertos, y siempre hay alguien que la tararea por el camino: anima al grupo cada 5 días, vaya él o no.",
+        "Goal": "El cancionero de los que no volvieron",
+        "Goal1": "Lyricus canta delante del rey Groak, en Dungrunglung, y nadie lo manda callar",
+        "Goal2": "Encuentran lo que quedó de una expedición perdida y apuntan los nombres de todos",
+        "Goal3": "Canta la canción entera en Puerto Nyanzaru, con todos los nombres, y nadie se va antes del final",
+        "Poems": {
+          "1": "Chult, oh Chult, tierra de calor, donde hasta el sudor huele a sudor.",
+          "2": "Gran dinosaurio de diente afilado, no me comas ahora, que estoy ocupado.",
+          "3": "La selva es verde, igual que yo. Y el que la cruza… pues la cruzó.",
+          "4": "Tus ojos, amor, son dos pantanos: oscuros, profundos y con gusanos.",
+          "5": "Cayó el valiente, cayó el cobarde. Yo no caí porque llegué tarde.",
+          "6": "Luna redonda, blanca y brillante, pareces un queso, pero distante.",
+          "7": "Compañero mío, ¡cuánta tristeza! Te cayó un coco en la cabeza.",
+          "8": "Llueve y llueve sin descansar. Eso era todo. No supe terminar.",
+          "9": "Por ti cruzaría montes y ríos. Y si hay zombis, ve tú delante. (No todo tiene que rimar.)",
+          "10": "El fuego calienta, el agua moja. Medítenlo bien. Yo me voy a esa hoja.",
+          "11": "Oh, héroe fuerte de noble mirada, qué bien te queda la ropa mojada.",
+          "12": "La muerte nos llama, la muerte nos nombra. Yo no contesto: que se quede en la sombra."
+        },
+        "PoemLine": "Lyricus improvisa: «{t}»",
+        "Paths": {
+          "songs": {
+            "Name": "La música",
+            "Lead": "Lo que de verdad sabe hacer. Cuando toca en serio, hasta Estribillo cierra los ojos.",
+            "1": {
+              "Name": "Se les va a pegar",
+              "Text": "Y se les pega. Al tercer día la cantan hasta los que juraron que no."
+            },
+            "2": {
+              "Name": "La nana de Odalys",
+              "Text": "La toca bajito y no hace bromas. Nadie sabe quién es Odalys, y él no lo cuenta."
+            },
+            "3": {
+              "Name": "El himno del grupo",
+              "Text": "Tiene los nombres de todos. Cuesta tener miedo cuando están cantando tu parte."
+            }
+          },
+          "poems": {
+            "Name": "La poesía",
+            "Lead": "Un recital cada noche. Tiene efectos comprobados en la fauna.",
+            "1": {
+              "Name": "Versos disuasorios",
+              "Text": "Recita mientras caminan. Las bestias que lo oyen de lejos deciden seguir lejos."
+            },
+            "2": {
+              "Name": "Oda a mí mismo",
+              "Text": "Es tan larga que todos acaban mirando al suelo. Y mirando al suelo se encuentran cosas."
+            },
+            "3": {
+              "Name": "Recital completo, en tres actos",
+              "Text": "Al segundo acto no queda nada vivo en media legua. Él cree que se callan por respeto."
             }
           }
         }
@@ -5608,6 +5707,120 @@
           "Satchel": {
             "Name": "Zurrón",
             "Text": "Lleva sus ahorros, dos calcetines distintos, media galleta y cosas que creía perdidas."
+          }
+        }
+      },
+      "lyricus": {
+        "Name": "Lyricus Notadorada",
+        "Subtype": "grung",
+        "Alignment": "Caótico bueno",
+        "Language": "Grung",
+        "Public": "Un grung verde con mangas de rayas, un sombrero con una pluma ridícula y una rana en el hombro. Le guiña el ojo a todo el mundo, incluida la rana. Toca el laúd como nadie. Recita como nadie también, pero por otros motivos.",
+        "Ideal": "A nadie hay que olvidarlo solo porque no volvió.",
+        "Bond": "El cuaderno de Odalys Vell y los nombres que lleva dentro.",
+        "Flaw": "Si lo interrumpen, se enfada como si le fuera la vida en ello, y luego le da vergüenza.",
+        "Bio": {
+          "Look": {
+            "Title": "Aspecto",
+            "Text": "Pequeño, verde y siempre un poco húmedo. Bigotillo negro muy cuidado, mangas acuchilladas de rayas rojas y crema, mallas marrones, un sombrero en punta con pluma roja y un cuerno negro al cinto. En el hombro va Estribillo, una rana de verdad, que lo mira con paciencia."
+          },
+          "Manner": {
+            "Title": "Cómo es",
+            "Text": "Bardo, bardo y bardo. Coquetea con cualquiera, sin mala intención y sin ningún éxito, y si le dicen que no, hace una reverencia y sigue tan contento. Se interesa de verdad por la gente: pregunta, escucha y se acuerda. Salta por tres cosas: que lo interrumpan, que lo manden callar y que lo llamen sapo. Se le pasa en dos minutos."
+          },
+          "Wants": {
+            "Title": "Qué busca en Chult",
+            "Text": "Historias. Está escribiendo un cancionero de aventuras y quiere que la próxima gran canción sea la de este grupo. Le gustan las noches de historias y, para asombro de todos, dormir empapado. No soporta que rodeen los encuentros (¿y qué canta él entonces?) ni quedarse parados."
+          },
+          "Knows": {
+            "Title": "Qué sabe",
+            "Text": "Dungrunglung por dentro: el laberinto de espinos, quién manda, y que con el rey Groak se pasa de los abrazos a los gritos sin aviso. Sabe la contraseña del santuario: «Roook, roooook, erp». Conoce de oídas la mitad de las expediciones que han entrado en la selva, porque pregunta por ellas en todas partes."
+          },
+          "Hides": {
+            "Title": "Qué calla",
+            "Text": "Que se fue huyendo de su aldea. Que es de la casta más baja y que «Notadorada» se lo puso él. Que el laúd era de Odalys Vell, la exploradora que le enseñó a leer, y que él le prometió contar los nombres de los que no volvieron. Lleva muchos apuntados."
+          },
+          "Play": {
+            "Title": "Para interpretarlo",
+            "Text": "Voz grande para un cuerpo pequeño. Antes de una rima mala haz una pausa larga. Cuando se enfade, que se le hinche el cuello y croe a mitad de la frase. Cuando hable de los muertos, que no haga ni un chiste: ahí se nota quién es."
+          }
+        },
+        "Item": {
+          "Amphibious": {
+            "Name": "Anfibio",
+            "Text": "Lyricus puede respirar aire y agua."
+          },
+          "Water": {
+            "Name": "Necesita mojarse",
+            "Text": "Si no pasa al menos 1 hora al día metido en agua, gana 1 nivel de cansancio al final de ese día. Solo se le quita con magia o metiéndose en agua al menos 1 hora. Un barril vale. Un charco grande, también, pero se queja."
+          },
+          "Leap": {
+            "Name": "Salto sin carrera",
+            "Text": "Salta hasta 25 pies de largo y 15 pies de alto, con carrera o sin ella."
+          },
+          "Skin": {
+            "Name": "Piel venenosa",
+            "Text": "Quien lo agarre o le toque la piel directamente debe superar una salvación de Constitución CD 12 o quedar envenenado durante 1 minuto. Puede repetir la salvación al final de cada uno de sus turnos. Lyricus avisa siempre antes de un abrazo."
+          },
+          "Multi": {
+            "Name": "Ataque múltiple",
+            "Text": "Lyricus hace dos ataques con la daga, o uno con la daga y recita un soneto."
+          },
+          "Dagger": {
+            "Name": "Daga con un poco de sí mismo",
+            "Text": "Ataque de arma cuerpo a cuerpo o a distancia: +5 a impactar, alcance 5 pies o 20/60 pies, un objetivo. Impacto: 5 (1d4 + 3) de daño perforante, y el objetivo debe superar una salvación de Constitución CD 12 o recibir 5 (2d4) de daño de veneno."
+          },
+          "Sonnet": {
+            "Name": "Soneto",
+            "Text": "Le recita un soneto a una criatura a 60 pies o menos que pueda oírlo. Debe hacer una salvación de Sabiduría CD 14. Si falla, recibe 10 (3d6) de daño psíquico y usa su reacción, si puede, para alejarse de él todo lo que le permita su velocidad. Él cree que se van emocionados."
+          },
+          "Inspire": {
+            "Name": "Inspiración bárdica (3/día)",
+            "Text": "Acción adicional. Un aliado a 60 pies o menos que lo oiga gana un dado de inspiración bárdica, 1d8. Una vez en los 10 minutos siguientes, puede sumarlo a una prueba, una tirada de ataque o una salvación."
+          },
+          "Eyes": {
+            "Name": "Caída de ojos",
+            "Text": "Acción adicional. Le guiña un ojo a una criatura a 30 pies o menos que lo vea. Debe superar una salvación de Sabiduría CD 14 o quedar hechizada por él hasta el final del siguiente turno de ella. Funciona más por el desconcierto que por otra cosa."
+          },
+          "Tantrum": {
+            "Name": "¡Que no me interrumpan! (recarga 5–6)",
+            "Text": "Reacción. Cuando una criatura a 10 pies o menos le hace daño, Lyricus croa con todas sus fuerzas. Cada criatura que él elija en un radio de 10 pies hace una salvación de Constitución CD 14. Si falla, recibe 9 (2d8) de daño de trueno; si la supera, la mitad."
+          },
+          "Doublet": {
+            "Name": "Jubón de rayas",
+            "Text": "Cuero acolchado bajo unas mangas enormes. Lo cosió él. Se nota en la izquierda."
+          },
+          "Lute": {
+            "Name": "El laúd de Odalys",
+            "Text": "Un laúd viejo, lleno de estampas pegadas: un barco, una bailarina, un puerto que ya no existe. Es lo único que Lyricus no deja tocar a nadie."
+          },
+          "Horn": {
+            "Name": "Cuerno negro",
+            "Text": "Se oye a 600 pies. Lo usa para anunciar que va a recitar, así que la gente ya sabe cuándo irse."
+          },
+          "Frog": {
+            "Name": "Estribillo",
+            "Text": "Una rana corriente, sin magia ninguna. Come mosquitos, croa a tiempo y pone una cara muy clara cuando una rima no funciona."
+          },
+          "Songs": {
+            "Name": "El cancionero",
+            "Text": "Aventuras de medio Chult, con la música apuntada al margen. Las canciones son buenas. Las letras se las ha pedido a otros."
+          },
+          "Names": {
+            "Name": "El cuaderno de Odalys",
+            "Text": "Mapas, dibujos de plantas y, al final, una lista de nombres. Los primeros siete son de otra letra. Los demás, muchos más, son de Lyricus."
+          },
+          "Poems": {
+            "Name": "Poesía completa, tomo primero",
+            "Text": "Un taco enorme, atado con una cinta. En la portada: «Para la posteridad». Estribillo lo usa de cama."
+          },
+          "Wax": {
+            "Name": "Cera para el bigote",
+            "Text": "Media lata. La raciona como si fuera agua."
+          },
+          "Purse": {
+            "Name": "Bolsa de terciopelo",
+            "Text": "Lo que gana cantando. No le dura mucho: invita."
           }
         }
       }

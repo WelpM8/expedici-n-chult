@@ -54,7 +54,7 @@ const { setReserve, getReserve } = await imp("supplies"), G = await imp("guides"
 const D = await imp("diseases"), { canChoosePath } = await imp("guide-bond"), { buildShelterGearItem, SHELTER_GEAR_BY_KEY: GEAR } = await imp("data/shelter-gear");
 const { UPGRADE_KEYS } = await imp("data/camp-upgrades"), { getDay } = await imp("toa"), { hudCardHTML } = await imp("hud"), { ExpeditionPanel } = await imp("apps/panel");
 Camp.initCamp(); (await imp("trip-mods")).initTripMods(); (await imp("shelter-fire")).initShelterFire(); G.initGuides(); F.initGuideFavors(); (await imp("guide-paths")).initGuidePaths(); (await imp("giants")).initGiants(); D.initDiseases();
-foundry.applications.api.DialogV2.wait = async (o) => ["avoid", "water"].find(x => o.buttons?.some(b => b.action === x)) ?? null;
+foundry.applications.api.DialogV2.wait = async (o) => ["avoid", "water", "cheer"].find(x => o.buttons?.some(b => b.action === x)) ?? null;
 // El equipo de secado y la sal, que se gastan de verdad.
 for (const [key, packs] of [["dryingKit", 1], ["curingSalt", 6]]) { const it = buildShelterGearItem(GEAR[key], packs); if (it.system.uses) it.system.uses.max = "99"; it.update = set(it); members[4].items.push(it); }
 // 1.61.0: cada uno con su moral. Hacen la velada, usan la virtud, aprietan los dientes y a veces eligen su quiebre.
@@ -72,7 +72,7 @@ const fakeHG = { active: true, api: { remindWounds: async (l) => { asked.push([g
 game.modules = { ...oldModules, get: (id) => (id === "heridas-graves" ? fakeHG : oldModules.get(id)) };
 const oldRest = members.map(a => a.longRest); setting("longRest", "always");
 for (const [i, a] of members.entries()) a.longRest = async (...x) => { resting.add(dawnRest()); return oldRest[i]?.(...x); };
-const DAYS = 120, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0, dried: 0, giants: 0 };
+const DAYS = 130, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0, dried: 0, giants: 0 };
 const clean = (html, where) => assert.doesNotMatch(html, /undefined|NaN|\[object|EXP\.[A-Z]/, `día ${getDay()}, ${where}`);
 for (let d = 0; d < DAYS; d++) {
   const day = getDay();

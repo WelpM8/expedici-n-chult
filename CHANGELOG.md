@@ -1,3 +1,8 @@
+## 1.64.0
+- **Lyricus Notadorada**, guía de la mesa: `GUIDES.lyricus`, `EXP.Guides.lyricus` (con doce versos en `Poems`), ficha en `data/cast.mjs` (desafío 2).
+- Su favor pregunta qué canción: inspiración (solo a quien no tenga), nana (`lullTonight`, +3 esa noche, guardada en `bonds.lyricus.lull`) o marcha (1 hexágono). Los días que anima al grupo suelta un verso al amanecer (`poem()`).
+- `data/cast.mjs`: tamaño, inmunidades y salvaciones sin mitad de daño.
+
 ## 1.63.0
 - **Beatrix Flint**, guía de la mesa: `GUIDES.beatrix`, `EXP.Guides.beatrix`, ficha en `data/cast.mjs` (desafío 3). Ilustración firmada por Terrible Animal, puesta por el usuario.
 - Campos nuevos de guía: `tidy` (repaso del equipo cada tantos días; el del legado sigue sin guía) y `hone` (daño con armas, en el efecto del grupo).

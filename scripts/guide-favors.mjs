@@ -4,18 +4,19 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { aeChange, giveInspiration } from "./compat.mjs";
+import { aeChange, giveInspiration, inspirationCount } from "./compat.mjs";
 import { DAWN_AFTER_REST, continueDay, markAvoided } from "./day.mjs";
 import { treatDisease } from "./disease-care.mjs";
 import { diseasesOf, recoverableExhaustion } from "./diseases.mjs";
 import { FAVOR_AT, TRUST, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bond.mjs";
 import { raiseIceWall, raiseTrail } from "./giants.mjs";
-import { addTrust, currentGuide, ended, guideName, guideNumber, voiceCard } from "./guides.mjs";
+import { addTrust, currentGuide, ended, guideName, guideNumber, poem, voiceCard } from "./guides.mjs";
 import { noteMorale } from "./morale.mjs";
 import { honeChanges } from "./guide-paths.mjs";
 import { needsUpkeep, upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
+import { getJourney } from "./journey.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { getDay, members, party, setTravelFlags, travelFlags } from "./toa.mjs";
@@ -79,6 +80,8 @@ async function rest(list) {
 }
 const tired = () => members().filter(a => recoverableExhaustion(a) > 0).sort((a, b) => recoverableExhaustion(b) - recoverableExhaustion(a));
 
+/** La nana de Lyricus (lo que suma al d20 de los encuentros de esa noche) y su bis. */
+const LULL = 3, ENCORE = 5;
 const levelOf = (a) => Number(a.system?.details?.level) || Math.max(1, Math.round(Number(a.system?.details?.cr) || 1));
 
 /** Clave → `(guía) => { lines, after? }`, o null si al final no se hace. */
@@ -142,6 +145,25 @@ export const FAVORS = Object.freeze({
     // Lo que cuesta: solo lo sabe el DJ (el grupo verá la escarcha).
     const trail = await raiseTrail(g.loyal ? 2 : 4);
     await log("guide", loc("Giants.Raised", { n: trail }));
+    return { lines };
+  },
+  async lyricus(g) {
+    const moving = rightMoment("travel", getState()), button = (action, key, icon) => ({ action, label: T(key), icon });
+    const song = await expDialog("wait", { title: loc("Guides.lyricus.FavorName"), icon: g.icon, lead: loc("Guides.lyricus.Say.favor"), content: `<p>${foundry.utils.escapeHTML(T("SongAsk"))}</p>`,
+      buttons: [button("cheer", "SongCheer", "fa-solid fa-star"), button("sleep", "SongSleep", "fa-solid fa-moon"), ...(moving ? [button("march", "SongMarch", "fa-solid fa-person-walking")] : [])] });
+    if (!["cheer", "sleep", ...(moving ? ["march"] : [])].includes(song)) return null;
+    const lines = [poem()];
+    if (song === "cheer") {
+      const got = [];
+      for (const a of members()) if (a.type === "character" && inspirationCount(a) <= 0 && await giveInspiration(a)) got.push(a);
+      lines.push(got.length ? T("Inspired", { names: names(got) }) : T("AllInspired"));
+    }
+    if (song === "sleep") { await patchBond("lyricus", { lull: { day: getDay(), n: LULL } }); lines.push(T("Lulled", { n: LULL })); }
+    if (song === "march") { await moreHexes(1); lines.push(T("HexesOne")); }
+    if (g.loyal) {
+      for (const a of people()) { if (a.applyTempHP) await a.applyTempHP(ENCORE); else await a.update({ "system.attributes.hp.temp": Math.max(ENCORE, Number(a.system?.attributes?.hp?.temp) || 0) }); }
+      lines.push(T("Encore", { n: ENCORE }));
+    }
     return { lines };
   },
   async beatrix(g) {
@@ -236,6 +258,8 @@ export async function askFavor() {
 const wall = () => { const g = currentGuide(); return bondsOn() && g?.key === "musharib" && g.favorDay === getDay() ? g : null; };
 /** Lo que suma al d20 de los encuentros de esta noche: 4 o, si es leal, tanto que no hay encuentro. */
 export const wallTonight = () => { const g = wall(); return !g ? 0 : isLoyal(bondOf("musharib")) ? 20 : 4; };
+/** La nana de Lyricus, solo la noche del día en que la canta (y aunque lo despidan después). */
+export const lullTonight = () => { const x = bondsOn() ? getJourney().bonds?.lyricus?.lull : null; return x?.day === getDay() ? Number(x.n) || 0 : 0; };
 export const wallShelter = () => (wall() ? -10 : 0);
 
 /** Quita el trago de Hew. */

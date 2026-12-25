@@ -33,7 +33,7 @@ import { SCARS } from "./data/scars.mjs";
 import { fadeScars, markScars, scarAt } from "./scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { currentGuide, guideCue, guideName, guideNumber, guideNumberParts, guideTurn, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
-import { wallTonight } from "./guide-favors.mjs";
+import { lullTonight, wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
 import { moveLine, temperMorning } from "./temper.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
@@ -533,7 +533,7 @@ async function undoStepImpl() {
 export function nightOrDay(slot, threat = null) {
   const dead = threat ? guideNumber("undead") : 0;
   if (slot !== "night") return guideNumber("day") + dead;
-  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("greaterNight") : 0) + campNumber("night") + wallTonight() + iceWall();
+  return guideNumber("night") + dead + (threat === "greater" ? guideNumber("greaterNight") : 0) + campNumber("night") + wallTonight() + lullTonight() + iceWall();
 }
 
 /** Comprueba un encuentro y, si lo hay, para el día y avisa al DM. De noche, sortea el turno de guardia. */

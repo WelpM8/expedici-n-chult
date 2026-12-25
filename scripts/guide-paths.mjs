@@ -8,7 +8,7 @@ import { card, postCard } from "./chat.mjs";
 import { aeChange } from "./compat.mjs";
 import { DAWN_AFTER_REST } from "./day.mjs";
 import { recoverableExhaustion } from "./diseases.mjs";
-import { currentGuide, guideName, guideNumber, guideTurn, sources } from "./guides.mjs";
+import { currentGuide, guideName, guideNumber, guideTurn, poem, sources } from "./guides.mjs";
 import { upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isAuthority } from "./socket.mjs";
@@ -68,6 +68,8 @@ export async function guideMorning(_s, { rested = true } = {}) {
       lines.push(loc("Guides.Favor.Rested", { names: worst.name }));
     }
   }
+  // Los días que Lyricus anima al grupo, un verso. Nadie se lo ha pedido.
+  if (g.key === "lyricus" && guideTurn("cheer")) lines.push(poem());
   if (lines.length) await postCard(card({ icon: g.icon, kind: "guide", tone: "good", title: loc("Guides.Morning", { name: guideName(g.key) }), body: lines.map(l => `<p>${esc(l)}</p>`).join("") }), { flags: { kind: "guide" } });
   return lines;
 }

@@ -154,6 +154,17 @@ export const GUIDES = Object.freeze({
       door: [{ tidy: 1 }, { hone: 1 }, { dawnHP: 5, favorRest: -1 }],
       duel: [{ init: 2 }, { day: 1, adv: ["save:dex"] }, { hone: 2 }]
     }
+  },
+  // De la mesa: grung bardo. Su música es buena; su poesía, un arma. A cada favor le pone un verso (`Poems`).
+  lyricus: {
+    tier: 4, icon: "fa-solid fa-frog", img: "modules/expedicion-chult/assets/guides/lyricus-face.webp", match: /lyricus/i, sur: 4, fee: 4, advance: [30, 100], cue: { every: 5 },
+    dc: [{ kinds: ["water"], value: -2 }], cheer: 3, noMosquitoes: 1, flaw: { dc: [{ kinds: ["hunt"], value: 2 }], night: -1 },
+    favor: { rest: 4, when: "any" }, likes: ["soaked", "tales"], dislikes: ["dodged", "idle"],
+    legacy: { cheer: 5 }, places: [/dungrunglung/i, /star goddess|diosa de las estrellas|narwhal|narval|camp righteous|campamento (justo|recto)/i, /nyanzaru/i],
+    paths: {
+      songs: [{ cheer: 2 }, { restEvery: 4 }, { init: 1, adv: ["save:wis"] }],
+      poems: [{ day: 1 }, { cache: 2 }, { night: 2 }]
+    }
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
