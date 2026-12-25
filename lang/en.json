@@ -4719,7 +4719,7 @@
         "Perk": "Twelve years among pirates leave habits: exploring −4 DC, +2 to find caches, and navigation −4 DC on the coast and in coastal jungle. He knows the way to Jahaka Anchorage, where the pirates moor.",
         "Flaw": "He's very clumsy. He steps on branches, drops the pots and gets tangled in the tarp: daytime encounters −1 and shelter +2 DC.",
         "Deal": "If you'd rather not pay, there's another arrangement, and he has it in writing: a fifth of all the gold you find, he picks one item first from every treasure, and you take him to Jahaka Anchorage within thirty days.",
-        "Secret": "He kept the books on the Santa Sofía, Lucky Jack's ship. One night in the Bay of Chult, the dragon turtle Aremag asked for his toll and Jack ordered the strongbox overboard. It hurt Roshan so much that he threw one full of ballast stones instead. Aremag noticed and broke the ship in two. Nineteen people died. He has spent years saving silver to pay their families what they were owed, and he doesn't talk about it: if anyone asks, he says it's to buy another ship. If Lucky Jack is in the party, Roshan calls him “captain”, charges him the same as everyone else and lets him go on believing it was bad luck. He'll tell him if he comes to trust him, or Jack will read it in the notebook first. Aremag remembers Roshan, and at sea will charge the party double. Three pirate ships moor at Jahaka Anchorage (the Dragonfang, the Emerald Eye and the Stirge), and someone on one of them owes him money. On the other two, he's the one who owes.",
+        "Secret": "He still has eleven families to pay. He kept the books on La Santa Sofía, Lucky Jack's ship. Six years ago, in the Bay of Chult, the dragon turtle Aremag demanded its toll and Jack ordered the chest thrown overboard. Roshan threw another one, full of stones. Aremag opened it and broke the ship in two. There are nineteen dead in his notebook, and he's been paying their families what they were owed. If you ask, he says he's saving for another ship. He's forty-seven, and tortles rarely live past fifty, so he's in a hurry, though he hides it very well. If Lucky Jack is in the party, he calls him “captain” and charges him the same as everyone. There's something Roshan doesn't know: one of his nineteen dead is alive and saw him switch the chest. His sheet has the whole story, with clues and endings.",
         "Cue": "Roshan thinks everyone is asleep. He takes out a notebook, counts his coins and crosses out a line. Whoever is on watch can see it's a list of names (Perception DC 13). If they ask, he'll say it's customers who won't pay.",
         "Say": {
           "hello": "Roshan Blackwater. Twenty gold a day, thirty days up front. No, there's no discount. And nobody touches the pipe.",
@@ -4797,7 +4797,7 @@
         "Perk": "She grew up cleaning other people's weapons: every 2 days she leaves everyone's gear clean and removes one level of wear from whoever has the most. With those ears and eyes, daytime watch +2 and hunting −2 DC: she spots the prey and you hit it.",
         "Flaw": "She's very absent-minded. She stares at a moth and forgets she was on watch: night watch −2.",
         "Deal": "If you can't pay her, she'll settle for food, company and a promise: if anyone turns up with a poster with her face on it, you've never seen her. She won't explain any further, and she changes the subject.",
-        "Secret": "She comes from the Western March, which is on another plane. Her father, Silas Flint, lost his saloon, the Rattle, gambling against Ezra Harrow, and signed for the debt in her name: 5000 gp. Harrow put a price on her, and Beatrix crossed into Chult through the first open door she found. Bounty hunters are after her and she won't say so: if anyone sees the poster, she'll say it looks nothing like her. There's something else she's more ashamed of: she can't shoot. Everyone takes her for a gunslinger because of the revolver, which is her father's. She was the girl at the door, where customers left their weapons on the way in, and that's where she learned to look after them. When it's time to shoot she'll make excuses, each worse than the last. She knows Fort Beluarian, where she mends muskets for the Flaming Fist, and Camp Vengeance, where they're fond of her because she once left without remembering to get paid.",
+        "Secret": "She comes from the Western March, which is on another plane. She believes her father, Silas, lost the family saloon, the Rattle, and signed the debt, 5000 gp, in her name. She found the paper, went down to the cellar to slip out the back and came out in the jungle. Two bounty hunters are after her and she doesn't know who's paying them. She won't tell you. She won't tell you she can't shoot, either: the revolver is her father's, and she was the kid who cleaned the guns at the door. What she doesn't know is both worse and better. Behind it all is Ezra Harrow, the family friend, who wants the saloon because its cellar leads to Chult. And her father didn't sell her out. Her sheet has the whole story, with clues and endings.",
         "Cue": "There's a poster nailed to a tree beside the path: “WANTED ALIVE. 5000 gp”, with Beatrix's face on it. She tears it down, pockets it and says that one has smaller ears. Anyone who looks around sees the tracks of two people, from this very morning (Survival DC 14).",
         "Say": {
           "hello": "Hi! Beatrix Flint. Nine gold a day and I'll leave your weapons like new. Have you seen my hat? Oh. I'm wearing it.",
@@ -4832,7 +4832,7 @@
         "Goal": "The keys to the Rattle",
         "Goal1": "At Fort Beluarian, you find out who's paying for the posters with her face on them",
         "Goal2": "You stand with her in front of the bounty hunters, and this time she doesn't run",
-        "Goal3": "You gather the 5000 gp of the debt, or get Harrow to tear it up",
+        "Goal3": "You raise the debt's 5000 gp, or prove that the paper is worthless",
         "Paths": {
           "door": {
             "Name": "The girl at the door",
@@ -4874,7 +4874,7 @@
         "Perk": "He's a grung and a bard: he can smell clean water (finding water −2 DC), he cheers the party every 3 days, and his frog, Chorus, eats the mosquitoes, so nobody catches mosquito fevers.",
         "Flaw": "He never shuts up. By day he scares off the game (hunting +2 DC) and by night he rehearses (night encounters −1).",
         "Deal": "If there's no gold, he takes stories: every night, one of you tells him something you've never told anyone. He promises to change the names in the song. Sometimes he remembers.",
-        "Secret": "He was born in Dungrunglung, the grung village, into the green caste: the lowest, the ones who hunt, carry and don't speak in front of the golds. That's why he can't stand being told to be quiet or being interrupted, and he flares up at once. He wrote King Groak a song about his love for the goddess Nangnang. The king wasn't amused, and Lyricus left that very night. “Notadorada”, golden note, is a name he gave himself: he wants to be invited to become gold one day. The lute belonged to Odalys Vell, an explorer who died near the village and had first taught him to read and play. On the last page of her notebook were the names of her expedition and one line: “somebody tell them”. That's what he does. He writes down the name of every dead person he finds in the jungle, and he doesn't mention it, because there's nothing funny about it. He knows Dungrunglung from the inside, and he knows the password to the shrine. His poetry is horrible. He doesn't know.",
+        "Secret": "He never shuts up because once he kept quiet. He was born green in Dungrunglung, the grung village, into the caste that carries, hunts and doesn't speak in front of the golds. His job was feeding the prisoners, and one of them, Odalys Vell, taught him to read and to play. When the golds asked whether anyone wanted to say something on her behalf, he didn't open his mouth. They killed her the next day. He fled his village with her lute and her notebook, which holds seven names and one line: “somebody tell them”. Since then he's written down every dead person he finds in the jungle. He doesn't mention it, because there's nothing funny about it. He knows Dungrunglung from the inside and the password to the shrine. What he doesn't know is that one name is missing from that list, that its owner is alive and that he admires him. His sheet has the whole story, with clues and endings.",
         "Cue": "Everyone's asleep. Lyricus opens an old notebook that isn't his and reads out names under his breath, one by one. Chorus doesn't croak until he's done. If anyone interrupts, he gets properly angry. Two minutes later he comes back, apologizes and offers half a biscuit.",
         "Say": {
           "hello": "Lyricus Notadorada! Bard, guide and single. Four gold a day, and the first song's on me. This is Chorus. No, she doesn't sing. She has opinions.",
@@ -4908,7 +4908,7 @@
         "Legacy": "They sing it in every port, and there's always someone humming it on the road: it cheers the party every 5 days, with or without him.",
         "Goal": "The songbook of those who didn't come back",
         "Goal1": "Lyricus sings before King Groak, in Dungrunglung, and nobody tells him to be quiet",
-        "Goal2": "You find what was left of a lost expedition and write down everyone's names",
+        "Goal2": "You find the last camp of Odalys's expedition and put a name on all seven graves",
         "Goal3": "He sings the whole song in Port Nyanzaru, with every name in it, and nobody leaves before the end",
         "Poems": {
           "1": "Chult, oh Chult, your heat I dread: I sweat so much my sweat turned red.",
@@ -4966,7 +4966,7 @@
         "Perk": "He doesn't sleep, so he keeps watch at night (night watches +5). Between the ground he's covered and what the cards tell him, he knows the way (navigating −2 DC). And where there are undead, encounters are rarer (+2).",
         "Flaw": "He doesn't eat or drink, and he forgets that you do: finding water and foraging are +2 DC. He's also an old model: every night someone has to help him with his maintenance.",
         "Deal": "If there's no gold, he asks for two things. That nobody asks about his job. And that on the day he says “today”, you go with him to talk to someone. He won't say who until that day comes.",
-        "Secret": "He's in Chult to kill Artus Cimber. What he'll tell you, if he ever does: it pays off a debt to the Black Network, and if he doesn't deliver, eleven kids end up on the street. What he won't tell you: he wants to do it. A cleric of Tymora named Candela got Thirteen out of a fairground booth. Four years ago, on a summer night, Candela was found frozen on the doorstep of her shelter. He was told who wears a ring that does that. What he doesn't know: Candela was hiding Artus, who was her friend. The Black Network attacked the house to take the ring from him, Artus froze the street to protect the kids, and the ring didn't stop where he wanted it to. The ice was Artus's. The attack came from the same people who are now sending Thirteen. His sheet has the whole night, the clues and three endings. And one detail: at 10 gp a day he's working for free, because that's what it costs to keep him running. He won't tell you that.",
+        "Secret": "He's in Chult to kill Artus Cimber. What he'll tell you, if he ever does, is that he's paying off a debt to the Zhentarim, the Black Network, and that if he doesn't deliver, eleven kids end up on the street. What he won't tell you is that he wants to do it. Candela, the cleric of Tymora who got him out of a fairground booth, died frozen on the doorstep of her shelter, and Artus wears a ring that does that. What he doesn't know is that Candela was hiding Artus, who was like family, and that the people who attacked the house that night are the same ones now giving him the contract. His sheet has the whole story, with clues and endings. One detail: at 10 gp a day he's working for free, because that's what it costs to keep him running. He won't tell you that.",
         "Cue": "Everyone's asleep and Thirteen draws three cards for himself. He looks at them, picks them up and shuffles again. He does it five or six times. If anyone asks what came up, he answers: “The same”. It's true.",
         "QuietKept": "I appreciate it. It's nothing to do with you. Ten a day, then.",
         "QuietBroken": "We said no questions. It's all right. It's fifteen.",
@@ -5623,17 +5623,37 @@
             "Title": "What he's like",
             "Text": "Bitter, but good company. He complains about everything without raising his voice or getting up. He never hurries. He haggles over water, and if someone in the party is truly in a bad way, he leaves them his blanket without a word and denies it the next day. He's very clumsy: he trips, breaks things and blames the thing."
           },
+          "Past": {
+            "Title": "His story",
+            "Text": "He was born in Ahoyhoy, the tortle village on the Snout of Omgar, in southern Chult. At twenty he left on the first ship that would pay him to count sacks. He counted well, and years later he ended up as purser on La Santa Sofía, with Lucky Jack. He spent twelve years with him. On a pirate ship, the purser is the one who keeps them from killing each other over the shares, and Roshan was never one coin short.\nSix years ago, on a night of bad weather, Aremag came up to collect its toll in the Bay of Chult. Jack didn't argue and ordered the chest thrown over. Inside was everyone's share, two seasons of work. Roshan did the sums, figured an animal wouldn't notice the difference and threw in another chest just like it, full of ballast stones. Aremag opened it right there. It broke the ship in half with the good chest still aboard. A splinter from the mast took Roshan's eye, and the current left him on the coast two days later.\nTortles live about fifty years. At the end they go home, raise a wall and bring up the ones who come after them inside it, and you have to arrive with no debts. He's forty-seven. He has paid eight families out of nineteen. At twenty gold a day, the numbers barely work out."
+          },
           "Wants": {
             "Title": "What he wants in Chult",
-            "Text": "Money. That's what he says, and it's true. He wants Lucky Jack's strongbox, which went down with the Santa Sofía in the Bay of Chult, and for that he needs someone at Jahaka Anchorage to tell him where. He likes caches and a slow pace. He can't stand running, going in circles, people touching his pipe or people asking for a loan."
+            "Text": "Money, he says, and it's true. He wants Lucky Jack's chest, which went down with La Santa Sofía in the Bay of Chult. The current dragged the hull all night, so he only knows where it broke up. The ones who followed it were on a ship from Jahaka Anchorage, and he needs to arrive there with people to back him up, because he owes money. He likes caches and a slow pace. He can't stand running, going in circles, anyone touching his pipe or anyone asking for a loan."
           },
           "Knows": {
             "Title": "What he knows",
-            "Text": "How to reach Jahaka Anchorage by land and by sea, and which three ships moor there: the Dragonfang, the Emerald Eye and the Stirge. The coves along the coast. Smugglers' signs. What everything costs in Port Nyanzaru and what it's really worth. He knows little about the deep jungle, and says so."
+            "Text": "How to get to Jahaka Anchorage by land and by sea, and which three ships anchor there: the Dragonfang, the Emerald Eye and the Stirge. One of them owes him money, and he owes the other two. The coves along the coast and the smugglers' signs. What everything costs in Port Nyanzaru and what it's really worth. He knows little about the deep jungle, and says so."
           },
           "Hides": {
             "Title": "What he keeps quiet",
-            "Text": "Aremag asked for his toll and Jack ordered the strongbox overboard. Roshan, who kept the books, threw one full of stones. That's why Aremag broke the Santa Sofía and nineteen people died. Every coin he saves is for their families. He hasn't told anyone, least of all Jack."
+            "Text": "That the chest he threw was full of stones, and that nineteen people died because of it. That every coin he saves is for their families. That he's getting old and the numbers don't add up. He hasn't told anyone, and Jack least of all: on the last page of his notebook he's had “tell him” written down for six years."
+          },
+          "Truth": {
+            "Title": "What he doesn't know",
+            "Text": "One of his nineteen dead is alive. Nela Ruiz, the boatswain, was two steps away when he switched the chest. She was picked up by the Stirge, one of the ships in Jahaka Anchorage, and she's still there. The Stirge followed the hull all night to loot it, and gave up when Aremag settled on top. Nela has the spot written down. It's several miles from where Roshan would look for it.\nNela hasn't reported him because she lives off him. Her brother, in Port Nyanzaru, collects the dead woman's share and sends it to her. Meanwhile, in Jahaka she says La Santa Sofía was lost because of Lucky Jack, since he was the captain. It isn't entirely a lie, which is why hearing it would make Roshan sick.\nAremag still has the chest of stones. Nobody had ever dared cheat it like that, and it finds it rather funny. It also knows where the good one is: it sleeps on top of it."
+          },
+          "Clues": {
+            "Title": "Clues for the party",
+            "Text": "- The notebook: eight names crossed out. Nela Ruiz's is crossed out twice, because her brother was paid and then asked again.\n- Jahaka Anchorage: on the Stirge there's a boatswain who gets up from the table when a tortle walks in.\n- The pistol: Jack had it on his belt that night. Roshan says he found it floating, and that's true. He's kept it ever since to give it back, and it's never the right moment.\n- Aremag: if it hears Roshan's voice at sea, it asks for double and adds that this time they'll open the chest together."
+          },
+          "Ends": {
+            "Title": "How it can end",
+            "Text": "- If Lucky Jack is one of yours: don't decide what he remembers. Ask the player what he saw from the helm. Roshan will tell him when he trusts him. If they linger in Jahaka, Nela will tell him first, and worse.\n- If they deal with Nela: she gives up the position in exchange for two things: her share, in hand, and Roshan telling what he did in the tavern, in front of the crews of all three ships. He can scrape together the gold. The second part will cost him.\n- If they go straight to Aremag: it listens to those who speak to it with respect. It wants what it was promised that night plus six years of interest, or to keep Roshan to do its books. It means it.\n- When they open the chest: there's enough for the families still waiting and almost nothing else. Once he's shared it out, he can go back to Ahoyhoy. If the party has earned it, he'll say there's no great rush."
+          },
+          "Others": {
+            "Title": "If he meets the others",
+            "Text": "Lyricus asks him for the names from the ship every time they meet. He's the only one Roshan would ever dictate them to. Beatrix cleaned his pistol for free, saw that nobody ever fired it and asked him whose it was. Thirteen read him a card in Port Nyanzaru, the five of coins came up, and Roshan asked for his money back."
           },
           "Play": {
             "Title": "Playing him",
@@ -5711,7 +5731,7 @@
           },
           "Ledger": {
             "Name": "Account Book",
-            "Text": "Nineteen names, each with a port, a family and an amount. Some lines are crossed out: already paid. The last page says “Jack”. There's no amount, just “tell him”."
+            "Text": "Nineteen names, each with a port, a family and an amount. Eight are crossed out: those already paid. On the last page it says “Jack”. There's no amount, just “tell him”."
           },
           "Purse": {
             "Name": "Purse Sewn Inside the Shell",
@@ -5737,21 +5757,41 @@
             "Title": "What she's like",
             "Text": "Cheerful, silly and absent-minded. She starts three things and finishes the fourth. She laughs at her own jokes before she gets to the end. Put a dirty weapon in front of her and she changes: she goes quiet, concentrates and never makes a mistake. She wants to do something big in Chult and take it home with her."
           },
+          "Past": {
+            "Title": "Her story",
+            "Text": "Her mother, Adela, built the Rattle at a crossroads in the Western March, a land of dust, cattle and guns on another plane. She died when Beatrix was nine and left the saloon to her, not to her husband, because Silas gambled. Nobody explained that to Beatrix. The adults lowered their voices when she walked in.\nShe grew up at the door. Customers left their guns on the way in and she gave them back clean. By twelve she could strip a revolver with her eyes closed. They never let her fire one, and since everyone took it for granted that she could, she was too embarrassed to say no.\nA year ago she found a promissory note for 5000 gp with her name on it, in her father's handwriting. She didn't ask. She threw whatever was at hand into a satchel and went down to the cellar to get out to the alley. The door opened onto the jungle. When she turned around there was a stone wall. At Fort Beluarian they fed her in exchange for fixing three muskets, saw the revolver and called her a gunslinger. She didn't say no that time either."
+          },
           "Wants": {
             "Title": "What she wants in Chult",
-            "Text": "Money, and treasure worth money, to get back the Rattle, her father's saloon in the Western March. She likes stories by the fire and people who look after their own. She can't stand sleeping soaked, or someone being pushed until they drop. What she doesn't forgive is a betrayal of her trust, and she won't work with bad people even if they pay well."
+            "Text": "Money, and treasure that's worth money, to win back the Rattle. And to go home having done something big, so she isn't just the one who ran away. She likes stories by the fire and people who look after their own. She can't stand sleeping soaked or anyone being made to walk until they drop. What she won't forgive is a betrayal of trust, and she won't work with bad people even if they pay well."
           },
           "Knows": {
             "Title": "What she knows",
-            "Text": "Fort Beluarian: which Flaming Fist soldiers can be trusted and which ones sell powder out the back. Camp Vengeance: who to ask for help. The weapon merchants of Port Nyanzaru. Of the jungle she knows what she sees and hears, which is a lot."
+            "Text": "Fort Beluarian: which Flaming Fist soldiers can be trusted and which ones sell powder on the side. Camp Vengeance: who to ask for help, because she once left without remembering to collect her pay and they're fond of her for it. The arms dealers of Port Nyanzaru. Of the jungle she knows what she sees and hears, which is a lot."
           },
           "Hides": {
             "Title": "What she keeps quiet",
-            "Text": "That her father signed for a debt of 5000 gp with Ezra Harrow in her name, and that bounty hunters are after her to collect it. That she left home without saying goodbye. And that she can't shoot: the revolver is her father's, and she only ever learned to clean it."
+            "Text": "That there's a debt of 5000 gp in her name, and that she thinks her father signed it to save himself. That she left without saying goodbye. That she's being followed and doesn't know who's paying. And that she can't shoot, which embarrasses her more than all the rest."
+          },
+          "Truth": {
+            "Title": "What she doesn't know",
+            "Text": "The Rattle sits on top of a passage between worlds, and what opens it is the silver badge she wears. Ezra Harrow has known for years. He's the family friend, the one who used to bring her candy. He wants Chult at the bottom of a staircase: gold, hides and tusks, with no customs and nobody asking questions. For that he needs the house, the badge and the owner alive, because she's the one who has to sign. He's the one who sat Silas down to play.\nSilas lost, but he didn't sell her out. The saloon wasn't his and his signature was worthless, so he forged his daughter's, and forged it badly on purpose. That paper falls apart the moment a judge looks at it. He slipped a letter into her satchel, left the cellar open and stayed behind to face the music. She thinks he traded her for a hand of cards, and she hasn't forgiven him yet.\nThe two people following her are the Pikes, Dob and Merry, brother and sister. They crossed behind her before the door closed, and they don't know how to get back either. They paint the posters themselves."
+          },
+          "Clues": {
+            "Title": "Clues for the party",
+            "Text": "- The poster: they're offering 5000 gp for her, exactly what she owes. Nobody pays five thousand to collect five thousand.\n- The badge: it warms up within a day of Fort Beluarian. Beatrix thinks it's the sun.\n- The signature: the Pikes carry a copy of the note. Beatrix is left-handed, and a right-handed person signed that.\n- Her father's letter: it begins with “the house is yours”. She's read it a thousand times and always skips that line.\n- The Pikes: they were paid in advance in March money, which nobody will change here. They've spent months hunting for their dinner, and they're bad at it."
+          },
+          "Ends": {
+            "Title": "How it can end",
+            "Text": "- If they pay the debt: Harrow pockets the 5000 gp and still wants the badge. It buys time, nothing more.\n- If they face the Pikes: they aren't bad people. They want to go home, and she's wearing the key. A hot dinner and that piece of news are enough to change their minds.\n- If they find the wall: it's in a ruin near the fort, and the badge opens it. On the other side, Harrow is tending the bar as if it were his and Silas is washing glasses. Showing the forged signature in front of the customers finishes Harrow. Talking to her father will be harder.\n- The shot: sooner or later she'll have to take one that matters. If someone in the party has bothered to teach her, delete her Bad Aim trait and let her hit."
+          },
+          "Others": {
+            "Title": "If she meets the others",
+            "Text": "Thirteen also comes from another world. He's the only one she's asked whether you can go back, and he said he didn't know, because he'd never tried. Lyricus noticed on the first day that she can't shoot. He hasn't told anyone, which for him is extremely unusual. Roshan offered her five gold for the badge. When she told him it had been her mother's, he took back the offer and bought her dinner."
           },
           "Play": {
             "Title": "Playing her",
-            "Text": "She talks fast and interrupts herself. She loses the hat she's wearing. If you ask her to shoot, her barrel is dirty, or the sun's in her eyes, or she happens to like that creature. If anyone mentions Harrow, she stops joking."
+            "Text": "She talks fast and interrupts herself. She loses the hat she's wearing. If you ask her to shoot, the barrel's dirty, or the sun's in her eyes, or she's just rather fond of that creature. If anyone mentions Harrow, she smiles and tells the one about the candy. If anyone mentions her father, she changes the subject."
           }
         },
         "Item": {
@@ -5813,7 +5853,7 @@
           },
           "Badge": {
             "Name": "Badge of the Rattle",
-            "Text": "A silver badge engraved with a jingle bell. It was the key to the saloon. They've changed the lock."
+            "Text": "A silver badge engraved with a rattle, from when the saloon was her mother's. It's always been called “the key”, though it doesn't fit any lock. Now and then it's warm."
           },
           "Poster": {
             "Name": "Folded Posters",
@@ -5821,7 +5861,7 @@
           },
           "Letter": {
             "Name": "Letter from Silas Flint",
-            "Text": "A sheet folded many times: “Bea, I'll fix it. Don't come back yet. Dad”. She hasn't answered it."
+            "Text": "A much-folded sheet: “Bea: the house is yours, remember that. I'll fix this. Don't come back yet. Dad”. She found it at the bottom of her satchel when she was already in Chult. She hasn't answered it."
           },
           "List": {
             "Name": "List for the Saloon",
@@ -5851,17 +5891,37 @@
             "Title": "What he's like",
             "Text": "Bard, bard and bard. He flirts with anyone, meaning no harm and having no success, and if they say no, he bows and carries on just as happy. He takes a real interest in people: he asks, listens and remembers. Three things set him off: being interrupted, being told to be quiet and being called a toad. It passes in two minutes."
           },
+          "Past": {
+            "Title": "His story",
+            "Text": "Grungs are born with their trade already chosen. Greens hunt, carry and stand guard, golds give the orders, and a green doesn't speak in front of a gold unless he's asked. Lyricus was born green in Dungrunglung, and when he was young his job was taking food to the prisoners.\nOne of them was Odalys Vell, a mapmaker, caught with a lute and a notebook. She was there for four months. She taught him to read with the names on her maps, and to play on the lute, which nobody else was interested in. One afternoon he hit a clean note, his first, and she told him that one really had been golden. That's where the surname comes from. He says he chose it out of ambition, because it's funnier.\nWhen the golds decided what to do with her, they asked in front of the whole village whether anyone wanted to say something on her behalf. Lyricus was in the second row. He said nothing. They killed Odalys the next day. Weeks later, King Groak, who is in love with the goddess Nangnang, asked for a song about his love. Lyricus sang it to him, and in the last verse he put the seven names from the notebook. He fled his village that same night, in leaps, with half the guard behind him. He hasn't been quiet since."
+          },
           "Wants": {
             "Title": "What he wants in Chult",
-            "Text": "Stories. He's writing a songbook of adventures and wants the next great song to be about this party. He likes nights of storytelling and, to everyone's amazement, sleeping soaked. He can't stand slipping around encounters (what's he supposed to sing about then?) or staying put."
+            "Text": "Stories. He's writing a songbook of adventures and wants the next great song to be about this party. He's also looking for the last camp of Odalys's expedition, but he only mentions it in passing, in case anyone laughs. He likes nights of storytelling and, to everyone's amazement, sleeping soaked. He can't stand slipping around encounters (what's he supposed to sing about then?) or staying put."
           },
           "Knows": {
             "Title": "What he knows",
-            "Text": "Dungrunglung from the inside: the thorn maze, who's in charge, and that King Groak goes from hugs to screaming without warning. He knows the password to the shrine: “Roook, roooook, erp”. He knows by hearsay half the expeditions that have gone into the jungle, because he asks after them everywhere."
+            "Text": "Dungrunglung from the inside: the thorn maze, where the guards sleep and that King Groak goes from hugs to screaming without warning. He knows the password to the shrine: “Roook, roooook, erp”. He knows by hearsay half the expeditions that have gone into the jungle, because he asks after them everywhere. He has Odalys's maps, which are good and twenty years old."
           },
           "Hides": {
             "Title": "What he keeps quiet",
-            "Text": "That he fled his village. That he's from the lowest caste and gave himself the name “Notadorada”. That the lute belonged to Odalys Vell, the explorer who taught him to read, and that he promised her he'd tell the names of those who didn't come back. He has written down a lot of them."
+            "Text": "That he was Odalys's jailer, though he says “friend”. That they asked if he wanted to speak up for her and he kept quiet. That “Notadorada”, golden note, was hers. That he fled his village. And that he has a great many names written down, and some nights he reads them aloud so they aren't just paper."
+          },
+          "Truth": {
+            "Title": "What he doesn't know",
+            "Text": "There were nine in Odalys's expedition: her, the seven on the list and the leader, Bastian Crewe. When the grungs surrounded them, Crewe made a deal of his own. He left them the mapmaker and the maps in exchange for being let through. The other seven, with no map and nobody who could read the jungle, died in less than a week. The grung hunters came back with their boots, and that's how she found out.\nCrewe reached Port Nyanzaru and said he was the only survivor. He's been living off it for years. He gives talks, sells a book, and once a year he buys the whole port a drink for “his boys”. His tears are real. By now he believes almost all of it.\nLyricus knows him. He went to see him as soon as he reached the city, with the notebook under his arm. Crewe went white, and then told him he'd seen Odalys fall from a distance and left thinking she was dead. They cried together for a whole afternoon. Lyricus thought he was a great man and has dedicated two poems to him. Odalys never mentioned any leader. When he asked about the crossed-out name, she changed the subject, and he assumed it was the first of them to die."
+          },
+          "Clues": {
+            "Title": "Clues for the party",
+            "Text": "- The notebook: above the seven names there's a line crossed out so angrily that it tore the paper. Held up to the light, you can make out a B.\n- The last camp: eight packs and seven bodies. The extra pack has the initials B. C. on it.\n- Crewe's book: it was written before Lyricus showed up, and in it he says he buried Odalys with his own hands. He told Lyricus he saw her fall from a distance. Lyricus has read it and has preferred not to notice.\n- Dungrunglung: the old guards remember the human who paid with people. They thought it was in very poor taste, and they're the ones who keep prisoners."
+          },
+          "Ends": {
+            "Title": "How it can end",
+            "Text": "- Before Groak: he goes back to the very spot where he kept quiet, and this time he asks to speak. The king may burst into tears or have him killed, depending on the day. If someone from the party stands next to him before he starts, it goes well.\n- In Port Nyanzaru, if he already knows about Crewe: the leader sits at the front table, as always. The song has the seven names, Odalys's and, at the end, his. Let Lyricus decide whether to sing it or just stare at him in silence, which coming from him would be much worse.\n- If he doesn't know: he waves to him from the stage and dedicates the song to him. Whoever has to tell him afterwards is going to have a hard time.\n- With Crewe: he's a coward, not a murderer. First he offers money, and then he asks what's going to happen to him. They can ruin him, or they can make him tell the story properly every year, in front of the families."
+          },
+          "Others": {
+            "Title": "If he meets the others",
+            "Text": "He asks Roshan about the nineteen from his ship every time he sees him, and Roshan changes the subject. He knows Beatrix can't shoot and hasn't told anyone, and he considers it the greatest sacrifice of his career. One night Thirteen asked him to play for someone called Candela. He didn't say who she was. Lyricus didn't ask, and wrote down the name."
           },
           "Play": {
             "Title": "Playing him",
@@ -5931,7 +5991,7 @@
           },
           "Names": {
             "Name": "Odalys's Notebook",
-            "Text": "Maps, drawings of plants and, at the end, a list of names. The first seven are in someone else's handwriting. The rest, many more, are in Lyricus's."
+            "Text": "Maps, drawings of plants and, at the end, a list of names. The first seven are in someone else's handwriting, and above them there's a crossed-out line that tore the paper. The rest, many more, are in Lyricus's. The first one he wrote is Odalys's."
           },
           "Poems": {
             "Name": "Complete Poems, Volume One",
@@ -5966,29 +6026,37 @@
             "Title": "What he's like",
             "Text": "Serious, courteous and a good sort. He does favors without mentioning it and changes the subject if you thank him. His humor is very dry, and you have to be paying attention to catch it. With children he's someone else: he does tricks for them. He doesn't lie. If he doesn't want to answer, he says so."
           },
+          "Past": {
+            "Title": "His story",
+            "Text": "In another world there was a very long war, and someone built thirteen warforged to guess where the next blow would land. They were given a deck because the soldiers trusted a card more than a calculation. He was the last of the series and has the XIII engraved on his chest. When the war ended he was sold for scrap. From hand to hand he ended up in a fairground booth in Baldur's Gate: you put in a coin and the dummy gave you a card. He spent nine years like that, awake.\nCandela, a cleric of Tymora who ran a shelter, came by every night at closing time and told him about her day. One night he gave her the coin back. The fair belonged to the Zhentarim, who don't give anything away, and she signed a loan to get him out, with the house as collateral. She taught him that what he knew how to do could also be used to take care of someone. He lived there for six years. He fixed the roof and did tricks for the kids.\nFour years ago, on a summer night, Candela asked him at midnight to go and buy bread. There's no bread anywhere at that hour. He knew it, and he went, because she was the one asking. When he came back, the street was ice and Candela was in the doorway, still standing."
+          },
           "Wants": {
             "Title": "What he wants in Chult",
-            "Text": "“Some business.” He says no more than that. He likes it when the party looks after its own and when someone sits down with him at maintenance time. He can't stand anyone being made to go on until they drop, or anyone dying."
+            "Text": "“Some business.” He says no more than that. Every night he looks for Artus with the cards, and every night he hopes something else comes up. He likes it when the party looks after its own and when someone sits down with him at maintenance time. He can't stand anyone being made to go on until they drop, or anyone dying."
           },
           "Knows": {
             "Title": "What he knows",
-            "Text": "The places Artus Cimber has been: Mezro, Orolunga and the trails between them. The black market that sets up at night in Malar's Throat, in Port Nyanzaru, and which card to knock with. A dry well near Fort Beluarian where smugglers drop their cargo. And a good deal of what people haven't told him: he watches their hands."
+            "Text": "The places Artus Cimber has been: Mezro, Orolunga and the trails between them. The black market that sets up at night in Malar's Throat, in Port Nyanzaru, and which card to knock with. A dry well near Fort Beluarian where smugglers drop their cargo. How the Zhentarim work and who they're afraid of. And a good deal of what people haven't told him, because he watches their hands."
           },
           "Hides": {
             "Title": "What he keeps quiet",
-            "Text": "That he came to kill Artus Cimber. That the Black Network sent him, and that if he doesn't deliver they'll put Candela's eleven kids out on the street. And the part he finds hardest to say: that he'd do it for free."
+            "Text": "That he came to kill Artus Cimber, and that the Black Network sent him. That eleven kids end up on the street if he doesn't. That he'd do it for free. And that on that night he knew there was no bread, and he went anyway. He hasn't even told Tymora that."
           },
           "Truth": {
             "Title": "The night of the frost",
-            "Text": "Four years ago, in summer, Artus Cimber passed through Baldur's Gate on the run, and Candela hid him in the shelter. They'd been friends since long before she bought Thirteen. The Black Network found out. A certain Master Corvo sent his people for the ring, and they set fire to the door with the kids inside. Artus raised a wall of ice between them and the street. The Ring of Winter has a will of its own, and it kept going. By the time Artus managed to stop it, the kids were alive and Candela, who had gone out to buy time, was not. Artus left with Dragonbait before dawn, so that nobody would come looking for him there again. Thirteen was at the market, buying bread. Corvo was the one who told him about the ring. Nothing he said was a lie: he just left out the rest, and then he showed him the debt."
+            "Text": "Artus Cimber had brought Candela to that same house when she was six. He doesn't age and she did. They wrote to each other for forty years. Thirteen used to post those letters without knowing who they were for: they were addressed to “A.”, who always sent his regards to the one on the roof. That night Artus came in person, with Dragonbait and with the Zhentarim behind them. He had left Chult looking for news of his wife. Candela hid him in the attic and sent Thirteen out for bread, because she knew he'd fight, and because with the loan unpaid they could have taken Thirteen away.\nMaster Corvo, who runs the Black Network in the city, wanted the ring. Since nobody would open, he set fire to the house with the kids inside. Artus put a wall of ice between them and the fire. The Ring of Winter has a will of its own, and once it's let loose it doesn't stop where you want it to. Candela had gone out to talk to Corvo and buy time, and the ice caught her in the doorway. Artus took a minute to master it. He had to leave before dawn, so they wouldn't come looking for him there again.\nCorvo was the one who told Thirteen, and everything he said was true: whose ring it is, whose ice it was and how much was owed. What he didn't say is that Artus and “A.” are the same person. He chose him because he doesn't feel the cold, and because Artus would let him get close. Artus has written to the house three times to say what happened. Corvo has the letters."
           },
           "Clues": {
             "Title": "Clues for the party",
-            "Text": "The Hermit in his deck has Artus's face. Thirteen thinks the cards are pointing out a murderer; Candela painted a friend. The Black Network's contract is dated the day before: they were already planning to collect that head before she died. In the kids' drawing, the blue figure has its back to them and its arms spread wide: it's shielding them. Thirteen looks at it and sees the culprit. And Artus carries Candela's other coin. If the party puts two of these things together and lays them in front of him, Thirteen sits down, and for the first time he doesn't shuffle."
+            "Text": "- The Hermit: the one in his deck has Artus's face. Thirteen thinks the cards are pointing out a murderer. Candela painted them years earlier, and she painted a friend.\n- The contract: it's dated the day before that night, and under Thirteen's signature there's another one, scraped off. It's the paper of the people who attacked the house, used again.\n- The drawing: the kids have told him many times that the blue man saved them. Thirteen thinks they were very small and got scared.\n- Artus: he carries Candela's other coin. And he signs with a single letter. If anyone tells him about a warforged, he asks who's fixing the roof these days.\n- River Mist and Flask of Wine: they're the ones who told Corvo that Artus was in Chult, and they know he's holding on to some undelivered letters.\nWith two of these things in front of him, Thirteen sits down and, for once, doesn't shuffle."
           },
           "Ends": {
-            "Title": "Three endings",
-            "Text": "If they help Thirteen: alone against Artus, Dragonbait and the ring, he almost certainly loses; with the party it's an even fight, and it should be huge. Artus doesn't apologize or defend himself with words: he says Candela's name. When they search him, the coin turns up. And the ring looks for another hand: a body that doesn't feel the cold appeals to it a great deal. If they get them to talk: Artus doesn't deny it, and that's what Thirteen wasn't expecting. It can end in blows, in silence or with the two of them fixing the plate on his back. If they go after whoever started it all: Master Corvo is waiting for the ring in Port Nyanzaru with his people. Thirteen and Artus walking in together is the last thing he imagines."
+            "Title": "How it can end",
+            "Text": "- If they help him kill him: alone against Artus, Dragonbait and the ring, he almost certainly loses. With the party it's an even fight, and it should be huge. Artus doesn't apologize: he says Candela's name and defends himself. When they search him, the coin turns up. And the ring looks for another hand, and a body that doesn't feel the cold appeals to it a great deal.\n- If they get them to talk: Artus doesn't deny it, and Thirteen wasn't ready for that. Dragonbait, who can smell evil, doesn't get in the way. It can end in blows, in silence or with Artus holding the lamp while someone fixes his back.\n- If they go after Corvo: he's waiting for the ring in Port Nyanzaru, with his people and the three letters. Thirteen could take him. Not the ones who'd come after, and you can't move a house with eleven kids in one night: he has to be made to give up the loan in front of witnesses.\n- If they let him go alone: he goes, he loses, and Artus doesn't finish him off. They find him sitting on the ice, with two identical coins in his hand."
+          },
+          "Others": {
+            "Title": "If he meets the others",
+            "Text": "Beatrix is the only one who's found a rattle in him that he didn't know he had, and while she tightens his screws she tells him bad jokes. He laughs at one in ten. One night he asked Lyricus to play for Candela, and didn't tell him who she was. He read Roshan a card and gave him his money back, because he saw what he carried in that notebook and didn't want to charge him."
           },
           "Play": {
             "Title": "Playing him",
@@ -6054,7 +6122,7 @@
           },
           "Coin": {
             "Name": "Tymora's Coin",
-            "Text": "The one Candela put in the booth every night. The face is almost worn away. It's his holy symbol. Candela had two of them, and the other one never turned up."
+            "Text": "The one Candela put in the booth every night. The face is almost worn away. It's his holy symbol. She had two of them, and the other one never turned up."
           },
           "Hat": {
             "Name": "Fairground Hat",
@@ -6078,7 +6146,7 @@
           },
           "Contract": {
             "Name": "Folded Contract",
-            "Text": "A sheet with the Black Network's seal, a man's name and a clause about a ring. It has been folded so many times that it's tearing at the creases. The date is still clear: it's from the day before Candela died."
+            "Text": "A sheet with the Black Network's seal, a man's name and a clause about a ring. It's tearing at the creases. It's dated the day before Candela died, and under Thirteen's signature there's another one, scraped off."
           },
           "Drawing": {
             "Name": "The Kids' Drawing",

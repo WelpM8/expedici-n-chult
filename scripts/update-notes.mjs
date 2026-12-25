@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.65.1": [
+    "<strong>Roshan, Beatrix, Lyricus y Trece</strong> tienen su historia completa en la ficha: de dónde vienen, qué saben, qué callan, lo que ni ellos mismos saben, pistas para el grupo, cómo puede acabar y qué pasa si se cruzan entre ellos. Es solo para ti: los jugadores no la ven.",
+    "<strong>Si ya tenías alguna de sus fichas en el mundo</strong>, no cambia sola. Bórrala y pulsa <em>Traer su ficha</em> en la pestaña Expedición. Si la habías retocado, copia antes lo tuyo."
+  ],
   "1.65.0": [
     "<strong>Guía nuevo: Trece.</strong> Un forjado viejo, cartomante y clérigo de Tymora, serio y buena gente. Cobra 15 po al día (450 po por 30 días), o 10 si prometen no preguntarle por su trabajo: hay una casilla al pagarle y un botón en la pestaña Expedición. No duerme, así que de noche vigila él.",
     "<strong>Sus ramas:</strong> <em>El mercado negro</em> (tiendas más baratas y un frasco de contrabando en cada alijo; con Armería y Botica 2.11.8) o <em>El tarot</em>: una carta cada amanecer que vale todo el día. Empieza con los números, sigue con las figuras y acaba con los 22 arcanos mayores, cada uno con su efecto.",

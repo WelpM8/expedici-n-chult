@@ -4719,7 +4719,7 @@
         "Perk": "Doce años con piratas dejan costumbres: explorar −4 CD, +2 al buscar alijos y orientación −4 CD en la costa y la jungla costera. Sabe llegar a Jahaka Anchorage, donde fondean los piratas.",
         "Flaw": "Es muy torpe. Pisa las ramas, tira las cazuelas y se enreda en la lona: encuentros de día −1 y refugio +2 CD.",
         "Deal": "Si no quieren pagar, hay otro trato, y lo trae por escrito: un quinto de todo el oro que encuentren, él escoge primero una cosa de cada tesoro, y lo llevan a Jahaka Anchorage antes de treinta días.",
-        "Secret": "Llevaba las cuentas de La Santa Sofía, el barco de Lucky Jack. Una noche, en la Bahía de Chult, la tortuga dragón Aremag pidió su peaje y Jack mandó tirar la caja al agua. A Roshan le dolió tanto que tiró una llena de piedras de lastre. Aremag se dio cuenta y partió el barco. Murieron diecinueve. Él lleva años juntando plata para pagarles a sus familias lo que les tocaba, y no lo cuenta: si alguien pregunta, dice que es para comprarse otro barco. Si Lucky Jack va en el grupo, Roshan lo llama «capitán», le cobra lo mismo que a todos y deja que siga creyendo que fue mala suerte. Se lo dirá si llega a confiar en él, o Jack lo leerá antes en el cuaderno. Aremag se acuerda de Roshan, y por mar le cobrará al grupo el doble. En Jahaka Anchorage hay tres barcos piratas (Dragonfang, Emerald Eye y Stirge), y en uno le deben dinero. En los otros dos lo debe él.",
+        "Secret": "Le faltan once familias por pagar. Llevaba las cuentas de La Santa Sofía, el barco de Lucky Jack. Hace seis años, en la Bahía de Chult, Aremag, la tortuga dragón, pidió su peaje y Jack mandó tirar la caja al agua. Roshan tiró otra, llena de piedras. Aremag la abrió y partió el barco. En su cuaderno hay diecinueve muertos, y él les va pagando a las familias lo que les tocaba. Si le preguntan, dice que ahorra para otro barco. Tiene cuarenta y siete años y las tortugas rara vez pasan de cincuenta, así que tiene prisa, aunque lo disimula muy bien. Si Lucky Jack va en el grupo, lo llama «capitán» y le cobra lo mismo que a todos. Hay algo que Roshan no sabe: uno de sus diecinueve muertos está vivo y lo vio cambiar la caja. En su ficha está la historia entera, con pistas y finales.",
         "Cue": "Roshan cree que todos duermen. Saca un cuaderno, cuenta las monedas y tacha una línea. Quien esté de guardia puede ver que es una lista de nombres (Percepción CD 13). Si le preguntan, dirá que son clientes que no pagan.",
         "Say": {
           "hello": "Roshan Blackwater. Veinte de oro al día, treinta días por adelantado. No, no hay descuento. Y la pipa no se toca.",
@@ -4797,7 +4797,7 @@
         "Perk": "Creció limpiando las armas de otros: cada 2 días deja limpio el equipo de todos y le quita un nivel de desgaste a quien más tenga. Con esas orejas y esos ojos, vigías de día +2 y caza −2 CD: ella ve la presa y ustedes le dan.",
         "Flaw": "Es muy despistada. Se queda mirando una polilla y se le olvida que estaba de guardia: vigías de noche −2.",
         "Deal": "Si no llegan a pagarle, se conforma con comida, compañía y una promesa: si aparece alguien con un cartel con su cara, ustedes no la han visto nunca. No da más explicaciones y cambia de tema.",
-        "Secret": "Viene de la Marca del Oeste, que está en otro plano. Su padre, Silas Flint, perdió su saloon, El Cascabel, jugando contra Ezra Harrow, y firmó la deuda con el nombre de ella: 5000 po. Harrow le puso precio y Beatrix cruzó a Chult por la primera puerta que encontró abierta. La siguen cazarrecompensas y no lo va a contar: si alguien ve el cartel, dirá que no se le parece. Hay otra cosa que le da más vergüenza: no sabe disparar. Todos creen que es pistolera por el revólver, que es de su padre. Ella era la niña de la puerta, donde los clientes dejaban las armas al entrar, y allí aprendió a cuidarlas. Cuando toque disparar pondrá excusas, cada vez peores. Conoce Fort Beluarian, donde le arregla los mosquetes al Puño Llameante, y Camp Vengeance, donde la aprecian porque una vez se fue sin acordarse de cobrar.",
+        "Secret": "Viene de la Marca del Oeste, que está en otro plano. Cree que su padre, Silas, perdió el saloon de la familia, El Cascabel, y que firmó la deuda, 5000 po, con el nombre de ella. Encontró el papel, bajó al sótano para salir por detrás y apareció en la selva. La siguen dos cazarrecompensas y no sabe quién les paga. No lo va a contar. Tampoco va a contar que no sabe disparar: el revólver es de su padre, y ella era la niña que limpiaba las armas en la puerta. Lo que no sabe es peor y mejor a la vez. Detrás de todo está Ezra Harrow, el amigo de la familia, que quiere el saloon porque el sótano lleva a Chult. Y su padre no la vendió. En su ficha está la historia entera, con pistas y finales.",
         "Cue": "Hay un cartel clavado en un árbol, junto al camino: «SE BUSCA VIVA. 5000 po», con la cara de Beatrix. Ella lo arranca, se lo guarda y dice que esa tiene las orejas más chicas. Quien mire alrededor ve huellas de dos personas, de esta misma mañana (Supervivencia CD 14).",
         "Say": {
           "hello": "¡Hola! Beatrix Flint. Nueve de oro al día y les dejo las armas como nuevas. ¿Han visto mi sombrero? Ah. Lo tengo puesto.",
@@ -4832,7 +4832,7 @@
         "Goal": "Las llaves de El Cascabel",
         "Goal1": "Averiguan en Fort Beluarian quién paga los carteles con su cara",
         "Goal2": "Se plantan con ella delante de los cazarrecompensas, y esta vez no huye",
-        "Goal3": "Reúnen las 5000 po de la deuda, o consiguen que Harrow la rompa",
+        "Goal3": "Reúnen las 5000 po de la deuda, o demuestran que ese papel no vale nada",
         "Paths": {
           "door": {
             "Name": "La niña de la puerta",
@@ -4874,7 +4874,7 @@
         "Perk": "Es grung y es bardo: huele el agua limpia (encontrar agua −2 CD), anima al grupo cada 3 días y su rana, Estribillo, se come los mosquitos, así que nadie coge fiebres de mosquito.",
         "Flaw": "No se calla nunca. De día espanta la caza (+2 CD) y de noche ensaya (encuentros de noche −1).",
         "Deal": "Si no hay oro, cobra en historias: cada noche, uno del grupo le cuenta algo que no le haya contado a nadie. Promete cambiar los nombres en la canción. A veces se acuerda.",
-        "Secret": "Nació en Dungrunglung, la aldea grung, en la casta verde: la más baja, la de los que cazan, cargan y no hablan delante de los dorados. Por eso no soporta que lo manden callar ni que lo interrumpan, y salta enseguida. Le compuso al rey Groak una canción sobre su amor por la diosa Nangnang. Al rey no le hizo gracia y Lyricus se fue esa misma noche. Se puso «Notadorada» él solo: quiere que un día lo inviten a ser dorado. El laúd era de Odalys Vell, una exploradora que murió cerca de la aldea y que antes le enseñó a leer y a tocar. En la última página de su cuaderno estaban los nombres de su expedición y una frase: «que alguien los cuente». Eso es lo que hace. Apunta el nombre de cada muerto que encuentra en la selva, y no lo dice, porque no tiene gracia. Conoce Dungrunglung por dentro, y sabe la contraseña del santuario. Su poesía es horrible. Él no lo sabe.",
+        "Secret": "No se calla nunca porque una vez se calló. Nació verde en Dungrunglung, la aldea grung, en la casta que carga, caza y no habla delante de los dorados. Le tocaba dar de comer a los prisioneros, y una de ellos, Odalys Vell, le enseñó a leer y a tocar. Cuando los dorados preguntaron si alguien quería decir algo en su favor, él no abrió la boca. La mataron al día siguiente. Se fue de la aldea con su laúd y su cuaderno, donde hay siete nombres y una frase: «que alguien los cuente». Desde entonces apunta a cada muerto que encuentra en la selva. No lo dice, porque no tiene gracia. Conoce Dungrunglung por dentro y la contraseña del santuario. Lo que no sabe es que en esa lista falta uno, que está vivo y que él lo admira. En su ficha está la historia entera, con pistas y finales.",
         "Cue": "Todos duermen. Lyricus abre un cuaderno viejo que no es suyo y lee nombres en voz baja, uno por uno. Estribillo no croa hasta que termina. Si alguien lo interrumpe, se enfada de verdad. A los dos minutos vuelve, pide perdón y ofrece media galleta.",
         "Say": {
           "hello": "¡Lyricus Notadorada! Bardo, guía y soltero. Cuatro de oro al día, y la primera canción va por cuenta mía. Ella es Estribillo. No, no canta. Opina.",
@@ -4908,7 +4908,7 @@
         "Legacy": "Se canta en todos los puertos, y siempre hay alguien que la tararea por el camino: anima al grupo cada 5 días, vaya él o no.",
         "Goal": "El cancionero de los que no volvieron",
         "Goal1": "Lyricus canta delante del rey Groak, en Dungrunglung, y nadie lo manda callar",
-        "Goal2": "Encuentran lo que quedó de una expedición perdida y apuntan los nombres de todos",
+        "Goal2": "Encuentran el último campamento de la expedición de Odalys y les ponen nombre a las siete tumbas",
         "Goal3": "Canta la canción entera en Puerto Nyanzaru, con todos los nombres, y nadie se va antes del final",
         "Poems": {
           "1": "Chult, oh Chult, tierra de calor, donde hasta el sudor huele a sudor.",
@@ -4966,7 +4966,7 @@
         "Perk": "No duerme, así que de noche vigila él (vigías de noche +5). Entre lo que ha andado y lo que le dicen las cartas, sabe por dónde van (orientarse −2 CD). Y donde hay muertos vivientes, los encuentros son más raros (+2).",
         "Flaw": "No come ni bebe, y se le olvida que ustedes sí: encontrar agua y forrajear cuestan +2 CD. Además es un modelo viejo: cada noche alguien tiene que ayudarlo con su mantenimiento.",
         "Deal": "Si no hay oro, pide dos cosas. Que nadie le pregunte por su trabajo. Y que el día que diga «hoy», lo acompañen a hablar con una persona. No dirá con quién hasta que llegue ese día.",
-        "Secret": "Está en Chult para matar a Artus Cimber. Lo que cuenta, si llega a contarlo: es el pago de una deuda con la Red Negra, y si no cumple, echan a la calle a once críos. Lo que no cuenta: que quiere hacerlo. A Trece lo sacó de una caseta de feria una clériga de Tymora que se llamaba Candela. Hace cuatro años, una noche de verano, Candela apareció congelada en la puerta de su casa de acogida. Le dijeron quién lleva un anillo que hace eso. Lo que no sabe: Candela escondía a Artus, que era amigo suyo. La Red Negra atacó la casa para quitarle el anillo, Artus heló la calle para proteger a los críos, y el anillo no paró donde él quería. El hielo fue de Artus. El ataque, de los mismos que ahora mandan a Trece. En su ficha están la noche entera, las pistas y tres finales. Y un detalle: a 10 po al día trabaja gratis, porque eso es lo que cuesta mantenerlo. No lo va a decir.",
+        "Secret": "Está en Chult para matar a Artus Cimber. Lo que cuenta, si llega a contarlo, es que paga una deuda con los zhentarim, la Red Negra, y que si no cumple echan a la calle a once niños. Lo que no cuenta es que quiere hacerlo. Candela, la clériga de Tymora que lo sacó de una caseta de feria, murió congelada en la puerta de su casa de acogida, y Artus lleva un anillo que hace eso. Lo que no sabe es que Candela estaba escondiendo a Artus, que era como de la familia, y que quienes atacaron la casa esa noche son los mismos que ahora le dan el contrato. En su ficha está la historia entera, con pistas y finales. Un detalle: a 10 po al día trabaja gratis, porque eso es lo que cuesta mantenerlo. No lo va a decir.",
         "Cue": "Todos duermen y Trece echa tres cartas para él. Las mira, las recoge y vuelve a barajar. Lo hace cinco o seis veces. Si alguien le pregunta qué ha salido, contesta: «Lo mismo». Es verdad.",
         "QuietKept": "Se lo agradezco. No es por ustedes. Diez al día, entonces.",
         "QuietBroken": "Dijimos que sin preguntas. No pasa nada. Son quince.",
@@ -4990,7 +4990,7 @@
           "loyal": "Me han preguntado muchas veces qué busco. Ustedes me preguntaron si necesitaba algo. No es lo mismo. Gracias.",
           "goal1": "Ya está dicho. Pensé que iba a pesar menos. Pesa igual, pero ahora lo llevamos entre varios.",
           "goal2": "Cien noches y siempre salía su cara. Creí que las cartas me decían qué hacer. Solo me decían a quién mirar.",
-          "legacy": "Quédensela. Está completa, la conté anoche. Falta una esquina en la reina de copas. Fue uno de los críos.",
+          "legacy": "Quédensela. Está completa, la conté anoche. Falta una esquina en la reina de copas. Fue uno de los niños.",
           "path": "Puedo hacer dos cosas por ustedes. Presentarles a gente que no conviene conocer, o echarles las cartas cada mañana. Las dos tienen su riesgo.",
           "rank": "Aprenden rápido. Eso en mi oficio preocupa un poco."
         },
@@ -5623,17 +5623,37 @@
             "Title": "Cómo es",
             "Text": "Amargado, pero buena gente. Se queja de todo sin levantar la voz y sin moverse de donde está. No se apura nunca. Regatea hasta el agua, y si alguien del grupo está mal de verdad, le deja su manta sin decir nada y al día siguiente lo niega. Es muy torpe: se tropieza, rompe cosas y le echa la culpa a la cosa."
           },
+          "Past": {
+            "Title": "Su historia",
+            "Text": "Nació en Ahoyhoy, el pueblo de las tortugas del Hocico de Omgar, al sur de Chult. A los veinte se fue en el primer barco que le pagó por contar sacos. Contaba bien, y años después acabó de contador en La Santa Sofía, con Lucky Jack. Estuvo doce años con él. En un barco pirata, el contador es quien evita que se maten por el reparto, y a Roshan nunca le faltó una moneda.\nHace seis años, una noche de mal tiempo, Aremag salió a cobrar su peaje en la Bahía de Chult. Jack no lo discutió y mandó tirar la caja. Dentro iba la parte de todos, el trabajo de dos temporadas. Roshan hizo la cuenta, pensó que un animal no iba a notar la diferencia y tiró otra caja igual, llena de piedras de lastre. Aremag la abrió allí mismo. Partió el barco por la mitad con la caja buena dentro. Una astilla del palo le sacó el ojo a Roshan, y la corriente lo dejó en la costa dos días después.\nLas tortugas viven unos cincuenta años. Al final vuelven a casa, levantan un muro y crían dentro a los que vienen detrás, y para eso hay que llegar sin deudas. Él tiene cuarenta y siete. Ha pagado a ocho familias de diecinueve. A veinte de oro al día, las cuentas le salen muy justas."
+          },
           "Wants": {
             "Title": "Qué busca en Chult",
-            "Text": "Plata. Eso dice, y es verdad. Quiere la caja de Lucky Jack, que se hundió con La Santa Sofía en la Bahía de Chult, y para eso necesita que alguien en Jahaka Anchorage le diga dónde. Le gustan los alijos y el paso lento. No soporta correr, andar en círculos, que le toquen la pipa ni que le pidan prestado."
+            "Text": "Plata, dice, y es verdad. Quiere la caja de Lucky Jack, que se hundió con La Santa Sofía en la Bahía de Chult. La corriente arrastró el casco toda la noche, así que él solo sabe dónde se partió. Quien lo siguió fue un barco de Jahaka Anchorage, y necesita llegar allí con gente que lo respalde, porque debe dinero. Le gustan los alijos y el paso lento. No soporta correr, andar en círculos, que le toquen la pipa ni que le pidan prestado."
           },
           "Knows": {
             "Title": "Qué sabe",
-            "Text": "Cómo llegar a Jahaka Anchorage por tierra y por mar, y qué tres barcos fondean allí: el Dragonfang, el Emerald Eye y el Stirge. Las calas de la costa. Las señales de los contrabandistas. Lo que cuesta cada cosa en Puerto Nyanzaru y lo que de verdad vale. De la selva profunda sabe poco, y lo dice."
+            "Text": "Cómo llegar a Jahaka Anchorage por tierra y por mar, y qué tres barcos fondean allí: el Dragonfang, el Emerald Eye y el Stirge. En uno le deben dinero y en los otros dos lo debe él. Las calas de la costa y las señales de los contrabandistas. Lo que cuesta cada cosa en Puerto Nyanzaru y lo que de verdad vale. De la selva profunda sabe poco, y lo dice."
           },
           "Hides": {
             "Title": "Qué calla",
-            "Text": "Aremag pidió su peaje y Jack mandó tirar la caja al agua. Roshan, que llevaba las cuentas, tiró una llena de piedras. Por eso Aremag partió La Santa Sofía y murieron diecinueve. Cada moneda que ahorra es para sus familias. No se lo ha contado a nadie, y menos a Jack."
+            "Text": "Que la caja que tiró llevaba piedras, y que por eso murieron diecinueve. Que cada moneda que ahorra es para sus familias. Que se hace viejo y no le dan las cuentas. No se lo ha contado a nadie, y a Jack menos que a nadie: en la última página del cuaderno tiene escrito «decírselo» desde hace seis años."
+          },
+          "Truth": {
+            "Title": "Lo que no sabe",
+            "Text": "Uno de sus diecinueve muertos está vivo. Nela Ruiz, la contramaestre, estaba a dos pasos cuando él cambió la caja. La recogió el Stirge, uno de los barcos de Jahaka Anchorage, y ahí sigue. El Stirge siguió el casco toda la noche para saquearlo, y lo dejó cuando Aremag se echó encima. Nela tiene apuntado el sitio. Está a varias millas de donde lo buscaría Roshan.\nNela no lo ha denunciado porque vive de él. Su hermano, en Puerto Nyanzaru, cobra la parte de la difunta y se la manda. Mientras tanto, en Jahaka cuenta que La Santa Sofía se perdió por culpa de Lucky Jack, porque el capitán era él. No es del todo mentira, y por eso Roshan se pondría enfermo si la oyera.\nAremag guarda la caja de piedras. Nadie se había atrevido a engañarlo así, y le hace cierta gracia. También sabe dónde está la buena: le duerme encima."
+          },
+          "Clues": {
+            "Title": "Pistas para el grupo",
+            "Text": "- El cuaderno: ocho nombres tachados. El de Nela Ruiz lo está dos veces, porque su hermano ya cobró y volvió a pedir.\n- Jahaka Anchorage: en el Stirge hay una contramaestre que se levanta de la mesa cuando entra una tortuga.\n- La pistola: Jack la llevaba al cinto esa noche. Roshan dice que la encontró flotando, y es verdad. La guarda desde entonces para devolvérsela y nunca encuentra el momento.\n- Aremag: si oye la voz de Roshan por mar, pide el doble y añade que esta vez abrirán la caja juntos."
+          },
+          "Ends": {
+            "Title": "Cómo puede acabar",
+            "Text": "- Si Lucky Jack es de los suyos: no decidas tú lo que recuerda. Pregúntale al jugador qué vio desde el timón. Roshan se lo contará cuando confíe en él. Si tardan mucho en Jahaka, se lo contará Nela, y peor.\n- Si tratan con Nela: da la posición a cambio de dos cosas: su parte, en mano, y que Roshan cuente lo que hizo en la taberna, delante de las tripulaciones de los tres barcos. El oro lo puede juntar. Lo segundo le va a costar.\n- Si van directos a Aremag: escucha a quien le habla con respeto. Quiere lo que le prometieron aquella noche y seis años de intereses, o quedarse con Roshan para que le lleve las cuentas. Lo dice en serio.\n- Cuando abren la caja: hay para las familias que faltan y casi nada más. Después de repartirlo ya puede volver a Ahoyhoy. Si el grupo se lo ha ganado, dirá que tampoco hay tanta prisa."
+          },
+          "Others": {
+            "Title": "Si se cruza con los otros",
+            "Text": "Lyricus le pregunta por los nombres del barco cada vez que se ven. Es el único a quien Roshan se los dictaría. Beatrix le limpió la pistola gratis, vio que nadie la disparaba y le preguntó de quién era. Trece le echó una carta en Puerto Nyanzaru, salió un cinco de oros y Roshan le pidió que le devolviera la moneda."
           },
           "Play": {
             "Title": "Para interpretarlo",
@@ -5711,7 +5731,7 @@
           },
           "Ledger": {
             "Name": "Cuaderno de cuentas",
-            "Text": "Diecinueve nombres, cada uno con un puerto, una familia y una cantidad. Hay líneas tachadas: lo ya pagado. En la última página pone «Jack». No hay cantidad, solo «decírselo»."
+            "Text": "Diecinueve nombres, cada uno con un puerto, una familia y una cantidad. Hay ocho tachados: lo ya pagado. En la última página pone «Jack». No hay cantidad, solo «decírselo»."
           },
           "Purse": {
             "Name": "Bolsa cosida por dentro del caparazón",
@@ -5737,21 +5757,41 @@
             "Title": "Cómo es",
             "Text": "Alegre, tonta y despistada. Empieza tres cosas y termina la cuarta. Se ríe de sus propios chistes antes de acabarlos. Con un arma sucia delante cambia: se calla, se concentra y no se equivoca nunca. Quiere hacer algo grande en Chult y volver a casa con ello."
           },
+          "Past": {
+            "Title": "Su historia",
+            "Text": "El Cascabel lo levantó su madre, Adela, en un cruce de caminos de la Marca del Oeste, una tierra de polvo, ganado y pistolas que queda en otro plano. Murió cuando Beatrix tenía nueve años y le dejó el saloon a ella, no a su marido, porque Silas jugaba. A Beatrix nadie se lo explicó. Los adultos bajaban la voz cuando ella entraba.\nCreció en la puerta. Los clientes dejaban las armas al entrar y ella se las devolvía limpias. A los doce desmontaba un revólver con los ojos cerrados. Nunca la dejaron disparar uno, y como todo el mundo daba por hecho que sabía, le dio vergüenza decir que no.\nHace un año encontró un pagaré de 5000 po con su nombre y la letra de su padre. No preguntó nada. Metió en un zurrón lo que tenía a mano y bajó al sótano para salir al callejón. La puerta daba a la selva. Cuando se dio la vuelta había una pared de piedra. En Fort Beluarian le dieron de comer a cambio de arreglar tres mosquetes, vieron el revólver y la llamaron pistolera. Tampoco esa vez dijo que no."
+          },
           "Wants": {
             "Title": "Qué busca en Chult",
-            "Text": "Dinero, y tesoros que valgan dinero, para recuperar El Cascabel, el saloon de su padre en la Marca del Oeste. Le gustan las historias junto al fuego y la gente que cuida de los suyos. No soporta dormir empapada ni que alguien siga andando hasta caerse. Lo que no perdona es que le traicionen la confianza, y no trabaja con mala gente aunque pague bien."
+            "Text": "Dinero, y tesoros que valgan dinero, para recuperar El Cascabel. Y volver a casa habiendo hecho algo grande, para no volver como la que se fue corriendo. Le gustan las historias junto al fuego y la gente que cuida de los suyos. No soporta dormir empapada ni que alguien siga andando hasta caerse. Lo que no perdona es que le traicionen la confianza, y no trabaja con mala gente aunque pague bien."
           },
           "Knows": {
             "Title": "Qué sabe",
-            "Text": "Fort Beluarian: qué soldados del Puño Llameante son de fiar y cuáles venden pólvora por detrás. Camp Vengeance: a quién pedirle ayuda. Los mercaderes de armas de Puerto Nyanzaru. De la selva sabe lo que ve y lo que oye, que es mucho."
+            "Text": "Fort Beluarian: qué soldados del Puño Llameante son de fiar y cuáles venden pólvora por detrás. Camp Vengeance: a quién pedirle ayuda, porque una vez se fue de allí sin acordarse de cobrar y la aprecian por eso. Los mercaderes de armas de Puerto Nyanzaru. De la selva sabe lo que ve y lo que oye, que es mucho."
           },
           "Hides": {
             "Title": "Qué calla",
-            "Text": "Que su padre firmó con el nombre de ella una deuda de 5000 po con Ezra Harrow, y que la siguen cazarrecompensas para cobrarla. Que se fue de casa sin despedirse. Y que no sabe disparar: el revólver es de su padre, y ella solo aprendió a limpiarlo."
+            "Text": "Que hay una deuda de 5000 po con su nombre, y que cree que la firmó su padre para salvarse él. Que se fue sin despedirse. Que la siguen y no sabe quién paga. Y que no sabe disparar, que es lo que más vergüenza le da de todo."
+          },
+          "Truth": {
+            "Title": "Lo que no sabe",
+            "Text": "El Cascabel está encima de un paso entre mundos, y lo que lo abre es la placa de plata que ella lleva colgada. Ezra Harrow lo sabe desde hace años. Es el amigo de la familia, el que le traía caramelos. Quiere tener Chult al final de una escalera: oro, pieles y colmillos, sin aduanas y sin que nadie pregunte. Para eso necesita la casa, la placa y a la dueña viva, porque tiene que firmar ella. Fue él quien sentó a Silas a jugar.\nSilas perdió, pero no la vendió. El saloon no era suyo y su firma no valía, así que falsificó la de su hija, y la falsificó mal a propósito. Ese papel se cae en cuanto lo mire un juez. Le metió una carta en el zurrón, dejó abierto el sótano y se quedó a dar la cara. Ella cree que la cambió por una mano de cartas, y todavía no lo ha perdonado.\nLos dos que la siguen son los hermanos Pike, Dob y Merry. Cruzaron detrás de ella, antes de que la puerta se cerrara, y tampoco saben volver. Los carteles los pintan ellos."
+          },
+          "Clues": {
+            "Title": "Pistas para el grupo",
+            "Text": "- El cartel: ofrecen por ella 5000 po, lo mismo que debe. Nadie paga cinco mil para cobrar cinco mil.\n- La placa: se calienta a menos de un día de Fort Beluarian. Beatrix cree que es el sol.\n- La firma: los Pike llevan una copia del pagaré. Beatrix es zurda, y eso lo firmó un diestro.\n- La carta de su padre: empieza por «la casa es tuya». Ella la ha leído mil veces y siempre se salta esa línea.\n- Los Pike: cobraron por adelantado en moneda de la Marca, que aquí no la cambia nadie. Llevan meses cazando para comer, y se les da mal."
+          },
+          "Ends": {
+            "Title": "Cómo puede acabar",
+            "Text": "- Si pagan la deuda: Harrow se guarda las 5000 po y sigue queriendo la placa. Compra tiempo, nada más.\n- Si dan la cara ante los Pike: no son mala gente. Quieren volver a casa, y la llave la tiene ella al cuello. Con una cena caliente y esa noticia cambian de bando.\n- Si encuentran la pared: está en una ruina cerca del fuerte, y la placa la abre. Al otro lado, Harrow atiende la barra como si fuera suya y Silas friega vasos. Enseñar la firma falsa delante de los clientes acaba con Harrow. Hablar con su padre le va a costar más.\n- El disparo: tarde o temprano tendrá que hacer uno que importe. Si alguien del grupo se ha molestado en enseñarle, bórrale el rasgo Mala puntería y deja que acierte."
+          },
+          "Others": {
+            "Title": "Si se cruza con los otros",
+            "Text": "Trece también viene de otro mundo. Es el único al que le ha preguntado si se puede volver, y él le contestó que no lo sabía, porque no lo había intentado. Lyricus se dio cuenta el primer día de que no sabe disparar. No se lo ha dicho a nadie, y eso en él es rarísimo. Roshan le ofreció cinco de oro por la placa. Cuando ella le dijo que era de su madre, retiró la oferta y la invitó a cenar."
           },
           "Play": {
             "Title": "Para interpretarla",
-            "Text": "Habla rápido y se interrumpe sola. Pierde el sombrero que lleva puesto. Si le piden que dispare, tiene el cañón sucio, o el sol de frente, o es que ese bicho le cae bien. Si alguien nombra a Harrow, deja de hacer bromas."
+            "Text": "Habla rápido y se interrumpe sola. Pierde el sombrero que lleva puesto. Si le piden que dispare, tiene el cañón sucio, o el sol de frente, o es que ese bicho le cae bien. Si alguien nombra a Harrow, sonríe y cuenta lo de los caramelos. Si alguien nombra a su padre, cambia de tema."
           }
         },
         "Item": {
@@ -5813,7 +5853,7 @@
           },
           "Badge": {
             "Name": "Placa de El Cascabel",
-            "Text": "Una placa de plata con un cascabel grabado. Era la llave del saloon. La cerradura la cambiaron."
+            "Text": "Una placa de plata con un cascabel grabado, de cuando el saloon era de su madre. Siempre ha sido «la llave», aunque no entra en ninguna cerradura. A ratos está tibia."
           },
           "Poster": {
             "Name": "Carteles doblados",
@@ -5821,7 +5861,7 @@
           },
           "Letter": {
             "Name": "Carta de Silas Flint",
-            "Text": "Una hoja muy doblada: «Bea, lo arreglo yo. No vuelvas todavía. Papá». No la ha contestado."
+            "Text": "Una hoja muy doblada: «Bea: la casa es tuya, acuérdate de eso. Lo arreglo yo. No vuelvas todavía. Papá». La encontró en el fondo del zurrón cuando ya estaba en Chult. No la ha contestado."
           },
           "List": {
             "Name": "Lista para el saloon",
@@ -5851,17 +5891,37 @@
             "Title": "Cómo es",
             "Text": "Bardo, bardo y bardo. Coquetea con cualquiera, sin mala intención y sin ningún éxito, y si le dicen que no, hace una reverencia y sigue tan contento. Se interesa de verdad por la gente: pregunta, escucha y se acuerda. Salta por tres cosas: que lo interrumpan, que lo manden callar y que lo llamen sapo. Se le pasa en dos minutos."
           },
+          "Past": {
+            "Title": "Su historia",
+            "Text": "Los grung nacen con el oficio puesto. Los verdes cazan, cargan y vigilan, los dorados mandan, y un verde no habla delante de un dorado si no le preguntan. Lyricus nació verde en Dungrunglung, y de joven le tocó llevarles la comida a los prisioneros.\nUna de ellos era Odalys Vell, cartógrafa, a la que habían atrapado con un laúd y un cuaderno. Estuvo allí cuatro meses. Le enseñó a leer con los nombres de los mapas y a tocar con el laúd, que a nadie más le interesaba. Una tarde le salió una nota limpia, la primera, y ella le dijo que esa sí había sido dorada. De ahí viene el apellido. Él cuenta que se lo puso por ambición, que tiene más gracia.\nCuando los dorados decidieron qué hacer con ella, preguntaron delante de toda la aldea si alguien quería decir algo en su favor. Lyricus estaba en la segunda fila. No dijo nada. A Odalys la mataron al día siguiente. Semanas después, el rey Groak, que está enamorado de la diosa Nangnang, pidió una canción sobre su amor. Lyricus se la cantó, y en la última estrofa metió los siete nombres del cuaderno. Salió de la aldea esa misma noche, a saltos, con media guardia detrás. No ha vuelto a callarse."
+          },
           "Wants": {
             "Title": "Qué busca en Chult",
-            "Text": "Historias. Está escribiendo un cancionero de aventuras y quiere que la próxima gran canción sea la de este grupo. Le gustan las noches de historias y, para asombro de todos, dormir empapado. No soporta que rodeen los encuentros (¿y qué canta él entonces?) ni quedarse parados."
+            "Text": "Historias. Está escribiendo un cancionero de aventuras y quiere que la próxima gran canción sea la de este grupo. También busca el último campamento de la expedición de Odalys, pero eso lo dice como de pasada, por si alguien se ríe. Le gustan las noches de historias y, para asombro de todos, dormir empapado. No soporta que rodeen los encuentros (¿y qué canta él entonces?) ni quedarse parados."
           },
           "Knows": {
             "Title": "Qué sabe",
-            "Text": "Dungrunglung por dentro: el laberinto de espinos, quién manda, y que con el rey Groak se pasa de los abrazos a los gritos sin aviso. Sabe la contraseña del santuario: «Roook, roooook, erp». Conoce de oídas la mitad de las expediciones que han entrado en la selva, porque pregunta por ellas en todas partes."
+            "Text": "Dungrunglung por dentro: el laberinto de espinos, dónde duermen los guardias y que con el rey Groak se pasa de los abrazos a los gritos sin aviso. Sabe la contraseña del santuario: «Roook, roooook, erp». Conoce de oídas la mitad de las expediciones que han entrado en la selva, porque pregunta por ellas en todas partes. Tiene los mapas de Odalys, que son buenos y tienen veinte años."
           },
           "Hides": {
             "Title": "Qué calla",
-            "Text": "Que se fue huyendo de su aldea. Que es de la casta más baja y que «Notadorada» se lo puso él. Que el laúd era de Odalys Vell, la exploradora que le enseñó a leer, y que él le prometió contar los nombres de los que no volvieron. Lleva muchos apuntados."
+            "Text": "Que era el carcelero de Odalys, aunque él diga «amigo». Que le preguntaron si quería defenderla y se calló. Que «Notadorada» se lo dijo ella. Que se fue de su aldea huyendo. Y que lleva muchos nombres apuntados, y alguna noche los lee en voz alta para que no sea solo papel."
+          },
+          "Truth": {
+            "Title": "Lo que no sabe",
+            "Text": "En la expedición de Odalys eran nueve: ella, los siete de la lista y el jefe, Bastián Crewe. Cuando los grung los rodearon, Crewe hizo un trato por su cuenta. Les dejó a la cartógrafa y los mapas a cambio de pasar él. Los otros siete, sin mapa y sin nadie que supiera leer la selva, murieron en menos de una semana. Los cazadores grung volvieron con sus botas, y así se enteró ella.\nCrewe llegó a Puerto Nyanzaru y contó que era el único superviviente. Lleva años viviendo de eso. Da charlas, vende un libro, y una vez al año invita a beber a todo el puerto por «sus muchachos». Llora de verdad. A estas alturas se cree casi todo.\nLyricus lo conoce. Fue a verlo nada más llegar a la ciudad, con el cuaderno bajo el brazo. Crewe se quedó blanco, y luego le dijo que había visto caer a Odalys de lejos y que se fue creyéndola muerta. Lloraron juntos toda una tarde. A Lyricus le pareció un gran hombre y le ha dedicado dos poemas. Odalys nunca le habló de ningún jefe. Cuando él preguntó por el nombre tachado, ella cambió de tema, y él pensó que era el primero que había muerto."
+          },
+          "Clues": {
+            "Title": "Pistas para el grupo",
+            "Text": "- El cuaderno: encima de los siete nombres hay una línea tachada con tanta rabia que rompió el papel. Con luz por detrás se lee la B.\n- El último campamento: ocho mochilas y siete cuerpos. La mochila que sobra lleva las iniciales B. C.\n- El libro de Crewe: se escribió antes de que apareciera Lyricus, y ahí cuenta que enterró a Odalys con sus propias manos. A Lyricus le dijo que la vio caer de lejos. Lyricus lo ha leído y no ha querido fijarse.\n- Dungrunglung: los guardias viejos se acuerdan del humano que pagó con gente. Les pareció de muy mal gusto, y eso que ellos tienen prisioneros."
+          },
+          "Ends": {
+            "Title": "Cómo puede acabar",
+            "Text": "- Delante de Groak: vuelve al mismo sitio donde se calló, y esta vez pide la palabra. El rey puede echarse a llorar o mandar que lo maten, según el día. Si alguien del grupo se pone a su lado antes de que empiece, le sale bien.\n- En Puerto Nyanzaru, si ya sabe lo de Crewe: el jefe se sienta en la mesa de delante, como siempre. La canción lleva los siete nombres, el de Odalys y, al final, el de él. Que decida Lyricus si lo canta o si se queda mirándolo en silencio, que en su caso sería mucho peor.\n- Si no lo sabe: lo saluda desde el escenario y le dedica la canción. El que tenga que contárselo después lo va a pasar mal.\n- Con Crewe: es un cobarde, no un asesino. Primero ofrece dinero y luego pregunta qué va a ser de él. Pueden hundirlo, o pueden obligarlo a contar la historia bien contada todos los años, delante de las familias."
+          },
+          "Others": {
+            "Title": "Si se cruza con los otros",
+            "Text": "Le pregunta a Roshan por los diecinueve de su barco cada vez que lo ve, y Roshan cambia de tema. Sabe que Beatrix no sabe disparar y no lo ha contado, y le parece el mayor sacrificio de su carrera. Trece le pidió una noche que tocara para alguien que se llamaba Candela. No le dijo quién era. Lyricus no preguntó, y apuntó el nombre."
           },
           "Play": {
             "Title": "Para interpretarlo",
@@ -5931,7 +5991,7 @@
           },
           "Names": {
             "Name": "El cuaderno de Odalys",
-            "Text": "Mapas, dibujos de plantas y, al final, una lista de nombres. Los primeros siete son de otra letra. Los demás, muchos más, son de Lyricus."
+            "Text": "Mapas, dibujos de plantas y, al final, una lista de nombres. Los primeros siete son de otra letra, y encima hay una línea tachada que rompió el papel. Los demás, muchos más, son de Lyricus. El primero que escribió él es el de Odalys."
           },
           "Poems": {
             "Name": "Poesía completa, tomo primero",
@@ -5955,7 +6015,7 @@
         "Help": "¿Alguien tiene una hora? Hay una placa en la espalda a la que no llego. Yo le digo qué tornillo.",
         "Public": "Un forjado alto, de chapa oscura, con un sombrero de ala ancha lleno de plumas y colgantes, una capa de plumas negras y un brazo vendado hasta el codo. Habla poco y con educación. Lleva una baraja muy usada, y no contesta a según qué preguntas.",
         "Ideal": "Lo que se debe, se paga. Pero hay que mirar quién lo paga.",
-        "Bond": "La casa de acogida de Candela, en Puerta de Baldur, y los once críos que viven en ella.",
+        "Bond": "La casa de acogida de Candela, en Puerta de Baldur, y los once niños que viven en ella.",
         "Flaw": "Cuando algo lo preocupa, no lo dice. Echa las cartas otra vez.",
         "Bio": {
           "Look": {
@@ -5964,31 +6024,39 @@
           },
           "Manner": {
             "Title": "Cómo es",
-            "Text": "Serio, correcto y buena gente. Hace favores sin avisar y cambia de tema si se los agradecen. Tiene un humor muy seco, y hay que estar atento para pillarlo. Con los niños es otro: les hace trucos. No miente. Si no quiere contestar, lo dice."
+            "Text": "Serio, correcto y buena gente. Hace favores sin avisar y cambia de tema si se los agradecen. Tiene un humor muy seco, y hay que estar atento para darse cuenta. Con los niños es otro: les hace trucos. No miente. Si no quiere contestar, lo dice."
+          },
+          "Past": {
+            "Title": "Su historia",
+            "Text": "En otro mundo hubo una guerra muy larga, y alguien fabricó trece forjados para adivinar dónde iba a caer el golpe siguiente. Les pusieron una baraja porque los soldados se fiaban más de una carta que de un cálculo. Él fue el último de la serie y lleva el XIII grabado en el pecho. Al acabar la guerra lo vendieron como chatarra. De mano en mano llegó a una caseta de feria de Puerta de Baldur: metías una moneda y el muñeco te daba una carta. Estuvo así nueve años, despierto.\nCandela, una clériga de Tymora que llevaba una casa de acogida, pasaba todas las noches al cerrar y le contaba el día. Una noche él le devolvió la moneda. La feria era de los zhentarim, que no regalan nada, y ella firmó un préstamo para sacarlo, con la casa como garantía. Le enseñó que lo que él sabía hacer también servía para cuidar a alguien. Vivió seis años allí. Arreglaba el tejado y les hacía trucos a los niños.\nHace cuatro, una noche de verano, Candela le pidió a medianoche que fuera a comprar pan. A esa hora no hay pan en ninguna parte. Él lo sabía, y fue, porque se lo pidió ella. Cuando volvió, la calle era hielo y Candela estaba en la puerta, de pie."
           },
           "Wants": {
             "Title": "Qué busca en Chult",
-            "Text": "«Un asunto.» No dice más. Le gusta que el grupo cuide a los suyos y que alguien se siente con él a la hora del mantenimiento. No soporta que obliguen a nadie a seguir hasta caerse, ni que se muera alguien."
+            "Text": "«Un asunto.» No dice más. Cada noche busca a Artus con las cartas, y cada noche espera que salga otra cosa. Le gusta que el grupo cuide a los suyos y que alguien se siente con él a la hora del mantenimiento. No soporta que obliguen a nadie a seguir hasta caerse, ni que se muera alguien."
           },
           "Knows": {
             "Title": "Qué sabe",
-            "Text": "Los sitios por donde ha pasado Artus Cimber: Mezro, Orolunga y los caminos entre los dos. El mercado negro que se monta de noche en la Garganta de Malar, en Puerto Nyanzaru, y con qué carta hay que llamar. Un pozo seco cerca del Fuerte Beluarian donde los contrabandistas dejan la carga. Y bastante de lo que la gente no le ha contado: mira las manos."
+            "Text": "Los sitios por donde ha pasado Artus Cimber: Mezro, Orolunga y los caminos entre los dos. El mercado negro que se monta de noche en la Garganta de Malar, en Puerto Nyanzaru, y con qué carta hay que llamar. Un pozo seco cerca de Fort Beluarian donde los contrabandistas dejan la carga. Cómo trabajan los zhentarim y a quién temen. Y bastante de lo que la gente no le ha contado, porque les mira las manos."
           },
           "Hides": {
             "Title": "Qué calla",
-            "Text": "Que ha venido a matar a Artus Cimber. Que se lo ha encargado la Red Negra, y que si no cumple echan a la calle a los once críos de Candela. Y lo que más le cuesta decir: que lo haría gratis."
+            "Text": "Que ha venido a matar a Artus Cimber, y que se lo encargó la Red Negra. Que hay once niños en la calle si no lo hace. Que lo haría gratis. Y que aquella noche sabía que no había pan y se fue igual. Eso no se lo ha dicho ni a Tymora."
           },
           "Truth": {
             "Title": "La noche de la helada",
-            "Text": "Hace cuatro años, en verano, Artus Cimber pasó por Puerta de Baldur huyendo, y Candela lo escondió en la casa de acogida. Eran amigos desde mucho antes de que ella comprara a Trece. La Red Negra lo supo. Un tal maese Corvo mandó a su gente a por el anillo, y prendieron fuego a la puerta con los críos dentro. Artus levantó una muralla de hielo entre ellos y la calle. El Anillo del Invierno tiene voluntad propia, y siguió. Cuando Artus pudo pararlo, los críos estaban vivos y Candela, que había salido a hacer tiempo, no. Artus se fue con Dragonbait antes del alba, para que no volvieran a buscarlo allí. Trece estaba en el mercado, comprando pan. Corvo fue quien le contó lo del anillo. No mintió en nada: solo se calló el resto, y después le enseñó la deuda."
+            "Text": "Artus Cimber había llevado a Candela a esa misma casa cuando ella tenía seis años. Él no envejece y ella sí. Se escribieron durante cuarenta años. Trece echaba esas cartas al correo sin saber para quién eran: iban a nombre de «A.», que siempre mandaba recuerdos para el del tejado. Esa noche Artus llegó en persona, con Dragonbait y con los zhentarim detrás. Había salido de Chult a buscar noticias de su mujer. Candela lo escondió en el desván y mandó a Trece a por pan, porque sabía que él pelearía, y porque a Trece, con el préstamo sin pagar, se lo podían llevar.\nMaese Corvo, que manda en la Red Negra de la ciudad, quería el anillo. Como no abrían, prendió fuego a la casa con los niños dentro. Artus puso un muro de hielo entre ellos y el fuego. El Anillo del Invierno tiene voluntad propia, y cuando lo sueltan no para donde uno quiere. Candela había salido a hablar con Corvo para ganar tiempo, y el hielo la alcanzó en la puerta. Artus tardó un minuto en dominarlo. Tuvo que irse antes del alba, para que no volvieran a buscarlo allí.\nA Trece se lo contó Corvo, y todo lo que le dijo era cierto: de quién es el anillo, de quién era el hielo y cuánto se debía. Lo que no le dijo es que Artus y «A.» son la misma persona. Lo eligió porque no siente el frío, y porque Artus lo dejaría acercarse. Artus ha escrito tres veces a la casa para contar lo que pasó. Las cartas las tiene Corvo."
           },
           "Clues": {
             "Title": "Pistas para el grupo",
-            "Text": "El Ermitaño de su baraja tiene la cara de Artus. Trece cree que las cartas le señalan a un asesino; Candela pintó a un amigo. El contrato de la Red Negra lleva fecha de la víspera: ya pensaban cobrar esa cabeza antes de que ella muriera. En el dibujo de los críos, la figura azul está de espaldas a ellos, con los brazos abiertos: los está tapando. Trece la mira y ve al culpable. Y Artus lleva encima la otra moneda de Candela. Si el grupo junta dos de estas cosas y se las pone delante, Trece se sienta, y por primera vez no baraja."
+            "Text": "- El Ermitaño: el de su baraja tiene la cara de Artus. Trece cree que las cartas le señalan a un asesino. Candela las pintó años antes, y pintó a un amigo.\n- El contrato: lleva fecha de la víspera de aquella noche, y debajo de la firma de Trece hay otra raspada. Es el papel de los que atacaron la casa, vuelto a usar.\n- El dibujo: los niños le han dicho muchas veces que el hombre azul los salvó. Trece piensa que eran muy chicos y que se asustaron.\n- Artus: lleva encima la otra moneda de Candela. Y firma con una sola letra. Si alguien le habla de un forjado, pregunta quién arregla ahora el tejado.\n- River Mist y Flask of Wine: ellos avisaron a Corvo de que Artus estaba en Chult, y saben que guarda unas cartas sin entregar.\nCon dos de estas cosas delante, Trece se sienta y, por una vez, no baraja."
           },
           "Ends": {
-            "Title": "Tres finales",
-            "Text": "Si ayudan a Trece: solo, contra Artus, Dragonbait y el anillo, pierde casi seguro; con el grupo es una pelea igualada, y tiene que ser enorme. Artus no pide perdón ni se defiende con palabras: dice el nombre de Candela. Al registrarlo aparece la moneda. Y el anillo busca otra mano: un cuerpo que no siente el frío le gusta mucho. Si los sientan a hablar: Artus no lo niega, y eso es lo que Trece no esperaba. Puede acabar en golpes, en silencio o en los dos arreglando la chapa de la espalda. Si van a por quien empezó todo: maese Corvo espera el anillo en Puerto Nyanzaru con su gente. Llevarle a Trece y a Artus juntos es lo último que se imagina."
+            "Title": "Cómo puede acabar",
+            "Text": "- Si lo ayudan a matarlo: solo, contra Artus, Dragonbait y el anillo, pierde casi seguro. Con el grupo es una pelea igualada, y tiene que ser enorme. Artus no se disculpa: dice el nombre de Candela y se defiende. Al registrarlo aparece la moneda. Y el anillo busca otra mano, y un cuerpo que no siente el frío le gusta mucho.\n- Si los sientan a hablar: Artus no lo niega, y Trece no estaba preparado para eso. Dragonbait, que huele la maldad, no se pone en medio. Puede acabar en golpes, en silencio o con Artus sujetando la lámpara mientras alguien le arregla la espalda.\n- Si van por Corvo: espera el anillo en Puerto Nyanzaru, con gente y con las tres cartas. Trece podría con él. Con los que vendrían después no, y una casa con once niños no se muda en una noche: hay que hacerle soltar el préstamo delante de testigos.\n- Si lo dejan ir solo: va, pierde, y Artus no lo remata. Lo encuentran sentado en el hielo, con dos monedas iguales en la mano."
+          },
+          "Others": {
+            "Title": "Si se cruza con los otros",
+            "Text": "Beatrix es la única que le ha encontrado un ruido que él no sabía que tenía, y mientras le aprieta los tornillos le cuenta chistes malos. Se ríe con uno de cada diez. A Lyricus le pidió una noche que tocara para Candela, y no le dijo quién era. A Roshan le echó una carta y le devolvió la moneda, porque vio lo que llevaba en el cuaderno y no quiso cobrarle."
           },
           "Play": {
             "Title": "Para interpretarlo",
@@ -6054,11 +6122,11 @@
           },
           "Coin": {
             "Name": "La moneda de Tymora",
-            "Text": "La que Candela metía en la caseta cada noche. Tiene la cara casi borrada. Es su símbolo sagrado. Candela tenía dos iguales, y la otra nunca apareció."
+            "Text": "La que Candela metía en la caseta cada noche. Tiene la cara casi borrada. Es su símbolo sagrado. Ella tenía dos iguales, y la otra nunca apareció."
           },
           "Hat": {
             "Name": "Sombrero de feria",
-            "Text": "Venía con la caseta. Las plumas y los colgantes se los han ido poniendo los críos."
+            "Text": "Venía con la caseta. Las plumas y los colgantes se los han ido poniendo los niños."
           },
           "Cape": {
             "Name": "Capa de plumas",
@@ -6078,10 +6146,10 @@
           },
           "Contract": {
             "Name": "Contrato doblado",
-            "Text": "Una hoja con el sello de la Red Negra, un nombre de hombre y una cláusula sobre un anillo. Está doblada tantas veces que se rompe por los pliegues. La fecha se lee bien: es de la víspera de la muerte de Candela."
+            "Text": "Una hoja con el sello de la Red Negra, un nombre de hombre y una cláusula sobre un anillo. Se rompe por los pliegues. La fecha es de la víspera de la muerte de Candela, y debajo de la firma de Trece hay otra, raspada."
           },
           "Drawing": {
-            "Name": "Dibujo de los críos",
+            "Name": "Dibujo de los niños",
             "Text": "Once monigotes y uno mucho más alto, con sombrero. Al fondo hay otro, azul, de espaldas a ellos y con los brazos abiertos. Detrás pone «vuelve», con mala letra."
           },
           "Purse": {
@@ -6141,7 +6209,7 @@
         "page": "La sota escucha detrás de las puertas. Hoy encuentran lo que otro escondió.",
         "knight": "El caballo no sabe estarse quieto. Hoy llegamos más lejos.",
         "queen": "La reina manda a la cama al que peor está. Háganle caso.",
-        "king": "El rey se sienta mirando a la puerta. Hoy nadie nos pilla de espaldas."
+        "king": "El rey se sienta mirando a la puerta. Hoy nadie nos agarra de espaldas."
       },
       "Major": {
         "0": {

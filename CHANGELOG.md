@@ -1,3 +1,8 @@
+## 1.65.1
+- Historias nuevas de los cuatro guías de la mesa, en la biografía de su ficha (apartados `Past`, `Truth`, `Clues`, `Ends` y `Others` en `EXP.Cast.<clave>.Bio`) y resumidas en `Secret`. Cuadran con sus metas, sus objetos y los demás guías.
+- `data/cast.mjs`: `prose()` reparte los textos largos en párrafos y listas. Los tokens de quien tiene visión verdadera la usan.
+- Las fichas que ya estén en el mundo no se tocan.
+
 ## 1.65.0
 - **Trece**, guía de la mesa: `GUIDES.trece`, `EXP.Guides.trece`, ficha en `data/cast.mjs` (desafío 11). Sus 28 conjuros se copian del compendio `dnd5e.spells` al rehacer el de personajes (`SPELLS`, `cast-pack.mjs`); si falta alguno, la ficha sale sin él.
 - **Tarot** (`data/tarot.mjs`, `tarot.mjs`): la carta del día se guarda en `bonds.trece.card` y suma como una fuente más de `sources()`. Se saca con `newDay`; lo inmediato (puntos temporales, cansancio, inspiración, oro) se reparte entonces y los hexágonos, al tirar la distancia. Campos nuevos: `tarot`, `reading`, `hexes`, `temp`, `rest`, `inspire`, `gp`, `draw`. `ExpedicionChult.drawCard()`.

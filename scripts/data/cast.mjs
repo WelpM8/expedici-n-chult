@@ -10,6 +10,8 @@ import { rollMode } from "../roll-modes.mjs";
 export const CAST_ART = `modules/${MODULE_ID}/assets/guides`;
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const p = (t) => `<p>${esc(t)}</p>`;
+/** Texto largo de la biografía: un párrafo por línea y, con guion delante, una lista (en negrita, hasta los dos puntos). */
+const prose = (t) => String(t ?? "").split("\n").map(x => (x.startsWith("- ") ? `<li>${esc(x.slice(2)).replace(/^([^:]{1,90}:)/, "<strong>$1</strong>")}</li>` : p(x))).join("").replace(/(?:<li>.*?<\/li>)+/g, "<ul>$&</ul>");
 const source = { custom: "Expedición por Chult", book: "", page: "", license: "", rules: "2014", revision: 1 };
 
 /* Actividades de dnd5e, con lo justo: el sistema completa el resto. */
@@ -188,7 +190,7 @@ function trece() {
     m.bag("expTrecePurse000", "Purse", "icons/containers/bags/coinpouch-simple-leather-brown.webp", 1, { gp: 60, sp: 15 })
   ];
   return sheet(who, "expCastTrece0000", items, {
-    abilities: { str: ability(16), dex: ability(14), con: ability(18, 1), int: ability(14), wis: ability(20, 1), cha: ability(12, 1) }, cr: 11, extra: ["Truth", "Clues", "Ends"], languages: ["common", "cant"], resist: ["poison"],
+    abilities: { str: ability(16), dex: ability(14), con: ability(18, 1), int: ability(14), wis: ability(20, 1), cha: ability(12, 1) }, cr: 11, languages: ["common", "cant"], resist: ["poison"],
     attributes: { ac: { flat: 18, calc: "natural" }, hp: { value: 187, max: 187, formula: "22d8 + 88" }, movement: { walk: 30, units: "ft" }, senses: { truesight: 30, units: "ft", special: "" }, spellcasting: "wis", spell: { level: 11 } },
     spells: Object.fromEntries([4, 3, 3, 3, 2, 1].map((value, i) => [`spell${i + 1}`, { value, override: null }])),
     skills: { arc: { value: 1 }, dec: { value: 1 }, ins: { value: 2 }, prc: { value: 1 }, rel: { value: 1 }, sur: { value: 1 } },
@@ -206,15 +208,16 @@ export const SPELLS = Object.freeze({ trece: Object.freeze({
   cYI4RNNjI5GAmLhy: "Find the Path", XzkJpE6XpZfKjODD: "True Seeing"
 }) });
 
-/** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla, solo para el DJ; `extra`: apartados de más) y textos. */
-function sheet(who, _id, items, { cr, languages, currency = {}, size = "med", immune = [], unaffected = [], resist = [], extra = [], ...system }) {
-  const C = (k) => loc(`Cast.${who}.${k}`), sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${p(C(`Bio.${k}.Text`))}`;
+/** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla y lo que ni él sabe, solo para el DJ) y textos. */
+const BIO = Object.freeze(["Look", "Manner", "Past", "Wants", "Knows", "Hides", "Truth", "Clues", "Ends", "Others", "Play"]);
+function sheet(who, _id, items, { cr, languages, currency = {}, size = "med", immune = [], unaffected = [], resist = [], ...system }) {
+  const eyes = system.attributes.senses.darkvision ?? system.attributes.senses.truesight, C = (k) => loc(`Cast.${who}.${k}`), sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${prose(C(`Bio.${k}.Text`))}`;
   return {
     _id, name: C("Name"), type: "npc", img: `${CAST_ART}/${who}.webp`, items, effects: [], ownership: { default: 0 }, flags: { [MODULE_ID]: { cast: who } },
-    prototypeToken: { name: C("Name"), displayName: 20, displayBars: 20, actorLink: true, disposition: 1, width: 1, height: 1, texture: { src: `${CAST_ART}/${who}-token.webp` }, bar1: { attribute: "attributes.hp" }, ...(system.attributes.senses.darkvision ? { sight: { enabled: true, range: system.attributes.senses.darkvision, visionMode: "darkvision" } } : {}) },
+    prototypeToken: { name: C("Name"), displayName: 20, displayBars: 20, actorLink: true, disposition: 1, width: 1, height: 1, texture: { src: `${CAST_ART}/${who}-token.webp` }, bar1: { attribute: "attributes.hp" }, ...(eyes ? { sight: { enabled: true, range: eyes, visionMode: "darkvision" } } : {}) },
     system: { ...system,
       details: { alignment: C("Alignment"), type: { value: "humanoid", subtype: C("Subtype"), swarm: "", custom: "" }, cr,
-        biography: { value: ["Look", "Manner", "Wants", "Knows", "Hides", ...extra, "Play"].map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
+        biography: { value: BIO.map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
       traits: { size, languages: { value: languages, custom: C("Language") }, di: { value: immune, bypasses: [], custom: "" }, dr: { value: resist, bypasses: [], custom: "" }, ci: { value: unaffected, custom: "" } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
   };
 }
