@@ -28,7 +28,7 @@
  * cuántos días sale una carta menor sin él;
  * `tidy`: cada cuántos días limpia el equipo de todos y quita un nivel de desgaste; `hone`: daño de más con armas (efecto del grupo).
  *
- * `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
+ * `card`: tiene tarjeta para los jugadores (assets/cards, guide-cards.mjs). `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
  */
 const JUNGLE = ["jungle", "deepJungle", "coastalJungle"];
 export const PEAKS = Object.freeze(["mountain", "hill"]);
@@ -138,7 +138,7 @@ export const GUIDES = Object.freeze({
   },
   // De la mesa: tortuga, contador del barco de Lucky Jack. El más caro, y él sabe por qué necesita la plata.
   roshan: {
-    tier: 0, icon: "fa-solid fa-coins", img: "modules/expedicion-chult/assets/guides/roshan-face.webp", match: /roshan|blackwater/i, sur: 4, fee: 20, advance: [30, 600], cue: { every: 5 },
+    tier: 0, icon: "fa-solid fa-coins", img: "modules/expedicion-chult/assets/guides/roshan-face.webp", card: true, match: /roshan|blackwater/i, sur: 4, fee: 20, advance: [30, 600], cue: { every: 5 },
     dc: [{ kinds: ["explore"], value: -4 }, { kinds: ["nav"], value: -4, zones: COAST }], cache: 2, flaw: { day: -1, shelter: 2 },
     favor: { rest: 5, when: "travel" }, likes: ["cache", "steady"], dislikes: ["rushed", "lost"],
     legacy: { dc: [{ kinds: ["nav"], value: -2, zones: COAST }], cache: 1 }, places: [/jahaka/i, /bay of chult|bah[ií]a de chult/i],
@@ -149,7 +149,7 @@ export const GUIDES = Object.freeze({
   },
   // De la mesa: tabaxi de otro plano. Cuida las armas mejor que nadie, y huye de una deuda que no es suya.
   beatrix: {
-    tier: 2, icon: "fa-solid fa-gun", img: "modules/expedicion-chult/assets/guides/beatrix-face.webp", match: /beatrix/i, sur: 5, fee: 9, advance: [30, 225], cue: { every: 5 },
+    tier: 2, icon: "fa-solid fa-gun", img: "modules/expedicion-chult/assets/guides/beatrix-face.webp", card: true, match: /beatrix/i, sur: 5, fee: 9, advance: [30, 225], cue: { every: 5 },
     dc: [{ kinds: ["hunt"], value: -2 }], watchDay: 2, tidy: 2, flaw: { watchNight: -2 },
     favor: { rest: 4, when: "any" }, likes: ["tales", "cared"], dislikes: ["soaked", "spent"],
     legacy: { tidy: 3 }, places: [/beluarian/i],
@@ -160,7 +160,7 @@ export const GUIDES = Object.freeze({
   },
   // De la mesa: grung bardo. Su música es buena; su poesía, un arma. A cada favor le pone un verso (`Poems`).
   lyricus: {
-    tier: 4, icon: "fa-solid fa-frog", img: "modules/expedicion-chult/assets/guides/lyricus-face.webp", match: /lyricus/i, sur: 4, fee: 4, advance: [30, 100], cue: { every: 5 },
+    tier: 4, icon: "fa-solid fa-frog", img: "modules/expedicion-chult/assets/guides/lyricus-face.webp", card: true, match: /lyricus/i, sur: 4, fee: 4, advance: [30, 100], cue: { every: 5 },
     dc: [{ kinds: ["water"], value: -2 }], cheer: 3, noMosquitoes: 1, flaw: { dc: [{ kinds: ["hunt"], value: 2 }], night: -1 },
     favor: { rest: 4, when: "any" }, likes: ["soaked", "tales"], dislikes: ["dodged", "idle"],
     legacy: { cheer: 5 }, places: [/dungrunglung/i, /star goddess|diosa de las estrellas|narwhal|narval|camp righteous|campamento (justo|recto)/i, /nyanzaru/i],
@@ -171,7 +171,7 @@ export const GUIDES = Object.freeze({
   },
   // De la mesa: forjado, cartomante y clérigo de Tymora. Cobra menos a quien no pregunta. Su mazo está en data/tarot.mjs.
   trece: {
-    tier: 2, icon: "fa-solid fa-clone", img: "modules/expedicion-chult/assets/guides/trece-face.webp", match: /\btrece\b|\bthirteen\b/i, sur: 9, fee: 15, quiet: 10, advance: [30, 450], cue: { every: 5 },
+    tier: 2, icon: "fa-solid fa-clone", img: "modules/expedicion-chult/assets/guides/trece-face.webp", card: true, match: /\btrece\b|\bthirteen\b/i, sur: 9, fee: 15, quiet: 10, advance: [30, 450], cue: { every: 5 },
     dc: [{ kinds: ["nav"], value: -2 }], watchNight: 5, undead: 2, flaw: { dc: [{ kinds: ["water", "forage"], value: 2 }] },
     favor: { rest: 4, when: "any" }, likes: ["cared", "mended"], dislikes: ["spent", "death"],
     legacy: { reading: 3 }, places: [null, null, /nyanzaru/i],

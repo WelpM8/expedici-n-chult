@@ -1,3 +1,6 @@
+## 1.66.0
+- **Tarjetas de los guías de la mesa** (`assets/cards/<clave>.webp`, `guide-cards.mjs`, campo `card` en `GUIDES`). «Enseñar su tarjeta» la abre con `ImagePopout` en la pantalla de todos por el canal del módulo (`guideCard`, solo si lo manda un DJ); «Ver su tarjeta», en la propia. `ExpedicionChult.showGuideCard(clave)` y `openGuideCard(clave)`. Los textos de las imágenes están en español.
+
 ## 1.65.1
 - Historias nuevas de los cuatro guías de la mesa, en la biografía de su ficha (apartados `Past`, `Truth`, `Clues`, `Ends` y `Others` en `EXP.Cast.<clave>.Bio`) y resumidas en `Secret`. Cuadran con sus metas, sus objetos y los demás guías.
 - `data/cast.mjs`: `prose()` reparte los textos largos en párrafos y listas. Los tokens de quien tiene visión verdadera la usan.

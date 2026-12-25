@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.66.0": [
+    "<strong>Tarjetas para los jugadores:</strong> Roshan, Beatrix, Lyricus y Trece traen su carta de presentación, cada uno con su letra y su papel, como las de los guías de la aventura.",
+    "<strong>Enseñar su tarjeta:</strong> botón nuevo al elegir guía y en la pestaña Expedición. La abre en la pantalla de todos los conectados. Los jugadores pueden volver a verla en la ficha del guía."
+  ],
   "1.65.1": [
     "<strong>Roshan, Beatrix, Lyricus y Trece</strong> tienen su historia completa en la ficha: de dónde vienen, qué saben, qué callan, lo que ni ellos mismos saben, pistas para el grupo, cómo puede acabar y qué pasa si se cruzan entre ellos. Es solo para ti: los jugadores no la ven.",
     "<strong>Si ya tenías alguna de sus fichas en el mundo</strong>, no cambia sola. Bórrala y pulsa <em>Traer su ficha</em> en la pestaña Expedición. Si la habías retocado, copia antes lo tuyo."

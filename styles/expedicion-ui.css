@@ -924,3 +924,6 @@
 :not(.xp-off) .xg-today .xg-draw { align-items: center; margin: 4px 0; }
 :not(.xp-off) .xg-today strong { font-size: 15px; color: var(--xp-ink); }
 :not(.xp-off) .xg-today .xg-nums { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0; color: var(--xp-jade); font-weight: 600; font-size: 12.5px; }
+
+/* ---------- 1.66.0: la tarjeta de cada guía ---------- */
+:not(.xp-off) .xg-dossier > header .xg-card-btn { flex: 0 0 auto; width: auto; margin-left: auto; align-self: center; }

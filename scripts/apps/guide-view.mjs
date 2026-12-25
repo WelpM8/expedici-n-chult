@@ -9,6 +9,7 @@ import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, PATH_AT, bondO
 import { favorRest, favorState } from "../guide-favors.mjs";
 import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
 import { askPayment, choosePath, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides, tarotName, cardsToday } from "../guides.mjs";
+import { cardOfGuide, openGuideCard, showGuideCard } from "../guide-cards.mjs";
 import { cardFace, readingDue, tarotLevel } from "../tarot.mjs";
 import { cardOf } from "../data/tarot.mjs";
 import { isMeatgrinder } from "../settings.mjs";
@@ -111,10 +112,15 @@ const part = (id, html) => `<div class="xg-part" role="tabpanel" data-part="${id
 /** Pestañas de la ficha. Se quedan donde estaban al pasar de un guía a otro. */
 const tabsHTML = () => `<div class="xg-tabs" role="tablist">${["sheet", ...(bondsOn() ? ["paths"] : []), "gm"].map(t => `<button type="button" role="tab" data-xg-tab="${t}" aria-selected="${t === "sheet"}">${esc(loc(`Guides.Tab.${t}`))}</button>`).join("")}</div>`;
 
+/** Su tarjeta: el DJ la enseña a todos; en la ficha de los jugadores, cada uno la abre en su pantalla. */
+const cardBtn = (key, what) => (cardOfGuide(key) ? `<button type="button" class="exp-btn xp-btn xg-card-btn" data-xg-card="${key}" data-tooltip="${esc(loc(`Cards.${what}Tip`))}"><i class="fa-solid fa-scroll" inert></i> <span>${esc(loc(`Cards.${what}`))}</span></button>` : "");
+/** Da vida a los botones de tarjeta de un cuadro. */
+const wireCards = (root, open) => { for (const b of root?.querySelectorAll?.("[data-xg-card]") ?? []) b.addEventListener("click", () => open(b.dataset.xgCard)); };
+
 /** Ficha entera para elegirlo (solo el DJ). */
 function dossierHTML(key, shown) {
   const b = bondOf(key), on = bondsOn();
-  return `<article class="xg-dossier" data-guide="${key}"${shown ? "" : " hidden"}><header>${guideFace(key, { size: "big" })}<div><h4>${esc(guideName(key))}</h4><p>${esc(G(key, "Title"))}</p><p class="xg-price">${esc(priceText(key))}</p></div></header>`
+  return `<article class="xg-dossier" data-guide="${key}"${shown ? "" : " hidden"}><header>${guideFace(key, { size: "big" })}<div><h4>${esc(guideName(key))}</h4><p>${esc(G(key, "Title"))}</p><p class="xg-price">${esc(priceText(key))}</p></div>${cardBtn(key, "Show")}</header>`
     + tabsHTML() + part("sheet", `<blockquote class="exp-read">${esc(G(key, "Say.hello"))}</blockquote>`
     + (on && b.known ? `<p class="xg-known"><i class="fa-solid fa-handshake-angle" inert></i> ${esc(loc("Guides.KnownFrom", { n: b.loyalty }))}</p>` : "")
       + traitsHTML(key, { loyal: isLoyal(b), gm: true }) + row("deal", "fa-handshake", label("Deal"), p(G(key, "Deal"))) + helpHTML())
@@ -148,6 +154,7 @@ export async function chooseGuide() {
       // Con «Sin guía» solo vale ese botón; con un guía, los de contratar, y con Artus, solo el trato.
       const match = (key) => { for (const b of root?.querySelectorAll?.("button[data-action]") ?? []) if (["advance", "daily", "deal", "alone"].includes(b.dataset.action)) b.hidden = (b.dataset.action === "alone") !== (key === NONE) || (!!GUIDES[key]?.noPay && b.dataset.action !== "deal"); };
       match(now);
+      wireCards(root, showGuideCard);
       for (const radio of root?.querySelectorAll?.(".xg-list input") ?? []) radio.addEventListener("change", () => {
         for (const d of box.querySelectorAll(".xg-dossier")) d.hidden = d.dataset.guide !== radio.value;
         box.scrollTop = 0;
@@ -191,7 +198,7 @@ export const legaciesHTML = () => { const k = legacyKeys(); return k.length ? `<
 export function sheetHTML(g = currentGuide()) {
   if (!g) return "";
   const legacies = legaciesHTML();
-  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div></header>${tarotHTML()}${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
+  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div>${cardBtn(g.key, "See")}</header>${tarotHTML()}${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
     + (legacies ? `<h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}` : "") + `</article>`;
 }
 export async function openGuideSheet() {
@@ -200,6 +207,7 @@ export async function openGuideSheet() {
   // Cuando toca elegir rama, un jugador dice aquí cuál quieren y el DJ lo confirma en el chat.
   const render = (_ev, dialog) => {
     const root = dialog?.element ?? dialog;
+    wireCards(root, openGuideCard);
     for (const b of root?.querySelectorAll?.("[data-xg-path]") ?? []) b.addEventListener("click", async () => {
       b.disabled = true;
       try { await (game.user.isGM ? choosePath : proposePath)(b.dataset.xgPath, g.key); dialog?.close?.(); }
@@ -290,7 +298,7 @@ export function guideCardHTML({ compact = false } = {}) {
     + `<div class="exp-guide-btns">${g.noPay ? "" : act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
   if (compact) return `<div class="xg-card">${head}${favorHTML(g)}</div>`;
   return `<div class="xg-card">${head}${favorHTML(g)}${tarotHTML({ gm: true })}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
-    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${quietBtn(g)}${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
+    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${cardOfGuide(g.key) ? act("guideCard", "fa-solid fa-scroll", loc("Cards.Show"), { tip: loc("Cards.ShowTip") }) : ""}${quietBtn(g)}${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
     + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${trustHTML(g)}${goalHTML(g)}${g.key === "artus" ? giantsHTML() : ""}</div>` : "")
     + `<details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
 }

@@ -85,13 +85,23 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
   const got = made.find(d => d._id === C.castId("trece")).items.filter(i => i.type === "spell"); assert.equal(got.length, Object.keys(C.SPELLS.trece).length); assert.ok(got.every(i => i.system.method === "spell" && i.system.prepared === 2 && !("folder" in i))); assert.ok(made.filter(d => d._id !== C.castId("trece")).every(d => d.items.every(i => i.type !== "spell")));
   made.length = 0; game.packs = { get: (id) => (id === "dnd5e.spells" ? null : pack) }; await Pack.syncCastPack({ force: true }); assert.equal(made.length, C.CAST_KEYS.length); game.packs = packs;
 }
+// 3c. Las tarjetas: una por guía de la mesa, y ninguna más; el DJ las enseña a todos y un jugador solo abre la suya.
+{
+  const Cards = await imp("guide-cards"), Socket = await imp("socket"), opened = [], sent = [], sock = game.socket, users = game.users.get; let heard = null;
+  assert.deepEqual(GUIDE_KEYS.filter(k => Cards.cardOfGuide(k)).sort(), [...C.CAST_KEYS].sort()); for (const k of C.CAST_KEYS) assert.ok(existsSync(here(Cards.cardOfGuide(k).replace("modules/expedicion-chult/", ""))), k);
+  foundry.applications.apps = { ImagePopout: class { constructor(o) { this.o = o; } render() { opened.push(this.o); } } }; game.socket = { emit: (_c, m) => sent.push(m), on: (_c, f) => { heard = f; } };
+  Cards.initGuideCards(); Socket.initSocket(); Cards.showGuideCard("trece"); assert.equal(opened.length, 1); assert.match(opened[0].src, /assets\/cards\/trece\.webp$/); assert.match(clean(opened[0].window.title), /Thirteen/); assert.deepEqual([sent[0].action, sent[0].to, sent[0].payload.key], ["guideCard", "all", "trece"]);
+  assert.equal(Cards.showGuideCard("salida"), null); assert.equal(opened.length, 1);
+  game.users.get = (id) => ({ isGM: id === "gm" }); await heard({ action: "guideCard", payload: { key: "beatrix" }, to: "all", from: "gm" }); assert.equal(opened.length, 2); await heard({ action: "guideCard", payload: { key: "beatrix" }, to: "all", from: "ana" }); assert.equal(opened.length, 2, "un jugador no abre nada a los demás"); game.users.get = users;
+  user.isGM = false; assert.throws(() => Cards.showGuideCard("trece")); user.isGM = true; game.socket = sock;
+}
 // 4. Cobra lo que cobra, y ayuda donde ayuda.
 {
   assert.deepEqual(G.guidePrice("roshan"), { fee: 20, days: 30, gp: 600 }); assert.ok(GUIDE_KEYS.every(k => TIERS.includes(GUIDES[k].tier))); assert.ok(GUIDE_KEYS.every(k => k === "roshan" || GUIDES[k].fee < 20), "nadie cobra más");
   const dc = (kind, zone) => { const [all, bare] = [false, true].map(b => computeDC(kind, { zone, rules, weather: { sky: "light" }, bare: b }).parts.reduce((n, p) => n + p.value, 0)); return all - bare; };
   assert.equal(dc("nav", "coastalJungle"), -4); assert.equal(dc("nav", "deepJungle"), 0); assert.equal(dc("explore", "jungle"), -4); assert.equal(G.guideNumber("cache"), 2); assert.equal(G.guideNumber("shelter"), 2); assert.equal(G.guideNumber("day"), -1);
   let html = ""; dialogs.answer = (o) => { html += o.content; return null; }; await V.chooseGuide(); clean(html); assert.ok(html.indexOf('value="roshan"') < html.indexOf('value="salida"'), "el primero, por caro"); assert.match(html, /assets\/guides\/roshan-face\.webp/); assert.match(html, /data-xg-need="loot"/); assert.match(html, /on the coast and in coastal jungle/);
-  clean(V.guideCardHTML()); clean(V.sheetHTML()); assert.match(clean(hudCardHTML()), /roshan-face\.webp/);
+  assert.equal((html.match(/data-xg-card=/g) ?? []).length, C.CAST_KEYS.length); assert.match(clean(V.guideCardHTML()), /data-key="guideCard"/); assert.match(clean(V.sheetHTML()), /data-xg-card="roshan"/); assert.match(clean(hudCardHTML()), /roshan-face\.webp/);
 }
 // 5. Su favor: medio cofre y un hexágono menos; leal, el cofre entero y sin desvío. Siempre con un alijo para el DJ.
 {

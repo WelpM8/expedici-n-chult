@@ -6301,6 +6301,14 @@
           "Text": "The World. Everything in its place, for once. Let's go far."
         }
       }
+    },
+    "Cards": {
+      "Title": "{name}'s card",
+      "Show": "Show their card",
+      "ShowTip": "Opens their card on the screen of everyone connected. It gives away no secrets. The card is in Spanish.",
+      "See": "See their card",
+      "SeeTip": "Opens it on your screen only. The card is in Spanish.",
+      "Shown": "Everyone connected is now looking at {name}'s card."
     }
   }
 }

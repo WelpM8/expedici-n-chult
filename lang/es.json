@@ -6301,6 +6301,14 @@
           "Text": "El Mundo. Todo en su sitio, por una vez. Vamos lejos."
         }
       }
+    },
+    "Cards": {
+      "Title": "La tarjeta de {name}",
+      "Show": "Enseñar su tarjeta",
+      "ShowTip": "Abre su tarjeta en la pantalla de todos los conectados. No cuenta ningún secreto.",
+      "See": "Ver su tarjeta",
+      "SeeTip": "La abre solo en tu pantalla.",
+      "Shown": "Todos los conectados tienen delante la tarjeta de {name}."
     }
   }
 }
