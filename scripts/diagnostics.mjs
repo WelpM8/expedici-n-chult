@@ -2,7 +2,7 @@
  * Diagnóstico: comprueba todo lo que la expedición necesita y ofrece arreglar lo que se puede con un clic.
  * Cada comprobación: { id, status: "ok" | "info" | "warn" | "error", label, detail, fix }.
  */
-import { temperOf, temperOn, tidyFlawEffects, travellers } from "./temper.mjs";
+import { flawEffectOk, temperOf, temperOn, tidyFlawEffects, travellers } from "./temper.mjs";
 import { navigatorOf } from "./guides.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { AA, FTB } from "./compat.mjs";
@@ -132,7 +132,7 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
 
   // Moral individual: test hecho y falencias sin efecto suelto.
   if (temperOn()) {
-    const all = travellers(), done = all.filter(a => temperOf(a).known).length, loose = all.filter(a => !temperOf(a).broken !== ![...(a.effects ?? [])].some(e => e.flags?.[MODULE_ID]?.temperFlaw));
+    const all = travellers(), done = all.filter(a => temperOf(a).known).length, loose = all.filter(a => !flawEffectOk(a));
     out.push(row("temper", loose.length ? "warn" : done < all.length ? "info" : "ok", { n: done, total: all.length, names: loose.map(a => a.name).join(", ") }, loose.length ? "temper" : null));
   }
   out.push(row("mode", "info", { mode: loc(`Settings.mode.${getSetting("mode")}`), nav: loc(`Settings.navRoll.${getSetting("navRoll")}`) }));

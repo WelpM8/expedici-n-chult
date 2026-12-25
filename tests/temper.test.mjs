@@ -107,9 +107,9 @@ const breakNow = async (a, flaw, n = 9) => { await wipe(); await set(a, { virtue
 }
 // 6. Pifia con la moral por los suelos: ahí mismo. Con desahogo, no.
 {
-  await wipe(); await set(ana, { flaw: "irritable", virtue: "steady", value: -3 }); dice.queue.push(7); await M.noteRoll("a", { nat: 1 }); assert.ok(t(ana).broken);
-  await set(bru, { value: -4, flaw: "jumpy" }); await M.noteRoll("b", { nat: 1 }); assert.equal(t(bru).broken, null, "no el mismo día");
-  await wipe(); await set(ana, { value: -3, easeUntil: 999 }); await M.noteRoll("a", { nat: 1 }); assert.equal(t(ana).broken, null);
+  await wipe(); await set(ana, { flaw: "irritable", virtue: "steady", value: -3 }); dice.queue.push(7); await M.noteRoll("a", { nat: 1 }); await M.temperIdle(); assert.ok(t(ana).broken);
+  await set(bru, { value: -4, flaw: "jumpy" }); await M.noteRoll("b", { nat: 1 }); await M.temperIdle(); assert.equal(t(bru).broken, null, "no el mismo día");
+  await wipe(); await set(ana, { value: -3, easeUntil: today + 2 }); await M.noteRoll("a", { nat: 1 }); await M.temperIdle(); assert.equal(t(ana).broken, null);
   await wipe(); await set(bru, { support: "c" }); for (const f of hooks.updateActor ?? []) f(ciri, { system: { attributes: { hp: { value: 0 } } } }); await new Promise(r => setTimeout(r, 5)); assert.deepEqual(t(bru).today.notes, [{ key: "support", n: -2 }]);
 }
 // 7. La virtud: una vez, vuelta a 0 y cinco días sin otra. Se conserva aunque baje la moral.
@@ -132,7 +132,7 @@ const breakNow = async (a, flaw, n = 9) => { await wipe(); await set(a, { virtue
   await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: { a: "hunt" }, results: { a: { key: "hunt", actorId: "a", total: 5, dc: 15, nat: 4, success: false } }, march: {}, watches: [[], [], []] } });
   ana.rollSkill = async () => [{ total: 25, dice: [{ faces: 20, total: 18 }] }]; await Camp.pushActivity("a"); const r = getState().camp.results.a; assert.ok(r.success && r.pushed && r.food > 0); assert.equal(t(ana).value, -2);
   await assert.rejects(Camp.pushActivity("a")); assert.match(M.pushBlocked(bru), /already gritted/); setDay(++today); assert.equal(M.pushBlocked(bru), ""); assert.equal(M.pushBlocked(ana), ""); await set(ana, { value: -3 }); assert.match(M.pushBlocked(ana), /doesn't have the morale/);
-  await set(ana, { value: -1, easeUntil: 999 }); assert.ok(M.pushBlocked(ana), "con el desahogo no sale gratis");
+  await set(ana, { value: -1, easeUntil: today + 2 }); assert.ok(M.pushBlocked(ana), "con el desahogo no sale gratis");
   assert.equal(M.activityDie(ana), null); await set(ana, { value: 3 }); assert.equal(M.activityDie(ana), "1d4"); await set(ana, { value: -4 }); assert.equal(M.activityDie(ana), "-1d4");
 }
 // 9. La velada.
@@ -154,6 +154,34 @@ const breakNow = async (a, flaw, n = 9) => { await wipe(); await set(a, { virtue
   await breakNow(ana, "jumpy"); await M.resetTemper(); assert.equal(ana.effects.length, 0); assert.equal(t(ana).known, false); assert.equal(t(ana).broken, null);
   await set(ana, { value: 5 }); rules({ temper: false }); assert.equal(Morale.moraleValue(), 0); assert.equal(M.activityDie(ana), null); assert.equal(await M.settleTemper(day()), null); assert.equal(V.vigilHTML(getState(), { open: true }), ""); assert.deepEqual(V.temperPending({ gm: false }), []); assert.equal(M.pushBlocked(ana) !== "", true);
   rules(); assert.equal(t(ana).value, 5, "apagarla no borra nada");
+}
+// 11. Repaso: casos raros. Apagar la regla se lleva el efecto; el segundo DJ también manda; el día puede ir hacia atrás.
+{
+  const flag = (a) => a.effects.filter(e => e.flags["expedicion-chult"]?.temperFlaw), changed = async () => { for (const f of hooks.updateSetting ?? []) f({ key: "expedicion-chult.rules" }); await M.temperIdle(); }, roll = (e) => JSON.stringify(e.changes ?? e.system.changes);
+  day({ camp: { resolved: false } }); await updateState({ phase: "travel" }); await breakNow(ana, "jumpy"); assert.equal(flag(ana).length, 1); assert.match(roll(flag(ana)[0]), /init/);
+  rules({ temperSoft: true }); await changed(); assert.equal(roll(flag(ana)[0]), "[]", "suaves: sin desventajas"); rules({ temper: false }); await changed(); assert.equal(flag(ana).length, 0, "apagada: sin efecto"); rules(); await changed(); assert.match(roll(flag(ana)[0]), /init/, "encendida: vuelve");
+  // Cuánto le dura, bien dicho.
+  assert.match(V.stateText(t(ana)), /Until next dawn/); await updateState({ phase: "night" }); await breakNow(ana, "jumpy"); assert.match(last(), /Passes in 2 dawns/); assert.match(V.stateText(t(ana)), /Passes in 2 dawns/); await updateState({ phase: "travel" });
+  // Repetir el test: con la falencia encima cambia el efecto; sin ella, la nueva vuelve a ser secreta; y solo guarda respuestas que existen.
+  await breakNow(ana, "jumpy"); await M.saveQuiz("a", { virtue: "daring", flaw: "irritable", answers: { job: "protector", left: "<b>", nope: "x" } }); assert.equal(flag(ana)[0].flags["expedicion-chult"].temperFlaw, "irritable"); assert.ok(t(ana).revealed); assert.deepEqual(t(ana).answers, { job: "protector" });
+  await M.calmFlaw("a"); await M.saveQuiz("a", { virtue: "daring", flaw: "irritable" }); assert.ok(t(ana).revealed, "la misma ya la conoce"); await M.saveQuiz("a", { virtue: "daring", flaw: "absent" }); assert.ok(!t(ana).revealed, "la nueva, en secreto");
+  // Un DJ que no es el activo.
+  const gm2 = { id: "g2", isGM: true, active: true }, byId = game.users.get; game.users.get = (id) => (id === "g2" ? gm2 : byId(id)); const as2 = async (fn) => { const emit = game.socket.emit; game.socket.emit = (_c, m) => setTimeout(async () => { if (m.reply) { game.user = gm2; return hear(m); } game.user = user; try { await hear(m); } finally { game.user = gm2; } }, 0); game.user = gm2; try { return await fn(); } finally { game.user = user; game.socket.emit = emit; } };
+  await wipe(); await as2(() => M.nudgeTemper("a", 2)); assert.equal(t(ana).value, 2); await as2(() => M.editTemper("a", { like: "fresh" })); assert.equal(t(ana).like, "fresh"); await as2(() => M.resetTemper()); assert.equal(t(ana).value, 0); game.users.get = byId;
+  await asPlayer(() => assert.throws(() => M.nudgeTemper("a", 1))); await asPlayer(() => assert.rejects((async () => (await imp("socket")).asGM("temperGM", { op: "nudge", actorId: "a", n: 5 }))())); assert.equal(t(ana).value, 0);
+  // Volver atrás en el calendario no deja nada atascado.
+  await wipe(); await set(ana, { flaw: "jumpy", virtue: "steady", value: -5, edge: true }); dice.queue.push(9); await M.crack("a"); await M.calmFlaw("a"); setDay(3); await set(ana, { value: -2, restUntil: 900, easeUntil: 900 }); await M.settleTemper(day(), { reasons: ["lost", "hardship", "noRest"], rested: true }); assert.equal(t(ana).value, -5); assert.ok(t(ana).edge); setDay(today);
+  // Sin avanzar no hay plan cumplido ni se pasa de +2; los muertos no cuentan.
+  await wipe(); await set(ana, { value: 1, like: "clear" }); await (await imp("journey")).updateJourney({ temper: { party: { plan: today } } }); await M.settleTemper(day({ hexes: { allowed: 1, moved: 0, path: [] }, weather: { sky: "clear", temp: "humid", event: null } }), { reasons: ["omen", "guide"], rested: true }); assert.equal(t(ana).value, 2); assert.ok(!t(ana).last.reasons.some(r => r.key === "planOk"));
+  ciri.statuses.add("dead"); assert.ok(!M.travellers().includes(ciri)); ciri.statuses.delete("dead");
+  // «Hijo de la selva» se gasta también si se usa al apretar los dientes.
+  await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: { a: "hunt" }, sure: { a: true }, results: { a: { key: "hunt", actorId: "a", total: 5, dc: 15, nat: 4, success: false } }, march: {}, watches: [[], [], []] } }); await Camp.pushActivity("a"); assert.ok(getState().camp.results.a.sure); assert.ok(!getState().camp.sure.a);
+  // Cerrar el cuadro de la tirada no cuenta como fallo.
+  await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: { a: "hunt" }, results: {}, march: {}, watches: [[], [], []] } }); ana.isOwner = true; ana.rollSkill = async () => []; assert.equal(await Camp.rollMine("a"), null); assert.ok(!getState().camp.results.a);
+  await assert.rejects((await imp("navigation")).rollNavigation({ navigator: ana, zone: "jungle", secret: false }), /closed without rolling/);
+  // El test va a quien lleva al personaje, no a otro que también pueda abrirlo.
+  const sent = [], everyone = { id: "p1", active: true, isGM: false, character: null }, owner = { id: "p2", active: true, isGM: false, character: { id: "a" } }, users = game.users.contents, emit = game.socket.emit; game.users.contents = [everyone, owner]; game.socket.emit = (_c, m) => sent.push(m.to); assert.deepEqual(V.sendQuiz(["a"]), []); assert.deepEqual(sent, ["p2"]); game.users.contents = users; game.socket.emit = emit;
+  assert.notEqual(V.quizWindow("a"), V.quizWindow("b"), "dos tests a la vez, dos ventanas");
 }
 assert.ok(partyActor);
 console.log("TEMPER_OK");

@@ -826,6 +826,7 @@
       "alreadyRolled": "Already rolled.",
       "notAvailable": "That activity is not available today.",
       "notNight": "Resolve the camp first.",
+      "navClosed": "The box was closed without rolling. Reroll navigation or set it by hand.",
       "navTimeout": "The navigation roll never came back (another module's prompt left unanswered?). Reroll navigation or set it by hand.",
       "dawnStep": "Dawn, {step}: {error}",
       "noUndo": "There's no hex to undo today.",
@@ -4899,7 +4900,7 @@
         "L1": "Succeeding or failing at expedition activities and saves moves it by 1 a day, between −2 and +2. What stands out (a natural 20, a natural 1, hunger, reaching a place) goes further.",
         "L2": "At +5 your virtue is ready. At +3 or more, +1d4 to activities; at −3 or less, −1d4.",
         "L3": "At −5 you're about to break. On 2 to 15 your flaw shows; on 16 or higher you pull through; on 20 you get your virtue.",
-        "L4": "The flaw lasts until next dawn, or less if you give in to the temptation, hold it in, or someone calms you down.",
+        "L4": "The flaw lasts until next dawn; if it shows at camp, until the one after. It goes away sooner if you give in to the temptation, hold it in, or someone calms you down.",
         "L5": "“Grit your teeth” rolls a failed expedition roll again for 2 morale, once per day for the whole party.",
         "L6": "The person you lean on calms you just by talking to you for a while. If they drop to 0 HP, you lose 2 morale."
       },
@@ -4941,7 +4942,7 @@
         },
         "fallen": {
           "Name": "Remember the fallen",
-          "Hint": "After a death. Everyone recovers 2.",
+          "Hint": "After a death. Everyone gains 2 more.",
           "Told": "Each of them tells a story about the one who's gone."
         }
       },
@@ -5195,7 +5196,8 @@
           "Q": "Last one and I'll leave you alone. If one day you can't go on, who would you tell?"
         }
       },
-      "Quote": "“{t}”"
+      "Quote": "“{t}”",
+      "UntilN": "Passes in {n} dawns"
     }
   }
 }

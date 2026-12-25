@@ -8,7 +8,7 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { FLAWS, FLAW_KEYS, HATES, HIGH, LIKES, LOW, NOTICE, QUIZ, VIGILS, VIGIL_KEYS, VIRTUES, VIRTUE_KEYS, finalists, reasonsFor } from "../data/temper.mjs";
 import { emit, register } from "../socket.mjs";
 import { getState } from "../state.mjs";
-import { calmFlaw, crack, editTemper, grantVirtue, holdFlaw, nudgeTemper, partyTemper, reasonLabel, resetTemper, saveQuiz, showFlaw, signed, softFlaws, temperLook, temperOf, temperOn, travellers, useVirtue, virtueBlocked, virtueTargets, yieldFlaw } from "../temper.mjs";
+import { calmFlaw, crack, editTemper, grantVirtue, holdFlaw, nudgeTemper, partyTemper, reasonLabel, resetTemper, saveQuiz, showFlaw, signed, softFlaws, temperLook, temperOf, temperOn, travellers, untilText, useVirtue, virtueBlocked, virtueTargets, yieldFlaw } from "../temper.mjs";
 import { chooseVigil, vigilBlocked } from "../vigil.mjs";
 import { expDialog, xpBtn, xpEmpty, xpFoot, xpIconBtn, xpSection } from "../ui.mjs";
 
@@ -79,11 +79,14 @@ function traitsHTML(c, { gm = false, extra = {} } = {}) {
     + (seen && f ? `<p>${esc(T(`Flaw.${f}.Effect`))}</p><dl class="xt-facts">${factRow(T("Tempt"), T(`Flaw.${f}.Tempt`))}${factRow(T("CalmIf"), T(`Flaw.${f}.Calm`))}</dl>${gm ? whyHTML(c.answers, "flaw", f) : ""}` : `<p class="xp-sub">${esc(T(f ? "Flaw.Hidden" : "Quiz.Missing"))}</p>`)
     + (extra.flaw ?? "") + `</section></div>`;
 }
-const tastesHTML = (c) => `<dl class="xt-facts">${factRow(T("Like.Label"), c.like ? T(`Like.${c.like}`) : "—")}${factRow(T("Hate.Label"), c.hate ? T(`Hate.${c.hate}`) : "—")}${factRow(T("Support.Label"), game.actors.get(c.support)?.name ?? "—")}</dl>`;
+const tastesHTML = (c) => `<dl class="xt-facts xt-tastes">${factRow(T("Like.Label"), c.like ? T(`Like.${c.like}`) : "—")}${factRow(T("Hate.Label"), c.hate ? T(`Hate.${c.hate}`) : "—")}${factRow(T("Support.Label"), game.actors.get(c.support)?.name ?? "—")}</dl>`;
+
+/** Una ventana por personaje: quien lleva dos los contesta los dos. */
+export const quizWindow = (actorId) => `expedicion-temper-quiz-${actorId}`;
 
 export class TemperQuiz extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
-    id: "expedicion-temper-quiz", classes: ["expedicion", "exp-temper-app", "xp-app"], tag: "section",
+    classes: ["expedicion", "exp-temper-app", "xp-app"], tag: "section",
     window: { title: "EXP.Temper.Quiz.Title", icon: "fa-solid fa-comments", resizable: true }, position: { width: 640, height: 720 },
     actions: {
       temperAnswer(_ev, t) { this.answer(t.dataset.value); },
@@ -93,7 +96,7 @@ export class TemperQuiz extends ApplicationV2 {
     }
   };
   constructor(options = {}) {
-    super(options);
+    super({ ...options, id: quizWindow(options.actorId) });
     this.actorId = options.actorId ?? null;
     const d = drafts.get(this.actorId);
     this.answers = { ...(d?.answers ?? {}) };
@@ -121,19 +124,23 @@ export class TemperQuiz extends ApplicationV2 {
     let body, foot;
     if (i < QUIZ.length) {
       const q = QUIZ[i], hint = i === 0 ? T("Quiz.Intro", { name }) : q.beat ? T(`Quiz.${q.id}.Beat`) : "", opts = quizOptions(q, this.answers, { seed: this.seed, actorId: this.actorId });
-      body = `${hint ? `<p class="xt-beat">${esc(hint)}</p>` : ""}<h2 class="xt-q">${esc(T(`Quiz.${q.id}.Q`))}</h2><div class="xt-opts">`
+      body = `${hint ? `<p class="xt-beat">${esc(hint)}</p>` : ""}<h2 class="xt-q" tabindex="-1">${esc(T(`Quiz.${q.id}.Q`))}</h2><div class="xt-opts">`
         + (opts.length ? opts : [["", T("Quiz.Nobody")]]).map(([k, text]) => `<button type="button" class="exp-btn xt-opt" data-action="temperAnswer" data-value="${esc(k)}">${esc(text)}</button>`).join("") + `</div>`;
       foot = xpFoot({ left: back });
     } else {
       const r = quizResult(this.answers), c = { ...temperOf(this.actorId), ...r, revealed: false };
       const swap = (kind, label) => xpBtn({ action: "temperSwap", icon: "fa-solid fa-rotate", label, data: { kind } });
-      body = `<h2 class="xt-q">${esc(T("Quiz.EndTitle"))}</h2><p class="xp-sub">${esc(T("Quiz.EndLead"))}</p><blockquote class="xt-read">${esc(T(`Virtue.${r.virtue}.Seen`))}${gm ? ` ${esc(T(`Flaw.${r.flaw}.Seen`))}` : ""}</blockquote>`
+      body = `<header class="xt-end"><h2 class="xt-q" tabindex="-1">${esc(T("Quiz.EndTitle"))}</h2><p class="xp-sub">${esc(T("Quiz.EndLead"))}</p><blockquote class="xt-read">${esc(T(`Virtue.${r.virtue}.Seen`))}${gm ? ` ${esc(T(`Flaw.${r.flaw}.Seen`))}` : ""}</blockquote></header>`
         + traitsHTML(c, { gm, extra: { virtue: swap("virtue", T("Quiz.Other")), flaw: gm ? swap("flaw", T("Quiz.Other")) : "" } }) + tastesHTML(c);
       foot = xpFoot({ left: back, buttons: [xpBtn({ action: "temperSave", icon: "fa-solid fa-check", label: T("Quiz.Save"), primary: true })] });
     }
     return `<div class="xp-frame exp-temper">${watchScene(i)}<div class="xp-body">${bar}${body}</div>${foot}</div>`;
   }
-  _replaceHTML(result, content) { content.innerHTML = result; }
+  _replaceHTML(result, content, options = {}) {
+    content.innerHTML = result;
+    // Con el teclado se sigue desde la pregunta nueva, no desde el principio de la página.
+    if (!options.isFirstRender) content.querySelector(".xt-q")?.focus?.({ preventScroll: true });
+  }
 }
 
 /** Abre el test de un personaje (su dueño o el DJ). */
@@ -141,13 +148,16 @@ export function openQuiz(actorId) {
   const actor = game.actors.get(actorId);
   if (!actor?.isOwner) return null;
   if (!game.user.isGM && temperOf(actorId).known) { ui.notifications?.info?.(T("Err.Done")); return null; }
+  const open = foundry.applications.instances?.get?.(quizWindow(actorId));
+  if (open?.rendered) { open.bringToFront?.(); return open; }
   return new TemperQuiz({ actorId }).render({ force: true });
 }
 /** El DJ manda el test a quien lleva a cada personaje. Devuelve los que no tienen jugador conectado. */
 export function sendQuiz(ids) {
   const away = [];
   for (const id of ids) {
-    const actor = game.actors.get(id), user = [...(game.users?.contents ?? game.users ?? [])].find(u => u.active && !u.isGM && (u.character?.id === id || actor?.testUserPermission?.(u, "OWNER")));
+    // Primero quien lo tiene como su personaje; si no, quien lo pueda abrir.
+    const actor = game.actors.get(id), here = [...(game.users?.contents ?? game.users ?? [])].filter(u => u.active && !u.isGM), user = here.find(u => u.character?.id === id) ?? here.find(u => !u.character && actor?.testUserPermission?.(u, "OWNER")) ?? here.find(u => actor?.testUserPermission?.(u, "OWNER"));
     if (user) emit("temperAsk", { actorId: id }, user.id); else away.push(actor?.name ?? id);
   }
   const sent = ids.length - away.length;
@@ -174,7 +184,7 @@ export async function askVirtue(actorId) {
 
 /** Lo que dice su estado de ahora. */
 export function stateText(c, { gm = false } = {}) {
-  if (c.broken) return `${T(`Flaw.${c.flaw}.Name`)}: ${softFlaws() ? T("Soft") : T(`Flaw.${c.flaw}.Effect`)}`;
+  if (c.broken) return `${T(`Flaw.${c.flaw}.Name`)}: ${softFlaws() ? T("Soft") : T(`Flaw.${c.flaw}.Effect`)} ${untilText(c)}.`;
   if (c.edge) return T("Edge.Body");
   if (c.ready) return c.virtue ? T("Ready.Title", { name: "", virtue: T(`Virtue.${c.virtue}.Name`) }).replace(/^[\s:]+/, "") : T("Ready.TakeTest");
   if (c.value >= NOTICE) return T("Note.high");

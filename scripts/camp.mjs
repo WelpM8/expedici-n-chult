@@ -343,7 +343,7 @@ export function brewTargetOf(actorId, state = getState(), actor = null, ctx = ca
 
 /**
  * Tira una actividad para un actor (en el cliente de quien la tira, para que salgan sus avisos de inspiración y suerte).
- * @returns {Promise<{key: string, actorId: string, success: boolean, total: number|null, dc: number|null, food: number, water: number, raw: number, cache: boolean, boil: boolean, herbs: number}>}
+ * @returns {Promise<{key: string, actorId: string, success: boolean, total: number|null, dc: number|null, food: number, water: number, raw: number, cache: boolean, boil: boolean, herbs: number}|null>} null si cierra el cuadro
  */
 export async function rollActivity(actor, key, ctx = campContext()) {
   const a = ACTIVITIES[key];
@@ -385,7 +385,9 @@ export async function rollActivity(actor, key, ctx = campContext()) {
     { configure: ctx.configure !== false },
     managedMessage({ data: { flavor } }, { noPrompt: ctx.configure === false })
   );
-  return finishActivityRoll(actor, key, res, rolls?.[0]?.total ?? 0, naturalD20(rolls?.[0]), { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs });
+  // Cerró el cuadro: no ha tirado, así que ni acierta ni falla.
+  if (rolls?.[0]?.total == null) return null;
+  return finishActivityRoll(actor, key, res, rolls[0].total, naturalD20(rolls[0]), { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs });
 }
 
 async function finishActivityRoll(actor, key, res, baseTotal, nat, { ctx, s, skill, info, expPot, restPot, brewTarget, brewUsesHerbs }) {
@@ -556,6 +558,7 @@ export async function pushActivity(actorId, where = "results", { messageId = nul
   if (no) throw new Error(no);
   await payPush(actorId);
   const again = await rollActivity(actor, prev.key, { ...campContext(), ...(where === "march" ? { march: true } : {}), configure: false });
+  if (!again) return null;
   const result = { ...again, pushed: true, adds: [] };
   await asGM("campAdjust", { actorId, where, result, messageId: messageId ?? prev.messageId ?? null });
   await deliverActivityItems(actor, prev.key, result);
@@ -626,6 +629,7 @@ export async function rollMarch(actorId) {
   if (!key) throw new Error(loc("Errors.noMarch"));
   if (s.camp.march?.[actorId]) throw new Error(loc("Errors.alreadyRolled"));
   const result = await rollActivity(actor, key, { ...campContext(), march: true });
+  if (!result) return null;
   await asGM("campMarch", { actorId, result });
   await deliverActivityItems(actor, key, result);
   return result;
@@ -722,6 +726,7 @@ export async function rollMine(actorId) {
     return result;
   }
   const result = await rollActivity(actor, key, campContext());
+  if (!result) return null;
   if (key === "maintain") Object.assign(result, await runMaintenance(actor, result.success));
   await asGM("campResult", { actorId, result });
   await deliverActivityItems(actor, key, result);
@@ -743,8 +748,10 @@ export async function rollMarchAbsent() {
     if (s.camp.march?.[actor.id]) continue;
     const online = game.users.some(u => !u.isGM && u.active && actor.testUserPermission(u, "OWNER"));
     if (online) continue;
-    march[actor.id] = await rollActivity(actor, key, { ...ctx, march: true });
-    await deliverActivityItems(actor, key, march[actor.id]);
+    const result = await rollActivity(actor, key, { ...ctx, march: true });
+    if (!result) continue;
+    march[actor.id] = result;
+    await deliverActivityItems(actor, key, result);
   }
   if (Object.keys(march).length) await recordResults(march, "march");
   return march;
@@ -781,6 +788,7 @@ export async function rollForAbsent() {
       continue;
     }
     const result = await rollActivity(actor, key, ctx);
+    if (!result) continue;
     if (key === "maintain") Object.assign(result, await runMaintenance(actor, result.success));
     out[actor.id] = result;
     await deliverActivityItems(actor, key, result);
@@ -922,6 +930,7 @@ export function initCamp() {
     await postActivityCard(actorId, saved, { messageId: targetMsgId }).catch(err => console.warn(`${MODULE_ID} | tarjeta de actividad`, err));
     if ((result.work ?? 0) > (prev.work ?? 0)) await addWork(result.work - (prev.work ?? 0));
     if (result.cache && !prev.cache) Hooks.callAll(`${MODULE_ID}.campCache`, actorId, saved);
+    if (result.sure) await updateState({ camp: { sure: { [actorId]: false } } });
     if (result.pushed && !prev.pushed && result.nat === 1) await noteRoll(actorId, { nat: 1, activity: true });
     return true;
   });

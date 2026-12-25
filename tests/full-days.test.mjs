@@ -129,7 +129,8 @@ for (const c of C.allCamps()) seen.upgrades += C.upgradesOf(c).length;
 assert.equal(dayStats().length, DAYS);
 assert.equal(asked.length, DAYS, "un aviso por día"); assert.ok(asked.every(([, phase, n]) => phase === "camp" && n === members.length)); assert.deepEqual([...resting], [true]); assert.equal(dawnRest(), false);
 game.modules = oldModules;
-assert.ok(seen.dried > 0 && seen.dried % 1 >= 0, "secaron comida"); assert.ok(members[4].items[1].system.quantity < 30 && members[4].items[1].system.quantity >= 0);
+assert.ok(seen.dried > 0 && seen.dried % 1 >= 0, "secaron comida"); // La sal solo se gasta las noches sin fuego, y puede no haber ninguna (de gastarla se ocupa preserve.test).
+assert.ok(members[4].items[1].system.quantity <= 30 && members[4].items[1].system.quantity >= 0);
 assert.ok(Object.entries(getJourney().bonds).filter(([, b]) => b.path).length >= 5, "casi todos enseñaron su rama");
 assert.ok(seen.moved > 40 && seen.scars > 0 && seen.home > 10 && seen.upgrades > 5 && seen.morale.size >= 4, JSON.stringify({ ...seen, morale: [...seen.morale] }));
 for (const m of messages) clean(m.content, "tarjeta");

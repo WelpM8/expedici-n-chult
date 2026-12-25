@@ -74,7 +74,9 @@ export async function rollNavigation({ navigator, zone, pace = "normal", weather
       ), late]);
       roll = rolls?.[0] ?? null;
     } finally { clearTimeout(timer); }
-    total = roll?.total ?? 0;
+    // Cerró el cuadro: no se pierden por eso, se repite.
+    if (roll?.total == null) throw new Error(loc("Errors.navClosed"));
+    total = roll.total;
   }
   // Quien ayuda al orientador suma su dado (a la vista si la orientación es a la vista).
   let helped = null;

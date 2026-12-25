@@ -79,7 +79,7 @@ export const VIGILS = Object.freeze({
   dinner: { icon: "fa-solid fa-utensils", needs: "food" },
   dice: { icon: "fa-solid fa-dice" },
   plan: { icon: "fa-solid fa-map-location-dot" },
-  fallen: { icon: "fa-solid fa-candle-holder", needs: "fallen" }
+  fallen: { icon: "fa-solid fa-dove", needs: "fallen" }
 });
 export const VIGIL_KEYS = Object.freeze(Object.keys(VIGILS));
 

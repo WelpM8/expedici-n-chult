@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.61.1": [
+    "<strong>Cerrar el cuadro de una tirada</strong> ya no cuenta como fallo en las actividades ni en la orientación: se puede tirar otra vez.",
+    "<strong>Moral de cada uno:</strong> la falencia dice cuánto le queda, su efecto se quita al apagar la regla, los muertos dejan de contar y, si se repite el test, la falencia nueva vuelve a ser secreta.",
+    "<strong>El día sin avanzar</strong> cuenta como día sin viajar: nadie pasa de +2 y el plan de mañana ni suma ni resta.",
+    "<strong>El test</strong> llega a quien lleva al personaje, y quien lleva dos recibe los dos. Ventanas y HUD repasados, también en estrecho y con el tema claro."
+  ],
   "1.61.0": [
     "<strong>Moral de cada uno:</strong> cada personaje lleva su moral, de −5 a +5. Con +5 tiene lista su <em>virtud</em>, de un solo uso. Con −5 se quiebra y le puede salir su <em>falencia</em> hasta el amanecer siguiente. Después, vuelta a 0. Está en la pestaña <em>Expedición</em>, y se apaga en las reglas.",
     "<strong>El test:</strong> una charla de guardia de trece preguntas de la que salen la virtud, la falencia, lo que anima al personaje, lo que no soporta y su apoyo. Mándalo con <em>Mandar el test</em>. La falencia es secreta para el jugador hasta su primer quiebre.",

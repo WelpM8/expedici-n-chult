@@ -1,3 +1,16 @@
+## 1.61.1
+Repaso de la moral individual y de las tiradas con cuadro.
+- **Cerrar el cuadro no es fallar:** `rollActivity` devuelve null y no se apunta nada (antes guardaba un 0 y gastaba la actividad); `rollNavigation` avisa (`Errors.navClosed`) en vez de dejarlos perdidos.
+- `noteRoll` no espera al quiebre por pifia: sus dados tardaban más que la respuesta al jugador y le salía un aviso de que el DJ no contestaba. `temperIdle()` para esperar a la fila.
+- Los efectos de falencia se ponen al día al cambiar `rules` o `preset` (`flawEffectOk`, `tidyFlawEffects`): al apagar la regla se quedaba la desventaja puesta.
+- Lo del DJ (cambiar, subir, bajar, dar la virtud, reiniciar) pasa por `temperGM`: con dos DJ, el que no era el activo pulsaba sin que pasara nada.
+- Repetir el test con una falencia encima cambia también el efecto. Una falencia nueva vuelve a ser secreta. Solo se guardan respuestas que existen.
+- Los plazos (`within`, `canBreakOn`) no se atascan si el DJ hace retroceder el calendario.
+- **Equilibrio:** un día sin mover ni un hexágono cuenta como día quieto (tope de +2, sin efecto del plan). `travellers` deja fuera a los muertos.
+- «Hijo de la selva» se gasta también al apretar los dientes.
+- El test va primero a quien tiene al personaje asignado, con una ventana por personaje y el foco en la pregunta nueva.
+- Aspecto: respuestas más grandes, final del test y ficha con menos huecos, escala que no se corta en estrecho, botones del HUD en su línea, pie del test en una fila.
+
 ## 1.61.0
 - **Moral individual** (`scripts/temper.mjs`, datos en `scripts/data/temper.mjs`, ventanas en `scripts/apps/temper-view.mjs`, velada en `scripts/vigil.mjs`). Regla añadida `extras.temper`, puesta por defecto; `extras.temperSoft` y el ajuste `temperPace`. Se guarda en `journey.temper`.
 - Se mueve al amanecer (`settleTemper`, dentro de `settleMorale`); los quiebres del día nuevo y los avisos, en `temperMorning`. El ánimo del grupo es la media (`moraleValue`) y su valor guardado no se toca.

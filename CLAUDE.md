@@ -38,7 +38,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 
 ## 1d. Moral individual (`scripts/temper.mjs`, desde la 1.61.0)
 - Claves y topes en `data/temper.mjs`; textos en `EXP.Temper`. Diseño y simulaciones: `docs/superpowers/specs/2026-12-24-moral-individual-design.md`. Antes de cambiar un tope, repite la simulación o mira los quiebres de `full-days.test.mjs`.
-- **Solo escribe `temper.mjs`, con `inLine`** (una escritura detrás de otra). No llames a una función que use `inLine` desde dentro de otra: se queda esperando.
+- **Solo escribe `temper.mjs`, con `inLine`** (una escritura detrás de otra). No llames a una función que use `inLine` desde dentro de otra: se queda esperando. Lo que pulsa el DJ va por `temperGM`. En las pruebas, tras una pifia, `await temperIdle()`.
 - **Dos momentos:** `settleTemper` cierra el día (antes de cambiar la fecha) y `temperMorning` hace los quiebres del día nuevo. Las actividades se leen del estado; las salvaciones, de `today.rolls`.
 - **Nunca toca ataques, daño ni CA.** Para saber si una falencia cuenta, `hasFlaw(actor, clave)` (da falso con «falencias suaves»).
 - **La falencia es secreta** para el jugador hasta `revealed`: `temper.test.mjs` comprueba que no salga en su test, su ficha ni su HUD.

@@ -8,7 +8,7 @@
  * apretar los dientes. Nunca toca ataques, daño ni CA.
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
-import { DAY_CAP, DAY_DOWN, DAY_UP, DEATH, EASE_DAYS, FLAWS, FLAW_KEYS, HATES, HIGH, HOLD_DC, LIKES, LOW, NOTICE, PACES, PUSH_COST, REST_DAYS, ROUTINE, STEADY_AT, STEADY_MIN, VIRTUES, VIRTUE_KEYS } from "./data/temper.mjs";
+import { DAY_CAP, DAY_DOWN, DAY_UP, DEATH, EASE_DAYS, FLAWS, FLAW_KEYS, HATES, HIGH, HOLD_DC, LIKES, LOW, NOTICE, PACES, PUSH_COST, QUIZ, REST_DAYS, ROUTINE, STEADY_AT, STEADY_MIN, VIRTUES, VIRTUE_KEYS } from "./data/temper.mjs";
 import { card, postCard } from "./chat.mjs";
 import { awardInspiration, inspirationCount, managedMessage } from "./compat.mjs";
 import { secretRoll } from "./dice.mjs";
@@ -50,11 +50,15 @@ const patchChar = (id, patch, party = null) => patchChars({ [id]: patch }, party
 /** Una escritura detrás de otra: dos avisos a la vez no se pisan. No llamar a `inLine` desde dentro de otra. */
 let chain = Promise.resolve();
 const inLine = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => null); return run; };
+/** Cuando no quede nada pendiente en la fila (los quiebres por una pifia van aparte de quien los provoca). */
+export const temperIdle = () => chain;
 
 const mine = (actor, from) => { const u = game.users.get(from); return !!actor && !!u && (u.isGM || actor.testUserPermission?.(u, "OWNER")); };
 const traveller = (id) => travellers().find(a => a.id === id) ?? null;
 /** El día en marcha: por la noche y hasta el amanecer sigue siendo el de hoy. */
 const today = () => getDay();
+/** ¿Sigue vigente un plazo de `span` días que acaba en `until`? Si el DJ hace retroceder el calendario, no se queda atascado. */
+const within = (day, until, span) => day < until && until - day <= span + 1;
 
 /* -------------------------------------------- */
 /*  Lo que cambia mientras dura                 */
@@ -140,7 +144,7 @@ export function dayMove(value, { rolls = [], events = [], vigil = 0, extra = 0, 
 }
 
 /** ¿Puede quebrarse alguien ese día? Uno a la vez, y tras un quiebre, un día de respiro. */
-const canBreakOn = (day, party, chars) => day - party.breakDay >= 2 && !chars.some(c => c.broken || c.edge);
+const canBreakOn = (day, party, chars) => ![0, 1].includes(day - party.breakDay) && !chars.some(c => c.broken || c.edge);
 
 /** Al amanecer: mueve la moral de todos con lo que pasó ese día. Devuelve lo que cambió, o null si está apagada. */
 export function settleTemper(s, ctx = {}) { return temperOn() && isAuthority() ? inLine(() => settleImpl(s, ctx)) : Promise.resolve(null); }
@@ -149,7 +153,8 @@ async function settleImpl(s, { reasons = [], rested = true } = {}) {
   const day = today(), next = day + 1, j = getJourney(), party = partyTemper(j), list = travellers(), patch = {}, people = [], after = {};
   const facts = temperFacts(s, reasons, { rested }), speed = pace(), eaten = s.camp?.consumption ?? {};
   const vigil = vigilResult(s);
-  const planned = party.plan === day && !s.inPlace ? (s.nav?.success === false ? -1 : 1) : 0;
+  const still = !!s.inPlace || !(s.hexes?.moved > 0);
+  const planned = party.plan === day && !still ? (s.nav?.success === false ? -1 : 1) : 0;
   const deaths = reasons.includes("death");
   let breaker = null;
   const gloom = {};
@@ -176,8 +181,8 @@ async function settleImpl(s, { reasons = [], rested = true } = {}) {
       ...(c.like && facts.has(c.like) ? [{ key: `like.${c.like}`, n: 1 }] : []), ...(c.hate && facts.has(c.hate) ? [{ key: `hate.${c.hate}`, n: -1 }] : []),
       ...c.today.notes.map(x => ({ ...x })), ...(planned ? [{ key: planned > 0 ? "planOk" : "planLost", n: planned }] : []), ...(gloom[a.id] ? [{ key: "gloom", n: gloom[a.id] }] : [])
     ];
-    const r = dayMove(before, { rolls: dayRolls(s, c), events, vigil: vigil?.gain?.[a.id] ?? 0, extra: (deaths ? DEATH : 0) + (vigil?.key === "fallen" ? 2 : 0), still: !!s.inPlace, speed,
-      floor: day < c.easeUntil ? -ROUTINE : LOW, ceil: day < c.restUntil ? HIGH - 1 : HIGH });
+    const r = dayMove(before, { rolls: dayRolls(s, c), events, vigil: vigil?.gain?.[a.id] ?? 0, extra: (deaths ? DEATH : 0) + (vigil?.key === "fallen" ? 2 : 0), still, speed,
+      floor: within(day, c.easeUntil, EASE_DAYS) ? -ROUTINE : LOW, ceil: within(day, c.restUntil, REST_DAYS) ? HIGH - 1 : HIGH });
     if (deaths) r.reasons.push({ key: "death", n: DEATH });
     if (vigil?.key === "fallen") r.reasons.push({ key: "fallen", n: 2 });
     p.value = r.value; p.last = { day, before, reasons: r.reasons };
@@ -226,13 +231,13 @@ const healed = (c, day, value = 0) => ({ broken: null, edge: false, value, easeU
 
 export function noteRoll(actorId, roll) {
   if (!temperOn() || !isAuthority() || !traveller(actorId)) return Promise.resolve(null);
-  return inLine(async () => {
+  const noted = roll.activity ? Promise.resolve(true) : inLine(() => patchChar(actorId, { today: { rolls: [...temperOf(actorId).today.rolls, { nat: roll.nat ?? null, success: !!roll.success, save: true }] } }));
+  // Una pifia con la moral por los suelos: se quiebra ahí mismo. No se espera: sus dados tardan más que la respuesta al jugador.
+  if (roll.nat === 1) inLine(async () => {
     const c = temperOf(actorId);
-    if (!roll.activity) await patchChar(actorId, { today: { rolls: [...c.today.rolls, { nat: roll.nat ?? null, success: !!roll.success, save: true }] } });
-    // Una pifia con la moral por los suelos: se quiebra ahí mismo.
-    if (roll.nat === 1 && c.value <= -NOTICE && !c.broken && today() >= c.easeUntil && canBreakOn(today(), partyTemper(), travellers().map(a => temperOf(a)).filter(x => x.id !== actorId))) await crackImpl(actorId, { fumble: true });
-    return true;
-  });
+    if (c.value <= -NOTICE && !c.broken && !within(today(), c.easeUntil, EASE_DAYS) && canBreakOn(today(), partyTemper(), travellers().map(a => temperOf(a)).filter(x => x.id !== actorId))) await crackImpl(actorId, { fumble: true });
+  }).catch(err => console.warn(`${MODULE_ID} | moral`, err));
+  return noted;
 }
 /** Las actividades se leen del estado al amanecer (así cuentan los «Añadir» y las repeticiones); las salvaciones, de lo apuntado. */
 const dayRolls = (s, c) => [...c.today.rolls, ...[s.camp?.march?.[c.id], s.camp?.results?.[c.id]].filter(r => r && r.total != null && !r.sure).map(r => ({ nat: r.nat ?? null, success: !!r.success }))];
@@ -265,19 +270,27 @@ async function putFlawEffect(actor, key) {
   let inSystem = false;
   try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
   await actor.createEmbeddedDocuments("ActiveEffect", [{ name: T(`Flaw.${key}.Name`), img: f.img, description: `<p>${esc(T(`Flaw.${key}.Effect`))}</p><p>${esc(T("CalmIf"))}: ${esc(T(`Flaw.${key}.Calm`))}</p>`,
-    ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { temperFlaw: key } } }]);
+    ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { temperFlaw: key, temperSoft: softFlaws() } } }]);
 }
 async function clearFlawEffect(actor) {
   const ids = [...(actor?.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.temperFlaw).map(e => e.id);
   if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
 }
 
-/** Tras volver a una copia o borrar: el efecto de la falencia, solo en quien la tiene encima. */
+/** ¿Lleva el efecto que le toca (el de su falencia, con las reglas de ahora) y ninguno más? */
+export function flawEffectOk(actor) {
+  const c = temperOf(actor), on = [...(actor?.effects ?? [])].map(e => e.flags?.[MODULE_ID]).filter(f => f?.temperFlaw);
+  if (!temperOn() || !c.broken) return !on.length;
+  return on.length === 1 && on[0].temperFlaw === c.flaw && !!on[0].temperSoft === softFlaws();
+}
+/** El efecto de la falencia, solo en quien la tiene encima: tras volver a una copia, borrar o cambiar las reglas. */
 export async function tidyFlawEffects() {
-  for (const a of members()) {
-    const c = temperOf(a), on = [...(a.effects ?? [])].some(e => e.flags?.[MODULE_ID]?.temperFlaw);
-    if (c.broken && !on) await putFlawEffect(a, c.flaw); else if (!c.broken && on) await clearFlawEffect(a);
-  }
+  for (const a of members()) if (!flawEffectOk(a)) { if (temperOn() && temperOf(a).broken) await putFlawEffect(a, temperOf(a).flaw); else await clearFlawEffect(a); }
+}
+/** Cuánto le queda a su falencia. */
+export function untilText(c) {
+  const left = (c.broken?.until ?? 0) - today();
+  return left > 0 ? T("UntilN", { n: left + 1 }) : T("Until");
 }
 
 /** Lo que dice la tirada de quiebre. */
@@ -312,7 +325,7 @@ async function crackImpl(actorId, { chosen = false, fumble = false } = {}) {
 
 async function postFlaw(actorId, lead = "", extra = "") {
   const actor = game.actors.get(actorId), c = temperOf(actorId), key = c.flaw, data = { actor: actorId };
-  return post(actor, { icon: FLAWS[key].icon, tone: "bad", title: `${actor.name}: ${T(`Flaw.${key}.Name`)}`, subtitle: T("Until"),
+  return post(actor, { icon: FLAWS[key].icon, tone: "bad", title: `${actor.name}: ${T(`Flaw.${key}.Name`)}`, subtitle: untilText(c),
     body: (lead ? `<p>${esc(lead)}</p>` : "") + say(T(`Flaw.${key}.Say`)) + `<p>${esc(softFlaws() ? T("Soft") : T(`Flaw.${key}.Effect`))}</p>${extra ? `<p>${esc(extra)}</p>` : ""}`
       + `<dl class="xt-facts">${[["Tempt", "Tempt"], ["CalmIf", "Calm"]].map(([label, k]) => `<div><dt>${esc(T(label))}</dt><dd>${esc(T(`Flaw.${key}.${k}`))}</dd></div>`).join("")}</dl>`,
     buttons: [{ action: "exp-temper-yield", label: T("Btn.Yield"), icon: "fa-solid fa-hand", data: { ...data, "owner-only": "" }, tooltip: T("Tip.Yield") }, { action: "exp-temper-hold", label: T("Btn.Hold", { dc: HOLD_DC }), icon: "fa-solid fa-hand-fist", data: { ...data, "owner-only": "" }, tooltip: T("Tip.Hold") },
@@ -420,7 +433,7 @@ export function pushBlocked(actor, day = today()) {
   if (!temperOn() || !traveller(actor?.id)) return T("Err.Off");
   const c = temperOf(actor);
   if (partyTemper().pushDay === day) return T("Err.Pushed");
-  if (c.broken || c.edge || c.value - PUSH_COST < (day < c.easeUntil ? -ROUTINE : LOW + 1)) return T("Err.CantPay", { name: actor.name });
+  if (c.broken || c.edge || c.value - PUSH_COST < (within(day, c.easeUntil, EASE_DAYS) ? -ROUTINE : LOW + 1)) return T("Err.CantPay", { name: actor.name });
   return "";
 }
 /** Paga antes de repetir (así dos a la vez no lo hacen gratis). */
@@ -445,7 +458,10 @@ async function quizImpl({ actorId, result: r }, from) {
   if (!gm && c.known) throw new Error(T("Err.Done"));
   const virtue = pickOf(VIRTUE_KEYS, r?.virtue), flaw = pickOf(FLAW_KEYS, r?.flaw);
   if (!virtue || !flaw) throw new Error(T("Err.Pick"));
-  await patchChar(actorId, { virtue, flaw, like: pickOf(LIKES, r.like), hate: pickOf(HATES, r.hate), support: travellers().some(a => a.id === r.support && a.id !== actorId) ? r.support : null, answers: r.answers ?? {} });
+  // Una falencia nueva vuelve a ser secreta, salvo que la lleve encima ahora mismo.
+  await patchChar(actorId, { virtue, flaw, like: pickOf(LIKES, r.like), hate: pickOf(HATES, r.hate), support: travellers().some(a => a.id === r.support && a.id !== actorId) ? r.support : null, revealed: !!c.broken || (c.revealed && flaw === c.flaw),
+    answers: Object.fromEntries(QUIZ.filter(q => q.picks?.includes(r.answers?.[q.id])).map(q => [q.id, r.answers[q.id]])) });
+  if (!flawEffectOk(actor)) await tidyFlawEffects();
   // Con la falencia en secreto: solo la lee el DJ.
   await postCard(card({ icon: "fa-solid fa-comments", kind: "temper", title: T("Quiz.DoneTitle", { name: actor.name }), rows: [
     { label: T("Virtue.Label"), value: T(`Virtue.${virtue}.Name`) }, { label: T("Flaw.Label"), value: T(`Flaw.${flaw}.Name`) },
@@ -453,39 +469,36 @@ async function quizImpl({ actorId, result: r }, from) {
   return true;
 }
 
-/** El DJ: cambia lo que sea de uno (virtud, falencia, gustos, apoyo, valor). */
-export function editTemper(actorId, patch) {
-  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
-  return inLine(() => patchChar(actorId, patch));
-}
-/** El DJ sube o baja a uno (o a todos). A mano no hay esperas, pero nadie se quiebra solo por esto. */
-export function nudgeTemper(actorId, n) {
-  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
-  return inLine(async () => {
+/** Lo que manda el DJ. Pasa por el DJ activo: con dos a la vez, también vale lo que haga el otro. */
+const gmAsk = (op, p = {}) => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); return asGM("temperGM", { op, ...p }); };
+/** Cambia lo que sea de uno (virtud, falencia, gustos, apoyo, valor). */
+export const editTemper = (actorId, patch) => gmAsk("edit", { actorId, patch });
+/** Sube o baja a uno (o a todos). A mano no hay esperas, pero nadie se quiebra solo por esto. */
+export const nudgeTemper = (actorId, n) => gmAsk("nudge", { actorId, n });
+/** «Moral alta»: le da la virtud ya. */
+export const grantVirtue = (actorId) => gmAsk("grant", { actorId });
+/** Olvida lo de uno (o todo): test, moral y lo que tuviera pendiente. */
+export const resetTemper = (actorId = null) => gmAsk("reset", { actorId });
+/** Vuelve a poner la tarjeta de su falencia, con la tentación a la vista. */
+export const showFlaw = (actorId) => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); return temperOf(actorId).broken ? postFlaw(actorId) : null; };
+
+const GM_OPS = {
+  edit: ({ actorId, patch }) => patchChar(actorId, patch),
+  async nudge({ actorId, n }) {
     const list = actorId ? [actorId] : travellers().map(a => a.id), rose = [];
     const chars = Object.fromEntries(list.map(id => { const c = temperOf(id), value = clamp(c.value + n, LOW, HIGH); const p = { value }; if (value === HIGH && !c.ready && n > 0) { p.ready = true; rose.push(id); } if (value === LOW && !c.broken) p.edge = true; else if (value > LOW) p.edge = false; return [id, p]; }));
     await patchChars(chars);
     for (const id of rose) await postReady(id);
     for (const id of list) if (chars[id].edge && !temperOf(id).broken && n < 0) await postEdge(id);
     return chars;
-  });
-}
-/** «Moral alta» del DJ: le da la virtud ya. */
-export function grantVirtue(actorId) {
-  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
-  return inLine(async () => { await patchChar(actorId, { value: HIGH, ready: true, edge: false }); await postReady(actorId); });
-}
-/** Vuelve a poner la tarjeta de su falencia, con la tentación a la vista. */
-export const showFlaw = (actorId) => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); return temperOf(actorId).broken ? postFlaw(actorId) : null; };
-/** Olvida lo de uno (o todo): test, moral y lo que tuviera pendiente. */
-export function resetTemper(actorId = null) {
-  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
-  return inLine(async () => {
+  },
+  async grant({ actorId }) { await patchChar(actorId, { value: HIGH, ready: true, edge: false }); await postReady(actorId); return true; },
+  async reset({ actorId = null }) {
     const ids = actorId ? [actorId] : Object.keys(getJourney().temper?.chars ?? {});
     for (const id of ids) await clearFlawEffect(game.actors.get(id));
     return patchChars(Object.fromEntries(ids.map(id => [id, { ...BLANK, answers: null, tireless: null, today: freshDay() }])), actorId ? null : { breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null });
-  });
-}
+  }
+};
 
 /* -------------------------------------------- */
 /*  Arranque                                    */
@@ -494,6 +507,7 @@ export function resetTemper(actorId = null) {
 export function initTemper() {
   const own = (id, from) => { const a = game.actors.get(id); if (!mine(a, from)) throw new Error(loc("Errors.notOwner")); return a; };
   register("temperQuiz", (p, from) => { own(p.actorId, from); return inLine(() => quizImpl(p, from)); });
+  register("temperGM", (p, from) => { if (!game.users.get(from)?.isGM || !Object.hasOwn(GM_OPS, p.op)) throw new Error(loc("Errors.gmOnly")); return inLine(() => GM_OPS[p.op](p)); });
   register("temperCrack", (p, from) => {
     own(p.actorId, from);
     const gm = !!game.users.get(from)?.isGM;
@@ -502,6 +516,9 @@ export function initTemper() {
   register("temperEnd", (p, from) => { own(p.actorId, from); if (p.how === "calm" && !game.users.get(from)?.isGM) throw new Error(loc("Errors.gmOnly")); return inLine(() => endImpl(p)); });
   register("temperVirtue", (p, from) => { own(p.actorId, from); return inLine(() => virtueImpl(p)); });
   register("temperPush", (p, from) => { const a = own(p.actorId, from); return inLine(async () => { const no = pushBlocked(a); if (no) throw new Error(no); await patchChar(a.id, { value: temperOf(a).value - PUSH_COST }, { pushDay: today() }); await log("morale", T("PushLog", { name: a.name })); return true; }); });
+  // Al cambiar las reglas (apagarla, falencias suaves), los efectos puestos se ponen al día.
+  const RULES = ["rules", "preset"].map(k => `${MODULE_ID}.${k}`);
+  for (const h of ["createSetting", "updateSetting", "deleteSetting"]) Hooks.on(h, (x) => { if (RULES.includes(x?.key) && isAuthority()) inLine(tidyFlawEffects).catch(err => console.warn(`${MODULE_ID} | moral`, err)); });
   // Su apoyo cae.
   Hooks.on("updateActor", (actor, changes) => {
     if (!isAuthority() || !temperOn() || foundry.utils.getProperty(changes ?? {}, "system.attributes.hp.value") !== 0 || !traveller(actor?.id)) return;

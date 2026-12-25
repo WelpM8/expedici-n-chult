@@ -826,6 +826,7 @@
       "alreadyRolled": "Ya está tirado.",
       "notAvailable": "Esa actividad no se puede hacer hoy.",
       "notNight": "Primero hay que resolver el campamento.",
+      "navClosed": "Se cerró el cuadro sin tirar. Repite la orientación o fíjala a mano.",
       "navTimeout": "La tirada de orientación no ha vuelto (¿un aviso de otro módulo sin contestar?). Repite la orientación o fíjala a mano.",
       "dawnStep": "Amanecer, {step}: {error}",
       "noUndo": "No hay ningún hexágono que deshacer hoy.",
@@ -4899,7 +4900,7 @@
         "L1": "Acertar o fallar actividades y salvaciones de la expedición mueve 1 al día, entre −2 y +2. Lo que destaca (un 20 natural, una pifia, el hambre, llegar a un sitio) llega más lejos.",
         "L2": "Con +5 tienes lista tu virtud. Con +3 o más, +1d4 a las actividades; con −3 o menos, −1d4.",
         "L3": "Con −5 estás a punto de quebrarte. De 2 a 15 te salta la falencia; con 16 o más te sobrepones; con 20 sale tu virtud.",
-        "L4": "La falencia dura hasta el amanecer siguiente, o menos si cedes a la tentación, la aguantas o alguien te calma.",
+        "L4": "La falencia dura hasta el amanecer siguiente; si salta en el campamento, hasta el de después. Se va antes si cedes a la tentación, la aguantas o alguien te calma.",
         "L5": "«Apretar los dientes» repite una tirada fallada de la expedición por 2 de moral, una vez al día en todo el grupo.",
         "L6": "Tu apoyo te calma con solo hablarte un rato. Si cae a 0 PG, pierdes 2 de moral."
       },
@@ -4941,7 +4942,7 @@
         },
         "fallen": {
           "Name": "Recordar a los caídos",
-          "Hint": "Tras una muerte. Todos recuperan 2.",
+          "Hint": "Tras una muerte. Todos suben 2 más.",
           "Told": "Cada uno cuenta algo de quien ya no está."
         }
       },
@@ -5195,7 +5196,8 @@
           "Q": "La última y te dejo en paz. Si un día no puedes más, ¿a quién se lo dirías?"
         }
       },
-      "Quote": "«{t}»"
+      "Quote": "«{t}»",
+      "UntilN": "Se le pasa dentro de {n} amaneceres"
     }
   }
 }

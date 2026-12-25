@@ -20,8 +20,8 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 export const moraleOn = () => { try { return getRules().extras?.morale !== false; } catch { return false; } };
 /** ¿Lleva cada uno su moral? */
 export const temperOn = () => { try { const x = getRules().extras; return x?.morale !== false && x?.temper !== false; } catch { return false; } };
-/** Los personajes que viajan y hacen algo (ni animales, ni PNJ, ni ausentes): los únicos con moral propia. */
-export const travellers = () => members().filter(a => a?.type === "character" && participates(a));
+/** Los personajes que viajan y hacen algo (ni animales, ni PNJ, ni ausentes, ni muertos): los únicos con moral propia. */
+export const travellers = () => members().filter(a => a?.type === "character" && !a.statuses?.has?.("dead") && participates(a));
 /** La media del grupo, en la escala del ánimo (−3 a 3). */
 function averageTemper(journey) {
   const all = travellers().map(a => Number(journey.temper?.chars?.[a.id]?.value) || 0);
