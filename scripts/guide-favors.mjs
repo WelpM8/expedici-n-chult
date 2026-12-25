@@ -12,6 +12,8 @@ import { FAVOR_AT, TRUST, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bo
 import { raiseIceWall, raiseTrail } from "./giants.mjs";
 import { addTrust, currentGuide, ended, guideName, guideNumber, voiceCard } from "./guides.mjs";
 import { noteMorale } from "./morale.mjs";
+import { honeChanges } from "./guide-paths.mjs";
+import { needsUpkeep, upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
 import { getState, log, updateState } from "./state.mjs";
@@ -41,6 +43,7 @@ function timely(key, s) {
   if (key === "eku") return members().some(a => recoverableExhaustion(a) >= 2);
   if (key === "qawasha") return members().some(a => diseasesOf(a).length);
   if (key === "musharib") return s.phase === PHASE.CAMP && !s.camp?.shelter;
+  if (key === "beatrix") return needsUpkeep();
   if (key === "roshan") return s.phase === PHASE.TRAVEL && s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed;
   if (key === "salida") return s.phase === PHASE.TRAVEL && (!!travelFlags().lost || (s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed));
   return false;
@@ -141,6 +144,15 @@ export const FAVORS = Object.freeze({
     await log("guide", loc("Giants.Raised", { n: trail }));
     return { lines };
   },
+  async beatrix(g) {
+    const lines = await upkeep(), list = people();
+    await clearHoned(list);
+    for (const a of list) await a.createEmbeddedDocuments("ActiveEffect", [{
+      name: T("HonedEffect"), img: "icons/environment/settlement/blacksmith.webp", changes: honeChanges(1, g.loyal ? 1 : 0),
+      description: `<p>${foundry.utils.escapeHTML(loc("Guides.beatrix.Favor"))}</p>`, flags: { [MODULE_ID]: { honed: getDay() } }
+    }]);
+    return { lines: [...lines, T("Honed", { names: names(list) }), ...(g.loyal ? [T("HonedLoyal")] : [])] };
+  },
   async roshan(g) {
     const found = await roll("4d6") * 5, gp = g.loyal ? found : Math.floor(found / 2), p = party(), h = getState().hexes ?? {}, lines = [];
     // Cava donde cree que era: si aún quedaba camino, el desvío cuesta un hexágono.
@@ -234,8 +246,18 @@ export async function clearGrog(list = members()) {
   }
 }
 
+/** Quita el repaso de Beatrix (`before`: solo los de antes de ese día). */
+export async function clearHoned(list = people(), before = Infinity) {
+  for (const a of list) {
+    const ids = [...(a.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.honed != null && e.flags[MODULE_ID].honed < before).map(e => e.id);
+    if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
+  }
+}
+
 export function initGuideFavors() {
   DAWN_AFTER_REST.push(() => clearGrog());
+  // Al cerrar el día siguiente al del favor: dura «hoy y mañana».
+  DAWN_AFTER_REST.push(() => clearHoned(people(), getDay()));
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, _message, button) => {
     if (action !== "exp-guide-favor" || !game.user.isGM || currentGuide()?.key !== button?.dataset?.guide) return;
     try { await useFavor(); } catch (err) { ui.notifications?.warn?.(err.message); }

@@ -1,38 +1,44 @@
-/** 1.62.0: Roshan Blackwater. Su ficha (con las cifras de sus textos), su compendio, su favor, la parte de los alijos y su sitio en la lista. */
+/** 1.62.0 y 1.63.0: Roshan Blackwater y Beatrix Flint. Sus fichas (con las cifras de sus textos), su compendio, su favor, la parte de los alijos y su sitio en la lista. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { members, setState, settings, user } from "./helpers/world.mjs";
-import { dialogs, dice, hooks, messages, partyActor, setDay } from "./helpers/live.mjs";
+import { dialogs, dice, hooks, liven, messages, partyActor, setDay } from "./helpers/live.mjs";
 
 const imp = (f) => import(`../scripts/${f}.mjs`), here = (f) => new URL(`../${f}`, import.meta.url);
-const C = await imp("data/cast"), Pack = await imp("cast-pack"), G = await imp("guides"), B = await imp("guide-bond"), F = await imp("guide-favors"), V = await imp("apps/guide-view");
+const C = await imp("data/cast"), U = await imp("upkeep"), Grime = await imp("gear-grime"), P = await imp("guide-paths"), Pack = await imp("cast-pack"), G = await imp("guides"), B = await imp("guide-bond"), F = await imp("guide-favors"), V = await imp("apps/guide-view");
+const Day = await imp("day"); F.initGuideFavors(); P.initGuidePaths();
 const { GUIDES, TIERS, GUIDE_KEYS } = await imp("data/guides"), { computeDC } = await imp("dcs"), { DEFAULT_RULES: rules } = await imp("data/rules"), { getState } = await imp("state"), { hudCardHTML } = await imp("hud");
 (await imp("trip-mods")).initTripMods(); G.initGuides();
 const clean = (h) => { assert.doesNotMatch(h, /undefined|NaN|\[object|EXP\.[A-Z]/); return h; }, last = () => clean(messages.at(-1).content);
 setDay(50);
 
 // 1. La ficha: ids válidos y sin repetir, nada sin traducir, imágenes que existen y las cifras que dicen sus textos.
-const [r] = C.castDocs();
-{
+const [, bea] = C.castDocs();
+for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.castDocs()[1] })) {
   const ids = [r._id, ...r.items.flatMap(i => [i._id, ...Object.keys(i.system.activities ?? {}), ...i.effects.map(e => e._id)])];
   for (const id of ids) assert.match(id, /^[A-Za-z0-9]{16}$/, id); assert.equal(new Set(ids).size, ids.length); clean(JSON.stringify(r));
-  for (const src of [r.img, r.prototypeToken.texture.src, GUIDES.roshan.img]) assert.ok(existsSync(here(src.replace("modules/expedicion-chult/", ""))), src);
-  assert.ok(r.prototypeToken.actorLink); assert.equal(r.type, "npc"); assert.ok(GUIDES.roshan.match.test(r.name));
-  const s = r.system, mod = (k) => Math.floor((s.abilities[k].value - 10) / 2), prof = 2, item = (at) => r.items.find(i => i.flags["expedicion-chult"].cast === `roshan.${at}`), text = (at) => item(at).system.description.value;
+  for (const src of [r.img, r.prototypeToken.texture.src, GUIDES[who].img]) assert.ok(existsSync(here(src.replace("modules/expedicion-chult/", ""))), src);
+  assert.ok(r.prototypeToken.actorLink); assert.equal(r.type, "npc"); assert.ok(GUIDES[who].match.test(r.name)); assert.equal(C.castId(who), r._id);
+  const s = r.system, mod = (k) => Math.floor((s.abilities[k].value - 10) / 2), prof = 2, item = (at) => r.items.find(i => i.flags["expedicion-chult"].cast === `${who}.${at}`), text = (at) => item(at).system.description.value;
   const [n, die, plus] = s.attributes.hp.formula.match(/\d+/g).map(Number); assert.equal(plus, n * mod("con")); assert.equal(s.attributes.hp.max, Math.floor(n * (die + 1) / 2) + plus);
-  for (const [at, k] of [["Sabre", "str"], ["Claws", "str"], ["Pistol", "dex"]]) {
+  for (const [at, k] of who === "roshan" ? [["Sabre", "str"], ["Claws", "str"], ["Pistol", "dex"]] : [["Revolver", "dex"], ["Knife", "dex"], ["Claw", "dex"]]) {
     const { number, denomination } = item(at).system.damage.base, m = mod(k), hit = m + prof;
     assert.ok(text(at).includes(`${hit >= 0 ? "+" : "−"}${Math.abs(hit)} to hit`), at); assert.ok(text(at).includes(`${Math.floor(number * (denomination + 1) / 2 + m)} (${number}d${denomination} ${m < 0 ? "−" : "+"} ${Math.abs(m)})`), at);
   }
+  // Su Supervivencia sin hoja es la misma que con ella.
+  assert.equal(GUIDES[who].sur, mod("wis") + prof * s.skills.sur.value, "Supervivencia");
+  for (const i of r.items) for (const a of Object.values(i.system.activities ?? {})) if (a.type === "save") { assert.ok(text(i.flags["expedicion-chult"].cast.split(".")[1]).includes(`DC ${a.save.dc.formula}`)); for (const e of a.effects) assert.ok(i.effects.some(x => x._id === e._id && !x.transfer)); for (const d of a.damage.parts) assert.ok(text(i.flags["expedicion-chult"].cast.split(".")[1]).includes(`${d.number}d${d.denomination}`)); }
+  assert.match(s.details.biography.value, who === "roshan" ? /Aremag/ : /5000 gp/); assert.doesNotMatch(s.details.biography.public, /Aremag|nineteen|debt|can't shoot/, "lo que calla, solo para el DJ");
+  // Los dos idiomas, con las mismas cifras.
+  const [es, en] = ["es", "en"].map(l => JSON.parse(readFileSync(here(`lang/${l}.json`))).EXP), nums = (t) => (t.replaceAll("1,000", "1000").match(/\d+/g) ?? []).sort().join();
+  for (const at of Object.keys(es.Cast[who].Item)) assert.equal(nums(es.Cast[who].Item[at].Text), nums(en.Cast[who].Item[at].Text), at);
+  for (const k of ["Perk", "Flaw", "Favor", "FavorLoyal", "Legacy", "FlawGone", "Cue", "Secret"]) assert.equal(nums(es.Guides[who][k]), nums(en.Guides[who][k]), k);
+  assert.equal(new Set(Object.keys(es.Cast[who].Item).concat(r.items.map(i => i.flags["expedicion-chult"].cast.split(".")[1]))).size, r.items.length, "un texto por objeto, y ninguno suelto");
+  if (who === "beatrix") { const [dc] = [8 + prof + mod("dex")]; assert.ok(text("Lucky").includes(`DC ${dc}`) && text("Lucky").includes("14 (4d6)")); assert.ok(text("Chatter").includes(`DC ${8 + prof + mod("cha")}`)); assert.equal(item("Bullets").system.quantity, 24); assert.deepEqual(item("Aim").effects[0].changes.map(c => [c.key, c.value]), [["system.rolls.attack.rwak.mode", "-1"]]); assert.match(item("Kit").name, /gunsmith/i, "Armería lo reconoce por el nombre"); assert.equal(s.attributes.movement.climb, 20); continue; }
   const slam = Object.values(item("Slam").system.activities)[0]; assert.equal(slam.save.dc.formula, String(8 + prof + mod("str"))); assert.ok(text("Slam").includes(`DC ${slam.save.dc.formula}`)); assert.ok(text("Slam").includes(`15 (2d10 + ${mod("str")})`));
   assert.deepEqual([slam.damage.parts[0].number, slam.damage.parts[0].denomination], [2, 10]); assert.equal(slam.effects[0]._id, item("Slam").effects[0]._id); assert.equal(item("Slam").system.uses.recovery[0].formula, "5");
   const shell = item("Shell").effects[0]; assert.equal(shell.changes.find(c => c.key === "system.attributes.ac.bonus").value, "4"); assert.match(text("Shell"), /\+4 bonus to AC/); assert.equal(shell.transfer, false); assert.deepEqual(shell.changes.slice(1).map(c => c.value), ["1", "1", "-1"]);
   assert.equal(item("Clumsy").effects[0].changes.length, 3); assert.equal(item("Clumsy").effects[0].transfer, true); assert.equal(item("Bullets").system.quantity, 6); assert.equal(item("Pistol").system.ammunition.type, "firearmBullet");
-  assert.match(s.details.biography.value, /Aremag/); assert.doesNotMatch(s.details.biography.public, /Aremag|nineteen/, "lo que calla, solo para el DJ");
-  // Los dos idiomas, con las mismas cifras.
-  const [es, en] = ["es", "en"].map(l => JSON.parse(readFileSync(here(`lang/${l}.json`))).EXP), nums = (t) => (t.replaceAll("1,000", "1000").match(/\d+/g) ?? []).sort().join();
-  for (const at of Object.keys(es.Cast.roshan.Item)) assert.equal(nums(es.Cast.roshan.Item[at].Text), nums(en.Cast.roshan.Item[at].Text), at);
-  for (const k of ["Perk", "Flaw", "Favor", "Legacy", "FlawGone", "Cue"]) assert.equal(nums(es.Guides.roshan[k]), nums(en.Guides.roshan[k]), k);
   for (const t of [es, en]) { assert.match(t.Guides.roshan.Perk, /−4.*\+2.*−4/); assert.match(t.Guides.roshan.Flaw, /−1.*\+2/); assert.match(t.Guides.roshan.Legacy, /−2.*\+1/); }
 }
 // 2. El manifiesto lleva el compendio, con su carpeta en el módulo.
@@ -49,7 +55,7 @@ const [r] = C.castDocs();
   await G.hireGuide("roshan", "advance", { charge: false }); await new Promise(f => setTimeout(f, 10)); assert.equal(brought, 1); assert.equal(G.guideActor("roshan").id, "w1");
   await Promise.all([Pack.bringGuide("roshan"), Pack.bringGuide("roshan")]); assert.equal(brought, 1, "no se repite"); assert.equal(await Pack.syncCastPack(), "current");
   user.isGM = false; world.pop(); await assert.rejects(Pack.bringGuide("roshan")); user.isGM = true;
-  game.packs = packs; game.actors = actors;
+  game.packs = packs; game.actors = actors; hooks["expedicion-chult.guideHired"].length = 0;
 }
 // 4. Cobra lo que cobra, y ayuda donde ayuda.
 {
@@ -72,4 +78,23 @@ const [r] = C.castDocs();
   await B.patchBond("roshan", { loyalty: 6, path: "plunder", shared: 3 }); partyActor.system.currency.gp = 0; assert.equal(await G.cacheCoin(), 15); assert.equal(partyActor.system.currency.gp, 15); assert.match(last(), /inside pocket/);
   await B.patchBond("roshan", { shared: 15 }); assert.equal(await G.cacheCoin(), 30); assert.equal(F.favorRest(G.currentGuide()), 3); await B.patchBond("roshan", { path: "crew" }); assert.equal(await G.cacheCoin(), 0); assert.equal(G.guideNumber("dawnHP"), 6);
 }
-assert.ok(members.length && hooks && settings); console.log("CAST_OK");
+// 7. Beatrix: pone a punto el equipo de verdad, y lo cuenta solo si había algo que arreglar.
+{
+  const aa = globalThis.ArmasAmpliadas, mods = game.modules, tended = [];
+  globalThis.ArmasAmpliadas = { tendFirearms: async (a) => { tended.push(a.id); return a.id === "a" ? ["Old Betsy"] : []; } }; game.modules = { get: (id) => (id === "armas-ampliadas" ? { active: true } : mods.get(id)) };
+  const wear = (a, level) => a.effects.push({ id: `w${a.id}`, flags: { "expedicion-chult": { weatherWear: { level, itemId: "x", itemName: "Rope", itemType: "weapon", cause: "flooding" } } }, delete: async () => a.effects.splice(a.effects.findIndex(e => e.id === `w${a.id}`), 1), update: async function (u) { this.flags["expedicion-chult"].weatherWear = u["flags.expedicion-chult.weatherWear"]; } });
+  const lvl = (a) => a.effects.find(e => e.flags["expedicion-chult"]?.weatherWear)?.flags["expedicion-chult"].weatherWear.level ?? 0, honed = (a) => a.effects.filter(e => e.flags["expedicion-chult"]?.honed != null);
+  const [a, b] = members; for (const m of members) { liven(m); m.effects.length = 0; } wear(a, 3); wear(b, 1); await Grime.soilGear(b, "gritty"); assert.equal(U.needsUpkeep(), true);
+  setDay(60); await G.hireGuide("beatrix", "deal"); assert.equal(G.guideNumber("watchDay"), 2); assert.equal(G.guideNumber("watchNight"), -2);
+  setDay(61); let said = messages.length; for (const f of Day.DAWN_AFTER_REST) await f(getState(), { rested: true }); assert.equal(messages.length, said, "día impar: hoy no toca");
+  setDay(62); for (const f of Day.DAWN_AFTER_REST) await f(getState(), { rested: true }); assert.equal(lvl(a), 2, "a quien más tenía"); assert.equal(lvl(b), 1); assert.equal(Grime.grimeOn(b), null); assert.match(last(), /Old Betsy/); assert.equal(tended.length, members.length);
+  // El favor: todos, hoy y mañana.
+  setState({ phase: "camp" }); await B.patchBond("beatrix", { loyalty: 6, favorDay: null }); assert.equal(F.favorState().now, true); await F.useFavor(); assert.equal(lvl(a), 1); assert.equal(lvl(b), 0); assert.deepEqual(honed(a)[0].changes.map(c => c.key), ["system.rolls.damage.mwak.bonus", "system.rolls.damage.rwak.bonus"]);
+  const dawn = async () => { for (const f of Day.DAWN_AFTER_REST) await f(getState(), { rested: true }); }; await dawn(); assert.equal(honed(a).length, 1, "mañana también"); setDay(63); await dawn(); assert.equal(honed(a).length, 0, "pasado mañana, no");
+  setDay(70); await B.patchBond("beatrix", { loyalty: 10 }); await F.useFavor(); assert.equal(honed(a)[0].changes.length, 4, "leal: también a acertar"); await F.clearHoned();
+  // Su rama y su legado: el legado sigue sin ella.
+  await B.patchBond("beatrix", { loyalty: 6, path: "duel", shared: 15 }); assert.ok(P.auraChanges().some(c => c.key === "system.rolls.damage.rwak.bonus" && c.value === "2")); await B.patchBond("beatrix", { path: "door" }); assert.equal(G.guideEvery("tidy"), 1); clean(V.guideCardHTML());
+  await B.patchBond("beatrix", { goal: 3 }); await G.dismissGuide(); assert.equal(G.guideEvery("tidy"), 3); setDay(72); wear(b, 2); said = messages.length; await dawn(); assert.equal(messages.length, said + 1); assert.match(last(), /box from the door/); setDay(75); for (const m of members) m.effects.length = 0; globalThis.ArmasAmpliadas.tendFirearms = async () => []; said = messages.length; await dawn(); assert.equal(messages.length, said, "sin nada que arreglar, callada");
+  globalThis.ArmasAmpliadas = aa; game.modules = mods;
+}
+assert.ok(bea && members.length && hooks && settings); console.log("CAST_OK");

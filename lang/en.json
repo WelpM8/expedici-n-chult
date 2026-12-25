@@ -4441,7 +4441,13 @@
         },
         "Dug": "You dig three holes before finding the right one: you travel 1 hex less today.",
         "ChestHalf": "{gp} gp for the party's funds. Roshan keeps {keep}.",
-        "Chest": "{gp} gp for the party's funds, and Roshan doesn't even count it."
+        "Chest": "{gp} gp for the party's funds, and Roshan doesn't even count it.",
+        "Cleaned": "Gear clean and dry: {names}.",
+        "Worn": "One less level of wear: {names}.",
+        "Guns": "Firearms in good order: {names}.",
+        "Honed": "Today and tomorrow, +1 to weapon damage: {names}.",
+        "HonedLoyal": "And +1 to weapon attack rolls.",
+        "HonedEffect": "Gone over by Beatrix"
       },
       "PerDay": "{gp} gp a day",
       "Close": "Close",
@@ -4615,10 +4621,14 @@
           "init": "advantage on initiative",
           "save-wis": "advantage on Wisdom saving throws",
           "save-con": "advantage on Constitution saving throws",
-          "skill-ste": "advantage on Stealth"
+          "skill-ste": "advantage on Stealth",
+          "save-dex": "advantage on Dexterity saving throws"
         },
         "InCoast": "on the coast and in coastal jungle",
-        "coin": "{n} gp for the party's funds for each cache found"
+        "coin": "{n} gp for the party's funds for each cache found",
+        "tidy": "every {n} days, everyone's gear clean and one less level of wear for whoever has most",
+        "tidyOne": "every day, everyone's gear clean and one less level of wear for whoever has most",
+        "hone": "{n} to weapon damage"
       },
       "Help": {
         "Title": "How to read the numbers",
@@ -4647,7 +4657,8 @@
         "night": "Quiet nights",
         "health": "Health",
         "fight": "Fighting better",
-        "loot": "Loot"
+        "loot": "Loot",
+        "gear": "Well-kept gear"
       },
       "Reset": {
         "Title": "Reset guides…",
@@ -4668,7 +4679,7 @@
         "Perk": "Twelve years among pirates leave habits: exploring −4 DC, +2 to find caches, and navigation −4 DC on the coast and in coastal jungle. He knows the way to Jahaka Anchorage, where the pirates moor.",
         "Flaw": "He's very clumsy. He steps on branches, drops the pots and gets tangled in the tarp: daytime encounters −1 and shelter +2 DC.",
         "Deal": "If you'd rather not pay, there's another arrangement, and he has it in writing: a fifth of all the gold you find, he picks one item first from every treasure, and you take him to Jahaka Anchorage within thirty days.",
-        "Secret": "He kept the books on Lucky Jack's ship, the Last Coin. One night in the Bay of Chult, the dragon turtle Aremag asked for his toll and Jack ordered the strongbox overboard. It hurt Roshan so much that he threw one full of ballast stones instead. Aremag noticed and broke the ship in two. Nineteen people died. He has spent years saving silver to pay their families what they were owed, and he doesn't talk about it: if anyone asks, he says it's to buy another ship. Aremag remembers him, and at sea will charge the party double. Three pirate ships moor at Jahaka Anchorage (the Dragonfang, the Emerald Eye and the Stirge), and someone on one of them owes him money. On the other two, he's the one who owes. Lucky Jack's body was never found: whether he's still alive is up to you.",
+        "Secret": "He kept the books on the Santa Sofía, Lucky Jack's ship. One night in the Bay of Chult, the dragon turtle Aremag asked for his toll and Jack ordered the strongbox overboard. It hurt Roshan so much that he threw one full of ballast stones instead. Aremag noticed and broke the ship in two. Nineteen people died. He has spent years saving silver to pay their families what they were owed, and he doesn't talk about it: if anyone asks, he says it's to buy another ship. If Lucky Jack is in the party, Roshan calls him “captain”, charges him the same as everyone else and lets him go on believing it was bad luck. He'll tell him if he comes to trust him, or Jack will read it in the notebook first. Aremag remembers Roshan, and at sea will charge the party double. Three pirate ships moor at Jahaka Anchorage (the Dragonfang, the Emerald Eye and the Stirge), and someone on one of them owes him money. On the other two, he's the one who owes.",
         "Cue": "Roshan thinks everyone is asleep. He takes out a notebook, counts his coins and crosses out a line. Whoever is on watch can see it's a list of names (Perception DC 13). If they ask, he'll say it's customers who won't pay.",
         "Say": {
           "hello": "Roshan Blackwater. Twenty gold a day, thirty days up front. No, there's no discount. And nobody touches the pipe.",
@@ -4701,7 +4712,7 @@
         "LegacyName": "Roshan's map, with every X on it",
         "Legacy": "The whole coast, with what he buried and what others did: navigation −2 DC on the coast and in coastal jungle, and +1 to find caches.",
         "Goal": "Lucky Jack's strongbox",
-        "Goal1": "You reach Jahaka Anchorage with him and find out where the Last Coin went down",
+        "Goal1": "You reach Jahaka Anchorage with him and find out where the Santa Sofía went down",
         "Goal2": "You pull the strongbox out of the Bay of Chult, or win it from Aremag",
         "Goal3": "Roshan opens it in front of everyone, tells them what he did and shares out the silver",
         "Paths": {
@@ -4739,7 +4750,84 @@
           }
         }
       },
-      "CacheCoin": "{gp} more gp for the party's funds ({why})."
+      "CacheCoin": "{gp} more gp for the party's funds ({why}).",
+      "beatrix": {
+        "Name": "Beatrix Flint",
+        "Title": "tabaxi gunslinger, from very far away",
+        "Perk": "She grew up cleaning other people's weapons: every 2 days she leaves everyone's gear clean and removes one level of wear from whoever has the most. With those ears and eyes, daytime watch +2 and hunting −2 DC: she spots the prey and you hit it.",
+        "Flaw": "She's very absent-minded. She stares at a moth and forgets she was on watch: night watch −2.",
+        "Deal": "If you can't pay her, she'll settle for food, company and a promise: if anyone turns up with a poster with her face on it, you've never seen her. She won't explain any further, and she changes the subject.",
+        "Secret": "She comes from the Western March, which is on another plane. Her father, Silas Flint, lost his saloon, the Rattle, gambling against Ezra Harrow, and signed for the debt in her name: 5000 gp. Harrow put a price on her, and Beatrix crossed into Chult through the first open door she found. Bounty hunters are after her and she won't say so: if anyone sees the poster, she'll say it looks nothing like her. There's something else she's more ashamed of: she can't shoot. Everyone takes her for a gunslinger because of the revolver, which is her father's. She was the girl at the door, where customers left their weapons on the way in, and that's where she learned to look after them. When it's time to shoot she'll make excuses, each worse than the last. She knows Fort Beluarian, where she mends muskets for the Flaming Fist, and Camp Vengeance, where they're fond of her because she once left without remembering to get paid.",
+        "Cue": "There's a poster nailed to a tree beside the path: “WANTED ALIVE. 5000 gp”, with Beatrix's face on it. She tears it down, pockets it and says that one has smaller ears. Anyone who looks around sees the tracks of two people, from this very morning (Survival DC 14).",
+        "Say": {
+          "hello": "Hi! Beatrix Flint. Nine gold a day and I'll leave your weapons like new. Have you seen my hat? Oh. I'm wearing it.",
+          "clear": "What a day! You can see everything. I was looking at a bird, but you can see everything.",
+          "light": "Just a sprinkle. Cover your barrels, because I'm the one who has to dry them.",
+          "heavy": "Not the hair! And not the powder! But mostly the hair.",
+          "storm": "Back home, when one of these came down, the last one into the saloon bought the round. Run!",
+          "bad": "My ears just went back. It's almost never for anything good. Once it was for a cheese.",
+          "good": "See? I said today would go well. Didn't I? Well, I thought it.",
+          "lost": "No, no, I know the way. What I don't know is if this is it.",
+          "camp": "Weapons here, in a row, unloaded. I said unloaded. Whose is this?",
+          "home": "Add a bar, eight tables and a piano that's out of tune, and it's just like my house.",
+          "low": "Ooh, what faces. Did I tell you about the donkey that walked into the saloon? They served him. He had a tab.",
+          "scar": "There was a ruckus here. Look at that tree. No, not that one. The other one.",
+          "clear2": "In this light I can see a lizard at a hundred paces. Hitting it is another matter.",
+          "light2": "I love how the rain sounds on my hat. It makes me so sleepy… No, no, I'm awake.",
+          "camp2": "Who put this away wet? Don't tell me. I'll get angry and then forget who with.",
+          "favor": "Everything on the blanket. Knives too. And whoever's been opening coconuts with their sword, speak up now.",
+          "loyal": "Listen. There are people looking for me. It's not for anything I did. There, I said it. What's for supper?",
+          "goal1": "Harrow. Mister Harrow. He used to bring me sweets when I was little.",
+          "goal2": "I didn't run! Did you see me? Even my tail was shaking, but I didn't run.",
+          "legacy": "It's signed. The saloon is ours again. Here, the box from the door, the one for cleaning weapons. And if you're ever in the March, don't anybody dare pay.",
+          "path": "Let's see. I can teach you what I did at the saloon door with the customers' weapons. Or what the customers did when they walked back out. The second one's louder.",
+          "rank": "That's it! That's how it's done! I can't do it, but that's how it's done."
+        },
+        "FavorName": "Everything on the blanket",
+        "Favor": "She goes over everyone's gear, one piece after another: she removes the grime, one level of wear from each of you and any firearm faults. Today and tomorrow, everyone adds +1 to weapon damage.",
+        "FavorLoyal": "She leaves them better than new: you also add +1 to weapon attack rolls.",
+        "FlawGone": "At night she sits next to someone who nudges her when she drifts off: no more −2 to night watch.",
+        "LegacyName": "The box from the door",
+        "Legacy": "Rags, oil, brushes and a note with the order to do it in, with drawings just in case: every 3 days you leave everyone's gear clean and remove one level of wear from whoever has the most.",
+        "Goal": "The keys to the Rattle",
+        "Goal1": "At Fort Beluarian, you find out who's paying for the posters with her face on them",
+        "Goal2": "You stand with her in front of the bounty hunters, and this time she doesn't run",
+        "Goal3": "You gather the 5000 gp of the debt, or get Harrow to tear it up",
+        "Paths": {
+          "door": {
+            "Name": "The girl at the door",
+            "Lead": "Looking after what you carry, so it doesn't fail when you need it.",
+            "1": {
+              "Name": "Everything on its hook",
+              "Text": "Every night, before supper, she goes over the lot. It's the one thing she never forgets."
+            },
+            "2": {
+              "Name": "A barber's edge",
+              "Text": "She teaches you to sharpen the way they did back home: until you can shave with it."
+            },
+            "3": {
+              "Name": "Double stitching",
+              "Text": "Straps, buckles and patches where the blows really land."
+            }
+          },
+          "duel": {
+            "Name": "What the customers did",
+            "Lead": "Fighting the way they fought outside the Rattle: fast, and with only one warning.",
+            "1": {
+              "Name": "The draw",
+              "Text": "She practices it with you in the mornings. She always says she let you win."
+            },
+            "2": {
+              "Name": "Back to the wall",
+              "Text": "Where to sit, which door to watch and when to hit the floor."
+            },
+            "3": {
+              "Name": "High noon",
+              "Text": "Breathe, wait, and don't waste the blow. She heard her father say it a thousand times."
+            }
+          }
+        }
+      }
     },
     "Preserve": {
       "Base": "Dry food",
@@ -5315,7 +5403,7 @@
           },
           "Wants": {
             "Title": "What he wants in Chult",
-            "Text": "Money. That's what he says, and it's true. He wants Lucky Jack's strongbox, which went down with the Last Coin in the Bay of Chult, and for that he needs someone at Jahaka Anchorage to tell him where. He likes caches and a slow pace. He can't stand running, going in circles, people touching his pipe or people asking for a loan."
+            "Text": "Money. That's what he says, and it's true. He wants Lucky Jack's strongbox, which went down with the Santa Sofía in the Bay of Chult, and for that he needs someone at Jahaka Anchorage to tell him where. He likes caches and a slow pace. He can't stand running, going in circles, people touching his pipe or people asking for a loan."
           },
           "Knows": {
             "Title": "What he knows",
@@ -5323,11 +5411,11 @@
           },
           "Hides": {
             "Title": "What he keeps quiet",
-            "Text": "Aremag asked for his toll and Jack ordered the strongbox overboard. Roshan, who kept the books, threw one full of stones. That's why Aremag broke the ship and nineteen people died. Every coin he saves is for their families. He hasn't told anyone."
+            "Text": "Aremag asked for his toll and Jack ordered the strongbox overboard. Roshan, who kept the books, threw one full of stones. That's why Aremag broke the Santa Sofía and nineteen people died. Every coin he saves is for their families. He hasn't told anyone, least of all Jack."
           },
           "Play": {
             "Title": "Playing him",
-            "Text": "He speaks slowly, with the pipe in his mouth. Before answering, he asks who's paying. If something goes well, he says he told you so. If anyone mentions Aremag, he goes quiet and starts cleaning his pipe."
+            "Text": "He speaks slowly, with the pipe in his mouth. Before answering, he asks who's paying. If something goes well, he says he told you so. If anyone mentions Aremag, he goes quiet and starts cleaning his pipe. Around Lucky Jack he laughs about the old days, but never about the last night."
           }
         },
         "Item": {
@@ -5369,7 +5457,7 @@
           },
           "Pistol": {
             "Name": "Lucky Jack's Pistol",
-            "Text": "Ranged weapon attack: +1 to hit, range 30/90 ft., one target. Hit: 4 (1d10 − 1) piercing damage. It was the only thing he pulled out of the water. He almost never fires it: every bullet costs money, and with one eye he can't hit a thing."
+            "Text": "Ranged weapon attack: +1 to hit, range 30/90 ft., one target. Hit: 4 (1d10 − 1) piercing damage. He pulled it out of the water the night the Santa Sofía went down. If Jack sees it and asks, he gives it back, and charges him for the bullets. He almost never fires it: every bullet costs money, and with one eye he can't hit a thing."
           },
           "Bullets": {
             "Name": "Pistol Bullets",
@@ -5401,11 +5489,125 @@
           },
           "Ledger": {
             "Name": "Account Book",
-            "Text": "Nineteen names, each with a port, a family and an amount. Some lines are crossed out: already paid. The last page says “Jack”, with no port and no amount."
+            "Text": "Nineteen names, each with a port, a family and an amount. Some lines are crossed out: already paid. The last page says “Jack”. There's no amount, just “tell him”."
           },
           "Purse": {
             "Name": "Purse Sewn Inside the Shell",
             "Text": "This is where he keeps his real money. He only carries a few coins on his belt, so he can say he has none."
+          }
+        }
+      },
+      "beatrix": {
+        "Name": "Beatrix Flint",
+        "Subtype": "tabaxi",
+        "Alignment": "Chaotic Good",
+        "Language": "The speech of the Western March",
+        "Public": "A tabaxi with enormous ears, a wide hat, a fringed jacket and a revolver on her belt. She talks a lot, loses things and can fix any weapon you put in front of her.",
+        "Ideal": "Good people look after each other, even if they've only just met.",
+        "Bond": "Her father's saloon, the Rattle, and her father, even if she doesn't want to see him right now.",
+        "Flaw": "When something embarrasses her, she covers it with a joke and a very bad lie.",
+        "Bio": {
+          "Look": {
+            "Title": "Appearance",
+            "Text": "Tall, thin, sand-colored with dark markings on her face. Her ears have black tufts at the tips and move on their own. A wide hat, a fringed leather jacket, a red belt with a silver buckle and a saloon badge hanging from it. She smells of gun oil."
+          },
+          "Manner": {
+            "Title": "What she's like",
+            "Text": "Cheerful, silly and absent-minded. She starts three things and finishes the fourth. She laughs at her own jokes before she gets to the end. Put a dirty weapon in front of her and she changes: she goes quiet, concentrates and never makes a mistake. She wants to do something big in Chult and take it home with her."
+          },
+          "Wants": {
+            "Title": "What she wants in Chult",
+            "Text": "Money, and treasure worth money, to get back the Rattle, her father's saloon in the Western March. She likes stories by the fire and people who look after their own. She can't stand sleeping soaked, or someone being pushed until they drop. What she doesn't forgive is a betrayal of her trust, and she won't work with bad people even if they pay well."
+          },
+          "Knows": {
+            "Title": "What she knows",
+            "Text": "Fort Beluarian: which Flaming Fist soldiers can be trusted and which ones sell powder out the back. Camp Vengeance: who to ask for help. The weapon merchants of Port Nyanzaru. Of the jungle she knows what she sees and hears, which is a lot."
+          },
+          "Hides": {
+            "Title": "What she keeps quiet",
+            "Text": "That her father signed for a debt of 5000 gp with Ezra Harrow in her name, and that bounty hunters are after her to collect it. That she left home without saying goodbye. And that she can't shoot: the revolver is her father's, and she only ever learned to clean it."
+          },
+          "Play": {
+            "Title": "Playing her",
+            "Text": "She talks fast and interrupts herself. She loses the hat she's wearing. If you ask her to shoot, her barrel is dirty, or the sun's in her eyes, or she happens to like that creature. If anyone mentions Harrow, she stops joking."
+          }
+        },
+        "Item": {
+          "Claw": {
+            "Name": "Cat's Claws",
+            "Text": "Melee weapon attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d4 + 4) slashing damage. She climbs with them too: climbing speed 20 ft."
+          },
+          "Agility": {
+            "Name": "Feline Agility",
+            "Text": "When she moves on her turn in combat, she can double her speed until the end of the turn. She can't do it again until she spends a turn without moving."
+          },
+          "Aim": {
+            "Name": "Terrible Aim",
+            "Text": "She has disadvantage on attack rolls with ranged weapons. Nobody knows: she always has something to blame it on."
+          },
+          "Care": {
+            "Name": "A Way with Weapons",
+            "Text": "Just by holding a weapon for a minute, she knows who has misused it and how. During a long rest she can leave up to 6 weapons like new: she removes their rust, mud, damp and faults."
+          },
+          "Multi": {
+            "Name": "Multiattack",
+            "Text": "Beatrix makes three attacks: two with her revolver or her knife, and one with her claws."
+          },
+          "Revolver": {
+            "Name": "Her Father's Revolver",
+            "Text": "Ranged weapon attack: +6 to hit, range 40/120 ft., one target. Hit: 9 (1d10 + 4) piercing damage. The cleanest weapon in Chult. It has “S. F.” engraved on the grip."
+          },
+          "Knife": {
+            "Name": "Hunting Knife",
+            "Text": "Melee or ranged weapon attack: +6 to hit, reach 5 ft. or range 20/60 ft., one target. Hit: 6 (1d4 + 4) piercing damage."
+          },
+          "Lucky": {
+            "Name": "Got It! (Recharge 5–6)",
+            "Text": "Beatrix shoots, misses, and the bullet hits something else: a rope, a branch, a barrel. Each creature within a 10-foot radius of a point she can see within 60 feet makes a DC 14 Dexterity saving throw. On a failure, it takes 14 (4d6) bludgeoning damage; on a success, half as much. She swears that's what she was aiming at."
+          },
+          "Chatter": {
+            "Name": "Chatter",
+            "Text": "Bonus action. Beatrix talks nonstop at a creature within 30 feet that can hear and understand her. It must make a DC 13 Wisdom saving throw. On a failure, it has disadvantage on its next attack roll before the end of its next turn. Remove the effect by hand afterward."
+          },
+          "Dodge": {
+            "Name": "Cat's Reflexes",
+            "Text": "Reaction. When an attacker Beatrix can see hits her, the damage from that attack is halved."
+          },
+          "Bullets": {
+            "Name": "Revolver Bullets",
+            "Text": "Twenty-four, made by her. Clean and all the same."
+          },
+          "Kit": {
+            "Name": "Gunsmith's Kit",
+            "Text": "Screwdrivers, ramrods, brushes, files and a whetstone. Everything has its place. It's the only thing she has never lost."
+          },
+          "Oil": {
+            "Name": "Gun Oil",
+            "Text": "Three tins. She makes it herself, and it smells a little of lemon."
+          },
+          "Coat": {
+            "Name": "Fringed Jacket",
+            "Text": "Studded leather, patched on the inside. The fringe makes the water run off. So she says."
+          },
+          "Badge": {
+            "Name": "Badge of the Rattle",
+            "Text": "A silver badge engraved with a jingle bell. It was the key to the saloon. They've changed the lock."
+          },
+          "Poster": {
+            "Name": "Folded Posters",
+            "Text": "Eight identical posters, torn down from eight different places: “WANTED ALIVE. Beatrix Flint. 5000 gp”. She keeps them at the bottom of her satchel, under her socks."
+          },
+          "Letter": {
+            "Name": "Letter from Silas Flint",
+            "Text": "A sheet folded many times: “Bea, I'll fix it. Don't come back yet. Dad”. She hasn't answered it."
+          },
+          "List": {
+            "Name": "List for the Saloon",
+            "Text": "Eight tables, a piano, new windows. At the end, in different ink: “and keep Dad away from the cards”."
+          },
+          "Satchel": {
+            "Name": "Satchel",
+            "Text": "It holds her savings, two odd socks, half a biscuit and things she thought she'd lost."
           }
         }
       }

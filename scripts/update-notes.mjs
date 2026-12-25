@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.63.0": [
+    "<strong>Guía nueva: Beatrix Flint.</strong> Una tabaxi pistolera, alegre y despistada, que viene de muy lejos. Cobra 9 po al día (225 po por 30 días). Cada 2 días limpia el equipo de todos y quita desgaste; ayuda a los vigías de día y a la caza, pero de noche se distrae.",
+    "<strong>Su favor:</strong> cada 4 días repasa el equipo de todo el grupo, y hoy y mañana suman +1 al daño con armas. <strong>Sus ramas:</strong> <em>La niña de la puerta</em> (mantenimiento) o <em>Lo que hacían los clientes</em> (pelea).",
+    "<strong>Trae su ficha</strong>, con retrato y token. Con <strong>Armería y Botica 2.11.7</strong> también deja a punto las armas de fuego.",
+    "<strong>Roshan Blackwater:</strong> su barco es <em>La Santa Sofía</em>, y su historia cuenta ya con que Lucky Jack pueda ir en el grupo. Si ya tenías su ficha en el mundo, bórrala y pulsa <em>Traer su ficha</em> en la pestaña Expedición.",
+    "<strong>Elegir guía:</strong> filtro nuevo, <em>Equipo cuidado</em>."
+  ],
   "1.62.0": [
     "<strong>Guía nuevo: Roshan Blackwater.</strong> Una tortuga tuerta, amargada y tacaña, que llevaba las cuentas de un barco pirata. Cobra 20 po al día (600 po por 30 días). Busca alijos mejor que nadie y conoce la costa y Jahaka Anchorage, pero es muy torpe.",
     "<strong>Su favor:</strong> cada 5 días los lleva a un escondite, con oro y un alijo. <strong>Sus ramas:</strong> <em>El oficio</em> (más alijos y oro en cada uno) o <em>La tripulación</em> (mejores guardias, cena y combates).",

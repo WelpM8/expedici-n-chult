@@ -9,6 +9,7 @@ import { aeChange } from "./compat.mjs";
 import { DAWN_AFTER_REST } from "./day.mjs";
 import { recoverableExhaustion } from "./diseases.mjs";
 import { currentGuide, guideName, guideNumber, guideTurn, sources } from "./guides.mjs";
+import { upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isAuthority } from "./socket.mjs";
 import { members } from "./toa.mjs";
@@ -17,10 +18,12 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const people = () => members().filter(a => a.type === "character" || a.type === "npc");
 const names = (list) => list.map(a => a.name).join(", ");
 
+/** Daño de más con armas (y, si se dice, ataque). */
+export const honeChanges = (damage, attack = 0) => ["mwak", "rwak"].flatMap(k => [aeChange(`system.rolls.damage.${k}.bonus`, "add", damage), ...(attack ? [aeChange(`system.rolls.attack.${k}.bonus`, "add", attack)] : [])]);
 /** Cambios del efecto del grupo hoy, o [] si no hay. */
 export function auraChanges(g = currentGuide()) {
-  const init = guideNumber("init", g), speed = guideNumber("speed", g), adv = new Set(sources(g).flatMap(({ def }) => def.adv ?? []));
-  return [...(init ? [aeChange("system.attributes.init.roll.bonus", "add", init)] : []), ...(speed ? [aeChange("system.attributes.movement.speeds.walk", "add", speed)] : []), ...[...adv].flatMap(t => rollMode(t, "adv"))];
+  const init = guideNumber("init", g), speed = guideNumber("speed", g), hone = guideNumber("hone", g), adv = new Set(sources(g).flatMap(({ def }) => def.adv ?? []));
+  return [...(init ? [aeChange("system.attributes.init.roll.bonus", "add", init)] : []), ...(speed ? [aeChange("system.attributes.movement.speeds.walk", "add", speed)] : []), ...(hone ? honeChanges(hone) : []), ...[...adv].flatMap(t => rollMode(t, "adv"))];
 }
 
 const auraOf = (a) => [...(a.effects ?? [])].filter(e => e.flags?.[MODULE_ID]?.guideAura);
@@ -69,8 +72,18 @@ export async function guideMorning(_s, { rested = true } = {}) {
   return lines;
 }
 
+/** El repaso de cada tantos días (Beatrix, su rama o su legado, que sigue aunque ella no esté). Solo se cuenta si había algo que arreglar. */
+async function guideTidy() {
+  if (!isAuthority() || !guideTurn("tidy")) return [];
+  const lines = await upkeep({ worst: true });
+  if (!lines.length) return lines;
+  const g = currentGuide(), from = sources(g).find(({ def }) => def.tidy);
+  await postCard(card({ icon: "fa-solid fa-screwdriver-wrench", kind: "guide", tone: "good", title: from.label, body: lines.map(l => `<p>${esc(l)}</p>`).join("") }), { flags: { kind: "guide" } });
+  return lines;
+}
+
 export function initGuidePaths() {
-  DAWN_AFTER_REST.push(guideMorning);
+  DAWN_AFTER_REST.push(guideMorning, guideTidy);
   Hooks.on(`${MODULE_ID}.journeyChanged`, () => { syncAura(); });
   Hooks.on(`${MODULE_ID}.newDay`, () => { syncAura(); });
   // Al arrancar aún no hay usuario ni actores: el primer reparto espera al mundo.

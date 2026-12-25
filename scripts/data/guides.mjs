@@ -22,7 +22,8 @@
  * alijos; `favorRest`: días menos de descanso del favor (negativo); `stride`: cada cuántos días, 1 hexágono más; `restEvery`:
  * cada cuántos días quita un nivel de cansancio; `dawnHP`: puntos de golpe temporales al amanecer; `init`, `speed` y `adv`
  * (tiradas de roll-modes.mjs): en un efecto que lleva cada miembro del grupo (guide-paths.mjs); `trail`: lo que cambia el
- * rastro de los gigantes de escarcha cada día (giants.mjs); `coin`: po para el fondo por cada alijo encontrado.
+ * rastro de los gigantes de escarcha cada día (giants.mjs); `coin`: po para el fondo por cada alijo encontrado;
+ * `tidy`: cada cuántos días limpia el equipo de todos y quita un nivel de desgaste; `hone`: daño de más con armas (efecto del grupo).
  *
  * `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
  */
@@ -142,6 +143,17 @@ export const GUIDES = Object.freeze({
       plunder: [{ coin: 15 }, { cache: 2 }, { coin: 15, favorRest: -2 }],
       crew: [{ watchNight: 2 }, { supplyFood: 4 }, { init: 2, dawnHP: 6 }]
     }
+  },
+  // De la mesa: tabaxi de otro plano. Cuida las armas mejor que nadie, y huye de una deuda que no es suya.
+  beatrix: {
+    tier: 2, icon: "fa-solid fa-gun", img: "modules/expedicion-chult/assets/guides/beatrix-face.webp", match: /beatrix/i, sur: 5, fee: 9, advance: [30, 225], cue: { every: 5 },
+    dc: [{ kinds: ["hunt"], value: -2 }], watchDay: 2, tidy: 2, flaw: { watchNight: -2 },
+    favor: { rest: 4, when: "any" }, likes: ["tales", "cared"], dislikes: ["soaked", "spent"],
+    legacy: { tidy: 3 }, places: [/beluarian/i],
+    paths: {
+      door: [{ tidy: 1 }, { hone: 1 }, { dawnHP: 5, favorRest: -1 }],
+      duel: [{ init: 2 }, { day: 1, adv: ["save:dex"] }, { hone: 2 }]
+    }
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
@@ -150,7 +162,7 @@ export const TIERS = Object.freeze([0, 1, 2, 3, 4, 5, 6]);
 /** En qué ayuda cada campo, para buscar guía por lo que hace falta. */
 const HELPS = Object.freeze({
   route: { dc: ["nav"], fields: ["stride", "speed"] }, food: { dc: ["forage", "hunt"], fields: ["supplyFood", "keepFood"] }, water: { dc: ["water"], fields: ["supplyWater"] },
-  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv"] }, loot: { dc: ["explore"], fields: ["cache", "coin"] }
+  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv", "hone"] }, gear: { dc: [], fields: ["tidy", "hone"] }, loot: { dc: ["explore"], fields: ["cache", "coin"] }
 });
 export const NEED_KEYS = Object.freeze(Object.keys(HELPS));
 /** En qué ayuda un guía: con su don («now») o con alguna de sus ramas («path»). */

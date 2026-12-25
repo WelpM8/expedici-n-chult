@@ -21,6 +21,12 @@ const self = { template: { count: "", contiguous: false, type: "", size: "", wid
 const attack = (id, value, reach) => act(id, "attack", "action", { attack: { ability: "", bonus: "", critical: { threshold: null }, flat: false, type: { value, classification: "weapon" } }, damage: { critical: { bonus: "" }, includeBase: true, parts: [] }, range: range(reach), target: one("") });
 const die = (number, denomination, types, bonus = "") => ({ number, denomination, bonus, types, custom: { enabled: false, formula: "" }, scaling: { mode: "", number: null, formula: "" } });
 
+const inch = { count: "", contiguous: false, width: "", height: "", units: "ft" };
+/** Salvación: `dc`, característica, daño (`parts`) y lo que deja si falla. */
+const save = (id, activation, { ability, dc, parts = [], fails = null, reach, target = one(), uses = false }) => act(id, "save", activation, { ...(uses ? { consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true } } : {}),
+  damage: { onSave: "half", parts }, save: { ability: [ability], dc: { calculation: "", formula: String(dc) } }, range: range(reach), target, effects: fails ? [{ _id: fails, onSave: false }] : [] });
+const recharge = { max: "1", spent: 0, recovery: [{ period: "recharge", formula: "5", type: "recoverAll" }] };
+
 /* Objetos. `at` es la clave de sus textos: `EXP.Cast.<quien>.Item.<at>`. */
 const maker = (who) => {
   const T = (at, k) => loc(`Cast.${who}.Item.${at}.${k}`);
@@ -29,8 +35,9 @@ const maker = (who) => {
   const gear = (weight, gp, quantity = 1) => ({ quantity, weight: { value: weight, units: "lb" }, price: { value: gp, denomination: "gp" }, identified: true, container: null });
   return {
     T, feat: (id, at, img, { activities = {}, uses, effects = [] } = {}) => base(id, at, "feat", img, { type: { value: "monster", subtype: "" }, activities, ...(uses ? { uses } : {}) }, effects),
-    weapon: (id, at, img, { activities, damage, kind, baseItem = "", properties = [], weight = 0, gp = 0, far = null, ammo = null, equipped = true }) => base(id, at, "weapon", img, { ...gear(weight, gp), equipped, type: { value: kind, baseItem }, properties, damage: { base: damage }, activities,
-      range: far ? { value: far[0], long: far[1], units: "ft", reach: null } : { value: null, long: null, units: "ft", reach: 5 }, ...(ammo ? { ammunition: { type: ammo } } : {}) }),
+    weapon: (id, at, img, { activities, damage, kind, baseItem = "", properties = [], weight = 0, gp = 0, far = null, thrown = null, ammo = null, equipped = true }) => base(id, at, "weapon", img, { ...gear(weight, gp), equipped, type: { value: kind, baseItem }, properties, damage: { base: damage }, activities,
+      range: far ? { value: far[0], long: far[1], units: "ft", reach: null } : thrown ? { value: thrown[0], long: thrown[1], units: "ft", reach: 5 } : { value: null, long: null, units: "ft", reach: 5 }, ...(ammo ? { ammunition: { type: ammo } } : {}) }),
+    armor: (id, at, img, weight, gp, { value, kind, baseItem }) => base(id, at, "equipment", img, { ...gear(weight, gp), equipped: true, proficient: 1, armor: { value, dex: null, magicalBonus: null }, type: { value: kind, baseItem }, properties: [] }),
     loot: (id, at, img, weight, gp, quantity) => base(id, at, "loot", img, { ...gear(weight, gp, quantity), type: { value: "gear", subtype: "" } }),
     tool: (id, at, img, weight, gp, baseItem, value, ability) => base(id, at, "tool", img, { ...gear(weight, gp), type: { value, baseItem }, ability, proficient: 1 }),
     ammo: (id, at, img, weight, gp, quantity, subtype) => base(id, at, "consumable", img, { ...gear(weight, gp, quantity), type: { value: "ammo", subtype }, uses: { max: "", spent: 0, recovery: [], autoDestroy: false } }),
@@ -45,8 +52,7 @@ const ability = (value, proficient = 0) => ({ value, proficient });
 
 /** Roshan Blackwater, tortuga y antiguo contador del barco de Lucky Jack. Valor de desafío 4. */
 function roshan() {
-  const who = "roshan", m = maker(who), C = (k) => loc(`Cast.${who}.${k}`), shellImg = "icons/commodities/biological/shell-tan.webp";
-  const sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${p(C(`Bio.${k}.Text`))}`;
+  const who = "roshan", m = maker(who), shellImg = "icons/commodities/biological/shell-tan.webp";
   const items = [
     m.feat("expRoshanBreath0", "Breath", "icons/creatures/fish/fish-man-eye-green.webp"),
     m.feat("expRoshanClumsy0", "Clumsy", "icons/skills/movement/feet-winged-boots-brown.webp", { effects: [effect("expRoshanClumsyE", m.T("Clumsy", "Name"), "icons/svg/falling.svg", ["skill:acr", "skill:slt", "skill:ste"].flatMap(t => rollMode(t, "dis")), { text: m.T("Clumsy", "Text") })] }),
@@ -54,9 +60,7 @@ function roshan() {
     m.feat("expRoshanMulti00", "Multi", "icons/skills/melee/blade-tips-triple-steel.webp", { activities: act("expRoshanMultiAc", "utility", "action", { range: { units: "self" }, target: self }) }),
     m.weapon("expRoshanSabre00", "Sabre", "icons/weapons/swords/scimitar-guard.webp", { kind: "martialM", baseItem: "scimitar", properties: ["fin", "lgt"], damage: die(1, 6, ["slashing"]), weight: 3, gp: 25, activities: attack("expRoshanSabreAt", "melee", 5) }),
     m.weapon("expRoshanClaws00", "Claws", "icons/commodities/claws/claw-lizard-white-black.webp", { kind: "natural", damage: die(1, 4, ["slashing"]), activities: attack("expRoshanClawsAt", "melee", 5) }),
-    m.feat("expRoshanSlam000", "Slam", shellImg, { uses: { max: "1", spent: 0, recovery: [{ period: "recharge", formula: "5", type: "recoverAll" }] },
-      activities: act("expRoshanSlamAct", "save", "action", { consumption: { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true },
-        damage: { onSave: "half", parts: [die(2, 10, ["bludgeoning"], "@abilities.str.mod")] }, save: { ability: ["str"], dc: { calculation: "", formula: "14" } }, range: range(5), target: one(), effects: [{ _id: "expRoshanProneE0", onSave: false }] }),
+    m.feat("expRoshanSlam000", "Slam", shellImg, { uses: recharge, activities: save("expRoshanSlamAct", "action", { ability: "str", dc: 14, parts: [die(2, 10, ["bludgeoning"], "@abilities.str.mod")], reach: 5, fails: "expRoshanProneE0", uses: true }),
       effects: [effect("expRoshanProneE0", m.T("Slam", "Name"), "icons/svg/falling.svg", [], { transfer: false, statuses: ["prone"] })] }),
     m.feat("expRoshanShell00", "Shell", "icons/magic/defensive/armor-shield-barrier-steel.webp", { activities: act("expRoshanShellAc", "utility", "action", { range: { units: "self" }, target: self, effects: [{ _id: "expRoshanShellEf" }] }),
       effects: [effect("expRoshanShellEf", m.T("Shell", "Name"), shellImg, [aeChange("system.attributes.ac.bonus", "add", 4), ...["save:str", "save:con"].flatMap(t => rollMode(t, "adv")), ...rollMode("save:dex", "dis")], { transfer: false, statuses: ["prone"], text: m.T("Shell", "Text") })] }),
@@ -72,23 +76,61 @@ function roshan() {
     m.loot("expRoshanLedger0", "Ledger", "icons/sundries/books/book-worn-brown.webp", 1, 0),
     m.bag("expRoshanPurse00", "Purse", "icons/containers/bags/coinpouch-simple-leather-brown.webp", 1, { gp: 214, sp: 60 })
   ];
+  return sheet(who, "expCastRoshan000", items, {
+    abilities: { str: ability(18, 1), dex: ability(8), con: ability(18, 1), int: ability(12), wis: ability(14), cha: ability(13) }, cr: 4, languages: ["common", "aquan"],
+    attributes: { ac: { flat: 17, calc: "natural" }, hp: { value: 93, max: 93, formula: "11d8 + 44" }, movement: { walk: 25, units: "ft" }, senses: { units: "ft", special: "" } },
+    skills: { ath: { value: 1 }, dec: { value: 1 }, inv: { value: 1 }, prc: { value: 1 }, sur: { value: 1 } },
+    tools: { navg: { value: 1, ability: "wis" }, dice: { value: 1, ability: "cha" }, water: { value: 1, ability: "wis" } }, currency: { gp: 3, sp: 4, cp: 9 }
+  });
+}
+
+/** Beatrix Flint, tabaxi de la Marca del Oeste. Valor de desafío 3. */
+function beatrix() {
+  const who = "beatrix", m = maker(who), revolver = "icons/weapons/guns/gun-pistol-flintlock-metal.webp";
+  const items = [
+    m.feat("expBeatrixAgile0", "Agility", "icons/creatures/mammals/humanoid-cat-skulking-teal.webp", { activities: act("expBeatrixAgileA", "utility", "special", { range: { units: "self" }, target: self }) }),
+    m.feat("expBeatrixAim000", "Aim", "icons/skills/targeting/crosshair-bars-yellow.webp", { effects: [effect("expBeatrixAimEff", m.T("Aim", "Name"), "icons/skills/targeting/crosshair-bars-yellow.webp", rollMode("attack:rwak", "dis"), { text: m.T("Aim", "Text") })] }),
+    m.feat("expBeatrixCare00", "Care", "icons/environment/settlement/blacksmith.webp"),
+    m.feat("expBeatrixMulti0", "Multi", "icons/skills/melee/blade-tips-triple-steel.webp", { activities: act("expBeatrixMultiA", "utility", "action", { range: { units: "self" }, target: self }) }),
+    m.weapon("expBeatrixRevolv", "Revolver", revolver, { kind: "martialR", baseItem: "pistol", properties: ["amm"], damage: die(1, 10, ["piercing"]), weight: 3, gp: 250, far: [40, 120], ammo: "firearmBullet", activities: attack("expBeatrixRevolA", "ranged", 40) }),
+    m.weapon("expBeatrixKnife0", "Knife", "icons/weapons/daggers/knife-green.webp", { kind: "simpleM", baseItem: "dagger", properties: ["fin", "lgt", "thr"], damage: die(1, 4, ["piercing"]), weight: 1, gp: 2, thrown: [20, 60], activities: attack("expBeatrixKnifeA", "melee", 5) }),
+    m.weapon("expBeatrixClaw00", "Claw", "icons/commodities/claws/claw-canine-brown-grey.webp", { kind: "natural", properties: ["fin"], damage: die(1, 4, ["slashing"]), activities: attack("expBeatrixClawAt", "melee", 5) }),
+    m.feat("expBeatrixLucky0", "Lucky", "icons/skills/targeting/crosshair-triple-strike-orange.webp", { uses: recharge, activities: save("expBeatrixLuckyA", "action", { ability: "dex", dc: 14, parts: [die(4, 6, ["bludgeoning"])], reach: 60, uses: true, target: { template: { ...inch, type: "sphere", size: "10" }, affects: { count: "", type: "creature", choice: false, special: "" }, prompt: true, override: false } }) }),
+    m.feat("expBeatrixChat00", "Chatter", "icons/magic/control/mouth-smile-deception-purple.webp", { activities: save("expBeatrixChatAc", "bonus", { ability: "wis", dc: 13, reach: 30, fails: "expBeatrixChatEf" }),
+      effects: [effect("expBeatrixChatEf", m.T("Chatter", "Name"), "icons/magic/control/mouth-smile-deception-purple.webp", rollMode("attack:all", "dis"), { transfer: false, text: m.T("Chatter", "Text") })] }),
+    m.feat("expBeatrixDodge0", "Dodge", "icons/magic/fire/explosion-embers-evade-silhouette.webp", { activities: act("expBeatrixDodgeA", "utility", "reaction", { range: { units: "self" }, target: self }) }),
+    m.armor("expBeatrixCoat00", "Coat", "icons/equipment/chest/breastplate-rivited-red.webp", 13, 45, { value: 12, kind: "light", baseItem: "studded" }),
+    m.ammo("expBeatrixBullet", "Bullets", "icons/containers/ammunition/bullets-belt.webp", 0.2, 0.3, 24, "firearmBullet"),
+    m.tool("expBeatrixKit000", "Kit", "icons/tools/hand/hammer-and-nail.webp", 10, 50, "tinker", "art", "int"),
+    m.loot("expBeatrixOil000", "Oil", "icons/consumables/potions/bottle-round-label-cork-yellow.webp", 0.5, 2, 3),
+    m.loot("expBeatrixBadge0", "Badge", "icons/commodities/treasure/token-engraved-blue.webp", 0, 5),
+    m.loot("expBeatrixPoster", "Poster", "icons/sundries/documents/document-torn-diagram-tan.webp", 0, 0, 8),
+    m.loot("expBeatrixLetter", "Letter", "icons/skills/social/diplomacy-writing-letter.webp", 0, 0),
+    m.loot("expBeatrixList00", "List", "icons/sundries/documents/document-writing-pink.webp", 0, 0),
+    m.bag("expBeatrixSatche", "Satchel", "icons/containers/bags/sack-leather-brown-green.webp", 2, { gp: 46, sp: 12, cp: 7 })
+  ];
+  return sheet(who, "expCastBeatrix00", items, {
+    abilities: { str: ability(10), dex: ability(18, 1), con: ability(14), int: ability(14), wis: ability(12), cha: ability(16, 1) }, cr: 3, languages: ["common"],
+    attributes: { ac: { calc: "default" }, hp: { value: 84, max: 84, formula: "13d8 + 26" }, movement: { walk: 30, climb: 20, units: "ft" }, senses: { darkvision: 60, units: "ft", special: "" } },
+    skills: { acr: { value: 1 }, per: { value: 1 }, prc: { value: 1 }, slt: { value: 1 }, ste: { value: 1 }, sur: { value: 2 } },
+    tools: { tinker: { value: 1, ability: "int" }, smith: { value: 1, ability: "int" }, leatherworker: { value: 1, ability: "dex" } }, currency: { gp: 2, sp: 1 }
+  });
+}
+
+/** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla, solo para el DJ) y textos. */
+function sheet(who, _id, items, { cr, languages, currency = {}, ...system }) {
+  const C = (k) => loc(`Cast.${who}.${k}`), sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${p(C(`Bio.${k}.Text`))}`;
   return {
-    _id: "expCastRoshan000", name: C("Name"), type: "npc", img: `${CAST_ART}/roshan.webp`, items, effects: [], ownership: { default: 0 }, flags: { [MODULE_ID]: { cast: who } },
-    prototypeToken: { name: C("Name"), displayName: 20, displayBars: 20, actorLink: true, disposition: 1, width: 1, height: 1, texture: { src: `${CAST_ART}/roshan-token.webp` }, bar1: { attribute: "attributes.hp" } },
-    system: {
-      abilities: { str: ability(18, 1), dex: ability(8), con: ability(18, 1), int: ability(12), wis: ability(14), cha: ability(13) },
-      attributes: { ac: { flat: 17, calc: "natural" }, hp: { value: 93, max: 93, formula: "11d8 + 44" }, movement: { walk: 25, units: "ft" }, senses: { units: "ft", special: "" } },
-      details: { alignment: C("Alignment"), type: { value: "humanoid", subtype: C("Subtype"), swarm: "", custom: "" }, cr: 4,
+    _id, name: C("Name"), type: "npc", img: `${CAST_ART}/${who}.webp`, items, effects: [], ownership: { default: 0 }, flags: { [MODULE_ID]: { cast: who } },
+    prototypeToken: { name: C("Name"), displayName: 20, displayBars: 20, actorLink: true, disposition: 1, width: 1, height: 1, texture: { src: `${CAST_ART}/${who}-token.webp` }, bar1: { attribute: "attributes.hp" }, ...(system.attributes.senses.darkvision ? { sight: { enabled: true, range: system.attributes.senses.darkvision, visionMode: "darkvision" } } : {}) },
+    system: { ...system,
+      details: { alignment: C("Alignment"), type: { value: "humanoid", subtype: C("Subtype"), swarm: "", custom: "" }, cr,
         biography: { value: ["Look", "Manner", "Wants", "Knows", "Hides", "Play"].map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
-      traits: { size: "med", languages: { value: ["common", "aquan"], custom: C("Language") } },
-      skills: { ath: { value: 1 }, dec: { value: 1 }, inv: { value: 1 }, prc: { value: 1 }, sur: { value: 1 } },
-      tools: { navg: { value: 1, ability: "wis" }, dice: { value: 1, ability: "cha" }, water: { value: 1, ability: "wis" } },
-      currency: { pp: 0, gp: 3, ep: 0, sp: 4, cp: 9 }, source
-    }
+      traits: { size: "med", languages: { value: languages, custom: C("Language") } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
   };
 }
 
-const CAST = Object.freeze({ roshan });
+const CAST = Object.freeze({ roshan, beatrix });
 /** Quién tiene ficha propia. */
 export const CAST_KEYS = Object.freeze(Object.keys(CAST));
 /** Los documentos del compendio de personajes, en el idioma de quien lo pone al día. */

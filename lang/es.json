@@ -4441,7 +4441,13 @@
         },
         "Dug": "Cavan tres hoyos antes de acertar: hoy avanzan 1 hexágono menos.",
         "ChestHalf": "{gp} po para el fondo del grupo. Roshan se queda con {keep}.",
-        "Chest": "{gp} po para el fondo del grupo, y Roshan ni las cuenta."
+        "Chest": "{gp} po para el fondo del grupo, y Roshan ni las cuenta.",
+        "Cleaned": "Limpio y seco el equipo de: {names}.",
+        "Worn": "Un nivel de desgaste menos: {names}.",
+        "Guns": "Armas de fuego a punto: {names}.",
+        "Honed": "Hoy y mañana, +1 al daño con armas: {names}.",
+        "HonedLoyal": "Y +1 a las tiradas de ataque con armas.",
+        "HonedEffect": "Repasada por Beatrix"
       },
       "PerDay": "{gp} po al día",
       "Close": "Cerrar",
@@ -4615,10 +4621,14 @@
           "init": "ventaja en la iniciativa",
           "save-wis": "ventaja en salvaciones de Sabiduría",
           "save-con": "ventaja en salvaciones de Constitución",
-          "skill-ste": "ventaja en Sigilo"
+          "skill-ste": "ventaja en Sigilo",
+          "save-dex": "ventaja en salvaciones de Destreza"
         },
         "InCoast": "en la costa y la jungla costera",
-        "coin": "{n} po para el fondo por cada alijo encontrado"
+        "coin": "{n} po para el fondo por cada alijo encontrado",
+        "tidy": "cada {n} días, el equipo de todos limpio y un nivel de desgaste menos a quien más tenga",
+        "tidyOne": "cada día, el equipo de todos limpio y un nivel de desgaste menos a quien más tenga",
+        "hone": "{n} al daño con armas"
       },
       "Help": {
         "Title": "Cómo se leen los números",
@@ -4647,7 +4657,8 @@
         "night": "Noches tranquilas",
         "health": "Salud",
         "fight": "Pelear mejor",
-        "loot": "Botín"
+        "loot": "Botín",
+        "gear": "Equipo cuidado"
       },
       "Reset": {
         "Title": "Reiniciar guías…",
@@ -4668,7 +4679,7 @@
         "Perk": "Doce años con piratas dejan costumbres: explorar −4 CD, +2 al buscar alijos y orientación −4 CD en la costa y la jungla costera. Sabe llegar a Jahaka Anchorage, donde fondean los piratas.",
         "Flaw": "Es muy torpe. Pisa las ramas, tira las cazuelas y se enreda en la lona: encuentros de día −1 y refugio +2 CD.",
         "Deal": "Si no quieren pagar, hay otro trato, y lo trae por escrito: un quinto de todo el oro que encuentren, él escoge primero una cosa de cada tesoro, y lo llevan a Jahaka Anchorage antes de treinta días.",
-        "Secret": "Llevaba las cuentas del barco de Lucky Jack, La Última Moneda. Una noche, en la Bahía de Chult, la tortuga dragón Aremag pidió su peaje y Jack mandó tirar la caja al agua. A Roshan le dolió tanto que tiró una llena de piedras de lastre. Aremag se dio cuenta y partió el barco. Murieron diecinueve. Él lleva años juntando plata para pagarles a sus familias lo que les tocaba, y no lo cuenta: si alguien pregunta, dice que es para comprarse otro barco. Aremag se acuerda de él, y por mar le cobrará al grupo el doble. En Jahaka Anchorage hay tres barcos piratas (Dragonfang, Emerald Eye y Stirge), y en uno le deben dinero. En los otros dos lo debe él. El cuerpo de Lucky Jack nunca apareció: si sigue vivo, lo decides tú.",
+        "Secret": "Llevaba las cuentas de La Santa Sofía, el barco de Lucky Jack. Una noche, en la Bahía de Chult, la tortuga dragón Aremag pidió su peaje y Jack mandó tirar la caja al agua. A Roshan le dolió tanto que tiró una llena de piedras de lastre. Aremag se dio cuenta y partió el barco. Murieron diecinueve. Él lleva años juntando plata para pagarles a sus familias lo que les tocaba, y no lo cuenta: si alguien pregunta, dice que es para comprarse otro barco. Si Lucky Jack va en el grupo, Roshan lo llama «capitán», le cobra lo mismo que a todos y deja que siga creyendo que fue mala suerte. Se lo dirá si llega a confiar en él, o Jack lo leerá antes en el cuaderno. Aremag se acuerda de Roshan, y por mar le cobrará al grupo el doble. En Jahaka Anchorage hay tres barcos piratas (Dragonfang, Emerald Eye y Stirge), y en uno le deben dinero. En los otros dos lo debe él.",
         "Cue": "Roshan cree que todos duermen. Saca un cuaderno, cuenta las monedas y tacha una línea. Quien esté de guardia puede ver que es una lista de nombres (Percepción CD 13). Si le preguntan, dirá que son clientes que no pagan.",
         "Say": {
           "hello": "Roshan Blackwater. Veinte de oro al día, treinta días por adelantado. No, no hay descuento. Y la pipa no se toca.",
@@ -4701,7 +4712,7 @@
         "LegacyName": "El mapa de Roshan, con todas sus X",
         "Legacy": "La costa entera, con lo que él enterró y lo que enterraron otros: orientación −2 CD en la costa y la jungla costera, y +1 al buscar alijos.",
         "Goal": "La caja de Lucky Jack",
-        "Goal1": "Llegan con él a Jahaka Anchorage y averiguan dónde se hundió La Última Moneda",
+        "Goal1": "Llegan con él a Jahaka Anchorage y averiguan dónde se hundió La Santa Sofía",
         "Goal2": "Sacan la caja de la Bahía de Chult, o se la ganan a Aremag",
         "Goal3": "Roshan la abre delante de todos, cuenta lo que hizo y reparte la plata",
         "Paths": {
@@ -4739,7 +4750,84 @@
           }
         }
       },
-      "CacheCoin": "{gp} po más para el fondo del grupo ({why})."
+      "CacheCoin": "{gp} po más para el fondo del grupo ({why}).",
+      "beatrix": {
+        "Name": "Beatrix Flint",
+        "Title": "tabaxi pistolera, de muy lejos",
+        "Perk": "Creció limpiando las armas de otros: cada 2 días deja limpio el equipo de todos y le quita un nivel de desgaste a quien más tenga. Con esas orejas y esos ojos, vigías de día +2 y caza −2 CD: ella ve la presa y ustedes le dan.",
+        "Flaw": "Es muy despistada. Se queda mirando una polilla y se le olvida que estaba de guardia: vigías de noche −2.",
+        "Deal": "Si no llegan a pagarle, se conforma con comida, compañía y una promesa: si aparece alguien con un cartel con su cara, ustedes no la han visto nunca. No da más explicaciones y cambia de tema.",
+        "Secret": "Viene de la Marca del Oeste, que está en otro plano. Su padre, Silas Flint, perdió su saloon, El Cascabel, jugando contra Ezra Harrow, y firmó la deuda con el nombre de ella: 5000 po. Harrow le puso precio y Beatrix cruzó a Chult por la primera puerta que encontró abierta. La siguen cazarrecompensas y no lo va a contar: si alguien ve el cartel, dirá que no se le parece. Hay otra cosa que le da más vergüenza: no sabe disparar. Todos creen que es pistolera por el revólver, que es de su padre. Ella era la niña de la puerta, donde los clientes dejaban las armas al entrar, y allí aprendió a cuidarlas. Cuando toque disparar pondrá excusas, cada vez peores. Conoce Fort Beluarian, donde le arregla los mosquetes al Puño Llameante, y Camp Vengeance, donde la aprecian porque una vez se fue sin acordarse de cobrar.",
+        "Cue": "Hay un cartel clavado en un árbol, junto al camino: «SE BUSCA VIVA. 5000 po», con la cara de Beatrix. Ella lo arranca, se lo guarda y dice que esa tiene las orejas más chicas. Quien mire alrededor ve huellas de dos personas, de esta misma mañana (Supervivencia CD 14).",
+        "Say": {
+          "hello": "¡Hola! Beatrix Flint. Nueve de oro al día y les dejo las armas como nuevas. ¿Han visto mi sombrero? Ah. Lo tengo puesto.",
+          "clear": "¡Qué día! Se ve todo. Yo estaba mirando un pájaro, pero se ve todo.",
+          "light": "Una agüita. Tapen los cañones, que después la que los seca soy yo.",
+          "heavy": "¡El pelo no! ¡Y la pólvora tampoco! Pero sobre todo el pelo.",
+          "storm": "En mi pueblo, cuando caía una así, el último en entrar al saloon pagaba la ronda. ¡Corran!",
+          "bad": "Se me fueron las orejas para atrás. Casi nunca es por algo bueno. Una vez fue por un queso.",
+          "good": "¿Ven? Yo dije que hoy salía bien. ¿No lo dije? Bueno, lo pensé.",
+          "lost": "No, si el camino me lo sé. Lo que no sé es si es este.",
+          "camp": "Las armas aquí, en fila y sin cargar. He dicho sin cargar. ¿De quién es esta?",
+          "home": "Le ponen una barra, ocho mesas y un piano desafinado, y es igualito a mi casa.",
+          "low": "Uy, qué caras. ¿Les cuento lo del burro que se metió en el saloon? Le sirvieron. Tenía cuenta.",
+          "scar": "Aquí hubo jaleo. Miren ese árbol. No, ese no. El otro.",
+          "clear2": "Con esta luz veo una lagartija a cien pasos. Darle ya es otra cosa.",
+          "light2": "Me encanta cómo suena la lluvia en el sombrero. Me da un sueño… No, no, estoy despierta.",
+          "camp2": "¿Quién ha guardado esto mojado? No me lo digan. Me voy a enfadar y luego se me olvida con quién.",
+          "favor": "Todo encima de la manta. Los cuchillos también. Y el que haya abierto cocos con la espada, que lo diga ahora.",
+          "loyal": "Oigan. Hay gente buscándome. No es por nada que haya hecho yo. Ya está, ya lo dije. ¿Qué hay de cenar?",
+          "goal1": "Harrow. El señor Harrow. Me traía caramelos cuando yo era chica.",
+          "goal2": "¡No corrí! ¿Me vieron? Me temblaba hasta la cola, pero no corrí.",
+          "legacy": "Está firmado. El saloon es nuestro otra vez. Tengan, la caja de la puerta, la de limpiar las armas. Y si algún día pasan por la Marca, que a nadie se le ocurra pagar.",
+          "path": "A ver. Les puedo enseñar lo que hacía yo en la puerta del saloon con las armas de los clientes. O lo que hacían los clientes cuando salían. Lo segundo hace más ruido.",
+          "rank": "¡Eso es! ¡Así se hace! A mí no me sale, pero así se hace."
+        },
+        "FavorName": "Todo encima de la manta",
+        "Favor": "Repasa el equipo de todos, una pieza detrás de otra: quita la suciedad, un nivel de desgaste a cada uno y las averías de las armas de fuego. Hoy y mañana, todos suman +1 al daño con armas.",
+        "FavorLoyal": "Las deja mejor que nuevas: suman también +1 a las tiradas de ataque con armas.",
+        "FlawGone": "De noche se sienta con alguien al lado que la avisa cuando se distrae: se acabó el −2 a los vigías de noche.",
+        "LegacyName": "La caja de la puerta",
+        "Legacy": "Trapos, aceite, cepillos y una nota con el orden, dibujado por si acaso: cada 3 días dejan limpio el equipo de todos y le quitan un nivel de desgaste a quien más tenga.",
+        "Goal": "Las llaves de El Cascabel",
+        "Goal1": "Averiguan en Fort Beluarian quién paga los carteles con su cara",
+        "Goal2": "Se plantan con ella delante de los cazarrecompensas, y esta vez no huye",
+        "Goal3": "Reúnen las 5000 po de la deuda, o consiguen que Harrow la rompa",
+        "Paths": {
+          "door": {
+            "Name": "La niña de la puerta",
+            "Lead": "Cuidar lo que llevan encima, para que no falle cuando haga falta.",
+            "1": {
+              "Name": "Cada cosa en su gancho",
+              "Text": "Todas las noches, antes de cenar, una pasada a todo. Es lo único que no se le olvida nunca."
+            },
+            "2": {
+              "Name": "Filo de barbero",
+              "Text": "Les enseña a afilar como se afilaba en su pueblo: hasta poder afeitarse."
+            },
+            "3": {
+              "Name": "Doble costura",
+              "Text": "Correas, hebillas y remiendos donde de verdad pegan los golpes."
+            }
+          },
+          "duel": {
+            "Name": "Lo que hacían los clientes",
+            "Lead": "Pelear como se peleaba delante de El Cascabel: rápido, y sin avisar dos veces.",
+            "1": {
+              "Name": "Desenfundar",
+              "Text": "Lo practica con ustedes por las mañanas. Ella siempre dice que se dejó ganar."
+            },
+            "2": {
+              "Name": "De espaldas a la pared",
+              "Text": "Dónde sentarse, qué puerta mirar y cuándo tirarse al suelo."
+            },
+            "3": {
+              "Name": "Al mediodía",
+              "Text": "Respirar, esperar y no gastar el golpe. Se lo oyó mil veces a su padre."
+            }
+          }
+        }
+      }
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -5315,7 +5403,7 @@
           },
           "Wants": {
             "Title": "Qué busca en Chult",
-            "Text": "Plata. Eso dice, y es verdad. Quiere la caja de Lucky Jack, que se hundió con La Última Moneda en la Bahía de Chult, y para eso necesita que alguien en Jahaka Anchorage le diga dónde. Le gustan los alijos y el paso lento. No soporta correr, andar en círculos, que le toquen la pipa ni que le pidan prestado."
+            "Text": "Plata. Eso dice, y es verdad. Quiere la caja de Lucky Jack, que se hundió con La Santa Sofía en la Bahía de Chult, y para eso necesita que alguien en Jahaka Anchorage le diga dónde. Le gustan los alijos y el paso lento. No soporta correr, andar en círculos, que le toquen la pipa ni que le pidan prestado."
           },
           "Knows": {
             "Title": "Qué sabe",
@@ -5323,11 +5411,11 @@
           },
           "Hides": {
             "Title": "Qué calla",
-            "Text": "Aremag pidió su peaje y Jack mandó tirar la caja al agua. Roshan, que llevaba las cuentas, tiró una llena de piedras. Por eso Aremag partió el barco y murieron diecinueve. Cada moneda que ahorra es para sus familias. No se lo ha contado a nadie."
+            "Text": "Aremag pidió su peaje y Jack mandó tirar la caja al agua. Roshan, que llevaba las cuentas, tiró una llena de piedras. Por eso Aremag partió La Santa Sofía y murieron diecinueve. Cada moneda que ahorra es para sus familias. No se lo ha contado a nadie, y menos a Jack."
           },
           "Play": {
             "Title": "Para interpretarlo",
-            "Text": "Habla despacio y con la pipa en la boca. Antes de contestar, pregunta quién paga. Si algo sale bien, dice que ya lo había avisado. Si alguien nombra a Aremag, se calla y se pone a limpiar la pipa."
+            "Text": "Habla despacio y con la pipa en la boca. Antes de contestar, pregunta quién paga. Si algo sale bien, dice que ya lo había avisado. Si alguien nombra a Aremag, se calla y se pone a limpiar la pipa. Con Lucky Jack delante se ríe de los viejos tiempos, pero nunca de la última noche."
           }
         },
         "Item": {
@@ -5369,7 +5457,7 @@
           },
           "Pistol": {
             "Name": "La pistola de Lucky Jack",
-            "Text": "Ataque de arma a distancia: +1 a impactar, alcance 30/90 pies, un objetivo. Impacto: 4 (1d10 − 1) de daño perforante. Fue lo único que sacó del agua. Casi nunca la dispara: cada bala cuesta plata, y con un solo ojo no le da a nada."
+            "Text": "Ataque de arma a distancia: +1 a impactar, alcance 30/90 pies, un objetivo. Impacto: 4 (1d10 − 1) de daño perforante. La sacó del agua la noche que se hundió La Santa Sofía. Si Jack la ve y la pide, se la devuelve, y le cobra las balas. Casi nunca la dispara: cada bala cuesta plata, y con un solo ojo no le da a nada."
           },
           "Bullets": {
             "Name": "Balas de pistola",
@@ -5401,11 +5489,125 @@
           },
           "Ledger": {
             "Name": "Cuaderno de cuentas",
-            "Text": "Diecinueve nombres, cada uno con un puerto, una familia y una cantidad. Hay líneas tachadas: lo ya pagado. En la última página pone «Jack», sin puerto y sin cantidad."
+            "Text": "Diecinueve nombres, cada uno con un puerto, una familia y una cantidad. Hay líneas tachadas: lo ya pagado. En la última página pone «Jack». No hay cantidad, solo «decírselo»."
           },
           "Purse": {
             "Name": "Bolsa cosida por dentro del caparazón",
             "Text": "Aquí lleva el dinero de verdad. En el cinturón solo carga unas monedas, para poder decir que no tiene."
+          }
+        }
+      },
+      "beatrix": {
+        "Name": "Beatrix Flint",
+        "Subtype": "tabaxi",
+        "Alignment": "Caótica buena",
+        "Language": "El habla de la Marca del Oeste",
+        "Public": "Una tabaxi de orejas larguísimas, con sombrero ancho, chaqueta de flecos y un revólver al cinto. Habla mucho, pierde cosas y arregla cualquier arma que le pongan delante.",
+        "Ideal": "La gente buena se cuida entre ella, aunque acabe de conocerse.",
+        "Bond": "El saloon de su padre, El Cascabel, y su padre, aunque ahora mismo no quiera ni verlo.",
+        "Flaw": "Cuando algo le da vergüenza, lo tapa con un chiste y una mentira muy mala.",
+        "Bio": {
+          "Look": {
+            "Title": "Aspecto",
+            "Text": "Alta, flaca, color arena con manchas oscuras en la cara. Orejas con pinceles negros en la punta, que se mueven solas. Sombrero ancho, chaqueta de cuero con flecos, un cinturón rojo con hebilla de plata y una placa del saloon colgando. Huele a aceite de arma."
+          },
+          "Manner": {
+            "Title": "Cómo es",
+            "Text": "Alegre, tonta y despistada. Empieza tres cosas y termina la cuarta. Se ríe de sus propios chistes antes de acabarlos. Con un arma sucia delante cambia: se calla, se concentra y no se equivoca nunca. Quiere hacer algo grande en Chult y volver a casa con ello."
+          },
+          "Wants": {
+            "Title": "Qué busca en Chult",
+            "Text": "Dinero, y tesoros que valgan dinero, para recuperar El Cascabel, el saloon de su padre en la Marca del Oeste. Le gustan las historias junto al fuego y la gente que cuida de los suyos. No soporta dormir empapada ni que alguien siga andando hasta caerse. Lo que no perdona es que le traicionen la confianza, y no trabaja con mala gente aunque pague bien."
+          },
+          "Knows": {
+            "Title": "Qué sabe",
+            "Text": "Fort Beluarian: qué soldados del Puño Llameante son de fiar y cuáles venden pólvora por detrás. Camp Vengeance: a quién pedirle ayuda. Los mercaderes de armas de Puerto Nyanzaru. De la selva sabe lo que ve y lo que oye, que es mucho."
+          },
+          "Hides": {
+            "Title": "Qué calla",
+            "Text": "Que su padre firmó con el nombre de ella una deuda de 5000 po con Ezra Harrow, y que la siguen cazarrecompensas para cobrarla. Que se fue de casa sin despedirse. Y que no sabe disparar: el revólver es de su padre, y ella solo aprendió a limpiarlo."
+          },
+          "Play": {
+            "Title": "Para interpretarla",
+            "Text": "Habla rápido y se interrumpe sola. Pierde el sombrero que lleva puesto. Si le piden que dispare, tiene el cañón sucio, o el sol de frente, o es que ese bicho le cae bien. Si alguien nombra a Harrow, deja de hacer bromas."
+          }
+        },
+        "Item": {
+          "Claw": {
+            "Name": "Zarpas de gata",
+            "Text": "Ataque de arma cuerpo a cuerpo: +6 a impactar, alcance 5 pies, un objetivo. Impacto: 6 (1d4 + 4) de daño cortante. También trepa con ellas: velocidad de trepar 20 pies."
+          },
+          "Agility": {
+            "Name": "Agilidad felina",
+            "Text": "Cuando se mueve en su turno en combate, puede doblar su velocidad hasta el final del turno. No puede volver a hacerlo hasta que pase un turno sin moverse."
+          },
+          "Aim": {
+            "Name": "Mala puntería",
+            "Text": "Tiene desventaja en las tiradas de ataque con armas a distancia. Nadie lo sabe: siempre tiene algo a lo que echarle la culpa."
+          },
+          "Care": {
+            "Name": "Mano para las armas",
+            "Text": "Con solo sostener un arma un minuto sabe quién la ha usado mal y cómo. Durante un descanso largo puede dejar como nuevas hasta 6 armas: les quita el óxido, el barro, la humedad y las averías."
+          },
+          "Multi": {
+            "Name": "Ataque múltiple",
+            "Text": "Beatrix hace tres ataques: dos con el revólver o con el cuchillo, y uno con las zarpas."
+          },
+          "Revolver": {
+            "Name": "El revólver de su padre",
+            "Text": "Ataque de arma a distancia: +6 a impactar, alcance 40/120 pies, un objetivo. Impacto: 9 (1d10 + 4) de daño perforante. El arma más limpia de Chult. Tiene grabado «S. F.» en la culata."
+          },
+          "Knife": {
+            "Name": "Cuchillo de monte",
+            "Text": "Ataque de arma cuerpo a cuerpo o a distancia: +6 a impactar, alcance 5 pies o 20/60 pies, un objetivo. Impacto: 6 (1d4 + 4) de daño perforante."
+          },
+          "Lucky": {
+            "Name": "¡Le di! (recarga 5–6)",
+            "Text": "Beatrix dispara, falla, y la bala le da a otra cosa: una cuerda, una rama, un barril. Cada criatura en un radio de 10 pies alrededor de un punto que vea a 60 pies o menos hace una salvación de Destreza CD 14. Si falla, recibe 14 (4d6) de daño contundente; si la supera, la mitad. Ella jura que apuntaba a eso."
+          },
+          "Chatter": {
+            "Name": "Cháchara",
+            "Text": "Acción adicional. Beatrix le habla sin parar a una criatura a 30 pies o menos que la oiga y la entienda. Debe hacer una salvación de Sabiduría CD 13. Si falla, tiene desventaja en su próxima tirada de ataque antes del final de su siguiente turno. Después se le quita el efecto a mano."
+          },
+          "Dodge": {
+            "Name": "Reflejos de gata",
+            "Text": "Reacción. Cuando un atacante que Beatrix ve le acierta, el daño de ese ataque se reduce a la mitad."
+          },
+          "Bullets": {
+            "Name": "Balas de revólver",
+            "Text": "Veinticuatro, hechas por ella. Limpias y todas iguales."
+          },
+          "Kit": {
+            "Name": "Kit de armero",
+            "Text": "Destornilladores, baquetas, cepillos, limas y una piedra de afilar. Cada cosa tiene su sitio. Es lo único que nunca ha perdido."
+          },
+          "Oil": {
+            "Name": "Aceite de arma",
+            "Text": "Tres latas. Lo hace ella, y huele un poco a limón."
+          },
+          "Coat": {
+            "Name": "Chaqueta de flecos",
+            "Text": "Cuero tachonado, con remiendos por dentro. Los flecos hacen que el agua escurra. Eso dice ella."
+          },
+          "Badge": {
+            "Name": "Placa de El Cascabel",
+            "Text": "Una placa de plata con un cascabel grabado. Era la llave del saloon. La cerradura la cambiaron."
+          },
+          "Poster": {
+            "Name": "Carteles doblados",
+            "Text": "Ocho carteles iguales, arrancados de ocho sitios distintos: «SE BUSCA VIVA. Beatrix Flint. 5000 po». Los lleva en el fondo del zurrón, debajo de los calcetines."
+          },
+          "Letter": {
+            "Name": "Carta de Silas Flint",
+            "Text": "Una hoja muy doblada: «Bea, lo arreglo yo. No vuelvas todavía. Papá». No la ha contestado."
+          },
+          "List": {
+            "Name": "Lista para el saloon",
+            "Text": "Ocho mesas, un piano, cristales nuevos. Al final, en otra tinta: «y que papá no juegue»."
+          },
+          "Satchel": {
+            "Name": "Zurrón",
+            "Text": "Lleva sus ahorros, dos calcetines distintos, media galleta y cosas que creía perdidas."
           }
         }
       }

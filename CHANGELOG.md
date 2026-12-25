@@ -1,3 +1,11 @@
+## 1.63.0
+- **Beatrix Flint**, guía de la mesa: `GUIDES.beatrix`, `EXP.Guides.beatrix`, ficha en `data/cast.mjs` (desafío 3). Ilustración firmada por Terrible Animal, puesta por el usuario.
+- Campos nuevos de guía: `tidy` (repaso del equipo cada tantos días; el del legado sigue sin guía) y `hone` (daño con armas, en el efecto del grupo).
+- `scripts/upkeep.mjs`: suciedad, desgaste y armas de fuego sin tirada (`ArmasAmpliadas.tendFirearms`, 2.11.7; con versiones anteriores solo las seca). El favor deja un efecto `honed` hasta el amanecer de pasado mañana.
+- «Cancelar el día» quita también lo que el favor de hoy dejó puesto (el trago de Hew y el repaso de Beatrix).
+- Roshan: su barco es *La Santa Sofía* y su secreto vale con Lucky Jack en el grupo.
+- `data/cast.mjs`: `sheet` y `save` comunes a todas las fichas.
+
 ## 1.62.0
 - **Roshan Blackwater**, undécimo guía, de la mesa: datos en `data/guides.mjs`, textos en `EXP.Guides.roshan`, favor en `guide-favors.mjs` (oro, un alijo por `campCache` y el desvío).
 - **Compendio de personajes** (`packs/personajes`, `scripts/cast-pack.mjs`): fichas de `data/cast.mjs` con los textos de `EXP.Cast`, en el idioma del DJ. Entran en el mundo al contratar al guía (gancho `guideHired`) o con «Traer su ficha». `ExpedicionChult.bringGuide(clave)` y `syncCastPack()`. Fila propia en el diagnóstico.

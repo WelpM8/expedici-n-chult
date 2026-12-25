@@ -17,6 +17,7 @@ import { clearTrails } from "./route.mjs";
 import { clearStats } from "./summary.mjs";
 import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
 import { tidyFlawEffects } from "./temper.mjs";
+import { clearGrog, clearHoned } from "./guide-favors.mjs";
 
 /** Partes del historial que se pueden borrar. */
 export const CLEAR_PARTS = Object.freeze(["log", "diary", "cards", "trail", "day", "reserve", "marks", "diseases", "journey"]);
@@ -135,7 +136,8 @@ export async function cancelDay() {
   // Lo que no es de hoy se conserva: los hexágonos conocidos y el historial del clima.
   fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log; fresh.visitedHexes = s.visitedHexes ?? []; fresh.ground = s.startGround ?? null; fresh.weatherHistory = s.weatherHistory ?? [];
   await replaceState(fresh);
-  // El favor que el guía hizo hoy tampoco ha pasado.
+  // El favor que el guía hizo hoy tampoco ha pasado, ni lo que dejó puesto.
+  await clearGrog(); await clearHoned();
   const g = getJourney().guide?.id;
   if (g && getJourney().bonds?.[g]?.favorDay === getDay()) await updateJourney({ bonds: { [g]: { favorDay: null } } });
   await log("tools", loc("Tools.Cancelled"));

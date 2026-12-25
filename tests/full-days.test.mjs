@@ -72,7 +72,7 @@ const fakeHG = { active: true, api: { remindWounds: async (l) => { asked.push([g
 game.modules = { ...oldModules, get: (id) => (id === "heridas-graves" ? fakeHG : oldModules.get(id)) };
 const oldRest = members.map(a => a.longRest); setting("longRest", "always");
 for (const [i, a] of members.entries()) a.longRest = async (...x) => { resting.add(dawnRest()); return oldRest[i]?.(...x); };
-const DAYS = 110, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0, dried: 0, giants: 0 };
+const DAYS = 120, seasons = ["dry", "rains", "storms", "off"], seen = { moved: 0, scars: 0, home: 0, morale: new Set(), upgrades: 0, dried: 0, giants: 0 };
 const clean = (html, where) => assert.doesNotMatch(html, /undefined|NaN|\[object|EXP\.[A-Z]/, `día ${getDay()}, ${where}`);
 for (let d = 0; d < DAYS; d++) {
   const day = getDay();

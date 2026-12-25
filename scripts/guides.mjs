@@ -303,7 +303,7 @@ export function guideParts(kind, { zone } = {}, g = currentGuide()) {
 export const guideNumberParts = (field, g = currentGuide()) => sources(g).map(({ def, label }) => ({ label, value: Number(def[field]) || 0 })).filter(p => p.value);
 export const guideNumber = (field, g = currentGuide()) => guideNumberParts(field, g).reduce((n, p) => n + p.value, 0);
 
-/** Lo que se repite cada tantos días (`stride`, `restEvery`, `cheer`): el plazo más corto, o 0. */
+/** Lo que se repite cada tantos días (`stride`, `restEvery`, `cheer`, `tidy`): el plazo más corto, o 0. */
 export function guideEvery(field, g = currentGuide()) {
   const every = sources(g).map(({ def }) => Number(def[field]) || 0).filter(n => n > 0);
   return every.length ? Math.min(...every) : 0;
@@ -316,9 +316,10 @@ const zonesText = (zones) => (!zones ? "" : ` ${loc(zones === COAST ? "Guides.Nu
 /** Esos campos dichos en claro, uno por uno: «vigías de noche +3», «caza: CD −2»… */
 export function numbersOf(def) {
   const N = (k, data) => loc(`Guides.Num.${k}`, data), out = (def.dc ?? []).flatMap(p => p.kinds.map(k => N("dc", { what: loc(`DC.Kind.${k}`), n: signed(p.value) }) + zonesText(p.zones)));
-  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "coin", "init", "speed"]) if (def[f]) out.push(N(f, { n: signed(def[f]) }));
+  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "coin", "hone", "init", "speed"]) if (def[f]) out.push(N(f, { n: signed(def[f]) }));
   for (const f of ["day", "night", "undead", "greaterNight"]) if (def[f]) out.push(N(f + (def[f] > 0 ? "Up" : "Down"), { n: signed(def[f]) }));
   for (const f of ["keepFood", "nurse", "noMosquitoes", "stride", "restEvery", "dawnHP", "cheer"]) if (def[f]) out.push(N(f, { n: def[f] }));
+  if (def.tidy) out.push(N(def.tidy === 1 ? "tidyOne" : "tidy", { n: def.tidy }));
   if (def.favorRest) out.push(N(def.favorRest === -1 ? "favorRestOne" : "favorRest", { n: -def.favorRest }));
   if (def.trail) out.push(N(def.trail > 0 ? "trailUp" : "trailDown", { n: Math.abs(def.trail) }));
   for (const t of def.adv ?? []) out.push(N(`Adv.${t.replace(":", "-")}`));
