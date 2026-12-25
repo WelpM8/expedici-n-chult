@@ -235,7 +235,9 @@ export function weatherMods(w = {}, rules = {}) {
   if (rules?.extras?.weatherEffects === false || !w) return out;
   const ev = w.event ?? null;
   const add = (list, key, value) => out[list].push({ key, value });
-  if (HAZE_EVENTS.includes(ev)) {
+  // La tormenta de ceniza trae su propia calima, más dura: sus cifras van abajo y no se suman a estas.
+  if (ev === "ashSquall") out.haze = true;
+  else if (HAZE_EVENTS.includes(ev)) {
     out.haze = true;
     add("nav", "haze", 2);
     // En un incendio, los animales huyen: no se suma la penalización de calima a caza para no anular `flee`.

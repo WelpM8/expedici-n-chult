@@ -47,7 +47,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Reserva y necesidades:")} controla raciones, agua, pienso, repelentes, inmunidades de raza/dote/objeto y salvaciones con aplicación única de cansancio al fallar.`,
       `${B("La expedición entera:")} temporada, guía, moral de cada personaje, campamentos con nombre, marcas del clima en el mapa y crónica, en la pestaña ${B("Expedición")} del panel.`,
       `${B("Enfermedades y clima vivo:")} treinta y dos enfermedades por fases con su remedio, y sucesos del clima que cambian el viaje, el campamento y los encuentros.`,
-      `${B("Compendios propios:")} incluye este manual actualizado, el journal oficial de reglas y el compendio ${B("Objetos y pociones")} listo para arrastrar a fichas o tiendas.`
+      `${B("Compendios propios:")} este manual, el journal de reglas, ${B("Objetos y pociones")}, listo para arrastrar a fichas o tiendas, y ${B("Personajes")}, con las fichas de Roshan, Beatrix, Lyricus y Trece (solo lo ve el DJ).`
     ])
     + CALLOUT("tip", "fa-solid fa-circle-question", "Cómo orientarte siempre", UL([
       `La ${B("línea de guía")} bajo la cabecera del panel indica qué toca ahora y qué hace el botón principal.`,
@@ -158,7 +158,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Ceniza volcánica"), "Despejado o llovizna en montaña, yermo o ruinas", "Calima (orientación y caza +2, vigías −5 de día); a ritmo rápido, CON CD 11 o cansancio; la lluvia recogida es agua sin hervir."],
       [B("Bruma de vapor"), "Llovizna con calor", "Calima."],
       [B("Incendio en la selva"), "Despejado con racha de sequía, en selva o pradera", "Calima y humo a ritmo rápido; los animales que huyen compensan la caza."],
-      [B("Bochorno"), "Calor", "Salvación de calor y +1 galón de agua por persona."],
+      [B("Bochorno opresivo"), "Calor", "Salvación de calor y +1 galón de agua por persona."],
       [B("Espejismo"), "Despejado y calor en costa, pradera, yermo o montaña", "+2 a orientación y a encontrar agua."],
       [B("Noche despejada"), "Despejado", "Vigías nocturnos +5; mañana, orientación −2."],
       [B("Arcoíris"), "Llovizna", "Botón del DJ: Inspiración a todo el grupo."],
@@ -190,7 +190,36 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Mediodía negro"), "Lluvia intensa o tormenta en selva", "Orientación +2, caza −2, vigías de día −5. Botón: la oscuridad aprieta (Sabiduría CD 13 de uno al azar o desventaja en Percepción y Perspicacia hasta el descanso largo)."],
       [B("Suelo que hierve"), "Montaña, yermo o ruinas", "Encontrar agua +3. Botón: un chorro de vapor (Destreza CD 13, 2d6 de fuego, mitad si la supera). Mañana puede temblar la tierra."],
       [B("Resplandor del volcán"), "Despejado en montaña, colinas, yermo o pradera", "Orientación −2, vigías de noche +3. Mañana puede caer ceniza."],
-      [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay fiebres. Pesca −2."]
+      [B("Nube de libélulas"), "Despejado o llovizna en río, lago o pantano", "Sin mosquitos: esa noche no hay fiebres. Pesca −2."],
+      [B("Floración de la selva"), "Despejado o llovizna en selva", "Forrajeo −2, hierbas −2. Botón: fruta caída (Supervivencia CD 11: 1d4 días de raciones)."],
+      [B("Brisa costera"), "Despejado o llovizna en costa, océano o pradera", "−1 galón de agua, vigías de día +2; en canoa, +1 hex."],
+      [B("Galerna"), "Lluvia intensa o tormenta en costa u océano", "Orientación +2, pesca +3, vigías de día −5. En canoa, botón: aguantar el golpe de mar (Atletismo CD 14 o −2d6 lb de comida)."],
+      [B("Noche bioluminiscente"), "Despejado o llovizna en selva profunda, pantano o río", "Vigías de noche +3, explorar −2."],
+      [B("Relámpagos secos"), "Despejado o llovizna con calor en yermo, pradera o montaña", "Vigías de noche +2, explorar +2. Mañana puede arder la selva."],
+      [B("Lluvia sulfurosa"), "Lluvia en montaña o yermo", "Forrajeo +2; la lluvia recogida es agua sin hervir; putrefacción de sangre en la cena a quien vaya a pie; desgaste de equipo."],
+      [B("Brisa fresca del dosel"), "Despejado o llovizna muy calurosa en selva, colinas o costa", "−1 galón de agua, vigías de día +2."],
+      [B("Bruma cáustica"), "Llovizna en montaña, yermo o ruinas", "Orientación +2, vigías de día −5; la lluvia recogida es agua sin hervir; ceguera de la jungla a todos en la cena; desgaste de equipo."],
+      [B("Rocío abundante"), "Despejado sin calor en selva, pradera o pantano", "Encontrar agua −2, forrajeo −1. Botón: recogerlo con telas (Supervivencia CD 10: 2d6 galones)."],
+      [B("Ola de calor asesina"), "Calor abrasador, despejado o llovizna", "Salvación de calor, +2 galones de agua por persona, forrajeo +2, explorar +2. Mañana pueden secarse los pozos."],
+      [B("Niebla espesa de la jungla"), "Niebla en selva, pantano, río o ruinas", "Orientación +4, caza +3, vigías de día −5; fiebre de la risa a todos en la cena. Botón: mantener el rumbo (CD 14 o −1 hex)."],
+      [B("Chubasco eléctrico tropical"), "Tormenta en selva, montaña, colinas, costa u océano", "Barro. Orientación +2, vigías de día −5. Botón: cae un rayo (Destreza CD 14, 2d8 de relámpago, mitad si la supera)."],
+      [B("Lluvia de ceniza caliente"), "Despejado o llovizna con calor en montaña, yermo o ruinas", "Calima, y humo a ritmo rápido; la lluvia recogida es agua sin hervir; desgaste de equipo."],
+      [B("Viento hirviente"), "Calor y racha de sequía", "+1 galón de agua, forrajeo +2, encontrar agua +2. Botón: asegurar el campamento (CD 13 o −1d4 galones). Mañana puede arder la selva."],
+      [B("Nube de hematófagos"), "Lluvia en selva profunda o pantano", "Fiebre de mosquito al amanecer en cualquier sitio; sanguijuelas, dengue o fiebre amarilla en la cena; vigías de día −2."],
+      [B("Diluvio de fango"), "Tormenta con racha de inundación", "Barro. Orientación +3, pesca +3; en canoa, +1 hex. Desgaste de equipo. Mañana puede haber un corrimiento."],
+      [B("Vaho de esporas febriles"), "Lluvia en selva profunda, ruinas o pantano", "Podredumbre fúngica o verde en la cena, hierbas −2, vigías de noche −3. Botón: pesadillas (Sabiduría CD 13 o desventaja en Percepción)."],
+      [B("Socavón en la senda"), "Lluvia intensa o tormenta en selva, colinas, ruinas o montaña", "Barro. Explorar +2; sarna de la jungla en la cena a quien vaya a pie; desgaste de equipo. Botón: el suelo cede (Destreza CD 13 o 2d6 contundente)."],
+      [B("Calma asfixiante"), "Despejado y calor en selva, pantano o lago", "+1 galón de agua, vigías de día −2. Mañana estalla una tormenta tropical."],
+      [B("Tormenta de langostas"), "Calor sin tormenta en selva, pradera, pantano o colinas", "Orientación +2, forrajeo +4, caza +3, vigías de día −5, +1 galón de agua; viruela de mosca en la cena. Botón: proteger la comida (CD 13; si falla, −4d8 + 10 lb; si la supera, la mitad)."],
+      [B("Calor abrasador (pozos secos)"), "Calor abrasador, despejado o con racha de sequía", "+3 galones de agua, encontrar agua +4, forrajeo +3, orientación +2. Botón: resguardar el agua (CD 14; si falla, −4d8 + 10 galones; si la supera, la mitad)."],
+      [B("Calima de vapor sofocante"), "Calor con niebla o llovizna en selva, pantano, río o lago", "Orientación +3, vigías de día −5, +2 galones de agua; descamación roja a todos en la cena."],
+      [B("Plaga fúngica en frutos"), "Lluvia o tormenta en selva, pantano, pradera o colinas", "Forrajeo +4, caza +2; podredumbre fúngica o dolor de huesos en la cena."],
+      [B("Tormenta magnética de cielo negro"), "Tormenta en selva, montaña, ruinas, costa u océano", "Barro. Orientación +5, vigías −5 de día y de noche. Desgaste de equipo."],
+      [B("Aguacero de sanguijuelas"), "Lluvia intensa o tormenta en pantano, río, lago o selva profunda", "Barro. Encontrar agua +2, forrajeo +2; fiebre de mosquito en cualquier sitio; sanguijuelas o dengue en la cena; desgaste de equipo."],
+      [B("Marea / crecida de pantano"), "Lluvia intensa o tormenta en pantano, costa, río o lago", "A pie, barro; en canoa, +1 hex. Orientación +2, encontrar agua +2; sanguijuelas, locura del pantano o, a pie, oncocercosis en la cena; desgaste de equipo."],
+      [B("Noche bochornosa sin brisa"), "Calor, despejado o llovizna", "+2 galones de agua, vigías de noche −3; fiebre de mosquito en cualquier sitio; fiebre del veneno a todos en la cena."],
+      [B("Moho negro y termitas"), "Lluvia o tormenta en selva, pantano o ruinas", "Forrajeo +2, hierbas −2; podredumbre fúngica o verde en la cena; desgaste de equipo."],
+      [B("Tormenta de ceniza volcánica"), "Lluvia intensa o tormenta en montaña, yermo, ruinas o selva profunda", "Orientación +4, caza +3, vigías de día −5, +1 galón de agua, humo a ritmo rápido; la lluvia recogida es agua sin hervir; pulmón de ceniza a todos en la cena; desgaste de equipo."]
     ])
     + H2("fa-solid fa-droplet", "Lo que le hace al equipo")
     + P(`Los sucesos sucios traen un botón del DJ en su tarjeta. Primero se ensucia el equipo de cada personaje; si vuelve a pasar sin haberlo limpiado, un objeto se ${B("desgasta")}. Los más duros desgastan directamente.`)
@@ -210,7 +239,7 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + H2("fa-solid fa-clock-rotate-left", "Ayer, rachas y cambio de tiempo")
     + UL([
-      `${B("Tras la tormenta:")} si ayer hubo tormenta o monzón, huellas frescas (−2 a cazar). ${B("Rumbo por las estrellas:")} tras una noche despejada, −2 a orientar.`,
+      `${B("Tras la tormenta:")} si ayer hubo tormenta o monzón, huellas frescas (−2 a cazar). Si llovió fuerte, además, ríos turbios (+2 a pescar). ${B("Rumbo por las estrellas:")} tras una noche despejada, −2 a orientar.`,
       `${B("Inundación")} (3 días de lluvia intensa o tormenta, contando hoy): −2 a encontrar agua y +2 a pescar. ${B("Sequía")} (3 días secos: despejados, o de llovizna con calor): +2 a encontrar agua y +1 galón por persona. Tras un día seco, el calor aprieta: la temperatura se tira con ventaja. En una racha, los sucesos propios de ella (incendio, viento hirviente, diluvio, selva anegada) pesan el triple.`,
       `${B("Cambio de tiempo:")} el de la tarde llega al acampar (el campamento usa ya el tiempo nuevo para fuego, refugio, recolectores y caza); el de la noche, al resolver el campamento. Con una ${B("turbonada")}, quien no tenga el refugio logrado ni ${B("Pequeña choza de Leomund")} hace la prueba de tormenta.`
     ])
@@ -241,7 +270,7 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Qué", "Cuánto"], [
       ["Acertar más actividades de las que falla, o al revés", "1 al día, entre −2 y +2. Superar una salvación no suma; fallarla resta."],
       ["Un 20 natural o una pifia en una actividad o una salvación", "+2 o −2 (una de cada al día)"],
-      ["Llegar a un sitio, dormir en un campamento propio, un buen suceso del clima, una cena especial, el guía", "+1 cada cosa"],
+      ["Llegar a un sitio, dormir en un campamento propio, un buen suceso del clima, una cena especial, el guía cuando anima al grupo, la historia de Faroul y Gondolo", "+1 cada cosa"],
       ["Sed, hambre, dormir calados, andar perdidos, un suceso terrible, una noche sin descanso, 3 o más de cansancio", "−1 cada cosa"],
       ["Lo que lo anima o lo que no soporta", "+1 o −1, una vez al día"],
       ["Su apoyo cae a 0 PG", "−2"],
@@ -405,7 +434,7 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + H3("El mercado negro y el tarot de Trece")
     + P(`${B("El mercado negro")} rebaja las tiendas y los encargos de Armería y Botica (2.11.8 o posterior): un 10 % con el primer rango y un 20 % con el tercero, y otro 10 % en las tiendas de mercado negro. El frasco de cada alijo es una droga, un veneno o un licor raro, y el DJ decide a quién dárselo. Sin ese módulo, Trece lo vende y el fondo gana 25 po.`)
-    + P(`${B("El tarot:")} cada amanecer sale una carta en el chat, y lo que hace vale hasta el alba siguiente. También se ve en la ficha del guía. Con números salen los cuatro palos: bastos (orientación −1 CD, o −2 del seis en adelante), copas (tantos puntos de golpe temporales como diga la carta), espadas (+1 a la iniciativa, o +2 del seis en adelante) y oros (3 po por punto). Una figura vale por la mejor de su palo (12 puntos temporales, 36 po) y añade lo suyo: la sota, +2 al buscar alijos; el caballo, 1 hexágono más; la reina, un nivel de cansancio menos a quien más tenga; el rey, vigías +2. Con el tercer rango, la mitad de los días sale un arcano mayor:`)
+    + P(`${B("El tarot:")} cada amanecer sale una carta en el chat, y lo que hace vale hasta el alba siguiente, aunque ese día lo despidan. También se ve en la ficha del guía. Con números salen los cuatro palos: bastos (orientación −1 CD, o −2 del seis en adelante), copas (tantos puntos de golpe temporales como diga la carta), espadas (+1 a la iniciativa, o +2 del seis en adelante) y oros (3 po por punto). Una figura vale por la mejor de su palo (12 puntos temporales, 36 po) y añade lo suyo: la sota, +2 al buscar alijos; el caballo, 1 hexágono más; la reina, un nivel de cansancio menos a quien más tenga; el rey, vigías +2. Con el tercer rango, la mitad de los días sale un arcano mayor:`)
     + T(["Arcano", "Qué hace ese día"], [
       [B("0. El Loco"), "Orientación: CD +2; 1 hexágono más hoy."],
       [B("I. El Mago"), "Orientación: CD −1; forrajeo: CD −1; encontrar agua: CD −1; caza: CD −1; explorar: CD −1."],
@@ -444,7 +473,7 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`Con la moral de cada uno (página ${B("Moral de cada uno")}), el ánimo es la media de todos y solo cuenta para la orientación y los vigías. Si la apagas en las reglas, funciona así:`)
     + UL([
       `De −3 a 3. Al amanecer va, paso a paso, hacia lo que sumó el día: para seguir arriba hacen falta días buenos.`,
-      `${B("Suma:")} comida fresca, golosinas, un plato especial para al menos medio grupo, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar.`,
+      `${B("Suma:")} comida fresca, golosinas, un plato especial para al menos medio grupo, historias junto al fuego, un buen suceso, un alijo, llegar al destino, dormir en un campamento propio, el altar, las noches en que el guía anima al grupo.`,
       `${B("Resta:")} sed, hambre, andar perdidos, un suceso terrible, dormir calados, alguien con 3 niveles de cansancio o más, una noche sin descanso. Una muerte resta 3.`,
       `${B("Efecto:")} con 2, +1d4 a la orientación y a las actividades; con 3, +1d6. Con −2, −1d4; con −3, −1d6 y vigías de noche −2.`,
       `Actividad nueva: ${B("Contar historias")} (Interpretación CD 12).`
@@ -478,6 +507,7 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `${B("Mini resumen de marcha:")} si se hicieron tiradas durante el viaje, la cabecera muestra al instante la comida, agua, agua sin hervir y alijos ya conseguidos.`,
       `${B("Actividades:")} cada uno elige una. Solo salen las que puede hacer; están todas en la tabla de abajo.`,
+      `${B("La velada:")} el grupo elige una cada noche (historias, música, cena, dados, plan de mañana o recordar a los caídos) y sube la moral. Se cuenta en ${B("Moral de cada uno")}, igual que ${btn("Apretar los dientes")}, para repetir una tirada fallada.`,
       `${B("Cansancio y etiquetas:")} cada fila muestra la CD, el motivo de desventaja y chips con bonos activos (como ${B("Poción reconstituyente")}, que quita el cansancio diurno).`,
       `${B("Turnos de guardia:")} 3 turnos nocturnos. Si hay encuentro nocturno, un 1d3 secreto decide qué turno estaba vigilando.`,
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
@@ -517,7 +547,7 @@ export const MANUAL_PAGES = Object.freeze([
     ])
     + H2("fa-solid fa-plus", "Retocar tiradas antes de resolver")
     + UL([
-      `${B("Actividades (campamento y marcha):")} la tarjeta de cada actividad tiene ${btn("Añadir")} para quien lleva al personaje y el DJ: un dado o un número (Guía, inspiración bárdica, una dote…). Si un fallo pasa a éxito, se tira entonces lo conseguido; un añadido no puede convertir un éxito en fallo. Vale hasta ${btn("Resolver campamento")}. Para repetir con inspiración, Inspiración Heroica pregunta al momento al tirar.`,
+      `${B("Actividades (campamento y marcha):")} la tarjeta de cada actividad tiene ${btn("Añadir")} para quien lleva al personaje y el DJ: un dado o un número (Guía, inspiración bárdica, una dote…). Cerrar el cuadro de una tirada no cuenta como fallo: se puede volver a tirar. Si un fallo pasa a éxito, se tira entonces lo conseguido; un añadido no puede convertir un éxito en fallo. Vale hasta ${btn("Resolver campamento")}. Para repetir con inspiración, Inspiración Heroica pregunta al momento al tirar.`,
       `${B("Refugio y fuego:")} se tiran con Supervivencia de quien monta el campamento (los yesqueros se gastan ya) y quedan ${B("por resolver")}. Su tarjeta tiene ${btn("Añadir (refugio)")}, ${btn("Añadir (fuego)")} y, para el DJ, ${btn("Resolver")}: refugio logrado da −3 a la CD del fuego; fallo por 5 o más, +2 de cansancio al grupo; fallo por 1–4, salvación de escalofrío de quien lo montó en la tarjeta de salvaciones (si la falla, +1 a todo el grupo). Si no se resuelve, se resuelve solo al resolver el campamento.`
     ])
     + CALLOUT("tip", "fa-solid fa-table-list", "Ayuda integrada para jugadores", P(`Al pie de Marcha y Campamento hay un desplegable ${B("¿Qué hace cada actividad?")} con la habilidad, CD actual y recompensa de cada tarea.`))
@@ -841,9 +871,9 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-puzzle-piece", "Compatibilidad", "Integración nativa con los módulos recomendados.")
     + T(["Módulo", "Cómo encaja"], [
       [B("Tomb of Annihilation"), "Obligatorio: aporta el mapa de Chult, zonas, hexágonos, token del grupo y contador de días."],
-      [B("Heridas Graves"), "Aporta objetos médicos en alijos, hierbas medicinales (1 hierba = 1 po al reponer kits en su clínica), recuento de heridas por personaje con acceso directo en Necesidades y sincronización automática del modo Picadora de carne."],
+      [B("Heridas Graves"), "Al montar el campamento avisa de quién tiene heridas por tratar (3.22 o posterior), en una sola tarjeta. Aporta objetos médicos en alijos, hierbas medicinales (1 hierba = 1 po al reponer kits en su clínica), recuento de heridas por personaje con acceso directo en Necesidades y sincronización automática del modo Picadora de carne."],
       [B("Inspiración Heroica"), "Permite gastar inspiración o suerte al tirar las actividades y las salvaciones, y un 20 natural en el campamento da 1 de inspiración."],
-      [B("Armería y Botica Ampliadas"), "Su Herbolario es el que se abre desde aquí. Lo que se forrajea y las hierbas de los alijos llegan allí sin identificar, y se identifican desde su HUD o en un descanso. Añade hallazgos a los alijos, y la lluvia moja su pólvora."],
+      [B("Armería y Botica Ampliadas"), "Su Herbolario es el que se abre desde aquí. Lo que se forrajea y las hierbas de los alijos llegan allí sin identificar, y se identifican desde su HUD o en un descanso. Añade hallazgos a los alijos, y la lluvia moja su pólvora. Beatrix deja a punto sus armas de fuego y Trece consigue rebaja en sus tiendas. Quien lleve una armadura Transpirable no hace la salvación por ir acorazado con calor."],
       [B("Rest Recovery"), "Aviso para pausar su consumo de agua y comida mientras dure la expedición."],
       [B("Midi-QOL, DAE y AC5E"), "Las ventajas y desventajas usan los campos de dnd5e 6, que los tres entienden. Las que dependen de una condición (luz tenue, contra veneno…) necesitan AC5E."],
       [B("Calendaria y el calendario de dnd5e"), "Amanecer mueve el reloj, la temporada sale de la fecha y el clima del día se puede enviar a Calendaria."],
@@ -877,7 +907,10 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`Todas las CD por zona, el clima, el agua, la comida, los encuentros y las salvaciones, además de un interruptor por cada añadido. Se guarda solo lo que cambias, y se puede ${btn("Exportar")} e ${btn("Importar")}.`)
     + UL([
       `${B("Marcha:")} ayuda en tareas de día y su dado, si ayudar cansa, Potenciar característica, conjuros de viaje, pociones y CD estimada en el panel.`,
-      `${B("La expedición entera:")} temporadas, marcas en el mapa, encuentros del clima, ánimo, campamentos con nombre, y lealtad, favores y legados de los guías.`,
+      `${B("Campamento:")} secar comida, cuidar enfermos, destilar pociones, Bayas del bien, inspiración con un 20 natural y si la comida fresca se estropea.`,
+      `${B("Clima:")} sus efectos tácticos, la niebla, la temperatura, la salvación de calor y la tirada para hervir bajo la lluvia.`,
+      `${B("La expedición entera:")} temporadas, marcas en el mapa, encuentros del clima, campamentos con nombre, y lealtad, favores y legados de los guías.`,
+      `${B("Moral:")} la de cada personaje o, si la apagas, el ánimo del grupo; y falencias suaves, solo para interpretar.`,
       `${B("Ir sin guía:")} un interruptor y cuatro cifras: orientación, agua, forrajeo y encuentros de día.`,
       `${B("Enfermedades:")} una por una, con su CD.`,
       `${B("Hierbas:")} si salen al forrajear y en los alijos.`
@@ -957,17 +990,20 @@ export const MANUAL_PAGES = Object.freeze([
       "ExpedicionChult.journey();              // guía, ánimo, campamentos y marcas",
       "ExpedicionChult.showGuideCard(\"roshan\"); // su tarjeta, en la pantalla de todos (openGuideCard: solo en la tuya)",
       "await ExpedicionChult.drawCard();       // la carta de hoy de Trece, si toca y no ha salido",
+      "await ExpedicionChult.bringGuide(\"trece\"); // trae su ficha a Actores",
+      "ExpedicionChult.guideBargain(\"smith\"); // rebaja del guía en esa tienda: { pct, label }",
+      "ExpedicionChult.openTemper(actor.id);   // su moral; openTemperQuiz(actor.id) abre su test",
       "ExpedicionChult.season();               // temporada de hoy",
       "await ExpedicionChult.applyCombatWeather();  // clima de hoy en la escena; clearCombatWeather() lo quita",
       "await ExpedicionChult.runTestDay();     // simula un día sin tocar la partida",
-      "ExpedicionChult.diseaseKeys();          // lista de las 20 enfermedades",
+      "ExpedicionChult.diseaseKeys();          // lista de las 32 enfermedades",
       "await ExpedicionChult.applyDisease(actor, 'malaria', { stage: 1, incubate: true });",
       "await ExpedicionChult.cureDisease(actor, 'malaria');",
       "Hooks.on(\"expedicion-chult.newDay\", (day) => {});"
     ].join("\n"))
     + CALLOUT("tip", "fa-solid fa-plug", "Hooks disponibles", UL([
       "<code>expedicion-chult.state</code>: al cambiar el estado del día.",
-      "<code>expedicion-chult.encounter</code>, <code>.openMarch</code>, <code>.openCamp</code>, <code>.campResolved</code>, <code>.newDay</code>, <code>.dayChanged</code>, <code>.longRest</code>, <code>.arrived</code>, <code>.cacheOpened</code>, <code>.campCache</code>, <code>.disease</code>, <code>.saveResolved</code>.",
+      "<code>expedicion-chult.encounter</code>, <code>.openMarch</code>, <code>.openCamp</code>, <code>.campResolved</code>, <code>.newDay</code>, <code>.dayChanged</code>, <code>.longRest</code>, <code>.arrived</code>, <code>.cacheOpened</code>, <code>.campCache</code>, <code>.disease</code>, <code>.saveResolved</code>, <code>.guideHired</code>, <code>.guidePath</code>, <code>.temper</code>.",
       "<code>expedicion-chult.journeyChanged</code>: cambia el guía, el ánimo, un campamento o una marca. <code>.places</code>: un lugar descubierto. <code>.deed</code>: un momento para la crónica. <code>.cardAction</code>: un botón de una tarjeta."
     ]))
   )]

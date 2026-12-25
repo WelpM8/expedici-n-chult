@@ -1,3 +1,8 @@
+## 1.66.5
+- `weatherMods`: `ashSquall` ya no suma la calima genérica (`HAZE_EVENTS`) a sus propias cifras. Baja su dureza a la que anuncian la tarjeta y el manual.
+- Textos de `Weather.Effect`: desgaste en `sulfurRain`, `acidMist`, `sinkholeRain` y `hailstorm`; hierbas en `blackMold`; barro en `sinkholeRain`.
+- Manual: 29 sucesos nuevos en la tabla del clima, reglas añadidas completas, API y avisos nuevos. `manual-facts` compara cada suceso con `weatherMods`, en el manual y en la tarjeta (es y en).
+
 ## 1.66.4
 - Motivo de ánimo `story` (favor de Faroul, resultado 3): cuenta en `DAY_UP` y como historia para a quien le gustan. Antes apuntaba `tales`, que la moral individual no suma.
 - `syncAura` también sin guía, por la carta del día de Trece.

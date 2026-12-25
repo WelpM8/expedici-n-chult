@@ -36,6 +36,28 @@ has("journey", `${GUIDE_KEYS.length} guías`);
 for (const p of Object.values(EXPEDITION_POTIONS).filter(p => p.tier === 2)) has("potions", es.Potion[p.key].Name);
 assert.ok(es.Diag.weatherEvents.label.includes(`(${WEATHER_EVENTS.length})`), "diagnóstico: cuántos sucesos");
 
+// Cada suceso del clima: su renglón en el manual y su texto en la tarjeta dicen todo lo que hace, con las cifras que aplica.
+{
+  const { EVENTS, GEAR_WEAR_EVENTS, HAZE_EVENTS, SLOG_EVENTS, weatherMods } = await load("data/weather-events.mjs"), en = JSON.parse(fs.readFileSync(path.join(ROOT, "lang/en.json"), "utf8")).EXP;
+  const rows = Object.fromEntries([...page.weather.html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(m => [...m[1].matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map(c => c[1].replace(/<[^>]+>/g, "").trim())).filter(c => c.length === 3).map(c => [c[0], c[2]]));
+  const ES = { nav: /orienta|navega/i, hunt: /caza/i, forage: /forraje/i, water: /agua/i, fish: /pesca/i, explore: /explor/i, watchDay: /vig[ií]a/i, watchNight: /vig[ií]a/i, extraWater: /gal/i, canoeHex: /canoa/i, herb: /hierba/i, wear: /desgast/i, slog: /barro/i };
+  const EN = { nav: /navig|\bnav\b/i, hunt: /hunt/i, forage: /forag/i, water: /water/i, fish: /fish/i, explore: /explor/i, watchDay: /watch|lookout/i, watchNight: /watch|lookout/i, extraWater: /gal/i, canoeHex: /canoe/i, herb: /herb/i, wear: /wear|worn/i, slog: /mud/i };
+  const num = (t, n) => new RegExp(`(?<!\\d)${Math.abs(n)}(?!\\d)`).test(t);
+  for (const k of Object.keys(EVENTS)) {
+    const m = weatherMods({ event: k, sky: "light", temp: "humid", zone: "jungle" }, DEFAULT_RULES), row = rows[es.Weather.Event[k]];
+    assert.ok(row, `manual, clima: falta «${es.Weather.Event[k]}»`);
+    const got = { ...Object.fromEntries(["nav", "hunt", "forage", "water", "fish", "explore"].map(f => [f, m[f].reduce((n, p) => n + p.value, 0)])), ...Object.fromEntries(["watchDay", "watchNight", "extraWater", "canoeHex", "herb"].map(f => [f, m[f]])) };
+    for (const [f, n] of Object.entries(got).filter(([, n]) => n)) {
+      // «Calima» resume orientación y caza +2 y vigías −5 de día; está explicada en la ceniza volcánica.
+      if (!(/calima/i.test(row) && HAZE_EVENTS.includes(k) && ["nav", "hunt", "watchDay"].includes(f))) assert.ok(ES[f].test(row) && num(row, n), `manual, ${k}: ${f} ${n}: ${row}`);
+      for (const [text, RE] of [[es.Weather.Effect[k], ES], [en.Weather.Effect[k], EN]]) assert.ok(RE[f].test(text) && num(text, n), `tarjeta, ${k}: ${f} ${n}: ${text}`);
+    }
+    if (GEAR_WEAR_EVENTS.includes(k)) for (const [text, RE] of [[es.Weather.Effect[k], ES], [en.Weather.Effect[k], EN]]) assert.ok(RE.wear.test(text), `tarjeta, ${k}: desgaste`);
+    if (SLOG_EVENTS.includes(k)) assert.ok(ES.slog.test(row), `manual, ${k}: barro`);
+  }
+}
+has("api", `${JUNGLE_KEYS.length} enfermedades`);
+
 // Las CD de las enfermedades, las de las reglas (y +2 con la picadora de carne); una sola tabla.
 for (const k of JUNGLE_KEYS) {
   const dc = DEFAULT_RULES.saves[k];
