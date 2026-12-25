@@ -254,20 +254,25 @@ export const itemDocs = () => [
   ...herbalToolsDocs()
 ];
 
-let running = null;
+const running = new Map();
+
+/** Pone al día el compendio de objetos y sus carpetas. Devuelve «missing», «current» o «updated». */
+export const syncItemsPack = (o) => syncDocsPack(ITEMS_PACK, { docs: itemDocs, folders: itemFolders }, o);
 
 /**
- * Pone al día el compendio de objetos y sus carpetas. Devuelve «missing», «current» o «updated».
+ * Pone al día un compendio del módulo con lo que devuelve `docs()` (y sus carpetas, si las tiene). Solo lo rehace si algo cambió.
+ * @param {string} name
+ * @param {{docs: () => object[], folders?: () => object[]}} from
  * @param {{force?: boolean}} [options]
  */
-export async function syncItemsPack({ force = false } = {}) {
-  const pack = game.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
+export async function syncDocsPack(name, { docs: make, folders: makeFolders = () => [] }, { force = false } = {}) {
+  const pack = game.packs?.get?.(`${MODULE_ID}.${name}`);
   if (!pack) return "missing";
-  if (running) return running;
-  running = (async () => {
-    const folders = itemFolders();
-    const hasFolders = await ensureFolders(pack, folders);
-    const docs = itemDocs().map(d => hasFolders ? d : (({ folder: _f, ...rest }) => rest)(d));
+  if (running.has(name)) return running.get(name);
+  running.set(name, (async () => {
+    const folders = makeFolders();
+    const hasFolders = folders.length ? await ensureFolders(pack, folders) : false;
+    const docs = make().map(d => hasFolders ? d : (({ folder: _f, ...rest }) => rest)(d));
     const version = game.modules?.get?.(MODULE_ID)?.version ?? "0";
     const hash = `${version}:${hashString(JSON.stringify({ folders, docs })).toString(36)}`;
     const index = await pack.getIndex({ fields: [HASH_PATH] });
@@ -286,8 +291,8 @@ export async function syncItemsPack({ force = false } = {}) {
       if (gone.length) await globalThis.Folder?.implementation?.deleteDocuments?.(gone, { pack: pack.collection }).catch(err => console.warn(`${MODULE_ID} | carpetas del compendio`, err));
     });
     return "updated";
-  })();
-  try { return await running; } finally { running = null; }
+  })());
+  try { return await running.get(name); } finally { running.delete(name); }
 }
 
 /** Al entrar el DJ responsable, sincroniza el compendio de objetos en cola segura. */

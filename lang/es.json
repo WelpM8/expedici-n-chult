@@ -2488,7 +2488,8 @@
       "guideGoal": "Apunta que cumplieron este paso (1d4 de lealtad).",
       "guidePath": "El grupo elige una de sus dos ramas. No se puede cambiar.",
       "giantsAdd": "Si hicieron algo que se nota desde lejos.",
-      "giantsClear": "Si los perdieron de vista."
+      "giantsClear": "Si los perdieron de vista.",
+      "guideBring": "Pone su ficha en la pestaña Actores, en la carpeta «Expedición: personajes». Al contratarlo entra sola."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -2660,6 +2661,11 @@
         "ok": "{n}/{total} personajes con su test hecho.",
         "info": "{n}/{total} personajes con su test hecho. Mándalo desde la pestaña Expedición.",
         "warn": "El efecto de la falencia no cuadra en: {names}. Usa Arreglar."
+      },
+      "cast": {
+        "label": "Compendio de personajes",
+        "ok": "Las fichas del módulo están en su compendio.",
+        "warn": "Falta alguna ficha en el compendio de personajes (Arreglar lo rellena)."
       }
     },
     "Route": {
@@ -4295,7 +4301,8 @@
         "3": "Mercado negro",
         "4": "Gangas sospechosas",
         "5": "Los desesperados",
-        "6": "Fuera de precio"
+        "6": "Fuera de precio",
+        "0": "Caro porque él lo dice"
       },
       "Loyalty": {
         "State": {
@@ -4431,7 +4438,10 @@
           "4": "¡Un atajo de verdad! 1 hexágono más.",
           "5": "Un alijo olvidado: {food} libras de comida y {water} galones de agua.",
           "6": "¡Un tesoro! {gp} po para el fondo del grupo."
-        }
+        },
+        "Dug": "Cavan tres hoyos antes de acertar: hoy avanzan 1 hexágono menos.",
+        "ChestHalf": "{gp} po para el fondo del grupo. Roshan se queda con {keep}.",
+        "Chest": "{gp} po para el fondo del grupo, y Roshan ni las cuenta."
       },
       "PerDay": "{gp} po al día",
       "Close": "Cerrar",
@@ -4606,7 +4616,9 @@
           "save-wis": "ventaja en salvaciones de Sabiduría",
           "save-con": "ventaja en salvaciones de Constitución",
           "skill-ste": "ventaja en Sigilo"
-        }
+        },
+        "InCoast": "en la costa y la jungla costera",
+        "coin": "{n} po para el fondo por cada alijo encontrado"
       },
       "Help": {
         "Title": "Cómo se leen los números",
@@ -4634,7 +4646,8 @@
         "water": "Agua",
         "night": "Noches tranquilas",
         "health": "Salud",
-        "fight": "Pelear mejor"
+        "fight": "Pelear mejor",
+        "loot": "Botín"
       },
       "Reset": {
         "Title": "Reiniciar guías…",
@@ -4648,7 +4661,85 @@
         "No": "Cancelar",
         "LogOne": "{name}: empieza de cero con el grupo.",
         "LogAll": "Todos los guías empiezan de cero con el grupo."
-      }
+      },
+      "roshan": {
+        "Name": "Roshan Blackwater",
+        "Title": "tortuga, un ojo, contador de barco pirata",
+        "Perk": "Doce años con piratas dejan costumbres: explorar −4 CD, +2 al buscar alijos y orientación −4 CD en la costa y la jungla costera. Sabe llegar a Jahaka Anchorage, donde fondean los piratas.",
+        "Flaw": "Es muy torpe. Pisa las ramas, tira las cazuelas y se enreda en la lona: encuentros de día −1 y refugio +2 CD.",
+        "Deal": "Si no quieren pagar, hay otro trato, y lo trae por escrito: un quinto de todo el oro que encuentren, él escoge primero una cosa de cada tesoro, y lo llevan a Jahaka Anchorage antes de treinta días.",
+        "Secret": "Llevaba las cuentas del barco de Lucky Jack, La Última Moneda. Una noche, en la Bahía de Chult, la tortuga dragón Aremag pidió su peaje y Jack mandó tirar la caja al agua. A Roshan le dolió tanto que tiró una llena de piedras de lastre. Aremag se dio cuenta y partió el barco. Murieron diecinueve. Él lleva años juntando plata para pagarles a sus familias lo que les tocaba, y no lo cuenta: si alguien pregunta, dice que es para comprarse otro barco. Aremag se acuerda de él, y por mar le cobrará al grupo el doble. En Jahaka Anchorage hay tres barcos piratas (Dragonfang, Emerald Eye y Stirge), y en uno le deben dinero. En los otros dos lo debe él. El cuerpo de Lucky Jack nunca apareció: si sigue vivo, lo decides tú.",
+        "Cue": "Roshan cree que todos duermen. Saca un cuaderno, cuenta las monedas y tacha una línea. Quien esté de guardia puede ver que es una lista de nombres (Percepción CD 13). Si le preguntan, dirá que son clientes que no pagan.",
+        "Say": {
+          "hello": "Roshan Blackwater. Veinte de oro al día, treinta días por adelantado. No, no hay descuento. Y la pipa no se toca.",
+          "clear": "Buen sol. Es gratis, así que caminen despacio y aprovéchenlo.",
+          "light": "Llovizna. En el barco a esto le decíamos baldear la cubierta, y no nos pagaban.",
+          "heavy": "Yo llevo la casa puesta. Ustedes verán.",
+          "storm": "Con un cielo así, Jack mandaba amarrar todo y esconder el ron. Vayan amarrando.",
+          "bad": "Esto no me gusta. Y los sustos los cobro aparte.",
+          "good": "Mira tú. Medio día y todavía no he tenido que correr.",
+          "lost": "Por aquí ya pasamos. Ese es el tronco con el que me tropecé.",
+          "camp": "Pongan la lona ustedes. La última vez que ayudé tuvieron que cortarla para sacarme.",
+          "home": "Techo, fuego y nadie me cobra la noche. Yo de aquí no me muevo.",
+          "low": "Qué caras. A mí me hundieron el barco y aquí me ven, fumando.",
+          "scar": "Aquí pasó algo feo. Miren el suelo, que cuando la gente corre se le caen cosas.",
+          "clear2": "Desde esa loma se tiene que ver el mar. Suban ustedes y me cuentan.",
+          "light2": "Se me mojó el tabaco. Hasta la cena no me hablen.",
+          "camp2": "¿Quién trae dados? Juego lo que quieran, menos plata.",
+          "favor": "Aquí enterré algo hace unos años. O allá. Denme la pala, y cuidado, que me costó dos de oro.",
+          "loyal": "Anoche conté la plata y me sobraban dos monedas. Eran de ustedes, así que se las devolví. No me miren así, que ya estoy bastante preocupado.",
+          "goal1": "Entonces la caja sigue abajo y nadie la ha tocado. Bueno. Ya. Denme un momento, que me entró humo en el ojo.",
+          "goal2": "Pesa igual que aquella noche. No la abran todavía. Antes les tengo que contar una cosa, y prefiero hacerlo sentado.",
+          "legacy": "Diecinueve montones, uno por familia. No, para mí no quedó. Tomen, mi mapa. Con ustedes se puede compartir, y es la primera vez que digo eso.",
+          "path": "A ver. Les puedo enseñar a encontrar la plata de otros. O puedo dejar de tratarlos como clientes, que a la larga me sale más caro. Hablen entre ustedes.",
+          "rank": "Esto no se lo enseño a cualquiera. Y no, no va en la cuenta."
+        },
+        "FavorName": "Aquí enterré algo",
+        "Favor": "Los lleva a un escondite de sus años de pirata: 4d6 × 5 po y un alijo. Se queda con la mitad del oro y, como no se acuerda bien de dónde era, avanzan 1 hexágono menos si aún les quedaba camino.",
+        "FavorLoyal": "Les deja todo el oro y cava a la primera: no pierden camino.",
+        "FlawGone": "Ya sabe dónde poner los pies, y monta el campamento sentado, dando órdenes: se acabaron el −1 a los encuentros de día y el +2 CD al refugio.",
+        "LegacyName": "El mapa de Roshan, con todas sus X",
+        "Legacy": "La costa entera, con lo que él enterró y lo que enterraron otros: orientación −2 CD en la costa y la jungla costera, y +1 al buscar alijos.",
+        "Goal": "La caja de Lucky Jack",
+        "Goal1": "Llegan con él a Jahaka Anchorage y averiguan dónde se hundió La Última Moneda",
+        "Goal2": "Sacan la caja de la Bahía de Chult, o se la ganan a Aremag",
+        "Goal3": "Roshan la abre delante de todos, cuenta lo que hizo y reparte la plata",
+        "Paths": {
+          "plunder": {
+            "Name": "El oficio",
+            "Lead": "Buscar donde otros escondieron. Es lo que mejor sabe hacer, y lo único que hace sin tropezarse.",
+            "1": {
+              "Name": "El bolsillo de dentro",
+              "Text": "Siempre hay otro bolsillo. Les enseña a mirar dos veces antes de irse."
+            },
+            "2": {
+              "Name": "Tierra removida",
+              "Text": "Reconoce un hoyo tapado aunque tenga diez años encima."
+            },
+            "3": {
+              "Name": "La parte del contador",
+              "Text": "Se acuerda de más escondites de los que admitió, y ahora los apunta para ustedes."
+            }
+          },
+          "crew": {
+            "Name": "La tripulación",
+            "Lead": "Deja de llevarles la cuenta y empieza a tratarlos como a los de antes.",
+            "1": {
+              "Name": "Turno de pipa",
+              "Text": "Duerme poco. Se sienta a fumar junto al fuego y mira hacia lo oscuro."
+            },
+            "2": {
+              "Name": "Rancho de barco",
+              "Text": "Pescado, lo que haya y mucho picante. Dice que va por cuenta de la casa, y se le nota que le duele."
+            },
+            "3": {
+              "Name": "Todos a cubierta",
+              "Text": "Un grito y cada uno sabe dónde ponerse. Él se pone delante, que para algo lleva el caparazón."
+            }
+          }
+        }
+      },
+      "CacheCoin": "{gp} po más para el fondo del grupo ({why})."
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -5198,6 +5289,126 @@
       },
       "Quote": "«{t}»",
       "UntilN": "Se le pasa dentro de {n} amaneceres"
+    },
+    "Cast": {
+      "Folder": "Expedición: personajes",
+      "Bring": "Traer su ficha",
+      "Brought": "La ficha de {name} ya está en Actores.",
+      "NoPack": "No se encuentra el compendio de personajes. Reinicia el mundo o mira el diagnóstico.",
+      "roshan": {
+        "Name": "Roshan Blackwater",
+        "Subtype": "tortuga",
+        "Alignment": "Caótico neutral",
+        "Language": "Chultano, con acento de puerto",
+        "Public": "Una tortuga vieja, tuerta y tatuada, con una pipa que no se apaga nunca y varias empuñaduras asomando por detrás del caparazón. Se ofrece como guía en Puerto Nyanzaru y cobra más que nadie.",
+        "Ideal": "La plata. Con plata se arregla casi todo, y lo demás se aguanta mejor.",
+        "Bond": "Las diecinueve familias de su cuaderno.",
+        "Flaw": "Antes de soltar una moneda se inventa cualquier cosa. Una vez le costó el barco.",
+        "Bio": {
+          "Look": {
+            "Title": "Aspecto",
+            "Text": "Verde oliva, enorme y ancho, con los brazos cubiertos de tatuajes azules que ya no se leen bien. Un parche en el ojo izquierdo. Huele a tabaco y a sal, aunque lleve meses sin ver el mar."
+          },
+          "Manner": {
+            "Title": "Cómo es",
+            "Text": "Amargado, pero buena gente. Se queja de todo sin levantar la voz y sin moverse de donde está. No se apura nunca. Regatea hasta el agua, y si alguien del grupo está mal de verdad, le deja su manta sin decir nada y al día siguiente lo niega. Es muy torpe: se tropieza, rompe cosas y le echa la culpa a la cosa."
+          },
+          "Wants": {
+            "Title": "Qué busca en Chult",
+            "Text": "Plata. Eso dice, y es verdad. Quiere la caja de Lucky Jack, que se hundió con La Última Moneda en la Bahía de Chult, y para eso necesita que alguien en Jahaka Anchorage le diga dónde. Le gustan los alijos y el paso lento. No soporta correr, andar en círculos, que le toquen la pipa ni que le pidan prestado."
+          },
+          "Knows": {
+            "Title": "Qué sabe",
+            "Text": "Cómo llegar a Jahaka Anchorage por tierra y por mar, y qué tres barcos fondean allí: el Dragonfang, el Emerald Eye y el Stirge. Las calas de la costa. Las señales de los contrabandistas. Lo que cuesta cada cosa en Puerto Nyanzaru y lo que de verdad vale. De la selva profunda sabe poco, y lo dice."
+          },
+          "Hides": {
+            "Title": "Qué calla",
+            "Text": "Aremag pidió su peaje y Jack mandó tirar la caja al agua. Roshan, que llevaba las cuentas, tiró una llena de piedras. Por eso Aremag partió el barco y murieron diecinueve. Cada moneda que ahorra es para sus familias. No se lo ha contado a nadie."
+          },
+          "Play": {
+            "Title": "Para interpretarlo",
+            "Text": "Habla despacio y con la pipa en la boca. Antes de contestar, pregunta quién paga. Si algo sale bien, dice que ya lo había avisado. Si alguien nombra a Aremag, se calla y se pone a limpiar la pipa."
+          }
+        },
+        "Item": {
+          "Breath": {
+            "Name": "Contener la respiración",
+            "Text": "Roshan puede aguantar la respiración durante 1 hora."
+          },
+          "Clumsy": {
+            "Name": "Torpe",
+            "Text": "Tiene desventaja en las pruebas de Destreza (Acrobacias, Juego de Manos y Sigilo). Si saca un 1 natural en una tirada de ataque, cae derribado."
+          },
+          "Nose": {
+            "Name": "Olfato para la plata",
+            "Text": "Tiene ventaja en las pruebas de Sabiduría (Percepción) y de Inteligencia (Investigación) para encontrar objetos de valor escondidos. Si sostiene un objeto un minuto, sabe cuánto pagarían por él."
+          },
+          "Multi": {
+            "Name": "Ataque múltiple",
+            "Text": "Roshan hace tres ataques: dos con el sable de abordaje y uno con las garras."
+          },
+          "Sabre": {
+            "Name": "Sable de abordaje",
+            "Text": "Ataque de arma cuerpo a cuerpo: +6 a impactar, alcance 5 pies, un objetivo. Impacto: 7 (1d6 + 4) de daño cortante. Mellado de tanto abrir cofres."
+          },
+          "Claws": {
+            "Name": "Garras",
+            "Text": "Ataque de arma cuerpo a cuerpo: +6 a impactar, alcance 5 pies, un objetivo. Impacto: 6 (1d4 + 4) de daño cortante."
+          },
+          "Slam": {
+            "Name": "Caparazonazo (recarga 5–6)",
+            "Text": "Roshan se deja caer de espaldas sobre una criatura a 5 pies o menos. Debe hacer una salvación de Fuerza CD 14. Si falla, recibe 15 (2d10 + 4) de daño contundente y cae derribada; si la supera, recibe la mitad del daño y no cae. En los dos casos, Roshan también queda derribado."
+          },
+          "Shell": {
+            "Name": "Defensa de caparazón",
+            "Text": "Se mete en el caparazón. Hasta que salga, gana +4 a la CA y tiene ventaja en las salvaciones de Fuerza y de Constitución. Mientras está dentro está derribado, su velocidad es 0 y no puede aumentar, tiene desventaja en las salvaciones de Destreza, no puede usar reacciones y la única acción que puede hacer es una acción adicional para salir. Al salir, se le quita el efecto a mano."
+          },
+          "Cover": {
+            "Name": "¡Agáchate!",
+            "Text": "Reacción. Cuando una criatura que Roshan ve ataca a un aliado que está a 5 pies o menos de él, pone el caparazón en medio: ese aliado gana +2 a la CA contra ese ataque, y puede que falle."
+          },
+          "Pistol": {
+            "Name": "La pistola de Lucky Jack",
+            "Text": "Ataque de arma a distancia: +1 a impactar, alcance 30/90 pies, un objetivo. Impacto: 4 (1d10 − 1) de daño perforante. Fue lo único que sacó del agua. Casi nunca la dispara: cada bala cuesta plata, y con un solo ojo no le da a nada."
+          },
+          "Bullets": {
+            "Name": "Balas de pistola",
+            "Text": "Seis. Sabe perfectamente cuántas son."
+          },
+          "Navigator": {
+            "Name": "Herramientas de navegante",
+            "Text": "Un sextante, un compás y una regla con las marcas borradas. Suma su bonificador por competencia a las pruebas para no perderse en el mar."
+          },
+          "Dice": {
+            "Name": "Dados de hueso",
+            "Text": "Tres dados amarillos. Uno pesa un poco más que los otros. Si alguien lo nota, dice que venía así."
+          },
+          "Pipe": {
+            "Name": "Pipa y tabaco",
+            "Text": "Una pipa de espuma de mar, quemada por un lado, y una bolsa de tabaco. No la presta."
+          },
+          "Spyglass": {
+            "Name": "Catalejo rajado",
+            "Text": "Aumenta los objetos al doble de su tamaño. La lente está partida, así que todo sale también partido. Entero valdría 1000 po."
+          },
+          "Shovel": {
+            "Name": "Pala",
+            "Text": "Una buena pala. La limpia más que el sable."
+          },
+          "Map": {
+            "Name": "Mapa de la costa",
+            "Text": "La costa de Chult, desde Puerto Nyanzaru hasta más allá de Jahaka Anchorage, dibujada por él. Tiene más X de las que admite. No deja que nadie lo mire solo."
+          },
+          "Ledger": {
+            "Name": "Cuaderno de cuentas",
+            "Text": "Diecinueve nombres, cada uno con un puerto, una familia y una cantidad. Hay líneas tachadas: lo ya pagado. En la última página pone «Jack», sin puerto y sin cantidad."
+          },
+          "Purse": {
+            "Name": "Bolsa cosida por dentro del caparazón",
+            "Text": "Aquí lleva el dinero de verdad. En el cinturón solo carga unas monedas, para poder decir que no tiene."
+          }
+        }
+      }
     }
   }
 }

@@ -29,6 +29,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Nombres de encuentro:** para enseñarlos, `encounterName(draw.name)`; nunca `draw.name` a secas.
 - **Al cargar un archivo no hay idiomas ni ajustes:** nada de `loc()` ni `getRules()` fuera de una función (`module-load.test.mjs`).
 - **Terreno conocido:** `knownGround(s, key)`, nunca `visitedHexes.includes(...)` a secas (dormir en un sitio ya lo apunta).
+- **Personajes con ficha:** `data/cast.mjs` (cifras) y `EXP.Cast.<clave>` (textos, es/en). Las cifras de un texto salen del bloque: `tests/cast.test.mjs` las recalcula. Su arte, en `assets/guides/` (retrato y token redondo de 512 px). Para un guía nuevo: `GUIDES`, `EXP.Guides`, su favor, el manual (cuatro tablas) y, si trae ficha, `CAST`. El compendio no lo ven los jugadores: dice lo que el guía calla.
 - **Hierbas, drogas y armas nuevas:** se añaden en Armas Ampliadas, con su guía `docs/anadir-contenido.md`; aquí salen solas.
 - **Hierbas:** todas son del Herbolario de Armas Ampliadas; aquí no hay datos, ventana ni reglas de hierbas, y no se vuelven a copiar. Se buscan y se dan con `scripts/herbs.mjs` (`forageFinds`, `lootHerb`, `giveHerb`), sin `known` en todo lo que se recoge. La excepción son las «Hierbas medicinales de Chult» (`Camp.HerbItem`), material de Heridas Graves.
 - **Solo para el DJ:** número de lealtad y de confianza, rastro de los gigantes, `Goal*`, `Secret`, `Cue` y el legado que aún no se ha ganado. `guide-bond.test.mjs` comprueba que no salgan en la ficha ni en el HUD de un jugador.

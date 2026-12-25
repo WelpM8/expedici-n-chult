@@ -41,6 +41,7 @@ function timely(key, s) {
   if (key === "eku") return members().some(a => recoverableExhaustion(a) >= 2);
   if (key === "qawasha") return members().some(a => diseasesOf(a).length);
   if (key === "musharib") return s.phase === PHASE.CAMP && !s.camp?.shelter;
+  if (key === "roshan") return s.phase === PHASE.TRAVEL && s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed;
   if (key === "salida") return s.phase === PHASE.TRAVEL && (!!travelFlags().lost || (s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed));
   return false;
 }
@@ -139,6 +140,15 @@ export const FAVORS = Object.freeze({
     const trail = await raiseTrail(g.loyal ? 2 : 4);
     await log("guide", loc("Giants.Raised", { n: trail }));
     return { lines };
+  },
+  async roshan(g) {
+    const found = await roll("4d6") * 5, gp = g.loyal ? found : Math.floor(found / 2), p = party(), h = getState().hexes ?? {}, lines = [];
+    // Cava donde cree que era: si aún quedaba camino, el desvío cuesta un hexágono.
+    if (!g.loyal && (h.allowed ?? 0) > (h.moved ?? 0)) { await moreHexes(-1); lines.push(T("Dug")); }
+    await p?.update?.({ "system.currency.gp": (Number(p.system?.currency?.gp) || 0) + gp });
+    lines.push(T(g.loyal ? "Chest" : "ChestHalf", { gp, keep: found - gp }));
+    // Y lo que hay además del oro: un alijo, que abre el DJ desde su tarjeta.
+    return { lines, after: async () => { Hooks.callAll(`${MODULE_ID}.campCache`, null, {}); } };
   },
   async musharib(g) { return { lines: [T(g.loyal ? "WallLoyal" : "Wall")] }; },
   async hew(g) {

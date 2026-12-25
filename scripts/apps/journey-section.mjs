@@ -9,7 +9,7 @@ import { SEASONS } from "../data/seasons.mjs";
 import { UPGRADES, UPGRADE_KEYS } from "../data/camp-upgrades.mjs";
 import { advanceGoal, askGuidePay, changeLoyalty, currentGuide, dismissGuide, guideName, undoGoal } from "../guides.mjs";
 import { resetFavor, useFavor } from "../guide-favors.mjs";
-import { askPath, askReset, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
+import { askPath, askReset, bringSheet, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
 import { giantsOver, raiseTrail } from "../giants.mjs";
 import { getJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale, temperOn } from "../morale.mjs";
@@ -100,7 +100,7 @@ export function registerJourneySection() {
   const camp = (el) => getJourney().camps?.[el?.dataset?.id];
   const run = {
     guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
-    guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
+    guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), guideBring: () => bringSheet(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
     guideLeave: async () => { if (await sure(loc("Guides.Leave"), loc("Guides.LeaveAsk", { name: guideName(currentGuide().key) }))) await dismissGuide(); },
     moraleSet: (el) => setMorale(el.dataset.value), ...temperRun,
     campFound: () => askCampName(), campRename: (el) => askCampName(camp(el)), campStash: (el) => askStash(camp(el)),

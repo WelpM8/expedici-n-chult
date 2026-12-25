@@ -15,6 +15,8 @@ import { pauseRestRecovery, restRecoveryClash } from "./provisions.mjs";
 import { ensureTables } from "./tables.mjs";
 import { syncManual } from "./manual.mjs";
 import { ITEMS_PACK, itemDocs, syncItemsPack } from "./items-pack.mjs";
+import { CAST_PACK, syncCastPack } from "./cast-pack.mjs";
+import { CAST_KEYS } from "./data/cast.mjs";
 import { calendariaAdvanceTimeOnRest, calendarKind, calendarOn } from "./days.mjs";
 import { hgCare } from "./hg-bridge.mjs";
 import { MEALS } from "./data/meals.mjs";
@@ -76,6 +78,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   out.push(row("manual", manual ? "ok" : "warn", {}, manual === false ? "manual" : null));
   const objetos = await itemsReady();
   out.push(row("objetos", objetos ? "ok" : "warn", {}, objetos === false ? "objetos" : null));
+  const cast = await game.packs?.get?.(`${MODULE_ID}.${CAST_PACK}`)?.getIndex?.().catch(() => null) ?? null, hasCast = !!cast && (cast.size ?? cast.length ?? 0) >= CAST_KEYS.length;
+  out.push(row("cast", hasCast ? "ok" : "warn", {}, hasCast ? null : "cast"));
   const clash = restRecoveryClash();
   out.push(row("rr", clash ? "warn" : "ok", {}, clash ? "rrPause" : null));
   const age = lockAge(), stuck = isBusy() && age >= staleMs;
@@ -146,6 +150,7 @@ export async function fixDiagnostic(fix) {
     case "cleanParty": return cleanParty();
     case "tables": return ensureTables({ force: true });
     case "manual": return syncManual({ force: true });
+    case "cast": return syncCastPack({ force: true });
     case "objetos": return syncItemsPack({ force: true });
     case "rrPause": return pauseRestRecovery();
     case "temper": await tidyFlawEffects(); return true;

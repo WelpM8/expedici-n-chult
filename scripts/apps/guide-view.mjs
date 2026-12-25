@@ -3,7 +3,8 @@
  * Panel. Solo pintan: lo que hacen está en guides.mjs, guide-bond.mjs y guide-favors.mjs.
  */
 import { loc } from "../constants.mjs";
-import { GUIDES, GUIDE_KEYS, NEED_KEYS, guideHelps } from "../data/guides.mjs";
+import { GUIDES, GUIDE_KEYS, NEED_KEYS, TIERS, guideHelps } from "../data/guides.mjs";
+import { bringGuide, canBring } from "../cast-pack.mjs";
 import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, PATH_AT, bondOf, bondsOn, canChoosePath, isLoyal, legacyKeys, loyaltyMax, loyaltyState, trustMove } from "../guide-bond.mjs";
 import { favorRest, favorState } from "../guide-favors.mjs";
 import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
@@ -24,7 +25,8 @@ const small = (key, icon, tip, data = {}) => xpIconBtn({ action: "panelAction", 
  * Cara del guía: su retrato o su icono. Con `n` y `max` (solo el DJ), la lealtad es el aro de alrededor.
  */
 export function guideFace(key, { n = null, max = 20, size = "" } = {}) {
-  const img = guideActor(key)?.img, ring = n == null ? "" : ` style="--xg-fill:${Math.round(100 * n / max)}%"`;
+  // Si el DJ le cambió el retrato a su hoja, manda el suyo; si no, la cara de cerca que trae el módulo.
+  const own = guideActor(key)?.img, img = own && !(GUIDES[key].img && own.includes("/assets/guides/")) ? own : GUIDES[key].img, ring = n == null ? "" : ` style="--xg-fill:${Math.round(100 * n / max)}%"`;
   return `<span class="xg-face${size ? ` is-${size}` : ""}${n == null ? "" : ` has-ring is-${loyaltyState(bondOf(key))}`}"${ring}><span>${img ? `<img src="${esc(img)}" alt="">` : `<i class="${GUIDES[key].icon}" inert></i>`}</span></span>`;
 }
 
@@ -80,6 +82,9 @@ export async function askPath() {
   return path && GUIDES[g.key].paths[path] ? choosePath(path, g.key) : null;
 }
 
+/** El DJ: poner en el mundo la ficha del guía de ahora. */
+export async function bringSheet() { const a = await bringGuide(currentGuide()?.key); a?.sheet?.render?.({ force: true }); return a; }
+
 /** El DJ: empezar de cero con el guía de ahora o con todos. */
 export async function askReset() {
   const g = currentGuide(), li = ["Loyalty", "Path", "Goal", "Keeps"].map(k => `<li>${esc(loc(`Guides.Reset.${k}`))}</li>`).join("");
@@ -130,7 +135,7 @@ function aloneHTML(shown) {
 export async function chooseGuide() {
   const hired = currentGuide()?.key ?? null, now = hired ?? NONE;
   const item = (k) => `<label class="xg-item"><input type="radio" name="guide" value="${k}"${k === now ? " checked" : ""}>${guideFace(k, bondsOn() && bondOf(k).known ? { n: bondOf(k).loyalty, max: loyaltyMax() } : {})}<span><strong>${esc(guideName(k))}</strong><small>${esc(GUIDES[k].noPay ? loc("Guides.NoFeeShort") : loc("Guides.PerDay", { gp: guidePrice(k).fee }))}</small></span></label>`;
-  const list = [1, 2, 3, 4, 5, 6].map(t => `<h4>${esc(loc(`Guides.Tier.${t}`))}</h4>${GUIDE_KEYS.filter(k => GUIDES[k].tier === t).map(item).join("")}`).join("");
+  const list = TIERS.map(t => `<h4>${esc(loc(`Guides.Tier.${t}`))}</h4>${GUIDE_KEYS.filter(k => GUIDES[k].tier === t).map(item).join("")}`).join("");
   const alone = `<label class="xg-item"><input type="radio" name="guide" value="${NONE}"${now === NONE ? " checked" : ""}><span class="xg-face"><span><i class="fa-solid fa-person-walking-luggage" inert></i></span></span><span><strong>${esc(loc("Guides.Without.Title"))}</strong><small>${esc(loc("Guides.Without.Free"))}</small></span></label>`;
   const pick = (terms) => (ev, button) => ({ key: button.form.elements.guide.value, terms });
   const answer = await expDialog("wait", {
@@ -274,7 +279,7 @@ export function guideCardHTML({ compact = false } = {}) {
     + `<div class="exp-guide-btns">${g.noPay ? "" : act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
   if (compact) return `<div class="xg-card">${head}${favorHTML(g)}</div>`;
   return `<div class="xg-card">${head}${favorHTML(g)}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
-    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
+    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
     + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${trustHTML(g)}${goalHTML(g)}${g.key === "artus" ? giantsHTML() : ""}</div>` : "")
     + `<details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
 }

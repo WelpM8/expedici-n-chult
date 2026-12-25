@@ -49,6 +49,7 @@ import { currentSeason } from "./seasons.mjs";
 import { getJourney } from "./journey.mjs";
 import { registerManual, syncManual } from "./manual.mjs";
 import { registerItemsPack, syncItemsPack } from "./items-pack.mjs";
+import { bringGuide, registerCastPack, syncCastPack } from "./cast-pack.mjs";
 import { DiagnosticsApp, openDiagnostics } from "./apps/diagnostics-app.mjs";
 import { initCreatures, placeFromEncounter } from "./creatures.mjs";
 import { dayStats, postSummary } from "./summary.mjs";
@@ -92,6 +93,9 @@ const api = {
   cleanParty,
   syncManual,
   syncItemsPack,
+  /** Personajes del módulo: poner al día su compendio y traer la ficha de un guía al mundo. */
+  syncCastPack,
+  bringGuide,
   diagnostics: runDiagnostics,
   openDiagnostics,
   undoStep: Day.undoStep,
@@ -163,6 +167,7 @@ Hooks.once("init", () => {
   initAmbience();
   registerManual();
   registerItemsPack();
+  registerCastPack();
   initDiseases();
   initDiseaseCare();
   initWeatherDay();

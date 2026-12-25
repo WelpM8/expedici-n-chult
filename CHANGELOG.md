@@ -1,3 +1,9 @@
+## 1.62.0
+- **Roshan Blackwater**, undécimo guía, de la mesa: datos en `data/guides.mjs`, textos en `EXP.Guides.roshan`, favor en `guide-favors.mjs` (oro, un alijo por `campCache` y el desvío).
+- **Compendio de personajes** (`packs/personajes`, `scripts/cast-pack.mjs`): fichas de `data/cast.mjs` con los textos de `EXP.Cast`, en el idioma del DJ. Entran en el mundo al contratar al guía (gancho `guideHired`) o con «Traer su ficha». `ExpedicionChult.bringGuide(clave)` y `syncCastPack()`. Fila propia en el diagnóstico.
+- `syncDocsPack` (de `items-pack.mjs`) pone al día cualquier compendio del módulo.
+- Campos nuevos de guía: `img` (retrato propio), `coin` (po al fondo por alijo) y la zona `COAST`. Grupo 0 en la lista y filtro «Botín».
+
 ## 1.61.1
 Repaso de la moral individual y de las tiradas con cuadro.
 - **Cerrar el cuadro no es fallar:** `rollActivity` devuelve null y no se apunta nada (antes guardaba un 0 y gastaba la actividad); `rollNavigation` avisa (`Errors.navClosed`) en vez de dejarlos perdidos.

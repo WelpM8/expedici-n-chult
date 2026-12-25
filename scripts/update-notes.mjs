@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.62.0": [
+    "<strong>Guía nuevo: Roshan Blackwater.</strong> Una tortuga tuerta, amargada y tacaña, que llevaba las cuentas de un barco pirata. Cobra 20 po al día (600 po por 30 días). Busca alijos mejor que nadie y conoce la costa y Jahaka Anchorage, pero es muy torpe.",
+    "<strong>Su favor:</strong> cada 5 días los lleva a un escondite, con oro y un alijo. <strong>Sus ramas:</strong> <em>El oficio</em> (más alijos y oro en cada uno) o <em>La tripulación</em> (mejores guardias, cena y combates).",
+    "<strong>Trae su ficha</strong>, con retrato, token, rasgos, ataques y equipo. Entra sola en Actores al contratarlo, y está en el compendio nuevo <em>Expedición por Chult · Personajes</em>.",
+    "<strong>Elegir guía:</strong> filtro nuevo, <em>Botín</em>, en «¿Qué necesitan?»."
+  ],
   "1.61.1": [
     "<strong>Cerrar el cuadro de una tirada</strong> ya no cuenta como fallo en las actividades ni en la orientación: se puede tirar otra vez.",
     "<strong>Moral de cada uno:</strong> la falencia dice cuánto le queda, su efecto se quita al apagar la regla, los muertos dejan de contar y, si se repite el test, la falencia nueva vuelve a ser secreta.",

@@ -22,10 +22,13 @@
  * alijos; `favorRest`: días menos de descanso del favor (negativo); `stride`: cada cuántos días, 1 hexágono más; `restEvery`:
  * cada cuántos días quita un nivel de cansancio; `dawnHP`: puntos de golpe temporales al amanecer; `init`, `speed` y `adv`
  * (tiradas de roll-modes.mjs): en un efecto que lleva cada miembro del grupo (guide-paths.mjs); `trail`: lo que cambia el
- * rastro de los gigantes de escarcha cada día (giants.mjs).
+ * rastro de los gigantes de escarcha cada día (giants.mjs); `coin`: po para el fondo por cada alijo encontrado.
+ *
+ * `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
  */
 const JUNGLE = ["jungle", "deepJungle", "coastalJungle"];
 export const PEAKS = Object.freeze(["mountain", "hill"]);
+export const COAST = Object.freeze(["coast", "coastalJungle"]);
 
 export const GUIDES = Object.freeze({
   salida: {
@@ -128,13 +131,26 @@ export const GUIDES = Object.freeze({
       ring: [{ supplyWater: 4, trail: 1 }, { stride: 3 }, { night: 2, favorRest: -1 }],
       dragonbait: [{ watchNight: 2, undead: 1 }, { dawnHP: 6, trail: -1 }, { nurse: 1, adv: ["save:wis"] }]
     }
+  },
+  // De la mesa: tortuga, contador del barco de Lucky Jack. El más caro, y él sabe por qué necesita la plata.
+  roshan: {
+    tier: 0, icon: "fa-solid fa-coins", img: "modules/expedicion-chult/assets/guides/roshan-face.webp", match: /roshan|blackwater/i, sur: 4, fee: 20, advance: [30, 600], cue: { every: 5 },
+    dc: [{ kinds: ["explore"], value: -4 }, { kinds: ["nav"], value: -4, zones: COAST }], cache: 2, flaw: { day: -1, shelter: 2 },
+    favor: { rest: 5, when: "travel" }, likes: ["cache", "steady"], dislikes: ["rushed", "lost"],
+    legacy: { dc: [{ kinds: ["nav"], value: -2, zones: COAST }], cache: 1 }, places: [/jahaka/i, /bay of chult|bah[ií]a de chult/i],
+    paths: {
+      plunder: [{ coin: 15 }, { cache: 2 }, { coin: 15, favorRest: -2 }],
+      crew: [{ watchNight: 2 }, { supplyFood: 4 }, { init: 2, dawnHP: 6 }]
+    }
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
+/** Grupos de la lista, en su orden. */
+export const TIERS = Object.freeze([0, 1, 2, 3, 4, 5, 6]);
 /** En qué ayuda cada campo, para buscar guía por lo que hace falta. */
 const HELPS = Object.freeze({
   route: { dc: ["nav"], fields: ["stride", "speed"] }, food: { dc: ["forage", "hunt"], fields: ["supplyFood", "keepFood"] }, water: { dc: ["water"], fields: ["supplyWater"] },
-  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv"] }
+  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv"] }, loot: { dc: ["explore"], fields: ["cache", "coin"] }
 });
 export const NEED_KEYS = Object.freeze(Object.keys(HELPS));
 /** En qué ayuda un guía: con su don («now») o con alguna de sus ramas («path»). */

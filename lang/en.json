@@ -2488,7 +2488,8 @@
       "guideGoal": "Record that this step was fulfilled (1d4 loyalty).",
       "guidePath": "The party chooses one of their two paths. It can't be changed.",
       "giantsAdd": "If they did something that can be felt from afar.",
-      "giantsClear": "If they lost them."
+      "giantsClear": "If they lost them.",
+      "guideBring": "Puts the sheet in the Actors tab, in the “Expedition: characters” folder. It arrives on its own when you hire them."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -2660,6 +2661,11 @@
         "ok": "{n}/{total} characters have taken the test.",
         "info": "{n}/{total} characters have taken the test. Send it from the Expedition tab.",
         "warn": "The flaw effect is out of sync for: {names}. Use Fix."
+      },
+      "cast": {
+        "label": "Character compendium",
+        "ok": "The module's character sheets are in their compendium.",
+        "warn": "A sheet is missing from the character compendium (Fix refills it)."
       }
     },
     "Route": {
@@ -4295,7 +4301,8 @@
         "3": "Black market",
         "4": "Suspicious bargains",
         "5": "The desperate",
-        "6": "Beyond price"
+        "6": "Beyond price",
+        "0": "Expensive because he says so"
       },
       "Loyalty": {
         "State": {
@@ -4431,7 +4438,10 @@
           "4": "A real shortcut! 1 extra hex.",
           "5": "A forgotten cache: {food} pounds of food and {water} gallons of water.",
           "6": "Treasure! {gp} gp for the party's funds."
-        }
+        },
+        "Dug": "You dig three holes before finding the right one: you travel 1 hex less today.",
+        "ChestHalf": "{gp} gp for the party's funds. Roshan keeps {keep}.",
+        "Chest": "{gp} gp for the party's funds, and Roshan doesn't even count it."
       },
       "PerDay": "{gp} gp a day",
       "Close": "Close",
@@ -4606,7 +4616,9 @@
           "save-wis": "advantage on Wisdom saving throws",
           "save-con": "advantage on Constitution saving throws",
           "skill-ste": "advantage on Stealth"
-        }
+        },
+        "InCoast": "on the coast and in coastal jungle",
+        "coin": "{n} gp for the party's funds for each cache found"
       },
       "Help": {
         "Title": "How to read the numbers",
@@ -4634,7 +4646,8 @@
         "water": "Water",
         "night": "Quiet nights",
         "health": "Health",
-        "fight": "Fighting better"
+        "fight": "Fighting better",
+        "loot": "Loot"
       },
       "Reset": {
         "Title": "Reset guides…",
@@ -4648,7 +4661,85 @@
         "No": "Cancel",
         "LogOne": "{name} starts over with the party.",
         "LogAll": "All guides start over with the party."
-      }
+      },
+      "roshan": {
+        "Name": "Roshan Blackwater",
+        "Title": "one-eyed tortle, a pirate ship's bookkeeper",
+        "Perk": "Twelve years among pirates leave habits: exploring −4 DC, +2 to find caches, and navigation −4 DC on the coast and in coastal jungle. He knows the way to Jahaka Anchorage, where the pirates moor.",
+        "Flaw": "He's very clumsy. He steps on branches, drops the pots and gets tangled in the tarp: daytime encounters −1 and shelter +2 DC.",
+        "Deal": "If you'd rather not pay, there's another arrangement, and he has it in writing: a fifth of all the gold you find, he picks one item first from every treasure, and you take him to Jahaka Anchorage within thirty days.",
+        "Secret": "He kept the books on Lucky Jack's ship, the Last Coin. One night in the Bay of Chult, the dragon turtle Aremag asked for his toll and Jack ordered the strongbox overboard. It hurt Roshan so much that he threw one full of ballast stones instead. Aremag noticed and broke the ship in two. Nineteen people died. He has spent years saving silver to pay their families what they were owed, and he doesn't talk about it: if anyone asks, he says it's to buy another ship. Aremag remembers him, and at sea will charge the party double. Three pirate ships moor at Jahaka Anchorage (the Dragonfang, the Emerald Eye and the Stirge), and someone on one of them owes him money. On the other two, he's the one who owes. Lucky Jack's body was never found: whether he's still alive is up to you.",
+        "Cue": "Roshan thinks everyone is asleep. He takes out a notebook, counts his coins and crosses out a line. Whoever is on watch can see it's a list of names (Perception DC 13). If they ask, he'll say it's customers who won't pay.",
+        "Say": {
+          "hello": "Roshan Blackwater. Twenty gold a day, thirty days up front. No, there's no discount. And nobody touches the pipe.",
+          "clear": "Nice sun. It's free, so walk slowly and make the most of it.",
+          "light": "Drizzle. On the ship we called this swabbing the deck, and we didn't get paid for it.",
+          "heavy": "I'm wearing my house. You lot figure it out.",
+          "storm": "Under a sky like this, Jack had us tie everything down and hide the rum. Start tying.",
+          "bad": "I don't like this. And I charge extra for scares.",
+          "good": "Look at that. Half a day and I haven't had to run yet.",
+          "lost": "We've been through here. That's the log I tripped over.",
+          "camp": "You put up the tarp. Last time I helped, they had to cut me out of it.",
+          "home": "A roof, a fire, and nobody's charging me for the night. I'm not moving from here.",
+          "low": "What faces. They sank my ship and here I am, smoking.",
+          "scar": "Something ugly happened here. Check the ground: when people run, they drop things.",
+          "clear2": "You should be able to see the sea from that hill. Go on up and tell me about it.",
+          "light2": "My tobacco got wet. Nobody talk to me until supper.",
+          "camp2": "Who's got dice? I'll play for anything but money.",
+          "favor": "I buried something here a few years ago. Or over there. Hand me the shovel, and careful, it cost me two gold.",
+          "loyal": "I counted my money last night and had two coins too many. They were yours, so I gave them back. Don't look at me like that, I'm worried enough as it is.",
+          "goal1": "So the box is still down there and nobody's touched it. Well. Right. Give me a minute, I've got smoke in my eye.",
+          "goal2": "It weighs the same as it did that night. Don't open it yet. There's something I have to tell you first, and I'd rather do it sitting down.",
+          "legacy": "Nineteen piles, one for each family. No, there was none left for me. Here, my map. You lot can be trusted to share it, and that's the first time I've said that.",
+          "path": "Let's see. I can teach you to find other people's money. Or I can stop treating you like customers, which costs me more in the long run. Talk it over.",
+          "rank": "I don't teach this to just anyone. And no, it's not going on the bill."
+        },
+        "FavorName": "I buried something here",
+        "Favor": "He takes you to a hiding place from his pirate years: 4d6 × 5 gp and a cache. He keeps half the gold and, since he doesn't quite remember where it was, you travel 1 hex less if you still had ground to cover.",
+        "FavorLoyal": "He leaves you all the gold and digs in the right spot first time: you lose no ground.",
+        "FlawGone": "He's learned where to put his feet, and he sets up camp sitting down, giving orders: no more −1 to daytime encounters or +2 DC to shelter.",
+        "LegacyName": "Roshan's map, with every X on it",
+        "Legacy": "The whole coast, with what he buried and what others did: navigation −2 DC on the coast and in coastal jungle, and +1 to find caches.",
+        "Goal": "Lucky Jack's strongbox",
+        "Goal1": "You reach Jahaka Anchorage with him and find out where the Last Coin went down",
+        "Goal2": "You pull the strongbox out of the Bay of Chult, or win it from Aremag",
+        "Goal3": "Roshan opens it in front of everyone, tells them what he did and shares out the silver",
+        "Paths": {
+          "plunder": {
+            "Name": "The trade",
+            "Lead": "Looking where others have hidden things. It's what he does best, and the only thing he does without tripping.",
+            "1": {
+              "Name": "The inside pocket",
+              "Text": "There's always another pocket. He teaches you to look twice before leaving."
+            },
+            "2": {
+              "Name": "Turned earth",
+              "Text": "He can spot a filled-in hole even with ten years on top of it."
+            },
+            "3": {
+              "Name": "The bookkeeper's share",
+              "Text": "He remembers more hiding places than he admitted to, and now he writes them down for you."
+            }
+          },
+          "crew": {
+            "Name": "The crew",
+            "Lead": "He stops keeping your tab and starts treating you like the old lot.",
+            "1": {
+              "Name": "Pipe watch",
+              "Text": "He doesn't sleep much. He sits by the fire smoking and looks out into the dark."
+            },
+            "2": {
+              "Name": "Ship's rations",
+              "Text": "Fish, whatever's around and plenty of spice. He says it's on the house, and you can tell it hurts."
+            },
+            "3": {
+              "Name": "All hands on deck",
+              "Text": "One shout and everyone knows where to stand. He stands in front: the shell has to be good for something."
+            }
+          }
+        }
+      },
+      "CacheCoin": "{gp} more gp for the party's funds ({why})."
     },
     "Preserve": {
       "Base": "Dry food",
@@ -5198,6 +5289,126 @@
       },
       "Quote": "“{t}”",
       "UntilN": "Passes in {n} dawns"
+    },
+    "Cast": {
+      "Folder": "Expedition: characters",
+      "Bring": "Bring in the sheet",
+      "Brought": "{name}'s sheet is now in Actors.",
+      "NoPack": "The character compendium can't be found. Restart the world or check the diagnostics.",
+      "roshan": {
+        "Name": "Roshan Blackwater",
+        "Subtype": "tortle",
+        "Alignment": "Chaotic Neutral",
+        "Language": "Chultan, with a dockside accent",
+        "Public": "An old tortle, one-eyed and tattooed, with a pipe that never goes out and several hilts sticking up from behind his shell. He hires himself out as a guide in Port Nyanzaru and charges more than anyone.",
+        "Ideal": "Money. It fixes almost everything, and makes the rest easier to put up with.",
+        "Bond": "The nineteen families in his notebook.",
+        "Flaw": "He'll make up anything before parting with a coin. Once it cost him the ship.",
+        "Bio": {
+          "Look": {
+            "Title": "Appearance",
+            "Text": "Olive green, huge and wide, his arms covered in blue tattoos that can't quite be read any more. A patch over his left eye. He smells of tobacco and salt, even after months away from the sea."
+          },
+          "Manner": {
+            "Title": "What he's like",
+            "Text": "Bitter, but good company. He complains about everything without raising his voice or getting up. He never hurries. He haggles over water, and if someone in the party is truly in a bad way, he leaves them his blanket without a word and denies it the next day. He's very clumsy: he trips, breaks things and blames the thing."
+          },
+          "Wants": {
+            "Title": "What he wants in Chult",
+            "Text": "Money. That's what he says, and it's true. He wants Lucky Jack's strongbox, which went down with the Last Coin in the Bay of Chult, and for that he needs someone at Jahaka Anchorage to tell him where. He likes caches and a slow pace. He can't stand running, going in circles, people touching his pipe or people asking for a loan."
+          },
+          "Knows": {
+            "Title": "What he knows",
+            "Text": "How to reach Jahaka Anchorage by land and by sea, and which three ships moor there: the Dragonfang, the Emerald Eye and the Stirge. The coves along the coast. Smugglers' signs. What everything costs in Port Nyanzaru and what it's really worth. He knows little about the deep jungle, and says so."
+          },
+          "Hides": {
+            "Title": "What he keeps quiet",
+            "Text": "Aremag asked for his toll and Jack ordered the strongbox overboard. Roshan, who kept the books, threw one full of stones. That's why Aremag broke the ship and nineteen people died. Every coin he saves is for their families. He hasn't told anyone."
+          },
+          "Play": {
+            "Title": "Playing him",
+            "Text": "He speaks slowly, with the pipe in his mouth. Before answering, he asks who's paying. If something goes well, he says he told you so. If anyone mentions Aremag, he goes quiet and starts cleaning his pipe."
+          }
+        },
+        "Item": {
+          "Breath": {
+            "Name": "Hold Breath",
+            "Text": "Roshan can hold his breath for 1 hour."
+          },
+          "Clumsy": {
+            "Name": "Clumsy",
+            "Text": "He has disadvantage on Dexterity (Acrobatics, Sleight of Hand and Stealth) checks. If he rolls a natural 1 on an attack roll, he falls prone."
+          },
+          "Nose": {
+            "Name": "Nose for Silver",
+            "Text": "He has advantage on Wisdom (Perception) and Intelligence (Investigation) checks to find hidden valuables. If he holds an object for a minute, he knows what someone would pay for it."
+          },
+          "Multi": {
+            "Name": "Multiattack",
+            "Text": "Roshan makes three attacks: two with his boarding saber and one with his claws."
+          },
+          "Sabre": {
+            "Name": "Boarding Saber",
+            "Text": "Melee weapon attack: +6 to hit, reach 5 ft., one target. Hit: 7 (1d6 + 4) slashing damage. Notched from opening so many chests."
+          },
+          "Claws": {
+            "Name": "Claws",
+            "Text": "Melee weapon attack: +6 to hit, reach 5 ft., one target. Hit: 6 (1d4 + 4) slashing damage."
+          },
+          "Slam": {
+            "Name": "Shell Slam (Recharge 5–6)",
+            "Text": "Roshan drops backward onto a creature within 5 feet of him. It must make a DC 14 Strength saving throw. On a failure, it takes 15 (2d10 + 4) bludgeoning damage and is knocked prone; on a success, it takes half as much damage and isn't knocked prone. Either way, Roshan ends up prone too."
+          },
+          "Shell": {
+            "Name": "Shell Defense",
+            "Text": "He withdraws into his shell. Until he emerges, he gains a +4 bonus to AC and has advantage on Strength and Constitution saving throws. While inside he is prone, his speed is 0 and can't increase, he has disadvantage on Dexterity saving throws, he can't take reactions, and the only action he can take is a bonus action to emerge. When he does, remove the effect by hand."
+          },
+          "Cover": {
+            "Name": "Duck!",
+            "Text": "Reaction. When a creature Roshan can see attacks an ally within 5 feet of him, he puts his shell in the way: that ally gains a +2 bonus to AC against that attack, which may make it miss."
+          },
+          "Pistol": {
+            "Name": "Lucky Jack's Pistol",
+            "Text": "Ranged weapon attack: +1 to hit, range 30/90 ft., one target. Hit: 4 (1d10 − 1) piercing damage. It was the only thing he pulled out of the water. He almost never fires it: every bullet costs money, and with one eye he can't hit a thing."
+          },
+          "Bullets": {
+            "Name": "Pistol Bullets",
+            "Text": "Six. He knows exactly how many there are."
+          },
+          "Navigator": {
+            "Name": "Navigator's Tools",
+            "Text": "A sextant, a compass and a ruler with its marks worn off. He adds his proficiency bonus to checks to avoid getting lost at sea."
+          },
+          "Dice": {
+            "Name": "Bone Dice",
+            "Text": "Three yellowed dice. One is a little heavier than the others. If anyone notices, he says it came that way."
+          },
+          "Pipe": {
+            "Name": "Pipe and Tobacco",
+            "Text": "A meerschaum pipe, burnt on one side, and a pouch of tobacco. He doesn't lend it."
+          },
+          "Spyglass": {
+            "Name": "Cracked Spyglass",
+            "Text": "Magnifies objects to twice their size. The lens is split, so everything looks split too. Whole, it would be worth 1,000 gp."
+          },
+          "Shovel": {
+            "Name": "Shovel",
+            "Text": "A good shovel. He cleans it more often than the saber."
+          },
+          "Map": {
+            "Name": "Map of the Coast",
+            "Text": "The coast of Chult, from Port Nyanzaru to beyond Jahaka Anchorage, drawn by him. It has more Xs than he admits. He won't let anyone look at it alone."
+          },
+          "Ledger": {
+            "Name": "Account Book",
+            "Text": "Nineteen names, each with a port, a family and an amount. Some lines are crossed out: already paid. The last page says “Jack”, with no port and no amount."
+          },
+          "Purse": {
+            "Name": "Purse Sewn Inside the Shell",
+            "Text": "This is where he keeps his real money. He only carries a few coins on his belt, so he can say he has none."
+          }
+        }
+      }
     }
   }
 }

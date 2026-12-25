@@ -5,7 +5,7 @@
  * no, con la Supervivencia de sus datos.
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
-import { GUIDES, SAY } from "./data/guides.mjs";
+import { COAST, GUIDES, SAY } from "./data/guides.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
@@ -79,6 +79,7 @@ export async function hireGuide(key, terms = "advance", { fee, days, gp, charge 
   if (total) await chargeParty(total, key, charge);
   await log("guide", loc("Guides.Log.Hired", { name: guideName(key) }));
   Hooks.callAll(`${MODULE_ID}.deed`, "hired", { a: guideName(key) });
+  Hooks.callAll(`${MODULE_ID}.guideHired`, key);
   await voiceCard(key, "hello");
   return currentGuide();
 }
@@ -311,11 +312,11 @@ export function guideEvery(field, g = currentGuide()) {
 export const guideTurn = (field, day = getDay(), g = currentGuide()) => { const n = guideEvery(field, g), since = g?.since ?? 0; return n > 0 && day > since && (day - since) % n === 0; };
 
 const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
-const zonesText = (zones) => (!zones ? "" : ` ${loc(zones.includes("mountain") ? "Guides.Num.InPeaks" : "Guides.Num.InJungle")}`);
+const zonesText = (zones) => (!zones ? "" : ` ${loc(zones === COAST ? "Guides.Num.InCoast" : zones.includes("mountain") ? "Guides.Num.InPeaks" : "Guides.Num.InJungle")}`);
 /** Esos campos dichos en claro, uno por uno: «vigías de noche +3», «caza: CD −2»… */
 export function numbersOf(def) {
   const N = (k, data) => loc(`Guides.Num.${k}`, data), out = (def.dc ?? []).flatMap(p => p.kinds.map(k => N("dc", { what: loc(`DC.Kind.${k}`), n: signed(p.value) }) + zonesText(p.zones)));
-  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "init", "speed"]) if (def[f]) out.push(N(f, { n: signed(def[f]) }));
+  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "coin", "init", "speed"]) if (def[f]) out.push(N(f, { n: signed(def[f]) }));
   for (const f of ["day", "night", "undead", "greaterNight"]) if (def[f]) out.push(N(f + (def[f] > 0 ? "Up" : "Down"), { n: signed(def[f]) }));
   for (const f of ["keepFood", "nurse", "noMosquitoes", "stride", "restEvery", "dawnHP", "cheer"]) if (def[f]) out.push(N(f, { n: def[f] }));
   if (def.favorRest) out.push(N(def.favorRest === -1 ? "favorRestOne" : "favorRest", { n: -def.favorRest }));
@@ -399,7 +400,19 @@ export async function askGuidePay() {
   return answer ? payGuide(answer) : null;
 }
 
+/** Cada alijo encontrado deja algo para el fondo, si el guía les enseñó a buscarlo. */
+export async function cacheCoin() {
+  const parts = guideNumberParts("coin"), gp = parts.reduce((n, p) => n + p.value, 0), fund = party();
+  if (!gp || !fund?.update || !isAuthority()) return 0;
+  await fund.update({ "system.currency.gp": (Number(fund.system?.currency?.gp) || 0) + gp });
+  const text = loc("Guides.CacheCoin", { gp, why: parts[0].label });
+  await log("guide", text);
+  await postCard(card({ icon: "fa-solid fa-coins", kind: "guide", tone: "good", title: parts[0].label, body: `<p>${esc(text)}</p>` }), { flags: { kind: "guide" } });
+  return gp;
+}
+
 export function initGuides() {
+  Hooks.on(`${MODULE_ID}.campCache`, () => { cacheCoin().catch(err => console.warn(`${MODULE_ID} | parte del alijo`, err)); });
   Hooks.on(`${MODULE_ID}.places`, (places) => { goalPlace(places).catch(err => console.warn(`${MODULE_ID} | meta del guía`, err)); });
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, _message, button) => {
     if (!game.user.isGM) return;
