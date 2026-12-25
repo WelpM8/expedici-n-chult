@@ -2,18 +2,22 @@
  * Dotes y rasgos que cuentan en el campamento:
  *  · Chef (Tasha): golosinas (PG temporales) y comida del descanso corto (+1d8).
  *  · Ambrosía (dote de clérigo de la mesa): ambrosía dichosa y reconstituyente, con Canalizar Divinidad.
- *  · Mantenimiento (rasgo de constructo de la mesa): 1 hora y 5 po en cada descanso largo, o desgaste por fases.
+ *  · Mantenimiento (rasgo de constructo de la mesa): 1 hora y 5 po en cada descanso largo, o desgaste por fases. Un
+ *    modelo viejo (`flags.expedicion-chult.maint` del rasgo: `{ gp, hands, ask }`) cuesta más y necesita otras manos.
  *
  * Se reconocen por el nombre (o el identificador) del rasgo en la hoja. Se apaga todo con el ajuste «featsAuto».
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
-import { card, postCard } from "./chat.mjs";
+import { card, postCard, readAloud } from "./chat.mjs";
 import { aeChange } from "./compat.mjs";
 import { DAWN_AFTER_REST, DAWN_STEPS_EXTRA, END_DAY_STEPS } from "./day.mjs";
 import { getSetting } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { cureDisease, diseasesOf, restFloor } from "./diseases.mjs";
 import { getState, log, updateState } from "./state.mjs";
+import { patchBond } from "./guide-bond.mjs";
+import { currentGuide, guideActor, guideDebt } from "./guides.mjs";
+import { getJourney } from "./journey.mjs";
 import { participates } from "./needs.mjs";
 import { members } from "./toa.mjs";
 import { rollMode } from "./roll-modes.mjs";
@@ -83,9 +87,20 @@ export const needsMaintenance = (actor) => featsOn() && hasFeat(actor, "maintena
 /** ¿Tiene la dote Gran Fortaleza? (ventaja vs cansancio/venenos/enfermedades, mitad comida/agua, mejor descanso). */
 export const hasGreatFortitude = (actor) => featsOn() && hasFeat(actor, "greatFortitude");
 
-/** ¿Puede `who` hacerle el mantenimiento a `construct`? (competente con herramientas de herrero, carpintero u hojalatero, suyas o del constructo) */
+/** Lo que pide su mantenimiento: `gp`, `hands` (solo no puede acabarlo) y `ask` (cómo lo pide), del rasgo de su ficha. */
+export function careOf(actor) {
+  const own = actor?.items?.find?.(i => i.flags?.[MODULE_ID]?.maint)?.flags[MODULE_ID].maint ?? {};
+  return { gp: Number(own.gp) || 5, hands: !!own.hands, ask: own.ask ?? "" };
+}
+/**
+ * ¿Puede `who` hacerle el mantenimiento a `construct`? (competente con herramientas de herrero, carpintero u hojalatero,
+ * suyas o del constructo). A quien le hacen falta otras manos le vale cualquiera, si él sabe dirigirlo.
+ */
 export function canMaintain(who, construct) {
   if (!who || !construct) return false;
+  return skilled(who, construct) || (who.id !== construct.id && careOf(construct).hands && skilled(construct, construct));
+}
+function skilled(who, construct) {
   return MAINT_TOOLS.some(k => toolProf(who, k) >= 1 && (hasTool(who, k) || hasTool(construct, k)));
 }
 
@@ -230,7 +245,7 @@ const clericLevel = (actor) => {
 };
 
 /** Cura PG sin pasar del máximo. */
-async function heal(actor, n) {
+export async function heal(actor, n) {
   const hp = actor.system?.attributes?.hp ?? {};
   const max = Number(hp.effectiveMax ?? hp.max) || 0, value = Number(hp.value) || 0;
   const to = Math.min(max, value + n);
@@ -321,8 +336,17 @@ const WEAR_IMG = "icons/tools/hand/wrench-steel.webp";
 const MAX_WEAR = 6;
 export const wearOf = (actor) => Number(actor?.getFlag?.(MODULE_ID, "wear")) || 0;
 
+/** El guía contratado, si es un constructo con ficha: va con el grupo aunque no esté en él. */
+const guideConstruct = () => { const g = currentGuide(), a = g ? guideActor(g.key) : null; return a && needsMaintenance(a) ? a : null; };
+/** Ese guía pone las piezas de lo que cobra, mientras no se le deba nada. */
+export const onHisWage = (actor) => { const g = guideConstruct(); return !!g && g.id === actor?.id && !guideDebt(); };
+/** Los que hay que mantener cada noche: los del grupo y el guía. */
+export function constructs() {
+  const list = members().filter(needsMaintenance), g = guideConstruct();
+  return g && !list.some(a => a.id === g.id) ? [...list, g] : list;
+}
 /** Quiénes pueden hacerle el mantenimiento esta noche (él mismo incluido, si puede). */
-export const maintainers = (construct) => members().filter(a => (a.id === construct.id || participates(a)) && canMaintain(a, construct));
+export const maintainers = (construct) => [...new Set([...members().filter(participates), construct])].filter(a => canMaintain(a, construct));
 
 /**
  * Quién se lo hace esta noche: lo elegido en el campamento o, si nadie eligió, él mismo si puede.
@@ -337,6 +361,14 @@ export function maintainerOf(state, construct) {
 
 /** Fija quién le hace el mantenimiento (el dueño del constructo o el de quien lo hace, o el DM). */
 export function setMaintainer(constructId, maintainerId) { return asGM("campMaint", { constructId, maintainerId: maintainerId || "" }); }
+
+/** Al acampar por primera vez con él, el guía que no puede solo pide ayuda en el chat. */
+async function askHelp() {
+  const a = guideConstruct(), g = currentGuide(), care = careOf(a);
+  if (!a || !isAuthority() || !care.hands || !care.ask || getJourney().bonds?.[g.key]?.askedHelp === g.since) return null;
+  await patchBond(g.key, { askedHelp: g.since });
+  return postCard(card({ icon: g.icon, kind: "guide", title: a.name, subtitle: loc("Maint.Title"), body: readAloud(loc(care.ask)) + `<p>${esc(loc("Maint.HandsHow", { name: a.name }))}</p>` }), { flags: { kind: "guide" } });
+}
 
 /** Los cambios del desgaste en cada fase (cada fase sustituye a la anterior; la 6 es como la 5 y además muere). */
 export function wearChanges(n) {
@@ -366,11 +398,10 @@ const maintPlan = new Map();
 async function maintBefore(s) {
   maintPlan.clear();
   if (!featsOn()) return;
-  for (const actor of members()) {
-    if (!needsMaintenance(actor)) continue;
+  for (const actor of constructs()) {
     const by = maintainerOf(s, actor);
     maintPlan.set(actor.id, {
-      by: by?.id ?? null, money: purseCp(actor) >= 500,
+      by: by?.id ?? null, wage: onHisWage(actor), care: careOf(actor), money: onHisWage(actor) || purseCp(actor) >= careOf(actor).gp * 100,
       exhaustion: Number(actor.system?.attributes?.exhaustion) || 0,
       npcHd: actor.system?.attributes?.hd?.spent ?? null,
       classHd: (actor.items?.filter?.(i => i.type === "class") ?? []).map(i => [i.id, Number(i.system?.hd?.spent) || 0])
@@ -387,10 +418,22 @@ async function maintAfter(_s, { rested = false } = {}) {
     if (!actor) continue;
     const by = p.by ? game.actors.get(p.by) : null;
     const before = wearOf(actor);
-    const paid = !!by && p.money && await payGold(actor, 5);
+    const paid = !!by && p.money && (p.wage || await payGold(actor, p.care.gp));
     if (paid) {
+      // Solo no llega a todo: ni mejora ni empeora, y de la fase 1 no baja.
+      if (p.care.hands && by.id === actor.id) {
+        const n = Math.max(1, before), text = loc("Maint.Alone", { name: actor.name, n, what: wearText(n) });
+        if (n !== before) {
+          await setWear(actor, n);
+          await postCard(card({ icon: "fa-solid fa-screwdriver-wrench", kind: "maintenance", tone: "bad", title: loc("Maint.Title"), body: `<p>${esc(text)}</p>` }), { flags: { kind: "maintenance" } });
+        }
+        await log("maintenance", text);
+        continue;
+      }
+      // El guía que se apaña solo, cada noche y a su costa, no hace falta contarlo.
+      if (p.wage && !before && by.id === actor.id) continue;
       await setWear(actor, 0);
-      const text = loc("Maint.Done", { by: by.name, name: actor.name }) + (before ? ` ${loc("Maint.Reset")}` : "");
+      const text = loc(p.wage ? "Maint.DoneWage" : "Maint.DoneCost", { by: by.name, name: actor.name, gp: p.care.gp }) + (before ? ` ${loc("Maint.Reset")}` : "");
       await postCard(card({ icon: "fa-solid fa-screwdriver-wrench", kind: "maintenance", tone: "good", title: loc("Maint.Title"), body: `<p>${esc(text)}</p>` }), { flags: { kind: "maintenance" } });
       await log("maintenance", text);
       continue;
@@ -404,7 +447,7 @@ async function maintAfter(_s, { rested = false } = {}) {
     if (items.length) await actor.updateEmbeddedDocuments("Item", items);
     const n = Math.min(MAX_WEAR, before + 1);
     await setWear(actor, n);
-    const why = loc(by ? "Maint.WhyMoney" : "Maint.WhyNobody");
+    const why = loc(by ? "Maint.WhyCost" : "Maint.WhyNobody", { gp: p.care.gp });
     const text = loc("Maint.Missed", { name: actor.name, why, n, what: wearText(n) });
     await log("maintenance", text);
     if (n >= MAX_WEAR) {
@@ -448,6 +491,7 @@ export function initFeats() {
   if (!DAWN_AFTER_REST.includes(dawnTreats)) DAWN_AFTER_REST.push(dawnTreats);
   if (!DAWN_STEPS_EXTRA.includes(maintBefore)) DAWN_STEPS_EXTRA.push(maintBefore);
   if (!DAWN_AFTER_REST.includes(maintAfter)) DAWN_AFTER_REST.push(maintAfter);
+  Hooks.on(`${MODULE_ID}.openCamp`, () => { askHelp().catch(err => console.warn(`${MODULE_ID} | mantenimiento del guía`, err)); });
   register("campMaint", async ({ constructId, maintainerId }, from) => {
     const s = getState();
     if (s.phase !== PHASE.CAMP) throw new Error(loc("Errors.notCamp"));

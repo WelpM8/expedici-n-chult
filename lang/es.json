@@ -2666,6 +2666,11 @@
         "label": "Compendio de personajes",
         "ok": "Las fichas del módulo están en su compendio.",
         "warn": "Falta alguna ficha en el compendio de personajes (Arreglar lo rellena)."
+      },
+      "market": {
+        "label": "Mercado negro de Trece",
+        "ok": "Armería y Botica aplica su rebaja y reparte los frascos de los alijos.",
+        "warn": "Hace falta Armería y Botica 2.11.8 o posterior para la rebaja en las tiendas y los frascos. Mientras tanto, Trece vende los frascos y el dinero va al fondo."
       }
     },
     "Route": {
@@ -2906,17 +2911,17 @@
     },
     "Maint": {
       "Title": "Mantenimiento",
-      "Line": "Mantenimiento de {name} (1 hora en el descanso, 5 po de su bolsa):",
+      "LineCost": "Mantenimiento de {name} (1 hora en el descanso, {gp} po de su bolsa):",
       "Nobody": "Nadie",
       "Self": "Él mismo",
       "Warn": "Sin mantenimiento esta noche: al amanecer pasa a la fase {n}",
-      "Poor": "No le llegan las 5 po",
+      "PoorCost": "No le llegan las {gp} po",
       "Current": "Desgaste: fase {n}",
-      "Done": "{by} hace el mantenimiento de {name} (1 hora, 5 po de su bolsa).",
+      "DoneCost": "{by} hace el mantenimiento de {name} (1 hora, {gp} po de su bolsa).",
       "Reset": "Con eso se acaba el desgaste.",
       "Missed": "{name} sin mantenimiento ({why}): fase {n}. {what}",
       "WhyNobody": "nadie se lo hizo",
-      "WhyMoney": "no le llegan las 5 po",
+      "WhyCost": "no le llegan las {gp} po",
       "NoRecovery": "Este descanso largo no recupera Dados de Golpe ni cansancio.",
       "DeathTitle": "Mantenimiento: fase 6 (sólo para el DM)",
       "Death": "{name} llega a la fase 6 sin mantenimiento: según su rasgo, muere (su cuerpo se desmorona y el apagado de Constructo Vivo no le salva). El módulo no lo mata: tú decides.",
@@ -2930,7 +2935,12 @@
         "6": "Muere: su cuerpo se desmorona. Mientras el DM decide, sigue con lo de la fase 5 (CA −5, velocidad −20 pies, desventajas y sin reacciones)."
       },
       "NotConstruct": "Ese personaje no necesita mantenimiento.",
-      "NotAble": "{name} no es competente con herramientas de herrero, carpintero u hojalatero, o no las lleva nadie."
+      "NotAble": "{name} no es competente con herramientas de herrero, carpintero u hojalatero, o no las lleva nadie.",
+      "LineWage": "Mantenimiento de {name} (1 hora en el descanso; las piezas, {gp} po, las pone él de lo que cobra):",
+      "DoneWage": "{by} hace el mantenimiento de {name} (1 hora; las piezas, {gp} po, las pone {name} de lo que cobra).",
+      "Alone": "{name} se hace el mantenimiento solo y no llega a la espalda: se queda en la fase {n}. {what}",
+      "AloneWarn": "Solo no llega a la espalda: amanecerá en la fase {n}",
+      "HandsHow": "En el campamento, elijan quién le ayuda en la fila de mantenimiento de {name}. Vale cualquiera, y no ocupa su actividad."
     },
     "Potion": {
       "Heading": "Pociones de expedición (8 h / turno)",
@@ -4354,7 +4364,8 @@
           "built": "construir algo que dure",
           "noRest": "las noches sin descanso",
           "cook": "una buena cena",
-          "owed": "que no le paguen"
+          "owed": "que no le paguen",
+          "mended": "que le echen una mano a un forjado"
         },
         "Title": "Lealtad {n} de {max}.",
         "Move": {
@@ -4454,7 +4465,9 @@
         "SongMarch": "Para caminar",
         "AllInspired": "Todos tenían ya inspiración. Pero qué bien ha sonado.",
         "Lulled": "Esta noche, los encuentros son más raros (+{n}).",
-        "Encore": "Y un bis: {n} puntos de golpe temporales para todos."
+        "Encore": "Y un bis: {n} puntos de golpe temporales para todos.",
+        "Heads": "{name}: cara, recupera {n} puntos de golpe.",
+        "Tails": "{name}: cruz, recupera {n} puntos de golpe."
       },
       "PerDay": "{gp} po al día",
       "Close": "Cerrar",
@@ -4635,7 +4648,27 @@
         "coin": "{n} po para el fondo por cada alijo encontrado",
         "tidy": "cada {n} días, el equipo de todos limpio y un nivel de desgaste menos a quien más tenga",
         "tidyOne": "cada día, el equipo de todos limpio y un nivel de desgaste menos a quien más tenga",
-        "hone": "{n} al daño con armas"
+        "hone": "{n} al daño con armas",
+        "bargain": "tiendas {n} % más baratas",
+        "stashOne": "un frasco del mercado negro en cada alijo",
+        "stash": "{n} frascos del mercado negro en cada alijo",
+        "tarot1": "una carta de números cada día",
+        "tarot2": "figuras, la mitad de los días",
+        "tarot3": "un arcano mayor, la mitad de los días",
+        "reading": "una carta menor cada {n} días",
+        "hexesUp": "{n} hexágonos más hoy",
+        "hexesUpOne": "1 hexágono más hoy",
+        "hexesDown": "{n} hexágonos menos hoy",
+        "hexesDownOne": "1 hexágono menos hoy",
+        "temp": "{n} puntos de golpe temporales para todos",
+        "restOne": "un nivel de cansancio menos a quien más tenga",
+        "restAll": "un nivel de cansancio menos a todos",
+        "inspire": "inspiración para {n} del grupo",
+        "inspireAll": "inspiración para todos",
+        "gp": "{n} po para el fondo",
+        "draw": "salen {n} cartas más",
+        "supplyFoodToday": "{n} lb de comida para la cena",
+        "supplyWaterToday": "{n} galones de agua limpia"
       },
       "Help": {
         "Title": "Cómo se leen los números",
@@ -4926,7 +4959,97 @@
             }
           }
         }
-      }
+      },
+      "trece": {
+        "Name": "Trece",
+        "Title": "forjado, cartomante y clérigo a su manera",
+        "Perk": "No duerme, así que de noche vigila él (vigías de noche +5). Entre lo que ha andado y lo que le dicen las cartas, sabe por dónde van (orientarse −2 CD). Y donde hay muertos vivientes, los encuentros son más raros (+2).",
+        "Flaw": "No come ni bebe, y se le olvida que ustedes sí: encontrar agua y forrajear cuestan +2 CD. Además es un modelo viejo: cada noche alguien tiene que ayudarlo con su mantenimiento.",
+        "Deal": "Si no hay oro, pide dos cosas. Que nadie le pregunte por su trabajo. Y que el día que diga «hoy», lo acompañen a hablar con una persona. No dirá con quién hasta que llegue ese día.",
+        "Secret": "Está en Chult para matar a Artus Cimber. Lo que cuenta, si llega a contarlo: es el pago de una deuda con la Red Negra, y si no cumple, echan a la calle a once críos. Lo que no cuenta: que quiere hacerlo. A Trece lo sacó de una caseta de feria una clériga de Tymora que se llamaba Candela. Hace cuatro años, una noche de verano, Candela apareció congelada en la puerta de su casa de acogida. Le dijeron quién lleva un anillo que hace eso. Lo que no sabe: Candela escondía a Artus, que era amigo suyo. La Red Negra atacó la casa para quitarle el anillo, Artus heló la calle para proteger a los críos, y el anillo no paró donde él quería. El hielo fue de Artus. El ataque, de los mismos que ahora mandan a Trece. En su ficha están la noche entera, las pistas y tres finales. Y un detalle: a 10 po al día trabaja gratis, porque eso es lo que cuesta mantenerlo. No lo va a decir.",
+        "Cue": "Todos duermen y Trece echa tres cartas para él. Las mira, las recoge y vuelve a barajar. Lo hace cinco o seis veces. Si alguien le pregunta qué ha salido, contesta: «Lo mismo». Es verdad.",
+        "QuietKept": "Se lo agradezco. No es por ustedes. Diez al día, entonces.",
+        "QuietBroken": "Dijimos que sin preguntas. No pasa nada. Son quince.",
+        "Say": {
+          "hello": "Trece. Es el nombre, no el precio. El precio son quince al día, o diez si no me preguntan por mi trabajo. ¿Cortan ustedes la baraja o corto yo?",
+          "clear": "Buen día para andar. No hacía falta carta para eso.",
+          "light": "Llueve. A mí me da igual. Ustedes tápense, que se me oxidan de otra manera.",
+          "heavy": "No se ve a diez pasos. Yo voy delante. Si me caigo, hago ruido.",
+          "storm": "Soy el más alto y soy de metal. Prefiero que esperemos.",
+          "bad": "Lo vi anoche. Pensé que me había equivocado al barajar.",
+          "good": "Vaya. Hacía tiempo que no salía una buena sin letra pequeña.",
+          "lost": "Estamos perdidos. Se lo digo porque lo iban a notar.",
+          "camp": "Duerman. Yo no puedo, así que uno de los dos aprovecha.",
+          "home": "Un sitio con puerta. Candela decía que con eso ya se puede empezar.",
+          "low": "Siéntense. No voy a echarles las cartas. Solo siéntense un rato.",
+          "scar": "Por aquí ya pasó alguien con peor mano que nosotros.",
+          "clear2": "¿Han desayunado? Pregunto porque se me olvida que eso existe.",
+          "light2": "Me suena la lluvia en la chapa. No me molesta. Es como tener compañía.",
+          "camp2": "Si oyen barajar, soy yo. Si oyen otra cosa, despiértense.",
+          "favor": "Tymora y yo no nos hablamos. Pero la moneda sigue funcionando. Pónganse en fila.",
+          "loyal": "Me han preguntado muchas veces qué busco. Ustedes me preguntaron si necesitaba algo. No es lo mismo. Gracias.",
+          "goal1": "Ya está dicho. Pensé que iba a pesar menos. Pesa igual, pero ahora lo llevamos entre varios.",
+          "goal2": "Cien noches y siempre salía su cara. Creí que las cartas me decían qué hacer. Solo me decían a quién mirar.",
+          "legacy": "Quédensela. Está completa, la conté anoche. Falta una esquina en la reina de copas. Fue uno de los críos.",
+          "path": "Puedo hacer dos cosas por ustedes. Presentarles a gente que no conviene conocer, o echarles las cartas cada mañana. Las dos tienen su riesgo.",
+          "rank": "Aprenden rápido. Eso en mi oficio preocupa un poco."
+        },
+        "FavorName": "Cara o cruz",
+        "Favor": "Reza sin muchas ganas y lanza la moneda de Tymora por cada uno. Todos recuperan 3d8 + 4 puntos de golpe, y a quien le salga cara, el doble.",
+        "FavorLoyal": "Si sale cruz, la lanza otra vez.",
+        "FlawGone": "Lleva una lista dentro del sombrero: «agua, comida, sueño». La mira varias veces al día. Se acabó el +2 CD al agua y al forrajeo.",
+        "LegacyName": "La baraja de Trece",
+        "Legacy": "Se la deja. Vaya él o no, cada 3 días sale una carta menor, que vale todo el día.",
+        "Goal": "Una deuda que no explica",
+        "Goal1": "Trece les cuenta a quién le debe y qué le han pedido, sin que nadie se lo pregunte",
+        "Goal2": "Trece tiene delante a Artus Cimber, y se resuelve, de una forma o de otra",
+        "Goal3": "En Puerto Nyanzaru se arreglan cuentas con la Red Negra, y la casa de Candela queda a salvo",
+        "Paths": {
+          "market": {
+            "Name": "El mercado negro",
+            "Lead": "Trece le ha echado las cartas a media Red Negra. Le deben favores, o le tienen miedo. Para comprar da lo mismo.",
+            "1": {
+              "Name": "Vienen conmigo",
+              "Text": "No dice nada más. El tendero lo mira, mira el sombrero y borra el precio."
+            },
+            "2": {
+              "Name": "Doble fondo",
+              "Text": "Sabe cómo esconden las cosas los contrabandistas. En cada alijo hay un frasco que nadie más habría visto: una droga, un veneno o un licor de los raros."
+            },
+            "3": {
+              "Name": "Precio de familia",
+              "Text": "Ya no es su nombre el que abre la puerta. Es el de ustedes. Piensen si eso les gusta."
+            }
+          },
+          "tarot": {
+            "Name": "El tarot",
+            "Lead": "Cada mañana saca una carta para el grupo, y lo que sale vale hasta el alba siguiente. El mazo crece con la confianza.",
+            "1": {
+              "Name": "Los cuatro palos",
+              "Text": "Solo las cartas de números. Bastos para el camino, copas para el cuerpo, espadas para la pelea y oros para la bolsa. Cuanto más alta, mejor."
+            },
+            "2": {
+              "Name": "Las figuras",
+              "Text": "Mete en el mazo sotas, caballos, reinas y reyes. Cada una vale por la mejor de su palo y trae algo suyo."
+            },
+            "3": {
+              "Name": "Los arcanos mayores",
+              "Text": "Desata el paquete que no dejaba tocar. Son veintidós, y unas cuantas cobran por lo que dan. A la trece no la nombra."
+            }
+          }
+        }
+      },
+      "Quiet": {
+        "Title": "Sin preguntas",
+        "Promise": "Prometen no preguntarle por su trabajo: {gp} po al día",
+        "Make": "Prometen no preguntar",
+        "Break": "Han preguntado",
+        "MakeTip": "Prometen no preguntarle por su trabajo: desde ahora cobra {gp} po al día.",
+        "BreakTip": "Le han preguntado por su trabajo: vuelve a cobrar {gp} po al día. Lo ya pagado se queda como está.",
+        "LogOn": "{name} cobra {gp} po al día mientras nadie le pregunte por su trabajo.",
+        "LogOff": "Le han preguntado por su trabajo: {name} vuelve a cobrar {gp} po al día."
+      },
+      "StashSold": "Trece sacó un frasco del alijo y ya tiene comprador: {gp} po más para el fondo del grupo."
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -5822,6 +5945,292 @@
             "Name": "Bolsa de terciopelo",
             "Text": "Lo que gana cantando. No le dura mucho: invita."
           }
+        }
+      },
+      "trece": {
+        "Name": "Trece",
+        "Subtype": "forjado",
+        "Alignment": "Neutral bueno",
+        "Language": "Las cifras de la Red Negra",
+        "Help": "¿Alguien tiene una hora? Hay una placa en la espalda a la que no llego. Yo le digo qué tornillo.",
+        "Public": "Un forjado alto, de chapa oscura, con un sombrero de ala ancha lleno de plumas y colgantes, una capa de plumas negras y un brazo vendado hasta el codo. Habla poco y con educación. Lleva una baraja muy usada, y no contesta a según qué preguntas.",
+        "Ideal": "Lo que se debe, se paga. Pero hay que mirar quién lo paga.",
+        "Bond": "La casa de acogida de Candela, en Puerta de Baldur, y los once críos que viven en ella.",
+        "Flaw": "Cuando algo lo preocupa, no lo dice. Echa las cartas otra vez.",
+        "Bio": {
+          "Look": {
+            "Title": "Aspecto",
+            "Text": "Chapa oscura, vieja y muy remendada, con piezas de tres o cuatro sitios distintos. Ojos y dientes de luz blanca. Sombrero de ala ancha con plumas y colgantes, pañuelo ancho al cuello, capa de plumas negras. El brazo derecho va vendado porque las piezas de debajo ya no se fabrican. Del cinto le cuelgan unas varillas de luz que se encienden cuando reza."
+          },
+          "Manner": {
+            "Title": "Cómo es",
+            "Text": "Serio, correcto y buena gente. Hace favores sin avisar y cambia de tema si se los agradecen. Tiene un humor muy seco, y hay que estar atento para pillarlo. Con los niños es otro: les hace trucos. No miente. Si no quiere contestar, lo dice."
+          },
+          "Wants": {
+            "Title": "Qué busca en Chult",
+            "Text": "«Un asunto.» No dice más. Le gusta que el grupo cuide a los suyos y que alguien se siente con él a la hora del mantenimiento. No soporta que obliguen a nadie a seguir hasta caerse, ni que se muera alguien."
+          },
+          "Knows": {
+            "Title": "Qué sabe",
+            "Text": "Los sitios por donde ha pasado Artus Cimber: Mezro, Orolunga y los caminos entre los dos. El mercado negro que se monta de noche en la Garganta de Malar, en Puerto Nyanzaru, y con qué carta hay que llamar. Un pozo seco cerca del Fuerte Beluarian donde los contrabandistas dejan la carga. Y bastante de lo que la gente no le ha contado: mira las manos."
+          },
+          "Hides": {
+            "Title": "Qué calla",
+            "Text": "Que ha venido a matar a Artus Cimber. Que se lo ha encargado la Red Negra, y que si no cumple echan a la calle a los once críos de Candela. Y lo que más le cuesta decir: que lo haría gratis."
+          },
+          "Truth": {
+            "Title": "La noche de la helada",
+            "Text": "Hace cuatro años, en verano, Artus Cimber pasó por Puerta de Baldur huyendo, y Candela lo escondió en la casa de acogida. Eran amigos desde mucho antes de que ella comprara a Trece. La Red Negra lo supo. Un tal maese Corvo mandó a su gente a por el anillo, y prendieron fuego a la puerta con los críos dentro. Artus levantó una muralla de hielo entre ellos y la calle. El Anillo del Invierno tiene voluntad propia, y siguió. Cuando Artus pudo pararlo, los críos estaban vivos y Candela, que había salido a hacer tiempo, no. Artus se fue con Dragonbait antes del alba, para que no volvieran a buscarlo allí. Trece estaba en el mercado, comprando pan. Corvo fue quien le contó lo del anillo. No mintió en nada: solo se calló el resto, y después le enseñó la deuda."
+          },
+          "Clues": {
+            "Title": "Pistas para el grupo",
+            "Text": "El Ermitaño de su baraja tiene la cara de Artus. Trece cree que las cartas le señalan a un asesino; Candela pintó a un amigo. El contrato de la Red Negra lleva fecha de la víspera: ya pensaban cobrar esa cabeza antes de que ella muriera. En el dibujo de los críos, la figura azul está de espaldas a ellos, con los brazos abiertos: los está tapando. Trece la mira y ve al culpable. Y Artus lleva encima la otra moneda de Candela. Si el grupo junta dos de estas cosas y se las pone delante, Trece se sienta, y por primera vez no baraja."
+          },
+          "Ends": {
+            "Title": "Tres finales",
+            "Text": "Si ayudan a Trece: solo, contra Artus, Dragonbait y el anillo, pierde casi seguro; con el grupo es una pelea igualada, y tiene que ser enorme. Artus no pide perdón ni se defiende con palabras: dice el nombre de Candela. Al registrarlo aparece la moneda. Y el anillo busca otra mano: un cuerpo que no siente el frío le gusta mucho. Si los sientan a hablar: Artus no lo niega, y eso es lo que Trece no esperaba. Puede acabar en golpes, en silencio o en los dos arreglando la chapa de la espalda. Si van a por quien empezó todo: maese Corvo espera el anillo en Puerto Nyanzaru con su gente. Llevarle a Trece y a Artus juntos es lo último que se imagina."
+          },
+          "Play": {
+            "Title": "Para interpretarlo",
+            "Text": "Voz baja, frases cortas y pausas. Baraja mientras habla y deja una carta en la mesa en vez de terminar la frase. Es mucho más fuerte que casi cualquier grupo: que no gane las peleas por ellos. Cura, vigila y se guarda las cartas grandes para cuando alguien va a morir, o para Artus. Contra Artus: Rayo guía y cartas desde lejos, Ya había salido cuando le lance el frío, y La carta sin nombre al final."
+          }
+        },
+        "Item": {
+          "Resilience": {
+            "Name": "Resiliencia construida",
+            "Text": "Trece no necesita comer, beber ni respirar, y no puede enfermar. Tiene ventaja en las salvaciones contra quedar envenenado y resistencia al daño de veneno. La magia no puede dormirlo."
+          },
+          "Sentry": {
+            "Name": "Descanso del centinela",
+            "Text": "No duerme. Para terminar un descanso largo tiene que pasar 6 horas quieto, pero ve y oye con normalidad. Suele pasarlas barajando."
+          },
+          "Maintenance": {
+            "Name": "Mantenimiento (modelo viejo)",
+            "Text": "Cada descanso largo necesita 1 hora de mantenimiento y 10 po en piezas, que ya no se fabrican. Alguien del grupo tiene que ayudarlo: él dirige y no hace falta saber del oficio. Si se lo hace solo, no llega a la espalda y se queda con desgaste de fase 1, o con el que ya tuviera. Si no se hace, sube una fase y ese descanso no recupera Dados de Golpe ni cansancio. Con la fase 6, se apaga para siempre."
+          },
+          "ThirdEye": {
+            "Name": "Tercer ojo",
+            "Text": "Lleva detrás de la chapa de la frente un ojo que no es de fábrica. Tiene visión verdadera hasta 30 pies: ve en la oscuridad, ve lo invisible y no se cree las ilusiones."
+          },
+          "Spellcasting": {
+            "Name": "Lanzamiento de conjuros",
+            "Text": "Trece lanza conjuros como un clérigo de nivel 11, con Sabiduría (salvación de conjuros CD 17, +9 a impactar con ataques de conjuro). La baraja es su foco, y con ella no gasta los materiales de los conjuros de adivinación. Trucos (a voluntad): Guía, Llama sagrada, Estabilizar, Taumaturgia. Nivel 1 (4 espacios): Bendición, Orden imperiosa, Detectar magia, Rayo guía, Palabra de curación. Nivel 2 (3 espacios): Augurio, Restablecimiento menor, Localizar objeto, Arma espiritual, Zona de la verdad. Nivel 3 (3 espacios): Clarividencia, Disipar magia, Revivir, Espíritus guardianes. Nivel 4 (3 espacios): Ojo arcano, Destierro, Adivinación, Localizar criatura. Nivel 5 (2 espacios): Comunión, Golpe flamígero, Conocer las leyendas, Escudriñar. Nivel 6 (1 espacio): Encontrar el camino, Visión verdadera."
+          },
+          "Multi": {
+            "Name": "Ataque múltiple",
+            "Text": "Trece lanza tres cartas. Puede cambiar una de ellas por un puñetazo."
+          },
+          "Card": {
+            "Name": "Carta lanzada",
+            "Text": "Ataque de conjuro a distancia: +9 a impactar, alcance 90 pies, un objetivo. Impacto: 18 (3d8 + 5) de daño radiante. La carta vuelve sola a la baraja."
+          },
+          "Fist": {
+            "Name": "Puño de hierro",
+            "Text": "Ataque de arma cuerpo a cuerpo: +7 a impactar, alcance 5 pies, un objetivo. Impacto: 8 (1d10 + 3) de daño contundente."
+          },
+          "Spread": {
+            "Name": "Tirada completa (recarga 5–6)",
+            "Text": "Lanza media baraja al aire sobre un punto a 90 pies o menos. Cada criatura que él elija en una esfera de 15 pies de radio hace una salvación de Destreza CD 17. Si falla, recibe 36 (8d8) de daño radiante; si la supera, la mitad."
+          },
+          "Nameless": {
+            "Name": "La carta sin nombre (1/día)",
+            "Text": "Le enseña el arcano XIII a una criatura a 60 pies o menos que pueda verlo. Debe hacer una salvación de Constitución CD 17. Si falla, recibe 45 (10d8) de daño necrótico y no puede recuperar puntos de golpe hasta el final del siguiente turno de Trece. Si la supera, solo recibe la mitad del daño."
+          },
+          "Sleeve": {
+            "Name": "Dos cartas en la manga (2/día)",
+            "Text": "Al terminar un descanso largo, Trece tira dos d20 y guarda los números. Cuando una criatura que pueda ver vaya a hacer un ataque, una prueba o una salvación, puede poner uno de los dos en lugar de su tirada. Tiene que decirlo antes de que tire. Cada número vale una vez, y los que no use se pierden en el siguiente descanso largo."
+          },
+          "Foreseen": {
+            "Name": "Ya había salido (3/día)",
+            "Text": "Reacción. Cuando Trece recibe daño de una criatura que puede ver, lo reduce a la mitad. Se había apartado un poco antes de que empezara."
+          },
+          "Luck": {
+            "Name": "La moneda en el aire (3/día)",
+            "Text": "Reacción. Cuando una criatura a 60 pies o menos que él vea hace un ataque, una prueba o una salvación, Trece lanza la moneda: tira 1d6 y lo suma o lo resta, lo que él quiera. Puede decidirlo después de ver el dado de la criatura, pero antes de saber si acierta."
+          },
+          "Deck": {
+            "Name": "La baraja",
+            "Text": "Setenta y ocho cartas pintadas a mano por Candela. Los arcanos mayores van aparte, atados con un cordel. La XIII no tiene el nombre escrito: ella le dijo que lo pusiera él cuando supiera cuál era."
+          },
+          "Coin": {
+            "Name": "La moneda de Tymora",
+            "Text": "La que Candela metía en la caseta cada noche. Tiene la cara casi borrada. Es su símbolo sagrado. Candela tenía dos iguales, y la otra nunca apareció."
+          },
+          "Hat": {
+            "Name": "Sombrero de feria",
+            "Text": "Venía con la caseta. Las plumas y los colgantes se los han ido poniendo los críos."
+          },
+          "Cape": {
+            "Name": "Capa de plumas",
+            "Text": "Negra y pesada. Tapa muy bien las piezas que se están cayendo."
+          },
+          "Kit": {
+            "Name": "Herramientas de hojalatero",
+            "Text": "Un estuche con todo en su sitio. En la tapa hay una lista de tornillos, con dibujos para quien no sepa cuál es cuál."
+          },
+          "Parts": {
+            "Name": "Piezas de repuesto",
+            "Text": "De un modelo que ya no existe. Con cada juego se paga el mantenimiento de una noche."
+          },
+          "Vials": {
+            "Name": "Frasco sin etiqueta",
+            "Text": "Algo del mercado negro. Trece sabe qué es y para quién era, y no lo toma: no le haría nada."
+          },
+          "Contract": {
+            "Name": "Contrato doblado",
+            "Text": "Una hoja con el sello de la Red Negra, un nombre de hombre y una cláusula sobre un anillo. Está doblada tantas veces que se rompe por los pliegues. La fecha se lee bien: es de la víspera de la muerte de Candela."
+          },
+          "Drawing": {
+            "Name": "Dibujo de los críos",
+            "Text": "Once monigotes y uno mucho más alto, con sombrero. Al fondo hay otro, azul, de espaldas a ellos y con los brazos abiertos. Detrás pone «vuelve», con mala letra."
+          },
+          "Purse": {
+            "Name": "Bolsa de cuero",
+            "Text": "Lo justo para piezas, y un sobre aparte para mandar a Puerta de Baldur."
+          }
+        }
+      }
+    },
+    "Tarot": {
+      "Title": "La carta de hoy",
+      "Until": "Vale hasta el próximo amanecer.",
+      "Log": "Trece saca: {cards}.",
+      "Name": "{rank} de {suit}",
+      "Draw": "Sacar la carta de hoy",
+      "None": "Hoy no ha salido carta. Sale sola cada amanecer.",
+      "NoneLegacy": "Hoy toca carta y no ha salido. Sale sola cada 3 días, al amanecer.",
+      "HexUp": "{why}: {n} hexágono más hoy.",
+      "HexDown": "{why}: {n} hexágono menos hoy.",
+      "NobodyTired": "Nadie tenía cansancio que quitar.",
+      "AllInspired": "Todos tenían ya inspiración.",
+      "Rank": {
+        "1": "As",
+        "2": "Dos",
+        "3": "Tres",
+        "4": "Cuatro",
+        "5": "Cinco",
+        "6": "Seis",
+        "7": "Siete",
+        "8": "Ocho",
+        "9": "Nueve",
+        "10": "Diez",
+        "page": "Sota",
+        "knight": "Caballo",
+        "queen": "Reina",
+        "king": "Rey"
+      },
+      "Suit": {
+        "wands": {
+          "Name": "Bastos",
+          "Text": "Bastos. Camino. Vayan por donde yo pise."
+        },
+        "cups": {
+          "Name": "Copas",
+          "Text": "Copas. Hoy el cuerpo aguanta un poco más. No abusen."
+        },
+        "swords": {
+          "Name": "Espadas",
+          "Text": "Espadas. Lleven la mano cerca. Hoy conviene llegar antes."
+        },
+        "coins": {
+          "Name": "Oros",
+          "Text": "Oros. Miren al suelo de vez en cuando. O en ese bolsillo que nunca vacían."
+        }
+      },
+      "Figure": {
+        "page": "La sota escucha detrás de las puertas. Hoy encuentran lo que otro escondió.",
+        "knight": "El caballo no sabe estarse quieto. Hoy llegamos más lejos.",
+        "queen": "La reina manda a la cama al que peor está. Háganle caso.",
+        "king": "El rey se sienta mirando a la puerta. Hoy nadie nos pilla de espaldas."
+      },
+      "Major": {
+        "0": {
+          "Name": "El Loco",
+          "Text": "El Loco. Vamos a andar mucho. No sé si en la dirección buena."
+        },
+        "1": {
+          "Name": "El Mago",
+          "Text": "El Mago. Todo lo que necesitan ya lo tienen encima de la mesa. Hoy sale un poco mejor todo."
+        },
+        "2": {
+          "Name": "La Sacerdotisa",
+          "Text": "La Sacerdotisa. Sabe cosas y no las cuenta. Me cae bien."
+        },
+        "3": {
+          "Name": "La Emperatriz",
+          "Text": "La Emperatriz. Hoy la selva da de comer. Aprovechen y den las gracias."
+        },
+        "4": {
+          "Name": "El Emperador",
+          "Text": "El Emperador. Orden, turnos y los ojos abiertos. Hoy mando yo las guardias."
+        },
+        "5": {
+          "Name": "El Sumo Sacerdote",
+          "Text": "El Sumo Sacerdote. Alguien reza por ustedes hoy. A regañadientes, pero reza."
+        },
+        "6": {
+          "Name": "Los Enamorados",
+          "Text": "Los Enamorados. No me miren así. Significa que hoy dos de ustedes se fían el uno del otro."
+        },
+        "7": {
+          "Name": "El Carro",
+          "Text": "El Carro. Aprieten el paso, que hoy las piernas responden."
+        },
+        "8": {
+          "Name": "La Fuerza",
+          "Text": "La Fuerza. En el dibujo hay una mujer que le cierra la boca a un león. Hoy les toca a ustedes."
+        },
+        "9": {
+          "Name": "El Ermitaño",
+          "Text": "El Ermitaño. Hoy no nos vamos a cruzar con casi nadie. Candela le pintó una cara muy concreta. Nunca dijo de quién."
+        },
+        "10": {
+          "Name": "La Rueda de la Fortuna",
+          "Text": "La Rueda. Tymora se está riendo. Esperen, que salen dos más."
+        },
+        "11": {
+          "Name": "La Justicia",
+          "Text": "La Justicia. Hoy cada golpe llega donde tiene que llegar. Procuren no estar ahí."
+        },
+        "12": {
+          "Name": "El Colgado",
+          "Text": "El Colgado. Hoy se anda menos y se descansa. No discutan con un hombre que está boca abajo."
+        },
+        "13": {
+          "Name": "El arcano sin nombre",
+          "Text": "No pongan esa cara. Todos se asustan, y es la mejor del mazo. Significa que algo malo se acaba. Hoy cuesta mucho matarlos."
+        },
+        "14": {
+          "Name": "La Templanza",
+          "Text": "La Templanza. Agua limpia, ropa seca y ningún bicho. Hay días peores."
+        },
+        "15": {
+          "Name": "El Diablo",
+          "Text": "El Diablo paga por adelantado. Yo lo cogería. Pero esta noche duermo menos todavía."
+        },
+        "16": {
+          "Name": "La Torre",
+          "Text": "La Torre. Algo se cae hoy. Cuando algo se cae, se ve lo que había dentro."
+        },
+        "17": {
+          "Name": "La Estrella",
+          "Text": "La Estrella. Hoy no nos perdemos. Se lo firmo."
+        },
+        "18": {
+          "Name": "La Luna",
+          "Text": "La Luna. Nada está donde parece. Nosotros tampoco, y eso ayuda."
+        },
+        "19": {
+          "Name": "El Sol",
+          "Text": "El Sol. No tengo nada que avisarles. Disfruten, que no sale mucho."
+        },
+        "20": {
+          "Name": "El Juicio",
+          "Text": "El Juicio. Los muertos oyen la trompeta y se quedan donde están. Aprovechen."
+        },
+        "21": {
+          "Name": "El Mundo",
+          "Text": "El Mundo. Todo en su sitio, por una vez. Vamos lejos."
         }
       }
     }

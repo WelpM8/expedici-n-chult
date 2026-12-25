@@ -13,7 +13,8 @@ import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
 import { isAuthority } from "./socket.mjs";
 import { log } from "./state.mjs";
 import { changeReserve } from "./supplies.mjs";
-import { getDay, members } from "./toa.mjs";
+import { getDay, members, party } from "./toa.mjs";
+import { guideNumber, guideNumberParts } from "./guides.mjs";
 import { currentZone } from "./zones.mjs";
 import { hgActive } from "./camp.mjs";
 import { giveHerb, herbsArriveUnknown, herbsOn, lootHerb } from "./herbs.mjs";
@@ -215,6 +216,8 @@ export async function openCache({ finderId = null } = {}) {
   return { ...c, ...out, to };
 }
 
+/** Frascos del mercado negro que el guía saca de cada alijo. */
+const stashNow = () => { try { return guideNumber("stash"); } catch { return 0; } };
 /**
  * Aviso para otros módulos (p. ej. Armas y Armaduras Ampliadas añade hallazgos de su arsenal). Corre en el cliente del
  * DM que abrió el alijo, después de publicar la tarjeta del resultado:
@@ -231,11 +234,26 @@ function announceOpened(c, { to, finderId, messageId }) {
     meatgrinder: !!c.extra,
     recipientId: to ?? null, finderId: finderId || null,
     zone: z?.zone ?? null, terrain, terrainLabel: terrain && game.i18n?.has?.(`EXP.Zone.${terrain}`) ? loc(`Zone.${terrain}`) : "",
-    day: getDay(), messageId
+    day: getDay(), messageId,
+    // Lo que Trece saca del mercado negro en cada alijo (lo reparte Armería y Botica).
+    stash: stashNow()
   };
   try { Hooks.callAll(`${MODULE_ID}.cacheOpened`, data); }
   catch (err) { console.error(`${MODULE_ID} | aviso de alijo`, err); }
   return data;
+}
+
+/** Sin Armería y Botica (o con una versión que no sabe) no hay frascos que dar: Trece los vende y el dinero va al fondo. */
+const STASH_GP = 25;
+export async function sellStash({ stash = 0 } = {}) {
+  const fund = party();
+  if (!stash || !game.user.isGM || typeof globalThis.ArmasAmpliadas?.contraband === "function" || !fund?.update) return 0;
+  const gp = STASH_GP * stash;
+  await fund.update({ "system.currency.gp": (Number(fund.system?.currency?.gp) || 0) + gp });
+  const text = loc("Guides.StashSold", { gp });
+  await log("guide", text);
+  await postCard(card({ icon: "fa-solid fa-flask", kind: "guide", tone: "good", title: guideNumberParts("stash")[0]?.label ?? "", body: `<p>${esc(text)}</p>` }), { flags: { kind: "guide" } });
+  return gp;
 }
 
 /** Aviso al DM de que alguien encontró un alijo. */
@@ -248,6 +266,7 @@ async function announceCache(finderId, result = null) {
 }
 
 export function initTables() {
+  Hooks.on(`${MODULE_ID}.cacheOpened`, (data) => { sellStash(data).catch(err => console.warn(`${MODULE_ID} | mercado negro`, err)); });
   Hooks.on(`${MODULE_ID}.campCache`, (actorId, result) => announceCache(actorId, result));
   Hooks.on(`${MODULE_ID}.cardAction`, async (action, message, button) => {
     if (action === "exp-open-cache" && game.user.isGM) {

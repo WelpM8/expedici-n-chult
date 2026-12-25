@@ -1,4 +1,4 @@
-/** 1.62.0 a 1.64.0: Roshan Blackwater, Beatrix Flint y Lyricus Notadorada. Sus fichas (con las cifras de sus textos), su compendio, su favor, la parte de los alijos y su sitio en la lista. */
+/** 1.62.0 a 1.65.0: Roshan Blackwater, Beatrix Flint, Lyricus Notadorada y Trece. Sus fichas (con las cifras de sus textos), su compendio, su favor, la parte de los alijos y su sitio en la lista. */
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { members, setState, settings, user } from "./helpers/world.mjs";
@@ -14,21 +14,21 @@ setDay(50);
 
 // 1. La ficha: ids válidos y sin repetir, nada sin traducir, imágenes que existen y las cifras que dicen sus textos.
 const [, bea] = C.castDocs();
-for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.castDocs()[1], lyricus: C.castDocs()[2] })) {
+for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.castDocs()[1], lyricus: C.castDocs()[2], trece: C.castDocs()[3] })) {
   const ids = [r._id, ...r.items.flatMap(i => [i._id, ...Object.keys(i.system.activities ?? {}), ...i.effects.map(e => e._id)])];
   for (const id of ids) assert.match(id, /^[A-Za-z0-9]{16}$/, id); assert.equal(new Set(ids).size, ids.length); clean(JSON.stringify(r));
   for (const src of [r.img, r.prototypeToken.texture.src, GUIDES[who].img]) assert.ok(existsSync(here(src.replace("modules/expedicion-chult/", ""))), src);
   assert.ok(r.prototypeToken.actorLink); assert.equal(r.type, "npc"); assert.ok(GUIDES[who].match.test(r.name)); assert.equal(C.castId(who), r._id);
-  const s = r.system, mod = (k) => Math.floor((s.abilities[k].value - 10) / 2), prof = 2, item = (at) => r.items.find(i => i.flags["expedicion-chult"].cast === `${who}.${at}`), text = (at) => item(at).system.description.value;
+  const s = r.system, mod = (k) => Math.floor((s.abilities[k].value - 10) / 2), prof = 2 + Math.floor((Math.max(1, s.details.cr) - 1) / 4), item = (at) => r.items.find(i => i.flags["expedicion-chult"].cast === `${who}.${at}`), text = (at) => item(at).system.description.value;
   const [n, die, plus] = s.attributes.hp.formula.match(/\d+/g).map(Number); assert.equal(plus, n * mod("con")); assert.equal(s.attributes.hp.max, Math.floor(n * (die + 1) / 2) + plus);
-  for (const [at, k] of who === "roshan" ? [["Sabre", "str"], ["Claws", "str"], ["Pistol", "dex"]] : who === "beatrix" ? [["Revolver", "dex"], ["Knife", "dex"], ["Claw", "dex"]] : [["Dagger", "dex"]]) {
+  for (const [at, k] of who === "roshan" ? [["Sabre", "str"], ["Claws", "str"], ["Pistol", "dex"]] : who === "beatrix" ? [["Revolver", "dex"], ["Knife", "dex"], ["Claw", "dex"]] : who === "trece" ? [["Fist", "str"]] : [["Dagger", "dex"]]) {
     const { number, denomination } = item(at).system.damage.base, m = mod(k), hit = m + prof;
     assert.ok(text(at).includes(`${hit >= 0 ? "+" : "−"}${Math.abs(hit)} to hit`), at); assert.ok(text(at).includes(`${Math.floor(number * (denomination + 1) / 2 + m)} (${number}d${denomination} ${m < 0 ? "−" : "+"} ${Math.abs(m)})`), at);
   }
   // Su Supervivencia sin hoja es la misma que con ella.
   assert.equal(GUIDES[who].sur, mod("wis") + prof * s.skills.sur.value, "Supervivencia");
   for (const i of r.items) for (const a of Object.values(i.system.activities ?? {})) if (a.type === "save") { assert.ok(text(i.flags["expedicion-chult"].cast.split(".")[1]).includes(`DC ${a.save.dc.formula}`)); for (const e of a.effects) assert.ok(i.effects.some(x => x._id === e._id && !x.transfer)); for (const d of a.damage.parts) assert.ok(text(i.flags["expedicion-chult"].cast.split(".")[1]).includes(`${d.number}d${d.denomination}`)); }
-  assert.match(s.details.biography.value, { roshan: /Aremag/, beatrix: /5000 gp/, lyricus: /fled his village/ }[who]); assert.doesNotMatch(s.details.biography.public, /Aremag|nineteen|debt|can't shoot|caste|fled|Odalys/, "lo que calla, solo para el DJ");
+  assert.match(s.details.biography.value, { roshan: /Aremag/, beatrix: /5000 gp/, lyricus: /fled his village/, trece: /Master Corvo[\s\S]*Three endings/ }[who]); assert.doesNotMatch(s.details.biography.public, /Artus|Candela|Black Network|Aremag|nineteen|debt|can't shoot|caste|fled|Odalys/, "lo que calla, solo para el DJ");
   // Los dos idiomas, con las mismas cifras.
   const [es, en] = ["es", "en"].map(l => JSON.parse(readFileSync(here(`lang/${l}.json`))).EXP), nums = (t) => (t.replaceAll("1,000", "1000").match(/\d+/g) ?? []).sort().join();
   for (const at of Object.keys(es.Cast[who].Item)) assert.equal(nums(es.Cast[who].Item[at].Text), nums(en.Cast[who].Item[at].Text), at);
@@ -40,6 +40,17 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
     for (const [at, n, d] of [["Sonnet", 3, 6], ["Tantrum", 2, 8], ["Dagger", 2, 4]]) assert.ok(text(at).includes(`${Math.floor(n * (d + 1) / 2)} (${n}d${d})`), at);
     assert.equal(item("Sonnet").system.activities.expLyricusSonnAc.damage.onSave, "none"); assert.deepEqual([...item("Skin").effects[0].statuses, ...item("Eyes").effects[0].statuses], ["poisoned", "charmed"]); assert.equal(item("Inspire").system.uses.max, "3"); assert.equal(s.traits.size, "sm"); assert.deepEqual(s.traits.di.value, ["poison"]);
     for (const t of [es, en]) assert.equal(Object.values(t.Guides.lyricus.Poems).filter(Boolean).length, G.POEMS); continue;
+  }
+  if (who === "trece") {
+    const dc = 8 + prof + mod("wis"), hit = prof + mod("wis"); assert.equal(s.details.cr, 11); for (const at of ["Spread", "Nameless", "Spellcasting"]) assert.ok(text(at).includes(`DC ${dc}`), at);
+    for (const at of ["Card", "Spellcasting"]) assert.ok(text(at).includes(`+${hit} to hit`)); assert.ok(text("Card").includes(`18 (3d8 + ${mod("wis")})`)); for (const [at, n, d] of [["Spread", 8, 8], ["Nameless", 10, 8]]) assert.ok(text(at).includes(`${Math.floor(n * (d + 1) / 2)} (${n}d${d})`), at);
+    assert.deepEqual([["Sleeve", "2"], ["Foreseen", "3"], ["Luck", "3"], ["Nameless", "1"]].map(([at]) => item(at).system.uses.max), ["2", "3", "3", "1"]); assert.equal(s.attributes.senses.truesight, 30);
+    // Los conjuros: los que dice el rasgo, con sus espacios.
+    for (const n of Object.values(C.SPELLS.trece)) assert.ok(text("Spellcasting").includes(n), n); assert.deepEqual(Object.values(s.spells).map(x => x.value), [4, 3, 3, 3, 2, 1]); assert.equal(s.attributes.spell.level, 11);
+    // Needs y mantenimiento lo reconocen por su nombre, en los dos idiomas; el coste es el de su texto.
+    const { hasFeat, careOf } = await imp("feats"); assert.ok(hasFeat(r, "maintenance")); assert.deepEqual(careOf(r), { gp: 10, hands: true, ask: "Cast.trece.Help" }); assert.ok(text("Maintenance").includes("10 gp"));
+    for (const t of [es, en]) { assert.match(t.Cast.trece.Item.Maintenance.Name, /^(mantenimiento|maintenance)\b/i); assert.match(t.Cast.trece.Item.Resilience.Name, /constructed resilience|resiliencia construida/i); assert.doesNotMatch([t.Guides.trece.Perk, t.Guides.trece.Flaw, t.Guides.trece.Deal, JSON.stringify(t.Guides.trece.Say), JSON.stringify(t.Tarot)].join(), /Artus|Corvo/, "a los jugadores no se les escapa"); }
+    continue;
   }
   const slam = Object.values(item("Slam").system.activities)[0]; assert.equal(slam.save.dc.formula, String(8 + prof + mod("str"))); assert.ok(text("Slam").includes(`DC ${slam.save.dc.formula}`)); assert.ok(text("Slam").includes(`15 (2d10 + ${mod("str")})`));
   assert.deepEqual([slam.damage.parts[0].number, slam.damage.parts[0].denomination], [2, 10]); assert.equal(slam.effects[0]._id, item("Slam").effects[0]._id); assert.equal(item("Slam").system.uses.recovery[0].formula, "5");
@@ -62,6 +73,14 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
   await Promise.all([Pack.bringGuide("roshan"), Pack.bringGuide("roshan")]); assert.equal(brought, 1, "no se repite"); assert.equal(await Pack.syncCastPack(), "current");
   user.isGM = false; world.pop(); await assert.rejects(Pack.bringGuide("roshan")); user.isGM = true;
   game.packs = packs; game.actors = actors; hooks["expedicion-chult.guideHired"].length = 0;
+}
+// 3b. Los conjuros de Trece se copian de dnd5e, preparados; si no están, la ficha sale igual.
+{
+  const packs = game.packs, made = []; const pack = { locked: false, configure: async () => {}, getIndex: async () => [], documentClass: { deleteDocuments: async () => {}, createDocuments: async (d) => made.push(...d) } };
+  const spells = { getDocument: async (id) => (id in C.SPELLS.trece ? { toObject: () => ({ _id: id, name: C.SPELLS.trece[id], type: "spell", folder: "x", system: { method: "", prepared: 0 } }) } : null) };
+  game.packs = { get: (id) => (id === "dnd5e.spells" ? spells : pack) }; await Pack.syncCastPack({ force: true });
+  const got = made.find(d => d._id === C.castId("trece")).items.filter(i => i.type === "spell"); assert.equal(got.length, Object.keys(C.SPELLS.trece).length); assert.ok(got.every(i => i.system.method === "spell" && i.system.prepared === 2 && !("folder" in i))); assert.ok(made.filter(d => d._id !== C.castId("trece")).every(d => d.items.every(i => i.type !== "spell")));
+  made.length = 0; game.packs = { get: (id) => (id === "dnd5e.spells" ? null : pack) }; await Pack.syncCastPack({ force: true }); assert.equal(made.length, C.CAST_KEYS.length); game.packs = packs;
 }
 // 4. Cobra lo que cobra, y ayuda donde ayuda.
 {

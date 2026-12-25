@@ -262,7 +262,7 @@ export const syncItemsPack = (o) => syncDocsPack(ITEMS_PACK, { docs: itemDocs, f
 /**
  * Pone al día un compendio del módulo con lo que devuelve `docs()` (y sus carpetas, si las tiene). Solo lo rehace si algo cambió.
  * @param {string} name
- * @param {{docs: () => object[], folders?: () => object[]}} from
+ * @param {{docs: () => object[]|Promise<object[]>, folders?: () => object[]}} from
  * @param {{force?: boolean}} [options]
  */
 export async function syncDocsPack(name, { docs: make, folders: makeFolders = () => [] }, { force = false } = {}) {
@@ -272,7 +272,7 @@ export async function syncDocsPack(name, { docs: make, folders: makeFolders = ()
   running.set(name, (async () => {
     const folders = makeFolders();
     const hasFolders = folders.length ? await ensureFolders(pack, folders) : false;
-    const docs = make().map(d => hasFolders ? d : (({ folder: _f, ...rest }) => rest)(d));
+    const docs = (await make()).map(d => hasFolders ? d : (({ folder: _f, ...rest }) => rest)(d));
     const version = game.modules?.get?.(MODULE_ID)?.version ?? "0";
     const hash = `${version}:${hashString(JSON.stringify({ folders, docs })).toString(36)}`;
     const index = await pack.getIndex({ fields: [HASH_PATH] });

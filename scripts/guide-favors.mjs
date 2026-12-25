@@ -7,6 +7,7 @@ import { card, postCard } from "./chat.mjs";
 import { aeChange, giveInspiration, inspirationCount } from "./compat.mjs";
 import { DAWN_AFTER_REST, continueDay, markAvoided } from "./day.mjs";
 import { treatDisease } from "./disease-care.mjs";
+import { heal } from "./feats.mjs";
 import { diseasesOf, recoverableExhaustion } from "./diseases.mjs";
 import { FAVOR_AT, TRUST, bondOf, bondsOn, isLoyal, patchBond } from "./guide-bond.mjs";
 import { raiseIceWall, raiseTrail } from "./giants.mjs";
@@ -25,6 +26,7 @@ import { expDialog } from "./ui.mjs";
 const T = (k, data) => loc(`Guides.Favor.${k}`, data);
 const roll = async (f) => (await new Roll(f).evaluate()).total;
 const names = (list) => list.map(a => a.name).join(", ");
+const hpMax = (a) => Number(a.system?.attributes?.hp?.effectiveMax ?? a.system?.attributes?.hp?.max) || 0;
 const people = () => members().filter(a => a.type === "character" || a.type === "npc");
 
 /* -------------------------------------------- */
@@ -45,6 +47,7 @@ function timely(key, s) {
   if (key === "qawasha") return members().some(a => diseasesOf(a).length);
   if (key === "musharib") return s.phase === PHASE.CAMP && !s.camp?.shelter;
   if (key === "beatrix") return needsUpkeep();
+  if (key === "trece") return people().some(a => (Number(a.system?.attributes?.hp?.value) || 0) < hpMax(a) / 2);
   if (key === "roshan") return s.phase === PHASE.TRAVEL && s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed;
   if (key === "salida") return s.phase === PHASE.TRAVEL && (!!travelFlags().lost || (s.hexes?.allowed > 0 && s.hexes.moved >= s.hexes.allowed));
   return false;
@@ -174,6 +177,18 @@ export const FAVORS = Object.freeze({
       description: `<p>${foundry.utils.escapeHTML(loc("Guides.beatrix.Favor"))}</p>`, flags: { [MODULE_ID]: { honed: getDay() } }
     }]);
     return { lines: [...lines, T("Honed", { names: names(list) }), ...(g.loyal ? [T("HonedLoyal")] : [])] };
+  },
+  async trece(g) {
+    const got = [];
+    for (const a of people()) {
+      // Una moneda por cada uno; leal, si sale cruz, otra vez.
+      let heads = (await roll("1d2")) === 1;
+      if (!heads && g.loyal) heads = (await roll("1d2")) === 1;
+      const n = (await roll("3d8 + 4")) * (heads ? 2 : 1);
+      await heal(a, n);
+      got.push(T(heads ? "Heads" : "Tails", { name: a.name, n }));
+    }
+    return { lines: got };
   },
   async roshan(g) {
     const found = await roll("4d6") * 5, gp = g.loyal ? found : Math.floor(found / 2), p = party(), h = getState().hexes ?? {}, lines = [];

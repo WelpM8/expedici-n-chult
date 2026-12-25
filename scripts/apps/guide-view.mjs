@@ -8,7 +8,9 @@ import { bringGuide, canBring } from "../cast-pack.mjs";
 import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, PATH_AT, bondOf, bondsOn, canChoosePath, isLoyal, legacyKeys, loyaltyMax, loyaltyState, trustMove } from "../guide-bond.mjs";
 import { favorRest, favorState } from "../guide-favors.mjs";
 import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
-import { askPayment, choosePath, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides } from "../guides.mjs";
+import { askPayment, choosePath, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides, tarotName, cardsToday } from "../guides.mjs";
+import { cardFace, readingDue, tarotLevel } from "../tarot.mjs";
+import { cardOf } from "../data/tarot.mjs";
 import { isMeatgrinder } from "../settings.mjs";
 import { getDay } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpIconBtn } from "../ui.mjs";
@@ -174,7 +176,7 @@ export async function chooseGuide() {
   // Enter con «Sin guía» marcado cae en el botón por defecto: vale lo marcado.
   if (answer.key === NONE) { if (hired) await dismissGuide(); return null; }
   if (answer.terms !== "advance" || GUIDES[answer.key].noPay) return hireGuide(answer.key, answer.terms);
-  const deal = await askPayment({ key: answer.key, ...guidePrice(answer.key), label: loc("Guides.HirePay"), lead: loc("Guides.PayLeadHire", { name: guideName(answer.key) }) });
+  const deal = await askPayment({ key: answer.key, ...guidePrice(answer.key), label: loc("Guides.HirePay"), lead: loc("Guides.PayLeadHire", { name: guideName(answer.key) }), quiet: GUIDES[answer.key].quiet });
   return deal ? hireGuide(answer.key, "advance", deal) : null;
 }
 
@@ -189,7 +191,7 @@ export const legaciesHTML = () => { const k = legacyKeys(); return k.length ? `<
 export function sheetHTML(g = currentGuide()) {
   if (!g) return "";
   const legacies = legaciesHTML();
-  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div></header>${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
+  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div></header>${tarotHTML()}${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
     + (legacies ? `<h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}` : "") + `</article>`;
 }
 export async function openGuideSheet() {
@@ -254,6 +256,15 @@ function favorHTML(g) {
     + `<div class="xg-favor-btns">${act("guideFavor", g.icon, loc("Guides.Favor.Use"), { primary: st.ready, disabled: !st.ready })}${g.favorDay != null && st.wait ? small("guideFavorReset", "fa-solid fa-arrow-rotate-left", loc("Guides.Favor.Reset")) : ""}</div></div>`;
 }
 
+/** La carta de hoy (la rama o el legado de Trece). `gm`: con el botón para sacarla si aún no hay. */
+function tarotHTML({ gm = false } = {}) {
+  const ids = cardsToday();
+  if (!ids.length) return gm && readingDue() ? `<div class="xg-today is-empty">${p(loc(tarotLevel() ? "Tarot.None" : "Tarot.NoneLegacy"), "xp-sub")}<div class="xp-row-btns">${act("tarotDraw", "fa-solid fa-clone", loc("Tarot.Draw"))}</div></div>` : "";
+  return `<section class="xg-today"><h5>${esc(loc("Tarot.Title"))}</h5>${ids.map(id => `<div class="xg-draw">${cardFace(id)}<div><strong>${esc(tarotName(id))}</strong><p class="xg-nums">${numbersOf(cardOf(id).def, { today: true }).map(t => `<span>${esc(t)}</span>`).join("")}</p></div></div>`).join("")}</section>`;
+}
+/** Lo que prometieron no preguntarle (solo quien cobra menos por eso). */
+const quietBtn = (g) => (GUIDES[g.key].quiet && !g.deal ? act("guideQuiet", g.quiet ? "fa-solid fa-comment-dots" : "fa-solid fa-comment-slash", loc(g.quiet ? "Guides.Quiet.Break" : "Guides.Quiet.Make"), { data: { on: g.quiet ? "" : "1" }, tip: loc(g.quiet ? "Guides.Quiet.BreakTip" : "Guides.Quiet.MakeTip", { gp: g.quiet ? GUIDES[g.key].fee : GUIDES[g.key].quiet }) }) : "");
+
 /** Los tres pasos de su meta. */
 function goalHTML(g) {
   const steps = [1, 2, 3].map(n => `<li class="${n <= g.goal ? "is-done" : n === g.goal + 1 ? "is-now" : ""}"><i class="${n <= g.goal ? "fa-solid fa-circle-check" : "fa-regular fa-circle"}" inert></i><span>${esc(G(g.key, `Goal${n}`))}</span></li>`).join("");
@@ -278,8 +289,8 @@ export function guideCardHTML({ compact = false } = {}) {
   const head = `<header class="xg-head">${guideFace(g.key, on ? { n: g.loyalty, max: loyaltyMax(), size: "big" } : { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p><p class="${debt ? "is-owed" : "xp-sub"}">${esc(pay)}</p></div>`
     + `<div class="exp-guide-btns">${g.noPay ? "" : act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
   if (compact) return `<div class="xg-card">${head}${favorHTML(g)}</div>`;
-  return `<div class="xg-card">${head}${favorHTML(g)}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
-    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
+  return `<div class="xg-card">${head}${favorHTML(g)}${tarotHTML({ gm: true })}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
+    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${quietBtn(g)}${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
     + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${trustHTML(g)}${goalHTML(g)}${g.key === "artus" ? giantsHTML() : ""}</div>` : "")
     + `<details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
 }

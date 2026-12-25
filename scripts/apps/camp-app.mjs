@@ -4,7 +4,7 @@
 import { guideNumberParts } from "../guides.mjs";
 import { SALT_LB, canPreserve, driers, partySalt } from "../preserve.mjs";
 import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
-import { maintainerOf, maintainers, needsMaintenance, purseCp, setMaintainer, wearOf } from "../feats.mjs";
+import { careOf, constructs, maintainerOf, maintainers, needsMaintenance, onHisWage, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
 import { herbsOn, openHerbalism } from "../herbs.mjs";
 import { getRules, isMeatgrinder } from "../settings.mjs";
@@ -340,6 +340,8 @@ export class CampApp extends ApplicationV2 {
         + (march.has(actor.id) ? this.#marchHTML(actor, march.get(actor.id), s, ctx) : "")
         + this.#maintHTML(actor, s, open, gm);
     });
+    // El guía constructo no elige actividad, pero el mantenimiento también le toca.
+    for (const a of constructs()) if (!members().some(m => m.id === a.id)) rows.push(this.#maintHTML(a, s, open, gm));
     out.push(xpSection({ icon: "fa-solid fa-users", title: loc("Camp.SecParty"), body:
       `<div class="xp-table exp-camp-rows" style="--xp-cols: 44px minmax(100px, .9fr) minmax(190px, 1.7fr) minmax(130px, 1.1fr) 120px">`
       + `<div class="xp-thead"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(loc("Camp.ColActivity"))}</span><span>${esc(loc("Camp.ColResult"))}</span><span>${esc(loc("Camp.ColWatch"))}</span></div>`
@@ -490,10 +492,12 @@ export class CampApp extends ApplicationV2 {
       : `<strong>${esc(by ? (by.id === actor.id ? loc("Maint.Self") : by.name) : loc("Maint.Nobody"))}</strong>`;
     const warn = [];
     if (open && !by) warn.push(loc("Maint.Warn", { n: Math.min(6, wear + 1) }));
-    if (open && purseCp(actor) < 500) warn.push(loc("Maint.Poor"));
+    const wage = onHisWage(actor), care = careOf(actor);
+    if (open && care.hands && by?.id === actor.id) warn.push(loc("Maint.AloneWarn", { n: Math.max(1, wear) }));
+    if (open && !wage && purseCp(actor) < care.gp * 100) warn.push(loc("Maint.PoorCost", { gp: care.gp }));
     const info = wear ? loc("Maint.Current", { n: wear }) : "";
     return `<div class="exp-camp-maint${warn.length ? " exp-warnline" : ""}"><i class="fa-solid fa-screwdriver-wrench"></i>`
-      + `<span>${esc(loc("Maint.Line", { name: actor.name }))}</span>${who}`
+      + `<span>${esc(loc(wage ? "Maint.LineWage" : "Maint.LineCost", { name: actor.name, gp: care.gp }))}</span>${who}`
       + `<small class="${warn.length ? "exp-bad" : "exp-muted"}">${esc([...warn, info].filter(Boolean).join(" · "))}</small></div>`;
   }
 

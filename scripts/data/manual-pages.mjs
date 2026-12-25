@@ -68,7 +68,7 @@ export const MANUAL_PAGES = Object.freeze([
     + OL([
       `Activa ${B("Tomb of Annihilation")} y verifica que el ${B("grupo principal")} de dnd5e contiene a los personajes y su token está colocado en el Mapa de Chult.`,
       `En el panel del DJ, elige ${B("ritmo")}, ${B("medio")} (a pie o en canoa) y ${B("orientador")}. Puedes arrastrar PNJs guías directamente al panel.`,
-      `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, Artus Cimber con Dragonbait, Roshan Blackwater, Beatrix Flint, Lyricus Notadorada, o ir sin guía, que pesa.`,
+      `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, Artus Cimber con Dragonbait, Roshan Blackwater, Beatrix Flint, Lyricus Notadorada, Trece, o ir sin guía, que pesa.`,
       `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo.`,
       `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, etc.).`,
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
@@ -292,7 +292,7 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["journey", "Temporadas, guías y campamentos", PAGE(
-    HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "13 guías, 2 ramas cada uno", "10 mejoras", "Crónica para leer"])
+    HERO("fa-solid fa-mountain-sun", "La expedición entera", "Lo que dura más de un día vive en la pestaña Expedición del Panel: temporada, guía, ánimo, campamentos, marcas del mapa y crónica.", ["3 temporadas", "14 guías, 2 ramas cada uno", "10 mejoras", "Crónica para leer"])
     + H2("fa-solid fa-calendar-days", "Temporadas")
     + P(`En los libros, en Chult llueve igual todo el año: las temporadas son un añadido y se apagan en las Reglas. En automático salen del calendario (dnd5e o Calendaria); sin calendario, elígela a mano.`)
     + UL([
@@ -328,9 +328,12 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Artus Cimber y Dragonbait"), "No cobra: solo un trato", "Artus lleva un siglo perdiéndose en esta selva y Dragonbait huele la maldad: orientación −2 CD, vigías de noche +3 y, cada noche, 4 galones de agua limpia que nadie explica del todo.", "Los gigantes de escarcha buscan su anillo. Encuentros de día −1, y hay un rastro que crece cada día (2) y cada vez que Artus lo usa: cuanto más alto, más fácil es que al amanecer los encuentren."],
       [B("Roshan Blackwater"), "20 po al día; 600 po por 30 días", "Tortuga, tuerto y antiguo contador de un barco pirata: explorar −4 CD, +2 al buscar alijos y orientación −4 CD en la costa y la jungla costera. Sabe llegar a Jahaka Anchorage.", "Muy torpe: encuentros de día −1 y refugio +2 CD."],
       [B("Beatrix Flint"), "9 po al día; 225 po por 30 días", "Tabaxi pistolera que cuida las armas mejor que nadie: cada 2 días limpia el equipo de todos y le quita un nivel de desgaste a quien más tenga. Vigías de día +2 y caza −2 CD.", "Muy despistada: vigías de noche −2."],
-      [B("Lyricus Notadorada"), "4 po al día; 100 po por 30 días", "Grung bardo: encontrar agua −2 CD, anima al grupo cada 3 días y su rana se come los mosquitos (sin fiebres de mosquito).", "No se calla nunca: caza +2 CD y encuentros de noche −1."]
+      [B("Lyricus Notadorada"), "4 po al día; 100 po por 30 días", "Grung bardo: encontrar agua −2 CD, anima al grupo cada 3 días y su rana se come los mosquitos (sin fiebres de mosquito).", "No se calla nunca: caza +2 CD y encuentros de noche −1."],
+      [B("Trece"), "15 po al día; 450 po por 30 días. Si prometen no preguntarle por su trabajo, 10 po al día", "Forjado, cartomante y clérigo de Tymora, y no duerme: vigías de noche +5, orientación −2 CD y menos encuentros donde hay muertos vivientes (+2).", "Se le olvida que los demás comen y beben: encontrar agua y forrajeo +2 CD. Es un modelo viejo y necesita ayuda con su mantenimiento cada noche."]
     ])
-    + P(`${B("Roshan Blackwater")}, ${B("Beatrix Flint")} y ${B("Lyricus Notadorada")} no salen en la aventura: son de la mesa, y traen su ficha (valor de desafío 4, 3 y 2, con rasgos, ataques y equipo). Al contratarlos entra sola en Actores, en la carpeta ${B("Expedición: personajes")}. También está en el compendio ${B("Expedición por Chult · Personajes")} y, si la borran, con ${btn("Traer su ficha")} en la pestaña Expedición. Si no quieren pagar a Roshan, su trato es un quinto de todo el oro que encuentren, la primera elección de cada tesoro y llevarlo a Jahaka Anchorage antes de treinta días: eso lo lleva el DJ. Beatrix se conforma con comida, compañía y una promesa. Lyricus cobra en historias: cada noche, uno del grupo le cuenta algo que no le haya contado a nadie.`)
+    + P(`${B("Roshan Blackwater")}, ${B("Beatrix Flint")}, ${B("Lyricus Notadorada")} y ${B("Trece")} no salen en la aventura: son de la mesa, y traen su ficha (valor de desafío 4, 3, 2 y 11, con rasgos, ataques y equipo). Al contratarlos entra sola en Actores, en la carpeta ${B("Expedición: personajes")}. También está en el compendio ${B("Expedición por Chult · Personajes")} y, si la borran, con ${btn("Traer su ficha")} en la pestaña Expedición. Si no quieren pagar a Roshan, su trato es un quinto de todo el oro que encuentren, la primera elección de cada tesoro y llevarlo a Jahaka Anchorage antes de treinta días: eso lo lleva el DJ. Beatrix se conforma con comida, compañía y una promesa. Lyricus cobra en historias: cada noche, uno del grupo le cuenta algo que no le haya contado a nadie. Trece, sin oro, pide que nadie le pregunte por su trabajo y que un día lo acompañen a hablar con alguien.`)
+    + P(`${B("Trece y las preguntas:")} al pagarle por adelantado hay una casilla para prometer que nadie le preguntará por su trabajo, y cobra 10 po al día en vez de 15. En la pestaña Expedición, ${btn("Prometen no preguntar")} y ${btn("Han preguntado")} lo cambian cuando haga falta. Lo ya pagado no se toca.`)
+    + P(`${B("Su mantenimiento")} tiene su fila en el campamento, aunque Trece no esté en el grupo. Las piezas (10 po por noche) las paga él de lo que cobra, mientras no se le deba nada. Le hace falta alguien que lo ayude, y vale cualquiera, sepa o no del oficio: le gusta, y cuenta como un buen gesto. Si se lo hace solo, amanece con desgaste de fase 1.`)
     + P(`${B("El repaso de Beatrix")} quita la suciedad del clima, el desgaste y, con Armería y Botica 2.11.7 o posterior, deja las armas de fuego secas, limpias y sin averías (menos las saboteadas y las inservibles). Va solo al amanecer y solo se cuenta en el chat si había algo que arreglar.`)
     + P(`${B("Pago:")} ${btn("Pagar por adelantado…")} y ${btn("Pagar")} abren el mismo cuadro: oro por día, días que cubre y monto. El monto se calcula solo, pero se puede escribir otro, y elegir si sale del fondo del grupo. Lo último pactado con cada guía se recuerda. También se le puede contratar por días o con un trato. Cada cinco días de deuda, el DJ recibe un aviso.`)
     + P(`${B("Lealtad")} (regla opcional de la Guía del DM; el número solo lo ve el DJ): de 0 al Carisma más alto del grupo, y empieza en la mitad.`)
@@ -363,7 +366,8 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Artus Cimber y Dragonbait"), "Un poco de invierno. Artus usa el anillo y eligen qué: un puente de hielo (1 hexágono más hoy), nieve en los odres (3 galones de agua por cabeza) o un muro de hielo esta noche (encuentros mucho más raros, +4). El rastro de los gigantes sube 4. Cada 4 días.", "Lo controla mejor: 2 hexágonos, 5 galones por cabeza o +8 en los encuentros, y el rastro solo sube 2.", "Una lágrima de hielo. Un trozo de hielo que no se derrite y siempre está mojado: 3 galones de agua limpia cada noche. Cuando algo malo se acerca, cruje: vigías de noche +1."],
       [B("Roshan Blackwater"), "Aquí enterré algo. Un escondite de sus años de pirata: 4d6 × 5 po y un alijo, que el DJ abre desde su tarjeta. Se queda con la mitad del oro y, si aún les quedaba camino, avanzan 1 hexágono menos. Cada 5 días.", "Les deja todo el oro y no pierden camino.", "El mapa de Roshan, con todas sus X. Orientación −2 CD en la costa y la jungla costera, y +1 al buscar alijos."],
       [B("Beatrix Flint"), "Todo encima de la manta. Quita la suciedad, un nivel de desgaste a cada uno y las averías de las armas de fuego. Hoy y mañana, todos suman +1 al daño con armas. Cada 4 días.", "Suman también +1 a las tiradas de ataque con armas.", "La caja de la puerta. Cada 3 días dejan limpio el equipo de todos y le quitan un nivel de desgaste a quien más tenga."],
-      [B("Lyricus Notadorada"), "Una a petición. El DJ elige la canción que le pidan, y siempre empieza con un verso suyo. Para animar: inspiración para cada personaje que no tenga. Para dormir: esta noche, los encuentros son más raros (+3). Para caminar, solo durante el viaje: 1 hexágono más hoy. Cada 4 días.", "Todos ganan también 5 puntos de golpe temporales.", "La canción de ustedes. Anima al grupo cada 5 días, vaya él o no."]
+      [B("Lyricus Notadorada"), "Una a petición. El DJ elige la canción que le pidan, y siempre empieza con un verso suyo. Para animar: inspiración para cada personaje que no tenga. Para dormir: esta noche, los encuentros son más raros (+3). Para caminar, solo durante el viaje: 1 hexágono más hoy. Cada 4 días.", "Todos ganan también 5 puntos de golpe temporales.", "La canción de ustedes. Anima al grupo cada 5 días, vaya él o no."],
+      [B("Trece"), "Cara o cruz. Lanza la moneda de Tymora por cada uno: todos recuperan 3d8 + 4 puntos de golpe, y a quien le salga cara, el doble. Cada 4 días.", "Si sale cruz, la lanza otra vez.", "La baraja de Trece. Vaya él o no, cada 3 días sale una carta menor, que vale todo el día."]
     ])
     + H3("Ramas y confianza")
     + P(`${B("Confianza:")} lo que han vivido juntos. Solo la ve el DJ. No baja nunca, salvo con la Picadora de carne: 2 si van contra sus valores y 4 si lo engañan o maltratan. Si baja de 8 o de 15, la rama elegida se queda, pero pierde ese rango hasta que la recuperen. Sube así: +1 por cada día que el guía ve algo que le gusta, +1 por cada favor, +2 si ayudan con su meta y +3 por cada paso cumplido.`)
@@ -394,7 +398,36 @@ export const MANUAL_PAGES = Object.freeze([
       [B("La niña de la puerta") + "<br><small>Beatrix Flint</small>", "<strong>Cada cosa en su gancho.</strong> el repaso del equipo, cada día.", "<strong>Filo de barbero.</strong> +1 al daño con armas.", "<strong>Doble costura.</strong> 5 puntos de golpe temporales al amanecer; el favor descansa 1 día menos."],
       [B("Lo que hacían los clientes") + "<br><small>Beatrix Flint</small>", "<strong>Desenfundar.</strong> +2 a la iniciativa.", "<strong>De espaldas a la pared.</strong> encuentros de día más raros (+1); ventaja en salvaciones de Destreza.", "<strong>Al mediodía.</strong> +2 al daño con armas."],
       [B("La música") + "<br><small>Lyricus Notadorada</small>", "<strong>Se les va a pegar.</strong> anima al grupo cada 2 días.", "<strong>La nana de Odalys.</strong> cada 4 días, un nivel de cansancio menos a quien más tenga.", "<strong>El himno del grupo.</strong> +1 a la iniciativa; ventaja en salvaciones de Sabiduría."],
-      [B("La poesía") + "<br><small>Lyricus Notadorada</small>", "<strong>Versos disuasorios.</strong> encuentros de día más raros (+1).", "<strong>Oda a mí mismo.</strong> +2 al buscar alijos cuando exploran.", "<strong>Recital completo, en tres actos.</strong> encuentros de noche más raros (+2)."]
+      [B("La poesía") + "<br><small>Lyricus Notadorada</small>", "<strong>Versos disuasorios.</strong> encuentros de día más raros (+1).", "<strong>Oda a mí mismo.</strong> +2 al buscar alijos cuando exploran.", "<strong>Recital completo, en tres actos.</strong> encuentros de noche más raros (+2)."],
+      [B("El mercado negro") + "<br><small>Trece</small>", "<strong>Vienen conmigo.</strong> tiendas 10 % más baratas.", "<strong>Doble fondo.</strong> un frasco del mercado negro en cada alijo.", "<strong>Precio de familia.</strong> +2 al buscar alijos cuando exploran; tiendas 10 % más baratas."],
+      [B("El tarot") + "<br><small>Trece</small>", "<strong>Los cuatro palos.</strong> una carta de números cada día.", "<strong>Las figuras.</strong> figuras, la mitad de los días.", "<strong>Los arcanos mayores.</strong> un arcano mayor, la mitad de los días."]
+    ])
+    + H3("El mercado negro y el tarot de Trece")
+    + P(`${B("El mercado negro")} rebaja las tiendas y los encargos de Armería y Botica (2.11.8 o posterior): un 10 % con el primer rango y un 20 % con el tercero, y otro 10 % en las tiendas de mercado negro. El frasco de cada alijo es una droga, un veneno o un licor raro, y el DJ decide a quién dárselo. Sin ese módulo, Trece lo vende y el fondo gana 25 po.`)
+    + P(`${B("El tarot:")} cada amanecer sale una carta en el chat, y lo que hace vale hasta el alba siguiente. También se ve en la ficha del guía. Con números salen los cuatro palos: bastos (orientación −1 CD, o −2 del seis en adelante), copas (tantos puntos de golpe temporales como diga la carta), espadas (+1 a la iniciativa, o +2 del seis en adelante) y oros (3 po por punto). Una figura vale por la mejor de su palo (12 puntos temporales, 36 po) y añade lo suyo: la sota, +2 al buscar alijos; el caballo, 1 hexágono más; la reina, un nivel de cansancio menos a quien más tenga; el rey, vigías +2. Con el tercer rango, la mitad de los días sale un arcano mayor:`)
+    + T(["Arcano", "Qué hace ese día"], [
+      [B("0. El Loco"), "Orientación: CD +2; 1 hexágono más hoy."],
+      [B("I. El Mago"), "Orientación: CD −1; forrajeo: CD −1; encontrar agua: CD −1; caza: CD −1; explorar: CD −1."],
+      [B("II. La Sacerdotisa"), "Encuentros de noche más raros (+1); ventaja en salvaciones de Sabiduría."],
+      [B("III. La Emperatriz"), "Forrajeo: CD −3; +6 lb de comida para la cena."],
+      [B("IV. El Emperador"), "Vigías de día +3; vigías de noche +3."],
+      [B("V. El Sumo Sacerdote"), "Menos encuentros donde hay muertos vivientes (+3); un nivel de cansancio menos a quien más tenga."],
+      [B("VI. Los Enamorados"), "Inspiración para 2 del grupo."],
+      [B("VII. El Carro"), "+10 pies de velocidad; 1 hexágono más hoy."],
+      [B("VIII. La Fuerza"), "+2 al daño con armas."],
+      [B("IX. El Ermitaño"), "Encuentros de día más raros (+2); encuentros de noche más raros (+2)."],
+      [B("X. La Rueda de la Fortuna"), "Salen 2 cartas más."],
+      [B("XI. La Justicia"), "+1 a la iniciativa; ventaja en salvaciones de Destreza."],
+      [B("XII. El Colgado"), "1 hexágono menos hoy; un nivel de cansancio menos a todos."],
+      [B("XIII. El arcano sin nombre"), "13 puntos de golpe temporales para todos; ventaja en salvaciones de Constitución."],
+      [B("XIV. La Templanza"), "+4 galones de agua limpia; ventaja en la salvación de la mañana contra enfermedades; sin fiebres de mosquito."],
+      [B("XV. El Diablo"), "Encuentros de noche más frecuentes (−2); 66 po para el fondo."],
+      [B("XVI. La Torre"), "Explorar: CD −2; refugio: CD +3; +3 al buscar alijos cuando exploran."],
+      [B("XVII. La Estrella"), "Orientación: CD −4."],
+      [B("XVIII. La Luna"), "Orientación: CD +2; ventaja en Sigilo."],
+      [B("XIX. El Sol"), "Inspiración para todos."],
+      [B("XX. El Juicio"), "+1 al daño con armas; menos encuentros donde hay muertos vivientes (+4)."],
+      [B("XXI. El Mundo"), "Orientación: CD −1; encuentros de día más raros (+1); encuentros de noche más raros (+1); 1 hexágono más hoy."]
     ])
     + H3("Artus Cimber y los gigantes de escarcha")
     + P(`Artus lleva el Anillo del Invierno, y una partida de gigantes de escarcha lo busca. El DJ ve un ${B("rastro")} de 0 a 20 en la ficha del guía. Cada amanecer crece 2 (3 con la picadora de carne; 1 menos si Artus es leal; su rama también lo cambia), y cada vez que usa el anillo, 4. La lluvia fuerte y la tormenta lo bajan 2.`)
@@ -571,7 +604,7 @@ export const MANUAL_PAGES = Object.freeze([
       `${B("Mantenimiento (constructo):")} muestra su fila dedicada en el campamento para realizar el mantenimiento diario.`
     ])
     + H2("fa-solid fa-screwdriver-wrench", "Desgaste de los constructos")
-    + P(`Cada noche, alguien competente con herramientas de herrero, carpintero u hojalatero dedica una hora del descanso al ${B("Mantenimiento")}, que cuesta 5 po de la bolsa del constructo. No ocupa su actividad. Sin él, al amanecer el constructo no recupera Dados de Golpe ni cansancio y sube una ${B("fase de desgaste")}; con él, el desgaste desaparece.`)
+    + P(`Cada noche, alguien competente con herramientas de herrero, carpintero u hojalatero dedica una hora del descanso al ${B("Mantenimiento")}, que cuesta 5 po de la bolsa del constructo. No ocupa su actividad. Sin él, al amanecer el constructo no recupera Dados de Golpe ni cansancio y sube una ${B("fase de desgaste")}; con él, el desgaste desaparece. Un modelo viejo, como Trece, cuesta 10 po y necesita ayuda: solo, se queda en la fase 1.`)
     + T(["Fase", "Penalización"], [
       ["1", "CA −1."],
       ["2", "CA −2, velocidad caminando −5 pies."],
@@ -921,6 +954,7 @@ export const MANUAL_PAGES = Object.freeze([
       "await ExpedicionChult.summary();        // tarjeta y página de resumen",
       "await ExpedicionChult.chronicle();      // crónica: lo que pasó desde la última vez",
       "ExpedicionChult.journey();              // guía, ánimo, campamentos y marcas",
+      "await ExpedicionChult.drawCard();       // la carta de hoy de Trece, si toca y no ha salido",
       "ExpedicionChult.season();               // temporada de hoy",
       "await ExpedicionChult.applyCombatWeather();  // clima de hoy en la escena; clearCombatWeather() lo quita",
       "await ExpedicionChult.runTestDay();     // simula un día sin tocar la partida",

@@ -152,20 +152,74 @@ function lyricus() {
   });
 }
 
-/** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla, solo para el DJ) y textos. */
-function sheet(who, _id, items, { cr, languages, currency = {}, size = "med", immune = [], unaffected = [], ...system }) {
+/** Trece, forjado viejo, cartomante y clérigo de Tymora. Valor de desafío 11; lanza conjuros como clérigo de nivel 11 (SPELLS). */
+function trece() {
+  const who = "trece", m = maker(who), deck = "icons/sundries/gaming/playing-cards.webp", nameless = "icons/magic/death/skull-humanoid-white-blue.webp";
+  const spellAttack = (id, reach, parts) => act(id, "attack", "action", { attack: { ability: "wis", bonus: "", critical: { threshold: null }, flat: false, type: { value: "ranged", classification: "spell" } }, damage: { critical: { bonus: "" }, includeBase: false, parts }, range: range(reach), target: one() });
+  const daily = (max) => ({ max: String(max), spent: 0, recovery: [{ period: "day", formula: "", type: "recoverAll" }] }), spends = { targets: [{ type: "itemUses", target: "", value: "1", scaling: {} }], scaling: { allowed: false, max: "" }, spellSlot: true };
+  const rolls = (id, activation, formula, target = one(), reach = 60) => act(id, "utility", activation, { consumption: spends, roll: { formula, name: "", prompt: false, visible: false }, range: target === self ? { units: "self" } : range(reach), target });
+  const old = m.feat("expTreceMaint000", "Maintenance", "icons/commodities/tech/cog-steel.webp");
+  // Modelo viejo: piezas caras y hacen falta otras manos (feats.mjs lo lee de aquí).
+  old.flags[MODULE_ID].maint = { gp: 10, hands: true, ask: "Cast.trece.Help" };
+  const items = [
+    m.feat("expTreceResilien", "Resilience", "icons/magic/defensive/armor-shield-barrier-steel.webp"),
+    m.feat("expTreceSentry00", "Sentry", "icons/magic/perception/eye-ringed-green.webp"),
+    old,
+    m.feat("expTreceThirdEye", "ThirdEye", "icons/magic/perception/hand-eye-fire-blue.webp"),
+    m.feat("expTreceCasting0", "Spellcasting", "icons/magic/perception/orb-crystal-ball-scrying-blue.webp"),
+    m.feat("expTreceMulti000", "Multi", "icons/sundries/gaming/playing-cards-black.webp", { activities: act("expTreceMultiAct", "utility", "action", { range: { units: "self" }, target: self }) }),
+    m.feat("expTreceCard0000", "Card", deck, { activities: spellAttack("expTreceCardAct0", 90, [die(3, 8, ["radiant"], "@abilities.wis.mod")]) }),
+    m.weapon("expTreceFist0000", "Fist", "icons/equipment/hand/gauntlet-armored-steel-grey.webp", { kind: "natural", damage: die(1, 10, ["bludgeoning"]), activities: attack("expTreceFistAct0", "melee", 5) }),
+    m.feat("expTreceSpread00", "Spread", "icons/magic/holy/projectiles-blades-salvo-yellow.webp", { uses: recharge, activities: save("expTreceSpreadAc", "action", { ability: "dex", dc: 17, parts: [die(8, 8, ["radiant"])], reach: 90, uses: true, target: { template: { ...inch, type: "sphere", size: "15" }, affects: { count: "", type: "creature", choice: true, special: "" }, prompt: true, override: false } }) }),
+    m.feat("expTreceNameless", "Nameless", nameless, { uses: daily(1), activities: save("expTreceNamelesA", "action", { ability: "con", dc: 17, parts: [die(10, 8, ["necrotic"])], reach: 60, fails: "expTreceNamelesE", uses: true }),
+      effects: [effect("expTreceNamelesE", m.T("Nameless", "Name"), nameless, [], { transfer: false, text: m.T("Nameless", "Text") })] }),
+    m.feat("expTreceSleeve00", "Sleeve", "icons/sundries/gaming/playing-cards-grey.webp", { uses: daily(2), activities: rolls("expTreceSleeveAc", "special", "1d20") }),
+    m.feat("expTreceForeseen", "Foreseen", "icons/magic/perception/eye-ringed-glow-angry-teal.webp", { uses: daily(3), activities: act("expTreceForeseeA", "utility", "reaction", { consumption: spends, range: { units: "self" }, target: self }) }),
+    m.feat("expTreceLuck0000", "Luck", "icons/magic/control/buff-luck-fortune-green-gold.webp", { uses: daily(3), activities: rolls("expTreceLuckAct0", "reaction", "1d6") }),
+    m.tool("expTreceDeck0000", "Deck", deck, 0, 0, "card", "game", "wis"),
+    m.loot("expTreceCoin0000", "Coin", "icons/commodities/currency/coin-engraved-sun-smile-copper.webp", 0, 1),
+    m.loot("expTreceHat00000", "Hat", "icons/equipment/head/hat-belted-simple.webp", 1, 5),
+    m.loot("expTreceCape0000", "Cape", "icons/equipment/back/cloak-collared-feathers-green.webp", 4, 30),
+    m.tool("expTreceKit00000", "Kit", "icons/tools/hand/wrench-steel.webp", 10, 50, "tinker", "art", "int"),
+    m.loot("expTreceParts000", "Parts", "icons/commodities/tech/cog-bronze.webp", 1, 10, 3),
+    m.loot("expTreceVials000", "Vials", "icons/consumables/potions/bottle-round-corked-blue.webp", 0.5, 25, 2),
+    m.loot("expTreceContract", "Contract", "icons/sundries/documents/document-torn-diagram-tan.webp", 0, 0),
+    m.loot("expTreceDrawing0", "Drawing", "icons/sundries/documents/document-writing-pink.webp", 0, 0),
+    m.bag("expTrecePurse000", "Purse", "icons/containers/bags/coinpouch-simple-leather-brown.webp", 1, { gp: 60, sp: 15 })
+  ];
+  return sheet(who, "expCastTrece0000", items, {
+    abilities: { str: ability(16), dex: ability(14), con: ability(18, 1), int: ability(14), wis: ability(20, 1), cha: ability(12, 1) }, cr: 11, extra: ["Truth", "Clues", "Ends"], languages: ["common", "cant"], resist: ["poison"],
+    attributes: { ac: { flat: 18, calc: "natural" }, hp: { value: 187, max: 187, formula: "22d8 + 88" }, movement: { walk: 30, units: "ft" }, senses: { truesight: 30, units: "ft", special: "" }, spellcasting: "wis", spell: { level: 11 } },
+    spells: Object.fromEntries([4, 3, 3, 3, 2, 1].map((value, i) => [`spell${i + 1}`, { value, override: null }])),
+    skills: { arc: { value: 1 }, dec: { value: 1 }, ins: { value: 2 }, prc: { value: 1 }, rel: { value: 1 }, sur: { value: 1 } },
+    tools: { tinker: { value: 1, ability: "int" }, card: { value: 1, ability: "wis" } }, currency: { gp: 5, sp: 2 }
+  });
+}
+/** Los conjuros preparados de cada ficha: id en el compendio «Spells (SRD)» de dnd5e y nombre (cast-pack.mjs los copia). */
+export const SPELLS = Object.freeze({ trece: Object.freeze({
+  P7mF2MxSuVJwHRRY: "Guidance", n9pJzTDsAwQxJVRl: "Sacred Flame", "8zT7njvqbpXs4Cel": "Spare the Dying", MUO1uYN7JR1hm4dR: "Thaumaturgy",
+  "8dzaICjGy6mTUaUr": "Bless", arzCrMRgcNiQuh43: "Command", ghXTfe7sgCbgf1Q8: "Detect Magic", "7buEm5KhI5lP8m1z": "Guiding Bolt", o8Dh7fblk1d16tnO: "Healing Word",
+  "4v2H3hHb3Ph9XLNd": "Augury", F0GsG0SJzsIOacwV: "Lesser Restoration", SleYkHovQ8NagmeV: "Locate Object", JbxsYXxSOTZbf9I0: "Spiritual Weapon", CylBa7jR8DSbo8Z3: "Zone of Truth",
+  cg50KpBkBdPK6vPL: "Clairvoyance", "15Fa6q1nH27XfbR8": "Dispel Magic", LmRHHMtplpxr9fX6: "Revivify", uCud2s4TjMfjiXUb: "Spirit Guardians",
+  ImlCJQwR1VL40Qem: "Arcane Eye", pxpb2eOB6bv4phAf: "Banishment", XqzXSKNR75ZdYTA9: "Divination", gXtzz9t1DTzJeLr4: "Locate Creature",
+  d54VDyFulD9xxY7J: "Commune", "5e1xTohkzqFqbYH4": "Flame Strike", W4Qx5z0id6da0vqg: "Legend Lore", fVbCxFRaORalHB20: "Scrying",
+  cYI4RNNjI5GAmLhy: "Find the Path", XzkJpE6XpZfKjODD: "True Seeing"
+}) });
+
+/** Lo que tienen todas las fichas: arte, token, biografía (con lo que calla, solo para el DJ; `extra`: apartados de más) y textos. */
+function sheet(who, _id, items, { cr, languages, currency = {}, size = "med", immune = [], unaffected = [], resist = [], extra = [], ...system }) {
   const C = (k) => loc(`Cast.${who}.${k}`), sec = (k) => `<h3>${esc(C(`Bio.${k}.Title`))}</h3>${p(C(`Bio.${k}.Text`))}`;
   return {
     _id, name: C("Name"), type: "npc", img: `${CAST_ART}/${who}.webp`, items, effects: [], ownership: { default: 0 }, flags: { [MODULE_ID]: { cast: who } },
     prototypeToken: { name: C("Name"), displayName: 20, displayBars: 20, actorLink: true, disposition: 1, width: 1, height: 1, texture: { src: `${CAST_ART}/${who}-token.webp` }, bar1: { attribute: "attributes.hp" }, ...(system.attributes.senses.darkvision ? { sight: { enabled: true, range: system.attributes.senses.darkvision, visionMode: "darkvision" } } : {}) },
     system: { ...system,
       details: { alignment: C("Alignment"), type: { value: "humanoid", subtype: C("Subtype"), swarm: "", custom: "" }, cr,
-        biography: { value: ["Look", "Manner", "Wants", "Knows", "Hides", "Play"].map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
-      traits: { size, languages: { value: languages, custom: C("Language") }, di: { value: immune, bypasses: [], custom: "" }, ci: { value: unaffected, custom: "" } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
+        biography: { value: ["Look", "Manner", "Wants", "Knows", "Hides", ...extra, "Play"].map(sec).join(""), public: p(C("Public")) }, ideal: C("Ideal"), bond: C("Bond"), flaw: C("Flaw") },
+      traits: { size, languages: { value: languages, custom: C("Language") }, di: { value: immune, bypasses: [], custom: "" }, dr: { value: resist, bypasses: [], custom: "" }, ci: { value: unaffected, custom: "" } }, currency: { pp: 0, gp: 0, ep: 0, sp: 0, cp: 0, ...currency }, source }
   };
 }
 
-const CAST = Object.freeze({ roshan, beatrix, lyricus });
+const CAST = Object.freeze({ roshan, beatrix, lyricus, trece });
 /** Quién tiene ficha propia. */
 export const CAST_KEYS = Object.freeze(Object.keys(CAST));
 /** Los documentos del compendio de personajes, en el idioma de quien lo pone al día. */

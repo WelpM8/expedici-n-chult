@@ -9,7 +9,7 @@ El día de viaje por Chult con un botón por fase, sobre el mapa, los hexágonos
 Qué trae, en corto:
 
 - **El día en cuatro fases**, con clima, orientación, encuentros, campamento, cena, salvaciones y diario.
-- **La expedición entera**: temporadas, trece guías con su lealtad, su favor, dos ramas a elegir y su legado, ánimo, campamentos con nombre y mejoras, marcas del clima en el mapa y crónica.
+- **La expedición entera**: temporadas, catorce guías con su lealtad, su favor, dos ramas a elegir y su legado, ánimo, campamentos con nombre y mejoras, marcas del clima en el mapa y crónica.
 - **Clima vivo**: 72 sucesos que cambian el viaje, el campamento, los encuentros y el combate.
 - **32 enfermedades** por fases y sus 32 remedios: malaria, dengue, fiebre amarilla, chikungunya, rabia… y las que solo existen en Chult.
 - **Compendios** «Manual y reglas» y «Objetos y pociones»: 18 pociones de expedición, 42 objetos de equipo de viaje, 15 platos y los remedios. Las hierbas están en el compendio de Armería y Botica Ampliadas.

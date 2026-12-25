@@ -15,7 +15,7 @@ const dc = (kind, zone = "jungle") => computeDC(kind, { zone, rules, weather: { 
 const esc = foundry.utils.escapeHTML;
 
 // 1. Todos tienen dos ramas de tres rangos, con textos en los dos idiomas, y ningún rango vacío ni sin explicar.
-const FIELDS = new Set(["dc", "watchDay", "watchNight", "day", "night", "undead", "greaterNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "keepFood", "nurse", "noMosquitoes", "cache", "favorRest", "stride", "restEvery", "dawnHP", "cheer", "init", "speed", "adv", "trail", "coin", "tidy", "hone"]);
+const FIELDS = new Set(["dc", "watchDay", "watchNight", "day", "night", "undead", "greaterNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "keepFood", "nurse", "noMosquitoes", "cache", "favorRest", "stride", "restEvery", "dawnHP", "cheer", "init", "speed", "adv", "trail", "coin", "tidy", "hone", "bargain", "stash", "tarot", "reading"]);
 for (const l of ["es", "en"]) {
   const L = JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP.Guides;
   for (const k of GUIDE_KEYS) {

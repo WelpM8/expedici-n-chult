@@ -388,6 +388,9 @@ async function runDawnStep(step) {
       // Cada tantos días, el guía conoce un atajo (su rama).
       if (guideTurn("stride")) { allowed += 1; await log("guide", loc("Guides.Stride", { name: guideName(currentGuide().key) })); ui.notifications?.info?.(loc("Guides.Stride", { name: guideName(currentGuide().key) })); }
     }
+    // La carta de hoy de Trece puede dar o quitar un hexágono.
+    const extra = s.inPlace ? 0 : guideNumber("hexes");
+    if (extra) { allowed = Math.max(0, allowed + extra); await log("guide", loc(extra > 0 ? "Tarot.HexUp" : "Tarot.HexDown", { why: guideNumberParts("hexes").map(x => x.label).join(", "), n: Math.abs(extra) })); }
     await updateState({ hexes: { allowed, moved: 0, path: [s.startKey].filter(Boolean) }, phase: PHASE.TRAVEL, dawnStep: 3 });
     emit("openMarch", {}, "all");
     Hooks.callAll(`${MODULE_ID}.openMarch`);

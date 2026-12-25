@@ -17,6 +17,7 @@ import { syncManual } from "./manual.mjs";
 import { ITEMS_PACK, itemDocs, syncItemsPack } from "./items-pack.mjs";
 import { CAST_PACK, syncCastPack } from "./cast-pack.mjs";
 import { CAST_KEYS } from "./data/cast.mjs";
+import { guideBargain, guideNumber } from "./guides.mjs";
 import { calendariaAdvanceTimeOnRest, calendarKind, calendarOn } from "./days.mjs";
 import { hgCare } from "./hg-bridge.mjs";
 import { MEALS } from "./data/meals.mjs";
@@ -89,6 +90,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   // Con la 3.9 o posterior, además, las enfermedades se tratan en su clínica.
   out.push(row("hg", "info", { on: !active("heridas-graves") ? loc("Diag.no") : hgCare() ? loc("Diag.hgCare") : loc("Diag.hgOld") }));
   out.push(row("aa", "info", { on: active(AA) ? loc("Diag.aaOn") : loc("Diag.no") }));
+  // La rama del mercado negro de Trece pide una Armería y Botica que sepa de rebajas y contrabando.
+  if (active(AA) && (guideBargain().pct || guideNumber("stash"))) out.push(row("market", typeof globalThis.ArmasAmpliadas?.contraband === "function" ? "ok" : "warn"));
   out.push(row("ftb", "info", { on: active(FTB) ? loc("Diag.ftbIdle") : loc("Diag.no") }));
   const calKind = calendarKind();
   out.push(row("calendar", "info", { on: calendarOn() ? `${loc("Diag.yes")} (${calKind})` : loc("Diag.no") }));

@@ -2666,6 +2666,11 @@
         "label": "Character compendium",
         "ok": "The module's character sheets are in their compendium.",
         "warn": "A sheet is missing from the character compendium (Fix refills it)."
+      },
+      "market": {
+        "label": "Thirteen's black market",
+        "ok": "Armería y Botica applies his discount and hands out the vials from caches.",
+        "warn": "Armería y Botica 2.11.8 or later is needed for the shop discount and the vials. Until then, Thirteen sells the vials and the money goes to the party's funds."
       }
     },
     "Route": {
@@ -2906,17 +2911,17 @@
     },
     "Maint": {
       "Title": "Maintenance",
-      "Line": "{name}'s maintenance (1 hour during the rest, 5 gp from their purse):",
+      "LineCost": "{name}'s maintenance (1 hour during the rest, {gp} gp from their purse):",
       "Nobody": "Nobody",
       "Self": "Themself",
       "Warn": "No maintenance tonight: at dawn it reaches stage {n}",
-      "Poor": "Not enough for 5 gp",
+      "PoorCost": "Not enough for {gp} gp",
       "Current": "Wear: stage {n}",
-      "Done": "{by} performs {name}'s maintenance (1 hour, 5 gp from their purse).",
+      "DoneCost": "{by} performs {name}'s maintenance (1 hour, {gp} gp from their purse).",
       "Reset": "That ends the wear.",
       "Missed": "{name} without maintenance ({why}): stage {n}. {what}",
       "WhyNobody": "nobody did it",
-      "WhyMoney": "not enough for 5 gp",
+      "WhyCost": "not enough for {gp} gp",
       "NoRecovery": "This long rest recovers no Hit Dice or exhaustion.",
       "DeathTitle": "Maintenance: stage 6 (DM only)",
       "Death": "{name} reaches stage 6 without maintenance: per their trait, they die (their body crumbles and Living Construct shutdown doesn't save them). The module doesn't kill them: your call.",
@@ -2930,7 +2935,12 @@
         "6": "Dies: their body crumbles. While the DM decides, stage 5 still applies (AC −5, speed −20 feet, disadvantages and no reactions)."
       },
       "NotConstruct": "That character doesn't need maintenance.",
-      "NotAble": "{name} isn't proficient with smith's, carpenter's or tinker's tools, or nobody carries them."
+      "NotAble": "{name} isn't proficient with smith's, carpenter's or tinker's tools, or nobody carries them.",
+      "LineWage": "{name}'s maintenance (1 hour during the rest; he pays for the parts, {gp} gp, from his fee):",
+      "DoneWage": "{by} performs {name}'s maintenance (1 hour; {name} pays for the parts, {gp} gp, from his fee).",
+      "Alone": "{name} does his own maintenance and can't reach his back: he stays at stage {n}. {what}",
+      "AloneWarn": "Alone he can't reach his back: he'll wake up at stage {n}",
+      "HandsHow": "At camp, choose who helps him in {name}'s maintenance row. Anyone will do, and it doesn't take up their activity."
     },
     "Potion": {
       "Heading": "Expedition potions (8h / shift)",
@@ -4354,7 +4364,8 @@
           "built": "building something that lasts",
           "noRest": "nights without rest",
           "cook": "a good supper",
-          "owed": "not getting paid"
+          "owed": "not getting paid",
+          "mended": "helping a warforged with their maintenance"
         },
         "Title": "Loyalty {n} of {max}.",
         "Move": {
@@ -4454,7 +4465,9 @@
         "SongMarch": "To walk to",
         "AllInspired": "Everyone already had inspiration. It sounded great, though.",
         "Lulled": "Tonight, encounters are rarer (+{n}).",
-        "Encore": "And an encore: {n} temporary hit points for everyone."
+        "Encore": "And an encore: {n} temporary hit points for everyone.",
+        "Heads": "{name}: heads, regains {n} hit points.",
+        "Tails": "{name}: tails, regains {n} hit points."
       },
       "PerDay": "{gp} gp a day",
       "Close": "Close",
@@ -4635,7 +4648,27 @@
         "coin": "{n} gp for the party's funds for each cache found",
         "tidy": "every {n} days, everyone's gear clean and one less level of wear for whoever has most",
         "tidyOne": "every day, everyone's gear clean and one less level of wear for whoever has most",
-        "hone": "{n} to weapon damage"
+        "hone": "{n} to weapon damage",
+        "bargain": "shops {n}% cheaper",
+        "stashOne": "a black-market vial in every cache",
+        "stash": "{n} black-market vials in every cache",
+        "tarot1": "a numbered card every day",
+        "tarot2": "court cards, half the days",
+        "tarot3": "a major arcanum, half the days",
+        "reading": "a minor card every {n} days",
+        "hexesUp": "{n} more hexes today",
+        "hexesUpOne": "1 more hex today",
+        "hexesDown": "{n} fewer hexes today",
+        "hexesDownOne": "1 fewer hex today",
+        "temp": "{n} temporary hit points for everyone",
+        "restOne": "one less level of exhaustion for whoever has the most",
+        "restAll": "one less level of exhaustion for everyone",
+        "inspire": "inspiration for {n} of the party",
+        "inspireAll": "inspiration for everyone",
+        "gp": "{n} gp for the party's funds",
+        "draw": "{n} more cards come up",
+        "supplyFoodToday": "{n} lb of food for supper",
+        "supplyWaterToday": "{n} gallons of clean water"
       },
       "Help": {
         "Title": "How to read the numbers",
@@ -4926,7 +4959,97 @@
             }
           }
         }
-      }
+      },
+      "trece": {
+        "Name": "Thirteen",
+        "Title": "warforged, card reader and cleric, after a fashion",
+        "Perk": "He doesn't sleep, so he keeps watch at night (night watches +5). Between the ground he's covered and what the cards tell him, he knows the way (navigating −2 DC). And where there are undead, encounters are rarer (+2).",
+        "Flaw": "He doesn't eat or drink, and he forgets that you do: finding water and foraging are +2 DC. He's also an old model: every night someone has to help him with his maintenance.",
+        "Deal": "If there's no gold, he asks for two things. That nobody asks about his job. And that on the day he says “today”, you go with him to talk to someone. He won't say who until that day comes.",
+        "Secret": "He's in Chult to kill Artus Cimber. What he'll tell you, if he ever does: it pays off a debt to the Black Network, and if he doesn't deliver, eleven kids end up on the street. What he won't tell you: he wants to do it. A cleric of Tymora named Candela got Thirteen out of a fairground booth. Four years ago, on a summer night, Candela was found frozen on the doorstep of her shelter. He was told who wears a ring that does that. What he doesn't know: Candela was hiding Artus, who was her friend. The Black Network attacked the house to take the ring from him, Artus froze the street to protect the kids, and the ring didn't stop where he wanted it to. The ice was Artus's. The attack came from the same people who are now sending Thirteen. His sheet has the whole night, the clues and three endings. And one detail: at 10 gp a day he's working for free, because that's what it costs to keep him running. He won't tell you that.",
+        "Cue": "Everyone's asleep and Thirteen draws three cards for himself. He looks at them, picks them up and shuffles again. He does it five or six times. If anyone asks what came up, he answers: “The same”. It's true.",
+        "QuietKept": "I appreciate it. It's nothing to do with you. Ten a day, then.",
+        "QuietBroken": "We said no questions. It's all right. It's fifteen.",
+        "Say": {
+          "hello": "Thirteen. That's the name, not the price. The price is fifteen a day, or ten if you don't ask about my job. Will you cut the deck or shall I?",
+          "clear": "Good day for walking. Didn't need a card for that.",
+          "light": "It's raining. Makes no difference to me. You cover up, though. You rust in other ways.",
+          "heavy": "Can't see ten paces. I'll go in front. If I fall over, you'll hear it.",
+          "storm": "I'm the tallest and I'm made of metal. I'd rather we waited.",
+          "bad": "I saw it last night. I thought I'd shuffled wrong.",
+          "good": "Well. It's been a while since I drew a good one with no small print.",
+          "lost": "We're lost. I'm telling you because you were going to notice.",
+          "camp": "Sleep. I can't, so one of us may as well.",
+          "home": "A place with a door. Candela used to say that's enough to start with.",
+          "low": "Sit down. I'm not going to read your cards. Just sit for a while.",
+          "scar": "Someone's been through here with a worse hand than ours.",
+          "clear2": "Have you had breakfast? I ask because I forget that's a thing.",
+          "light2": "I can hear the rain on my plating. I don't mind it. It's like having company.",
+          "camp2": "If you hear shuffling, that's me. If you hear anything else, wake up.",
+          "favor": "Tymora and I aren't speaking. The coin still works, though. Line up.",
+          "loyal": "A lot of people have asked me what I'm after. You asked me if I needed anything. That's not the same. Thank you.",
+          "goal1": "There, I've said it. I thought it would weigh less. It weighs the same, but there's more of us carrying it now.",
+          "goal2": "A hundred nights and it was always his face. I thought the cards were telling me what to do. They were only telling me who to look at.",
+          "legacy": "Keep it. It's complete, I counted it last night. The Queen of Cups is missing a corner. That was one of the kids.",
+          "path": "There are two things I can do for you. Introduce you to people you're better off not knowing, or draw you a card every morning. There's a risk in both.",
+          "rank": "You learn fast. In my line of work that's a little worrying."
+        },
+        "FavorName": "Heads or Tails",
+        "Favor": "He prays without much enthusiasm and tosses Tymora's coin for each of you. Everyone regains 3d8 + 4 hit points, and anyone who gets heads, twice as much.",
+        "FavorLoyal": "If it's tails, he tosses it again.",
+        "FlawGone": "He keeps a list inside his hat: “water, food, sleep”. He checks it several times a day. No more +2 DC to water and foraging.",
+        "LegacyName": "Thirteen's Deck",
+        "Legacy": "He leaves it to you. With or without him, a minor card comes up every 3 days and lasts the whole day.",
+        "Goal": "A debt he won't explain",
+        "Goal1": "Thirteen tells you who he owes and what they've asked of him, without anyone asking",
+        "Goal2": "Thirteen has Artus Cimber in front of him, and it's settled, one way or another",
+        "Goal3": "In Port Nyanzaru you settle accounts with the Black Network, and Candela's house is safe",
+        "Paths": {
+          "market": {
+            "Name": "The black market",
+            "Lead": "Thirteen has read the cards for half the Black Network. They owe him favors, or they're scared of him. When you're buying, it comes to the same thing.",
+            "1": {
+              "Name": "They're with me",
+              "Text": "He doesn't say anything else. The shopkeeper looks at him, looks at the hat and rubs out the price."
+            },
+            "2": {
+              "Name": "False bottom",
+              "Text": "He knows how smugglers hide things. In every cache there's a vial nobody else would have spotted: a drug, a poison or one of the rare liquors."
+            },
+            "3": {
+              "Name": "Family price",
+              "Text": "It isn't his name that opens the door any more. It's yours. Have a think about whether you like that."
+            }
+          },
+          "tarot": {
+            "Name": "The tarot",
+            "Lead": "Every morning he draws a card for the party, and whatever comes up lasts until the next dawn. The deck grows as he comes to trust you.",
+            "1": {
+              "Name": "The four suits",
+              "Text": "Only the numbered cards. Wands for the road, cups for the body, swords for the fight and coins for the purse. The higher, the better."
+            },
+            "2": {
+              "Name": "The court cards",
+              "Text": "He shuffles in the pages, knights, queens and kings. Each one is worth the best of its suit and brings something of its own."
+            },
+            "3": {
+              "Name": "The major arcana",
+              "Text": "He unties the bundle he wouldn't let anyone touch. There are twenty-two, and a few of them charge for what they give. He won't say the name of the thirteenth."
+            }
+          }
+        }
+      },
+      "Quiet": {
+        "Title": "No questions",
+        "Promise": "They promise not to ask about his job: {gp} gp a day",
+        "Make": "They promise not to ask",
+        "Break": "They asked",
+        "MakeTip": "They promise not to ask about his job: from now on he charges {gp} gp a day.",
+        "BreakTip": "They asked about his job: he goes back to {gp} gp a day. What's already paid stays as it is.",
+        "LogOn": "{name} charges {gp} gp a day as long as nobody asks about his job.",
+        "LogOff": "They asked about his job: {name} goes back to {gp} gp a day."
+      },
+      "StashSold": "Thirteen took a vial from the cache and already has a buyer: {gp} more gp for the party's funds."
     },
     "Preserve": {
       "Base": "Dry food",
@@ -5822,6 +5945,292 @@
             "Name": "Velvet Purse",
             "Text": "What he earns by singing. It doesn't last him long: he buys the rounds."
           }
+        }
+      },
+      "trece": {
+        "Name": "Thirteen",
+        "Subtype": "warforged",
+        "Alignment": "Neutral Good",
+        "Language": "Black Network ciphers",
+        "Help": "Does anyone have an hour? There's a plate on my back I can't reach. I'll tell you which screw.",
+        "Public": "A tall warforged with dark plating, a wide-brimmed hat full of feathers and trinkets, a cape of black feathers and one arm bandaged to the elbow. He speaks little and politely. He carries a well-worn deck, and there are questions he doesn't answer.",
+        "Ideal": "What's owed gets paid. But you have to look at who's paying.",
+        "Bond": "Candela's shelter in Baldur's Gate, and the eleven kids who live there.",
+        "Flaw": "When something worries him, he doesn't say so. He draws the cards again.",
+        "Bio": {
+          "Look": {
+            "Title": "Appearance",
+            "Text": "Dark plating, old and heavily patched, with parts from three or four different places. Eyes and teeth of white light. A wide-brimmed hat with feathers and trinkets, a broad scarf, a cape of black feathers. His right arm is bandaged because the parts underneath aren't made any more. Rods of light hang from his belt and glow when he prays."
+          },
+          "Manner": {
+            "Title": "What he's like",
+            "Text": "Serious, courteous and a good sort. He does favors without mentioning it and changes the subject if you thank him. His humor is very dry, and you have to be paying attention to catch it. With children he's someone else: he does tricks for them. He doesn't lie. If he doesn't want to answer, he says so."
+          },
+          "Wants": {
+            "Title": "What he wants in Chult",
+            "Text": "“Some business.” He says no more than that. He likes it when the party looks after its own and when someone sits down with him at maintenance time. He can't stand anyone being made to go on until they drop, or anyone dying."
+          },
+          "Knows": {
+            "Title": "What he knows",
+            "Text": "The places Artus Cimber has been: Mezro, Orolunga and the trails between them. The black market that sets up at night in Malar's Throat, in Port Nyanzaru, and which card to knock with. A dry well near Fort Beluarian where smugglers drop their cargo. And a good deal of what people haven't told him: he watches their hands."
+          },
+          "Hides": {
+            "Title": "What he keeps quiet",
+            "Text": "That he came to kill Artus Cimber. That the Black Network sent him, and that if he doesn't deliver they'll put Candela's eleven kids out on the street. And the part he finds hardest to say: that he'd do it for free."
+          },
+          "Truth": {
+            "Title": "The night of the frost",
+            "Text": "Four years ago, in summer, Artus Cimber passed through Baldur's Gate on the run, and Candela hid him in the shelter. They'd been friends since long before she bought Thirteen. The Black Network found out. A certain Master Corvo sent his people for the ring, and they set fire to the door with the kids inside. Artus raised a wall of ice between them and the street. The Ring of Winter has a will of its own, and it kept going. By the time Artus managed to stop it, the kids were alive and Candela, who had gone out to buy time, was not. Artus left with Dragonbait before dawn, so that nobody would come looking for him there again. Thirteen was at the market, buying bread. Corvo was the one who told him about the ring. Nothing he said was a lie: he just left out the rest, and then he showed him the debt."
+          },
+          "Clues": {
+            "Title": "Clues for the party",
+            "Text": "The Hermit in his deck has Artus's face. Thirteen thinks the cards are pointing out a murderer; Candela painted a friend. The Black Network's contract is dated the day before: they were already planning to collect that head before she died. In the kids' drawing, the blue figure has its back to them and its arms spread wide: it's shielding them. Thirteen looks at it and sees the culprit. And Artus carries Candela's other coin. If the party puts two of these things together and lays them in front of him, Thirteen sits down, and for the first time he doesn't shuffle."
+          },
+          "Ends": {
+            "Title": "Three endings",
+            "Text": "If they help Thirteen: alone against Artus, Dragonbait and the ring, he almost certainly loses; with the party it's an even fight, and it should be huge. Artus doesn't apologize or defend himself with words: he says Candela's name. When they search him, the coin turns up. And the ring looks for another hand: a body that doesn't feel the cold appeals to it a great deal. If they get them to talk: Artus doesn't deny it, and that's what Thirteen wasn't expecting. It can end in blows, in silence or with the two of them fixing the plate on his back. If they go after whoever started it all: Master Corvo is waiting for the ring in Port Nyanzaru with his people. Thirteen and Artus walking in together is the last thing he imagines."
+          },
+          "Play": {
+            "Title": "Playing him",
+            "Text": "Low voice, short sentences and pauses. He shuffles while he talks and lays a card on the table instead of finishing his sentence. He's far stronger than almost any party: don't let him win their fights for them. He heals, keeps watch and saves the big cards for when someone's about to die, or for Artus. Against Artus: Guiding Bolt and cards from afar, Already Dealt when the cold comes, and The Nameless Card at the end."
+          }
+        },
+        "Item": {
+          "Resilience": {
+            "Name": "Constructed Resilience",
+            "Text": "Thirteen doesn't need to eat, drink or breathe, and he can't get sick. He has advantage on saving throws against being poisoned and resistance to poison damage. Magic can't put him to sleep."
+          },
+          "Sentry": {
+            "Name": "Sentry's Rest",
+            "Text": "He doesn't sleep. To finish a long rest he has to spend 6 hours keeping still, but he sees and hears as normal. He usually spends them shuffling."
+          },
+          "Maintenance": {
+            "Name": "Maintenance (Old Model)",
+            "Text": "Every long rest he needs 1 hour of maintenance and 10 gp in parts that aren't made any more. Someone in the party has to help him: he gives the instructions, and they don't need to know the trade. If he does it alone, he can't reach his back and is left with stage 1 wear, or whatever he already had. If it isn't done, he goes up a stage and that rest recovers no Hit Dice or exhaustion. At stage 6, he shuts down for good."
+          },
+          "ThirdEye": {
+            "Name": "Third Eye",
+            "Text": "Behind the plate on his forehead there's an eye that isn't factory issue. He has truesight out to 30 feet: he sees in the dark, sees what's invisible and isn't fooled by illusions."
+          },
+          "Spellcasting": {
+            "Name": "Spellcasting",
+            "Text": "Thirteen casts spells as an 11th-level cleric, using Wisdom (spell save DC 17, +9 to hit with spell attacks). The deck is his focus, and with it he doesn't use up the materials for divination spells. Cantrips (at will): Guidance, Sacred Flame, Spare the Dying, Thaumaturgy. Level 1 (4 slots): Bless, Command, Detect Magic, Guiding Bolt, Healing Word. Level 2 (3 slots): Augury, Lesser Restoration, Locate Object, Spiritual Weapon, Zone of Truth. Level 3 (3 slots): Clairvoyance, Dispel Magic, Revivify, Spirit Guardians. Level 4 (3 slots): Arcane Eye, Banishment, Divination, Locate Creature. Level 5 (2 slots): Commune, Flame Strike, Legend Lore, Scrying. Level 6 (1 slot): Find the Path, True Seeing."
+          },
+          "Multi": {
+            "Name": "Multiattack",
+            "Text": "Thirteen throws three cards. He can replace one of them with a punch."
+          },
+          "Card": {
+            "Name": "Thrown Card",
+            "Text": "Ranged spell attack: +9 to hit, range 90 ft., one target. Hit: 18 (3d8 + 5) radiant damage. The card returns to the deck by itself."
+          },
+          "Fist": {
+            "Name": "Iron Fist",
+            "Text": "Melee weapon attack: +7 to hit, reach 5 ft., one target. Hit: 8 (1d10 + 3) bludgeoning damage."
+          },
+          "Spread": {
+            "Name": "Full Spread (Recharge 5–6)",
+            "Text": "He throws half the deck into the air over a point within 90 feet. Each creature of his choice in a 15-foot-radius sphere makes a DC 17 Dexterity saving throw. On a failure, it takes 36 (8d8) radiant damage; on a success, half as much."
+          },
+          "Nameless": {
+            "Name": "The Nameless Card (1/Day)",
+            "Text": "He shows arcanum XIII to a creature within 60 feet that can see him. It must make a DC 17 Constitution saving throw. On a failure, it takes 45 (10d8) necrotic damage and can't regain hit points until the end of Thirteen's next turn. On a success, it takes only half the damage."
+          },
+          "Sleeve": {
+            "Name": "Two Cards Up His Sleeve (2/Day)",
+            "Text": "When he finishes a long rest, Thirteen rolls two d20s and keeps the numbers. When a creature he can see is about to make an attack roll, ability check or saving throw, he can put one of the two in place of its roll. He has to say so before it rolls. Each number works once, and any he doesn't use are lost on his next long rest."
+          },
+          "Foreseen": {
+            "Name": "Already Dealt (3/Day)",
+            "Text": "Reaction. When Thirteen takes damage from a creature he can see, he halves it. He'd stepped aside a little before it started."
+          },
+          "Luck": {
+            "Name": "Coin in the Air (3/Day)",
+            "Text": "Reaction. When a creature he can see within 60 feet makes an attack roll, ability check or saving throw, Thirteen tosses the coin: he rolls 1d6 and adds or subtracts it, whichever he likes. He can decide after seeing the creature's die, but before knowing whether it succeeds."
+          },
+          "Deck": {
+            "Name": "The Deck",
+            "Text": "Seventy-eight cards hand-painted by Candela. The major arcana are kept apart, tied with string. The XIII has no name written on it: she told him to write it in once he knew what it was."
+          },
+          "Coin": {
+            "Name": "Tymora's Coin",
+            "Text": "The one Candela put in the booth every night. The face is almost worn away. It's his holy symbol. Candela had two of them, and the other one never turned up."
+          },
+          "Hat": {
+            "Name": "Fairground Hat",
+            "Text": "It came with the booth. The kids have been adding the feathers and trinkets."
+          },
+          "Cape": {
+            "Name": "Feathered Cape",
+            "Text": "Black and heavy. It covers the parts that are falling off very well."
+          },
+          "Kit": {
+            "Name": "Tinker's Tools",
+            "Text": "A case with everything in its place. Inside the lid there's a list of screws, with drawings for anyone who can't tell which is which."
+          },
+          "Parts": {
+            "Name": "Spare Parts",
+            "Text": "For a model that no longer exists. Each set pays for one night's maintenance."
+          },
+          "Vials": {
+            "Name": "Unlabeled Vial",
+            "Text": "Something from the black market. Thirteen knows what it is and who it was for, and doesn't take it: it wouldn't do anything to him."
+          },
+          "Contract": {
+            "Name": "Folded Contract",
+            "Text": "A sheet with the Black Network's seal, a man's name and a clause about a ring. It has been folded so many times that it's tearing at the creases. The date is still clear: it's from the day before Candela died."
+          },
+          "Drawing": {
+            "Name": "The Kids' Drawing",
+            "Text": "Eleven stick figures and one much taller, with a hat. In the background there's another, a blue one, with its back to them and its arms spread wide. On the back it says “come back”, in bad handwriting."
+          },
+          "Purse": {
+            "Name": "Leather Purse",
+            "Text": "Just enough for parts, and a separate envelope to send to Baldur's Gate."
+          }
+        }
+      }
+    },
+    "Tarot": {
+      "Title": "Today's card",
+      "Until": "It lasts until the next dawn.",
+      "Log": "Thirteen draws: {cards}.",
+      "Name": "{rank} of {suit}",
+      "Draw": "Draw today's card",
+      "None": "No card came up today. It comes up by itself every dawn.",
+      "NoneLegacy": "A card is due today and hasn't come up. It comes up by itself every 3 days, at dawn.",
+      "HexUp": "{why}: {n} more hex today.",
+      "HexDown": "{why}: {n} fewer hex today.",
+      "NobodyTired": "Nobody had any exhaustion to remove.",
+      "AllInspired": "Everyone already had inspiration.",
+      "Rank": {
+        "1": "Ace",
+        "2": "Two",
+        "3": "Three",
+        "4": "Four",
+        "5": "Five",
+        "6": "Six",
+        "7": "Seven",
+        "8": "Eight",
+        "9": "Nine",
+        "10": "Ten",
+        "page": "Page",
+        "knight": "Knight",
+        "queen": "Queen",
+        "king": "King"
+      },
+      "Suit": {
+        "wands": {
+          "Name": "Wands",
+          "Text": "Wands. The road. Walk where I walk."
+        },
+        "cups": {
+          "Name": "Cups",
+          "Text": "Cups. The body holds up a little better today. Don't push it."
+        },
+        "swords": {
+          "Name": "Swords",
+          "Text": "Swords. Keep your hand close. Today it pays to get there first."
+        },
+        "coins": {
+          "Name": "Coins",
+          "Text": "Coins. Look at the ground now and then. Or in that pocket you never empty."
+        }
+      },
+      "Figure": {
+        "page": "The page listens at doors. Today you find what someone else hid.",
+        "knight": "The knight can't sit still. Today we get further.",
+        "queen": "The queen sends whoever's worst off to bed. Do as she says.",
+        "king": "The king sits facing the door. Nobody catches us from behind today."
+      },
+      "Major": {
+        "0": {
+          "Name": "The Fool",
+          "Text": "The Fool. We're going to cover a lot of ground. I can't promise it's in the right direction."
+        },
+        "1": {
+          "Name": "The Magician",
+          "Text": "The Magician. Everything you need is already on the table. It all goes a little better today."
+        },
+        "2": {
+          "Name": "The High Priestess",
+          "Text": "The High Priestess. She knows things and doesn't tell. I like her."
+        },
+        "3": {
+          "Name": "The Empress",
+          "Text": "The Empress. The jungle feeds us today. Make the most of it and say thank you."
+        },
+        "4": {
+          "Name": "The Emperor",
+          "Text": "The Emperor. Order, shifts and eyes open. I'm running the watches today."
+        },
+        "5": {
+          "Name": "The Hierophant",
+          "Text": "The Hierophant. Someone's praying for you today. Grudgingly, but he's praying."
+        },
+        "6": {
+          "Name": "The Lovers",
+          "Text": "The Lovers. Don't look at me like that. It means two of you trust each other today."
+        },
+        "7": {
+          "Name": "The Chariot",
+          "Text": "The Chariot. Pick up the pace, your legs are up to it today."
+        },
+        "8": {
+          "Name": "Strength",
+          "Text": "Strength. There's a woman in the picture closing a lion's mouth. Today it's your turn."
+        },
+        "9": {
+          "Name": "The Hermit",
+          "Text": "The Hermit. We'll hardly run into anyone today. Candela painted him with a very particular face. She never said whose."
+        },
+        "10": {
+          "Name": "Wheel of Fortune",
+          "Text": "The Wheel. Tymora's laughing. Hold on, there are two more coming."
+        },
+        "11": {
+          "Name": "Justice",
+          "Text": "Justice. Every blow lands where it should today. Try not to be standing there."
+        },
+        "12": {
+          "Name": "The Hanged Man",
+          "Text": "The Hanged Man. Less walking and more rest today. Don't argue with a man who's upside down."
+        },
+        "13": {
+          "Name": "The Nameless Arcanum",
+          "Text": "Don't make that face. Everyone gets scared, and it's the best one in the deck. It means something bad is ending. You're very hard to kill today."
+        },
+        "14": {
+          "Name": "Temperance",
+          "Text": "Temperance. Clean water, dry clothes and no bugs. There are worse days."
+        },
+        "15": {
+          "Name": "The Devil",
+          "Text": "The Devil pays up front. I'd take it. But I'll be sleeping even less tonight."
+        },
+        "16": {
+          "Name": "The Tower",
+          "Text": "The Tower. Something comes down today. When something comes down, you see what was inside."
+        },
+        "17": {
+          "Name": "The Star",
+          "Text": "The Star. We won't get lost today. I'll put that in writing."
+        },
+        "18": {
+          "Name": "The Moon",
+          "Text": "The Moon. Nothing is where it seems to be. Neither are we, and that helps."
+        },
+        "19": {
+          "Name": "The Sun",
+          "Text": "The Sun. I've nothing to warn you about. Enjoy it, it doesn't come up often."
+        },
+        "20": {
+          "Name": "Judgement",
+          "Text": "Judgement. The dead hear the trumpet and stay where they are. Make the most of it."
+        },
+        "21": {
+          "Name": "The World",
+          "Text": "The World. Everything in its place, for once. Let's go far."
         }
       }
     }

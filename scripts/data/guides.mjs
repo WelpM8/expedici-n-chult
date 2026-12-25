@@ -14,7 +14,7 @@
  *
  * `favor`: `{ rest, when }`: cada cuántos días lo hace y en qué momento (guide-favors.mjs). `likes`/`dislikes`: lo que mueve
  * su lealtad al amanecer (DAY_SIGNS en guide-bond.mjs). `places`: lugares del mapa donde se cumple cada paso de su meta.
- * `cue`: cada cuántos días recuerda al DJ lo que trama. `noPay`: no trabaja por oro, solo por un trato.
+ * `quiet`: lo que cobra al día si prometen no hacerle preguntas. `cue`: cada cuántos días recuerda al DJ lo que trama. `noPay`: no trabaja por oro, solo por un trato.
  *
  * `paths`: sus dos ramas. El grupo elige una, para siempre; cada una tiene tres rangos (con confianza 3, 8 y 15) que se
  * suman. Usan los campos de arriba y estos: `supplyFood`/`supplyWater`: lo que añade cada noche; `keepFood`: libras frescas
@@ -23,6 +23,9 @@
  * cada cuántos días quita un nivel de cansancio; `dawnHP`: puntos de golpe temporales al amanecer; `init`, `speed` y `adv`
  * (tiradas de roll-modes.mjs): en un efecto que lleva cada miembro del grupo (guide-paths.mjs); `trail`: lo que cambia el
  * rastro de los gigantes de escarcha cada día (giants.mjs); `coin`: po para el fondo por cada alijo encontrado;
+ * `bargain`: tanto por ciento menos en las tiendas de Armería y Botica (10 más en el mercado negro); `stash`: frascos del
+ * mercado negro en cada alijo que abren; `tarot`: hasta dónde llega el mazo de la carta diaria (tarot.mjs); `reading`: cada
+ * cuántos días sale una carta menor sin él;
  * `tidy`: cada cuántos días limpia el equipo de todos y quita un nivel de desgaste; `hone`: daño de más con armas (efecto del grupo).
  *
  * `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
@@ -165,6 +168,17 @@ export const GUIDES = Object.freeze({
       songs: [{ cheer: 2 }, { restEvery: 4 }, { init: 1, adv: ["save:wis"] }],
       poems: [{ day: 1 }, { cache: 2 }, { night: 2 }]
     }
+  },
+  // De la mesa: forjado, cartomante y clérigo de Tymora. Cobra menos a quien no pregunta. Su mazo está en data/tarot.mjs.
+  trece: {
+    tier: 2, icon: "fa-solid fa-clone", img: "modules/expedicion-chult/assets/guides/trece-face.webp", match: /\btrece\b|\bthirteen\b/i, sur: 9, fee: 15, quiet: 10, advance: [30, 450], cue: { every: 5 },
+    dc: [{ kinds: ["nav"], value: -2 }], watchNight: 5, undead: 2, flaw: { dc: [{ kinds: ["water", "forage"], value: 2 }] },
+    favor: { rest: 4, when: "any" }, likes: ["cared", "mended"], dislikes: ["spent", "death"],
+    legacy: { reading: 3 }, places: [null, null, /nyanzaru/i],
+    paths: {
+      market: [{ bargain: 10 }, { stash: 1 }, { bargain: 10, cache: 2 }],
+      tarot: [{ tarot: 1 }, { tarot: 2 }, { tarot: 3 }]
+    }
   }
 });
 export const GUIDE_KEYS = Object.freeze(Object.keys(GUIDES));
@@ -173,7 +187,7 @@ export const TIERS = Object.freeze([0, 1, 2, 3, 4, 5, 6]);
 /** En qué ayuda cada campo, para buscar guía por lo que hace falta. */
 const HELPS = Object.freeze({
   route: { dc: ["nav"], fields: ["stride", "speed"] }, food: { dc: ["forage", "hunt"], fields: ["supplyFood", "keepFood"] }, water: { dc: ["water"], fields: ["supplyWater"] },
-  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv", "hone"] }, gear: { dc: [], fields: ["tidy", "hone"] }, loot: { dc: ["explore"], fields: ["cache", "coin"] }
+  night: { dc: [], fields: ["watchNight", "night", "shelter", "fire"] }, health: { dc: [], fields: ["herb", "nurse", "noMosquitoes", "restEvery", "dawnHP"] }, fight: { dc: [], fields: ["init", "adv", "hone"] }, gear: { dc: [], fields: ["tidy", "hone"] }, loot: { dc: ["explore"], fields: ["cache", "coin", "bargain", "stash"] }
 });
 export const NEED_KEYS = Object.freeze(Object.keys(HELPS));
 /** En qué ayuda un guía: con su don («now») o con alguna de sus ramas («path»). */

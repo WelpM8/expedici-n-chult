@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.65.0": [
+    "<strong>Guía nuevo: Trece.</strong> Un forjado viejo, cartomante y clérigo de Tymora, serio y buena gente. Cobra 15 po al día (450 po por 30 días), o 10 si prometen no preguntarle por su trabajo: hay una casilla al pagarle y un botón en la pestaña Expedición. No duerme, así que de noche vigila él.",
+    "<strong>Sus ramas:</strong> <em>El mercado negro</em> (tiendas más baratas y un frasco de contrabando en cada alijo; con Armería y Botica 2.11.8) o <em>El tarot</em>: una carta cada amanecer que vale todo el día. Empieza con los números, sigue con las figuras y acaba con los 22 arcanos mayores, cada uno con su efecto.",
+    "<strong>Su favor:</strong> cada 4 días lanza la moneda de Tymora por cada uno y cura; con cara, el doble.",
+    "<strong>Mantenimiento:</strong> Trece también lo necesita, y es un modelo viejo: 10 po por noche, que pone él, y alguien que le eche una mano. Su fila sale en el campamento aunque no esté en el grupo.",
+    "<strong>Trae su ficha</strong>, de desafío 11, con sus conjuros de adivinación ya preparados. Su historia tiene pistas y tres finales: léela antes de contratarlo, en el apartado del DJ de su biografía."
+  ],
   "1.64.0": [
     "<strong>Guía nuevo: Lyricus Notadorada.</strong> Un grung bardo, coqueto y buena gente, con una rana al hombro. Cobra 4 po al día (100 po por 30 días), o en historias. Huele el agua, anima al grupo y con él nadie coge fiebres de mosquito, pero no se calla: espanta la caza y de noche ensaya.",
     "<strong>Su favor:</strong> cada 4 días, una canción a petición: para animar (inspiración), para dormir (noche más tranquila) o para caminar (1 hexágono más). Cada una empieza con un verso suyo. Lo sentimos.",

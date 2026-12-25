@@ -1,3 +1,10 @@
+## 1.65.0
+- **Trece**, guía de la mesa: `GUIDES.trece`, `EXP.Guides.trece`, ficha en `data/cast.mjs` (desafío 11). Sus 28 conjuros se copian del compendio `dnd5e.spells` al rehacer el de personajes (`SPELLS`, `cast-pack.mjs`); si falta alguno, la ficha sale sin él.
+- **Tarot** (`data/tarot.mjs`, `tarot.mjs`): la carta del día se guarda en `bonds.trece.card` y suma como una fuente más de `sources()`. Se saca con `newDay`; lo inmediato (puntos temporales, cansancio, inspiración, oro) se reparte entonces y los hexágonos, al tirar la distancia. Campos nuevos: `tarot`, `reading`, `hexes`, `temp`, `rest`, `inspire`, `gp`, `draw`. `ExpedicionChult.drawCard()`.
+- **Mercado negro:** `bargain` (`ExpedicionChult.guideBargain(especialidad)`, 10 más en `blackMarket`) y `stash` (va en `cacheOpened`; sin Armería y Botica 2.11.8, 25 po al fondo).
+- **Promesa** (`quiet`, `setQuiet`): lo que cobra si no le preguntan. La rebaja no se guarda como último precio pactado.
+- **Mantenimiento:** `constructs()` incluye al guía aunque no esté en el grupo; `flags.expedicion-chult.maint` en el rasgo (`{ gp, hands, ask }`) para modelos que cuestan más y necesitan otras manos. El guía pone las piezas de lo que cobra. Señal nueva para la lealtad: `mended`.
+
 ## 1.64.0
 - **Lyricus Notadorada**, guía de la mesa: `GUIDES.lyricus`, `EXP.Guides.lyricus` (con doce versos en `Poems`), ficha en `data/cast.mjs` (desafío 2).
 - Su favor pregunta qué canción: inspiración (solo a quien no tenga), nana (`lullTonight`, +3 esa noche, guardada en `bonds.lyricus.lull`) o marcha (1 hexágono). Los días que anima al grupo suelta un verso al amanecer (`poem()`).

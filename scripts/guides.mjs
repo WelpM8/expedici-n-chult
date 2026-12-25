@@ -6,6 +6,7 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { COAST, GUIDES, SAY } from "./data/guides.mjs";
+import { ALL, cardOf } from "./data/tarot.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
@@ -25,7 +26,7 @@ export function currentGuide(journey = getJourney()) {
   const g = journey.guide;
   if (!g?.id || !GUIDES[g.id]) return null;
   const bond = bondOf(g.id, journey);
-  return { key: g.id, ...GUIDES[g.id], fee: g.fee ?? GUIDES[g.id].fee, since: g.since ?? null, paidUntil: g.paidUntil ?? null, deal: !!g.deal, ...bond, loyal: isLoyal(bond) };
+  return { key: g.id, ...GUIDES[g.id], fee: g.fee ?? GUIDES[g.id].fee, since: g.since ?? null, paidUntil: g.paidUntil ?? null, deal: !!g.deal, quiet: !!g.quiet, ...bond, loyal: isLoyal(bond) };
 }
 /** Con su punto, salvo que ya acabe en otro signo («¡Detrás de mí!»). */
 export const ended = (t) => (/[.!?…]$/.test(t) ? t : `${t}.`);
@@ -58,17 +59,18 @@ const amount = (v) => Math.max(0, Math.round((Number(v) || 0) * 100) / 100);
 
 /**
  * Contrata a un guía. `terms`: «advance» (paga `gp` y cubre `days`), «daily» (se le debe cada día) o «deal» (trabaja por
- * otra cosa). Sin cifras, las de `guidePrice`. `charge`: descontarlo del fondo del grupo. Lo pactado se recuerda.
+ * otra cosa). Sin cifras, las de `guidePrice`. `charge`: descontarlo del fondo del grupo. `quiet`: prometen no preguntarle.
+ * Lo pactado se recuerda (salvo la rebaja por no preguntar, que se promete cada vez).
  */
-export async function hireGuide(key, terms = "advance", { fee, days, gp, charge = true } = {}) {
+export async function hireGuide(key, terms = "advance", { fee, days, gp, charge = true, quiet = false } = {}) {
   if (!GUIDES[key]) return null;
   // Artus no trabaja por oro.
   if (GUIDES[key].noPay) terms = "deal";
   const day = getDay(), p = guidePrice(key), rate = amount(fee ?? p.fee), up = terms === "advance";
   const span = up ? Math.max(0, Math.round(Number(days ?? p.days) || 0)) : 0, total = up ? amount(gp ?? p.gp) : 0;
   await updateJourney({
-    guide: { id: key, since: day, paidUntil: span ? day + span - 1 : null, deal: terms === "deal", fee: rate, loyalty: null },
-    ...(up ? { prices: { [key]: { fee: rate, days: span, gp: total } } } : {})
+    guide: { id: key, since: day, paidUntil: span ? day + span - 1 : null, deal: terms === "deal", fee: rate, loyalty: null, quiet: !!GUIDES[key].quiet && quiet },
+    ...(up && !quiet ? { prices: { [key]: { fee: rate, days: span, gp: total } } } : {})
   });
   // La primera vez, a medias; si se fue sin querer saber nada, vuelve con recelo; si no, como lo dejaron.
   const bond = bondOf(key);
@@ -115,6 +117,18 @@ export async function payGuide({ days, gp, fee, charge = true } = {}) {
   await updateJourney({ guide: { fee: rate, deal: g.deal && !n, ...(n ? { paidUntil: from + n } : {}) } });
   if (total) await chargeParty(total, g.key, charge);
   return total;
+}
+
+/** El DJ: prometen no preguntarle por su trabajo (y cobra menos), o han preguntado (y vuelve a su tarifa). Lo ya pagado, pagado está. */
+export async function setQuiet(on) {
+  const g = currentGuide(), low = GUIDES[g?.key]?.quiet;
+  if (!low || !game.user.isGM || g.quiet === !!on) return false;
+  const fee = on ? low : GUIDES[g.key].fee, text = loc(on ? "Guides.Quiet.LogOn" : "Guides.Quiet.LogOff", { name: guideName(g.key), gp: fee });
+  await updateJourney({ guide: { quiet: !!on, ...(g.deal ? {} : { fee }) } });
+  await postCard(card({ icon: g.icon, kind: "guide", tone: on ? "good" : "bad", title: guideName(g.key), subtitle: loc("Guides.Quiet.Title"),
+    body: `${readAloud(loc(`Guides.${g.key}.${on ? "QuietKept" : "QuietBroken"}`))}<p>${esc(text)}</p>` }), { flags: { kind: "guide" } });
+  await log("guide", text);
+  return true;
 }
 
 /* -------------------------------------------- */
@@ -285,12 +299,21 @@ export function noGuideText(o) {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/** Lo que cuenta hoy: su don, su pega (si aún no es leal), los rangos de su rama y los legados. `[{ def, label }]`. */
+/** Las cartas de Trece que valen ese día (tarot.mjs), aunque lo despidan después. */
+export const cardsToday = (day = getDay()) => { const c = bondsOn() ? getJourney().bonds?.trece?.card : null; return c?.day === day ? c.ids ?? [] : []; };
+/** «Siete de Copas», «Reina de Oros», «El Sol». */
+export function tarotName(id) {
+  const c = cardOf(id);
+  return !c ? "" : c.kind === "major" ? loc(`Tarot.Major.${c.rank}.Name`) : loc("Tarot.Name", { rank: loc(`Tarot.Rank.${c.rank}`), suit: loc(`Tarot.Suit.${c.suit}.Name`) });
+}
+
+/** Lo que cuenta hoy: su don, su pega (si aún no es leal), los rangos de su rama, la carta del día y los legados. `[{ def, label }]`. */
 export function sources(g = currentGuide()) {
   const out = g ? [{ def: g, label: guideName(g.key) }] : [], alone = g ? null : noGuidePenalty();
   if (alone) out.push({ def: alone, label: loc("Guides.Without.Label") });
   if (g?.flaw && !g.loyal) out.push({ def: g.flaw, label: guideName(g.key) });
   for (const { def, n } of g ? activeRanks(g.key, g) : []) out.push({ def, label: loc(`Guides.${g.key}.Paths.${g.path}.${n}.Name`), path: true });
+  for (const id of cardsToday()) out.push({ def: cardOf(id)?.def ?? {}, label: tarotName(id) });
   for (const k of legacyKeys()) out.push({ def: GUIDES[k].legacy, label: loc(`Guides.${k}.LegacyName`) });
   return out;
 }
@@ -303,7 +326,16 @@ export function guideParts(kind, { zone } = {}, g = currentGuide()) {
 export const guideNumberParts = (field, g = currentGuide()) => sources(g).map(({ def, label }) => ({ label, value: Number(def[field]) || 0 })).filter(p => p.value);
 export const guideNumber = (field, g = currentGuide()) => guideNumberParts(field, g).reduce((n, p) => n + p.value, 0);
 
-/** Lo que se repite cada tantos días (`stride`, `restEvery`, `cheer`, `tidy`): el plazo más corto, o 0. */
+/** Lo que va por niveles (`tarot`): manda el más alto. */
+export const guideTop = (field, g = currentGuide()) => Math.max(0, ...sources(g).map(({ def }) => Number(def[field]) || 0));
+/** La rebaja en una tienda de esa especialidad: `{ pct, label }`. En el mercado negro, 10 más. Lo lee Armería y Botica. */
+export function guideBargain(specialty = "") {
+  const parts = guideNumberParts("bargain"), pct = parts.reduce((n, p) => n + p.value, 0);
+  return pct > 0 ? { pct: pct + (specialty === "blackMarket" ? BLACK_MARKET : 0), label: guideName(currentGuide().key) } : { pct: 0, label: "" };
+}
+const BLACK_MARKET = 10;
+
+/** Lo que se repite cada tantos días (`stride`, `restEvery`, `cheer`, `tidy`, `reading`): el plazo más corto, o 0. */
 export function guideEvery(field, g = currentGuide()) {
   const every = sources(g).map(({ def }) => Number(def[field]) || 0).filter(n => n > 0);
   return every.length ? Math.min(...every) : 0;
@@ -313,15 +345,25 @@ export const guideTurn = (field, day = getDay(), g = currentGuide()) => { const 
 
 const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 const zonesText = (zones) => (!zones ? "" : ` ${loc(zones === COAST ? "Guides.Num.InCoast" : zones.includes("mountain") ? "Guides.Num.InPeaks" : "Guides.Num.InJungle")}`);
-/** Esos campos dichos en claro, uno por uno: «vigías de noche +3», «caza: CD −2»… */
-export function numbersOf(def) {
+/** Esos campos dichos en claro, uno por uno: «vigías de noche +3», «caza: CD −2»… `today`: valen solo hoy (una carta). */
+export function numbersOf(def, { today = false } = {}) {
   const N = (k, data) => loc(`Guides.Num.${k}`, data), out = (def.dc ?? []).flatMap(p => p.kinds.map(k => N("dc", { what: loc(`DC.Kind.${k}`), n: signed(p.value) }) + zonesText(p.zones)));
-  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "coin", "hone", "init", "speed"]) if (def[f]) out.push(N(f, { n: signed(def[f]) }));
+  for (const f of ["watchDay", "watchNight", "shelter", "fire", "herb", "supplyFood", "supplyWater", "cache", "coin", "hone", "init", "speed"]) if (def[f]) out.push(N(f + (today && f.startsWith("supply") ? "Today" : ""), { n: signed(def[f]) }));
   for (const f of ["day", "night", "undead", "greaterNight"]) if (def[f]) out.push(N(f + (def[f] > 0 ? "Up" : "Down"), { n: signed(def[f]) }));
   for (const f of ["keepFood", "nurse", "noMosquitoes", "stride", "restEvery", "dawnHP", "cheer"]) if (def[f]) out.push(N(f, { n: def[f] }));
   if (def.tidy) out.push(N(def.tidy === 1 ? "tidyOne" : "tidy", { n: def.tidy }));
   if (def.favorRest) out.push(N(def.favorRest === -1 ? "favorRestOne" : "favorRest", { n: -def.favorRest }));
   if (def.trail) out.push(N(def.trail > 0 ? "trailUp" : "trailDown", { n: Math.abs(def.trail) }));
+  if (def.bargain) out.push(N("bargain", { n: def.bargain }));
+  if (def.stash) out.push(N(def.stash === 1 ? "stashOne" : "stash", { n: def.stash }));
+  if (def.tarot) out.push(N(`tarot${def.tarot}`));
+  if (def.reading) out.push(N("reading", { n: def.reading }));
+  if (def.hexes) out.push(N(`hexes${def.hexes > 0 ? "Up" : "Down"}${Math.abs(def.hexes) === 1 ? "One" : ""}`, { n: Math.abs(def.hexes) }));
+  if (def.temp) out.push(N("temp", { n: def.temp }));
+  if (def.rest) out.push(N(def.rest >= ALL ? "restAll" : "restOne"));
+  if (def.inspire) out.push(N(def.inspire >= ALL ? "inspireAll" : "inspire", { n: def.inspire }));
+  if (def.gp) out.push(N("gp", { n: def.gp }));
+  if (def.draw) out.push(N("draw", { n: def.draw }));
   for (const t of def.adv ?? []) out.push(N(`Adv.${t.replace(":", "-")}`));
   return out;
 }
@@ -380,21 +422,24 @@ export async function guideCue(day = getDay()) {
 
 /**
  * Cuadro de pago: tarifa por día, días que cubre y monto. Al cambiar la tarifa o los días, el monto se recalcula; se puede
- * poner otro a mano. Devuelve `{ fee, days, gp, charge }` o null.
+ * poner otro a mano. Con `quiet` (lo que cobra si no preguntan), una casilla para prometerlo. Devuelve
+ * `{ fee, days, gp, charge, quiet }` o null.
  */
-export async function askPayment({ key, fee, days, gp, label, lead }) {
+export async function askPayment({ key, fee, days, gp, label, lead, quiet = 0 }) {
   const have = Number(party()?.system?.currency?.gp) || 0;
   const field = (name, text, value, step) => `<label class="xp-field">${esc(text)}<input type="number" name="${name}" value="${value}" min="0" step="${step}"></label>`;
   const answer = await expDialog("prompt", {
     title: loc("Guides.PayTitle", { name: guideName(key) }), icon: "fa-solid fa-coins", width: 480, lead,
-    content: `<div class="xp-fields exp-pay">${field("fee", loc("Guides.PayFee"), fee, "any")}${field("days", loc("Guides.PayDays"), days, 1)}${field("gp", loc("Guides.PayAmount"), gp, "any")}</div>`
+    content: (quiet ? `<label class="xp-check"><input type="checkbox" name="quiet"> ${esc(loc("Guides.Quiet.Promise", { gp: quiet }))}</label>` : "") + `<div class="xp-fields exp-pay">${field("fee", loc("Guides.PayFee"), fee, "any")}${field("days", loc("Guides.PayDays"), days, 1)}${field("gp", loc("Guides.PayAmount"), gp, "any")}</div>`
       + `<label class="xp-check"><input type="checkbox" name="charge" checked> ${esc(loc("Guides.PayCharge", { gp: have }))}</label>`,
     render: (_ev, dialog) => {
       const root = dialog?.element ?? dialog, [rate, span, total] = ["fee", "days", "gp"].map(n => root?.querySelector?.(`input[name=${n}]`));
       if (!rate || !span || !total) return;
-      for (const el of [rate, span]) el.addEventListener("input", () => { total.value = amount(rate.value * span.value); });
+      const sum = () => { total.value = amount(rate.value * span.value); }, hush = root.querySelector("input[name=quiet]");
+      for (const el of [rate, span]) el.addEventListener("input", sum);
+      hush?.addEventListener("change", () => { rate.value = hush.checked ? quiet : fee; sum(); });
     },
-    ok: { label, icon: "fa-solid fa-coins", callback: (_ev, button) => { const f = button.form.elements; return { fee: amount(f.fee.value), days: Math.round(amount(f.days.value)), gp: amount(f.gp.value), charge: f.charge.checked }; } }
+    ok: { label, icon: "fa-solid fa-coins", callback: (_ev, button) => { const f = button.form.elements; return { fee: amount(f.fee.value), days: Math.round(amount(f.days.value)), gp: amount(f.gp.value), charge: f.charge.checked, ...(f.quiet ? { quiet: f.quiet.checked } : {}) }; } }
   });
   return answer && typeof answer === "object" ? answer : null;
 }

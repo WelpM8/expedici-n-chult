@@ -31,7 +31,8 @@ import { registerNeedsSection } from "./apps/needs-section.mjs";
 import { registerToolsSection } from "./apps/tools-section.mjs";
 import { registerJourneySection } from "./apps/journey-section.mjs";
 import { initTripMods } from "./trip-mods.mjs";
-import { initGuides } from "./guides.mjs";
+import { guideBargain, initGuides } from "./guides.mjs";
+import { drawCard, initTarot } from "./tarot.mjs";
 import { adoptHerbs, openHerbalism } from "./herbs.mjs";
 import { initGuideFavors } from "./guide-favors.mjs";
 import { initGuidePaths } from "./guide-paths.mjs";
@@ -105,6 +106,10 @@ const api = {
   /** Cuenta lo que ha pasado desde la última vez (tarjeta para todos y diario). */
   chronicle: tellChronicle,
   journey: getJourney,
+  /** La carta de hoy de Trece: la saca, si toca y no hay. */
+  drawCard,
+  /** La rebaja del guía en una tienda: `{ pct, label }` (Armería y Botica). */
+  guideBargain,
   /** Moral individual: lo guardado de un personaje, su ficha y su test. */
   temper: temperOf,
   openTemper: openTemperSheet,
@@ -162,6 +167,7 @@ Hooks.once("init", () => {
   initGuides();
   initGuideFavors();
   initGuidePaths();
+  initTarot();
   initGiants();
   initCombatWeather();
   initAmbience();

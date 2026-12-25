@@ -80,6 +80,8 @@ export function daySigns(s, { rested = true, home = null, reasons = [], debt = 0
   if (did("forage", "herbs")) out.add("foraged");
   if (did("nurse", "tend")) out.add("cared");
   if (Object.values(s.camp?.results ?? {}).some(r => r?.key === "build" && r.work > 0)) out.add("built");
+  // Alguien le ha hecho el mantenimiento a otro.
+  if (Object.entries(s.camp?.maint ?? {}).some(([construct, by]) => by && by !== construct)) out.add("mended");
   const met = (s.encounters ?? []).filter(e => e.hit && e.countsAsEncounter !== false);
   if (met.some(e => !e.avoided)) out.add("fought");
   if (met.some(e => e.avoided)) out.add("dodged");

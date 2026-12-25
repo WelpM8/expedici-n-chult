@@ -909,3 +909,18 @@
 :not(.xp-off) #expedicion-hud .xh-temper.is-coral { color: var(--xp-coral); }
 :not(.xp-off) #expedicion-hud .xh-temper.is-calling { background: currentColor; }
 :not(.xp-off) #expedicion-hud .xh-temper.is-calling i { color: var(--xp-canopy); }
+
+/* ---------- 1.65.0: el tarot de Trece ---------- */
+:not(.xp-off) .xg-draw { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: start; margin: 8px 0; }
+:not(.xp-off) .xg-draw .exp-read { margin-top: 0; }
+:not(.xp-off) .xg-tarot { --xg-ink: #3a2a18; --xg-tone: #6d5a35; box-sizing: border-box; display: grid; grid-template-rows: 16px 1fr auto; justify-items: center; align-items: center; width: 74px; min-height: 118px; padding: 6px 5px; border: 1px solid #a8803a; border-radius: 7px; outline: 1px solid #a8803a66; outline-offset: -5px; background: #f1e6cc; color: var(--xg-ink); text-align: center; }
+:not(.xp-off) .xg-tarot b { font: 700 12px/1 var(--xp-title); color: var(--xg-ink); }
+:not(.xp-off) .xg-tarot i { font-size: 26px; color: var(--xg-tone); }
+:not(.xp-off) .xg-tarot small { font: 600 10.5px/1.15 var(--xp-body); color: var(--xg-ink); overflow-wrap: anywhere; }
+:not(.xp-off) .xg-tarot.is-wands { --xg-tone: #a34a1c; } :not(.xp-off) .xg-tarot.is-cups { --xg-tone: #2d6a7f; }
+:not(.xp-off) .xg-tarot.is-swords { --xg-tone: #4c5560; } :not(.xp-off) .xg-tarot.is-coins { --xg-tone: #93690f; }
+:not(.xp-off) .xg-tarot.is-major { --xg-ink: #f3e3b8; --xg-tone: #e3bd62; background: #1d2430; }
+:not(.xp-off) .xg-today { display: flex; flex-direction: column; gap: 4px; }
+:not(.xp-off) .xg-today .xg-draw { align-items: center; margin: 4px 0; }
+:not(.xp-off) .xg-today strong { font-size: 15px; color: var(--xp-ink); }
+:not(.xp-off) .xg-today .xg-nums { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 0; color: var(--xp-jade); font-weight: 600; font-size: 12.5px; }

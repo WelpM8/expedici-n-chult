@@ -3,13 +3,28 @@
  * ficha de un guía entra sola en el mundo al contratarlo (o con su botón), una vez: desde ahí es del DJ y no se toca.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
-import { castDocs, castId } from "./data/cast.mjs";
+import { SPELLS, castDocs, castId } from "./data/cast.mjs";
 import { guideActor } from "./guides.mjs";
 import { syncDocsPack } from "./items-pack.mjs";
 import { isAuthority } from "./socket.mjs";
 
 export const CAST_PACK = "personajes";
-export const syncCastPack = (o) => syncDocsPack(CAST_PACK, { docs: castDocs }, o);
+export const syncCastPack = (o) => syncDocsPack(CAST_PACK, { docs: withSpells }, o);
+/**
+ * Las fichas con sus conjuros, copiados del compendio de dnd5e («Spells (SRD)»), preparados y con espacios de verdad. Si
+ * alguno no está, la ficha sale sin él: el rasgo de lanzamiento dice igual cuáles son.
+ */
+async function withSpells() {
+  const docs = castDocs(), pack = game.packs?.get?.("dnd5e.spells");
+  if (!pack) return docs;
+  for (const d of docs) for (const [id, name] of Object.entries(SPELLS[d.flags[MODULE_ID].cast] ?? {})) {
+    const spell = await pack.getDocument(id).catch(() => null);
+    if (!spell) { console.warn(`${MODULE_ID} | conjuro que no está en dnd5e: ${name}`); continue; }
+    const { folder: _f, ownership: _o, sort: _s, _stats: _t, ...data } = spell.toObject();
+    d.items.push({ ...data, system: { ...data.system, method: "spell", prepared: 2 } });
+  }
+  return docs;
+}
 const packOf = () => game.packs?.get?.(`${MODULE_ID}.${CAST_PACK}`) ?? null;
 
 /** ¿Tiene ficha en el módulo y todavía no está en el mundo? */
