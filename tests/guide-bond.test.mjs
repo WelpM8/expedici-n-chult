@@ -92,7 +92,7 @@ await bond("musharib", { loyalty: 10 }); assert.equal(night() - n0, 20); setDay(
 await as("hew", 10); await F.useFavor(); assert.ok(members.every(a => a.effects.length === 1)); assert.ok(members[0].effects[0].changes.some(c => c.key === "system.abilities.con.save.roll.mode" && c.value === "1")); assert.ok(members[0].effects[0].changes.some(c => c.value === "1d4"));
 await F.clearGrog(); assert.ok(members.every(a => !a.effects.length));
 // Faroul y Gondolo: los seis resultados.
-for (const [roll, check] of [[1, () => getState().hexes.allowed === 1], [2, (r) => getReserve().food === Math.max(0, r.food - 2)], [3, () => getJourney().morale.pending.includes("tales")], [4, () => getState().hexes.allowed === 3], [5, (r) => getReserve().food === r.food + 2 && getReserve().water === r.water + 2], [6, (_r, gp) => partyActor.system.currency.gp === gp + 10]]) {
+for (const [roll, check] of [[1, () => getState().hexes.allowed === 1], [2, (r) => getReserve().food === Math.max(0, r.food - 2)], [3, () => getJourney().morale.pending.includes("story")], [4, () => getState().hexes.allowed === 3], [5, (r) => getReserve().food === r.food + 2 && getReserve().water === r.water + 2], [6, (_r, gp) => partyActor.system.currency.gp === gp + 10]]) {
   await as("faroul", 5); const r = getReserve(), gp = partyActor.system.currency.gp; dice.queue.push(roll, 2, 2); await F.useFavor(); dice.queue.length = 0; assert.ok(check(r, gp), `mapa ${roll}`);
 }
 await as("faroul", 5, { hexes: { allowed: 1, moved: 1 } }); food = getReserve().food; dice.queue.push(1, 1); await F.useFavor(); assert.equal(getState().hexes.allowed, 1, "nunca por debajo de lo andado"); assert.equal(getReserve().food, food - 1);

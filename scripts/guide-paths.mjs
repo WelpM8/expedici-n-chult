@@ -35,14 +35,15 @@ export function syncAura() {
 }
 async function syncAuraNow() {
   if (!isAuthority()) return;
-  const g = currentGuide(), changes = g ? auraChanges(g) : [], sign = changes.length ? JSON.stringify([g.key, changes]) : null;
+  // Sin guía puede quedar la carta de hoy de Trece: vale hasta el amanecer aunque lo despidan.
+  const g = currentGuide(), changes = auraChanges(g), key = g?.key ?? "trece", sign = changes.length ? JSON.stringify([key, changes]) : null;
   const inside = new Set(people()), left = [...(game.actors?.contents ?? [])].filter(a => auraOf(a).length);
   for (const a of new Set([...inside, ...left])) {
     const has = auraOf(a), keep = inside.has(a) && sign ? has.find(e => e.flags[MODULE_ID].guideAura === sign) : null;
     const drop = has.filter(e => e !== keep).map(e => e.id);
     if (drop.length) await a.deleteEmbeddedDocuments("ActiveEffect", drop);
     if (!sign || keep || !inside.has(a)) continue;
-    const name = guideName(g.key);
+    const name = guideName(key);
     await a.createEmbeddedDocuments("ActiveEffect", [{ name: loc("Guides.AuraName", { name }), img: "icons/svg/upgrade.svg", changes,
       description: `<p>${esc(loc("Guides.AuraDesc", { name }))}</p>`, flags: { [MODULE_ID]: { guideAura: sign } } }]);
   }

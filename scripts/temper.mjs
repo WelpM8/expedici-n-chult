@@ -107,7 +107,7 @@ export function temperFacts(s, reasons, { rested = true } = {}) {
   const w = s.weather ?? {}, c = s.camp?.consumption ?? {}, has = (k) => reasons.includes(k), out = new Set(), moved = !s.inPlace && (s.hexes?.moved ?? 0) > 0;
   const yes = (k, on) => { if (on) out.add(k); };
   yes("fresh", has("fresh") || has("meals"));
-  yes("tales", has("tales") || s.camp?.vigil?.key === "tales");
+  yes("tales", has("tales") || has("story") || s.camp?.vigil?.key === "tales");
   yes("cache", has("cache"));
   yes("dry", has("home") || s.camp?.shelter?.success === true || !!s.camp?.campWard?.tinyHut);
   yes("clear", w.sky === "clear");

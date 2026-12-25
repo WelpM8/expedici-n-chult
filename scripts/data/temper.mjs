@@ -69,7 +69,7 @@ export const LIKES = Object.freeze(["fresh", "tales", "cache", "dry", "clear", "
 export const HATES = Object.freeze(["wet", "lost", "rations", "heat", "rush", "wake"]);
 
 /** Lo que cuenta para todos ese día. El resto de motivos del ánimo del grupo solo cuentan si a uno le gustan. */
-export const DAY_UP = Object.freeze(["meals", "arrived", "home", "omen", "guide"]);
+export const DAY_UP = Object.freeze(["meals", "arrived", "home", "omen", "guide", "story"]);
 export const DAY_DOWN = Object.freeze(["soaked", "lost", "hardship", "noRest"]);
 
 /** Veladas del campamento. `needs`: qué hace falta. */

@@ -1,3 +1,8 @@
+## 1.66.4
+- Motivo de ánimo `story` (favor de Faroul, resultado 3): cuenta en `DAY_UP` y como historia para a quien le gustan. Antes apuntaba `tales`, que la moral individual no suma.
+- `syncAura` también sin guía, por la carta del día de Trece.
+- `tests/guide-effects.test.mjs`: mide los 84 rangos, 13 pegas y 14 legados, y que cada uno cambie solo lo que dice.
+
 ## 1.66.3
 - `assets/cards/*.webp`: vuelve el diseño de 1.66.0 con textos nuevos y más cortos que en 1.66.2. Las tres cartas de Trece van boca arriba (0, XIII y XVIII).
 - Lugares en español en `es.json` y en el manual: Fuerte Beluarian, Campamento Venganza, Fondeadero Jahaka, Dedo de Fuego.

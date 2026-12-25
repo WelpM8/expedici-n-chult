@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.66.4": [
+    "<strong>Faroul y Gondolo:</strong> cuando su favor saca la historia (un 3), ahora sí sube la moral de cada personaje. Con la moral individual encendida no hacía casi nada.",
+    "<strong>Trece:</strong> si lo despiden a media jornada, lo que dé la carta de hoy en las hojas (iniciativa, ventajas, velocidad) dura hasta el amanecer, como el resto de la carta."
+  ],
   "1.66.3": [
     "<strong>Tarjetas de Roshan, Beatrix, Lyricus y Trece:</strong> texto nuevo. Cada uno cuenta qué sabe, qué sitios conoce, qué busca y cuánto cobra. Trece enseña las tres cartas que echó antes de que ustedes llegaran.",
     "<strong>Nombres de lugares:</strong> Fuerte Beluarian, Campamento Venganza, Fondeadero Jahaka y Dedo de Fuego se llaman igual en todas partes."

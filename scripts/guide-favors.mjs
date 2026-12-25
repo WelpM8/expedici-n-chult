@@ -215,7 +215,7 @@ export const FAVORS = Object.freeze({
     const what = best === 1 && !((h.allowed ?? 0) > (h.moved ?? 0)) ? 2 : best, data = {};
     if (what === 1) await moreHexes(-1);
     if (what === 2) { data.n = Math.min(await roll("1d4"), getReserve().food); await changeReserve({ food: -data.n }); }
-    if (what === 3) await noteMorale("tales");
+    if (what === 3) await noteMorale("story");
     if (what === 4) await moreHexes(1);
     if (what === 5) { data.food = await roll("2d6"); data.water = await roll("1d6"); await changeReserve(data); }
     if (what === 6) { const p = party(); data.gp = await roll("2d6") * 5; await p?.update?.({ "system.currency.gp": (Number(p.system?.currency?.gp) || 0) + data.gp }); }

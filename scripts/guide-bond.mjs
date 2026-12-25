@@ -76,6 +76,7 @@ export function daySigns(s, { rested = true, home = null, reasons = [], debt = 0
   const out = new Set([...dayReasons(s, { rested, home }), ...reasons]);
   const done = [...Object.values(s.camp?.results ?? {}), ...Object.values(s.camp?.march ?? {})].filter(r => r?.success);
   const did = (...keys) => done.some(r => keys.includes(r.key));
+  if (out.has("story")) out.add("tales");
   if (did("hunt", "fish")) out.add("hunted");
   if (did("forage", "herbs")) out.add("foraged");
   if (did("nurse", "tend")) out.add("cared");

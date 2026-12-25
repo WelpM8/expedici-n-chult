@@ -30,7 +30,7 @@ function averageTemper(journey) {
 
 /** Puntos de cada motivo. Los que no salen del estado del día se apuntan con `noteMorale`. */
 export const MORALE_REASONS = Object.freeze({
-  cook: 1, meals: 1, fresh: 1, tales: 1, omen: 1, cache: 1, arrived: 1, home: 1, comfort: 1, guide: 1,
+  cook: 1, meals: 1, fresh: 1, tales: 1, story: 1, omen: 1, cache: 1, arrived: 1, home: 1, comfort: 1, guide: 1,
   thirst: -1, hunger: -1, lost: -1, hardship: -1, soaked: -1, spent: -1, noRest: -1, death: -3
 });
 
