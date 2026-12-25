@@ -17,7 +17,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { isExpeditionPotion, potionKeyOf, potionSpec } from "./data/potions.mjs";
 import { card, postCard } from "./chat.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
-import { getRules, getSetting, setSetting } from "./settings.mjs";
+import { getSetting, readRules, setSetting } from "./settings.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { recoverableExhaustion } from "./diseases.mjs";
 import { changeReserve } from "./supplies.mjs";
@@ -222,8 +222,8 @@ async function recordMagic({ actorId, key, level, itemId, via, quiet = false, ba
   }
   if (s.phase === PHASE.NIGHT && s.camp.resolved) {
     // Ya se ha cenado: el agua va a la reserva; la comida, también (se comerá mañana).
-    if (!entry.storedInContainer) await changeReserve({ water: y.water, food: y.food * (getRules().food ?? 1) });
-    else if (y.food) await changeReserve({ food: y.food * (getRules().food ?? 1) });
+    if (!entry.storedInContainer) await changeReserve({ water: y.water, food: y.food * (readRules().food ?? 1) });
+    else if (y.food) await changeReserve({ food: y.food * (readRules().food ?? 1) });
   } else await updateState({ camp: { magic: [...(s.camp.magic ?? []), entry] } });
   const name = loc(`Magic.Source.${key}`);
   const what = [

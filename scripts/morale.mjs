@@ -8,8 +8,8 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
-import { getRules } from "./settings.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { readRules } from "./settings.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
 import { mealsCheer } from "./meals.mjs";
 import { participates } from "./needs.mjs";
@@ -17,9 +17,9 @@ import { log } from "./state.mjs";
 import { members } from "./toa.mjs";
 
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
-export const moraleOn = () => { try { return getRules().extras?.morale !== false; } catch { return false; } };
+export const moraleOn = () => { try { return readRules().extras?.morale !== false; } catch { return false; } };
 /** ¿Lleva cada uno su moral? */
-export const temperOn = () => { try { const x = getRules().extras; return x?.morale !== false && x?.temper !== false; } catch { return false; } };
+export const temperOn = () => { try { const x = readRules().extras; return x?.morale !== false && x?.temper !== false; } catch { return false; } };
 /** Los personajes que viajan y hacen algo (ni animales, ni PNJ, ni ausentes, ni muertos): los únicos con moral propia. */
 export const travellers = () => members().filter(a => a?.type === "character" && !a.statuses?.has?.("dead") && participates(a));
 /** La media del grupo, en la escala del ánimo (−3 a 3). */
@@ -34,7 +34,7 @@ export const MORALE_REASONS = Object.freeze({
   thirst: -1, hunger: -1, lost: -1, hardship: -1, soaked: -1, spent: -1, noRest: -1, death: -3
 });
 
-export const moraleValue = (journey = getJourney()) => (temperOn() ? averageTemper(journey) : moraleOn() ? clamp(Math.round(Number(journey.morale?.value) || 0), -3, 3) : 0);
+export const moraleValue = (journey = readJourney()) => (temperOn() ? averageTemper(journey) : moraleOn() ? clamp(Math.round(Number(journey.morale?.value) || 0), -3, 3) : 0);
 export const moraleLabel = (v = moraleValue()) => loc(`Morale.Level.${v < 0 ? `m${-v}` : v}`);
 export const moraleLook = (v = moraleValue()) => ({
   icon: `fa-solid ${v >= 3 ? "fa-face-grin-stars" : v === 2 ? "fa-face-laugh-beam" : v === 1 ? "fa-face-smile" : v === 0 ? "fa-face-meh" : v === -1 ? "fa-face-frown-open" : v === -2 ? "fa-face-sad-tear" : "fa-face-dizzy"}`,
@@ -47,7 +47,7 @@ export const moraleDie = (v = moraleValue()) => ({ 3: "1d6", 2: "1d4", "-2": "-1
 /** Apunta algo que contará al amanecer (un muerto, llegar a un sitio…). Cada motivo, una vez al día. */
 export async function noteMorale(reason) {
   if (!isAuthority() || !moraleOn() || !(reason in MORALE_REASONS)) return false;
-  const pending = getJourney().morale?.pending ?? [];
+  const pending = readJourney().morale?.pending ?? [];
   if (pending.includes(reason)) return false;
   await updateJourney({ morale: { pending: [...pending, reason] } });
   return true;
@@ -91,7 +91,7 @@ export function moraleShift(value, reasons) {
 /** Al amanecer: aplica el día y devuelve `{ before, value, reasons }` (null si está apagado). */
 export async function settleMorale(s, ctx = {}) {
   if (!moraleOn()) return null;
-  const j = getJourney(), before = moraleValue(j);
+  const j = readJourney(), before = moraleValue(j);
   const reasons = dayReasons(s, { ...ctx, pending: j.morale?.pending ?? [] });
   if (temperOn()) {
     const { settleTemper } = await import("./temper.mjs");

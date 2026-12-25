@@ -6,8 +6,8 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { UPGRADES, UPGRADE_KEYS } from "./data/camp-upgrades.mjs";
 import { card, postCard } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
-import { getRules, isPublic } from "./settings.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { isPublic, readRules } from "./settings.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { getDay, hexKey, partyOffset, regionScene } from "./toa.mjs";
@@ -16,14 +16,14 @@ import { scarAt } from "./scars.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const requireGM = () => { if (!game.user.isGM) throw new Error(loc("Errors.gmOnly")); };
-export const campsOn = () => { try { return getRules().extras?.namedCamps !== false; } catch { return false; } };
+export const campsOn = () => { try { return readRules().extras?.namedCamps !== false; } catch { return false; } };
 
 /** Campamentos, del más nuevo al más viejo. */
-export const allCamps = (journey = getJourney()) => Object.values(journey.camps ?? {}).filter(c => c?.id).sort((a, b) => (b.day ?? 0) - (a.day ?? 0));
-export const campAt = (key, journey = getJourney()) => (key && campsOn() ? allCamps(journey).find(c => c.key === key) ?? null : null);
+export const allCamps = (journey = readJourney()) => Object.values(journey.camps ?? {}).filter(c => c?.id).sort((a, b) => (b.day ?? 0) - (a.day ?? 0));
+export const campAt = (key, journey = readJourney()) => (key && campsOn() ? allCamps(journey).find(c => c.key === key) ?? null : null);
 
 /** Campamento con nombre del hexágono donde está el grupo, o null. */
-export function campHere(journey = getJourney()) {
+export function campHere(journey = readJourney()) {
   const off = campsOn() ? partyOffset() : null;
   return off ? campAt(hexKey(off), journey) : null;
 }
@@ -68,7 +68,7 @@ const patchCamp = (id, patch) => updateJourney({ camps: { [id]: patch } });
 export async function renameCamp(id, name) {
   requireGM();
   const label = String(name ?? "").trim();
-  if (!label || !getJourney().camps?.[id]) return false;
+  if (!label || !readJourney().camps?.[id]) return false;
   await patchCamp(id, { name: label });
   await drawCamps();
   return true;
@@ -77,7 +77,7 @@ export async function renameCamp(id, name) {
 /** Deja de contar con él (lo que hubiera guardado, si están allí, vuelve a la reserva). */
 export async function leaveCamp(id) {
   requireGM();
-  const camp = getJourney().camps?.[id];
+  const camp = readJourney().camps?.[id];
   if (!camp) return false;
   if (campHere()?.id === id) await changeReserve({ food: camp.stash?.food ?? 0, water: camp.stash?.water ?? 0 });
   await patchCamp(id, null);
@@ -89,7 +89,7 @@ export async function leaveCamp(id) {
 /** Qué se construye. Cambiar de obra no pierde el trabajo hecho. */
 export async function setProject(id, key) {
   requireGM();
-  const camp = getJourney().camps?.[id];
+  const camp = readJourney().camps?.[id];
   if (!camp || (key && (!UPGRADES[key] || camp.upgrades?.[key]))) return false;
   await patchCamp(id, { project: key || null });
   return true;
@@ -112,7 +112,7 @@ export async function addWork(n, camp = homeTonight()) {
 /** Deja o recoge comida y agua del escondite (`food` y `water` positivos: dejar). */
 export async function moveStash(id, { food = 0, water = 0 } = {}) {
   requireGM();
-  const camp = getJourney().camps?.[id];
+  const camp = readJourney().camps?.[id];
   if (!camp || !campHas("stash", camp) || campHere()?.id !== id) throw new Error(loc("NamedCamp.NoStash"));
   const res = getReserve(), next = {}, delta = {};
   for (const [k, v] of Object.entries({ food, water })) {

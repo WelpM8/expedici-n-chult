@@ -8,7 +8,7 @@ import { WEATHER_ENCOUNTERS, WEATHER_ENCOUNTER_CHANCE } from "./data/weather-enc
 import { secretRoll } from "./dice.mjs";
 import { card } from "./chat.mjs";
 import { AA, active } from "./compat.mjs";
-import { getRules, getSetting, isMeatgrinder } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder, readRules } from "./settings.mjs";
 import { exposureButtons } from "./diseases.mjs";
 import { plainText, shortName } from "./encounter-names.mjs";
 import { DEAD_EXPLORERS_TABLE, EXPLORER_SITUATION_TABLE, RARE_PLANTS_TABLE, STATUE_OF_UBTAO_TABLE, TREASURE_DROPS_TABLE } from "./data/subtables.mjs";
@@ -236,7 +236,7 @@ async function weatherEncounter(event, zone, results, table) {
   return { ...info, subtable: await rollSubtable(info.name, info.uuid), total: null, raw: null, modifier: 0, table: table?.name ?? null, tableUuid: table?.uuid ?? null,
     cache: false, category: encounterCategory(info.name), detect: detectionFor(info.name), distance: await rollDistance(zone), weather: event };
 }
-const rulesAllow = (k) => { try { return getRules().extras?.[k] !== false; } catch { return false; } };
+const rulesAllow = (k) => { try { return readRules().extras?.[k] !== false; } catch { return false; } };
 
 /** Tira en la tabla que toque (o filtra por categoría/resultado concreto). `event`: el suceso del clima, que puede traer lo suyo. */
 export async function drawEncounter(zone, threat, { category = "all", resultId = null, event = null } = {}) {

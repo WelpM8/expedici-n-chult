@@ -12,10 +12,10 @@ import { DAY_CAP, DAY_DOWN, DAY_UP, DEATH, EASE_DAYS, FLAWS, FLAW_KEYS, HATES, H
 import { card, postCard } from "./chat.mjs";
 import { awardInspiration, inspirationCount, managedMessage } from "./compat.mjs";
 import { secretRoll } from "./dice.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { moraleDie, temperOn, travellers } from "./morale.mjs";
 import { WHEN, rollMode, rollWhen } from "./roll-modes.mjs";
-import { getRules, getSetting } from "./settings.mjs";
+import { getSetting, readRules } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { getDay, members } from "./toa.mjs";
@@ -27,7 +27,7 @@ const T = (k, d) => loc(`Temper.${k}`, d);
 export const signed = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : "0");
 
 /** Falencias solo para interpretarlas: sin efectos ni límites automáticos. */
-export const softFlaws = () => getRules().extras?.temperSoft === true;
+export const softFlaws = () => readRules().extras?.temperSoft === true;
 const pace = () => { try { return PACES[getSetting("temperPace")] ?? 1; } catch { return 1; } };
 
 /* -------------------------------------------- */
@@ -38,12 +38,12 @@ const freshDay = () => ({ rolls: [], notes: [] });
 const BLANK = Object.freeze({ value: 0, virtue: null, flaw: null, like: null, hate: null, support: null, answers: {}, ready: false, restUntil: 0, easeUntil: 0, edge: false, broken: null, revealed: false, calmed: 0, choice: null, last: null });
 
 /** Lo de un personaje, con lo que falte por defecto. `known`: ya tiene virtud y falencia. */
-export function temperOf(actorOrId, journey = getJourney()) {
+export function temperOf(actorOrId, journey = readJourney()) {
   const id = typeof actorOrId === "string" ? actorOrId : actorOrId?.id;
   const c = { ...BLANK, today: freshDay(), ...(journey.temper?.chars?.[id] ?? {}) };
   return { ...c, id, answers: c.answers ?? {}, today: { ...freshDay(), ...(c.today ?? {}) }, known: !!(c.virtue && c.flaw) };
 }
-export const partyTemper = (journey = getJourney()) => ({ breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null, ...(journey.temper?.party ?? {}) });
+export const partyTemper = (journey = readJourney()) => ({ breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null, ...(journey.temper?.party ?? {}) });
 const patchChars = (chars, party = null) => updateJourney({ temper: { chars, ...(party ? { party } : {}) } });
 const patchChar = (id, patch, party = null) => patchChars({ [id]: patch }, party);
 
@@ -150,7 +150,7 @@ const canBreakOn = (day, party, chars) => ![0, 1].includes(day - party.breakDay)
 export function settleTemper(s, ctx = {}) { return temperOn() && isAuthority() ? inLine(() => settleImpl(s, ctx)) : Promise.resolve(null); }
 
 async function settleImpl(s, { reasons = [], rested = true } = {}) {
-  const day = today(), next = day + 1, j = getJourney(), party = partyTemper(j), list = travellers(), patch = {}, people = [], after = {};
+  const day = today(), next = day + 1, j = readJourney(), party = partyTemper(j), list = travellers(), patch = {}, people = [], after = {};
   const facts = temperFacts(s, reasons, { rested }), speed = pace(), eaten = s.camp?.consumption ?? {};
   const vigil = vigilResult(s);
   const still = !!s.inPlace || !(s.hexes?.moved > 0);
@@ -494,7 +494,7 @@ const GM_OPS = {
   },
   async grant({ actorId }) { await patchChar(actorId, { value: HIGH, ready: true, edge: false }); await postReady(actorId); return true; },
   async reset({ actorId = null }) {
-    const ids = actorId ? [actorId] : Object.keys(getJourney().temper?.chars ?? {});
+    const ids = actorId ? [actorId] : Object.keys(readJourney().temper?.chars ?? {});
     for (const id of ids) await clearFlawEffect(game.actors.get(id));
     return patchChars(Object.fromEntries(ids.map(id => [id, { ...BLANK, answers: null, tireless: null, today: freshDay() }])), actorId ? null : { breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null });
   }

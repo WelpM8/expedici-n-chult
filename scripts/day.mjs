@@ -11,7 +11,7 @@ import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { checkEncounter, drawEncounter, encounterCard } from "./encounters.mjs";
 import { dirLabel, distanceToday, rollNavigation, secretSkillRoll, stepParty } from "./navigation.mjs";
-import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder, isPublic, readRules } from "./settings.mjs";
 import { emit } from "./socket.mjs";
 import { exclusive, getState, knownGround, log, resetDay, updateState } from "./state.mjs";
 import { getDay, hexKey, members, moveTokenTo, partyOffset, setDay, setSky, setTravelFlags, travelFlags } from "./toa.mjs";
@@ -430,7 +430,7 @@ async function navigate(s) {
   if (!navigator) throw new Error(loc("Errors.noNavigator"));
   const before = travelFlags().lost;
   const curHex = hexHere();
-  const revisitAdv = knownGround(s, curHex) && getRules().extras?.cartographer !== false;
+  const revisitAdv = knownGround(s, curHex) && readRules().extras?.cartographer !== false;
   const expPot = potionSpec(activePotions(s, navigator.id).explorer?.key);
   const r = await rollNavigation({
     navigator, zone: s.startZone, pace: s.plan.pace, weather: s.weather ?? {},

@@ -13,14 +13,14 @@ import { drawCard } from "../tarot.mjs";
 import { resetFavor, useFavor } from "../guide-favors.mjs";
 import { askPath, askReset, bringSheet, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
 import { giantsOver, raiseTrail } from "../giants.mjs";
-import { getJourney } from "../journey.mjs";
+import { readJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale, temperOn } from "../morale.mjs";
 import { temperRun, temperSection } from "./temper-view.mjs";
 import { allCamps, askCampName, askStash, campHas, campHere, campsOn, leaveCamp, setProject, upgradesOf } from "../named-camps.mjs";
 import { setDestination } from "../route.mjs";
 import { clearScars } from "../scars.mjs";
 import { SEASON_MODES, currentSeason, seasonMode, setSeason } from "../seasons.mjs";
-import { getRules } from "../settings.mjs";
+import { readRules } from "../settings.mjs";
 import { tellChronicle } from "../chronicle.mjs";
 import { dayStats } from "../summary.mjs";
 import { getDay } from "../toa.mjs";
@@ -31,7 +31,7 @@ const act = (key, icon, label, { data = {}, primary = false, tip = "" } = {}) =>
 const small = (key, icon, tip, data = {}) => xpIconBtn({ action: "panelAction", icon, tip, data: { key, ...data } });
 
 function seasonHTML() {
-  if (getRules().extras?.seasons === false) return "";
+  if (readRules().extras?.seasons === false) return "";
   const mode = seasonMode(), now = currentSeason();
   const opts = SEASON_MODES.map(m => `<option value="${m}"${m === mode ? " selected" : ""}>${esc(loc(SEASONS[m] ? `Season.${m}.Name` : `Season.${m}`))}</option>`).join("");
   return xpSection({ icon: now ? SEASONS[now].icon : "fa-solid fa-calendar-days", title: loc("Season.Title"), hint: now ? loc(`Season.${now}.Name`) : loc("Season.None"), body:
@@ -42,7 +42,7 @@ function seasonHTML() {
 function moraleHTML() {
   if (temperOn()) return temperSection();
   if (!moraleOn()) return "";
-  const v = moraleValue(), look = moraleLook(v), last = getJourney().morale?.last, die = moraleDie(v);
+  const v = moraleValue(), look = moraleLook(v), last = readJourney().morale?.last, die = moraleDie(v);
   const steps = [-3, -2, -1, 0, 1, 2, 3].map(n => { const l = moraleLook(n); return `<button type="button" class="exp-mood${n === v ? " is-now" : ""}${l.tone ? ` is-${l.tone}` : ""}" data-action="panelAction" data-key="moraleSet" data-value="${n}" aria-pressed="${n === v}" aria-label="${esc(l.label)}" data-tooltip="${esc(l.label)}"><i class="${l.icon}" inert></i></button>`; }).join("");
   return xpSection({ icon: "fa-solid fa-heart", title: loc("Morale.Title"), hint: look.label, body: `<div class="exp-moods" role="group" aria-label="${esc(loc("Morale.Title"))}">${steps}</div>`
     + `<p class="xp-sub">${esc(die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"))}${last?.reasons?.length ? ` ${esc(loc("Morale.Because", { why: reasonsText(last.reasons) }))}` : ""}</p>` });
@@ -76,8 +76,8 @@ function campsHTML() {
 }
 
 function scarsHTML() {
-  if (getRules().extras?.mapScars === false) return "";
-  const day = getDay(), list = Object.entries(getJourney().hexes ?? {}).filter(([, s]) => SCARS[s?.kind] && s.until >= day);
+  if (readRules().extras?.mapScars === false) return "";
+  const day = getDay(), list = Object.entries(readJourney().hexes ?? {}).filter(([, s]) => SCARS[s?.kind] && s.until >= day);
   if (!list.length) return xpSection({ icon: "fa-solid fa-map", title: loc("Scar.Title"), body: xpEmpty({ icon: "fa-solid fa-map", text: loc("Scar.Empty") }) });
   const by = Map.groupBy ? Map.groupBy(list, ([, s]) => s.kind) : list.reduce((m, x) => m.set(x[1].kind, [...(m.get(x[1].kind) ?? []), x]), new Map());
   const rows = [...by].map(([kind, xs]) => `<div class="xp-fact"><i class="${SCARS[kind].icon}" style="color:${SCARS[kind].color}" inert></i><span><strong>${esc(loc(`Scar.${kind}.Name`))}</strong> ${esc(loc(`Scar.${kind}.Effect`))}<br><span class="xp-sub">${esc(xs.map(([k, s]) => loc("Scar.Hex", { key: k, n: s.until - day + 1 })).join(", "))}</span></span><span></span></div>`).join("");
@@ -99,7 +99,7 @@ journeySection.wire = (el) => {
 export function registerJourneySection() {
   if (!PANEL_SECTIONS.includes(journeySection)) PANEL_SECTIONS.push(journeySection);
   const sure = (title, lead) => expDialog("confirm", { title, icon: "fa-solid fa-triangle-exclamation", lead });
-  const camp = (el) => getJourney().camps?.[el?.dataset?.id];
+  const camp = (el) => readJourney().camps?.[el?.dataset?.id];
   const run = {
     guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
     guideCard: () => showGuideCard(currentGuide()?.key), guideQuiet: (el) => setQuiet(!!el.dataset.on), tarotDraw: () => drawCard(), guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), guideBring: () => bringSheet(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),

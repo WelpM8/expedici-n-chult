@@ -4,16 +4,16 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { SCARS, scarOf } from "./data/scars.mjs";
-import { getRules, getSetting } from "./settings.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { getSetting, readRules } from "./settings.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { getDay, hexData, hexKey, neighbor, regionScene } from "./toa.mjs";
 import { log } from "./state.mjs";
 
 const toOffset = (key) => { const [i, j] = String(key ?? "").split("-").map(Number); return Number.isFinite(i) && Number.isFinite(j) ? { i, j } : null; };
-const on = () => { try { return getRules().extras?.mapScars !== false; } catch { return false; } };
+const on = () => { try { return readRules().extras?.mapScars !== false; } catch { return false; } };
 
 /** Marca vigente de un hexágono: `{ kind, from, until, left }` o null. */
-export function scarAt(key, { journey = getJourney(), day = getDay() } = {}) {
+export function scarAt(key, { journey = readJourney(), day = getDay() } = {}) {
   if (!key || !on()) return null;
   const s = journey.hexes?.[key];
   return s && SCARS[s.kind] && s.until >= day ? { ...s, left: s.until - day + 1 } : null;
@@ -46,7 +46,7 @@ export async function markScars(event, key, { rand = Math.random } = {}) {
 
 /** Quita las marcas que ya pasaron (al amanecer) y pone al día el mapa. */
 export async function fadeScars(day = getDay()) {
-  const gone = Object.entries(getJourney().hexes ?? {}).filter(([, s]) => !(s?.until >= day)).map(([k]) => k);
+  const gone = Object.entries(readJourney().hexes ?? {}).filter(([, s]) => !(s?.until >= day)).map(([k]) => k);
   if (gone.length) await updateJourney({ hexes: Object.fromEntries(gone.map(k => [k, null])) });
   await drawScars();
   return gone;
@@ -54,7 +54,7 @@ export async function fadeScars(day = getDay()) {
 
 /** Quita una marca (o todas) a mano. */
 export async function clearScars(key = null) {
-  const keys = key ? [key] : Object.keys(getJourney().hexes ?? {});
+  const keys = key ? [key] : Object.keys(readJourney().hexes ?? {});
   await updateJourney({ hexes: Object.fromEntries(keys.map(k => [k, null])) });
   await drawScars();
   return keys.length;
@@ -87,7 +87,7 @@ async function drawScarsNow() {
   let mode = "all";
   try { mode = getSetting("scarsMap") ?? "all"; } catch { mode = "all"; }
   const day = getDay(), hidden = mode === "gm";
-  const want = mode === "none" || !on() ? {} : Object.fromEntries(Object.entries(getJourney().hexes ?? {}).filter(([, s]) => SCARS[s?.kind] && s.until >= day));
+  const want = mode === "none" || !on() ? {} : Object.fromEntries(Object.entries(readJourney().hexes ?? {}).filter(([, s]) => SCARS[s?.kind] && s.until >= day));
   const drop = [], have = new Set();
   for (const d of scene.drawings) {
     const f = d.flags?.[MODULE_ID];

@@ -23,7 +23,7 @@ import { computeDC } from "./dcs.mjs";
 import { diseaseStage, diseasesOf, incubatingOf, isTreated } from "./diseases.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { encounterTarget } from "./encounters.mjs";
-import { getRules, getSetting, isMeatgrinder, isPublic } from "./settings.mjs";
+import { getSetting, isMeatgrinder, isPublic, readRules } from "./settings.mjs";
 import { getState } from "./state.mjs";
 import { getReserve, supplyDays } from "./supplies.mjs";
 import { isAnimal, needsProfile, participates } from "./needs.mjs";
@@ -41,7 +41,7 @@ import { askFavor, favorState, useFavor } from "./guide-favors.mjs";
 import { chooseGuide, guideFace, openGuideSheet } from "./apps/guide-view.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, temperOn } from "./morale.mjs";
 import { openTemperSheet, runTemper, temperMark, temperPending } from "./apps/temper-view.mjs";
-import { getJourney } from "./journey.mjs";
+import { readJourney } from "./journey.mjs";
 import { campHere, upgradesOf } from "./named-camps.mjs";
 import { nightOrDay } from "./day.mjs";
 import { placeBonus } from "./place-bonus.mjs";
@@ -119,7 +119,7 @@ function memberChip(actor, { s = getState(), mine = false } = {}) {
   if (temper) tips.push(temper.tip);
   const role = roleOf(actor, s);
   if (role) tips.splice(1, 0, role.label);
-  const w = getState().weather ?? {}, r = getRules();
+  const w = getState().weather ?? {}, r = readRules();
   const heatArmor = r.extras?.weatherEffects !== false && r.extras?.heatSave !== false && !prof.heatAdapted
     && ((w.temp === "scorching" && heavyArmor(actor)) || (w.temp === "hot" && isHeavyArmorOnly(actor)));
   if (heatArmor) tips.push(loc("Hud.HeatArmor"));
@@ -206,7 +206,7 @@ export function hudAlerts(s = getState(), { mode = "full" } = {}) {
   if (s.stopped === "storm") add("storm", "fa-cloud-bolt", "coral");
   if (s.stopped === "encounter") add("encounter", "fa-paw", "amber");
   if (mode !== "full" || !party()) return out;
-  const days = supplyDays(getReserve(), s.weather ?? {}, getRules());
+  const days = supplyDays(getReserve(), s.weather ?? {}, readRules());
   if (days.water != null && days.water < 1) add("water", "fa-droplet", "coral");
   if (days.food != null && days.food < 1) add("food", "fa-drumstick-bite", "coral");
   const spent = members().filter(a => (Number(a.system?.attributes?.exhaustion) || 0) >= 4);
@@ -249,7 +249,7 @@ function placeChips() {
 /** El ánimo sobre el grupo: cómo están y el dado que suman o restan. */
 function moodHTML() {
   if (!moraleOn()) return "";
-  const v = moraleValue(), look = moraleLook(v), die = moraleDie(v), why = getJourney().morale?.last?.reasons ?? [];
+  const v = moraleValue(), look = moraleLook(v), die = moraleDie(v), why = readJourney().morale?.last?.reasons ?? [];
   const tip = [die ? loc(v > 0 ? "Morale.DieUp" : "Morale.DieDown", { die: die.replace("-", "") }) : loc("Morale.NoDie"), why.length ? loc("Morale.Because", { why: reasonsText(why) }) : ""].filter(Boolean).join(" ");
   if (temperOn()) {
     // Con la moral de cada uno, esto es la media: un clic abre su ficha (o la sección del Panel, para el DJ).
@@ -303,7 +303,7 @@ function companyHTML(s, { gm }) {
 export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLevel() } = {}) {
   if (!gm && mode === "none") return "";
   if (gm) mode = "full";
-  const s = getState(), rules = getRules(), zone = currentZone(), w = s.weather ?? {};
+  const s = getState(), rules = readRules(), zone = currentZone(), w = s.weather ?? {};
   const lost = !!travelFlags().lost;
   const tile = (o) => stockTile({ ...o, link: gm });
   const folded = !!hudCardState().collapsed;

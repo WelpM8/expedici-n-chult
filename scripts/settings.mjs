@@ -15,7 +15,15 @@ export const PUBLIC_CARDS_DEFAULT = Object.freeze({ weather: true, endTravel: tr
  */
 const remembered = new Map();
 let remember = false;
-export const forgetSettings = () => remembered.clear();
+const built = new Map();
+export const forgetSettings = () => { remembered.clear(); built.clear(); };
+
+/** Un ajuste ya montado con sus valores por defecto, una sola vez y compartido por todos: es SOLO PARA LEER. */
+export function shared(key, build) {
+  if (!remember) return build();
+  if (!built.has(key)) built.set(key, build());
+  return built.get(key);
+}
 
 export function registerSettings() {
   remember = true;
@@ -86,7 +94,10 @@ export async function setSetting(key, value) {
 }
 
 /** Reglas efectivas: por defecto ← preajuste ← personalización del DM. */
-export function getRules() {
+export const getRules = () => deepClone(readRules());
+/** Las mismas, sin copiar: solo para leerlas. */
+export const readRules = () => shared("rules", buildRules);
+function buildRules() {
   const rules = deepClone(DEFAULT_RULES);
   if (getSetting("preset") === "official") mergeObject(rules, deepClone(OFFICIAL_PATCH));
   mergeObject(rules, deepClone(getSetting("rules") ?? {}));

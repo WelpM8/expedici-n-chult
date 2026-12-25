@@ -8,7 +8,7 @@ import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import * as Day from "../day.mjs";
 import { computeDC } from "../dcs.mjs";
 import { DIRECTIONS, dirLabel } from "../navigation.mjs";
-import { getRules, getSetting, isMeatgrinder, setSetting } from "../settings.mjs";
+import { getRules, getSetting, isMeatgrinder, readRules, setSetting } from "../settings.mjs";
 import { getState, updateState, withStaleRecovery, knownGround } from "../state.mjs";
 import { getDay, members, party, partyToken, setTravelFlags, toaReady, travelFlags } from "../toa.mjs";
 import { calendarKind, calendarOn, setDayTo } from "../days.mjs";
@@ -287,7 +287,7 @@ export class ExpeditionPanel extends ApplicationV2 {
       return `<div class="xp-tr exp-role"><img src="${esc(a.img)}" alt=""><span class="xp-who"><strong>${esc(a.name)}</strong></span><span class="xp-cell"><select data-role="${a.id}"${d}>${roleOptions(a, plan, r)}</select></span></div>`;
     }).join("");
     const guideChips = guides.map(g => `<span class="xp-chip">${esc(g.name)}${xpIconBtn({ action: "removeGuide", icon: "fa-solid fa-xmark", tip: loc("Tip.removeGuide"), data: { id: g.id } })}</span>`).join("");
-    const fastWarn = plan.pace === "fast" && !s.inPlace && getRules().extras?.marchForage !== false && members().some(a => MARCH_KEYS.includes(Day.roleOf(a, plan)))
+    const fastWarn = plan.pace === "fast" && !s.inPlace && readRules().extras?.marchForage !== false && members().some(a => MARCH_KEYS.includes(Day.roleOf(a, plan)))
       ? `<div class="xp-note is-amber"><i class="fa-solid fa-triangle-exclamation" inert></i><span>${esc(loc("Panel.NoMarchFast"))}</span></div>` : "";
     const lockNote = locked ? `<div class="xp-note"><i class="fa-solid fa-lock" inert></i><span>${esc(loc("Panel.PlanLocked"))}</span></div>` : "";
     return lockNote + xpSection({ icon: "fa-solid fa-person-hiking", title: loc("Panel.Plan"), body:

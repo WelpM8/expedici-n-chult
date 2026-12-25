@@ -1,3 +1,7 @@
+## 1.66.1
+- `readJourney()` y `readRules()`: lo mismo que `getJourney()` y `getRules()`, montado una vez por cambio y sin copiar (`shared()` en `settings.mjs`). Son solo para leer; quien vaya a cambiar algo pide la copia de siempre. Con 400 momentos en la crónica y 300 marcas, un dibujo del HUD pasa de 75 a 2 ms en Node.
+- Pruebas nuevas: `shared-settings` (se olvida al cambiar, nadie lo estropea desde fuera) y `ustedes` (ningún texto con «vosotros»).
+
 ## 1.66.0
 - **Tarjetas de los guías de la mesa** (`assets/cards/<clave>.webp`, `guide-cards.mjs`, campo `card` en `GUIDES`). «Enseñar su tarjeta» la abre con `ImagePopout` en la pantalla de todos por el canal del módulo (`guideCard`, solo si lo manda un DJ); «Ver su tarjeta», en la propia. `ExpedicionChult.showGuideCard(clave)` y `openGuideCard(clave)`. Los textos de las imágenes están en español.
 

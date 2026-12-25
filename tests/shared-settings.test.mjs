@@ -1,0 +1,25 @@
+// Lo que se lee sin copiar (1.66.1): se monta una vez, se olvida al cambiar cualquier ajuste y nadie lo estropea desde fuera.
+import assert from "node:assert/strict";
+import { setState } from "./helpers/world.mjs";
+import "./helpers/live.mjs";
+const imp = (f) => import(`../scripts/${f}.mjs`);
+const S = await imp("settings"), J = await imp("journey"), { DEFAULT_RULES } = await imp("data/rules");
+setState({});
+game.settings.register ??= () => {};
+S.registerSettings();
+await J.updateJourney({ morale: { value: 2 }, camps: { x: { id: "x" } } });
+const a = J.readJourney();
+assert.equal(a.morale.value, 2);
+assert.equal(J.readJourney(), a, "no se vuelve a montar mientras nada cambie");
+const mine = J.getJourney();
+mine.morale.value = -3; mine.camps.x.id = "y";
+assert.equal(J.readJourney().morale.value, 2, "quien pide una copia no toca lo compartido"); assert.equal(J.readJourney().camps.x.id, "x");
+await J.updateJourney({ morale: { value: 1 } });
+assert.equal(J.readJourney().morale.value, 1, "tras un cambio se lee lo nuevo"); assert.equal(a.morale.value, 2);
+await S.saveRules({ extras: { morale: false } });
+assert.equal(S.readRules().extras.morale, false); assert.equal((await imp("morale")).moraleOn(), false);
+S.getRules().extras.morale = true;
+assert.equal(S.readRules().extras.morale, false); assert.notEqual(S.readRules().extras, DEFAULT_RULES.extras);
+await S.saveRules({ extras: { morale: true } });
+assert.equal((await imp("morale")).moraleOn(), true);
+console.log("SHARED_SETTINGS_OK");

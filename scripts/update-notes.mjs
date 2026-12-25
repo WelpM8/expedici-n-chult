@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.66.1": [
+    "<strong>HUD y panel más ligeros:</strong> con una expedición larga se redibujaban despacio, porque releían el diario entero muchas veces. Ahora lo leen una sola.",
+    "<strong>Textos:</strong> dos frases que no sonaban a la mesa, corregidas."
+  ],
   "1.66.0": [
     "<strong>Tarjetas para los jugadores:</strong> Roshan, Beatrix, Lyricus y Trece traen su carta de presentación, cada uno con su letra y su papel, como las de los guías de la aventura.",
     "<strong>Enseñar su tarjeta:</strong> botón nuevo al elegir guía y en la pestaña Expedición. La abre en la pantalla de todos los conectados. Los jugadores pueden volver a verla en la ficha del guía."

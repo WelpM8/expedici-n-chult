@@ -6,7 +6,7 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { PANEL_SECTIONS } from "./apps/panel.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
-import { getRules } from "./settings.mjs";
+import { readRules } from "./settings.mjs";
 import { log } from "./state.mjs";
 import { getState } from "./state.mjs";
 import { activePotions, potionSpec } from "./data/potions.mjs";
@@ -60,7 +60,7 @@ export { isAnimal };
  * Personajes y humanoides: el agua del clima (2, 3 o 4) y 1 libra (×tamaño si es Grande o mayor).
  * Bestias: la tabla de tamaños para las dos cosas.
  */
-export function needsFor(actor, weather, rules = getRules()) {
+export function needsFor(actor, weather, rules = readRules()) {
   if (!actor) return null;
   const p = needsProfile(actor);
   if (!p.food && !p.water) return null;
@@ -128,7 +128,7 @@ export const daysTone = (d) => (d == null ? "" : d < 1 ? "coral" : d < 2 ? "ambe
 function reserveSection(s) {
   if (!party()) return "";
   const r = getReserve();
-  const days = supplyDays(r, s?.weather ?? {}, getRules());
+  const days = supplyDays(r, s?.weather ?? {}, readRules());
   const dayTxt = (d) => (d == null ? "" : loc(d < 1 ? "Hud.Less" : d === 1 ? "Hud.Day1" : "Hud.Days", { n: d }));
   const stock = (k) => {
     const tone = daysTone(days[k] ?? null);

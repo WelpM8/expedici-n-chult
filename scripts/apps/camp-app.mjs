@@ -7,7 +7,7 @@ import { expDialog, xpBtn, xpChip, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSecti
 import { careOf, constructs, maintainerOf, maintainers, needsMaintenance, onHisWage, purseCp, setMaintainer, wearOf } from "../feats.mjs";
 import { activityGuideHTML } from "./activity-guide.mjs";
 import { herbsOn, openHerbalism } from "../herbs.mjs";
-import { getRules, isMeatgrinder } from "../settings.mjs";
+import { getRules, isMeatgrinder, readRules } from "../settings.mjs";
 import { participates } from "../needs.mjs";
 import { changeReserve, fillWater, getReserve, isAnimal, needsFor } from "../supplies.mjs";
 import { partyContainers, waterCapacity } from "../inventory.mjs";
@@ -441,7 +441,7 @@ export class CampApp extends ApplicationV2 {
         const effect = loc(`Magic.Effect.${src.key}`);
         let tail;
         if (src.src.kind === "item") tail = `<span class="exp-muted">${esc(loc("Magic.Always"))}</span>`;
-        else if (src.key === "goodberry" && getRules().extras?.altGoodberry !== false) tail = `<span class="exp-muted"><i class="fa-solid fa-seedling"></i> ${esc(loc("Berry.ViaActivity"))}</span>`;
+        else if (src.key === "goodberry" && readRules().extras?.altGoodberry !== false) tail = `<span class="exp-muted"><i class="fa-solid fa-seedling"></i> ${esc(loc("Berry.ViaActivity"))}</span>`;
         else if (src.ready === false) tail = `<span class="exp-muted exp-unprepared" data-tooltip="${esc(loc("Magic.NotPreparedHint"))}"><i class="fa-solid fa-book"></i> ${esc(loc("Magic.NotPrepared"))}</span>`;
         else if (!src.options.length) tail = `<span class="exp-muted">${esc(loc("Magic.NoSlot"))}</span>`;
         else if (!open || !actor.isOwner) tail = "";

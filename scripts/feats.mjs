@@ -17,7 +17,7 @@ import { cureDisease, diseasesOf, restFloor } from "./diseases.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { patchBond } from "./guide-bond.mjs";
 import { currentGuide, guideActor, guideDebt } from "./guides.mjs";
-import { getJourney } from "./journey.mjs";
+import { readJourney } from "./journey.mjs";
 import { participates } from "./needs.mjs";
 import { members } from "./toa.mjs";
 import { rollMode } from "./roll-modes.mjs";
@@ -365,7 +365,7 @@ export function setMaintainer(constructId, maintainerId) { return asGM("campMain
 /** Al acampar por primera vez con él, el guía que no puede solo pide ayuda en el chat. */
 async function askHelp() {
   const a = guideConstruct(), g = currentGuide(), care = careOf(a);
-  if (!a || !isAuthority() || !care.hands || !care.ask || getJourney().bonds?.[g.key]?.askedHelp === g.since) return null;
+  if (!a || !isAuthority() || !care.hands || !care.ask || readJourney().bonds?.[g.key]?.askedHelp === g.since) return null;
   await patchBond(g.key, { askedHelp: g.since });
   return postCard(card({ icon: g.icon, kind: "guide", title: a.name, subtitle: loc("Maint.Title"), body: readAloud(loc(care.ask)) + `<p>${esc(loc("Maint.HandsHow", { name: a.name }))}</p>` }), { flags: { kind: "guide" } });
 }

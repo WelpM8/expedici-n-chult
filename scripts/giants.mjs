@@ -9,7 +9,7 @@ import { launchEncounterNow } from "./day.mjs";
 import { secretRoll } from "./dice.mjs";
 import { rollDistance } from "./creatures.mjs";
 import { currentGuide, guideNumber } from "./guides.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { isMeatgrinder } from "./settings.mjs";
 import { isAuthority } from "./socket.mjs";
 import { getState, log } from "./state.mjs";
@@ -23,7 +23,7 @@ const clamp = (n) => Math.max(0, Math.min(TRAIL_MAX, Math.round(Number(n) || 0))
 
 /** ¿Viaja Artus con el grupo? Sin él, nadie los busca. */
 export const hunted = () => currentGuide()?.key === "artus";
-export const giantsTrail = () => clamp(getJourney().giants?.trail);
+export const giantsTrail = () => clamp(readJourney().giants?.trail);
 /** 1d20 igual o menor que esto, y los encuentran. */
 export const giantsOdds = (trail = giantsTrail()) => Math.floor(trail / 2);
 /** Lo que crece cada día: 2 (3 con la picadora), 1 menos si Artus es leal y lo que diga su rama. */
@@ -55,7 +55,7 @@ async function giantsArrive({ roll, odds, trail }) {
 
 /** Cada amanecer con Artus en el grupo: crece el rastro, avisa y, si toca, llegan. Una vez al día. */
 export async function giantsDawn(day = getDay(), weather = getState().weather ?? {}) {
-  if (!hunted() || !isAuthority() || getJourney().giants?.day === day) return null;
+  if (!hunted() || !isAuthority() || readJourney().giants?.day === day) return null;
   const before = giantsTrail(), washed = ["heavy", "storm"].includes(weather.sky) ? 2 : 0;
   const trail = clamp(before + dailyTrail() - washed), odds = giantsOdds(trail);
   await setTrail(trail, { day });
@@ -73,7 +73,7 @@ export async function giantsOver(fled = false) {
 }
 
 /** El muro de hielo de Artus, solo esta noche. */
-export const iceWall = () => { const w = getJourney().giants?.wall; return hunted() && w?.day === getDay() ? Number(w.n) || 0 : 0; };
+export const iceWall = () => { const w = readJourney().giants?.wall; return hunted() && w?.day === getDay() ? Number(w.n) || 0 : 0; };
 export const raiseIceWall = (n) => updateJourney({ giants: { wall: { day: getDay(), n } } });
 
 export function initGiants() {

@@ -8,7 +8,7 @@ import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { encounterName, inSentence } from "./encounter-names.mjs";
 import { diaryJournal } from "./diary.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
 import { dayStats, totals } from "./summary.mjs";
 import { getDay, members } from "./toa.mjs";
@@ -19,7 +19,7 @@ const MAX_DEEDS = 200;
 /** Apunta un momento: `kind` (saved, death, arrived, founded, hired, friend) y sus datos (`a`, `b`: nombres). */
 export async function addDeed(kind, data = {}) {
   if (!isAuthority()) return null;
-  const deeds = [...(getJourney().deeds ?? []), { day: getDay(), kind, ...data }].slice(-MAX_DEEDS);
+  const deeds = [...(readJourney().deeds ?? []), { day: getDay(), kind, ...data }].slice(-MAX_DEEDS);
   await updateJourney({ deeds });
   return deeds.at(-1);
 }
@@ -79,7 +79,7 @@ export function chronicleText(days, deeds = []) {
 
 /** Días que faltan por contar (o todos si ya se contó todo). */
 export function untoldDays() {
-  const days = dayStats(), since = getJourney().readUntil;
+  const days = dayStats(), since = readJourney().readUntil;
   const fresh = since == null ? days : days.filter(d => d.day > since);
   return fresh.length ? fresh : days;
 }
@@ -89,7 +89,7 @@ export async function tellChronicle({ all = false } = {}) {
   if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
   const days = all ? dayStats() : untoldDays();
   if (!days.length) throw new Error(loc("Summary.Empty"));
-  const paragraphs = chronicleText(days, getJourney().deeds);
+  const paragraphs = chronicleText(days, readJourney().deeds);
   const title = loc("Chronicle.Title"), range = loc("Summary.Range", { first: days[0].day, last: days.at(-1).day });
   await postCard(card({ icon: "fa-solid fa-book-open-reader", kind: "chronicle", title, subtitle: range, body: paragraphs.map(readAloud).join("") }), { flags: { kind: "chronicle" } });
   const j = await diaryJournal();

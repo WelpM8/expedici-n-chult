@@ -3,7 +3,7 @@
  * grupo, campamentos con nombre y momentos para recordar. Va en un ajuste aparte del estado del día (que se reinicia al
  * amanecer y al cancelar el día).
  */
-import { getSetting, setSetting } from "./settings.mjs";
+import { getSetting, setSetting, shared } from "./settings.mjs";
 import { isAuthority } from "./socket.mjs";
 
 const { mergeObject, deepClone } = foundry.utils;
@@ -33,7 +33,10 @@ export const defaultJourney = () => ({
   readUntil: null
 });
 
-export function getJourney() {
+export const getJourney = () => deepClone(readJourney());
+/** Lo mismo sin copiarlo: solo para leer. Con una campaña larga, el HUD lo consulta decenas de veces por dibujo. */
+export const readJourney = () => shared("journey", buildJourney);
+function buildJourney() {
   let saved = {};
   try { saved = getSetting("journey") ?? {}; } catch { saved = {}; }
   return mergeObject(defaultJourney(), deepClone(saved));

@@ -17,7 +17,7 @@ import { honeChanges } from "./guide-paths.mjs";
 import { needsUpkeep, upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isMeatgrinder } from "./settings.mjs";
-import { getJourney } from "./journey.mjs";
+import { readJourney } from "./journey.mjs";
 import { getState, log, updateState } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { getDay, members, party, setTravelFlags, travelFlags } from "./toa.mjs";
@@ -274,7 +274,7 @@ const wall = () => { const g = currentGuide(); return bondsOn() && g?.key === "m
 /** Lo que suma al d20 de los encuentros de esta noche: 4 o, si es leal, tanto que no hay encuentro. */
 export const wallTonight = () => { const g = wall(); return !g ? 0 : isLoyal(bondOf("musharib")) ? 20 : 4; };
 /** La nana de Lyricus, solo la noche del día en que la canta (y aunque lo despidan después). */
-export const lullTonight = () => { const x = bondsOn() ? getJourney().bonds?.lyricus?.lull : null; return x?.day === getDay() ? Number(x.n) || 0 : 0; };
+export const lullTonight = () => { const x = bondsOn() ? readJourney().bonds?.lyricus?.lull : null; return x?.day === getDay() ? Number(x.n) || 0 : 0; };
 export const wallShelter = () => (wall() ? -10 : 0);
 
 /** Quita el trago de Hew. */

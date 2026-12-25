@@ -11,9 +11,9 @@
  * mientras la lealtad sea 5 o más.
  */
 import { GUIDES, GUIDE_KEYS } from "./data/guides.mjs";
-import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
+import { readJourney, replaceJourney, updateJourney } from "./journey.mjs";
 import { dayReasons } from "./morale.mjs";
-import { getRules, isMeatgrinder } from "./settings.mjs";
+import { isMeatgrinder, readRules } from "./settings.mjs";
 import { members } from "./toa.mjs";
 
 export const FAVOR_AT = 5, LOYAL_AT = 10, GESTURES = 3, GOAL_STEPS = 3;
@@ -27,7 +27,7 @@ export const LOYALTY_MOVES = Object.freeze({ help: "1d4", against: "-1d4", harm:
 /** Lo que mueve la confianza. Fallarle solo la quita con la Picadora de carne. */
 export const trustMove = (move) => (move === "help" ? TRUST.help : isMeatgrinder() ? ({ against: -2, harm: -4 })[move] ?? 0 : 0);
 
-export const bondsOn = () => { try { return getRules().extras?.guideBond !== false; } catch { return false; } };
+export const bondsOn = () => { try { return readRules().extras?.guideBond !== false; } catch { return false; } };
 
 /** Tope: el Carisma más alto del grupo, entre 10 y 20. */
 export function loyaltyMax() {
@@ -37,7 +37,7 @@ export function loyaltyMax() {
 export const loyaltyStart = () => Math.round(loyaltyMax() / 2);
 
 /** Vínculo con un guía: `{ loyalty, trust, goal, favorDay, opened, last, known, shared, path, rank }`. */
-export function bondOf(key, journey = getJourney()) {
+export function bondOf(key, journey = readJourney()) {
   const b = journey.bonds?.[key] ?? null, old = journey.guide?.id === key ? journey.guide.loyalty : null;
   const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, Math.round(Number(n) || 0)));
   const loyalty = clamp(b?.loyalty ?? old ?? loyaltyStart(), 0, loyaltyMax()), goal = clamp(b?.goal, 0, GOAL_STEPS);
@@ -48,7 +48,7 @@ export function bondOf(key, journey = getJourney()) {
 }
 /** Olvida lo vivido con esos guías (todos, sin decir cuáles): lealtad, confianza, rama, meta, legado y descanso del favor. */
 export async function resetBonds(keys = GUIDE_KEYS) {
-  const journey = getJourney(), bonds = Object.fromEntries(Object.entries(journey.bonds ?? {}).filter(([k]) => !keys.includes(k)));
+  const journey = readJourney(), bonds = Object.fromEntries(Object.entries(journey.bonds ?? {}).filter(([k]) => !keys.includes(k)));
   const hired = journey.guide?.id;
   if (keys.includes(hired)) bonds[hired] = { loyalty: loyaltyStart(), trust: 0, goal: 0, shared: 0 };
   return replaceJourney({ ...journey, bonds, ...(journey.guide ? { guide: { ...journey.guide, loyalty: null } } : {}) });
@@ -65,7 +65,7 @@ export const canChoosePath = (b) => bondsOn() && !b.path && b.rank > 0;
 export const loyaltyState = (b) => (b.loyalty <= 0 ? "gone" : b.loyalty < FAVOR_AT ? "cold" : b.loyalty < LOYAL_AT ? "wary" : isFriend(b) ? "friend" : "firm");
 
 /** Guías cuyo legado ya es del grupo, sigan o no con él. */
-export const legacyKeys = (journey = getJourney()) => (bondsOn() ? GUIDE_KEYS.filter(k => (journey.bonds?.[k]?.goal ?? 0) >= GOAL_STEPS) : []);
+export const legacyKeys = (journey = readJourney()) => (bondsOn() ? GUIDE_KEYS.filter(k => (journey.bonds?.[k]?.goal ?? 0) >= GOAL_STEPS) : []);
 
 /* -------------------------------------------- */
 /*  Lo que un guía ve en el día                 */

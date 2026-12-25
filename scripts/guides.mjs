@@ -10,9 +10,9 @@ import { ALL, cardOf } from "./data/tarot.mjs";
 import { EVENT_TONE } from "./data/weather-events.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { isAuthority } from "./socket.mjs";
-import { getRules, getSetting } from "./settings.mjs";
+import { getSetting, readRules } from "./settings.mjs";
 import { getState, knownGround, log, updateState } from "./state.mjs";
 import { getDay, hexKey, party, partyOffset } from "./toa.mjs";
 import { GOAL_STEPS, GESTURES, LOYAL_AT, LOYALTY_MOVES, PATH_AT, TRUST, activeRanks, bondOf, bondsOn, daySigns, gestureOf, isLoyal, legacyKeys, loyaltyMax, loyaltyStart, loyaltyState, patchBond, rankOf, resetBonds, trustMove } from "./guide-bond.mjs";
@@ -22,7 +22,7 @@ const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 export const GUIDE_NAV = "guide";
 
 /** Guía de hoy: sus datos, con la clave, lo pactado y su vínculo, o null. */
-export function currentGuide(journey = getJourney()) {
+export function currentGuide(journey = readJourney()) {
   const g = journey.guide;
   if (!g?.id || !GUIDES[g.id]) return null;
   const bond = bondOf(g.id, journey);
@@ -52,7 +52,7 @@ export function guideDebt(g = currentGuide(), day = getDay()) {
 
 /** Lo que pide: la última tarifa pactada con él o la de la lista. `{ fee, days, gp }`. */
 export function guidePrice(key) {
-  const def = GUIDES[key], mine = getJourney().prices?.[key];
+  const def = GUIDES[key], mine = readJourney().prices?.[key];
   return def ? { fee: mine?.fee ?? def.fee, days: mine?.days ?? def.advance[0], gp: mine?.gp ?? def.advance[1] } : null;
 }
 const amount = (v) => Math.max(0, Math.round((Number(v) || 0) * 100) / 100);
@@ -282,7 +282,7 @@ export function hasGuide() {
 }
 /** Lo que pesa ir sin guía (regla `noGuide`), como si fuera otra fuente. Donde ya habían estado no cuenta. Null si no toca. */
 export function noGuidePenalty({ anywhere = false } = {}) {
-  const rules = getRules();
+  const rules = readRules();
   if (rules.extras?.noGuide === false || hasGuide()) return null;
   const off = partyOffset();
   if (!anywhere && knownGround(getState(), off ? hexKey(off) : null)) return null;
@@ -300,7 +300,7 @@ export function noGuideText(o) {
 }
 
 /** Las cartas de Trece que valen ese día (tarot.mjs), aunque lo despidan después. */
-export const cardsToday = (day = getDay()) => { const c = bondsOn() ? getJourney().bonds?.trece?.card : null; return c?.day === day ? c.ids ?? [] : []; };
+export const cardsToday = (day = getDay()) => { const c = bondsOn() ? readJourney().bonds?.trece?.card : null; return c?.day === day ? c.ids ?? [] : []; };
 /** «Siete de Copas», «Reina de Oros», «El Sol». */
 export function tarotName(id) {
   const c = cardOf(id);

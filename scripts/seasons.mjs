@@ -6,8 +6,8 @@ import { loc } from "./constants.mjs";
 import { SEASONS, SEASON_KEYS, seasonOfYear } from "./data/seasons.mjs";
 import { calendarOn } from "./days.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
-import { getRules, getSetting, isPublic, setSetting } from "./settings.mjs";
-import { getJourney, updateJourney } from "./journey.mjs";
+import { getSetting, isPublic, readRules, setSetting } from "./settings.mjs";
+import { readJourney, updateJourney } from "./journey.mjs";
 import { log } from "./state.mjs";
 
 export const SEASON_MODES = Object.freeze(["auto", ...SEASON_KEYS, "off"]);
@@ -27,7 +27,7 @@ export const seasonMode = () => { try { const m = getSetting("season"); return S
 /** Temporada de hoy: "dry", "rains", "storms" o null. */
 export function currentSeason() {
   let on = true;
-  try { on = getRules().extras?.seasons !== false; } catch { on = false; }
+  try { on = readRules().extras?.seasons !== false; } catch { on = false; }
   if (!on) return null;
   const mode = seasonMode();
   if (SEASONS[mode]) return mode;
@@ -43,7 +43,7 @@ export async function setSeason(mode) {
 
 /** Si ha cambiado la temporada desde la última vez, lo cuenta (una tarjeta). Devuelve la temporada. */
 export async function announceSeason() {
-  const now = currentSeason(), before = getJourney().season ?? null;
+  const now = currentSeason(), before = readJourney().season ?? null;
   if (now === before) return now;
   await updateJourney({ season: now });
   if (!now) return null;

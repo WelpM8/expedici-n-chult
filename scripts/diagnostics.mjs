@@ -6,7 +6,7 @@ import { flawEffectOk, temperOf, temperOn, tidyFlawEffects, travellers } from ".
 import { navigatorOf } from "./guides.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 import { AA, FTB } from "./compat.mjs";
-import { getRules, getSetting } from "./settings.mjs";
+import { getSetting, readRules } from "./settings.mjs";
 import { STALE_MS, forceUnlock, getState, isBusy, lockAge } from "./state.mjs";
 import { getReserve, needsFor } from "./supplies.mjs";
 import { members, party, partyToken, regionScene, toaReady } from "./toa.mjs";
@@ -119,7 +119,7 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   }).length;
   out.push(row("weatherEvents", missingEv === 0 ? "ok" : "warn", { n: WEATHER_EVENTS.length - missingEv, total: WEATHER_EVENTS.length, missing: missingEv }));
 
-  const rs = getRules()?.saves ?? {};
+  const rs = readRules()?.saves ?? {};
   const needDcs = ["locustPlague", "dryWell", "secureCamp"];
   const dcsOk = needDcs.filter(k => Number.isFinite(Number(rs[k]))).length;
   out.push(row("modularSaves", dcsOk === needDcs.length ? "ok" : "warn", { n: dcsOk, total: needDcs.length }));
