@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.67.0": [
+    "<strong>Camino recorrido:</strong> las líneas del viaje en el mapa de Chult se van apagando y se borran solas a los 10 días. El plazo se cambia (o se apaga) en el Panel, pestaña Expedición. <strong>Ojo:</strong> si quieres conservar las que ya tienes, pon «Nunca» antes del próximo amanecer.",
+    "<strong>Borrar el camino:</strong> un botón en esa misma sección las quita todas en el momento y, si marcas la casilla, el grupo olvida también los hexágonos conocidos.",
+    "<strong>Cancelar el día:</strong> si ya habían acampado, su línea también se borra. Antes, al repetir el día, salía dos veces."
+  ],
   "1.66.6": [
     "<strong>Tormenta de ceniza volcánica:</strong> apenas se ve nada, así que los vigías de día van con −10. Orientación +4 y caza +3, como decía su tarjeta."
   ],

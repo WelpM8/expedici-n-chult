@@ -11,7 +11,7 @@ import { card, postCard } from "./chat.mjs";
 import { exclusive, getState, log, updateState } from "./state.mjs";
 import { canoeFlooded } from "./scars.mjs";
 import { allCamps } from "./named-camps.mjs";
-import { hexData, hexKey, neighbor, partyOffset, regionScene } from "./toa.mjs";
+import { getDay, hexData, hexKey, neighbor, partyOffset, regionScene } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const toOffset = (key) => { const [i, j] = String(key ?? "").split("-").map(Number); return Number.isFinite(i) && Number.isFinite(j) ? { i, j } : null; };
@@ -154,11 +154,28 @@ export async function announcePlaces(key) {
 /*  Rastro en el mapa                           */
 /* -------------------------------------------- */
 
-/** Dibuja el camino del día en el mapa de Chult (según el ajuste «Rastro»). */
-export async function drawTrail(path, day) {
-  const mode = game.settings.get(MODULE_ID, "trail");
+/** Días que dura cada línea en el mapa; 0, hasta que se borre a mano. */
+export const TRAIL_DAYS = Object.freeze([0, 3, 5, 10, 20, 30]);
+const trailMode = () => { try { return game.settings.get(MODULE_ID, "trail") ?? "gm"; } catch { return "gm"; } };
+export const trailDays = () => { try { return Math.max(0, Number(game.settings.get(MODULE_ID, "trailDays")) || 0); } catch { return 0; } };
+const trailDrawings = (scene = regionScene()) => [...(scene?.drawings ?? [])].filter(d => d.flags?.[MODULE_ID]?.trail !== undefined);
+const ageOf = (d, day) => Math.max(0, day - (Number(d.flags[MODULE_ID].trail) || 0));
+/** Cuántas líneas hay dibujadas. */
+export const trailCount = () => trailDrawings().length;
+/** Lo que se ve una línea de `age` días cuando duran `keep`: se va apagando. */
+export const trailAlpha = (age, keep = trailDays()) => keep > 0 ? Math.round((0.85 - 0.6 * Math.min(1, age / keep)) * 100) / 100 : 0.85;
+
+let trailWork = Promise.resolve();
+/** Un cambio detrás de otro: dos a la vez borrarían la misma línea dos veces. */
+const inTurn = (fn) => { const run = trailWork.then(fn); trailWork = run.catch(() => {}); return run; };
+
+/** Dibuja el camino del día en el mapa de Chult (según el ajuste «Rastro»). Si ese día ya tenía línea, la cambia. */
+export const drawTrail = (path, day) => inTurn(() => drawTrailNow(path, day));
+async function drawTrailNow(path, day) {
+  const mode = trailMode();
   const scene = regionScene();
   if (mode === "none" || !scene || (path?.length ?? 0) < 2) return null;
+  await removeTrails(d => d.flags[MODULE_ID].trail === day);
   const pts = path.map(k => scene.grid.getCenterPoint(toOffset(k)));
   const x0 = Math.min(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y));
   const x1 = Math.max(...pts.map(p => p.x)), y1 = Math.max(...pts.map(p => p.y));
@@ -170,11 +187,30 @@ export async function drawTrail(path, day) {
   return drawing ?? null;
 }
 
-/** Borra los rastros dibujados. */
-export async function clearTrails() {
-  const scene = regionScene();
-  if (!scene?.drawings) return 0;
-  const ids = [...scene.drawings].filter(d => d.flags?.[MODULE_ID]?.trail !== undefined).map(d => d.id);
-  if (ids.length) await scene.deleteEmbeddedDocuments("Drawing", ids);
+async function removeTrails(which = () => true) {
+  const ids = trailDrawings().filter(which).map(d => d.id);
+  if (ids.length) await regionScene().deleteEmbeddedDocuments("Drawing", ids);
   return ids.length;
+}
+
+/** Borra los rastros dibujados: todos o, con `day`, solo el de ese día. */
+export const clearTrails = ({ day = null } = {}) => inTurn(() => removeTrails(day === null ? undefined : d => d.flags[MODULE_ID].trail === day));
+
+/** Al amanecer (y si cambian los ajustes): quita las líneas que ya cumplieron sus días y apaga un poco las demás. */
+export const fadeTrails = (day = getDay()) => inTurn(async () => {
+  const keep = trailDays(), mode = trailMode();
+  const gone = keep > 0 ? await removeTrails(d => ageOf(d, day) >= keep) : 0;
+  const updates = trailDrawings().map(d => ({ _id: d.id, strokeAlpha: trailAlpha(ageOf(d, day), keep), hidden: mode === "none" ? !!d.hidden : mode === "gm", was: d }))
+    .filter(u => Math.abs((Number(u.was.strokeAlpha) || 0) - u.strokeAlpha) > 0.005 || !!u.was.hidden !== u.hidden).map(({ was, ...u }) => u);
+  if (updates.length) await regionScene().updateEmbeddedDocuments("Drawing", updates);
+  return gone;
+});
+
+/** Olvida los hexágonos ya pisados (sin ventaja al orientarse en ellos). Los de hoy se quedan. */
+export async function forgetGround() {
+  if (!game.user.isGM) throw new Error(loc("Errors.gmOnly"));
+  const s = getState(), today = s.phase === PHASE.TRAVEL ? [...new Set(s.hexes?.path ?? [])] : [];
+  const n = (s.visitedHexes ?? []).filter(k => !today.includes(k)).length;
+  await updateState({ visitedHexes: today, ...(s.ground ? { ground: { ...s.ground, known: false } } : {}) });
+  return n;
 }

@@ -13,7 +13,7 @@ import { DISEASES, applyDisease, cureDisease, diseaseStage, diseasesOf, incubati
 import { isAuthority } from "./socket.mjs";
 import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTravelFlags, travelFlags } from "./toa.mjs";
 import { syncDeathCurse } from "./days.mjs";
-import { clearTrails } from "./route.mjs";
+import { clearTrails, drawTrail } from "./route.mjs";
 import { clearStats } from "./summary.mjs";
 import { getJourney, replaceJourney, updateJourney } from "./journey.mjs";
 import { tidyFlawEffects } from "./temper.mjs";
@@ -70,6 +70,7 @@ export async function restoreSnapshot() {
   await setTravelFlags({ lost: !!snap.lost });
   if (snap.hex) await moveTokenTo(keyToOffset(snap.hex));
   if (Number.isFinite(snap.day) && snap.day !== getDay()) { await setDay(snap.day); await syncDeathCurse(snap.day); }
+  if (snap.state?.phase === PHASE.CAMP && !snap.state.inPlace) await drawTrail(snap.state.hexes?.path ?? [], snap.day);
   await log("tools", loc("Tools.Restored"));
   return snap;
 }
@@ -136,6 +137,8 @@ export async function cancelDay() {
   // Lo que no es de hoy se conserva: los hexágonos conocidos y el historial del clima.
   fresh.plan = s.plan; fresh.omu = s.omu; fresh.log = s.log; fresh.visitedHexes = s.visitedHexes ?? []; fresh.ground = s.startGround ?? null; fresh.weatherHistory = s.weatherHistory ?? [];
   await replaceState(fresh);
+  // Si ya habían acampado, la línea de hoy estaba en el mapa.
+  await clearTrails({ day: getDay() });
   // El favor que el guía hizo hoy tampoco ha pasado, ni lo que dejó puesto.
   await clearGrog(); await clearHoned();
   const g = getJourney().guide?.id;

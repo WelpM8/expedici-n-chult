@@ -57,6 +57,16 @@
         "gm": "Dibujarlo sólo para el DJ",
         "all": "Dibujarlo para todos"
       },
+      "trailDays": {
+        "Name": "Duración del rastro en el mapa",
+        "Hint": "Cuántos días se queda en el mapa el camino de cada día. Se va apagando y se borra solo al amanecer. También se cambia, o se borra a mano, en la pestaña Expedición del Panel.",
+        "0": "No se borra solo",
+        "3": "3 días",
+        "5": "5 días",
+        "10": "10 días",
+        "20": "20 días",
+        "30": "30 días"
+      },
       "incenseRest": {
         "Name": "Regla de la casa: sin incienso no hay descanso largo",
         "Hint": "Hace falta encender un bloque de incienso repelente al acampar para poder hacer el descanso largo (y las salvaciones de enfermedad que van con él)."
@@ -3340,6 +3350,28 @@
         "Read": "El horizonte tiene el color de un golpe viejo. Los pájaros vuelan tierra adentro y los pescadores han subido las barcas hasta la puerta de sus casas.",
         "Effect": "Temporada de tormentas: refugio y fuego +2 CD, pesca +3 CD y vigías de noche −2. En costa y mar abierto, las canoas avanzan 1 hex menos (mín. 1)."
       }
+    },
+    "Trail": {
+      "Title": "Camino recorrido",
+      "Count": "{n} días dibujados",
+      "CountOne": "1 día dibujado",
+      "CountNone": "Nada dibujado en el mapa",
+      "Fade": "Se borra solo",
+      "Never": "Nunca",
+      "Days": "A los {n} días",
+      "FadeHint": "La línea de cada día se va apagando en el mapa y desaparece al amanecer en que cumple el plazo.",
+      "NeverHint": "Las líneas se quedan en el mapa hasta que las borres.",
+      "Off": "Ahora no se dibuja el camino: se enciende en los ajustes, en «Rastro del viaje en el mapa».",
+      "Known": "Conocen {n} hexágonos: ahí se orientan con ventaja.",
+      "KnownOne": "Conocen 1 hexágono: ahí se orientan con ventaja.",
+      "Clear": "Borrar el camino",
+      "ClearTip": "Quita del mapa de Chult las líneas del camino.",
+      "ClearAsk": "Se quitan del mapa de Chult todas las líneas del camino. No se puede deshacer.",
+      "ClearGo": "Borrar",
+      "Forget": "Olvidar también los {n} hexágonos conocidos",
+      "ForgetHint": "Si vuelven a pasar por ellos, será como la primera vez: sin ventaja al orientarse.",
+      "Log": "Camino borrado del mapa ({n} días).",
+      "LogForget": "Camino borrado del mapa ({n} días) y terreno conocido olvidado."
     },
     "Scar": {
       "Title": "Marcas en el mapa",

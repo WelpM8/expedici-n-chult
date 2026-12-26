@@ -28,6 +28,7 @@ Object.assign(scene.grid, {
 scene.drawings = [];
 let nextId = 1;
 scene.createEmbeddedDocuments = async (_t, docs) => docs.map(d => { const x = { id: `d${nextId++}`, ...d }; scene.drawings.push(x); return x; });
+scene.updateEmbeddedDocuments = async (_t, ups) => ups.map(({ _id, ...u }) => Object.assign(scene.drawings.find(d => d.id === _id), u));
 scene.deleteEmbeddedDocuments = async (_t, ids) => { scene.drawings = scene.drawings.filter(d => !ids.includes(d.id)); };
 partyActor.setFlag = async (m, k, v) => { (partyActor.flags[m] ??= {})[k] = structuredClone(v); };
 partyActor.update = async (u) => { for (const [k, v] of Object.entries(u)) foundry.utils.setProperty(partyActor, k, v); };

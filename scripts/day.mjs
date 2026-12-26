@@ -37,7 +37,7 @@ import { lullTonight, wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
 import { moveLine, temperMorning } from "./temper.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
-import { announcePlaces, checkArrival, drawTrail } from "./route.mjs";
+import { announcePlaces, checkArrival, drawTrail, fadeTrails } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
 import { canLongRest, startOfDaySalve } from "./repellent.mjs";
 import { resolvePendingSaves } from "./saves.mjs";
@@ -352,6 +352,7 @@ async function runDawnStep(step) {
     await announceSeason();
     const w = await weatherForToday({ zone: s.startZone, rules, history: s.weatherHistory ?? [], season: currentSeason() });
     await fadeScars();
+    await fadeTrails().catch(err => console.warn(`${MODULE_ID} | rastro`, err));
     await setSky(w.sky); await syncCalendariaWeather(w);
     await postWeatherCard(w);
     // El suceso de hoy deja huella en el mapa; el guía, al DJ, lo que trama.

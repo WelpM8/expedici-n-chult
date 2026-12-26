@@ -89,7 +89,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Reserva del grupo"), `Agua potable, sin hervir, comida, ungüento, incienso, recolectores y canoas con +/− (Mayús: ±5). Botones para cargar o devolver a inventarios.`],
       [B("El grupo"), "Necesidades e inmunidades leídas de cada hoja. Clic en cualquier icono para forzar un ajuste manual."],
       [B("Fases y brújula"), `6 flechas de dirección; si están perdidos, el registro revela dirección deseada vs. real. Incluye ${btn("Avanzar por la ruta")}.`],
-      [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), moral de cada uno, campamentos con nombre, marcas del mapa y crónica."],
+      [B("Expedición"), "Temporada, guía (lealtad, favor, meta y pagos), moral de cada uno, campamentos con nombre, marcas del mapa, camino recorrido y crónica."],
       [B("Botón principal"), `${btn("Empezar el día")} → ${btn("Final del viaje")} → ${btn("Resolver campamento")} → ${btn("Amanecer")}. En tormenta o encuentro ofrece continuar o refugiarse.`],
       [B("Herramientas"), `${btn("Herbolario")}, ${btn("Diagnóstico")}, ${btn("Resumen")}, ${btn("Ver los dados de la expedición")} (con Dice So Nice), ${btn("Deshacer el último hexágono")}, ${btn("Cancelar el día de hoy")}, ${btn("Borrar el historial…")}, cuidados de los enfermos y limpieza del grupo.`]
     ])
@@ -340,6 +340,8 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Tierra pelada"), "Langostas, plaga fúngica", "10 días", "Forrajeo +5 CD y caza +3 CD."],
       [B("Selva en flor"), "Floración, brote de setas", "6 días", "Forrajeo −4 CD."]
     ])
+    + H3("Camino recorrido")
+    + P(`Al acabar cada día, el módulo dibuja en el mapa de Chult la línea del camino. Se va apagando y desaparece sola a los 10 días; en ${B("Camino recorrido")}, en la pestaña Expedición del Panel, eliges otro plazo o que no se borre nunca. ${btn("Borrar el camino")} las quita todas en el momento y, si marcas la casilla, hace que el grupo olvide también los hexágonos conocidos, en los que se orienta con ventaja.`)
     + H2("fa-solid fa-paw", "Encuentros que trae el tiempo")
     + P(`Con un suceso que pega (hormigas, frío de tumba, columnas de aire, crecidas…), el 40 % de los encuentros son de criaturas de ese suceso: primero de la tabla de la zona y, si no hay, del apéndice de la aventura. La tarjeta lo dice.`)
     + H2("fa-solid fa-person-hiking", "Guías")
@@ -898,6 +900,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Sincronizar día cuando cambia Calendaria") + " y " + B("Sincronizar clima con Calendaria"), "El primero viene apagado: si avanzas el día en Calendaria, avanza también aquí."],
       [B("HUD de Chult para los jugadores"), "Completo, básico o nada."],
       [B("Rastro del viaje en el mapa") + " y " + B("Marcas del clima en el mapa"), "Quién los ve."],
+      [B("Duración del rastro en el mapa"), "A los 3, 5, 10 (de fábrica), 20 o 30 días, o nunca."],
       [B("Lluvia y niebla en el mapa") + " y " + B("Avisar del clima en combate"), "El efecto de tiempo de Foundry en el mapa de Chult, y la oferta de ponerlo en la escena de la pelea."],
       [B("Sustituir el Rastreador de Aventuras"), "Sus botones abren la Expedición."],
       [B("Dados temáticos (Dice So Nice)"), "Un juego de dados 3D para cada tipo de tirada."],

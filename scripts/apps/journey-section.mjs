@@ -1,6 +1,6 @@
 /**
  * Pestaña «Expedición» del Panel: lo que dura más de un día. Temporada, guía, ánimo del grupo, campamentos con nombre y
- * marcas del mapa. Todo lo que se toca aquí es del DJ.
+ * marcas del mapa, y el camino recorrido. Todo lo que se toca aquí es del DJ.
  */
 import { expDialog, xpBtn, xpChip, xpEmpty, xpIconBtn, xpSection } from "../ui.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
@@ -17,10 +17,11 @@ import { readJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale, temperOn } from "../morale.mjs";
 import { temperRun, temperSection } from "./temper-view.mjs";
 import { allCamps, askCampName, askStash, campHas, campHere, campsOn, leaveCamp, setProject, upgradesOf } from "../named-camps.mjs";
-import { setDestination } from "../route.mjs";
+import { clearTrails, forgetGround, setDestination, trailCount, trailDays, TRAIL_DAYS } from "../route.mjs";
 import { clearScars } from "../scars.mjs";
 import { SEASON_MODES, currentSeason, seasonMode, setSeason } from "../seasons.mjs";
-import { readRules } from "../settings.mjs";
+import { getSetting, readRules, setSetting } from "../settings.mjs";
+import { getState, log } from "../state.mjs";
 import { tellChronicle } from "../chronicle.mjs";
 import { dayStats } from "../summary.mjs";
 import { getDay } from "../toa.mjs";
@@ -84,15 +85,38 @@ function scarsHTML() {
   return xpSection({ icon: "fa-solid fa-map", title: loc("Scar.Title"), hint: loc("Scar.Count", { n: list.length }), tools: small("scarsClear", "fa-solid fa-eraser", loc("Scar.Clear")), body: `<div class="xp-facts">${rows}</div>` });
 }
 
+/** Hexágonos conocidos, si la regla del cartógrafo está encendida (sin ella no cambian nada). */
+const knownCount = () => readRules().extras?.cartographer === false ? 0 : (getState().visitedHexes ?? []).length;
+/** El camino dibujado en el mapa: cuánto dura y el botón de borrarlo. */
+function trailHTML() {
+  const n = trailCount(), known = knownCount(), keep = trailDays(), days = TRAIL_DAYS.includes(keep) ? TRAIL_DAYS : [...TRAIL_DAYS, keep];
+  const opts = days.map(d => `<option value="${d}"${d === keep ? " selected" : ""}>${esc(loc(d ? "Trail.Days" : "Trail.Never", { n: d }))}</option>`).join("");
+  return xpSection({ icon: "fa-solid fa-route", title: loc("Trail.Title"), hint: loc(n === 0 ? "Trail.CountNone" : n === 1 ? "Trail.CountOne" : "Trail.Count", { n }),
+    tools: n || known ? act("trailClear", "fa-solid fa-eraser", loc("Trail.Clear"), { tip: loc("Trail.ClearTip") }) : "",
+    body: `<label class="xp-field">${esc(loc("Trail.Fade"))}<select data-trail-days>${opts}</select></label>`
+      + `<p class="xp-sub">${esc(loc(getSetting("trail") === "none" ? "Trail.Off" : keep ? "Trail.FadeHint" : "Trail.NeverHint"))}${known ? ` ${esc(loc(known === 1 ? "Trail.KnownOne" : "Trail.Known", { n: known }))}` : ""}</p>` });
+}
+async function askClearTrail() {
+  const n = trailCount(), known = knownCount();
+  const answer = await expDialog("confirm", { title: loc("Trail.Clear"), icon: "fa-solid fa-eraser", lead: loc("Trail.ClearAsk"),
+    content: known ? `<label class="xp-check"><input type="checkbox" name="forget"${n ? "" : " checked"}> ${esc(loc("Trail.Forget", { n: known }))}</label><p class="xp-sub">${esc(loc("Trail.ForgetHint"))}</p>` : "",
+    yes: { label: loc("Trail.ClearGo"), icon: "fa-solid fa-eraser", callback: (_ev, button) => ({ forget: !!button?.form?.elements?.forget?.checked }) } });
+  if (!answer) return;
+  const gone = await clearTrails();
+  if (answer.forget) await forgetGround();
+  await log("tools", loc(answer.forget ? "Trail.LogForget" : "Trail.Log", { n: gone }));
+}
+
 export function journeySection() {
   const tell = dayStats().length ? xpSection({ icon: "fa-solid fa-book-open-reader", title: loc("Chronicle.Title"), note: loc("Chronicle.Hint"), body: `<div class="xp-row-btns">${act("chronicle", "fa-solid fa-book-open-reader", loc("Chronicle.Tell"))}${act("chronicleAll", "fa-solid fa-book", loc("Chronicle.TellAll"))}</div>` }) : "";
-  return seasonHTML() + xpSection({ icon: "fa-solid fa-person-hiking", title: loc("Guides.Title"), body: guideCardHTML() }) + moraleHTML() + campsHTML() + scarsHTML() + tell;
+  return seasonHTML() + xpSection({ icon: "fa-solid fa-person-hiking", title: loc("Guides.Title"), body: guideCardHTML() }) + moraleHTML() + campsHTML() + scarsHTML() + trailHTML() + tell;
 }
 journeySection.panelTab = "journey";
 /** Desplegables de la pestaña (los llama el Panel al dibujarse). */
 journeySection.wire = (el) => {
   const on = (sel, fn) => el.querySelectorAll(sel).forEach(x => x.addEventListener("change", async () => { try { await fn(x); } catch (err) { ui.notifications.error(err.message); } refreshPanel(); }));
   on("[data-season]", (x) => setSeason(x.value));
+  on("[data-trail-days]", (x) => setSetting("trailDays", Number(x.value) || 0));
   on("[data-camp-project]", (x) => setProject(x.dataset.campProject, x.value));
 };
 
@@ -109,6 +133,7 @@ export function registerJourneySection() {
     campGo: (el) => setDestination(camp(el).key, camp(el).name),
     campLeave: async (el) => { if (await sure(loc("NamedCamp.Leave"), loc("NamedCamp.LeaveAsk", { name: camp(el).name }))) await leaveCamp(el.dataset.id); },
     scarsClear: async () => { if (await sure(loc("Scar.Clear"), loc("Scar.ClearAsk"))) await clearScars(); },
+    trailClear: () => askClearTrail(),
     chronicle: () => tellChronicle(), chronicleAll: () => tellChronicle({ all: true })
   };
   // Los botones de la tarjeta con la que el guía cuenta sus ramas: verlas (cualquiera) y elegir (el DJ).

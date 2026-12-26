@@ -57,6 +57,16 @@
         "gm": "Draw it for the GM only",
         "all": "Draw it for everyone"
       },
+      "trailDays": {
+        "Name": "How long the trail lasts on the map",
+        "Hint": "How many days each day's path stays on the map. It dims and disappears on its own at dawn. You can also change this, or clear it by hand, in the Expedition tab of the Panel.",
+        "0": "Never clears on its own",
+        "3": "3 days",
+        "5": "5 days",
+        "10": "10 days",
+        "20": "20 days",
+        "30": "30 days"
+      },
       "incenseRest": {
         "Name": "House rule: no incense, no long rest",
         "Hint": "A block of repellent incense must be lit when making camp to take the long rest (and the disease saves that come with it)."
@@ -3340,6 +3350,28 @@
         "Read": "The horizon is the color of an old bruise. The birds are flying inland, and the fishermen have dragged their boats up to their own doors.",
         "Effect": "Storm season: shelter and fire +2 DC, fishing +3 DC, and night watch −2. On the coast and open sea, canoes make 1 hex less (min. 1)."
       }
+    },
+    "Trail": {
+      "Title": "Path travelled",
+      "Count": "{n} days drawn",
+      "CountOne": "1 day drawn",
+      "CountNone": "Nothing drawn on the map",
+      "Fade": "Fades on its own",
+      "Never": "Never",
+      "Days": "After {n} days",
+      "FadeHint": "Each day's line dims on the map and disappears at dawn when its time is up.",
+      "NeverHint": "The lines stay on the map until you clear them.",
+      "Off": "The path isn't being drawn right now: turn it on in the settings, under “Travel trail on the map”.",
+      "Known": "They know {n} hexes: they navigate with advantage there.",
+      "KnownOne": "They know 1 hex: they navigate with advantage there.",
+      "Clear": "Clear the path",
+      "ClearTip": "Removes the path lines from the map of Chult.",
+      "ClearAsk": "All path lines will be removed from the map of Chult. This can't be undone.",
+      "ClearGo": "Clear",
+      "Forget": "Also forget the {n} known hexes",
+      "ForgetHint": "If they pass through again, it will be like the first time: no advantage to navigate.",
+      "Log": "Path cleared from the map ({n} days).",
+      "LogForget": "Path cleared from the map ({n} days) and known ground forgotten."
     },
     "Scar": {
       "Title": "Marks on the map",

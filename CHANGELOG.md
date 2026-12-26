@@ -1,3 +1,8 @@
+## 1.67.0
+- `route.mjs`: `fadeTrails` (al amanecer y al cambiar los ajustes), `clearTrails({ day })`, `forgetGround`, `trailCount`; ajuste `trailDays` (0, 3, 5, 10, 20, 30; por defecto 10). Los cambios del mapa van en fila.
+- `drawTrail` sustituye la línea del mismo día; `cancelDay` la quita y `restoreSnapshot` la devuelve. Cambiar «Rastro del viaje en el mapa» vale también para lo ya dibujado.
+- Pestaña Expedición: sección «Camino recorrido». `tests/trail.test.mjs`.
+
 ## 1.66.6
 - `ashSquall`: vigías de día −10 (decisión de la mesa), en `weatherMods`, la tarjeta (es y en) y el manual.
 

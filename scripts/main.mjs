@@ -46,6 +46,7 @@ import { initCombatWeather, applyCombatWeather, clearCombatWeather } from "./com
 import { initAmbience } from "./ambience.mjs";
 import { initChronicle, tellChronicle } from "./chronicle.mjs";
 import { drawScars } from "./scars.mjs";
+import { fadeTrails } from "./route.mjs";
 import { drawCamps } from "./named-camps.mjs";
 import { currentSeason } from "./seasons.mjs";
 import { getJourney } from "./journey.mjs";
@@ -217,6 +218,7 @@ Hooks.once("ready", () => {
   initChronicle();
   // El mapa, al día con lo guardado (y otra vez si cambia cómo se ven las marcas).
   if (game.users?.activeGM?.isSelf ?? game.user.isGM) { drawScars(); drawCamps(); }
+  Hooks.on(`${MODULE_ID}.trail`, () => { if (game.users?.activeGM?.isSelf) fadeTrails().catch(err => console.warn(`${MODULE_ID} | rastro`, err)).then(() => Hooks.callAll(`${MODULE_ID}.refreshPanel`)); });
   Hooks.on(`${MODULE_ID}.journeyChanged`, () => { refreshCamp(); if (game.users?.activeGM?.isSelf) drawScars(); });
   if (game.user.isGM) {
     if (game.users?.activeGM?.isSelf ?? true) adoptHerbs().catch(err => console.warn(`${MODULE_ID} | hierbas`, err));

@@ -55,7 +55,9 @@ export function registerSettings() {
   reg("hideToaRegion", { name: "EXP.Settings.hideToaRegion.Name", hint: "EXP.Settings.hideToaRegion.Hint", scope: "client", config: true, type: Boolean, default: true,
     onChange: () => { try { globalThis.canvas?.manager?.hud?.render?.(); } catch { /* sin escena de Chult */ } } });
   reg("trail", { name: "EXP.Settings.trail.Name", hint: "EXP.Settings.trail.Hint", config: true, type: String,
-    choices: opts("trail", ["none", "gm", "all"]), default: "gm" });
+    choices: opts("trail", ["none", "gm", "all"]), default: "gm", onChange: () => Hooks.callAll(`${MODULE_ID}.trail`) });
+  reg("trailDays", { name: "EXP.Settings.trailDays.Name", hint: "EXP.Settings.trailDays.Hint", config: true, type: Number,
+    choices: opts("trailDays", [0, 3, 5, 10, 20, 30]), default: 10, onChange: () => Hooks.callAll(`${MODULE_ID}.trail`) });
   reg("season", { name: "EXP.Settings.season.Name", hint: "EXP.Settings.season.Hint", config: true, type: String,
     choices: { auto: "EXP.Season.auto", dry: "EXP.Season.dry.Name", rains: "EXP.Season.rains.Name", storms: "EXP.Season.storms.Name", off: "EXP.Season.off" }, default: "auto",
     onChange: () => Hooks.callAll(`${MODULE_ID}.refreshPanel`) });
