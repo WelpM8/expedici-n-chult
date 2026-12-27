@@ -1,3 +1,8 @@
+## 1.75.0
+- **Trece, trasfondo nuevo** (`EXP.Cast.trece.Bio`, `Item.Deck/Contract/Drawing`, `Guides.trece.Secret`, es y en): una sola cadena de causas que sale del préstamo de Candela. Fuera el contrato reutilizado, los cuarenta años de cartas a «A.» y el desván. Cuatro cosas por descubrir, con tres pistas o más cada una, y un plazo (cuatro meses). Sin cambios en cifras, rasgos, lealtad ni misiones.
+- La ficha que ya esté en Actores no se toca: hay que borrarla y volver a traerla.
+- `cast.test.mjs` vigila que no vuelva lo viejo y que cada conclusión tenga sus pistas.
+
 ## 1.74.1
 - **Cofre del grupo:** `isStorage` (`toa.mjs`) reconoce el personaje sin niveles y sin jugador, y los montones de Item Piles. `members()` ya no lo incluye; `carriers()` sí, y es la que usan los inventarios, la sal, el equipo de secado y el cuadro «Quién va». `travelAs` manda sobre la detección.
 

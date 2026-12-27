@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.75.0": [
+    "<strong>Trece, historia reescrita:</strong> menos casualidades y más decisiones. Cada cosa pasa por culpa de la anterior, las pistas van ordenadas por lo que ayudan a descubrir y los finales dicen qué cuesta cada uno. Sus cifras y rasgos no cambian.",
+    "Si ya tenían su ficha en Actores, se queda como estaba. Para ver la nueva, bórrenla y tráiganla otra vez desde la pestaña Expedición o desde el compendio de personajes."
+  ],
   "1.74.1": [
     "<strong>El cofre del grupo ya no viaja:</strong> si lo tienen hecho como personaje, dejaba de ser un cofre y comía, bebía, contaba para la moral y hasta le podía caer un rayo. Ahora se reconoce solo (sin niveles y sin jugador, o un montón de Item Piles). Lo que guarda sigue contando para la reserva y el equipo de secado.",
     "Si alguna vez se equivoca, en «Quién va y quién sale en la tarjeta» se le pone Viajero o Animal."
