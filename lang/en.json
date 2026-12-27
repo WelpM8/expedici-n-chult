@@ -111,6 +111,10 @@
         "Name": "Rain and fog on the map",
         "Hint": "Puts the Foundry effect that matches today's weather on the map of Chult. It won't replace one you set yourself."
       },
+      "myWeather": {
+        "Name": "Rain and fog on my screen",
+        "Hint": "Draw the expedition's weather on the map and in fights. It is the heaviest thing for your graphics card: if Foundry runs slow, turn it off. It only changes on your computer; the weather rules stay the same."
+      },
       "combatWeather": {
         "Name": "Offer weather in combat",
         "Hint": "When a fight from a travel encounter starts, offers to bring today's weather into the scene."

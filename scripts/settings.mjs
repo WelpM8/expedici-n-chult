@@ -64,6 +64,7 @@ export function registerSettings() {
   reg("scarsMap", { name: "EXP.Settings.scarsMap.Name", hint: "EXP.Settings.scarsMap.Hint", config: true, type: String,
     choices: opts("trail", ["none", "gm", "all"]), default: "all", onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   reg("mapWeather", { name: "EXP.Settings.mapWeather.Name", hint: "EXP.Settings.mapWeather.Hint", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.state`) });
+  reg("myWeather", { name: "EXP.Settings.myWeather.Name", hint: "EXP.Settings.myWeather.Hint", scope: "client", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.myWeather`) });
   reg("combatWeather", { name: "EXP.Settings.combatWeather.Name", hint: "EXP.Settings.combatWeather.Hint", config: true, type: Boolean, default: true });
   reg("ambience", { name: "EXP.Settings.ambience.Name", hint: "EXP.Settings.ambience.Hint", scope: "client", config: true, type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });
   reg("ambienceVolume", { name: "EXP.Settings.ambienceVolume.Name", hint: "EXP.Settings.ambienceVolume.Hint", scope: "client", config: true, type: Number, range: { min: 0, max: 1, step: 0.05 }, default: 0.35, onChange: () => Hooks.callAll(`${MODULE_ID}.ambience`) });

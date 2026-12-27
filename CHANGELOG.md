@@ -1,3 +1,7 @@
+## 1.71.1
+- Ajuste de cliente `myWeather` y `refreshMyWeather` (`ambience.mjs`): `canvas.weather.renderable`, solo con el clima que pone el módulo. No toca la escena.
+- `mountHudCard` no rehace la tarjeta si su contenido es el mismo.
+
 ## 1.71.0
 - `ambush.mjs`: «Ya los olí» de Azaka, al elegir sorprender, apunta `ambush` en el encuentro; `combatStart` pone `surprised` a los hostiles y `combatTurnChange` se lo quita a cada uno al acabar su turno (o `deleteCombat`). Solo el que puso el módulo.
 - `keepMorningHP`: un descanso largo desde la hoja, antes de empezar el día, repone los puntos de golpe temporales del guía y de la carta de Trece. `DAWN_AFTER_REST` recibe `byHand` (descanso largo «Nunca» y noche con descanso): `guideMorning` y las golosinas del cocinero lo cuentan.

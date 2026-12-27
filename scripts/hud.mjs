@@ -415,6 +415,8 @@ function actionsHTML(s) {
 /* -------------------------------------------- */
 
 let regionRect = null;
+/** Lo último que se pintó en la tarjeta. */
+let shown = "";
 
 /** Dónde va la tarjeta la primera vez: encima del panel de la aventura (o de la lista de jugadores). */
 function defaultPos(el) {
@@ -564,6 +566,9 @@ export function mountHudCard() {
   const html = onChult && hudVisible() ? hudCardHTML() : "";
   const old = doc.getElementById(HUD_ID);
   if (!html) { old?.remove(); return null; }
+  // Igual que la que ya está: solo se recoloca.
+  if (old && shown === html) { placeCard(old); return old; }
+  shown = html;
   const tpl = doc.createElement("template");
   tpl.innerHTML = html.trim();
   const el = tpl.content.firstElementChild;

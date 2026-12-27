@@ -59,6 +59,18 @@ export async function refreshAmbience({ force = false } = {}) {
   return key;
 }
 
+/**
+ * «Lluvia y niebla en mi pantalla»: quien la apague no ve el clima que pone el módulo (en el mapa o en un combate). Solo deja de
+ * dibujarse en su equipo; el de los demás, y el que haya puesto el DJ a mano, sigue igual.
+ */
+export function refreshMyWeather() {
+  const layer = globalThis.canvas?.weather, scene = globalThis.canvas?.scene;
+  if (!layer || !scene) return null;
+  const f = scene.flags?.[MODULE_ID] ?? {}, ours = !!f.combatWeather || (!!f.mapWeather && f.mapWeather === scene.weather);
+  layer.renderable = !ours || read("myWeather", true);
+  return layer.renderable;
+}
+
 /** Lluvia o niebla en el mapa de Chult. No toca un efecto que haya puesto otro. */
 export async function refreshMapWeather() {
   const scene = regionScene();
@@ -74,7 +86,9 @@ export async function refreshMapWeather() {
 export function initAmbience() {
   const both = foundry.utils.debounce(() => { refreshAmbience(); refreshMapWeather().catch(err => console.warn(`${MODULE_ID} | clima en el mapa`, err)); }, 250);
   Hooks.on("canvasReady", both);
+  Hooks.on("canvasReady", refreshMyWeather);
+  Hooks.on(`${MODULE_ID}.myWeather`, refreshMyWeather);
   Hooks.on(`${MODULE_ID}.ambience`, () => refreshAmbience({ force: true }));
   Hooks.on(`${MODULE_ID}.state`, both);
-  Hooks.on("updateScene", (scene, changes) => { if (changes?.flags?.[MODULE_ID] && "combatWeather" in changes.flags[MODULE_ID]) refreshAmbience(); });
+  Hooks.on("updateScene", (scene, changes) => { if ("weather" in (changes ?? {})) refreshMyWeather(); if (changes?.flags?.[MODULE_ID] && "combatWeather" in changes.flags[MODULE_ID]) refreshAmbience(); });
 }

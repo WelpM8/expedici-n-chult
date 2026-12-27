@@ -901,6 +901,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("HUD de Chult para los jugadores"), "Completo, básico o nada."],
       [B("Rastro del viaje en el mapa") + " y " + B("Marcas del clima en el mapa"), "Quién los ve."],
       [B("Duración del rastro en el mapa"), "A los 3, 5, 10 (de fábrica), 20 o 30 días, o nunca."],
+      [B("Lluvia y niebla en mi pantalla"), "La cambia cada jugador para sí. Apagada, no se le dibuja la lluvia ni la niebla de la expedición: va bien si a alguien Foundry le va lento. Las reglas del clima no cambian."],
       [B("Lluvia y niebla en el mapa") + " y " + B("Avisar del clima en combate"), "El efecto de tiempo de Foundry en el mapa de Chult, y la oferta de ponerlo en la escena de la pelea."],
       [B("Sustituir el Rastreador de Aventuras"), "Sus botones abren la Expedición."],
       [B("Dados temáticos (Dice So Nice)"), "Un juego de dados 3D para cada tipo de tirada."],

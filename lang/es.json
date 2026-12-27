@@ -111,6 +111,10 @@
         "Name": "Lluvia y niebla en el mapa",
         "Hint": "Pone en el mapa de Chult el efecto de Foundry que toca con el tiempo de hoy. No cambia uno que hayas puesto tú."
       },
+      "myWeather": {
+        "Name": "Lluvia y niebla en mi pantalla",
+        "Hint": "Dibujar el clima de la expedición en el mapa y en los combates. Es lo que más carga la tarjeta gráfica: si Foundry te va lento, apágalo. Solo cambia en tu equipo; las reglas del clima siguen igual."
+      },
       "combatWeather": {
         "Name": "Avisar del clima en combate",
         "Hint": "Al empezar la pelea de un encuentro del viaje, ofrece poner el tiempo de hoy en la escena."

@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.71.1": [
+    "<strong>Para quien le vaya lento:</strong> cada jugador puede apagar la lluvia y la niebla solo en su pantalla (ajustes del módulo, «Lluvia y niebla en mi pantalla»). A los demás no les cambia nada, y las reglas del clima siguen igual.",
+    "El HUD de la expedición ya no se rehace cuando no ha cambiado nada."
+  ],
   "1.71.0": [
     "<strong>Azaka y la sorpresa:</strong> si el grupo elige sorprender lo que viene, al empezar el combate los enemigos llevan ya el estado «sorprendido», y a cada uno se le quita al acabar su primer turno. Antes solo lo decía la tarjeta.",
     "<strong>Puntos de golpe del alba</strong> (Shago, Hew, Musharib, Artus y otros): si alguien hace el descanso largo desde su hoja, ya no los pierde. Y con «Descanso largo al amanecer: Nunca», el guía reparte lo suyo igual.",
