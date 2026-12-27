@@ -6,7 +6,7 @@ import { initMarch } from "./march.mjs";
 import { initRepellent } from "./repellent.mjs";
 import { initFeats } from "./feats.mjs";
 import { MODULE_ID, VERSION } from "./constants.mjs";
-import { getRules, isMeatgrinder, registerSettings, saveRules } from "./settings.mjs";
+import { getRules, getSetting, isMeatgrinder, registerSettings, saveRules, setSetting } from "./settings.mjs";
 import { initSocket } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import * as Day from "./day.mjs";
@@ -224,13 +224,13 @@ Hooks.once("ready", () => {
   // El mapa, al día con lo guardado (y otra vez si cambia cómo se ven las marcas).
   if (game.users?.activeGM?.isSelf ?? game.user.isGM) { drawScars(); drawCamps(); }
   Hooks.on(`${MODULE_ID}.trail`, () => { if (game.users?.activeGM?.isSelf) fadeTrails().catch(err => console.warn(`${MODULE_ID} | rastro`, err)).then(() => Hooks.callAll(`${MODULE_ID}.refreshPanel`)); });
-  Hooks.on(`${MODULE_ID}.journeyChanged`, () => { refreshCamp(); if (game.users?.activeGM?.isSelf) drawScars(); });
+  Hooks.on(`${MODULE_ID}.journeyChanged`, () => { if (game.users?.activeGM?.isSelf) drawScars(); });
   if (game.user.isGM) {
     if (game.users?.activeGM?.isSelf ?? true) adoptHerbs().catch(err => console.warn(`${MODULE_ID} | hierbas`, err));
     ensureTables().catch(err => console.error(`${MODULE_ID} | tablas`, err));
     notifyUpdate().catch(err => console.warn(`${MODULE_ID} | aviso de actualización`, err));
     if (game.users?.activeGM?.isSelf ?? true) refreshGearDescriptions([...(game.actors ?? [])], [...(game.items ?? [])], (it) => gearUpgrade(it) ?? mealUpgrade(it) ?? remedyUpgrade(it) ?? potionUpgrade(it)).catch(err => console.warn(`${MODULE_ID} | descripciones`, err));
-    if (game.users?.activeGM?.isSelf ?? true) migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID])).catch(err => console.warn(`${MODULE_ID} | ventajas`, err));
+    if (game.users?.activeGM?.isSelf ?? true) rollModesOnce().catch(err => console.warn(`${MODULE_ID} | ventajas`, err));
   }
   register("openCamp", () => openCamp());
   register("openMarch", () => openMarch());
@@ -238,8 +238,21 @@ Hooks.once("ready", () => {
   try { replaceTrackerMacro(); } catch (err) { console.warn(`${MODULE_ID} | macro del rastreador`, err); }
 });
 
-Hooks.on(`${MODULE_ID}.state`, () => { refreshPanel(); refreshCamp(); refreshMarch(); });
-Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) { refreshPanel(); refreshCamp(); refreshMarch(); } });
+/** Las ventanas abiertas, una sola vez aunque lleguen varios cambios seguidos (un amanecer guarda más de diez). */
+const refreshWindows = foundry.utils.debounce(() => { refreshPanel(); refreshCamp(); refreshMarch(); }, 40);
+/**
+ * Pasar los efectos viejos a las claves de hoy se hace una vez por mundo. Recorre también las fichas sueltas de todas las
+ * escenas, y pedir el actor de cada una obliga a Foundry a montarlo: repetirlo en cada entrada alargaba la carga del DJ.
+ */
+export async function rollModesOnce() {
+  if (getSetting("rollModesDone")) return 0;
+  const n = await migrateRollModes((e, parent) => !!(e.flags?.[MODULE_ID] || parent?.flags?.[MODULE_ID]));
+  await setSetting("rollModesDone", true);
+  return n;
+}
+Hooks.on(`${MODULE_ID}.state`, refreshWindows);
+Hooks.on(`${MODULE_ID}.journeyChanged`, refreshWindows);
+Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) refreshWindows(); });
 Hooks.on(`${MODULE_ID}.openMarch`, () => openMarch());
 Hooks.on(`${MODULE_ID}.openCamp`, () => openCamp());
 Hooks.on(`${MODULE_ID}.openCampLocal`, () => openCamp());

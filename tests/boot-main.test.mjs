@@ -88,4 +88,15 @@ assert.equal(typeof globalThis.ExpedicionChult.buildCatalogItem, "function");
 assert.equal(typeof globalThis.ExpedicionChult.syncItemsPack, "function");
 
 Hooks.callAll("ready");
+
+// 1.72.1: el arreglo de efectos viejos recorre todas las fichas de todas las escenas, así que se hace una sola vez por mundo.
+{
+  const { rollModesOnce } = await import("../scripts/main.mjs"), saved = new Map(), old = game.settings;
+  let built = 0;
+  game.settings = { ...old, get: (_m, k) => saved.get(k), set: async (_m, k, v) => { saved.set(k, v); } };
+  game.actors = []; game.items = []; game.scenes = [{ tokens: [{ actorLink: false, get actor() { built++; return { effects: [], items: [] }; } }] }];
+  await rollModesOnce(); assert.ok(built > 0); assert.equal(saved.get("rollModesDone"), true);
+  built = 0; assert.equal(await rollModesOnce(), 0); assert.equal(built, 0, "la segunda vez no monta ninguna ficha");
+  game.settings = old;
+}
 console.log("BOOT_MAIN_OK");

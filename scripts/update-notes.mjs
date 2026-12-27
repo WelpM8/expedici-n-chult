@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.72.1": [
+    "<strong>Entrar al mundo es más rápido para el DJ:</strong> un arreglo de efectos viejos se repetía en cada entrada y recorría todas las fichas de todas las escenas. Ahora se hace una vez y no vuelve.",
+    "Las ventanas abiertas se redibujan una sola vez cuando llegan varios cambios seguidos, como al amanecer."
+  ],
   "1.72.0": [
     "<strong>El test de la moral es más grande:</strong> 19 preguntas con seis respuestas cada una, 12 virtudes (antes 8), 14 falencias (antes 8), más cosas que animan o no se soportan y una pregunta nueva: qué hace tu personaje cuando ya no da más.",
     "<strong>Quebrarse tiene siete resoluciones</strong> en vez de cuatro: encerrarse, darse cuenta a tiempo, crecerse…",

@@ -484,4 +484,3 @@ export async function openPanelAt(tab) {
 export function refreshPanel() { if (panel?.rendered) panel.render(); }
 
 Hooks.on(`${MODULE_ID}.refreshPanel`, () => refreshPanel());
-Hooks.on(`${MODULE_ID}.journeyChanged`, () => refreshPanel());

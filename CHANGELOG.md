@@ -1,3 +1,7 @@
+## 1.72.1
+- **Entrada del DJ:** `migrateRollModes` corría en cada `ready` y pedía `token.actor` a todas las fichas sueltas de todas las escenas, lo que obliga a Foundry a montar esos actores. `rollModesOnce` lo hace una vez por mundo (`rollModesDone`).
+- **Ventanas:** Panel, campamento y marcha se refrescan juntas con un `debounce` de 40 ms. Un día guarda unos 44 cambios de estado y el amanecer, más de diez seguidos.
+
 ## 1.72.0
 - **Test de la moral** (`QUIZ`): 13 escenas de seis respuestas (cada rasgo sale tres veces y ninguna pareja coincide más de dos), final entre cuatro (`FINALISTS`) y pregunta de desahogo (`RELIEFS`). `LIKES` y `HATES`, diez cada uno. Con respuestas simuladas acierta uno de los dos rasgos más fuertes el 93–94 % (74–75 % si se contesta con dudas), casi igual que antes con ocho rasgos.
 - **Virtudes nuevas:** Ojo avizor (1d4 a la iniciativa del grupo hasta el amanecer), Carcajada, Buena memoria, Hueso duro. **Falencias nuevas:** Insomne, Huraño (no ayuda en la marcha, la orientación ni el refugio), Fanfarrón, Tembloroso, Nostálgico, Supersticioso.

@@ -78,6 +78,7 @@ export function registerSettings() {
   reg("state", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.state`) });
   reg("guides", { type: Array, default: [] });
   reg("tables", { type: Object, default: null });
+  reg("rollModesDone", { type: Boolean, default: false });
   reg("rrBackup", { type: Object, default: null });
   reg("snapshot", { type: Object, default: null });
   reg("lastNotifiedVersion", { type: String, default: "" });
