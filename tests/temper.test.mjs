@@ -143,11 +143,18 @@ const breakNow = async (a, flaw, n = 9) => { await wipe(); await set(a, { virtue
 {
   await wipe(); setState({ phase: "camp", camp: { resolved: false, choices: {}, results: {}, watches: [[], [], []], vigil: null } }); await setReserve({ ...getReserve(), food: 5 });
   await assert.rejects(W.chooseVigil("tales")); await assert.rejects(W.chooseVigil("fallen")); await assert.rejects(W.chooseVigil("music")); assert.match(clean(V.vigilHTML(getState(), { open: true })), /No one carries an instrument/);
-  await W.chooseVigil("dinner"); await W.runVigil(); assert.equal(getReserve().food, 0); assert.match(clean(last()), /second helpings/);
+  await W.chooseVigil("dinner"); dice.queue.push(1); await W.runVigil(); assert.equal(getReserve().food, 0); assert.match(clean(last()), /another one tomorrow/); assert.match(clean(last()), /second helpings/);
   let r = await dawn(getState()); assert.ok(members.every(a => t(a).value === 1)); assert.equal(r.vigil, "dinner"); await updateState({ phase: "camp", camp: { resolved: false, vigil: null } }); await assert.rejects(W.chooseVigil("dinner"));
-  await W.chooseVigil("dice"); dice.queue.push(3, 19, 4, 5, 6); await W.runVigil(); r = await dawn(getState()); assert.equal(t(bru).value, 2, "hasta +2"); assert.equal(t(ana).value, 2);
-  await updateState({ camp: { resolved: false, vigil: null } }); await W.chooseVigil("plan"); await W.runVigil(); await dawn(getState()); await dawn(day({ nav: { success: true } })); assert.equal(t(ana).value, 3);
+  await W.chooseVigil("dice"); dice.queue.push(3, 19, 4, 5, 6, 1); await W.runVigil(); r = await dawn(getState()); assert.equal(t(bru).value, 2, "hasta +2"); assert.equal(t(ana).value, 2);
+  await updateState({ camp: { resolved: false, vigil: null } }); await W.chooseVigil("plan"); dice.queue.push(1); await W.runVigil(); await dawn(getState()); await dawn(day({ nav: { success: true } })); assert.equal(t(ana).value, 3);
   await dawn(day(), ["death"]); assert.equal(t(ana).value, 0); assert.ok(M.partyTemper().fallen); await updateState({ phase: "camp", camp: { resolved: false } }); await W.chooseVigil("fallen"); await W.runVigil(); await dawn(getState()); assert.ok(t(ana).value >= 2); assert.ok(!M.partyTemper().fallen);
+  // 1.74.0: tras una velada, 1d4 noches hasta la siguiente; Contar historias espera igual.
+  assert.equal(M.vigilRest(), 0); const camp = () => updateState({ phase: "camp", camp: { resolved: false, vigil: null, choices: {}, results: {} } });
+  await camp(); await W.chooseVigil("praise"); dice.queue.push(3); await W.runVigil(); assert.match(clean(last()), /next evening by the fire: 3/); await dawn(getState());
+  for (const left of [2, 1]) { assert.equal(M.vigilRest(), left); await camp(); assert.equal(Camp.canDo(ana, "tales"), false); await assert.rejects(Camp.setChoice(ana.id, "tales"), /have to wait|has to wait/); await assert.rejects(W.chooseVigil("dice")); assert.match(clean(V.vigilHTML(getState(), { open: true })), new RegExp(`next one: ${left}`)); await dawn(getState()); }
+  assert.equal(M.vigilRest(), 0); assert.equal(Camp.canDo(ana, "tales"), true); await camp(); await W.chooseVigil("dice"); await W.chooseVigil(null);
+  // Una historia que no sale no gasta la espera; sin la moral de cada uno no hay espera.
+  await updateState({ camp: { vigil: { key: "tales" }, results: { [ana.id]: { key: "tales", success: false } } } }); await W.runVigil(); await dawn(getState()); assert.equal(M.vigilRest(), 0);
 }
 // 9b. Las salidas nuevas (1.72.0): hablarle, desahogarse, la velada que le va bien, las resoluciones y las virtudes nuevas.
 {

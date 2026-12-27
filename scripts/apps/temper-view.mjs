@@ -8,7 +8,7 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { FLAWS, FLAW_KEYS, HATES, HIGH, LIKES, LOW, NOTICE, QUIZ, RELIEFS, TALK_DC, TALK_SKILLS, VIGILS, VIGIL_KEYS, VIRTUES, VIRTUE_KEYS, finalists, reasonsFor } from "../data/temper.mjs";
 import { emit, register } from "../socket.mjs";
 import { getState } from "../state.mjs";
-import { calmFlaw, crack, editTemper, grantVirtue, holdDC, holdFlaw, nudgeTemper, partyTemper, reasonLabel, resetTemper, retakeTemper, saveQuiz, showFlaw, signed, softFlaws, talkFlaw, temperLook, temperOf, temperOn, travellers, untilText, useVirtue, virtueBlocked, virtueTargets, yieldFlaw } from "../temper.mjs";
+import { calmFlaw, crack, editTemper, grantVirtue, holdDC, holdFlaw, nudgeTemper, partyTemper, reasonLabel, resetTemper, retakeTemper, saveQuiz, showFlaw, signed, softFlaws, talkFlaw, temperLook, temperOf, temperOn, travellers, untilText, useVirtue, virtueBlocked, virtueTargets, yieldFlaw, vigilRest } from "../temper.mjs";
 import { coolRoll, coolRolls } from "../cool-head.mjs";
 import { chooseVigil, vigilBlocked } from "../vigil.mjs";
 import { expDialog, xpBtn, xpEmpty, xpFoot, xpIconBtn, xpSection } from "../ui.mjs";
@@ -310,7 +310,7 @@ export function vigilHTML(s = getState(), { open = false } = {}) {
     const no = open ? vigilBlocked(k, s) : "", on = k === now;
     return `<button type="button" class="exp-btn xt-vigil${on ? " is-now" : ""}" data-action="vigil" data-vigil="${on ? "" : k}" aria-pressed="${on}"${!open || (no && !on) ? " disabled" : ""}><i class="${VIGILS[k].icon}" inert></i><span><strong>${esc(T(`Vigil.${k}.Name`))}</strong><small>${esc(no && !on ? no : T(`Vigil.${k}.Hint`))}</small></span></button>`;
   }).join("");
-  return xpSection({ icon: "fa-solid fa-fire", title: T("Vigil.Title"), note: T("Vigil.Note"), body: `<div class="xt-vigils">${btns}</div>` });
+  return xpSection({ icon: "fa-solid fa-fire", title: T("Vigil.Title"), note: open && vigilRest() ? T("Vigil.Resting", { n: vigilRest() }) : T("Vigil.Note"), body: `<div class="xt-vigils">${btns}</div>` });
 }
 export const pickVigil = (key) => chooseVigil(key || null);
 

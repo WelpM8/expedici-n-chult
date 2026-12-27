@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.74.0": [
+    "<strong>La velada ya no es de todas las noches:</strong> al terminar se tira 1d4, que son las noches hasta la siguiente. Eligiendo una cada noche, casi nadie llegaba a quebrarse. Contar historias espera lo mismo, porque cuenta como velada. Recordar a los caídos no espera.",
+    "<strong>Refugio y fuego:</strong> si alguien elegía la actividad Refugio, quien lo ayudaba no sumaba su dado. Ahora sí. Desde la tarjeta ya funcionaba.",
+    "<strong>Picadora de carne y enfermedades:</strong> el manual decía +2 a sus CD, pero no se aplicaba. Ahora cuenta en el contagio, en la salvación de cada mañana y al cuidar enfermos. Se cambia o se quita en las reglas («+ a las CD de enfermedad»). La clínica de Heridas Graves sigue igual: ya sumaba la suya.",
+    "La CD de Contar historias, Construir, Mantenimiento, Refugio y Cuidar enfermos dice aparte lo que añade la Picadora.",
+    "<strong>El test de la moral se lee mejor:</strong> varias respuestas eran confusas, y tres preguntas daban por hecho cosas que quizá no pasaron. Quien ya lo hizo no tiene que repetirlo."
+  ],
   "1.73.0": [
     "<strong>Moral, cuatro rasgos que ya no hay que recordar:</strong>",
     "<strong>Voz de mando:</strong> a cada compañero le sale una casilla con +1d6 en la ventana de cualquier tirada de d20. Se marca una vez y se gasta; si no la usa, se va al día siguiente. Pide AC5e.",

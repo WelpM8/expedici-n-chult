@@ -21,6 +21,8 @@ export const HALF_AT = 12, HALF_DC = 10, DEEP_TO = 4;
 /** «Sangre fría»: el d20 pasa a ser este número. */
 export const COOL_D20 = 15;
 export const TALK_DC = 13, TALK_SKILLS = Object.freeze(["per", "ins", "med"]);
+/** Tras una velada, noches hasta la siguiente: con 1, la de mañana. Recordar a los caídos no espera ni hace esperar. */
+export const VIGIL_REST = "1d4", VIGIL_REST_MAX = 4;
 /** Tras desahogarse, noches sin poder repetirlo. */
 export const UNWIND_DAYS = 3;
 /** Cuánto pesa lo que destaca según el ritmo que elija el DJ. */

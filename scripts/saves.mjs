@@ -80,7 +80,7 @@ function plainSpec(kind, actor, { pace = "normal", rules = getRules(), meatgrind
   const jungle = JUNGLE_DISEASES[kind] ? kind : kind.endsWith("Cure") && JUNGLE_DISEASES[kind.slice(0, -4)] ? kind.slice(0, -4) : null;
   if (jungle) {
     if (jungle === kind && JUNGLE_DISEASES[jungle].toggle && rules.extras?.[JUNGLE_DISEASES[jungle].toggle] === false) return null;
-    const dc = Number(S[jungle]) || 12;
+    const dc = (Number(S[jungle]) || 12) + (meatgrinder ? Number(rules.meatgrinder?.diseases ?? 2) || 0 : 0);
     const cure = jungle !== kind;
     const nursed = cure && !!actor.getFlag?.(MODULE_ID, "nursed");
     // Tratada en la clínica de Heridas Graves (ventaja) y remedio de la selva (+1d4), sólo en la salvación de cada mañana.

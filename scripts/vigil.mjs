@@ -1,15 +1,15 @@
 /**
- * La velada (moral individual): una por noche, junto al fuego. Todos suben 1 de moral, hasta +2, y la misma no sirve dos
- * noches seguidas. Se elige en el campamento (`camp.vigil`), se cumple al resolverlo y cuenta al amanecer (temper.mjs).
+ * La velada (moral individual): junto al fuego. Todos suben 1 de moral, hasta +2. Después pasan 1d4 noches hasta la siguiente,
+ * y la misma no sirve dos noches seguidas. Se elige en el campamento (`camp.vigil`), se cumple al resolverlo y cuenta al amanecer (temper.mjs).
  */
 import { PHASE, loc } from "./constants.mjs";
-import { NOTICE, VIGILS, VIGIL_KEYS } from "./data/temper.mjs";
+import { NOTICE, VIGILS, VIGIL_KEYS, VIGIL_REST } from "./data/temper.mjs";
 import { card, postCard } from "./chat.mjs";
 import { waitDice } from "./dice.mjs";
 import { asGM, register } from "./socket.mjs";
 import { getState, updateState } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
-import { partyTemper, temperOf, temperOn, travellers } from "./temper.mjs";
+import { partyTemper, temperOf, temperOn, travellers, vigilRest } from "./temper.mjs";
 import { getDay } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -21,6 +21,7 @@ const plays = (a) => [...(a.items ?? [])].some(i => i.type === "tool" && (i.syst
 export function vigilBlocked(key, s = getState()) {
   const party = partyTemper(), day = getDay();
   if (!VIGILS[key]) return T("Err.Off");
+  if (key !== "fallen" && vigilRest(day)) return T("Vigil.Resting", { n: vigilRest(day) });
   if (party.lastVigil?.key === key && party.lastVigil.day === day - 1) return T("Vigil.Same");
   const list = travellers();
   if (key === "tales" && !list.some(a => s.camp?.choices?.[a.id] === "tales")) return T("Vigil.NeedTales");
@@ -49,6 +50,8 @@ export async function runVigil() {
     vigil.winners = rolls.filter(r => r.n === best).map(r => r.id);
     extra = T("Vigil.DiceWon", { names: rolls.filter(r => r.n === best).map(r => r.name).join(", "), rolls: rolls.map(r => `${r.name} ${r.n}`).join(", ") });
   }
+  // La próxima, dentro de 1d4 noches: junto al fuego no siempre hay algo que contar.
+  if (vigil.done && key !== "fallen") { const r = await new Roll(VIGIL_REST).evaluate(); vigil.rest = r.total; extra = [extra, r.total > 1 ? T("Vigil.Next", { n: r.total }) : T("Vigil.NextSoon")].filter(Boolean).join(" "); }
   await updateState({ camp: { vigil } });
   await postCard(card({ icon: VIGILS[key].icon, kind: "temper", tone: vigil.done ? "good" : "", title: T(`Vigil.${key}.Name`), body: `<p>${esc(vigil.done ? T(`Vigil.${key}.Told`) : extra)}</p>${vigil.done && extra ? `<p>${esc(extra)}</p>` : ""}` }), { flags: { kind: "temper" } });
   return vigil;

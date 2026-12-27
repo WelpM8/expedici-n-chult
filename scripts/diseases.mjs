@@ -41,7 +41,7 @@ export function diseaseStage(actor, key) {
 }
 
 /** CD para no contagiarse: la misma que usa la salvación (`saveSpec`). */
-export const exposureDC = (key, rules = getRules()) => Number(rules?.saves?.[key]) || 12;
+export const exposureDC = (key, rules = getRules(), meatgrinder = isMeatgrinder()) => (Number(rules?.saves?.[key]) || 12) + (meatgrinder ? Number(rules?.meatgrinder?.diseases ?? 2) || 0 : 0);
 
 /**
  * Cansancio que dio una enfermedad y que se queda mientras dure (lo apunta su propio efecto, así que al curarse se
@@ -255,8 +255,8 @@ export const diseaseThirst = (actor) => (diseasesOf(actor).some(k => stageEffect
 export const sickMembers = (list = members()) => list.filter(a => diseasesOf(a).length);
 
 /** CD de «Cuidar enfermos»: la más alta de las enfermedades del grupo (null si nadie está enfermo). */
-export function nurseDC(rules = getRules(), list = members()) {
-  const dcs = sickMembers(list).flatMap(a => diseasesOf(a).map(k => Number(rules.saves?.[k]) || 0));
+export function nurseDC(rules = getRules(), list = members(), meatgrinder = isMeatgrinder()) {
+  const dcs = sickMembers(list).flatMap(a => diseasesOf(a).map(k => exposureDC(k, rules, meatgrinder)));
   return dcs.length ? Math.max(...dcs) : null;
 }
 

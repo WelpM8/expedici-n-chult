@@ -394,16 +394,19 @@ async function onRecordPart({ part, base, tinder, helpAdd }, from) {
  * Tira refugio y fuego de golpe y deja la tarjeta por resolver. Devuelve lo pendiente, `{ cancelled: true }` si se cerró el cuadro,
  * o `{ needed: false }` si con este tiempo no hace falta.
  */
-export async function rollShelterFire({ actor = null, fireActor = null, actors = null, weather = null, rules = getRules(), meatgrinder = isMeatgrinder(),
+export async function rollShelterFire({ actor = null, fireActor = null, shelterHelperId = null, fireHelperId = null, actors = null, weather = null, rules = getRules(), meatgrinder = isMeatgrinder(),
   extraTinderboxes = 0, reserve = null, onSpendReserve = null, useTinderbox = true } = {}) {
-  const built = buildPendingState({ actor, fireActor, actors, weather, rules, meatgrinder, extraTinderboxes, reserve, useTinderbox });
+  const built = buildPendingState({ actor, fireActor, shelterHelperId, fireHelperId, actors, weather, rules, meatgrinder, extraTinderboxes, reserve, useTinderbox });
   if (!built) return { needed: false };
   const { p, gear, tinderPlan } = built;
   const fireRoller = fireActor ?? actor;
+  // Quien ayuda suma su dado, igual que tirando cada parte desde la tarjeta.
+  const help = async (part) => { const add = await rollSfHelpDie(p[part].helperId ? game.actors.get(p[part].helperId) : null, part); if (add) p[part].adds.push(add); };
   if (p.shelter) {
     const shBase = await rollSurvival(actor, p.shelter.dc, loc("Camp.ShelterFire.FlavorShelter", { dc: p.shelter.dc }));
     if (shBase === null) return { cancelled: true };
     p.shelter.base = shBase;
+    await help("shelter");
   }
   if (p.fire) {
     const curDC = liveFireDC(p);
@@ -412,6 +415,7 @@ export async function rollShelterFire({ actor = null, fireActor = null, actors =
     p.tinder = await spendTinder(tinderPlan, { onSpendReserve, gear });
     p.fire.base = fireBase;
     p.fire.tinderMod = p.tinder.dcMod;
+    await help("fire");
   }
   withTotals(p);
   const msg = await postCard(shelterFireHTML(p), { flags: { kind: "shelter-fire" } });

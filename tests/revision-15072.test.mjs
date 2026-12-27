@@ -145,7 +145,7 @@ assert.equal(ana.system.attributes.exhaustion, 1, "el de esa noche se queda");
 // 7. Aviso de contagio: la misma CD que pide la salvación, también con Picadora.
 settings.set("expedicion-chult.meatgrinder", true);
 const { saveSpec } = await imp("saves.mjs");
-assert.equal(D.exposureDC("malaria", DEFAULT_RULES), saveSpec("malaria", beto).dc);
+assert.equal(D.exposureDC("malaria", DEFAULT_RULES), saveSpec("malaria", beto, { meatgrinder: true }).dc);
 
 // 8. Suministros de alquimista con competencia (la clave de dnd5e es «alchemist»).
 assert.equal(C.hasAlchemyTool({ items: [], system: { tools: { alchemist: { value: 1 } } } }), true);

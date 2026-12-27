@@ -349,9 +349,9 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-hand-fist", "Apretar los dientes")
     + P(`En la tarjeta de una actividad o una salvación fallada, ${btn("Apretar los dientes")} la repite por 2 de moral, que se pagan al momento. Es una vez al día en todo el grupo, no vale tras una pifia y hay que poder pagarlo.`)
     + H2("fa-solid fa-fire", "La velada")
-    + P(`En la ventana del campamento, el grupo elige una cada noche. Todos suben 1, hasta +2, y la misma no sirve dos noches seguidas.`)
+    + P(`En la ventana del campamento, el grupo elige una. Todos suben 1, hasta +2. Al terminar se tira 1d4: son las noches que pasan hasta la siguiente (con un 1, ya puede ser mañana), y la última no se repite dos noches seguidas. ${B("Recordar a los caídos")} no espera ni hace esperar. Si la velada no sale (una historia fallada, una cena sin comida), no cuenta.`)
     + T(["Velada", "Qué pide o qué añade", "Le va bien a"], [
-      [B("Historias junto al fuego"), "Que alguien elija Contar historias y supere su CD 12. Si nadie elige otra, cuenta sola.", "Ausente"],
+      [B("Historias junto al fuego"), "Que alguien elija Contar historias y supere su CD 12. Si nadie elige otra, cuenta sola. Mientras no toque velada, esa actividad no se puede elegir.", "Ausente"],
       [B("Música"), "Un instrumento.", "Nostálgico"],
       [B("Cena compartida"), "1 lb más de comida por persona.", "Acaparador, Tembloroso"],
       [B("Dados"), "Todos tiran 1d20: quien gana sube 1 más.", "—"],
@@ -610,7 +610,7 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `${B("Mini resumen de marcha:")} si se hicieron tiradas durante el viaje, la cabecera muestra al instante la comida, agua, agua sin hervir y alijos ya conseguidos.`,
       `${B("Actividades:")} cada uno elige una. Solo salen las que puede hacer; están todas en la tabla de abajo.`,
-      `${B("La velada:")} el grupo elige una cada noche (historias, música, cena, dados, plan de mañana, lo bueno del día, hablar claro o recordar a los caídos) y sube la moral. Se cuenta en ${B("Moral de cada uno")}, igual que ${btn("Apretar los dientes")}, para repetir una tirada fallada.`,
+      `${B("La velada:")} cada 1d4 noches el grupo elige una (historias, música, cena, dados, plan de mañana, lo bueno del día, hablar claro o recordar a los caídos) y sube la moral. Se cuenta en ${B("Moral de cada uno")}, igual que ${btn("Apretar los dientes")}, para repetir una tirada fallada.`,
       `${B("Cansancio y etiquetas:")} cada fila muestra la CD, el motivo de desventaja y chips con bonos activos (como ${B("Poción reconstituyente")}, que quita el cansancio diurno).`,
       `${B("Turnos de guardia:")} 3 turnos nocturnos. Si hay encuentro nocturno, un 1d3 secreto decide qué turno estaba vigilando.`,
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
@@ -635,7 +635,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Atender heridos"), "La de Heridas Graves", "Abre la clínica."],
       [B("Mantenimiento de equipo"), "Supervivencia", "Limpia el equipo sucio de todo el grupo y quita desgaste a un arma, una armadura o una poción. Mejor con herramientas de hojalatero."],
       [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
-      [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo. Con la moral de cada uno, cuenta como velada."],
+      [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo. Con la moral de cada uno cuenta como velada: la siguiente, en 1d4 noches."],
       [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],
       [B("Desahogarse"), "Sin tirada", "La noche para uno mismo: +1 de moral, hasta +2, y se le pasa la falencia. Cada cuatro noches. Con la moral de cada uno."],
       [B("Descansar"), "Sin tirada", "Esta noche no hace nada más."]

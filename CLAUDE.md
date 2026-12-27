@@ -50,6 +50,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **El test es una conversación:** respuestas habladas, con hechos concretos y largos distintos. Nada de frases redondas ni respuestas que expliquen el rasgo (lo pidió el usuario). Cada rasgo sale tres veces, entre seis, y ninguna pareja coincide más de dos; si añades uno, rehaz el reparto (`temper.test.mjs` lo vigila).
 - **Una virtud, falencia, velada o gusto nuevos** van también en el manual (`temper` y `tempertest`): `manual-facts.test.mjs` lo exige.
 - Lo que anima o no se soporta tiene que ser algo que `temperFacts` detecte.
+- **Velada:** después pasan 1d4 noches (`vigilRest`), a petición del usuario; sin eso nadie se quiebra. *Contar historias* espera igual.
 - **Lo que una virtud deja puesto hasta el amanecer** va en `BOONS` (`temper.mjs`); *Sangre fría*, en `cool-head.mjs`. Lo que un rasgo ponga solo se dice en la columna «Lo pone el módulo» del manual.
 
 ## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)
@@ -65,7 +66,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - Al añadir o renombrar una clave en `RESERVE_KEYS`, actualizar también `ICONS`, `inventory.mjs` (`t` / `KIND_ICONS` / `changeReserve`), `hud.mjs` y las traducciones `EXP.Reserve.*` en `lang/es.json` y `lang/en.json`.
 
 ## 3. Clima, refugio, fuego y Picadora de carne (`scripts/weather.mjs`, `scripts/apps/camp-app.mjs`)
-- **Picadora de carne (`meatgrinder`):** añade **+2 CD** a refugio, fuego, escalofríos (`shivering`) y hervir agua (`boil`).
+- **Picadora de carne (`meatgrinder`):** añade **+2 CD** a refugio, fuego, escalofríos (`shivering`) y hervir agua (`boil`), y a las enfermedades (`rules.meatgrinder.diseases`: contagio, salvación de la mañana y Cuidar enfermos). A la clínica de Heridas Graves se le pasa la CD sin él: ya suma el suyo. Una actividad con CD fija usa `hardDC`. Lo vigila `tests/meatgrinder.test.mjs`.
 - **Yesqueros en fuego:** sin yesquero `+3 CD`; 1 yesquero base CD normal; hasta 2 yesqueros extra `-2 CD` cada uno (máximo `-4 CD`).
 - **Éxito en refugio:** `-3 CD` para encender el fuego.
 - **Fallo en refugio:** margen `1–4` dispara salvación de CON (`shivering`, fallo = `+1` agotamiento); margen `5+` aplica `+2` agotamiento directo al grupo.

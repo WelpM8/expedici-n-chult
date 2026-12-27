@@ -8,7 +8,7 @@
  * apretar los dientes. Nunca toca ataques, daño ni CA.
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
-import { DAY_CAP, DAY_DOWN, DAY_UP, DEATH, DEEP_TO, EASE_DAYS, FLAWS, FLAW_KEYS, HALF_AT, HALF_DC, HATES, HIGH, HOLD_DC, LIKES, LOW, NOTICE, PACES, PUSH_COST, QUIZ, RELIEFS, REST_DAYS, ROUTINE, STEADY_AT, STEADY_MIN, TALK_DC, TALK_SKILLS, UNWIND_DAYS, VIRTUES, VIRTUE_KEYS } from "./data/temper.mjs";
+import { DAY_CAP, DAY_DOWN, DAY_UP, DEATH, DEEP_TO, EASE_DAYS, FLAWS, FLAW_KEYS, HALF_AT, HALF_DC, HATES, HIGH, HOLD_DC, LIKES, LOW, NOTICE, PACES, PUSH_COST, QUIZ, RELIEFS, REST_DAYS, ROUTINE, STEADY_AT, STEADY_MIN, TALK_DC, TALK_SKILLS, UNWIND_DAYS, VIRTUES, VIRTUE_KEYS, VIGIL_REST_MAX } from "./data/temper.mjs";
 import { card, postCard } from "./chat.mjs";
 import { awardInspiration, inspirationCount, managedMessage } from "./compat.mjs";
 import { secretRoll } from "./dice.mjs";
@@ -43,7 +43,7 @@ export function temperOf(actorOrId, journey = readJourney()) {
   const c = { ...BLANK, today: freshDay(), ...(journey.temper?.chars?.[id] ?? {}) };
   return { ...c, id, answers: c.answers ?? {}, today: { ...freshDay(), ...(c.today ?? {}) }, known: !!(c.virtue && c.flaw) };
 }
-export const partyTemper = (journey = readJourney()) => ({ breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null, ...(journey.temper?.party ?? {}) });
+export const partyTemper = (journey = readJourney()) => ({ breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null, vigilNext: 0, ...(journey.temper?.party ?? {}) });
 const patchChars = (chars, party = null) => updateJourney({ temper: { chars, ...(party ? { party } : {}) } });
 const patchChar = (id, patch, party = null) => patchChars({ [id]: patch }, party);
 
@@ -83,6 +83,11 @@ export const sureActivity = (actor, s = getState()) => !!(temperOn() && s.camp?.
 /** «Incansable»: hoy no gana cansancio. */
 export const tirelessToday = (actor) => temperOn() && Number(temperOf(actor).tireless) === today();
 /** Desahogarse: una noche sí y tres no. */
+/** Noches que faltan para otra velada (0: esta noche se puede). Sin moral de cada uno no hay espera. */
+export function vigilRest(day = today()) {
+  const next = Number(partyTemper().vigilNext) || 0;
+  return temperOn() && within(day, next, VIGIL_REST_MAX) ? next - day : 0;
+}
 export const canUnwind = (actor) => temperOn() && !!traveller(actor?.id) && !within(today(), temperOf(actor).unwindUntil, UNWIND_DAYS);
 const unwound = (s, id) => s.camp?.choices?.[id] === "unwind" && [undefined, null, "unwind"].includes(s.camp?.results?.[id]?.key);
 /** Con «Testarudo», la actividad de la que no se mueve esta noche (la última que hizo), o null. */
@@ -213,7 +218,7 @@ async function settleImpl(s, { reasons = [], rested = true } = {}) {
     if (!breaker && canBreakOn(next, party, cands)) { patch[x.id].edge = true; after[x.id].edge = true; x.edge = true; }
     else { patch[x.id].value = after[x.id].value = x.value = LOW + 1; }
   }
-  await patchChars(patch, { fallen: deaths || (party.fallen && vigil?.key !== "fallen"), plan: vigil?.key === "plan" ? next : null, ...(vigil ? { lastVigil: { key: vigil.key, day } } : {}) });
+  await patchChars(patch, { fallen: deaths || (party.fallen && vigil?.key !== "fallen"), plan: vigil?.key === "plan" ? next : null, ...(vigil ? { lastVigil: { key: vigil.key, day }, ...(vigil.rest ? { vigilNext: day + vigil.rest } : {}) } : {}) });
   for (const x of people) if (x.over) await clearFlawEffect(game.actors.get(x.id));
   const out = { people, breaker, eased, vigil: vigil?.key ?? null };
   if (people.some(x => x.value !== x.before)) await log("morale", moveLine(people));
@@ -539,7 +544,7 @@ function vigilResult(s) {
   const now = travellers().map(a => temperOf(a)), up = now.filter(c => !c.broken).map(c => c.value), low = Math.min(...up), even = low === Math.max(...up);
   // «Lo bueno del día» levanta a quien peor va; «Hablar claro», a los que están al límite.
   const more = (c) => v.winners?.includes(c.id) || (v.key === "praise" && !even && c.value === low) || (v.key === "truths" && c.value <= -NOTICE);
-  return { key: v.key, gain: Object.fromEntries(now.map(c => [c.id, more(c) ? 2 : 1])) };
+  return { key: v.key, rest: Number(v.rest) || 0, gain: Object.fromEntries(now.map(c => [c.id, more(c) ? 2 : 1])) };
 }
 
 /* -------------------------------------------- */
@@ -595,7 +600,7 @@ const GM_OPS = {
   async reset({ actorId = null }) {
     const ids = actorId ? [actorId] : Object.keys(readJourney().temper?.chars ?? {});
     for (const id of ids) await clearFlawEffect(game.actors.get(id));
-    return patchChars(Object.fromEntries(ids.map(id => [id, { ...BLANK, answers: null, tireless: null, today: freshDay() }])), actorId ? null : { breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null });
+    return patchChars(Object.fromEntries(ids.map(id => [id, { ...BLANK, answers: null, tireless: null, today: freshDay() }])), actorId ? null : { breakDay: -9, pushDay: -9, plan: null, fallen: false, lastVigil: null, vigilNext: 0 });
   }
 };
 

@@ -1,3 +1,11 @@
+## 1.74.0
+- **Velada con espera (balanceo intencional):** `runVigil` tira `VIGIL_REST` (1d4) y `settleTemper` guarda `party.vigilNext`; `vigilRest()` dice cuánto falta. Bloquea las veladas (menos `fallen`) y la actividad `tales` (`requires: "tales"`). Simulado en 4 campañas de 140 días con velada siempre que se puede: sin espera, 0 quiebres (2,8 con Picadora); con espera, 12 (18 con Picadora, moral media −0,75).
+- **Corregido, ayudantes de refugio y fuego:** `rollShelterFire` no aceptaba `shelterHelperId` ni `fireHelperId`, que la actividad *Refugio* sí le mandaba; el ayudante perdía su noche y no sumaba nada.
+- **Corregido, enfermedades con Picadora de carne:** el manual y la tabla de CD decían +2, y `saveSpec` no lo aplicaba. `rules.meatgrinder.diseases` (2), en `saveSpec`, `exposureDC` y `nurseDC`. `afflictionsFor` pasa a Heridas Graves la CD sin él, porque la clínica suma el suyo.
+- `hardDC` (`camp.mjs`): las CD fijas llevan la Picadora como parte aparte.
+- **Test de la moral:** `beast`, `quiet` y `regret` ya no suponen algo que pasó en la mesa; respuestas confusas reescritas, en los dos idiomas.
+- Prueba nueva `meatgrinder`.
+
 ## 1.73.0
 - **Voz de mando** (`inspirer`): `BOONS` y `putBoon` ponen a cada compañero un efecto con `flags.automated-conditions-5e.d20.bonus` (`bonus=1d6; optin; usesCount=1`). `clearBoons` lo quita al día siguiente; la marca es `temperBoonKey`.
 - **Sangre fría** (`steady`): `scripts/cool-head.mjs`. `coolRolls` reúne las tiradas que se pueden cambiar (actividades, marcha, salvaciones sin resolver y d20 del chat de los últimos 10 minutos con menos de 15) y `coolRoll` cambia el dado con `addToActivity`/`addToSave` (`nat`), o calcula el total nuevo para la tarjeta.

@@ -19,7 +19,7 @@ import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
-import { activityDie, canUnwind, hasFlaw, noteRoll, payPush, pushBlocked, stuckChoice, sureActivity, temperOn, travellers } from "./temper.mjs";
+import { activityDie, canUnwind, hasFlaw, noteRoll, payPush, pushBlocked, stuckChoice, sureActivity, temperOn, travellers, vigilRest } from "./temper.mjs";
 import { placeBonus } from "./place-bonus.mjs";
 import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
@@ -62,7 +62,7 @@ export const ACTIVITIES = Object.freeze({
   maintain: { icon: "fa-solid fa-screwdriver-wrench", skill: "sur", dc: "maintain", wear: true },
   // Leer un libro de Volo (Heridas Graves): avanza 1 día de estudio sin tirada; al completarse otorga su beneficio y se consume.
   // Contar historias: Interpretación; si sale, anima al grupo (morale.mjs).
-  tales: { icon: "fa-solid fa-guitar", skill: "prf", dc: "tales", extra: "morale" },
+  tales: { icon: "fa-solid fa-guitar", skill: "prf", dc: "tales", extra: "morale", requires: "tales" },
   // Construir: solo en un campamento con nombre que tenga una obra empezada (named-camps.mjs).
   build: { icon: "fa-solid fa-hammer", skill: "athsur", dc: "build", extra: "namedCamps", home: true },
   read: { icon: "fa-solid fa-book-skull", skill: null, dc: null, hg: true, requires: "voloBook" },
@@ -141,34 +141,31 @@ export async function setWearTarget(actorId, targetId) {
   return asGM("campPick", { actorId, slot: "wearTarget", value: targetId || null });
 }
 
+/** Una CD fija con lo que le suma la Picadora de carne, dicho aparte. */
+function hardDC(kind, base, ctx, extra = 2) {
+  const parts = [{ label: loc(`DC.Base.${kind}`), value: base }];
+  if (ctx?.meatgrinder && extra) parts.push({ label: loc("DC.Mod.meatgrinder"), value: extra });
+  return { dc: Math.max(5, parts.reduce((n, p) => n + p.value, 0)), advantage: false, disadvantage: false, parts };
+}
+
 export function activityDC(key, ctx) {
   const a = ACTIVITIES[key];
   if (a?.dc === "nurse") {
     // Con Heridas Graves no hay tirada de grupo: se trata a cada enfermo en la clínica.
     if (hgCare()) return null;
-    const dc = nurseDC(ctx?.rules ?? getRules());
-    return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.nurse"), value: dc }] } : null;
+    const rules = ctx?.rules ?? getRules(), base = nurseDC(rules, undefined, false);
+    return base ? hardDC("nurse", base, ctx, Number(rules.meatgrinder?.diseases ?? 2) || 0) : null;
   }
-  if (a?.dc === "tales" || a?.dc === "build") {
-    const dc = (a.dc === "tales" ? TALES_DC : BUILD_DC) + (ctx?.meatgrinder ? 2 : 0);
-    return { dc, advantage: false, disadvantage: false, parts: [{ label: loc(`DC.Base.${a.dc}`), value: dc }] };
-  }
+  if (a?.dc === "tales" || a?.dc === "build") return hardDC(a.dc, a.dc === "tales" ? TALES_DC : BUILD_DC, ctx);
   if (a?.dc === "preserve") return preserveDC({ weather: ctx?.weather ?? {}, rules: ctx?.rules ?? getRules(), meatgrinder: !!ctx?.meatgrinder });
   if (a?.dc === "maintain") {
-    const mg = ctx?.meatgrinder ? 2 : 0;
     const target = wearTargetOf(ctx?.actor ?? null);
     const lvl = target ? (gearWearInfo(target)?.level ?? 1) : 1;
-    const base = lvl >= 5 ? 17 : lvl >= 3 ? 14 : 12;
-    const dc = base + mg;
-    return { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.maintain"), value: dc }] };
+    return hardDC("maintain", lvl >= 5 ? 17 : lvl >= 3 ? 14 : 12, ctx);
   }
   if (a?.dc === "shelter") {
-    const mg = !!ctx?.meatgrinder;
-    const w = ctx?.weather ?? {};
-    const rules = ctx?.rules ?? getRules();
-    const base = shelterDC(w, { meatgrinder: mg }) ?? weatherEffects(w, rules, { meatgrinder: mg }).fireDC;
-    const dc = base ? Math.max(5, base + placeBonus("shelter")) : null;
-    return dc ? { dc, advantage: false, disadvantage: false, parts: [{ label: loc("DC.Base.shelter"), value: dc }] } : null;
+    const w = ctx?.weather ?? {}, base = shelterDC(w) ?? weatherEffects(w, ctx?.rules ?? getRules()).fireDC;
+    return base ? hardDC("shelter", base + placeBonus("shelter"), ctx) : null;
   }
   const out = a?.dc ? computeDC(a.dc, ctx) : null;
   const garden = out && ["forage", "forageFeed"].includes(key) && !ctx?.march ? campNumber("forage") : 0;
@@ -227,7 +224,7 @@ async function runReadActivity(actor, s = getState()) {
   };
 }
 
-const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor), voloBook: (actor) => voloBooksOf(actor).length > 0, unwind: canUnwind };
+const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor), voloBook: (actor) => voloBooksOf(actor).length > 0, unwind: canUnwind, tales: () => !vigilRest() };
 export const canDo = (actor, key) => !ACTIVITIES[key]?.requires || !!REQUIRES[ACTIVITIES[key].requires]?.(actor);
 
 /** Las actividades de hoy que puede elegir este personaje (las de conjuro o dote, sólo si las tiene). */
@@ -887,7 +884,7 @@ export function initCamp() {
     // «Testarudo»: hasta que se le pase, lo mismo de ayer (si hoy se puede).
     const stuck = stuckChoice(actor);
     if (stuck && key && key !== stuck && key !== "unwind" && availableActivities(campContext()).includes(stuck) && canDo(actor, stuck)) throw new Error(loc("Temper.Err.Stuck", { name: actor.name, what: activityLabel(actor, stuck) }));
-    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : ACTIVITIES[key].requires === "unwind" ? "Temper.Err.Unwound" : "Errors.noBerrySpell"));
+    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : ACTIVITIES[key].requires === "unwind" ? "Temper.Err.Unwound" : ACTIVITIES[key].requires === "tales" ? "Temper.Err.Tales" : "Errors.noBerrySpell"));
     await updateState({ camp: { choices: { [actorId]: key || null } } });
     return true;
   });

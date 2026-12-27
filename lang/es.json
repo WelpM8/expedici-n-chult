@@ -2006,6 +2006,7 @@
       "Mg": {
         "dc": "+ a las CD del viaje",
         "saves": "+ a las salvaciones de agua, comida y calor",
+        "diseases": "+ a las CD de enfermedad",
         "target": "Encuentro con (d20 ≥)",
         "omu": "En Omu con",
         "exploreCache": "Explorar: alijo con (d20 ≥)"
@@ -2416,7 +2417,7 @@
         "shelter": "Bajo lluvia intensa, tormenta o monzón conviene resolverlo primero. Refugio: éxito da −3 CD al fuego y protege de turbonadas; fallo por 1–4 pide salvación de CON o +1 cansancio; fallo por 5+ da +2 cansancio. Fuego: si se apaga, no pueden hervir agua (CON CD indicada).",
         "maintain": "Limpia el equipo empapado, con arenilla o con moho de todo el grupo y reduce el desgaste climático (1/5–5/5) de un arma, armadura o poción. Con herramientas de hojalatero reparas 2 niveles en 1–2/5 y puedes reparar objetos rotos (5/5). En 3–4/5 sin herramientas, fallar empeora +1 nivel.",
         "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
-        "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
+        "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo. Con la moral de cada uno cuenta como velada, y hay que esperar 1d4 noches para la siguiente.",
         "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más.",
         "preserve": "Corta, sala y ahúma lo que sobre de la cena: hasta 10 lb pasan a la reserva (20 lb por 5 o más) y ya no se estropean. El humo basta para 5 lb; para el resto, 1 bolsa de sal de curar por cada 10. Ventaja con útiles de cocinero. El olor atrae como una cacería.",
         "unwind": "La noche para uno mismo. Su moral sube 1, hasta +2. Si lleva una falencia, se le pasa al amanecer; si está a punto de quebrarse, tira dos dados. Cada cuatro noches."
@@ -5278,7 +5279,8 @@
         "NotDown": "Solo cuando estás a 0 PG.",
         "Talked": "Ya le hablaron a {name} y no sirvió. Queda su apoyo, si lo tiene en el grupo.",
         "NoHelper": "Tiene que hablarle otro personaje del grupo.",
-        "Unwound": "Ya se desahogó hace poco: le toca esperar tres noches."
+        "Unwound": "Ya se desahogó hace poco: le toca esperar tres noches.",
+        "Tales": "Ya hubo velada hace poco. Contar historias otra vez tiene que esperar."
       },
       "Crack": {
         "Chosen": "{name} deja de contenerse. Saca {n}.",
@@ -5382,7 +5384,7 @@
       },
       "Vigil": {
         "Title": "La velada",
-        "Note": "Una cada noche, junto al fuego. Todos suben 1 de moral, hasta +2. La misma no sirve dos noches seguidas.",
+        "Note": "Junto al fuego. Todos suben 1 de moral, hasta +2. Después pasan 1d4 noches hasta la siguiente, y nunca se repite la última dos noches seguidas.",
         "Same": "Fue la de anoche.",
         "NeedTales": "Alguien tiene que elegir «Contar historias».",
         "NeedMusic": "Nadie lleva un instrumento.",
@@ -5431,7 +5433,10 @@
           "Name": "Hablar claro",
           "Hint": "Quita la falencia a quien la lleve. Con −3 o menos, 1 más.",
           "Told": "Alguien dice lo que nadie estaba diciendo. Tardan en contestarle."
-        }
+        },
+        "Resting": "Hoy no toca velada. Noches que faltan para la próxima: {n}.",
+        "Next": "La próxima velada, dentro de {n} noches.",
+        "NextSoon": "Mañana puede haber otra."
       },
       "Virtue": {
         "Label": "Virtud",
@@ -5711,27 +5716,27 @@
           }
         },
         "beast": {
-          "Q": "La última vez que nos salió un bicho del río, ¿qué fue lo primero que hiciste?",
+          "Q": "Si nos sale un bicho del río, ¿qué es lo primero que haces?",
           "A": {
-            "protector": "Sacar del agua al que estaba más cerca.",
+            "protector": "Sacar del agua al que esté más cerca.",
             "inspirer": "Llamarlos por su nombre y decirle a cada uno qué hacer. Si no, se quedan mirando.",
-            "tracker": "Ver si venían más.",
-            "daring": "Darle. ¿Qué iba a hacer?",
-            "survivor": "Soltarme. Me tenía de la pierna, ¿no te acuerdas?",
-            "watchful": "Avisar. Había visto las burbujas."
+            "tracker": "Ver si vienen más.",
+            "daring": "Darle. ¿Qué voy a hacer?",
+            "survivor": "Soltarme. Siempre me agarran a mí, no sé por qué.",
+            "watchful": "Avisar. Yo suelo ver las burbujas."
           },
           "Beat": "Se oye algo en el agua. No era nada."
         },
         "quiet": {
-          "Q": "Llevas un par de días sin hablar mucho. ¿Pasa algo?",
+          "Q": "Esta noche casi no has hablado. ¿Pasa algo?",
           "Beat": "Pasa un rato sin decir nada.",
           "A": {
-            "paranoid": "Anoche hablaban bajito y se callaron cuando llegué. Dímelo tú.",
+            "paranoid": "Hace un rato hablaban bajito y se callaron cuando llegué. Dímelo tú.",
             "hoarder": "Conté las raciones y faltan tres. Desde hoy las mías las guardo yo.",
-            "absent": "¿Un par de días? Pensé que habíamos salido ayer.",
+            "absent": "¿No? Juraría que estábamos hablando.",
             "irritable": "Pasa que llevas toda la noche preguntando.",
             "homesick": "Hoy cumple años mi hermana. Creo. Ya perdí la cuenta de los días.",
-            "sleepless": "Llevo tres noches sin dormir. Si me siento, me caigo."
+            "sleepless": "Llevo tres noches sin dormir. Ahora mismo te veo doble."
           }
         },
         "bridge": {
@@ -5740,7 +5745,7 @@
             "daring": "Salto. Si lo pienso, ya no salto.",
             "resourceful": "Con lo que quede del puente sale una balsa. Fea, pero sale.",
             "scholar": "Río arriba había otro paso. Sale en el mapa viejo, el que nadie quiso comprar.",
-            "survivor": "Yo estaba encima, ¿no? Entonces salgo del río y te lo pregunto a ti.",
+            "survivor": "Seguro que yo iba encima. Salgo del río y después vemos.",
             "tracker": "Busco un vado. Los animales cruzan por algún lado.",
             "caring": "¿Alguien se cayó? Eso primero."
           }
@@ -5748,7 +5753,7 @@
         "others": {
           "Q": "Dicen que mañana nos podemos cruzar con otra expedición. ¿Qué opinas?",
           "A": {
-            "paranoid": "Que duerman lejos. Y que alguien no les quite el ojo.",
+            "paranoid": "Que duerman lejos. Y que alguien los vigile.",
             "reckless": "Que voy a buscarlos ahora mismo y salimos de dudas.",
             "defeatist": "Si vienen de vuelta, por algo será.",
             "irritable": "Más gente. Lo que faltaba.",
@@ -5763,8 +5768,8 @@
             "tireless": "Te cargo yo. Tampoco pesas tanto.",
             "resourceful": "Con la lona y un par de palos te armo algo para arrastrarte.",
             "caring": "Me quedo contigo. Los demás que sigan, si quieren.",
-            "watchful": "Ya me lo olía. Llevas dos días sin terminarte el plato.",
-            "survivor": "Caminas. Yo crucé un páramo peor que tú."
+            "watchful": "No me extrañaría. Llevas dos días dejando medio plato.",
+            "survivor": "Caminas. Yo crucé un páramo estando peor."
           }
         },
         "wrong": {
@@ -5775,20 +5780,20 @@
             "defeatist": "Por cualquier cosa. Mira cómo venimos.",
             "stubborn": "Porque alguien va a querer cambiar el plan a mitad de camino.",
             "jumpy": "Por algo que ya nos viene siguiendo. ¿De verdad no lo has oído?",
-            "superstitious": "Por la calavera esa. Les dije que no la tocaran.",
+            "superstitious": "Porque alguien va a silbar de noche. Siempre hay uno.",
             "shaky": "Por mí. Por un nudo mal hecho, o algo así."
           }
         },
         "regret": {
-          "Q": "Si pudieras volver al día en que salimos, ¿qué cambiarías?",
+          "Q": "Si pudieras volver al día en que aceptaste venir, ¿qué harías distinto?",
           "Beat": "Empieza a cantar un pájaro. Todavía falta para el sol.",
           "A": {
             "stubborn": "Nada. Lo haría todo igual.",
-            "sleepless": "Habría dormido esa noche. Fue la última que pude.",
-            "homesick": "Me habría despedido. Salí sin despertar a nadie.",
-            "shaky": "Firmaría otra vez. Me salió letra de niño.",
-            "boastful": "Habría cobrado más. No saben lo que cuesta alguien como yo.",
-            "aloof": "Habría venido por mi cuenta."
+            "sleepless": "Dormir esa noche. Fue la última que pude.",
+            "homesick": "Despedirme. Salí sin despertar a nadie.",
+            "shaky": "Firmar de nuevo. Me temblaba tanto la mano que no se lee mi nombre.",
+            "boastful": "Cobrar más. No saben lo que cuesta alguien como yo.",
+            "aloof": "Venir por mi cuenta."
           }
         },
         "call": {
@@ -5832,7 +5837,7 @@
           "Beat": "Ya se empieza a ver el cielo."
         },
         "hates": {
-          "Q": "¿Y lo que peor llevas?"
+          "Q": "¿Y qué es lo que menos soportas?"
         },
         "relief": {
           "Q": "¿Y qué haces tú cuando ya no das más?"

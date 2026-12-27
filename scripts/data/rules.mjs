@@ -57,7 +57,7 @@ export const DEFAULT_RULES = Object.freeze({
     tombPallor: 14, mazeDream: 13, serpentMolt: 14, orchidFever: 13, tyrantBlood: 14,
     preserve: 12, locustPlague: 13, dryWell: 14, secureCamp: 13
   },
-  meatgrinder: { dc: 2, saves: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },
+  meatgrinder: { dc: 2, saves: 2, diseases: 2, target: 15, omu: 17, exploreCache: 17, huntBonus: "1d6", cacheBestOf: 2, cacheExtra: true },
   /** Reglas añadidas que el preajuste oficial apaga. */
   extras: {
     temperature: true, fog: true, hunting: true, fishing: true, findWater: true, explore: true,

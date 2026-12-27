@@ -137,7 +137,7 @@ export class RulesApp extends ApplicationV2 {
       + `</div>` }));
     // Picadora
     out.push(xpSection({ icon: "fa-solid fa-skull", title: loc("Rules.Meatgrinder"), cls: mg ? "" : "is-dim", body: grid(
-      ["dc", "saves", "target", "omu", "exploreCache"].map(k => field(loc(`Rules.Mg.${k}`), num(`meatgrinder.${k}`, r.meatgrinder[k], { min: 0, max: 21 }))).join("")) }));
+      ["dc", "saves", "diseases", "target", "omu", "exploreCache"].map(k => field(loc(`Rules.Mg.${k}`), num(`meatgrinder.${k}`, r.meatgrinder[k], { min: 0, max: 21 }))).join("")) }));
 
     const plaque = xpPlaque({ title: loc("Rules.Title"),
       sub: [esc(loc(`Settings.preset.${getSetting("preset") === "official" ? "official" : "journal"}`))],

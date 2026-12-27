@@ -103,7 +103,7 @@ for (let d = 0; d < DAYS; d++) {
   if (home) { seen.home++; if (!home.project) await C.setProject(home.id, UPGRADE_KEYS.find(k => !home.upgrades[k]) ?? null); }
   const acts = Camp.availableActivities(Camp.campContext());
   const rest = (a) => d % 2 === 0 && Temper.temperOf(a).value <= -3 && Temper.canUnwind(a);
-  for (const [i, a] of members.entries()) await Camp.setChoice(a.id, rest(a) ? (mood.unwound++, "unwind") : i === 0 ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : i === 3 && acts.includes("preserve") ? "preserve" : "forage");
+  for (const [i, a] of members.entries()) await Camp.setChoice(a.id, rest(a) ? (mood.unwound++, "unwind") : i === 0 && Camp.canDo(a, "tales") ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : i === 3 && acts.includes("preserve") ? "preserve" : "forage");
   await useIfReady();
   await useVirtues();
   for (const k of ["tales", "dinner", "dice", "plan"].slice(d % 4)) if (d % 5 < 3 && !Vigil.vigilBlocked(k)) { await Vigil.chooseVigil(k); break; }

@@ -21,7 +21,8 @@ const effectOf = (actor, key) => actor?.effects?.find?.(e => e.flags?.[MODULE_ID
 
 /** Enfermedades de un actor, como las muestra la clínica de HG (las que incuban solo para el DJ). */
 export function afflictionsFor(actor) {
-  const ctx = saveContext();
+  // La CD sin la Picadora: la clínica ya suma la suya al tratar.
+  const ctx = { ...saveContext(), meatgrinder: false };
   const activeKeys = diseasesOf(actor);
   const out = activeKeys.map(key => {
     const staged = !!DISEASES[key].staged;

@@ -2006,6 +2006,7 @@
       "Mg": {
         "dc": "+ to travel DCs",
         "saves": "+ to water, food and heat saves",
+        "diseases": "+ to disease DCs",
         "target": "Encounter on (d20 ≥)",
         "omu": "In Omu on",
         "exploreCache": "Explore: cache on (d20 ≥)"
@@ -2416,7 +2417,7 @@
         "shelter": "Under heavy rain, storm, or monsoon, resolve this first. Shelter: success gives −3 DC to fire and squall protection; fail by 1–4 triggers a CON save or +1 exhaustion; fail by 5+ gives +2 exhaustion. Fire: if out, you cannot boil water (listed CON DC).",
         "maintain": "Cleans the whole party's soaked, gritty or moldy gear and reduces weather wear (1/5–5/5) on a weapon, armor, or potion. With Tinker's Tools you repair 2 levels at 1–2/5 and can salvage broken items (5/5). At 3–4/5 without tools, failing worsens wear by +1 level.",
         "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book.",
-        "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale.",
+        "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale. With each character's own morale it counts as the vigil, and the next one is 1d4 nights away.",
         "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more.",
         "preserve": "Slice, salt and smoke whatever supper leaves over: up to 10 lb go to the reserve (20 lb by 5 or more) and no longer spoil. Smoke alone covers 5 lb; beyond that, 1 bag of curing salt per 10. Advantage with cook's utensils. The smell draws attention like a hunt.",
         "unwind": "The night for themselves. Their morale goes up 1, to +2 at most. If they're under a flaw, it ends at dawn; if they're about to break, they roll two dice. Every four nights."
@@ -5278,7 +5279,8 @@
         "NotDown": "Only while you're at 0 HP.",
         "Talked": "Someone already talked to {name} and it didn't help. There's still the one they lean on, if that person is here.",
         "NoHelper": "Another character from the party has to talk to them.",
-        "Unwound": "They unwound not long ago: they have to wait three nights."
+        "Unwound": "They unwound not long ago: they have to wait three nights.",
+        "Tales": "There was an evening by the fire not long ago. Telling stories again has to wait."
       },
       "Crack": {
         "Chosen": "{name} stops holding back. Rolls {n}.",
@@ -5382,7 +5384,7 @@
       },
       "Vigil": {
         "Title": "The evening",
-        "Note": "One each night, by the fire. Everyone gains 1 morale, up to +2. The same one doesn't work two nights in a row.",
+        "Note": "By the fire. Everyone goes up 1 morale, to a maximum of +2. The next one is 1d4 nights away, and the last one never repeats two nights in a row.",
         "Same": "That was last night's.",
         "NeedTales": "Someone has to choose “Tell tales”.",
         "NeedMusic": "No one carries an instrument.",
@@ -5431,7 +5433,10 @@
           "Name": "Speaking plainly",
           "Hint": "Clears the flaw of whoever is under one. At −3 or lower, 1 more.",
           "Told": "Someone says what nobody was saying. It takes a while for anyone to answer."
-        }
+        },
+        "Resting": "No evening by the fire tonight. Nights until the next one: {n}.",
+        "Next": "Nights until the next evening by the fire: {n}.",
+        "NextSoon": "There can be another one tomorrow."
       },
       "Virtue": {
         "Label": "Virtue",
@@ -5711,27 +5716,27 @@
           }
         },
         "beast": {
-          "Q": "Last time something came at us out of the river, what was the first thing you did?",
+          "Q": "If something comes at us out of the river, what's the first thing you do?",
           "A": {
-            "protector": "Pulled whoever was closest out of the water.",
-            "inspirer": "Called them by name and told each one what to do. Otherwise they just stand there.",
-            "tracker": "Checked if there were more coming.",
-            "daring": "Hit it. What else was I going to do?",
-            "survivor": "Get loose. It had me by the leg, don't you remember?",
-            "watchful": "Shout. I'd seen the bubbles."
+            "protector": "Pull whoever's closest out of the water.",
+            "inspirer": "Call them by name and tell each one what to do. Otherwise they just stand there.",
+            "tracker": "Check if there are more coming.",
+            "daring": "Hit it. What else am I going to do?",
+            "survivor": "Get loose. It's always me they grab, I don't know why.",
+            "watchful": "Shout. I usually spot the bubbles."
           },
           "Beat": "There's a sound in the water. It was nothing."
         },
         "quiet": {
-          "Q": "You haven't said much for a couple of days. Something wrong?",
+          "Q": "You've hardly said a word tonight. Something wrong?",
           "Beat": "A while goes by without a word.",
           "A": {
-            "paranoid": "Last night they were whispering and stopped when I got there. You tell me.",
+            "paranoid": "A while ago they were whispering and stopped when I got there. You tell me.",
             "hoarder": "I counted the rations and three are missing. From now on I'm keeping mine.",
-            "absent": "A couple of days? I thought we'd left yesterday.",
+            "absent": "Haven't I? I could swear we were talking.",
             "irritable": "What's wrong is you've been asking questions all night.",
             "homesick": "It's my sister's birthday today. I think. I've lost count of the days.",
-            "sleepless": "I haven't slept in three nights. If I sit down, I'll fall over."
+            "sleepless": "I haven't slept in three nights. Right now there are two of you."
           }
         },
         "bridge": {
@@ -5740,7 +5745,7 @@
             "daring": "I jump. If I think about it, I won't.",
             "resourceful": "There's a raft in whatever's left of that bridge. An ugly one, but it's there.",
             "scholar": "There was another crossing upriver. It's on the old map, the one nobody wanted to buy.",
-            "survivor": "I was on it, wasn't I? Then I climb out of the river and ask you.",
+            "survivor": "I was on it, for sure. I climb out of the river and then we'll see.",
             "tracker": "I look for a ford. The animals must cross somewhere.",
             "caring": "Did anyone fall? That first."
           }
@@ -5763,8 +5768,8 @@
             "tireless": "I'll carry you. You're not that heavy.",
             "resourceful": "Give me the tarp and a couple of poles and I'll rig something to drag you on.",
             "caring": "I'm staying with you. The rest can go on if they want.",
-            "watchful": "I saw it coming. You haven't finished your plate in two days.",
-            "survivor": "You walk. I crossed a moor in worse shape than you."
+            "watchful": "Wouldn't surprise me. You've left half your plate two days running.",
+            "survivor": "You walk. I crossed a moor in worse shape."
           }
         },
         "wrong": {
@@ -5775,20 +5780,20 @@
             "defeatist": "Take your pick. Look at the state of us.",
             "stubborn": "Because someone's going to want to change the plan halfway there.",
             "jumpy": "Because of whatever's already following us. You really haven't heard it?",
-            "superstitious": "Because of that skull. I told you all not to touch it.",
+            "superstitious": "Because someone's going to whistle at night. There's always one.",
             "shaky": "Because of me. A bad knot, or something like that."
           }
         },
         "regret": {
-          "Q": "If you could go back to the day we set out, what would you change?",
+          "Q": "If you could go back to the day you agreed to come, what would you do differently?",
           "Beat": "A bird starts to sing. The sun's still a while off.",
           "A": {
             "stubborn": "Nothing. I'd do it all the same.",
-            "sleepless": "I'd have slept that night. It was the last one I could.",
-            "homesick": "I'd have said goodbye. I left without waking anyone.",
-            "shaky": "I'd sign again. It came out like a child's handwriting.",
-            "boastful": "I'd have charged more. You have no idea what someone like me costs.",
-            "aloof": "I'd have come on my own."
+            "sleepless": "Sleep that night. It was the last one I could.",
+            "homesick": "Say goodbye. I left without waking anyone.",
+            "shaky": "Sign again. My hand shook so much you can't read my name.",
+            "boastful": "Charge more. You have no idea what someone like me costs.",
+            "aloof": "Come on my own."
           }
         },
         "call": {
@@ -5832,7 +5837,7 @@
           "Beat": "The sky is starting to show."
         },
         "hates": {
-          "Q": "And what's the hardest part?"
+          "Q": "And what can't you stand?"
         },
         "relief": {
           "Q": "And what do you do when you've got nothing left?"
