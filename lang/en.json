@@ -3734,6 +3734,13 @@
               "Text": "The whole party steps like her, at night as well."
             }
           }
+        },
+        "Places": {
+          "firefinger": "A needle of stone near the Tiryki. You can see it from far away. What flies around it can see you too.",
+          "tiryki": "I leave my canoe there. If the tide brings in big crabs, they're not for eating.",
+          "orolunga": "There's a way in. If you're going for advice, I'll take you. If you're going to steal, I won't.",
+          "dread": "My mother hunted there once. Once.",
+          "righteous": "It belonged to the Gauntlet. Ask someone else what happened: I only saw the tracks leaving, and there weren't many."
         }
       },
       "eku": {
@@ -3811,6 +3818,15 @@
               "Text": "Beside her, it's harder for fear or a spell to get into your head."
             }
           }
+        },
+        "Places": {
+          "righteous": "I walked with the people who built it. I know the way better than I'd like.",
+          "vengeance": "There's clean water half a day from their gates, and they still drink from the river.",
+          "mbala": "A plateau and a narrow path. It was a great town once. Go by day.",
+          "nangalore": "A queen had it built so she would be remembered. She is, but not for that.",
+          "omu": "She knows exactly where it is. She won't say it exists until she trusts you.",
+          "kirSabal": "The aarakocra greet her like an old friend. She'd rather not be asked how long it's been.",
+          "orolunga": "She knows the naga who lives there, and which side to approach from to find her."
         }
       },
       "faroul": {
@@ -3888,6 +3904,13 @@
               "Text": "All that practicing the pose, and in the end even the sword comes out on time."
             }
           }
+        },
+        "Places": {
+          "dread": "\"We bought Zongo there,\" says Faroul. \"We won him,\" says Gondolo. Zongo doesn't want to go back.",
+          "heart": "\"A mountain that floats,\" says Gondolo, spreading his arms. Faroul lowers one, because it's blocking the trail.",
+          "mezro": "\"A whole city, hidden,\" says Faroul. \"Hidden where?\" asks Gondolo, taking notes.",
+          "kirSabal": "\"Bird people,\" says Gondolo. \"With a princess and everything,\" says Faroul. They heard it in a tavern, but a good one.",
+          "needles": "Their treasure map leads right there. They won't name the place: they call it \"an investment\"."
         }
       },
       "hew": {
@@ -3965,6 +3988,12 @@
               "Text": "He picks caves with a single entrance, and snores inward."
             }
           }
+        },
+        "Places": {
+          "vengeance": "The soup is water and they'll put you to work. There's a wall, though.",
+          "ash": "Black rock, still hot. Take the crack on the left. The other one cost me a pair of boots.",
+          "hrakhamar": "Old forge, another clan's. They say it flooded with lava, which is some bad luck.",
+          "wyrmheart": "It's where he's going, whatever he says. Every morning he nudges the course a little that way and blames the map."
         }
       },
       "musharib": {
@@ -4042,6 +4071,12 @@
               "Text": "He sings it low at dawn, and blows hurt less."
             }
           }
+        },
+        "Places": {
+          "vorn": "A metal man in a clearing. Goblins leave him fruit. So do I, just in case.",
+          "yellyark": "Goblin village. Everything's tight, everything's on ropes. Don't step on anything that looks like a rope.",
+          "wyrmheart": "Dwarf mine, good iron. Closed, they say. They don't say why, and you ask that before going in.",
+          "hrakhamar": "His clan's forge. He won't name it: he says \"a certain place\" and watches whether the party can fight."
         }
       },
       "qawasha": {
@@ -4119,6 +4154,13 @@
               "Text": "The party strikes before the dead understand what is happening."
             }
           }
+        },
+        "Places": {
+          "beluarian": "That's where I always wait. Weed has a pot in the courtyard.",
+          "vengeance": "Good people with bad feet. Kupalué left them an ointment and they put it on their boots.",
+          "aldani": "Still water, fat birds and people with claws. You ask before you fish.",
+          "nangalore": "A hanging garden. The plants have nothing kind to say about whoever looks after it now.",
+          "kirSabal": "It's at the top of a cliff. The people who live there fly in, so nobody ever built stairs."
         }
       },
       "river": {
@@ -4196,6 +4238,13 @@
               "Text": "He straps your packs another way and suddenly everyone runs faster."
             }
           }
+        },
+        "Places": {
+          "firefinger": "\"You can climb it,\" says River Mist. \"Coming down is faster,\" says Flask of Wine.",
+          "dungrunglung": "\"They're tiny and colorful,\" says Flask of Wine. \"Don't touch them,\" says River Mist.",
+          "tiryki": "\"That's where you'll find us,\" they both say. It's one of the few times they agree.",
+          "mbala": "\"An old lady lives there,\" says River Mist. Flask of Wine doesn't make a joke.",
+          "yellyark": "\"A goblin village that jumps,\" says Flask of Wine. \"Here we go,\" says River Mist."
         }
       },
       "salida": {
@@ -4273,6 +4322,15 @@
               "Text": "At night, something out there decides this camp is not to be touched."
             }
           }
+        },
+        "Places": {
+          "righteous": "I've dropped people off there twice. The second time there was nobody left to greet us.",
+          "vengeance": "Up the Soshenstar. They have fever, and a commander who won't admit it.",
+          "tiryki": "Good beach for leaving a canoe. Bad one for sleeping.",
+          "dungrunglung": "I'll take you as far as the wall of thorns. Past that, you're on your own.",
+          "mezro": "They say it vanished. I went by and saw nothing strange, which was the strange part.",
+          "omu": "She knows the way. If asked, she says Omu is a story for selling maps, and sends word that same night.",
+          "hisari": "She knows the ruins from the inside. She suggests going around, always with a good reason."
         }
       },
       "shago": {
@@ -4350,6 +4408,13 @@
               "Text": "The party enters combat like walking out onto the sand, and his voice comes back sooner."
             }
           }
+        },
+        "Places": {
+          "beluarian": "My home! Say you're with me and they'll give you a table.",
+          "righteous": "We lost it. Well, others lost it. I wasn't there that day.",
+          "vengeance": "The Gauntlet people. They hold on. I took them food once and they made me sign for it.",
+          "heart": "A huge floating rock shaped like a heart. And not just anybody told me: I saw it in a painting.",
+          "firefinger": "A very tall stone tower. You used to see its fire from the sea at night. Something else lives up there now."
         }
       },
       "HirePay": "Hire and pay",
@@ -4616,6 +4681,12 @@
               "Text": "He tends the sick, and his calm spreads faster than any fever."
             }
           }
+        },
+        "Places": {
+          "orolunga": "I've climbed those steps three times. All three times I got an answer to something I hadn't asked.",
+          "mezro": "I lived there. If we go, let me walk in first.",
+          "dungrunglung": "The grung sell arrows and buy trouble. They let Dragonbait through because of his color.",
+          "heart": "It does float. There's light in the windows at night. Rocks don't usually have windows."
         }
       },
       "NoFee": "He takes no pay: he strikes a deal.",
@@ -4744,7 +4815,8 @@
       "Tab": {
         "sheet": "Profile",
         "paths": "Paths",
-        "gm": "For the DM only"
+        "gm": "For the DM only",
+        "places": "Places"
       },
       "Need": {
         "Label": "What do you need?",
@@ -4845,6 +4917,13 @@
               "Text": "One shout and everyone knows where to stand. He stands in front: the shell has to be good for something."
             }
           }
+        },
+        "Places": {
+          "jahaka": "A cave with room for three ships. I know the signal to get in, unless they've changed it. They've surely changed it.",
+          "bay": "Aremag charges a toll. You pay, you smile and you don't argue. I've seen someone argue.",
+          "tiryki": "Sandy bottom, nine fathoms. Good place to wait for the tide to go out and the patrol to go by.",
+          "starGoddess": "A ship that flew, hanging in the trees. Somebody must have paid out on that insurance.",
+          "beluarian": "They charge for the permit and keep a cut of what you bring back. And they call us pirates."
         }
       },
       "CacheCoin": "{gp} more gp for the party's funds ({why}).",
@@ -4923,6 +5002,11 @@
               "Text": "Breathe, wait, and don't waste the blow. She heard her father say it a thousand times."
             }
           }
+        },
+        "Places": {
+          "beluarian": "First thing I saw when I got here. Good armory, and a sergeant who owes me a rag.",
+          "vengeance": "I heard their swords are all rust. Is it on your way? I mean, for the swords.",
+          "jahaka": "A man with a lot of tattoos sold me powder and said he was from there. It was damp. The powder."
         }
       },
       "lyricus": {
@@ -5015,6 +5099,12 @@
               "Text": "By the second act there's nothing alive for a mile around. He thinks they've gone quiet out of respect."
             }
           }
+        },
+        "Places": {
+          "dungrunglung": "I know the way in and, more to the point, the way out. Don't ask me to say hello.",
+          "aldani": "Best audience on the river. They clap with their claws and never ask for an encore, bless them.",
+          "righteous": "There's a song about that camp. It's a short one.",
+          "starGoddess": "A sky ship up in the branches. I'm missing a rhyme for \"apes\", so I'd have to see it."
         }
       },
       "trece": {
@@ -5094,6 +5184,12 @@
               "Text": "He unties the bundle he wouldn't let anyone touch. There are twenty-two, and a few of them charge for what they give. He won't say the name of the thirteenth."
             }
           }
+        },
+        "Places": {
+          "beluarian": "Good fort. They have beds, which I don't use, and a well I'm not going to talk about.",
+          "righteous": "I spent a night there. I spent it praying for other people, which is my trade.",
+          "mezro": "Have any of you been? See anyone there? I'm only asking.",
+          "orolunga": "It turns up in the cards, always next to the Tower. I know which way it is, and not much more."
         }
       },
       "Quiet": {
@@ -5106,7 +5202,28 @@
         "LogOn": "{name} charges {gp} gp a day as long as nobody asks about his job.",
         "LogOff": "They asked about his job: {name} goes back to {gp} gp a day."
       },
-      "StashSold": "Thirteen took a vial from the cache and already has a buyer: {gp} more gp for the party's funds."
+      "StashSold": "Thirteen took a vial from the cache and already has a buyer: {gp} more gp for the party's funds.",
+      "Knows": {
+        "Title": "Where they can take you",
+        "Sure": "Knows the way",
+        "Heard": "Has heard of",
+        "Quiet": "Places they keep quiet about",
+        "Rule": "Heading to a place they've been, navigation DC goes down by {sure}. If they've only heard of it, by {heard}.",
+        "QuietAsleep": "At loyalty 10, they'll tell you and know how to get there.",
+        "QuietAwake": "They trust you now: they can tell you and take you there.",
+        "DCSure": "{name} knows the way",
+        "DCHeard": "{name} has heard how to get there",
+        "Where": "Where are you going?",
+        "Any": "Anywhere",
+        "Hexes": "{n} hexes",
+        "HexesOne": "1 hex",
+        "Here": "right here",
+        "Go": "Set as destination: {place}",
+        "Gone": "Destination: {place}.",
+        "Tell": "Share in chat",
+        "TellTip": "Sends everyone the places they know, with what they say about each. It leaves out what they keep quiet.",
+        "Said": "{name}, on {place}:"
+      }
     },
     "Preserve": {
       "Base": "Dry food",
@@ -7541,6 +7658,33 @@
       "Clean": "clean gear",
       "Sober": "sober",
       "Hangover": "wakes up hungover"
+    },
+    "Places": {
+      "aldani": "Aldani Basin",
+      "ash": "Land of Ash and Smoke",
+      "bay": "Bay of Chult",
+      "beluarian": "Fort Beluarian",
+      "dread": "Valley of Dread",
+      "dungrunglung": "Dungrunglung",
+      "firefinger": "Firefinger",
+      "heart": "Heart of Ubtao",
+      "hisari": "Hisari",
+      "hrakhamar": "Hrakhamar",
+      "jahaka": "Jahaka Anchorage",
+      "kirSabal": "Kir Sabal",
+      "mbala": "Mbala",
+      "mezro": "Mezro",
+      "nangalore": "Nangalore",
+      "needles": "Needle's Bones",
+      "omu": "Omu",
+      "orolunga": "Orolunga",
+      "righteous": "Camp Righteous",
+      "starGoddess": "Wreck of the Star Goddess",
+      "tiryki": "Tiryki Anchorage",
+      "vengeance": "Camp Vengeance",
+      "vorn": "Vorn",
+      "wyrmheart": "Wyrmheart Mine",
+      "yellyark": "Yellyark"
     }
   }
 }

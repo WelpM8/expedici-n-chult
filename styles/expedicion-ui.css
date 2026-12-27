@@ -760,6 +760,19 @@
 :not(.xp-off) .xg-giants { --xg-tone: var(--xp-muted); }
 :not(.xp-off) .xg-giants.is-near { --xg-tone: var(--xp-coral); }
 :not(.xp-off) .xg-legacies { display: flex; flex-direction: column; gap: 6px; margin-top: 12px; }
+/* Los lugares que conoce el guía: nombre, a cuántos hexágonos está, lo que dice de él y el botón para ir. */
+:not(.xp-off) .xg-places h5 { display: flex; align-items: center; gap: 8px; margin: 0; } :not(.xp-off) .xg-places h5 i { color: var(--xp-jade); }
+:not(.xp-off) .xg-places.is-heard h5 i { color: var(--xp-muted); } :not(.xp-off) .xg-places.is-quiet h5 i { color: var(--xp-amber); }
+:not(.xp-off) .xg-places ul { list-style: none; margin: 4px 0 0; padding: 0; }
+:not(.xp-off) .xg-places li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 0 7px 26px; border-top: 1px solid var(--xp-line); }
+:not(.xp-off) .xg-places li:first-child { border-top: 0; }
+:not(.xp-off) .xg-places li.is-dest strong { color: var(--xp-jade); }
+:not(.xp-off) .xg-places li strong { font-size: 13.5px; } :not(.xp-off) .xg-places li small { margin-left: 8px; color: var(--xp-muted); font-size: 12px; }
+:not(.xp-off) .xg-places li p { margin: 1px 0 0; max-width: 70ch; font-size: 13px; line-height: 1.45; }
+:not(.xp-off) .xg-places-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } :not(.xp-off) .xg-places-head h5 { margin: 0; } :not(.xp-off) .xg-places-head .xp-btn { width: auto; }
+:not(.xp-off) .xg-places-now .xg-places { margin-top: 8px; }
+:not(.xp-off) .xg-where { display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin: 2px 0 0; } :not(.xp-off) .xg-where span { color: var(--xp-muted); font-size: 13px; } :not(.xp-off) .xg-where select { width: auto; max-width: 260px; }
+:not(.xp-off) .xg-item small.xg-how { display: block; color: var(--xp-jade); font-weight: 600; } :not(.xp-off) .xg-item small.xg-how[hidden] { display: none; }
 :not(.xp-off) .xg-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
 :not(.xp-off) .xg-needs > span { margin-right: 4px; color: var(--xp-muted); font-size: 13px; }
 :not(.xp-off) .exp-dialog .xg-needs button, :not(.xp-off) .exp-dialog .xg-tabs button { display: inline-flex; align-items: center; gap: 6px; width: auto; min-height: 30px; height: auto; margin: 0; padding: 4px 12px; border: 1px solid var(--xp-line-strong); border-radius: 15px; background: none; color: var(--xp-ink); font: 600 12.5px/1.2 var(--xp-body); cursor: pointer; }

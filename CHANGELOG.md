@@ -1,3 +1,9 @@
+## 1.81.0
+- **Los lugares que conoce cada guía** (`data/guide-places.mjs`): 25 lugares del mapa, reconocidos por su nombre en inglés o en español, y para cada guía `sure` (sabe llegar), `heard` (ha oído) y `quiet` (se lo calla). Textos en `EXP.Places` y `EXP.Guides.<guía>.Places`.
+- **Orientarse** (`placeParts` en `guide-places.mjs`, por `DC_SOURCES`): −2 CD si el destino es de los que sabe, −1 si ha oído hablar. Lo que calla cuenta como sabido con lealtad 10. La etiqueta de la CD no dice el lugar.
+- **Al elegir guía:** pestaña de lugares con la distancia desde el grupo (`hexesFrom` en `route.mjs`, un solo recorrido), botón para ponerlo como destino y para contarlo en el chat, y el filtro «¿Adónde van?», que se suma al de «¿Qué necesitan?». También en la pestaña Expedición y en la ficha de los jugadores (sin lo que calla).
+- **Al entrar en un lugar**, la tarjeta del DJ añade lo que dice el guía (`PLACE_NOTES`).
+
 ## 1.80.0
 - **Spa y patio** (`data/inns.mjs`): `jacuzzi`, `mudBath`, `deepMassage`, `footMassage`, `headMassage` y `spaDay` en Kaya; `pool`, `dockMassage` y `barber` en el Lagarto. Apartados nuevos: `baths`, `massages` y `contests`.
 - **`together`**: con otro del grupo en lo mismo ese día, `innMood` a los dos. **`pack`**: un renglón que son varios tratamientos; se paga una vez y cada parte cuenta por su lado.

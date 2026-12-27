@@ -3734,6 +3734,13 @@
               "Text": "El grupo entero pisa como ella, también de noche."
             }
           }
+        },
+        "Places": {
+          "firefinger": "Una aguja de piedra cerca del Tiryki. Se ve de lejos. Lo que vuela alrededor también los ve a ustedes.",
+          "tiryki": "Ahí dejo la canoa. Si la marea trae cangrejos grandes, no son para comer.",
+          "orolunga": "Hay un camino. Si van a pedir consejo, los llevo. Si van a robar, no.",
+          "dread": "Mi madre cazó ahí una vez. Una vez.",
+          "righteous": "Era de los del Guantelete. Pregunten a otro qué pasó: yo solo vi las huellas de salida, y eran pocas."
         }
       },
       "eku": {
@@ -3811,6 +3818,15 @@
               "Text": "A su lado cuesta más que el miedo o un hechizo entren en la cabeza."
             }
           }
+        },
+        "Places": {
+          "righteous": "Caminé con los que lo levantaron. Conozco el camino mejor de lo que quisiera.",
+          "vengeance": "Hay agua limpia a medio día de sus puertas, y todavía beben del río.",
+          "mbala": "Una meseta y un sendero estrecho. Fue un pueblo grande. Vayan de día.",
+          "nangalore": "Lo mandó hacer una reina para que la recordaran. La recuerdan, pero no por eso.",
+          "omu": "Sabe exactamente dónde está. No dirá que existe hasta que confíe en ustedes.",
+          "kirSabal": "Los aarakocra la reciben como a una vieja amiga. Prefiere que no le pregunten desde cuándo.",
+          "orolunga": "Conoce a la naga que vive ahí y sabe por qué lado hay que llegar para encontrarla."
         }
       },
       "faroul": {
@@ -3888,6 +3904,13 @@
               "Text": "Tanto ensayar la pose, y al final hasta la espada sale a tiempo."
             }
           }
+        },
+        "Places": {
+          "dread": "«Ahí compramos a Zongo», dice Faroul. «Lo ganamos», dice Gondolo. Zongo no quiere volver.",
+          "heart": "«Una montaña que flota», dice Gondolo, y abre los brazos. Faroul le baja uno, que tapa el camino.",
+          "mezro": "«Una ciudad entera, escondida», dice Faroul. «¿Escondida dónde?», pregunta Gondolo, y toma nota.",
+          "kirSabal": "«Gente pájaro», dice Gondolo. «Con princesa y todo», dice Faroul. Lo oyeron en una taberna, pero en una buena.",
+          "needles": "Su mapa del tesoro lleva justo ahí. No dicen el nombre del sitio: dicen «una inversión»."
         }
       },
       "hew": {
@@ -3965,6 +3988,12 @@
               "Text": "Elige cuevas con una sola entrada, y él ronca hacia dentro."
             }
           }
+        },
+        "Places": {
+          "vengeance": "Cobran por nada y la sopa es agua. Pero hay muralla.",
+          "ash": "Piedra negra que todavía quema. Por la grieta de la izquierda. La otra me costó unas botas.",
+          "hrakhamar": "Fragua vieja, de otro clan. Dicen que se inundó de lava, que ya es mala suerte.",
+          "wyrmheart": "Es a donde va, diga lo que diga. Cada mañana corrige el rumbo un poco hacia allá y culpa al mapa."
         }
       },
       "musharib": {
@@ -4042,6 +4071,12 @@
               "Text": "Lo canta bajito al amanecer, y los golpes duelen menos."
             }
           }
+        },
+        "Places": {
+          "vorn": "Un hombre de metal en un claro. Los goblins le dejan fruta. Yo también, por si acaso.",
+          "yellyark": "Pueblo goblin. Todo tenso, todo con cuerdas. No pisen nada que parezca una cuerda.",
+          "wyrmheart": "Mina de enanos, buen hierro. Cerrada, dicen. No dicen por qué, y eso se pregunta antes de entrar.",
+          "hrakhamar": "La fragua de su clan. No la nombra: dice «cierto sitio» y mira si el grupo sabe pelear."
         }
       },
       "qawasha": {
@@ -4119,6 +4154,13 @@
               "Text": "El grupo golpea antes de que lo muerto entienda qué pasa."
             }
           }
+        },
+        "Places": {
+          "beluarian": "Ahí los espero siempre. Hierbajo tiene su maceta en el patio.",
+          "vengeance": "Buena gente con malos pies. Kupalué les dejó un ungüento y lo usaron para las botas.",
+          "aldani": "Agua quieta, pájaros gordos y gente con pinzas. Se pide permiso antes de pescar.",
+          "nangalore": "Un jardín colgante. Las plantas hablan mal de quien lo cuida ahora.",
+          "kirSabal": "Está en lo alto de una pared. Los que viven ahí llegan volando, así que nadie ha hecho escalera."
         }
       },
       "river": {
@@ -4196,6 +4238,13 @@
               "Text": "Les ata las mochilas de otra forma y, de pronto, todos corren más."
             }
           }
+        },
+        "Places": {
+          "firefinger": "«Se sube», dice River Mist. «Se baja más rápido», dice Flask of Wine.",
+          "dungrunglung": "«Son chiquitos y de colores», dice Flask of Wine. «No los toquen», dice River Mist.",
+          "tiryki": "«Ahí nos encuentran», dicen los dos. Es de las pocas veces que están de acuerdo.",
+          "mbala": "«Vive una señora mayor», dice River Mist. Flask of Wine no hace ningún chiste.",
+          "yellyark": "«Un pueblo de goblins que salta», dice Flask of Wine. «Ya empezó», dice River Mist."
         }
       },
       "salida": {
@@ -4273,6 +4322,15 @@
               "Text": "De noche, algo ahí fuera decide que este campamento no se toca."
             }
           }
+        },
+        "Places": {
+          "righteous": "He dejado gente ahí dos veces. La segunda ya no había a quién saludar.",
+          "vengeance": "Río arriba, por el Soshenstar. Tienen fiebre y un comandante que no la reconoce.",
+          "tiryki": "Buena playa para dejar la canoa. Mala para dormir.",
+          "dungrunglung": "Los llevo hasta la cerca de espinas. Adentro, ustedes sabrán.",
+          "mezro": "Desapareció, dicen. Yo pasé cerca y no vi nada raro, y eso fue lo raro.",
+          "omu": "Sabe llegar. Si le preguntan, dice que Omu es un cuento para vender mapas, y esa misma noche manda aviso.",
+          "hisari": "Conoce las ruinas por dentro. Propone un rodeo, siempre con una buena razón."
         }
       },
       "shago": {
@@ -4350,6 +4408,13 @@
               "Text": "El grupo entra en combate como quien sale a la arena, y a él le vuelve la voz antes."
             }
           }
+        },
+        "Places": {
+          "beluarian": "¡Mi casa! Digan que vienen conmigo y les dan mesa.",
+          "righteous": "Lo perdimos. Bueno, lo perdieron otros, que yo ese día no estaba.",
+          "vengeance": "Los del Guantelete. Aguantan. Les llevé comida una vez y me hicieron firmar un papel.",
+          "heart": "Una roca enorme que flota, con forma de corazón. No me lo contó cualquiera: lo vi en un cuadro.",
+          "firefinger": "Una torre de piedra altísima. De noche se veía el fuego desde el mar. Ahora hay otra cosa arriba."
         }
       },
       "HirePay": "Contratar y pagar",
@@ -4616,6 +4681,12 @@
               "Text": "Cuida a los enfermos, y su calma se contagia más que cualquier fiebre."
             }
           }
+        },
+        "Places": {
+          "orolunga": "He subido esos escalones tres veces. Las tres me contestaron lo que no pregunté.",
+          "mezro": "Viví ahí. Si vamos, dejen que entre yo primero.",
+          "dungrunglung": "Los grung venden flechas y compran problemas. A Dragonbait lo dejan pasar por el color.",
+          "heart": "Flota, sí. Hay luz de noche en las ventanas. Las rocas no suelen tener ventanas."
         }
       },
       "NoFee": "No cobra: hace un trato.",
@@ -4744,7 +4815,8 @@
       "Tab": {
         "sheet": "Ficha",
         "paths": "Ramas",
-        "gm": "Solo para el DJ"
+        "gm": "Solo para el DJ",
+        "places": "Lugares"
       },
       "Need": {
         "Label": "¿Qué necesitan?",
@@ -4845,6 +4917,13 @@
               "Text": "Un grito y cada uno sabe dónde ponerse. Él se pone delante, que para algo lleva el caparazón."
             }
           }
+        },
+        "Places": {
+          "jahaka": "Una cueva donde caben tres barcos. Sé la seña para entrar, si no la han cambiado. Seguro la cambiaron.",
+          "bay": "Aremag cobra peaje. Se paga, se sonríe y no se discute. Yo he visto discutir.",
+          "tiryki": "Fondo de arena, nueve brazas. Buen sitio para esperar a que baje la marea y pase la patrulla.",
+          "starGoddess": "Un barco que volaba, colgado de los árboles. Alguien habrá pagado ese seguro.",
+          "beluarian": "Cobran por el permiso y se quedan con parte de lo que uno trae. Y a los piratas nos llaman piratas."
         }
       },
       "CacheCoin": "{gp} po más para el fondo del grupo ({why}).",
@@ -4923,6 +5002,11 @@
               "Text": "Respirar, esperar y no gastar el golpe. Se lo oyó mil veces a su padre."
             }
           }
+        },
+        "Places": {
+          "beluarian": "Es lo primero que vi al llegar. Hay buena armería y un sargento que me debe un trapo.",
+          "vengeance": "Me contaron que tienen las espadas llenas de óxido. ¿Les queda de camino? Digo, por las espadas.",
+          "jahaka": "Un señor muy tatuado me vendió pólvora y me dijo que era de ahí. Estaba húmeda. La pólvora."
         }
       },
       "lyricus": {
@@ -5015,6 +5099,12 @@
               "Text": "Al segundo acto no queda nada vivo en media legua. Él cree que se callan por respeto."
             }
           }
+        },
+        "Places": {
+          "dungrunglung": "Sé por dónde se entra y, sobre todo, por dónde se sale. No me pidan que salude.",
+          "aldani": "El mejor público del río. Aplauden con las pinzas y no piden otra, que es de agradecer.",
+          "righteous": "Hay una canción sobre ese campamento. Es corta.",
+          "starGoddess": "Un barco del cielo entre las ramas. Me falta una rima para «monos», así que tendría que verlo."
         }
       },
       "trece": {
@@ -5094,6 +5184,12 @@
               "Text": "Desata el paquete que no dejaba tocar. Son veintidós, y unas cuantas cobran por lo que dan. A la trece no la nombra."
             }
           }
+        },
+        "Places": {
+          "beluarian": "Buen fuerte. Hay cama, que no uso, y un pozo del que no pienso hablar.",
+          "righteous": "Pasé una noche. Se la pasé rezando a otros, que es lo mío.",
+          "mezro": "¿Alguno ha estado? ¿Vio a alguien? Pregunto por preguntar.",
+          "orolunga": "Sale en las cartas, siempre con la Torre al lado. Sé hacia dónde queda, y no mucho más."
         }
       },
       "Quiet": {
@@ -5106,7 +5202,28 @@
         "LogOn": "{name} cobra {gp} po al día mientras nadie le pregunte por su trabajo.",
         "LogOff": "Le han preguntado por su trabajo: {name} vuelve a cobrar {gp} po al día."
       },
-      "StashSold": "Trece sacó un frasco del alijo y ya tiene comprador: {gp} po más para el fondo del grupo."
+      "StashSold": "Trece sacó un frasco del alijo y ya tiene comprador: {gp} po más para el fondo del grupo.",
+      "Knows": {
+        "Title": "Adónde los puede llevar",
+        "Sure": "Sabe llegar",
+        "Heard": "Ha oído hablar",
+        "Quiet": "Lugares que se calla",
+        "Rule": "Si van a un lugar donde ha estado, orientarse baja {sure} la CD. Si solo ha oído hablar de él, baja {heard}.",
+        "QuietAsleep": "Si llega a lealtad 10, se lo cuenta y sabe llevarlos.",
+        "QuietAwake": "Ya confía en ustedes: puede contarlo y llevarlos.",
+        "DCSure": "{name} sabe llegar",
+        "DCHeard": "{name} ha oído cómo se llega",
+        "Where": "¿Adónde van?",
+        "Any": "A cualquier parte",
+        "Hexes": "{n} hexágonos",
+        "HexesOne": "1 hexágono",
+        "Here": "aquí mismo",
+        "Go": "Poner como destino: {place}",
+        "Gone": "Destino: {place}.",
+        "Tell": "Contarlo en el chat",
+        "TellTip": "Manda a todos los lugares que conoce, con lo que dice de cada uno. No incluye lo que se calla.",
+        "Said": "{name}, sobre {place}:"
+      }
     },
     "Preserve": {
       "Base": "Secar comida",
@@ -7541,6 +7658,33 @@
       "Clean": "equipo limpio",
       "Sober": "sobrio",
       "Hangover": "amanece con resaca"
+    },
+    "Places": {
+      "aldani": "Cuenca Aldani",
+      "ash": "Tierra de Cenizas y Humo",
+      "bay": "Bahía de Chult",
+      "beluarian": "Fuerte Beluarian",
+      "dread": "Valle del Pavor",
+      "dungrunglung": "Dungrunglung",
+      "firefinger": "Dedo de Fuego",
+      "heart": "Corazón de Ubtao",
+      "hisari": "Hisari",
+      "hrakhamar": "Hrakhamar",
+      "jahaka": "Fondeadero Jahaka",
+      "kirSabal": "Kir Sabal",
+      "mbala": "Mbala",
+      "mezro": "Mezro",
+      "nangalore": "Nangalore",
+      "needles": "Needle's Bones",
+      "omu": "Omu",
+      "orolunga": "Orolunga",
+      "righteous": "Camp Righteous",
+      "starGoddess": "Pecio de la Diosa de las Estrellas",
+      "tiryki": "Fondeadero Tiryki",
+      "vengeance": "Campamento Venganza",
+      "vorn": "Vorn",
+      "wyrmheart": "Wyrmheart Mine",
+      "yellyark": "Yellyark"
     }
   }
 }

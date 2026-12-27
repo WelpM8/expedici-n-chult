@@ -55,6 +55,25 @@ export function routeTo(fromKey, toKey, { means = "foot", max = 5000 } = {}) {
   return { path, dirs, blocked: false, length: dirs.length };
 }
 
+/** Hexágonos desde uno a varios, a pie y de una sola vez: `Map(clave → cuántos)`. Los que no tienen camino, no están. */
+export function hexesFrom(fromKey, targets) {
+  const want = new Set(targets), far = new Map(), seen = new Set([fromKey]);
+  let edge = [fromKey];
+  for (let n = 0; edge.length && far.size < want.size; n++) {
+    const next = [];
+    for (const key of edge) {
+      if (want.has(key)) far.set(key, n);
+      for (let d = 0; d < 6; d++) {
+        const o = neighbor(toOffset(key), d), k = o && hexKey(o);
+        if (k && !seen.has(k)) { seen.add(k); if (passable(k, "foot")) next.push(k); }
+      }
+    }
+    edge = next;
+    if (seen.size > 20000) break;
+  }
+  return far;
+}
+
 /** Lugares del mapa de Chult (sus notas) y los campamentos con nombre, con su hexágono. */
 export function mapPlaces() {
   const scene = regionScene();
@@ -134,6 +153,8 @@ export async function checkArrival() {
   return true;
 }
 
+/** Lo que otros añaden a esa tarjeta: `(lugares) => [html]`. */
+export const PLACE_NOTES = [];
 /** Tarjeta del DJ al entrar en un hexágono con lugares del mapa (una vez por día y lugar). */
 export async function announcePlaces(key) {
   const here = placesAt(key);
@@ -144,7 +165,7 @@ export async function announcePlaces(key) {
   if (!fresh.length) return [];
   const links = fresh.map(p => p.uuid ? `<a class="content-link" draggable="true" data-link data-uuid="${esc(p.uuid)}"><i class="fa-solid fa-map-pin"></i> ${esc(p.label)}</a>` : `<strong>${esc(p.label)}</strong>`).join(", ");
   await postCard(card({ icon: "fa-solid fa-map-location-dot", kind: "place", title: loc("Route.PlaceTitle"), subtitle: key,
-    body: `<p>${links}</p><p class="exp-hint">${esc(loc("Route.PlaceHint"))}</p>` }), { gmOnly: true, flags: { kind: "place" } });
+    body: `<p>${links}</p>${PLACE_NOTES.flatMap(fn => fn(fresh)).join("")}<p class="exp-hint">${esc(loc("Route.PlaceHint"))}</p>` }), { gmOnly: true, flags: { kind: "place" } });
   await updateState({ placesSeen: [...seen, ...fresh.map(p => p.id)] });
   Hooks.callAll(`${MODULE_ID}.places`, fresh);
   return fresh;

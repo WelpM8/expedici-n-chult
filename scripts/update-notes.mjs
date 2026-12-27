@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.81.0": [
+    "<strong>Adónde los lleva cada guía:</strong> al elegir guía hay una pestaña nueva, Places, con los lugares a los que sabe llegar y de los que solo ha oído hablar, lo que dice de cada uno y a cuántos hexágonos están. Desde ahí se pone el destino.",
+    "<strong>¿Adónde van?</strong> Arriba se elige un lugar y quedan encendidos solo los guías que lo conocen.",
+    "<strong>Sirve al viajar:</strong> si van a un lugar donde el guía ha estado, orientarse baja 2 la CD. Si solo ha oído hablar de él, baja 1.",
+    "<strong>Para los jugadores:</strong> Share in chat manda a todos los lugares que conoce. También salen en la ficha del guía.",
+    "<strong>Solo para el DJ:</strong> los lugares que un guía se calla. Con lealtad 10 los cuenta y sabe llevarlos. Y al entrar en un lugar que conoce, tu tarjeta trae lo que sabe de él."
+  ],
   "1.80.0": [
     "<strong>El spa de Kaya:</strong> jacuzzi, baño de barro, masaje profundo, de pies y de cabeza, y un día de spa con jacuzzi, masaje y mascarilla a mejor precio. Están en Care.",
     "<strong>El patio del Lagarto:</strong> piscina, barbero del bazar y el masaje del estibador, que a veces sale mal.",

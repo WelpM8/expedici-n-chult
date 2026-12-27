@@ -11,7 +11,8 @@ import { advanceGoal, askGuidePay, changeLoyalty, currentGuide, dismissGuide, gu
 import { showGuideCard } from "../guide-cards.mjs";
 import { drawCard } from "../tarot.mjs";
 import { resetFavor, useFavor } from "../guide-favors.mjs";
-import { askPath, askReset, bringSheet, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
+import { goToPlace, askPath, askReset, bringSheet, chooseGuide, guideCardHTML, openGuideSheet } from "./guide-view.mjs";
+import { tellPlaces } from "../guide-places.mjs";
 import { giantsOver, raiseTrail } from "../giants.mjs";
 import { readJourney } from "../journey.mjs";
 import { moraleDie, moraleLook, moraleOn, moraleValue, reasonsText, setMorale, temperOn } from "../morale.mjs";
@@ -126,7 +127,7 @@ export function registerJourneySection() {
   const camp = (el) => readJourney().camps?.[el?.dataset?.id];
   const run = {
     guideChoose: () => chooseGuide(), guidePay: () => askGuidePay(), guideLoyalty: (el) => changeLoyalty(el.dataset.move),
-    guideCard: () => showGuideCard(currentGuide()?.key), guideQuiet: (el) => setQuiet(!!el.dataset.on), tarotDraw: () => drawCard(), guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), guideBring: () => bringSheet(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
+    guideCard: () => showGuideCard(currentGuide()?.key), guideTell: () => tellPlaces(currentGuide()?.key), guideGo: (el) => goToPlace(el.dataset.hex, el.dataset.place), guideQuiet: (el) => setQuiet(!!el.dataset.on), tarotDraw: () => drawCard(), guideFavor: () => useFavor(), guideFavorReset: () => resetFavor(), guideGoal: () => advanceGoal(), guideGoalUndo: () => undoGoal(), guidePath: () => askPath(), guideReset: () => askReset(), guideBring: () => bringSheet(), giantsAdd: () => raiseTrail(2), giantsClear: () => giantsOver(),
     guideLeave: async () => { if (await sure(loc("Guides.Leave"), loc("Guides.LeaveAsk", { name: guideName(currentGuide().key) }))) await dismissGuide(); },
     moraleSet: (el) => setMorale(el.dataset.value), ...temperRun,
     campFound: () => askCampName(), campRename: (el) => askCampName(camp(el)), campStash: (el) => askStash(camp(el)),
