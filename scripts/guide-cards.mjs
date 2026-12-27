@@ -1,6 +1,5 @@
 /**
- * Las tarjetas de los guías de la mesa: el papel que reparte cada uno para que lo contraten, como las que trae la aventura
- * para los suyos. Son imágenes (assets/cards) y no cuentan nada que el DJ tenga que callar. El DJ abre la de uno en la
+ * Las tarjetas de los guías: el papel que reparte cada uno para que lo contraten. Son imágenes (assets/cards) y no cuentan nada que el DJ tenga que callar. El DJ abre la de uno en la
  * pantalla de todos; un jugador, la del guía que va con ellos, cuando quiera.
  */
 import { MODULE_ID, loc } from "./constants.mjs";

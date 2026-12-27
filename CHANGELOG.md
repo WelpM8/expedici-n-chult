@@ -1,3 +1,7 @@
+## 1.69.0
+- Tarjetas (`assets/cards`) de los nueve guías de la aventura (todos menos `artus`): `salida`, `azaka`, `river`, `musharib`, `hew`, `faroul`, `qawasha`, `eku` y `shago`, con `card: true` en `GUIDES`. Dicen lo mismo que las de la aventura y en el mismo tono, con redacción propia, los precios de la mesa y nada de `Secret`.
+- `tools/cards`: el generador (papel, brochazo, recorte del retrato y letra). No lleva las imágenes de origen ni las fuentes.
+
 ## 1.68.0
 - API `registerDC(fn)`: otro módulo añade una fuente a `DC_SOURCES` (`dcs.mjs`). La usa *Transformaciones de Grim Hollow* 1.16 para el olfato al cazar.
 - `detectNeeds` pregunta a ese módulo el tipo de criatura (`api.creatureTypeOf`): un no muerto o un elemental por transformación no come, no bebe ni enferma, aunque la hoja diga otra cosa. Manda siempre lo que el DJ corrija en «El grupo».

@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.69.0": [
+    "<strong>Tarjetas de los guías de la aventura:</strong> Azaka, Eku, Faroul y Gondolo, Hew, Musharib, Qawasha, River Mist y Flask of Wine, Salida y Shago tienen su propia carta, con el mismo estilo que las de Roshan, Beatrix, Lyricus y Trece. Cada una con su letra, en español latino y con el carácter de siempre: Salida sigue sin hablar bien de nadie.",
+    "Se enseñan igual: «Enseñar su tarjeta», al elegir guía o en la pestaña Expedición. Ninguna cuenta lo que el guía calla."
+  ],
   "1.68.0": [
     "<strong>Transformaciones de Grim Hollow:</strong> un vampiro, un liche o un primordial ya no pide agua ni comida y no enferma, sin tocar ningún ajuste. Si prefieres que uno coma, márcalo en «El grupo».",
     "<strong>Licántropos en el grupo</strong> (con Transformaciones 1.16): su olfato baja 2 la CD de cazar, y se ve en la tirada, el Panel y el HUD. La luna roja los llama al acabar el campamento."
