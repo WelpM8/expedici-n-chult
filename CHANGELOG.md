@@ -1,3 +1,6 @@
+## 1.75.3
+- **Roshan** (`EXP.Cast.roshan.Bio`, `Guides.roshan.Say.legacy`, es y en): once montones, no diecinueve (ocho familias ya habían cobrado). La caja de piedras era la de engañar ladrones, y contaba con que Aremag no la abriera hasta el fondo. Aremag no cuenta como pago la caja buena. Por qué Nela sigue callada, pista nueva en Ahoyhoy y la pistola ya no flota.
+
 ## 1.75.2
 - **Beatrix** (`EXP.Cast.beatrix.Bio`, `Item.Badge`, es y en): solo leyó la primera línea del pagaré; Harrow hizo firmar varias copias y dejó una a la vista; Silas tenía preparado el zurrón con la placa y la carta; la puerta se abre al tocarla con la placa (por eso ella no pudo volver); los Pike esperaban junto al sótano y dieron el nombre de Harrow en Fuerte Beluarian (`Goal1`). La placa va siempre en el cinturón.
 - `Bond` sigue diciendo «el saloon de su padre» a propósito: es una pista, y ahora lo dice `Bio.Clues`.
