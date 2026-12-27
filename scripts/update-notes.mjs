@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.75.2": [
+    "<strong>Beatrix, historia afinada:</strong> se cierran los huecos de la noche en que se fue, y hay cómo cumplir su primera misión. Sus cifras y rasgos no cambian.",
+    "La ficha que ya esté en Actores no se toca: para ver la nueva, bórrenla y tráiganla otra vez."
+  ],
   "1.75.1": [
     "<strong>Lyricus, historia afinada:</strong> cuadran las fechas y lo que se encuentra en la selva, y Dungrunglung queda como en la aventura. Sus cifras y rasgos no cambian.",
     "Como con Trece, la ficha que ya esté en Actores no se toca: para ver la nueva, bórrenla y tráiganla otra vez."

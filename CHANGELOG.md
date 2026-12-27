@@ -1,3 +1,7 @@
+## 1.75.2
+- **Beatrix** (`EXP.Cast.beatrix.Bio`, `Item.Badge`, es y en): solo leyó la primera línea del pagaré; Harrow hizo firmar varias copias y dejó una a la vista; Silas tenía preparado el zurrón con la placa y la carta; la puerta se abre al tocarla con la placa (por eso ella no pudo volver); los Pike esperaban junto al sótano y dieron el nombre de Harrow en Fuerte Beluarian (`Goal1`). La placa va siempre en el cinturón.
+- `Bond` sigue diciendo «el saloon de su padre» a propósito: es una pista, y ahora lo dice `Bio.Clues`.
+
 ## 1.75.1
 - **Lyricus** (`EXP.Cast.lyricus.Bio`, `Guides.lyricus.Secret`, es y en): la expedición de Odalys fue hace cinco años, no veinte. El campamento son huesos descalzos y mochilas medio podridas; la octava mochila se explica (Crewe la dejó para que lo esperaran). El libro sale el primer año y Lyricus tarda más de uno en llegar a la ciudad. Crewe cambia su versión por pánico. En Dungrunglung solo hay un dorado, Groak, como en la aventura.
 - `cast.test.mjs` vigila esas fechas.
