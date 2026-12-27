@@ -95,6 +95,13 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
   game.users.get = (id) => ({ isGM: id === "gm" }); await heard({ action: "guideCard", payload: { key: "beatrix" }, to: "all", from: "gm" }); assert.equal(opened.length, 2); await heard({ action: "guideCard", payload: { key: "beatrix" }, to: "all", from: "ana" }); assert.equal(opened.length, 2, "un jugador no abre nada a los demás"); game.users.get = users;
   user.isGM = false; assert.throws(() => Cards.showGuideCard("trece")); user.isGM = true; game.socket = sock;
 }
+// 3d. Su cara: todos menos Artus la traen. La del actor manda, salvo que sea la misteriosa de Foundry; y habla con ella en el chat.
+{
+  assert.deepEqual(GUIDE_KEYS.filter(k => !GUIDES[k].img), ["artus"]); for (const k of GUIDE_KEYS) if (GUIDES[k].img) assert.ok(existsSync(here(GUIDES[k].img.replace("modules/expedicion-chult/", ""))), k);
+  const actors = game.actors, with_ = (img) => { game.actors = { contents: [{ id: "a", name: "Salida", type: "npc", img, system: {}, flags: {}, getFlag: () => undefined }] }; };
+  game.actors = { contents: [] }; assert.equal(G.guideImg("salida"), GUIDES.salida.img); assert.equal(G.guideImg("artus"), null); with_("worlds/mesa/salida.webp"); assert.equal(G.guideImg("salida"), "worlds/mesa/salida.webp"); with_("icons/svg/mystery-man.svg"); assert.equal(G.guideImg("salida"), GUIDES.salida.img);
+  game.actors = { contents: [] }; const make = ChatMessage.create; let said = ""; ChatMessage.create = async (d) => { said = d.content; return d; }; await G.voiceCard("salida", "hello"); assert.match(said, /exp-card-ico has-face"><img src="[^"]*salida-face\.webp"/); await G.voiceCard("artus", "hello"); assert.match(said, /exp-card-ico"><i class=/); ChatMessage.create = make; game.actors = actors;
+}
 // 4. Cobra lo que cobra, y ayuda donde ayuda.
 {
   assert.deepEqual(G.guidePrice("roshan"), { fee: 20, days: 30, gp: 600 }); assert.ok(GUIDE_KEYS.every(k => TIERS.includes(GUIDES[k].tier))); assert.ok(GUIDE_KEYS.every(k => k === "roshan" || GUIDES[k].fee < 20), "nadie cobra más");

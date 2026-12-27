@@ -8,7 +8,7 @@ import { bringGuide, canBring } from "../cast-pack.mjs";
 import { FAVOR_AT, GESTURES, GOAL_STEPS, LOYAL_AT, LOYALTY_MOVES, PATH_AT, bondOf, bondsOn, canChoosePath, isLoyal, legacyKeys, loyaltyMax, loyaltyState, trustMove } from "../guide-bond.mjs";
 import { favorRest, favorState } from "../guide-favors.mjs";
 import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
-import { askPayment, choosePath, currentGuide, dismissGuide, guideActor, guideDebt, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides, tarotName, cardsToday } from "../guides.mjs";
+import { askPayment, choosePath, currentGuide, dismissGuide, guideDebt, guideImg, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides, tarotName, cardsToday } from "../guides.mjs";
 import { cardOfGuide, openGuideCard, showGuideCard } from "../guide-cards.mjs";
 import { cardFace, readingDue, tarotLevel } from "../tarot.mjs";
 import { cardOf } from "../data/tarot.mjs";
@@ -28,8 +28,7 @@ const small = (key, icon, tip, data = {}) => xpIconBtn({ action: "panelAction", 
  * Cara del guía: su retrato o su icono. Con `n` y `max` (solo el DJ), la lealtad es el aro de alrededor.
  */
 export function guideFace(key, { n = null, max = 20, size = "" } = {}) {
-  // Si el DJ le cambió el retrato a su hoja, manda el suyo; si no, la cara de cerca que trae el módulo.
-  const own = guideActor(key)?.img, img = own && !(GUIDES[key].img && own.includes("/assets/guides/")) ? own : GUIDES[key].img, ring = n == null ? "" : ` style="--xg-fill:${Math.round(100 * n / max)}%"`;
+  const img = guideImg(key), ring = n == null ? "" : ` style="--xg-fill:${Math.round(100 * n / max)}%"`;
   return `<span class="xg-face${size ? ` is-${size}` : ""}${n == null ? "" : ` has-ring is-${loyaltyState(bondOf(key))}`}"${ring}><span>${img ? `<img src="${esc(img)}" alt="">` : `<i class="${GUIDES[key].icon}" inert></i>`}</span></span>`;
 }
 

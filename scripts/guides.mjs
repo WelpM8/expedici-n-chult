@@ -34,6 +34,11 @@ export const guideName = (key) => loc(`Guides.${key}.Name`);
 
 /** Su hoja en el mundo, si la hay. */
 export const guideActor = (key) => (GUIDES[key] ? (game.actors?.contents ?? []).find(a => a.type === "npc" && GUIDES[key].match.test(a.name ?? "")) ?? null : null);
+/** Su cara: la de su actor si el DJ le puso una; si no, la que trae el módulo. Null si solo tiene icono. */
+export function guideImg(key) {
+  const own = guideActor(key)?.img, plain = !own || /mystery-man/.test(own) || own.includes(`/${MODULE_ID}/assets/guides/`);
+  return (plain ? GUIDES[key]?.img : own) ?? null;
+}
 
 /** Quien orienta: la hoja elegida o, si es el guía sin hoja, uno hecho con sus datos (tira siempre el DJ). */
 export function navigatorOf(id) {
@@ -399,7 +404,7 @@ export function poem() {
 }
 
 /** Tarjeta con su voz y, debajo, lo que pasa (`lines`). */
-export const voiceCard = (key, moment, { subtitle = loc(`Guides.${key}.Title`), icon = GUIDES[key].icon, lines = [] } = {}) => postCard(card({ icon, kind: "guide", tone: lines.length ? "good" : "", title: guideName(key), subtitle,
+export const voiceCard = (key, moment, { subtitle = loc(`Guides.${key}.Title`), icon = GUIDES[key].icon, lines = [] } = {}) => postCard(card({ icon, img: guideImg(key), kind: "guide", tone: lines.length ? "good" : "", title: guideName(key), subtitle,
   body: readAloud(loc(`Guides.${key}.Say.${moment}`)) + lines.map(l => `<p>${esc(l)}</p>`).join("") }), { flags: { kind: "guide" } });
 
 /** Al empezar el día, solo para el DJ: lo que trama el guía (cada tantos días) y si hay que pagarle. */

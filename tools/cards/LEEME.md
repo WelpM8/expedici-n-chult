@@ -7,6 +7,8 @@ Dibuja las cartas de `assets/cards` (2000 × 1084). Necesita Python con OpenCV, 
 3. `cards.mjs [clave…]`: la letra y los dibujos (`CARD_FONTS`, `CHROME` y `PLAYWRIGHT` dicen dónde están las fuentes, el navegador y el paquete). Avisa si un renglón se sale.
 4. `join.py [clave…]`: junta las dos capas en `out_<clave>.png`. Se guarda como WebP, calidad 88.
 
+`faces.py [clave…]` saca de `b/<clave>.png` la cara redonda de las ventanas (`assets/guides/<clave>-face.webp`).
+
 Fuentes (de Google Fonts, licencia libre): La Belle Aurore, Covered By Your Grace, Reenie Beanie, Gochi Hand, Mansalva, Rock Salt, Kalam, Schoolbell, Architects Daughter, Zeyada, Permanent Marker.
 
 Cada tarjeta de un guía de la aventura cuenta lo mismo que su original, en el mismo orden y con su tono (Salida despelleja a los demás, Hew presume, Río y Jarro van contra Jobal); lo añadido va solo como nota al margen. Lo pidió el usuario.

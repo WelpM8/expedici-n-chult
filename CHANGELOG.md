@@ -1,3 +1,8 @@
+## 1.70.0
+- Caras (`assets/guides/<clave>-face.webp`, campo `img` de `GUIDES`) para los nueve guías de la aventura; salen de su tarjeta con `tools/cards/faces.py`.
+- `guideImg(key)`: una sola regla para la cara (la del actor, salvo la de Foundry por defecto; si no, la del módulo). La usan `guideFace` y `voiceCard`.
+- `card({ img })`: retrato en vez de icono en la cabecera de una tarjeta del chat.
+
 ## 1.69.0
 - Tarjetas (`assets/cards`) de los nueve guías de la aventura (todos menos `artus`): `salida`, `azaka`, `river`, `musharib`, `hew`, `faroul`, `qawasha`, `eku` y `shago`, con `card: true` en `GUIDES`. Dicen lo mismo que las de la aventura y en el mismo tono, con redacción propia, los precios de la mesa y nada de `Secret`.
 - `tools/cards`: el generador (papel, brochazo, recorte del retrato y letra). No lleva las imágenes de origen ni las fuentes.

@@ -365,6 +365,9 @@
 :not(.xp-off) .exp-card.exp-card .exp-card-head.exp-card-head { background: var(--xp-hexgrid) 0 0 / 28px 48.5px, linear-gradient(180deg, var(--xp-tone-soft), transparent), linear-gradient(180deg, var(--xp-moss-hi), var(--xp-moss)); background-blend-mode: soft-light, normal, normal; }
 :not(.xp-off) .exp-card .exp-card-head > i { font-size: 16px; width: 34px; text-align: center; color: var(--xp-tone); }
 :not(.xp-off) .exp-card .exp-card-ico { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--xp-tone); background: var(--xp-tone-soft); color: var(--xp-tone); font-size: 15px; }
+:not(.xp-off) .exp-card .exp-card-head:has(.has-face) { grid-template-columns: 46px 1fr; }
+:not(.xp-off) .exp-card .exp-card-ico.has-face { width: 46px; height: 46px; overflow: hidden; }
+:not(.xp-off) .exp-card .exp-card-ico.has-face img { width: 100%; height: 100%; border: 0; object-fit: cover; object-position: top; }
 :not(.xp-off) .exp-card .exp-card-head h3 { margin: 0; border: 0; font: 700 17px/1.1 var(--xp-title); letter-spacing: .01em; color: var(--xp-ink); }
 :not(.xp-off) .exp-card .exp-card-head p { margin: 2px 0 0; font-size: 12px; color: var(--xp-muted); opacity: 1; }
 :not(.xp-off) .exp-card .exp-rows { margin: 0; padding: 4px 12px; }

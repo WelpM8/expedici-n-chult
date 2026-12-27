@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.70.0": [
+    "<strong>Los guías de la aventura ya tienen cara:</strong> Salida, Azaka, Hew, Shago y los demás salen con su retrato al elegir guía, en su ficha y en el HUD, como los de la mesa. Artus Cimber sigue con su icono.",
+    "Cuando un guía habla en el chat (al contratarlo, al subir de confianza, al hacer un favor), su cara sale en la tarjeta. Si tiene un actor con imagen propia, se usa la tuya."
+  ],
   "1.69.0": [
     "<strong>Tarjetas de los guías de la aventura:</strong> Azaka, Eku, Faroul y Gondolo, Hew, Musharib, Qawasha, River Mist y Flask of Wine, Salida y Shago tienen su propia carta, con el mismo estilo que las de Roshan, Beatrix, Lyricus y Trece. Cada una con su letra, en español latino y con el carácter de siempre: Salida sigue sin hablar bien de nadie.",
     "Se enseñan igual: «Enseñar su tarjeta», al elegir guía o en la pestaña Expedición. Ninguna cuenta lo que el guía calla."

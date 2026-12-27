@@ -28,7 +28,7 @@
  * cuántos días sale una carta menor sin él;
  * `tidy`: cada cuántos días limpia el equipo de todos y quita un nivel de desgaste; `hone`: daño de más con armas (efecto del grupo).
  *
- * `card`: tiene tarjeta para los jugadores (assets/cards, guide-cards.mjs; se dibujan con tools/cards). Dice su precio: si cambia aquí, hay que rehacerla. `img`: su cara para las ventanas, si el módulo la trae (con su ficha en data/cast.mjs). Los que no son de la aventura son de la mesa.
+ * `card`: tiene tarjeta para los jugadores (assets/cards, guide-cards.mjs; se dibujan con tools/cards). Dice su precio: si cambia aquí, hay que rehacerla. `img`: su cara para las ventanas y el chat (la da `guideImg`); solo Artus no la trae. Los que no son de la aventura son de la mesa.
  */
 const JUNGLE = ["jungle", "deepJungle", "coastalJungle"];
 export const PEAKS = Object.freeze(["mountain", "hill"]);
@@ -36,7 +36,7 @@ export const COAST = Object.freeze(["coast", "coastalJungle"]);
 
 export const GUIDES = Object.freeze({
   salida: {
-    tier: 1, icon: "fa-solid fa-map-location-dot", card: true, match: /\bsalida\b/i, sur: 5, fee: 10, advance: [30, 300], cue: { every: 5 },
+    tier: 1, icon: "fa-solid fa-map-location-dot", img: "modules/expedicion-chult/assets/guides/salida-face.webp", card: true, match: /\bsalida\b/i, sur: 5, fee: 10, advance: [30, 300], cue: { every: 5 },
     dc: [{ kinds: ["nav"], value: -4, zones: JUNGLE }], flaw: { greaterNight: -1 },
     favor: { rest: 3, when: "travel" }, likes: ["arrived", "rushed"], dislikes: ["lost", "idle"],
     legacy: { dc: [{ kinds: ["nav"], value: -1 }], night: 1 }, places: [],
@@ -46,7 +46,7 @@ export const GUIDES = Object.freeze({
     }
   },
   qawasha: {
-    tier: 1, icon: "fa-solid fa-leaf", card: true, match: /qawasha|kupalu/i, sur: 5, fee: 8, advance: [30, 240], cue: { every: 6 },
+    tier: 1, icon: "fa-solid fa-leaf", img: "modules/expedicion-chult/assets/guides/qawasha-face.webp", card: true, match: /qawasha|kupalu/i, sur: 5, fee: 8, advance: [30, 240], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -4 }], herb: -2, flaw: { undead: -2 },
     favor: { rest: 4, when: "any" }, likes: ["foraged", "steady"], dislikes: ["rushed", "spent"],
     legacy: { dc: [{ kinds: ["forage"], value: -2 }], herb: -1 }, places: [],
@@ -56,7 +56,7 @@ export const GUIDES = Object.freeze({
     }
   },
   shago: {
-    tier: 1, icon: "fa-solid fa-shield-halved", card: true, match: /\bshago\b/i, sur: 7, fee: 7, advance: [30, 210], cue: { every: 6 },
+    tier: 1, icon: "fa-solid fa-shield-halved", img: "modules/expedicion-chult/assets/guides/shago-face.webp", card: true, match: /\bshago\b/i, sur: 7, fee: 7, advance: [30, 210], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -2 }], watchDay: 2, watchNight: 3, flaw: { undead: -1 },
     favor: { rest: 3, when: "any" }, likes: ["fought", "tales"], dislikes: ["dodged", "death"],
     legacy: { watchDay: 1, watchNight: 2 }, places: [null, null, /beluarian/i],
@@ -66,7 +66,7 @@ export const GUIDES = Object.freeze({
     }
   },
   eku: {
-    tier: 1, icon: "fa-solid fa-feather-pointed", card: true, match: /\beku\b/i, sur: 6, fee: 6, advance: [30, 180], cue: { every: 6 },
+    tier: 1, icon: "fa-solid fa-feather-pointed", img: "modules/expedicion-chult/assets/guides/eku-face.webp", card: true, match: /\beku\b/i, sur: 6, fee: 6, advance: [30, 180], cue: { every: 6 },
     dc: [{ kinds: ["water"], value: -4 }, { kinds: ["nav"], value: -2 }], flaw: { dc: [{ kinds: ["hunt"], value: 2 }] },
     favor: { rest: 5, when: "any" }, likes: ["cared", "omen"], dislikes: ["hunted", "death"],
     legacy: { dc: [{ kinds: ["water"], value: -3 }] }, places: [null, /mbala/i],
@@ -76,7 +76,7 @@ export const GUIDES = Object.freeze({
     }
   },
   azaka: {
-    tier: 2, icon: "fa-solid fa-paw", card: true, match: /azaka/i, sur: 5, fee: 8, advance: [30, 150], cue: { every: 7 },
+    tier: 2, icon: "fa-solid fa-paw", img: "modules/expedicion-chult/assets/guides/azaka-face.webp", card: true, match: /azaka/i, sur: 5, fee: 8, advance: [30, 150], cue: { every: 7 },
     dc: [{ kinds: ["hunt"], value: -2 }], watchNight: 5, flaw: { dc: [{ kinds: ["nav"], value: 2, zones: PEAKS }] },
     favor: { rest: 3, when: "encounter" }, likes: ["hunted", "home"], dislikes: ["soaked", "rushed"],
     legacy: { dc: [{ kinds: ["hunt"], value: -2 }], watchNight: 1 }, places: [/firefinger|dedo de fuego/i],
@@ -86,7 +86,7 @@ export const GUIDES = Object.freeze({
     }
   },
   river: {
-    tier: 3, icon: "fa-solid fa-cat", card: true, match: /river mist|flask of wine|niebla de r[ií]o|bruma del r[ií]o|frasco de vino/i, sur: 6, fee: 5, advance: [10, 50], cue: { every: 6 },
+    tier: 3, icon: "fa-solid fa-cat", img: "modules/expedicion-chult/assets/guides/river-face.webp", card: true, match: /river mist|flask of wine|niebla de r[ií]o|bruma del r[ií]o|frasco de vino/i, sur: 6, fee: 5, advance: [10, 50], cue: { every: 6 },
     dc: [{ kinds: ["hunt"], value: -3 }], watchDay: 3, flaw: {},
     favor: { rest: 5, when: "any" }, likes: ["hunted", "cache"], dislikes: ["soaked", "hunger"],
     legacy: { dc: [{ kinds: ["hunt"], value: -1 }], day: 1 }, places: [],
@@ -96,7 +96,7 @@ export const GUIDES = Object.freeze({
     }
   },
   musharib: {
-    tier: 4, icon: "fa-solid fa-bone", card: true, match: /musharib/i, sur: 5, fee: 4, advance: [20, 80], cue: { every: 6 },
+    tier: 4, icon: "fa-solid fa-bone", img: "modules/expedicion-chult/assets/guides/musharib-face.webp", card: true, match: /musharib/i, sur: 5, fee: 4, advance: [20, 80], cue: { every: 6 },
     dc: [{ kinds: ["nav"], value: -2, zones: JUNGLE }], day: 1, flaw: { fire: 2 },
     favor: { rest: 4, when: "camp" }, likes: ["built", "home"], dislikes: ["lost", "noRest"],
     legacy: { shelter: -3, fire: -2 }, places: [/hrakhamar/i],
@@ -106,7 +106,7 @@ export const GUIDES = Object.freeze({
     }
   },
   hew: {
-    tier: 4, icon: "fa-solid fa-hammer", card: true, match: /hackinstone|\bhew\b/i, sur: 4, fee: 3, advance: [20, 60], cue: { every: 4 },
+    tier: 4, icon: "fa-solid fa-hammer", img: "modules/expedicion-chult/assets/guides/hew-face.webp", card: true, match: /hackinstone|\bhew\b/i, sur: 4, fee: 3, advance: [20, 60], cue: { every: 4 },
     dc: [{ kinds: ["nav"], value: -4, zones: PEAKS }], shelter: -3, flaw: { night: -1 },
     favor: { rest: 4, when: "any" }, likes: ["fought", "built"], dislikes: ["dodged", "thirst"],
     legacy: { dc: [{ kinds: ["nav"], value: -2, zones: PEAKS }], shelter: -2 }, places: [null, /wyrmheart/i],
@@ -116,7 +116,7 @@ export const GUIDES = Object.freeze({
     }
   },
   faroul: {
-    tier: 5, icon: "fa-solid fa-guitar", card: true, match: /faroul|gondolo/i, sur: 5, fee: 2, advance: [10, 20], cue: { every: 6 },
+    tier: 5, icon: "fa-solid fa-guitar", img: "modules/expedicion-chult/assets/guides/faroul-face.webp", card: true, match: /faroul|gondolo/i, sur: 5, fee: 2, advance: [10, 20], cue: { every: 6 },
     dc: [{ kinds: ["forage"], value: -1 }], cheer: 3, flaw: { dc: [{ kinds: ["nav"], value: 2 }] },
     favor: { rest: 2, when: "travel" }, likes: ["tales", "cook"], dislikes: ["rushed", "hunger"],
     legacy: { dc: [{ kinds: ["explore"], value: -3 }] }, places: [null, /needle|huesos de aguja/i],
