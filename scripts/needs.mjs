@@ -58,6 +58,9 @@ export function creatureType(actor) {
   return actor?.system?.details?.type?.value ?? actor?.system?.details?.race?.system?.type?.value ?? null;
 }
 
+/** Tipo que le da una transformación de Grim Hollow, si ese módulo está activo (un vampiro es un no muerto aunque su hoja diga humano). */
+const transformedType = (actor) => { try { return globalThis.game?.modules?.get?.("transformaciones-grim-hollow")?.api?.creatureTypeOf?.(actor) ?? null; } catch { return null; } };
+
 /** ¿Viaja como animal del grupo (montura, mascota, dinosaurio)? Lo que diga el DJ; si no, las bestias PNJ. Come forraje. */
 export function isAnimal(actor) {
   const as = actor?.getFlag?.(MODULE_ID, "travelAs");
@@ -103,8 +106,9 @@ export function detectNeeds(actor) {
       mark("heatAdapted", true, npcLabel);
     }
   }
-  if (NO_NEEDS_TYPES.has(type)) {
-    const label = game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.[type]?.label ?? type) ?? type;
+  const deathless = [type, transformedType(actor)].find(t => NO_NEEDS_TYPES.has(t));
+  if (deathless) {
+    const label = game.i18n?.localize?.(globalThis.CONFIG?.DND5E?.creatureTypes?.[deathless]?.label ?? deathless) ?? deathless;
     mark("food", false, label); mark("water", false, label); mark("diseaseImmune", true, label);
   }
   if (actor.getFlag?.(MODULE_ID, "noNeeds")) { mark("food", false, "noNeeds"); mark("water", false, "noNeeds"); }

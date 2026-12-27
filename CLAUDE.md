@@ -22,6 +22,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 ## 1b. Lo que dura toda la expedición (desde la 1.51.0)
 - **Dos estados:** `state` es el día y se reinicia al amanecer; `journey` (`scripts/journey.mjs`) guarda guía, ánimo, campamentos, marcas del mapa y momentos. Lo que deba sobrevivir a la noche va en `journey`. En `hexes` y `camps`, borrar es poner `null`.
 - **CD:** algo nuevo que cambie una CD se añade a `DC_SOURCES` (`dcs.mjs`) o a `weatherMods`, nunca en una ventana: así lo ven igual la tirada, el Panel y el HUD. Refugio y fuego: `placeBonus`.
+- **CD desde otro módulo:** `ExpedicionChult.registerDC(fn)`. *Transformaciones de Grim Hollow* la usa, y `detectNeeds` le pregunta el tipo de criatura con `api.creatureTypeOf`.
 - **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, todas las frases de `SAY`). En español hablan de «ustedes». Lo que cambia una cifra va en los campos sueltos (don), en `flaw` (deja de contar con lealtad 10) o en `legacy` (para siempre): se suma con `guideNumber`/`guideParts`, nunca a mano.
 - **Vínculo:** `journey.bonds[clave]` (`guide-bond.mjs`), no `journey.guide`: sobrevive al despido. Favores en `guide-favors.mjs`; ventanas en `apps/guide-view.mjs`.
 - **Ramas y confianza:** `paths` en `data/guides.mjs`, textos en `EXP.Guides.<clave>.Paths.<rama>.<rango>`. Un campo nuevo se añade también a `numbersOf` (`guide-paths.test.mjs` lo exige). La rama elegida no se cambia: nada de botones para hacerlo.

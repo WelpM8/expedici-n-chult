@@ -72,9 +72,12 @@ import { notifyUpdate } from "./update-notes.mjs";
 import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
 import { runTestDay } from "./test-day.mjs";
 import * as Weather from "./weather.mjs";
+import { registerDC } from "./dcs.mjs";
 
 const api = {
   version: VERSION,
+  /** Otro módulo cambia una CD del viaje: `(kind, ctx) => [{ label, value }]`. La ven igual la tirada, el Panel y el HUD. */
+  registerDC,
   /** Abre el panel de la expedición (DM). */
   open: openPanel,
   openAt: openPanelAt,

@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.68.0": [
+    "<strong>Transformaciones de Grim Hollow:</strong> un vampiro, un liche o un primordial ya no pide agua ni comida y no enferma, sin tocar ningún ajuste. Si prefieres que uno coma, márcalo en «El grupo».",
+    "<strong>Licántropos en el grupo</strong> (con Transformaciones 1.16): su olfato baja 2 la CD de cazar, y se ve en la tirada, el Panel y el HUD. La luna roja los llama al acabar el campamento."
+  ],
   "1.67.0": [
     "<strong>Camino recorrido:</strong> las líneas del viaje en el mapa de Chult se van apagando y se borran solas a los 10 días. El plazo se cambia (o se apaga) en el Panel, pestaña Expedición. <strong>Ojo:</strong> si quieres conservar las que ya tienes, pon «Nunca» antes del próximo amanecer.",
     "<strong>Borrar el camino:</strong> un botón en esa misma sección las quita todas en el momento y, si marcas la casilla, el grupo olvida también los hexágonos conocidos.",

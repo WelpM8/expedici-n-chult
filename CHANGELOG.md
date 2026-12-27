@@ -1,3 +1,8 @@
+## 1.68.0
+- API `registerDC(fn)`: otro módulo añade una fuente a `DC_SOURCES` (`dcs.mjs`). La usa *Transformaciones de Grim Hollow* 1.16 para el olfato al cazar.
+- `detectNeeds` pregunta a ese módulo el tipo de criatura (`api.creatureTypeOf`): un no muerto o un elemental por transformación no come, no bebe ni enferma, aunque la hoja diga otra cosa. Manda siempre lo que el DJ corrija en «El grupo».
+- `tests/transformed.test.mjs`.
+
 ## 1.67.0
 - `route.mjs`: `fadeTrails` (al amanecer y al cambiar los ajustes), `clearTrails({ day })`, `forgetGround`, `trailCount`; ajuste `trailDays` (0, 3, 5, 10, 20, 30; por defecto 10). Los cambios del mapa van en fila.
 - `drawTrail` sustituye la línea del mismo día; `cancelDay` la quita y `restoreSnapshot` la devuelve. Cambiar «Rastro del viaje en el mapa» vale también para lo ya dibujado.

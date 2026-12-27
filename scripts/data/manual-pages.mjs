@@ -70,7 +70,7 @@ export const MANUAL_PAGES = Object.freeze([
       `En el panel del DJ, elige ${B("ritmo")}, ${B("medio")} (a pie o en canoa) y ${B("orientador")}. Puedes arrastrar PNJs guías directamente al panel.`,
       `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, Artus Cimber con Dragonbait, Roshan Blackwater, Beatrix Flint, Lyricus Notadorada, Trece, o ir sin guía, que pesa.`,
       `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo.`,
-      `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, etc.).`,
+      `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, transformados en no muerto, etc.).`,
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
       `Configura las reglas en Ajustes → ${B("Reglas de la expedición")} (por defecto las del módulo; también disponible el preajuste ${btn("Solo reglas oficiales")}).`
     ])
@@ -981,6 +981,7 @@ export const MANUAL_PAGES = Object.freeze([
       "await ExpedicionChult.startDay();       // y endTravel(), resolveCamp(), dawn()",
       "ExpedicionChult.reserve();              // estado de la reserva del grupo",
       "await ExpedicionChult.changeReserve({ water: 5 });",
+      "ExpedicionChult.registerDC((kind, ctx) => [{ label: \"Guía local\", value: -2 }]);  // cambia una CD desde otro módulo",
       "ExpedicionChult.needs(actor);           // perfil de necesidades e inmunidades",
       "await ExpedicionChult.setNeed(actor, \"food\", false);",
       "await ExpedicionChult.setDay(21);       // corrige el día y la Maldición",

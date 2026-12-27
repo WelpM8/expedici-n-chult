@@ -13,6 +13,14 @@ const BASE = {
 
 /** Otras fuentes de CD (guía, marcas del mapa): `(kind, ctx) => [{ label, value }]`. Con `ctx.bare` no se miran. */
 export const DC_SOURCES = [];
+/** Una fuente de otro módulo (API). Se añade una sola vez, y lo que no sea `{ label, value }` con un número no cuenta. */
+const foreign = new Set();
+export function registerDC(fn) {
+  if (typeof fn !== "function" || foreign.has(fn)) return false;
+  foreign.add(fn);
+  DC_SOURCES.push((kind, ctx) => [fn(kind, ctx) ?? []].flat().filter(p => p?.label && Number.isFinite(p.value) && p.value));
+  return true;
+}
 const extraParts = (kind, ctx) => (ctx.bare ? [] : DC_SOURCES.flatMap(f => { try { return f(kind, ctx) ?? []; } catch { return []; } }));
 
 /**
