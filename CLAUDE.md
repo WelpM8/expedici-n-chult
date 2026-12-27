@@ -47,7 +47,8 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Dos momentos:** `settleTemper` cierra el día (antes de cambiar la fecha) y `temperMorning` hace los quiebres del día nuevo. Las actividades se leen del estado; las salvaciones, de `today.rolls`.
 - **Nunca toca ataques, daño ni CA.** Para saber si una falencia cuenta, `hasFlaw(actor, clave)` (da falso con «falencias suaves»).
 - **La falencia es secreta** para el jugador hasta `revealed`: `temper.test.mjs` comprueba que no salga en su test, su ficha ni su HUD.
-- **El test es una conversación:** respuestas habladas, con hechos concretos y largos distintos. Nada de frases redondas ni respuestas que expliquen el rasgo (lo pidió el usuario). Cada rasgo sale dos veces; si añades uno, rehaz el reparto.
+- **El test es una conversación:** respuestas habladas, con hechos concretos y largos distintos. Nada de frases redondas ni respuestas que expliquen el rasgo (lo pidió el usuario). Cada rasgo sale tres veces, entre seis, y ninguna pareja coincide más de dos; si añades uno, rehaz el reparto (`temper.test.mjs` lo vigila).
+- **Una virtud, falencia, velada o gusto nuevos** van también en el manual (`temper` y `tempertest`): `manual-facts.test.mjs` lo exige.
 - Lo que anima o no se soporta tiene que ser algo que `temperFacts` detecte.
 
 ## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)

@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.72.0": [
+    "<strong>El test de la moral es más grande:</strong> 19 preguntas con seis respuestas cada una, 12 virtudes (antes 8), 14 falencias (antes 8), más cosas que animan o no se soportan y una pregunta nueva: qué hace tu personaje cuando ya no da más.",
+    "<strong>Quebrarse tiene siete resoluciones</strong> en vez de cuatro: encerrarse, darse cuenta a tiempo, crecerse…",
+    "<strong>Más maneras de salir de una falencia:</strong> un compañero puede hablarle (CD 13, y su apoyo no tira), puede desahogarse en el campamento, y algunas veladas la calman. Hay dos veladas nuevas: Lo bueno del día y Hablar claro.",
+    "<strong>Quien ya hizo el test conserva lo suyo.</strong> Si el DJ quiere, «Repetir el test» lo vuelve a mandar sin tocar la moral.",
+    "El manual lo explica todo en dos páginas: Moral de cada uno y El test de la moral."
+  ],
   "1.71.1": [
     "<strong>Para quien le vaya lento:</strong> cada jugador puede apagar la lluvia y la niebla solo en su pantalla (ajustes del módulo, «Lluvia y niebla en mi pantalla»). A los demás no les cambia nada, y las reglas del clima siguen igual.",
     "El HUD de la expedición ya no se rehace cuando no ha cambiado nada."

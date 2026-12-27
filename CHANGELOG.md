@@ -1,3 +1,11 @@
+## 1.72.0
+- **Test de la moral** (`QUIZ`): 13 escenas de seis respuestas (cada rasgo sale tres veces y ninguna pareja coincide más de dos), final entre cuatro (`FINALISTS`) y pregunta de desahogo (`RELIEFS`). `LIKES` y `HATES`, diez cada uno. Con respuestas simuladas acierta uno de los dos rasgos más fuertes el 93–94 % (74–75 % si se contesta con dudas), casi igual que antes con ocho rasgos.
+- **Virtudes nuevas:** Ojo avizor (1d4 a la iniciativa del grupo hasta el amanecer), Carcajada, Buena memoria, Hueso duro. **Falencias nuevas:** Insomne, Huraño (no ayuda en la marcha, la orientación ni el refugio), Fanfarrón, Tembloroso, Nostálgico, Supersticioso.
+- **Resoluciones** (`crackOutcome`): 1 arrastra, 2–4 un día más, 5–11 falencia, 12–15 aguantarse CD 10, 16–18 se sobrepone, 19 sube a +2 y levanta a otro, 20 virtud. La probabilidad de falencia no cambia.
+- **Salidas nuevas:** `talkFlaw` (Persuasión, Perspicacia o Medicina CD 13, una vez por falencia; el apoyo, sin tirar), actividad `unwind` (Desahogarse, cada cuatro noches) y veladas que calman (`FLAWS[k].soothe`). Veladas `praise` y `truths`.
+- **Equilibrio**, simulado en 8 campañas de 140 días con las funciones reales: quiebres 115 → 88 si se desahogan a menudo; éxito en actividades 61,5 → 63,6 %. Desahogarse da 1 y no 2: con 2 los quiebres caían a la mitad.
+- `retakeTemper`: repetir el test sin perder lo que se tiene. Manual: páginas `temper` y `tempertest`, comprobadas contra los datos.
+
 ## 1.71.1
 - Ajuste de cliente `myWeather` y `refreshMyWeather` (`ambience.mjs`): `canvas.weather.renderable`, solo con el clima que pone el módulo. No toca la escena.
 - `mountHudCard` no rehace la tarjeta si su contenido es el mismo.

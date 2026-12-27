@@ -71,6 +71,18 @@ for (const bad of [/168 hierbas/, /360 objetos/, /44 (eventos|sucesos)/, /ya vis
   assert.ok(!bad.test(all), `manual: queda ${bad}: ${all.match(bad)?.[0]}`);
 has("feats", "Desgaste", "5 po");
 has("settings", ...Object.values(es.Settings).filter(x => x?.Name).map(x => x.Name));
+// La moral: cada rasgo, velada, gusto y número del módulo está en el manual, y nada que ya no exista.
+{
+  const D = await load("data/temper.mjs"), M = es.Temper, rows = (key) => [...page[key].html.matchAll(/<tr>(.*?)<\/tr>/gs)].map(m => [...m[1].matchAll(/<td[^>]*>(.*?)<\/td>/gs)].map(c => c[1].replace(/<[^>]+>/g, "").trim())).filter(c => c.length);
+  const names = (g, keys) => keys.map(k => M[g][k].Name ?? M[g][k]), first = (key) => rows(key).map(c => c[0]);
+  has("temper", `${D.VIRTUE_KEYS.length} virtudes`, `${D.FLAW_KEYS.length} falencias`, `${D.VIGIL_KEYS.length} veladas`, `CD ${D.HOLD_DC}`, `CD ${D.HALF_DC}`, `Medicina CD ${D.TALK_DC}`, `hasta ${D.STEADY_MIN}`, `2 a ${D.DEEP_TO}`, `${D.HALF_AT} a ${D.STEADY_AT - 1}`, `${D.STEADY_AT} a 18`);
+  has("tempertest", `${D.QUIZ.length} preguntas`);
+  for (const n of [...names("Virtue", D.VIRTUE_KEYS), ...names("Flaw", D.FLAW_KEYS), ...names("Vigil", D.VIGIL_KEYS)]) assert.equal(first("temper").filter(x => x === n).length, 1, `manual, moral: «${n}»`);
+  assert.deepEqual(first("tempertest").sort(), [...names("Like", D.LIKES), ...names("Hate", D.HATES)].sort());
+  // Qué velada le va bien a cada falencia.
+  const good = Object.fromEntries(rows("temper").filter(c => names("Vigil", D.VIGIL_KEYS).includes(c[0])).map(c => [c[0], c[2]]));
+  for (const k of D.FLAW_KEYS) for (const v of D.VIGIL_KEYS.filter(x => x !== "truths")) assert.equal(good[M.Vigil[v].Name].includes(M.Flaw[k].Name), D.FLAWS[k].soothe === v, `${k} y ${v}`);
+}
 has("hud", "Alt + H", "Pedir favor");
 for (const k of Object.keys(es.Activity)) has("camp", es.Activity[k].replace(/ \(.*/, ""));
 

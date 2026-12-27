@@ -1433,7 +1433,8 @@
       "read": "Read Volo's book",
       "tales": "Tell tales",
       "build": "Build at camp",
-      "preserve": "Dry food"
+      "preserve": "Dry food",
+      "unwind": "Unwind"
     },
     "Skill": {
       "sur": "Survival",
@@ -2417,7 +2418,8 @@
         "read": "Advances 1 day of study in one of Volo's books, with no roll. Finishing the last day grants its benefit and uses up the book.",
         "tales": "Songs, stories, or jokes by the fire. On a success, it lifts the party's morale.",
         "build": "Moves the camp's work forward: one piece of work, or two on beating the DC by 5 or more.",
-        "preserve": "Slice, salt and smoke whatever supper leaves over: up to 10 lb go to the reserve (20 lb by 5 or more) and no longer spoil. Smoke alone covers 5 lb; beyond that, 1 bag of curing salt per 10. Advantage with cook's utensils. The smell draws attention like a hunt."
+        "preserve": "Slice, salt and smoke whatever supper leaves over: up to 10 lb go to the reserve (20 lb by 5 or more) and no longer spoil. Smoke alone covers 5 lb; beyond that, 1 bag of curing salt per 10. Advantage with cook's utensils. The smell draws attention like a hunt.",
+        "unwind": "The night for themselves. Their morale goes up 1, to +2 at most. If they're under a flaw, it ends at dawn; if they're about to break, they roll two dice. Every four nights."
       },
       "Note": {
         "unique": "One person per day activity: once chosen it disappears for the others.",
@@ -5218,7 +5220,8 @@
         "planLost": "got lost with a plan made",
         "fallen": "remembered the fallen",
         "gm": "the DM",
-        "calmed": "someone calmed them"
+        "calmed": "someone calmed them",
+        "unwind": "they unwound"
       },
       "Btn": {
         "Yield": "Give in",
@@ -5237,7 +5240,10 @@
         "AllUp": "Everyone +1",
         "AllDown": "Everyone −1",
         "Reset": "Reset morale…",
-        "Push": "Grit your teeth"
+        "Push": "Grit your teeth",
+        "Talk": "Talk to them",
+        "TalkTo": "Talk to {name}",
+        "Retake": "Retake the test"
       },
       "Tip": {
         "Yield": "What the temptation says happens. They gain inspiration, if they had none, and it passes.",
@@ -5250,7 +5256,9 @@
         "Low": "They break now, with one roll.",
         "Up": "Up 1",
         "Down": "Down 1",
-        "SendQuiz": "It opens on their player's screen. If they're away, on yours."
+        "SendQuiz": "It opens on their player's screen. If they're away, on yours.",
+        "Talk": "A companion sits down with them: a DC {dc} check. If it's the one they lean on, no roll is needed.",
+        "Retake": "Sends the test again. Until it's saved they keep their virtue and flaw, and morale doesn't change."
       },
       "Err": {
         "NotBroken": "They have no flaw showing.",
@@ -5266,7 +5274,11 @@
         "Done": "That test is already done. The DM can change it.",
         "NotEdge": "They aren't about to break.",
         "Stuck": "{name} won't budge: today it's “{what}” again.",
-        "NoWatch": "{name} is absent and can't stand watch."
+        "NoWatch": "{name} is absent and can't stand watch.",
+        "NotDown": "Only while you're at 0 HP.",
+        "Talked": "Someone already talked to {name} and it didn't help. There's still the one they lean on, if that person is here.",
+        "NoHelper": "Another character from the party has to talk to them.",
+        "Unwound": "They unwound not long ago: they have to wait three nights."
       },
       "Crack": {
         "Chosen": "{name} stops holding back. Rolls {n}.",
@@ -5281,8 +5293,17 @@
           "virtue": "{name} doesn't break, and their virtue is ready ({n}).",
           "steady": "{name} pulls through ({n}).",
           "flaw": "{name} breaks ({n}).",
-          "worst": "{name} breaks and drags the others down ({n})."
-        }
+          "worst": "{name} breaks and drags the others down ({n}).",
+          "rise": "{name} rises to it ({n}).",
+          "half": "{name} breaks, but notices ({n}).",
+          "deep": "{name} breaks and shuts down ({n})."
+        },
+        "Eased": "{name} took the night for themselves and is a little better. Rolls {n}.",
+        "RiseTitle": "{name} rises to it",
+        "Rise": "The worst is over: their morale goes up to +2.",
+        "RiseWith": "And {name} gains 1 from seeing it.",
+        "Deep": "They shut themselves off: it lasts one more day.",
+        "Half": "They notice what's happening to them: holding out is DC {dc}."
       },
       "Edge": {
         "Title": "{name} is about to break",
@@ -5302,7 +5323,13 @@
         "Ease": "Their morale goes back to 0 and can't drop below −2 for two days.",
         "HoldFail": "{name} bottles it up",
         "HoldFailBody": "Rolls {total}. The flaw lasts one more day.",
-        "Log": "{name}'s flaw passes."
+        "Log": "{name}'s flaw passes.",
+        "talk": "{helper} sits down next to them, rolls {total} and brings them back. Next time they pull through on {need} or higher.",
+        "support": "{helper} didn't have to say much. Next time they pull through on {need} or higher.",
+        "unwind": "{name} took the night for themselves and woke up better. Next time they pull through on {need} or higher.",
+        "vigil": "The evening did them good. Next time they pull through on {need} or higher.",
+        "TalkFail": "{name} doesn't want to talk",
+        "TalkFailBody": "{helper} tries and rolls {total}. Words won't do it now, unless they come from the one they lean on."
       },
       "Use": {
         "Who": "Who?",
@@ -5320,7 +5347,11 @@
         "cache": "Finding what someone else hid",
         "dry": "Sleeping dry, when we can",
         "clear": "Clear mornings",
-        "newPlace": "Getting somewhere that isn't on the map"
+        "newPlace": "Getting somewhere that isn't on the map",
+        "games": "Dice and music at night",
+        "storm": "Hearing the storm from somewhere dry",
+        "fight": "A good fight",
+        "herbs": "Finding plants I don't know"
       },
       "Hate": {
         "Label": "Can't stand",
@@ -5329,7 +5360,11 @@
         "rations": "Rationing food and water",
         "heat": "The midday heat",
         "rush": "Being rushed",
-        "wake": "Being woken in the middle of the night"
+        "wake": "Being woken in the middle of the night",
+        "still": "Spending the day in the same place",
+        "swords": "Having to fight",
+        "bugs": "The clouds of mosquitoes",
+        "spent": "Seeing someone drag their feet"
       },
       "Support": {
         "Label": "Leans on"
@@ -5338,10 +5373,12 @@
         "Title": "How it works",
         "L1": "Succeeding or failing at expedition activities and saves moves it by 1 a day, between −2 and +2. What stands out (a natural 20, a natural 1, hunger, reaching a place) goes further.",
         "L2": "At +5 your virtue is ready. At +3 or more, +1d4 to activities; at −3 or less, −1d4.",
-        "L3": "At −5 you're about to break. On 2 to 15 your flaw shows; on 16 or higher you pull through; on 20 you get your virtue.",
-        "L4": "The flaw lasts until next dawn; if it shows at camp, until the one after. It goes away sooner if you give in to the temptation, hold it in, or someone calms you down.",
+        "L3": "At −5 you're about to break and a d20 is rolled. Usually your flaw comes out; on 16 or higher you pull through, on 19 you rise to it and on 20 your virtue is ready.",
+        "L4": "The flaw lasts until next dawn; if it comes out at camp, until the one after. It ends sooner if you give in to temptation, hold out, someone calms you or talks to you, you unwind, or the evening does you good.",
         "L5": "“Grit your teeth” rolls a failed expedition roll again for 2 morale, once per day for the whole party.",
-        "L6": "The person you lean on calms you just by talking to you for a while. If they drop to 0 HP, you lose 2 morale."
+        "L6": "The person you lean on calms you just by talking to you for a while. If they drop to 0 HP, you lose 2 morale.",
+        "L7": "“Unwind” is a camp activity: +1 morale, up to +2, and it clears your flaw. You can do it every four nights.",
+        "L8": "If a companion breaks, you can talk to them: Persuasion, Insight or Medicine, DC 13. There's one try per flaw."
       },
       "Vigil": {
         "Title": "The evening",
@@ -5383,6 +5420,17 @@
           "Name": "Remember the fallen",
           "Hint": "After a death. Everyone gains 2 more.",
           "Told": "Each of them tells a story about the one who's gone."
+        },
+        "NeedLow": "Only if someone is under a flaw or at −3 or lower.",
+        "praise": {
+          "Name": "The good part of the day",
+          "Hint": "Whoever is worst off gains 1 more.",
+          "Told": "Each one says something another did well today. Some of them struggle."
+        },
+        "truths": {
+          "Name": "Speaking plainly",
+          "Hint": "Clears the flaw of whoever is under one. At −3 or lower, 1 more.",
+          "Told": "Someone says what nobody was saying. It takes a while for anyone to answer."
         }
       },
       "Virtue": {
@@ -5435,6 +5483,30 @@
           "Effect": "As an action, an ally you touch regains half their maximum HP and succeeds on their next save against a disease.",
           "Say": "Let me see. Does it hurt here?",
           "Seen": "They changed my bandage without me asking."
+        },
+        "watchful": {
+          "Name": "Watchful eye",
+          "Effect": "Until next dawn no one in the party can be surprised, and everyone adds 1d4 to initiative.",
+          "Say": "Hold still. There's something there.",
+          "Seen": "They kept going quiet to listen. One of those times there was something."
+        },
+        "joker": {
+          "Name": "Belly laugh",
+          "Effect": "Everyone bursts out laughing: whoever is under a flaw gets over it, no one is frightened anymore and each companion gains 1 morale, up to +2.",
+          "Say": "Well, at least it's not raining. Oh. Hold on.",
+          "Seen": "We had to cover our mouths so we wouldn't wake the others."
+        },
+        "scholar": {
+          "Name": "Good memory",
+          "Effect": "You ask the DM one question about a place, a creature or an object in front of you. The answer is true.",
+          "Say": "I've read about this. Give me a moment.",
+          "Seen": "They corrected my map from memory. They only got one village wrong."
+        },
+        "survivor": {
+          "Name": "Tough as nails",
+          "Effect": "Right after you drop to 0 HP, you go back up to 1 HP and stay on your feet. It doesn't use your reaction.",
+          "Say": "Not yet.",
+          "Seen": "They showed me their scars, one by one. We didn't finish."
         }
       },
       "Flaw": {
@@ -5504,6 +5576,54 @@
           "Calm": "They spend the night with someone on each side.",
           "Say": "Put that out, they'll see us.",
           "Seen": "They didn't let go of their knife the whole watch."
+        },
+        "sleepless": {
+          "Name": "Sleepless",
+          "Effect": "Disadvantage on saves to maintain concentration and on Athletics and Acrobatics.",
+          "Tempt": "Everyone is asleep. Giving in means going for a walk at night without telling anyone.",
+          "Calm": "Someone covers their watch and stays with them until they fall asleep.",
+          "Say": "You all sleep. I'll sleep on the boat.",
+          "Seen": "When it was their turn to lie down, they kept staring at the fire."
+        },
+        "aloof": {
+          "Name": "Aloof",
+          "Effect": "They help no one: not with the Help action, not on the march, not with shelter and fire.",
+          "Tempt": "The party has to decide something. Giving in means getting up and leaving.",
+          "Calm": "Someone sits down next to them and asks for nothing.",
+          "Say": "I'm fine over here.",
+          "Seen": "They answered, but with their back to me."
+        },
+        "boastful": {
+          "Name": "Boastful",
+          "Effect": "Disadvantage on Stealth and Insight.",
+          "Tempt": "Someone doubts them, or there's an audience. Giving in means promising to do it alone.",
+          "Calm": "They give someone else credit in front of everyone.",
+          "Say": "That? I can do that with one hand.",
+          "Seen": "They told me the one about the bear twice. The second time there were three bears."
+        },
+        "shaky": {
+          "Name": "Shaky",
+          "Effect": "Disadvantage on Sleight of Hand and Medicine.",
+          "Tempt": "Something delicate has to be done. Giving in means dropping it or breaking it.",
+          "Calm": "They eat something hot with the others.",
+          "Say": "There. There. Give me that.",
+          "Seen": "They dropped their cup twice. They said it was the cold. It isn't cold here."
+        },
+        "homesick": {
+          "Name": "Homesick",
+          "Effect": "Disadvantage on Survival and Nature.",
+          "Tempt": "Something reminds them of home. Giving in means staying there a while and making the others wait.",
+          "Calm": "Someone plays a song they know, or asks about their home and listens.",
+          "Say": "Back home they'd be having dinner right now.",
+          "Seen": "They drew me their house in the dirt, windows and all."
+        },
+        "superstitious": {
+          "Name": "Superstitious",
+          "Effect": "Disadvantage on Arcana, History, Investigation and Religion.",
+          "Tempt": "There's a bone, a bird or a door they don't like. Giving in means refusing to go that way.",
+          "Calm": "Someone does whatever ritual they ask for with them, and doesn't laugh.",
+          "Say": "Not that way. Look at those feathers.",
+          "Seen": "Every time I said “tomorrow”, they knocked on wood."
         }
       },
       "Quiz": {
@@ -5529,7 +5649,9 @@
             "protector": "I bring up the rear, so nobody gets left behind.",
             "steady": "I'm the one they ask when they can't agree.",
             "tracker": "I find the way, the water and somewhere to sleep.",
-            "resourceful": "I fix what breaks. Something breaks every day."
+            "resourceful": "I fix what breaks. Something breaks every day.",
+            "scholar": "I keep the journal and correct the map. The one they sold us has the river backwards.",
+            "joker": "I tell bad jokes while other people cook."
           }
         },
         "left": {
@@ -5538,7 +5660,9 @@
             "paranoid": "Money went missing twice and nobody could tell me why.",
             "reckless": "They said I'd get them killed one day. I think they were exaggerating.",
             "absent": "Nothing happened. We went our separate ways and it took me a while to notice.",
-            "stubborn": "They wanted to take the coast. I didn't."
+            "stubborn": "They wanted to take the coast. I didn't.",
+            "homesick": "We passed two days from my village. I went to say hello and stayed a year.",
+            "aloof": "They sang. Every night."
           }
         },
         "proud": {
@@ -5548,7 +5672,9 @@
             "inspirer": "I once talked twenty people into crossing a swamp at night. All twenty-one of us made it.",
             "tireless": "I carried a wounded man to the village. A whole day and part of the next.",
             "daring": "A thief got into our camp. By the time the others woke up, I had him on the ground.",
-            "caring": "A little girl with a fever, on a ship. I sat with her for five nights. She still writes to me."
+            "caring": "A little girl with a fever, on a ship. I sat with her for five nights. She still writes to me.",
+            "joker": "I made a debt collector laugh until he forgot what he'd come for.",
+            "scholar": "I translated a sign that had been saying “keep out” for a hundred years. They'd already gone in."
           }
         },
         "worst": {
@@ -5557,7 +5683,31 @@
             "hoarder": "I don't lend my things. I've lost too many already.",
             "defeatist": "I point out everything that could go wrong. It gets tiring, I know.",
             "irritable": "I snap over any little thing. It passes after a while.",
-            "jumpy": "I wake people up over every noise."
+            "jumpy": "I wake people up over every noise.",
+            "sleepless": "By three in the morning I'm already banging the pots around.",
+            "boastful": "Next to me everyone looks a bit slow. It's not your fault."
+          }
+        },
+        "pack": {
+          "Q": "What's in that pack that you wouldn't leave behind for anything?",
+          "A": {
+            "protector": "A rope. I've already pulled three people out of a hole with it.",
+            "tireless": "Nothing. The less I carry, the farther I walk.",
+            "joker": "A set of donkey teeth. One day you'll find them in your soup.",
+            "watchful": "A whistle. If you hear it, run.",
+            "steady": "The kettle. Tea first, then we'll see.",
+            "inspirer": "A flag. Well, a red shirt. But you can see it from far off."
+          }
+        },
+        "stop": {
+          "Q": "When we stop to make camp, what's the first thing you do?",
+          "A": {
+            "hoarder": "I count my things. Then I help.",
+            "absent": "I don't know. By the time I notice, the food's ready.",
+            "jumpy": "I walk around the camp three times. Sometimes four.",
+            "aloof": "I hang my hammock far away. You all snore, and you talk.",
+            "shaky": "I sit down until my hands stop moving.",
+            "superstitious": "I throw salt on the ground. Laugh all you want, but nothing's happened to us so far."
           }
         },
         "beast": {
@@ -5566,8 +5716,11 @@
             "protector": "Pulled whoever was closest out of the water.",
             "inspirer": "Called them by name and told each one what to do. Otherwise they just stand there.",
             "tracker": "Checked if there were more coming.",
-            "daring": "Hit it. What else was I going to do?"
-          }
+            "daring": "Hit it. What else was I going to do?",
+            "survivor": "Get loose. It had me by the leg, don't you remember?",
+            "watchful": "Shout. I'd seen the bubbles."
+          },
+          "Beat": "There's a sound in the water. It was nothing."
         },
         "quiet": {
           "Q": "You haven't said much for a couple of days. Something wrong?",
@@ -5576,7 +5729,31 @@
             "paranoid": "Last night they were whispering and stopped when I got there. You tell me.",
             "hoarder": "I counted the rations and three are missing. From now on I'm keeping mine.",
             "absent": "A couple of days? I thought we'd left yesterday.",
-            "irritable": "What's wrong is you've been asking questions all night."
+            "irritable": "What's wrong is you've been asking questions all night.",
+            "homesick": "It's my sister's birthday today. I think. I've lost count of the days.",
+            "sleepless": "I haven't slept in three nights. If I sit down, I'll fall over."
+          }
+        },
+        "bridge": {
+          "Q": "A bridge goes down and half of us are stuck on the other side. What do you do?",
+          "A": {
+            "daring": "I jump. If I think about it, I won't.",
+            "resourceful": "There's a raft in whatever's left of that bridge. An ugly one, but it's there.",
+            "scholar": "There was another crossing upriver. It's on the old map, the one nobody wanted to buy.",
+            "survivor": "I was on it, wasn't I? Then I climb out of the river and ask you.",
+            "tracker": "I look for a ford. The animals must cross somewhere.",
+            "caring": "Did anyone fall? That first."
+          }
+        },
+        "others": {
+          "Q": "They say we might run into another expedition tomorrow. What do you think?",
+          "A": {
+            "paranoid": "They can sleep far away. And someone keeps an eye on them.",
+            "reckless": "I'll go find them right now and then we'll know.",
+            "defeatist": "If they're on their way back, there's a reason.",
+            "irritable": "More people. Just what we needed.",
+            "boastful": "They're going to enjoy meeting me.",
+            "superstitious": "It depends. If they're coming from the west, I'm not talking to them."
           }
         },
         "fever": {
@@ -5585,7 +5762,9 @@
             "steady": "We stop for a day and see how you're doing. One day isn't the end of the world.",
             "tireless": "I'll carry you. You're not that heavy.",
             "resourceful": "Give me the tarp and a couple of poles and I'll rig something to drag you on.",
-            "caring": "I'm staying with you. The rest can go on if they want."
+            "caring": "I'm staying with you. The rest can go on if they want.",
+            "watchful": "I saw it coming. You haven't finished your plate in two days.",
+            "survivor": "You walk. I crossed a moor in worse shape than you."
           }
         },
         "wrong": {
@@ -5595,7 +5774,21 @@
             "reckless": "Because we're going so slowly.",
             "defeatist": "Take your pick. Look at the state of us.",
             "stubborn": "Because someone's going to want to change the plan halfway there.",
-            "jumpy": "Because of whatever's already following us. You really haven't heard it?"
+            "jumpy": "Because of whatever's already following us. You really haven't heard it?",
+            "superstitious": "Because of that skull. I told you all not to touch it.",
+            "shaky": "Because of me. A bad knot, or something like that."
+          }
+        },
+        "regret": {
+          "Q": "If you could go back to the day we set out, what would you change?",
+          "Beat": "A bird starts to sing. The sun's still a while off.",
+          "A": {
+            "stubborn": "Nothing. I'd do it all the same.",
+            "sleepless": "I'd have slept that night. It was the last one I could.",
+            "homesick": "I'd have said goodbye. I left without waking anyone.",
+            "shaky": "I'd sign again. It came out like a child's handwriting.",
+            "boastful": "I'd have charged more. You have no idea what someone like me costs.",
+            "aloof": "I'd have come on my own."
           }
         },
         "call": {
@@ -5608,7 +5801,11 @@
             "tracker": "To get us out of here when the map's no good anymore.",
             "daring": "To go in first.",
             "resourceful": "When the usual things haven't worked.",
-            "caring": "For the wounded."
+            "caring": "For the wounded.",
+            "watchful": "For when you can't see a thing and we have to go through anyway.",
+            "joker": "For the day nobody feels like talking.",
+            "scholar": "To read whatever it says on the wall.",
+            "survivor": "For when they've already given us up for dead."
           }
         },
         "tell": {
@@ -5621,7 +5818,13 @@
             "absent": "You'll have to repeat things to me.",
             "irritable": "You'll hear me. You and the whole camp.",
             "stubborn": "I'll tell you I'm fine and keep walking.",
-            "jumpy": "I'll be sleeping with my boots on."
+            "jumpy": "I'll be sleeping with my boots on.",
+            "sleepless": "I'll ask for every watch.",
+            "aloof": "You won't find me.",
+            "boastful": "I'll tell you the one about the bear again.",
+            "shaky": "Watch if I drop my spoon.",
+            "homesick": "I'll cook what my grandmother used to make, with whatever we've got.",
+            "superstitious": "I'll spit three times before crossing a river."
           }
         },
         "likes": {
@@ -5631,12 +5834,35 @@
         "hates": {
           "Q": "And what's the hardest part?"
         },
+        "relief": {
+          "Q": "And what do you do when you've got nothing left?"
+        },
         "who": {
           "Q": "Last one and I'll leave you alone. If one day you can't go on, who would you tell?"
         }
       },
       "Quote": "“{t}”",
-      "UntilN": "Passes in {n} dawns"
+      "UntilN": "Passes in {n} dawns",
+      "Relief": {
+        "Label": "How they unwind",
+        "laugh": "Telling bad jokes until someone laughs",
+        "alone": "Going off for a while where no one can see me",
+        "work": "Fixing something, anything",
+        "talk": "Finding someone and letting it all out",
+        "pray": "Praying, even if nobody answers",
+        "write": "Writing letters. I don't send any",
+        "sing": "Singing under my breath",
+        "wash": "Getting in the river, if there are no crocodiles"
+      },
+      "Talk": {
+        "Lead": "They say their name, tell them what happened and ask them for something simple. One try per flaw; the one they lean on doesn't have to roll.",
+        "Who": "Who talks to them?",
+        "How": "How? (DC {dc})",
+        "per": "Persuasion: talk them round",
+        "ins": "Insight: let them speak",
+        "med": "Medicine: get them to breathe and sit down"
+      },
+      "TalkFlavor": "Talking to {name} (DC {dc})"
     },
     "Cast": {
       "Folder": "Expedition: characters",

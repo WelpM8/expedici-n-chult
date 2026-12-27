@@ -892,6 +892,7 @@
 :not(.xp-off) .xt-end .xt-read { padding-left: 14px; border-left: 3px solid var(--xp-jade); }
 :not(.xp-off) .xt-opts { display: grid; gap: 8px; }
 :not(.xp-off) .xp-frame .xt-opts .xt-opt.exp-btn { display: block; width: 100%; height: auto; min-height: 46px; margin: 0; padding: 11px 16px; border-radius: 10px; text-align: left; white-space: normal; font: 400 15.5px/1.4 var(--xp-body); }
+:not(.xp-off) .xt-opts.is-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
 :not(.xp-off) .xt-opts .xt-opt:focus-visible, :not(.xp-off) .xt-vigils .xt-vigil:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: 2px; }
 :not(.xp-off) .xt-read { margin: 0; padding: 0; border: 0; background: none; font-size: 18px; line-height: 1.45; font-style: italic; color: var(--xp-ink); }
 :not(.xp-off) .xt-vigils { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }

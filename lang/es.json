@@ -1433,7 +1433,8 @@
       "read": "Leer libro de Volo",
       "tales": "Contar historias",
       "build": "Construir en el campamento",
-      "preserve": "Secar comida"
+      "preserve": "Secar comida",
+      "unwind": "Desahogarse"
     },
     "Skill": {
       "sur": "Supervivencia",
@@ -2417,7 +2418,8 @@
         "read": "Avanza 1 día de estudio en un libro de Volo, sin tirada. Al completar el último día, otorga su beneficio y el libro se gasta.",
         "tales": "Canciones, cuentos o bromas junto al fuego. Si sale, anima al grupo.",
         "build": "Adelanta la obra del campamento: un trabajo, o dos si supera la CD por 5 o más.",
-        "preserve": "Corta, sala y ahúma lo que sobre de la cena: hasta 10 lb pasan a la reserva (20 lb por 5 o más) y ya no se estropean. El humo basta para 5 lb; para el resto, 1 bolsa de sal de curar por cada 10. Ventaja con útiles de cocinero. El olor atrae como una cacería."
+        "preserve": "Corta, sala y ahúma lo que sobre de la cena: hasta 10 lb pasan a la reserva (20 lb por 5 o más) y ya no se estropean. El humo basta para 5 lb; para el resto, 1 bolsa de sal de curar por cada 10. Ventaja con útiles de cocinero. El olor atrae como una cacería.",
+        "unwind": "La noche para uno mismo. Su moral sube 1, hasta +2. Si lleva una falencia, se le pasa al amanecer; si está a punto de quebrarse, tira dos dados. Cada cuatro noches."
       },
       "Note": {
         "unique": "Una sola persona por actividad de día: la que se elige deja de salir para los demás.",
@@ -5218,7 +5220,8 @@
         "planLost": "se perdieron con un plan hecho",
         "fallen": "recordaron a los caídos",
         "gm": "el DJ",
-        "calmed": "lo calmaron"
+        "calmed": "lo calmaron",
+        "unwind": "se desahogó"
       },
       "Btn": {
         "Yield": "Ceder",
@@ -5237,7 +5240,10 @@
         "AllUp": "Todos +1",
         "AllDown": "Todos −1",
         "Reset": "Reiniciar moral…",
-        "Push": "Apretar los dientes"
+        "Push": "Apretar los dientes",
+        "Talk": "Hablarle",
+        "TalkTo": "Hablar con {name}",
+        "Retake": "Repetir el test"
       },
       "Tip": {
         "Yield": "Pasa lo que dice la tentación. Gana inspiración, si no tenía, y se le pasa.",
@@ -5250,7 +5256,9 @@
         "Low": "Se quiebra ya, con una tirada.",
         "Up": "Sube 1",
         "Down": "Baja 1",
-        "SendQuiz": "Se abre en la pantalla de quien lo lleva. Si no está, en la tuya."
+        "SendQuiz": "Se abre en la pantalla de quien lo lleva. Si no está, en la tuya.",
+        "Talk": "Un compañero se sienta con él: una prueba CD {dc}. Si es su apoyo, no hace falta tirar.",
+        "Retake": "Vuelve a mandar el test. Hasta que lo guarde conserva su virtud y su falencia, y la moral no cambia."
       },
       "Err": {
         "NotBroken": "No tiene ninguna falencia encima.",
@@ -5266,7 +5274,11 @@
         "Done": "Ese test ya está hecho. El DJ puede cambiarlo.",
         "NotEdge": "No está a punto de quebrarse.",
         "Stuck": "{name} no cambia de idea: hoy repite «{what}».",
-        "NoWatch": "{name} está ausente y no puede hacer guardias."
+        "NoWatch": "{name} está ausente y no puede hacer guardias.",
+        "NotDown": "Solo cuando estás a 0 PG.",
+        "Talked": "Ya le hablaron a {name} y no sirvió. Queda su apoyo, si lo tiene en el grupo.",
+        "NoHelper": "Tiene que hablarle otro personaje del grupo.",
+        "Unwound": "Ya se desahogó hace poco: le toca esperar tres noches."
       },
       "Crack": {
         "Chosen": "{name} deja de contenerse. Saca {n}.",
@@ -5281,8 +5293,17 @@
           "virtue": "{name} no se quiebra y tiene lista su virtud ({n}).",
           "steady": "{name} se sobrepone ({n}).",
           "flaw": "{name} se quiebra ({n}).",
-          "worst": "{name} se quiebra y arrastra a los demás ({n})."
-        }
+          "worst": "{name} se quiebra y arrastra a los demás ({n}).",
+          "rise": "{name} se crece ({n}).",
+          "half": "{name} se quiebra, pero se da cuenta ({n}).",
+          "deep": "{name} se quiebra y se encierra ({n})."
+        },
+        "Eased": "{name} se tomó la noche para sí y llega algo mejor. Saca {n}.",
+        "RiseTitle": "{name} se crece",
+        "Rise": "Lo peor ya pasó: su moral sube a +2.",
+        "RiseWith": "Y {name} sube 1 de verlo.",
+        "Deep": "Se encierra en lo suyo: le dura un día más.",
+        "Half": "Se da cuenta de lo que le pasa: aguantarse le cuesta CD {dc}."
       },
       "Edge": {
         "Title": "{name} está a punto de quebrarse",
@@ -5302,7 +5323,13 @@
         "Ease": "Su moral vuelve a 0 y en dos días no baja de −2.",
         "HoldFail": "{name} se lo guarda dentro",
         "HoldFailBody": "Saca {total}. La falencia le dura un día más.",
-        "Log": "A {name} se le pasa la falencia."
+        "Log": "A {name} se le pasa la falencia.",
+        "talk": "{helper} se sienta a su lado, saca {total} y lo trae de vuelta. La próxima vez se sobrepone con {need} o más.",
+        "support": "{helper} no tuvo que decir mucho. La próxima vez se sobrepone con {need} o más.",
+        "unwind": "{name} se tomó la noche para sí y amaneció mejor. La próxima vez se sobrepone con {need} o más.",
+        "vigil": "La velada le hizo bien. La próxima vez se sobrepone con {need} o más.",
+        "TalkFail": "{name} no quiere hablar",
+        "TalkFailBody": "{helper} lo intenta y saca {total}. Con palabras ya no va a ser, salvo que se las diga su apoyo."
       },
       "Use": {
         "Who": "¿A quién?",
@@ -5320,7 +5347,11 @@
         "cache": "Encontrar cosas que otro dejó escondidas",
         "dry": "Dormir en seco, cuando se puede",
         "clear": "Las mañanas despejadas",
-        "newPlace": "Llegar a un sitio que no está en el mapa"
+        "newPlace": "Llegar a un sitio que no está en el mapa",
+        "games": "Los dados y la música de la noche",
+        "storm": "Oír la tormenta desde un sitio seco",
+        "fight": "Una buena pelea",
+        "herbs": "Encontrar plantas que no conozco"
       },
       "Hate": {
         "Label": "No lo soporta",
@@ -5329,7 +5360,11 @@
         "rations": "Racionar la comida y el agua",
         "heat": "El calor del mediodía",
         "rush": "Ir con prisa",
-        "wake": "Que me despierten a media noche"
+        "wake": "Que me despierten a media noche",
+        "still": "Pasar el día en el mismo sitio",
+        "swords": "Tener que pelear",
+        "bugs": "Las nubes de mosquitos",
+        "spent": "Ver a alguien arrastrando los pies"
       },
       "Support": {
         "Label": "Su apoyo"
@@ -5338,10 +5373,12 @@
         "Title": "Cómo funciona",
         "L1": "Acertar o fallar actividades y salvaciones de la expedición mueve 1 al día, entre −2 y +2. Lo que destaca (un 20 natural, una pifia, el hambre, llegar a un sitio) llega más lejos.",
         "L2": "Con +5 tienes lista tu virtud. Con +3 o más, +1d4 a las actividades; con −3 o menos, −1d4.",
-        "L3": "Con −5 estás a punto de quebrarte. De 2 a 15 te salta la falencia; con 16 o más te sobrepones; con 20 sale tu virtud.",
-        "L4": "La falencia dura hasta el amanecer siguiente; si salta en el campamento, hasta el de después. Se va antes si cedes a la tentación, la aguantas o alguien te calma.",
+        "L3": "Con −5 estás a punto de quebrarte y se tira un d20. Lo normal es que te salte la falencia; con 16 o más te sobrepones, con 19 te creces y con 20 sale tu virtud.",
+        "L4": "La falencia dura hasta el amanecer siguiente; si salta en el campamento, hasta el de después. Se va antes si cedes a la tentación, la aguantas, alguien te calma o te habla, te desahogas o la velada te hace bien.",
         "L5": "«Apretar los dientes» repite una tirada fallada de la expedición por 2 de moral, una vez al día en todo el grupo.",
-        "L6": "Tu apoyo te calma con solo hablarte un rato. Si cae a 0 PG, pierdes 2 de moral."
+        "L6": "Tu apoyo te calma con solo hablarte un rato. Si cae a 0 PG, pierdes 2 de moral.",
+        "L7": "«Desahogarse» es una actividad del campamento: sube 1, hasta +2, y quita la falencia. Se puede cada cuatro noches.",
+        "L8": "Si un compañero se quiebra, puedes hablarle: Persuasión, Perspicacia o Medicina, CD 13. Hay un intento por falencia."
       },
       "Vigil": {
         "Title": "La velada",
@@ -5383,6 +5420,17 @@
           "Name": "Recordar a los caídos",
           "Hint": "Tras una muerte. Todos suben 2 más.",
           "Told": "Cada uno cuenta algo de quien ya no está."
+        },
+        "NeedLow": "Solo si alguien lleva una falencia encima o está en −3 o menos.",
+        "praise": {
+          "Name": "Lo bueno del día",
+          "Hint": "Quien peor esté sube 1 más.",
+          "Told": "Cada uno dice algo que otro hizo bien hoy. A alguno le cuesta."
+        },
+        "truths": {
+          "Name": "Hablar claro",
+          "Hint": "Quita la falencia a quien la lleve. Con −3 o menos, 1 más.",
+          "Told": "Alguien dice lo que nadie estaba diciendo. Tardan en contestarle."
         }
       },
       "Virtue": {
@@ -5435,6 +5483,30 @@
           "Effect": "Con una acción, un aliado al que tocas recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad.",
           "Say": "A ver, enséñame. ¿Te duele aquí?",
           "Seen": "Me cambió la venda sin que se lo pidiera."
+        },
+        "watchful": {
+          "Name": "Ojo avizor",
+          "Effect": "Hasta el próximo amanecer nadie del grupo puede quedar sorprendido, y todos suman 1d4 a la iniciativa.",
+          "Say": "Quietos. Ahí hay algo.",
+          "Seen": "Se callaba cada tanto para escuchar. Una de las veces sí había algo."
+        },
+        "joker": {
+          "Name": "Carcajada",
+          "Effect": "Todos se echan a reír: a quien lleve una falencia encima se le pasa, nadie sigue asustado y cada compañero sube 1 de moral, hasta +2.",
+          "Say": "Bueno, por lo menos no llueve. Ah, no, esperen.",
+          "Seen": "Nos tuvimos que tapar la boca para no despertar a los demás."
+        },
+        "scholar": {
+          "Name": "Buena memoria",
+          "Effect": "Le haces al DJ una pregunta sobre un sitio, una criatura o un objeto que tengas delante. Te contesta la verdad.",
+          "Say": "Esto lo he leído. Denme un momento.",
+          "Seen": "Corrigió mi mapa de memoria. Solo falló en un pueblo."
+        },
+        "survivor": {
+          "Name": "Hueso duro",
+          "Effect": "Justo después de caer a 0 PG vuelves a 1 PG y sigues en pie. No gasta tu reacción.",
+          "Say": "Todavía no.",
+          "Seen": "Me enseñó las cicatrices, una por una. No terminamos."
         }
       },
       "Flaw": {
@@ -5504,6 +5576,54 @@
           "Calm": "Pasa la noche con alguien a cada lado.",
           "Say": "Apaguen eso, que nos ven.",
           "Seen": "No soltó el cuchillo en toda la guardia."
+        },
+        "sleepless": {
+          "Name": "Insomne",
+          "Effect": "Desventaja en las salvaciones para mantener la concentración y en Atletismo y Acrobacias.",
+          "Tempt": "Todos duermen. Ceder es salir a caminar de noche sin avisar.",
+          "Calm": "Alguien le cubre la guardia y se queda con él hasta que se duerme.",
+          "Say": "Duerman ustedes. Yo ya dormiré en el barco.",
+          "Seen": "Cuando le tocó acostarse, se quedó mirando el fuego."
+        },
+        "aloof": {
+          "Name": "Huraño",
+          "Effect": "No ayuda a nadie: ni con la acción de Ayudar ni en la marcha, ni con el refugio y el fuego.",
+          "Tempt": "El grupo tiene que decidir algo. Ceder es levantarse e irse.",
+          "Calm": "Alguien se sienta a su lado sin pedirle nada.",
+          "Say": "Aquí estoy bien.",
+          "Seen": "Contestaba, pero de espaldas."
+        },
+        "boastful": {
+          "Name": "Fanfarrón",
+          "Effect": "Desventaja en Sigilo y en Perspicacia.",
+          "Tempt": "Alguien duda de él, o hay público. Ceder es prometer que lo hará solo.",
+          "Calm": "Reconoce delante de todos lo que hizo otro.",
+          "Say": "¿Eso? Eso lo hago yo con una mano.",
+          "Seen": "Me contó lo del oso dos veces. En la segunda eran tres osos."
+        },
+        "shaky": {
+          "Name": "Tembloroso",
+          "Effect": "Desventaja en Juego de manos y en Medicina.",
+          "Tempt": "Hay que hacer algo delicado. Ceder es que se le caiga o se le rompa.",
+          "Calm": "Come algo caliente con los demás.",
+          "Say": "Ya está. Ya está. Dame eso.",
+          "Seen": "Se le cayó la taza dos veces. Dijo que era el frío. Aquí no hace frío."
+        },
+        "homesick": {
+          "Name": "Nostálgico",
+          "Effect": "Desventaja en Supervivencia y en Naturaleza.",
+          "Tempt": "Algo le recuerda a su casa. Ceder es quedarse ahí un rato y que los demás esperen.",
+          "Calm": "Suena una canción conocida, o alguien le pregunta por su casa y lo escucha.",
+          "Say": "En mi casa, a esta hora, estarían cenando.",
+          "Seen": "Me dibujó su casa en la tierra, con las ventanas y todo."
+        },
+        "superstitious": {
+          "Name": "Supersticioso",
+          "Effect": "Desventaja en Arcanos, Historia, Investigación y Religión.",
+          "Tempt": "Hay un hueso, un pájaro o una puerta que no le gusta. Ceder es negarse a pasar por ahí.",
+          "Calm": "Alguien hace con él el ritual que pida, y no se ríe.",
+          "Say": "Por ahí no. Mira esas plumas.",
+          "Seen": "Cada vez que yo decía «mañana», tocaba madera."
         }
       },
       "Quiz": {
@@ -5529,7 +5649,9 @@
             "protector": "Cierro la fila, para que no se quede nadie atrás.",
             "steady": "A mí me preguntan cuando no se ponen de acuerdo.",
             "tracker": "Busco el camino, el agua y dónde dormir.",
-            "resourceful": "Arreglo lo que se rompe. Todos los días se rompe algo."
+            "resourceful": "Arreglo lo que se rompe. Todos los días se rompe algo.",
+            "scholar": "Llevo el diario y corrijo el mapa. El que nos vendieron tiene el río al revés.",
+            "joker": "Cuento chistes malos mientras otros cocinan."
           }
         },
         "left": {
@@ -5538,7 +5660,9 @@
             "paranoid": "Faltó dinero dos veces y nadie me supo explicar por qué.",
             "reckless": "Decían que un día los iba a matar. Yo creo que exageraban.",
             "absent": "No pasó nada. Cada uno se fue por su lado y tardé en darme cuenta.",
-            "stubborn": "Querían ir por la costa. Yo no."
+            "stubborn": "Querían ir por la costa. Yo no.",
+            "homesick": "Pasamos a dos días de mi pueblo. Fui a saludar y me quedé un año.",
+            "aloof": "Cantaban. Todas las noches."
           }
         },
         "proud": {
@@ -5548,7 +5672,9 @@
             "inspirer": "Una vez convencí a veinte personas de cruzar un pantano de noche. Llegamos los veintiuno.",
             "tireless": "Cargué a un herido hasta el pueblo. Un día entero y parte del siguiente.",
             "daring": "Se nos metió un ladrón en el campamento. Cuando los demás se despertaron, ya lo tenía en el suelo.",
-            "caring": "Una niña con fiebre, en un barco. Me quedé con ella cinco noches. Me escribe todavía."
+            "caring": "Una niña con fiebre, en un barco. Me quedé con ella cinco noches. Me escribe todavía.",
+            "joker": "Hice reír a un cobrador hasta que se le olvidó a qué venía.",
+            "scholar": "Traduje una placa que llevaba cien años diciendo «no entrar». Ya habían entrado."
           }
         },
         "worst": {
@@ -5557,7 +5683,31 @@
             "hoarder": "Que no presto mis cosas. Ya he perdido demasiadas.",
             "defeatist": "Que aviso de todo lo que puede salir mal. Cansa, ya lo sé.",
             "irritable": "Que salto por cualquier tontería. Al rato se me pasa.",
-            "jumpy": "Que despierto a la gente por cualquier ruido."
+            "jumpy": "Que despierto a la gente por cualquier ruido.",
+            "sleepless": "Que a las tres de la mañana ya estoy haciendo ruido con las ollas.",
+            "boastful": "Que a mi lado todos parecen un poco lentos. No es culpa de ustedes."
+          }
+        },
+        "pack": {
+          "Q": "¿Qué llevas en esa mochila que no dejarías por nada?",
+          "A": {
+            "protector": "Una cuerda. Ya he sacado a tres de un agujero con ella.",
+            "tireless": "Nada. Cuanto menos lleve, más camino.",
+            "joker": "Una dentadura de burro. Un día te la vas a encontrar en la sopa.",
+            "watchful": "Un silbato. Si suena, corres.",
+            "steady": "La tetera. Primero té y luego vemos.",
+            "inspirer": "Una bandera. Bueno, una camisa roja. Pero se ve desde lejos."
+          }
+        },
+        "stop": {
+          "Q": "Cuando paramos a acampar, ¿qué es lo primero que haces?",
+          "A": {
+            "hoarder": "Cuento lo mío. Después ayudo.",
+            "absent": "No sé. Cuando me doy cuenta ya está la comida.",
+            "jumpy": "Doy tres vueltas al campamento. A veces cuatro.",
+            "aloof": "Cuelgo la hamaca lejos. Roncan, y además hablan.",
+            "shaky": "Me siento, hasta que se me quedan quietas las manos.",
+            "superstitious": "Echo sal en el suelo. Ríete, pero hasta ahora no nos ha pasado nada."
           }
         },
         "beast": {
@@ -5566,8 +5716,11 @@
             "protector": "Sacar del agua al que estaba más cerca.",
             "inspirer": "Llamarlos por su nombre y decirle a cada uno qué hacer. Si no, se quedan mirando.",
             "tracker": "Ver si venían más.",
-            "daring": "Darle. ¿Qué iba a hacer?"
-          }
+            "daring": "Darle. ¿Qué iba a hacer?",
+            "survivor": "Soltarme. Me tenía de la pierna, ¿no te acuerdas?",
+            "watchful": "Avisar. Había visto las burbujas."
+          },
+          "Beat": "Se oye algo en el agua. No era nada."
         },
         "quiet": {
           "Q": "Llevas un par de días sin hablar mucho. ¿Pasa algo?",
@@ -5576,7 +5729,31 @@
             "paranoid": "Anoche hablaban bajito y se callaron cuando llegué. Dímelo tú.",
             "hoarder": "Conté las raciones y faltan tres. Desde hoy las mías las guardo yo.",
             "absent": "¿Un par de días? Pensé que habíamos salido ayer.",
-            "irritable": "Pasa que llevas toda la noche preguntando."
+            "irritable": "Pasa que llevas toda la noche preguntando.",
+            "homesick": "Hoy cumple años mi hermana. Creo. Ya perdí la cuenta de los días.",
+            "sleepless": "Llevo tres noches sin dormir. Si me siento, me caigo."
+          }
+        },
+        "bridge": {
+          "Q": "Se cae un puente y la mitad se queda del otro lado. ¿Qué haces?",
+          "A": {
+            "daring": "Salto. Si lo pienso, ya no salto.",
+            "resourceful": "Con lo que quede del puente sale una balsa. Fea, pero sale.",
+            "scholar": "Río arriba había otro paso. Sale en el mapa viejo, el que nadie quiso comprar.",
+            "survivor": "Yo estaba encima, ¿no? Entonces salgo del río y te lo pregunto a ti.",
+            "tracker": "Busco un vado. Los animales cruzan por algún lado.",
+            "caring": "¿Alguien se cayó? Eso primero."
+          }
+        },
+        "others": {
+          "Q": "Dicen que mañana nos podemos cruzar con otra expedición. ¿Qué opinas?",
+          "A": {
+            "paranoid": "Que duerman lejos. Y que alguien no les quite el ojo.",
+            "reckless": "Que voy a buscarlos ahora mismo y salimos de dudas.",
+            "defeatist": "Si vienen de vuelta, por algo será.",
+            "irritable": "Más gente. Lo que faltaba.",
+            "boastful": "Que les va a gustar conocerme.",
+            "superstitious": "Depende. Si vienen del oeste, yo no les hablo."
           }
         },
         "fever": {
@@ -5585,7 +5762,9 @@
             "steady": "Paramos un día y vemos cómo sigues. Por un día no se acaba el mundo.",
             "tireless": "Te cargo yo. Tampoco pesas tanto.",
             "resourceful": "Con la lona y un par de palos te armo algo para arrastrarte.",
-            "caring": "Me quedo contigo. Los demás que sigan, si quieren."
+            "caring": "Me quedo contigo. Los demás que sigan, si quieren.",
+            "watchful": "Ya me lo olía. Llevas dos días sin terminarte el plato.",
+            "survivor": "Caminas. Yo crucé un páramo peor que tú."
           }
         },
         "wrong": {
@@ -5595,7 +5774,21 @@
             "reckless": "Por ir tan despacio.",
             "defeatist": "Por cualquier cosa. Mira cómo venimos.",
             "stubborn": "Porque alguien va a querer cambiar el plan a mitad de camino.",
-            "jumpy": "Por algo que ya nos viene siguiendo. ¿De verdad no lo has oído?"
+            "jumpy": "Por algo que ya nos viene siguiendo. ¿De verdad no lo has oído?",
+            "superstitious": "Por la calavera esa. Les dije que no la tocaran.",
+            "shaky": "Por mí. Por un nudo mal hecho, o algo así."
+          }
+        },
+        "regret": {
+          "Q": "Si pudieras volver al día en que salimos, ¿qué cambiarías?",
+          "Beat": "Empieza a cantar un pájaro. Todavía falta para el sol.",
+          "A": {
+            "stubborn": "Nada. Lo haría todo igual.",
+            "sleepless": "Habría dormido esa noche. Fue la última que pude.",
+            "homesick": "Me habría despedido. Salí sin despertar a nadie.",
+            "shaky": "Firmaría otra vez. Me salió letra de niño.",
+            "boastful": "Habría cobrado más. No saben lo que cuesta alguien como yo.",
+            "aloof": "Habría venido por mi cuenta."
           }
         },
         "call": {
@@ -5608,7 +5801,11 @@
             "tracker": "Para sacarnos de aquí cuando el mapa ya no sirva.",
             "daring": "Para entrar primero.",
             "resourceful": "Para cuando lo normal ya no haya funcionado.",
-            "caring": "Para los heridos."
+            "caring": "Para los heridos.",
+            "watchful": "Para cuando no se vea nada y haya que pasar igual.",
+            "joker": "Para el día en que nadie quiera hablar.",
+            "scholar": "Para leer lo que diga la pared.",
+            "survivor": "Para cuando ya nos den por muertos."
           }
         },
         "tell": {
@@ -5621,7 +5818,13 @@
             "absent": "En que vas a tener que repetirme las cosas.",
             "irritable": "Me vas a oír. Tú y todo el campamento.",
             "stubborn": "Te voy a decir que estoy bien y voy a seguir caminando.",
-            "jumpy": "En que voy a dormir con las botas puestas."
+            "jumpy": "En que voy a dormir con las botas puestas.",
+            "sleepless": "Voy a pedir todas las guardias.",
+            "aloof": "No me vas a encontrar.",
+            "boastful": "Te voy a contar otra vez lo del oso.",
+            "shaky": "Fíjate si se me cae la cuchara.",
+            "homesick": "En que voy a cocinar lo que hacía mi abuela, con lo que haya.",
+            "superstitious": "En que voy a escupir tres veces antes de cruzar un río."
           }
         },
         "likes": {
@@ -5631,12 +5834,35 @@
         "hates": {
           "Q": "¿Y lo que peor llevas?"
         },
+        "relief": {
+          "Q": "¿Y qué haces tú cuando ya no das más?"
+        },
         "who": {
           "Q": "La última y te dejo en paz. Si un día no puedes más, ¿a quién se lo dirías?"
         }
       },
       "Quote": "«{t}»",
-      "UntilN": "Se le pasa dentro de {n} amaneceres"
+      "UntilN": "Se le pasa dentro de {n} amaneceres",
+      "Relief": {
+        "Label": "Su desahogo",
+        "laugh": "Contar chistes malos hasta que alguien se ría",
+        "alone": "Irme un rato donde nadie me vea",
+        "work": "Arreglar algo, lo que sea",
+        "talk": "Buscar a alguien y soltarlo todo",
+        "pray": "Rezar, aunque no conteste nadie",
+        "write": "Escribir cartas. No mando ninguna",
+        "sing": "Cantar bajito",
+        "wash": "Meterme en el río, si no hay cocodrilos"
+      },
+      "Talk": {
+        "Lead": "Lo llama por su nombre, le cuenta qué pasó y le pide algo sencillo. Hay un intento por falencia; su apoyo no tiene que tirar.",
+        "Who": "¿Quién le habla?",
+        "How": "¿Cómo? (CD {dc})",
+        "per": "Persuasión: convencerlo",
+        "ins": "Perspicacia: dejar que hable",
+        "med": "Medicina: que respire y se siente"
+      },
+      "TalkFlavor": "Hablar con {name} (CD {dc})"
     },
     "Cast": {
       "Folder": "Expedición: personajes",

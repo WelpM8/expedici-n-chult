@@ -19,6 +19,7 @@ import { managedMessage } from "./compat.mjs";
 import { placeBonus, placeLabels } from "./place-bonus.mjs";
 import { asGM, register } from "./socket.mjs";
 import { getState, log, updateState } from "./state.mjs";
+import { hasFlaw } from "./temper.mjs";
 import { getRules, isMeatgrinder } from "./settings.mjs";
 import { addExhaustion, askRollAdd, requestSaves } from "./saves.mjs";
 import { consumeTinderboxes, shelterDC, tinderboxCount, weatherEffects } from "./weather.mjs";
@@ -28,6 +29,8 @@ import { consumePitchTinder, hasCanopyHammock, inspectShelterGear, spendPitchOil
 import { activePotions, potionSpec } from "./data/potions.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
+/** Quien ayuda, salvo que hoy esté «Huraño» (moral de cada uno). */
+const canHelp = (id) => (id && !hasFlaw(game.actors.get(id), "aloof") ? id : null);
 /** Dado de ayuda escalado según el modificador de Supervivencia del ayudante (misma escala que campHelpDie). */
 export function sfHelpDie(mod = 0) {
   const m = Number(mod) || 0;
@@ -308,8 +311,8 @@ export function buildPendingState({ actor = null, fireActor = null, shelterHelpe
       targets,
       mg,
       resolved: false,
-      shelter: shDC ? { base: null, adds: [], dc: shDC, helperId: shelterHelperId || null } : null,
-      fire: baseFireDC ? { base: null, adds: [], baseDC: baseFireDC, tinderMod: tinderPlan.dcMod, helperId: fireHelperId || null } : null,
+      shelter: shDC ? { base: null, adds: [], dc: shDC, helperId: canHelp(shelterHelperId) } : null,
+      fire: baseFireDC ? { base: null, adds: [], baseDC: baseFireDC, tinderMod: tinderPlan.dcMod, helperId: canHelp(fireHelperId) } : null,
       tinder: null,
       tinderPlan: tinderPlan ? { ...tinderPlan, bearer: undefined } : null,
       gearLabels: gear.labels,

@@ -3,13 +3,13 @@
  * noches seguidas. Se elige en el campamento (`camp.vigil`), se cumple al resolverlo y cuenta al amanecer (temper.mjs).
  */
 import { PHASE, loc } from "./constants.mjs";
-import { VIGILS, VIGIL_KEYS } from "./data/temper.mjs";
+import { NOTICE, VIGILS, VIGIL_KEYS } from "./data/temper.mjs";
 import { card, postCard } from "./chat.mjs";
 import { waitDice } from "./dice.mjs";
 import { asGM, register } from "./socket.mjs";
 import { getState, updateState } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
-import { partyTemper, temperOn, travellers } from "./temper.mjs";
+import { partyTemper, temperOf, temperOn, travellers } from "./temper.mjs";
 import { getDay } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -26,6 +26,7 @@ export function vigilBlocked(key, s = getState()) {
   if (key === "tales" && !list.some(a => s.camp?.choices?.[a.id] === "tales")) return T("Vigil.NeedTales");
   if (key === "music" && !list.some(plays)) return T("Vigil.NeedMusic");
   if (key === "dinner" && (Number(getReserve().food) || 0) < list.length) return T("Vigil.NeedFood", { n: list.length });
+  if (key === "truths" && !list.some(a => temperOf(a).broken || temperOf(a).value <= -NOTICE)) return T("Vigil.NeedLow");
   if (key === "fallen" && !party.fallen) return T("Vigil.NeedFallen");
   return "";
 }

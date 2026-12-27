@@ -70,3 +70,10 @@ asignarlos, botones de moral alta y baja para el DJ. Opción activada por defect
   efectos con caducidad; comprobación en `runDiagnostics`.
 - **Simulado (5 personajes, +2 a +8, CD 13 o 15), éxito en actividades hoy → nuevo:** normal 67 → 70–71 %, mala racha
   65 → 67 %, Picadora 55 → 56 %, buena racha 69 → 73 %.
+
+## Ampliación (27-12-2026, 1.72.0)
+Pedido: más opciones, preguntas, defectos y resoluciones, y todo explicado en el manual. Manda sobre lo anterior si se contradice.
+- **Reparto del test:** bloques de seis. Hecho a mano, tríos enteros de virtudes salían siempre juntos y nunca se distinguían; el reparto se buscó por ordenador (máximo dos coincidencias por pareja).
+- **De dónde salen las falencias nuevas:** respuestas de estrés de Alien Evolved (temblores, paranoia, bloqueo), quiebres de RimWorld (aislarse, vagar de noche) y estudios de equipos en la Antártida (retraimiento, insomnio, añoranza).
+- **De dónde salen las salidas nuevas:** iCOVER, el protocolo de compañeros para el estrés agudo (nombre, contacto, qué pasó, una tarea concreta) → «Hablarle». Estrategias de equipos antárticos (elogio, rato a solas, humor) → «Lo bueno del día», «Desahogarse», «Carcajada».
+- **Descartado:** Desahogarse con +2 (los quiebres caían a la mitad) y Mártir (rechazar curas) como falencia.

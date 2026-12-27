@@ -19,7 +19,7 @@ import { marchAssistKeyOf, marchHelperFor, roleOf } from "./day.mjs";
 import { currentZone } from "./zones.mjs";
 import { BUILD_DC, TALES_DC } from "./data/camp-upgrades.mjs";
 import { addWork, campHas, campNumber, homeTonight } from "./named-camps.mjs";
-import { activityDie, hasFlaw, noteRoll, payPush, pushBlocked, stuckChoice, sureActivity, temperOn, travellers } from "./temper.mjs";
+import { activityDie, canUnwind, hasFlaw, noteRoll, payPush, pushBlocked, stuckChoice, sureActivity, temperOn, travellers } from "./temper.mjs";
 import { placeBonus } from "./place-bonus.mjs";
 import { guideNumber } from "./guides.mjs";
 import { canPreserve, dryCapacity, preserveDC } from "./preserve.mjs";
@@ -66,6 +66,8 @@ export const ACTIVITIES = Object.freeze({
   // Construir: solo en un campamento con nombre que tenga una obra empezada (named-camps.mjs).
   build: { icon: "fa-solid fa-hammer", skill: "athsur", dc: "build", extra: "namedCamps", home: true },
   read: { icon: "fa-solid fa-book-skull", skill: null, dc: null, hg: true, requires: "voloBook" },
+  // Desahogarse (moral de cada uno): la noche para uno mismo. Lo que hace se cuenta al amanecer (temper.mjs).
+  unwind: { icon: "fa-solid fa-spa", skill: null, dc: null, temper: true, requires: "unwind" },
   rest: { icon: "fa-solid fa-bed", skill: null, dc: null }
 });
 
@@ -109,6 +111,7 @@ export function availableActivities({ zone, pace, travelled = true, rules }) {
   return Object.entries(ACTIVITIES).filter(([key, a]) => {
     if (a.extra && extras[a.extra] === false) return false;
     if (a.hg && !hgActive()) return false;
+    if (a.temper && !temperOn()) return false;
     if (a.feat && !featsOn()) return false;
     if (a.sick && !sickMembers().length) return false;
     if (a.wear && !wornMembers().length && !grimyMembers().length) return false;
@@ -224,7 +227,7 @@ async function runReadActivity(actor, s = getState()) {
   };
 }
 
-const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor), voloBook: (actor) => voloBooksOf(actor).length > 0 };
+const REQUIRES = { goodberry: berryReady, cook: (actor) => !!cookOf(actor), voloBook: (actor) => voloBooksOf(actor).length > 0, unwind: canUnwind };
 export const canDo = (actor, key) => !ACTIVITIES[key]?.requires || !!REQUIRES[ACTIVITIES[key].requires]?.(actor);
 
 /** Las actividades de hoy que puede elegir este personaje (las de conjuro o dote, sólo si las tiene). */
@@ -880,8 +883,8 @@ export function initCamp() {
     if (key && !availableActivities(campContext()).includes(key)) throw new Error(loc("Errors.notAvailable"));
     // «Testarudo»: hasta que se le pase, lo mismo de ayer (si hoy se puede).
     const stuck = stuckChoice(actor);
-    if (stuck && key && key !== stuck && availableActivities(campContext()).includes(stuck) && canDo(actor, stuck)) throw new Error(loc("Temper.Err.Stuck", { name: actor.name, what: activityLabel(actor, stuck) }));
-    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : "Errors.noBerrySpell"));
+    if (stuck && key && key !== stuck && key !== "unwind" && availableActivities(campContext()).includes(stuck) && canDo(actor, stuck)) throw new Error(loc("Temper.Err.Stuck", { name: actor.name, what: activityLabel(actor, stuck) }));
+    if (key && !canDo(actor, key)) throw new Error(loc(ACTIVITIES[key].requires === "cook" ? "Errors.noCook" : ACTIVITIES[key].requires === "voloBook" ? "Errors.noVoloBook" : ACTIVITIES[key].requires === "unwind" ? "Temper.Err.Unwound" : "Errors.noBerrySpell"));
     await updateState({ camp: { choices: { [actorId]: key || null } } });
     return true;
   });

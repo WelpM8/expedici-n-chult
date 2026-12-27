@@ -60,7 +60,7 @@ for (const [key, packs] of [["dryingKit", 1], ["curingSalt", 6]]) { const it = b
 // 1.61.0: cada uno con su moral. Hacen la velada, usan la virtud, aprietan los dientes y a veces eligen su quiebre.
 const Temper = await imp("temper"), Vigil = await imp("vigil"), TD = await imp("data/temper"); Temper.initTemper(); Vigil.initVigil();
 for (const [i, a] of members.entries()) { a.statuses = new Set(); a.system.attributes.hp ??= { value: 20, max: 20 }; await Temper.editTemper(a.id, { virtue: ["tireless", "inspirer", "tracker", "steady", "daring"][i], flaw: ["hoarder", "defeatist", "stubborn", "jumpy", "absent"][i], like: TD.LIKES[i], hate: TD.HATES[i], support: members[(i + 1) % 5].id }); }
-const mood = { used: 0, cracks: [], kinds: {}, pushes: 0, avg: new Set(), pairs: 0, tasks: [0, 0] };
+const mood = { unwound: 0, used: 0, cracks: [], kinds: {}, pushes: 0, avg: new Set(), pairs: 0, tasks: [0, 0] };
 Hooks.on("expedicion-chult.temper", (what, id) => { if (what === "used") mood.used++; else { mood.cracks.push(getDay()); mood.kinds[what] = (mood.kinds[what] ?? 0) + 1; } });
 const useVirtues = async () => { for (const a of members) if (Temper.temperOf(a).ready && !Temper.virtueBlocked(a.id)) await Temper.useVirtue(a.id); };
 const favors = {}, useIfReady = async () => { const g = G.currentGuide(); if (!F.favorState(g)?.ready) return; await F.useFavor(); (favors[g.key] ??= []).push(getDay()); };
@@ -102,7 +102,8 @@ for (let d = 0; d < DAYS; d++) {
   const home = C.homeTonight();
   if (home) { seen.home++; if (!home.project) await C.setProject(home.id, UPGRADE_KEYS.find(k => !home.upgrades[k]) ?? null); }
   const acts = Camp.availableActivities(Camp.campContext());
-  for (const [i, a] of members.entries()) await Camp.setChoice(a.id, i === 0 ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : i === 3 && acts.includes("preserve") ? "preserve" : "forage");
+  const rest = (a) => d % 2 === 0 && Temper.temperOf(a).value <= -3 && Temper.canUnwind(a);
+  for (const [i, a] of members.entries()) await Camp.setChoice(a.id, rest(a) ? (mood.unwound++, "unwind") : i === 0 ? "tales" : i === 1 && acts.includes("build") ? "build" : i === 2 ? "camp" : i === 3 && acts.includes("preserve") ? "preserve" : "forage");
   await useIfReady();
   await useVirtues();
   for (const k of ["tales", "dinner", "dice", "plan"].slice(d % 4)) if (d % 5 < 3 && !Vigil.vigilBlocked(k)) { await Vigil.chooseVigil(k); break; }
@@ -155,4 +156,5 @@ const kinds = new Set(messages.map(m => m.flags?.["expedicion-chult"]?.kind));
 for (const k of ["season", "guide", "guideCue", "namedCamp", "weather", "dawn", "encounter"]) assert.ok(kinds.has(k), `falta la tarjeta ${k}: ${[...kinds]}`);
 assert.ok(messages.filter(m => m.flags?.["expedicion-chult"]?.kind === "guideCue").every(m => m.whisper.length === 1), "lo que trama, solo al DJ");
 clean(chronicleText(dayStats(), getJourney().deeds).join(" "), "crónica"); assert.ok(T);
+if (process.env.MOOD) console.log(JSON.stringify({ ...mood, avg: [...mood.avg], cracks: mood.cracks.length }));
 console.log(`FULL_DAYS_OK (${DAYS} días, ${seen.moved} hexes, ánimos ${[...seen.morale].sort((a, b) => a - b).join(" ")}, ${C.allCamps().length} campamentos, ${seen.upgrades} mejoras, ${seen.dried} lb secas, ${seen.giants} veces los gigantes)`);

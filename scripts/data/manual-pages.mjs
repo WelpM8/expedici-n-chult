@@ -257,18 +257,28 @@ export const MANUAL_PAGES = Object.freeze([
   )],
 
   ["temper", "Moral de cada uno", PAGE(
-    HERO("fa-solid fa-heart", "Moral de cada uno", "Cada personaje lleva su propia moral. Arriba del todo tiene una virtud de un solo uso; abajo del todo se quiebra y le puede salir la falencia.", ["De −5 a +5", "8 virtudes", "8 falencias", "6 veladas"])
-    + H2("fa-solid fa-comments", "El test")
-    + P(`Para tener virtud y falencia hay que hacer el test: una charla de guardia de trece preguntas, unos cuatro minutos. En la pestaña ${B("Expedición")} del Panel, ${btn("Mandar el test")} lo abre en la pantalla de cada jugador conectado; si falta alguien, ${btn("Cambiar")} y ${btn("Hacer el test aquí")}.`)
-    + UL([
-      `${B("Qué sale:")} una virtud, una falencia, lo que lo anima, lo que no soporta y su apoyo (el compañero al que acude).`,
-      `${B("La falencia es secreta:")} el jugador no la ve hasta su primer quiebre. Tú sí, en el Panel y en una tarjeta para el DJ.`,
-      `${B("Si no le encaja:")} el jugador puede cambiar entre sus tres virtudes finalistas antes de guardar. Después, solo tú, con ${btn("Cambiar")}.`
+    HERO("fa-solid fa-heart", "Moral de cada uno", "Cada personaje lleva su propia moral. Arriba del todo tiene una virtud de un solo uso; abajo del todo se quiebra y le puede salir la falencia.", ["De −5 a +5", "12 virtudes", "14 falencias", "8 veladas"])
+    + H2("fa-solid fa-list-ol", "Cómo funciona, paso a paso")
+    + OL([
+      `${B("Cada jugador hace el test")} una vez. Salen su virtud, su falencia, lo que lo anima, lo que no soporta, su desahogo y su apoyo. Todo eso está en la página ${B("El test de la moral")}.`,
+      `${B("Viajan.")} El módulo apunta lo que les pasa: tiradas, hambre, lluvia, encuentros, sitios nuevos.`,
+      `${B("Al amanecer")} la moral de cada uno sube o baja según ese día. La tarjeta del alba lo dice en una línea y su ficha explica por qué.`,
+      `${B("Si llega a +5")}, tiene lista su virtud y la usa cuando quiera.`,
+      `${B("Si llega a −5")}, está a punto de quebrarse. Se tira 1d20: puede sobreponerse o puede salirle la falencia.`,
+      `${B("Después")}, la moral vuelve a 0 y se empieza otra vez.`
     ])
-    + H2("fa-solid fa-arrows-up-down", "Cómo se mueve")
-    + P(`Se mueve al amanecer, con lo que pasó ese día, y la tarjeta del alba lo cuenta en una línea. Solo cuentan los días de expedición: en la ciudad no se mueve, y un día sin viajar no sube a nadie de +2.`)
+    + P(`Solo cuentan los días de expedición: en la ciudad no se mueve. La moral solo cambia tiradas de la expedición, nunca ataques, daño ni CA. La ficha de cada uno se abre con un clic en el ánimo del HUD.`)
+    + H2("fa-solid fa-gauge", "Qué significa cada número")
+    + T(["Moral", "Qué pasa"], [
+      ["+5", "Virtud lista."], ["+3 y +4", "+1d4 a sus actividades de la expedición."], ["De −2 a +2", "Nada: no cambia las tiradas."],
+      ["−3 y −4", "−1d4 a sus actividades. Si saca una pifia en una actividad o una salvación de la expedición, se quiebra en ese momento."], ["−5", "A punto de quebrarse."]
+    ])
+    + P(`La media del grupo es la que cuenta para la orientación y los vigías.`)
+    + H2("fa-solid fa-arrows-up-down", "Qué la mueve")
     + T(["Qué", "Cuánto"], [
       ["Acertar más actividades de las que falla, o al revés", "1 al día, entre −2 y +2. Superar una salvación no suma; fallarla resta."],
+      ["La velada", "+1, hasta +2"],
+      ["Desahogarse", "+1, hasta +2"],
       ["Un 20 natural o una pifia en una actividad o una salvación", "+2 o −2 (una de cada al día)"],
       ["Llegar a un sitio, dormir en un campamento propio, un buen suceso del clima, una cena especial, el guía cuando anima al grupo, la historia de Faroul y Gondolo", "+1 cada cosa"],
       ["Sed, hambre, dormir calados, andar perdidos, un suceso terrible, una noche sin descanso, 3 o más de cansancio", "−1 cada cosa"],
@@ -276,47 +286,138 @@ export const MANUAL_PAGES = Object.freeze([
       ["Su apoyo cae a 0 PG", "−2"],
       ["Una muerte en el grupo", "−3 a todos, aparte del tope"]
     ])
-    + P(`Lo que destaca suma como mucho 3 al día. Con ${B("+3 o más")}, +1d4 a sus actividades de la expedición; con ${B("−3 o menos")}, −1d4. Nunca toca ataques, daño ni CA. La media del grupo es la que cuenta para la orientación y los vigías.`)
+    + P(`Lo que destaca (en la tabla, del 20 natural para abajo) suma o resta como mucho 3 al día. Un día sin viajar no sube a nadie de +2.`)
+    + CALLOUT("tip", "fa-solid fa-calculator", "Un ejemplo", P(`Ana empieza el día en −1. Acierta al forrajear (+1) y al grupo le toca una mañana despejada, que es lo que la anima (+1). Pero se pierden (−1) y esa noche le falta agua (−1). Al amanecer sigue en −1. Si además hubiera sacado una pifia (−2), estaría en −3: al día siguiente tira sus actividades con −1d4, y otra pifia la quiebra.`))
     + H2("fa-solid fa-star", "La virtud")
-    + P(`Con +5 queda lista. Se usa una vez, desde la tarjeta, el HUD o su ficha, y no se pierde aunque baje la moral. Al usarla la moral vuelve a 0 y en cinco días no pasa de +4.`)
-    + T(["Virtud", "Qué hace"], [
-      [B("Escudo"), "Justo después de que un aliado que ve caiga a 0 PG, vuelve a 1 PG. Heridas Graves cuenta la caída como siempre."],
-      [B("Voz de mando"), "Cada aliado que lo oye suma 1d6 a una tirada de ese día y sube 1 de moral, hasta +4."],
-      [B("Sangre fría"), "Tras ver el dado, cambia el d20 de una tirada suya por un 15."],
-      [B("Incansable"), "Pierde un nivel de cansancio y ese día no gana ninguno por el viaje."],
-      [B("Hijo de la selva"), "Su próxima actividad de hoy sale bien sin tirar. Comida, agua y hierbas, el doble."],
-      [B("Arrebato"), "Una acción más en su turno, que no puede ser lanzar un conjuro."],
-      [B("As en la manga"), "Recupera un rasgo de descanso corto o un espacio de conjuro: de nivel 1, de nivel 2 desde el nivel 5 de personaje o de nivel 3 desde el 9."],
-      [B("Manos firmes"), "Con una acción, un aliado recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad."]
+    + P(`Se usa una vez, desde la tarjeta, el HUD o su ficha, y no se pierde aunque baje la moral. Al usarla la moral vuelve a 0 y en cinco días no pasa de +4.`)
+    + T(["Virtud", "Qué hace", "Lo pone el módulo"], [
+      [B("Escudo"), "Justo después de que un aliado que ve caiga a 0 PG, vuelve a 1 PG y él se coloca a su lado. Heridas Graves cuenta la caída como siempre.", "Los PG"],
+      [B("Voz de mando"), "Cada aliado que lo oye suma 1d6 a una tirada de ese día y sube 1 de moral, hasta +4.", "La moral. El 1d6, ustedes"],
+      [B("Sangre fría"), "Tras ver el dado, cambia el d20 de una tirada suya por un 15.", "No: aplíquenlo ustedes"],
+      [B("Incansable"), "Pierde un nivel de cansancio y ese día no gana ninguno por el viaje.", "Sí"],
+      [B("Hijo de la selva"), "Su próxima actividad de hoy sale bien sin tirar. Comida, agua y hierbas, el doble.", "Sí"],
+      [B("Arrebato"), "Una acción más en su turno, que no puede ser lanzar un conjuro.", "No: aplíquenlo ustedes"],
+      [B("As en la manga"), "Recupera un rasgo de descanso corto o un espacio de conjuro: de nivel 1, de nivel 2 desde el nivel 5 de personaje o de nivel 3 desde el 9.", "No: aplíquenlo ustedes"],
+      [B("Manos firmes"), "Con una acción, un aliado al que toca recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad.", "Sí"],
+      [B("Ojo avizor"), "Hasta el próximo amanecer nadie del grupo puede quedar sorprendido, y todos suman 1d4 a la iniciativa.", "El 1d4. La sorpresa, ustedes"],
+      [B("Carcajada"), "A quien lleve una falencia encima se le pasa, nadie sigue asustado y cada compañero sube 1 de moral, hasta +2.", "Sí"],
+      [B("Buena memoria"), "Le hace al DJ una pregunta sobre un sitio, una criatura o un objeto que tenga delante. La respuesta es verdad.", "No: contéstala tú"],
+      [B("Hueso duro"), "Justo después de caer a 0 PG vuelve a 1 PG y sigue en pie.", "Los PG"]
     ])
-    + CALLOUT("tip", "fa-solid fa-hand", "Lo que se resuelve en la mesa", P(`Los PG, el cansancio, la actividad segura, la moral y la salvación contra enfermedades se aplican solos. El 1d6 de Voz de mando, el 15 de Sangre fría, la acción de Arrebato y lo que recupera As en la manga los aplican ustedes.`))
     + H2("fa-solid fa-heart-crack", "Quebrarse")
-    + P(`Con −5 está a punto de quebrarse. Si el jugador elige la escena (${btn("Quebrarse ahora")}), tira dos dados y se queda el mejor. Si no, al amanecer se tira uno solo. Una pifia con −3 o menos lo quiebra al momento.`)
-    + T(["1d20", "Qué pasa"], [["1", "Le sale la falencia y cada compañero pierde 1 de moral."], ["2 a 15", "Le sale la falencia."], ["16 a 19", "Se sobrepone y vuelve a 0."], ["20", "No se quiebra, y tiene lista su virtud."]])
-    + P(`Solo se quiebra uno por día, y al día siguiente nadie: si otro llega al fondo, espera en −4. La falencia dura hasta el amanecer siguiente (si salta de noche, hasta el de después). Se le pasa antes de tres maneras:`)
-    + UL([
-      `${B("Ceder a la tentación:")} pasa lo que dice, con sus consecuencias. Gana inspiración, si no tenía.`,
-      `${B("Aguantarse:")} salvación de Sabiduría CD 13, una vez. Con fallo le dura un día más.`,
-      `${B("Que lo calmen:")} un compañero hace lo que dice la tarjeta, o su apoyo le habla un rato, y tú pulsas ${btn("Lo calmó un compañero")}. Cada vez que pasa, le baja en 1 el 16 que necesita para sobreponerse, hasta 11.`
+    + P(`Con −5 está a punto de quebrarse. Si el jugador elige la escena (${btn("Quebrarse ahora")}), tira dos dados y se queda el mejor. También tira dos si pasó la noche desahogándose. Si no, al amanecer se tira uno solo. Una pifia con −3 o menos lo quiebra al momento, también con uno.`)
+    + T(["1d20", "Resolución", "Qué pasa"], [
+      ["1", B("Arrastra a los demás"), "Le sale la falencia y cada compañero pierde 1 de moral."],
+      ["2 a 4", B("Se encierra"), "Le sale la falencia y le dura un día más."],
+      ["5 a 11", B("Se quiebra"), "Le sale la falencia."],
+      ["12 a 15", B("Se da cuenta"), "Le sale la falencia, pero aguantarse le cuesta CD 10 en vez de 13."],
+      ["16 a 18", B("Se sobrepone"), "No le sale nada. Vuelve a 0."],
+      ["19", B("Se crece"), "Sube a +2, y el compañero que peor esté sube 1."],
+      ["20", B("No se quiebra"), "Tiene lista su virtud."]
     ])
-    + P(`Al pasársele, vuelve a 0 y en dos días no baja de −2.`)
-    + T(["Falencia", "Qué hace", "Lo pone el módulo"], [
-      [B("Paranoico"), "No acepta Ayudar ni dados de otros.", "En las actividades de marcha"], [B("Acaparador"), "Come y bebe el doble.", "Sí"],
-      [B("Temerario"), "Ventaja contra él en la primera ronda de cada combate.", "No: aplíquenlo ustedes"], [B("Derrotista"), "Si falla una tirada de la expedición, otro pierde 1 de moral.", "Sí"],
-      [B("Ausente"), "Desventaja en Percepción y sin guardias.", "Sí"], [B("Irascible"), "Desventaja en Carisma, salvo Intimidación.", "En Engaño, Interpretación y Persuasión"],
-      [B("Testarudo"), "En el campamento repite la actividad de ayer.", "Sí"], [B("Asustadizo"), "Desventaja en iniciativa y contra quedar asustado.", "Sí (lo del miedo, con AC5e)"]
+    + P(`El 16 para sobreponerse baja 1 cada vez que lo ayudan a salir de una falencia, hasta 11. Solo se quiebra uno por día, y al día siguiente nadie: si otro llega al fondo, espera en −4.`)
+    + H2("fa-solid fa-masks-theater", "Las falencias")
+    + P(`Duran hasta el amanecer siguiente; si saltan en el campamento o de noche, hasta el de después. Ninguna quita turnos ni decide por el jugador.`)
+    + T(["Falencia", "Qué hace", "Tentación", "Se calma si", "Lo pone el módulo"], [
+      [B("Paranoico"), "No acepta Ayudar ni dados de otros.", "Rechazar una ayuda delante de todos.", "Alguien hace la guardia con él.", "En las actividades de marcha"],
+      [B("Acaparador"), "Come y bebe el doble.", "Guardarse algo sin decirlo.", "Reparte algo suyo, o hay cena compartida.", "Sí"],
+      [B("Temerario"), "Ventaja contra él en la primera ronda de cada combate.", "Ir primero, sin esperar.", "Deja que otro vaya delante.", "No: aplíquenlo ustedes"],
+      [B("Derrotista"), "Si falla una tirada de la expedición, otro pierde 1 de moral.", "Decir en voz alta que no va a salir.", "Supera una tirada de CD 15 o más.", "Sí"],
+      [B("Ausente"), "Desventaja en Percepción y sin guardias.", "Enterarse tarde: actúa el último en la primera ronda.", "Le cuentan historias junto al fuego.", "Sí"],
+      [B("Irascible"), "Desventaja en Carisma, salvo Intimidación.", "Contestarle mal a quien no debe.", "Se disculpa con alguien.", "En Engaño, Interpretación y Persuasión"],
+      [B("Testarudo"), "En el campamento repite la actividad de ayer.", "Seguir con su plan.", "Reconoce que se equivocó.", "Sí"],
+      [B("Asustadizo"), "Desventaja en iniciativa y contra quedar asustado.", "Alejarse todo lo que pueda en su primer movimiento.", "Duerme con alguien a cada lado.", "Sí (lo del miedo, con AC5e)"],
+      [B("Insomne"), "Desventaja en concentración, Atletismo y Acrobacias.", "Salir a caminar de noche sin avisar.", "Le cubren la guardia y se quedan con él hasta que se duerme.", "Sí"],
+      [B("Huraño"), "No ayuda a nadie: ni Ayudar, ni en la marcha, ni con el refugio y el fuego.", "Levantarse e irse cuando hay que decidir algo.", "Alguien se sienta a su lado sin pedirle nada.", "Todo menos la acción de Ayudar"],
+      [B("Fanfarrón"), "Desventaja en Sigilo y Perspicacia.", "Prometer que lo hará solo.", "Reconoce lo que hizo otro. Vale la velada Lo bueno del día.", "Sí"],
+      [B("Tembloroso"), "Desventaja en Juego de manos y Medicina.", "Que se le caiga o se le rompa algo delicado.", "Come algo caliente con los demás. Vale la cena compartida.", "Sí"],
+      [B("Nostálgico"), "Desventaja en Supervivencia y Naturaleza.", "Quedarse un rato donde algo le recuerda a su casa.", "Suena una canción conocida, o le preguntan por su casa. Vale la velada de música.", "Sí"],
+      [B("Supersticioso"), "Desventaja en Arcanos, Historia, Investigación y Religión.", "Negarse a pasar por un sitio.", "Alguien hace con él el ritual que pida, sin reírse.", "Sí"]
     ])
+    + H3("Seis maneras de que se le pase antes")
+    + T(["Cómo", "Quién", "Qué pasa"], [
+      [B("Ceder a la tentación"), "El jugador, o el DJ se lo propone", "Pasa lo que dice, con sus consecuencias. Gana inspiración, si no tenía."],
+      [B("Aguantarse"), "El jugador", "Salvación de Sabiduría CD 13 (10 si se dio cuenta), una vez. Con fallo le dura un día más."],
+      [B("Hacer lo que lo calma"), "Un compañero; el DJ pulsa " + btn("Lo calmó un compañero"), "Se le pasa. Cuenta como ayuda."],
+      [B("Hablarle"), "Un compañero, con " + btn("Hablarle"), "Persuasión, Perspicacia o Medicina CD 13. Hay un intento por falencia en todo el grupo. Su apoyo no tira: siempre funciona. Cuenta como ayuda."],
+      [B("Una velada que le vaya bien"), "El grupo", "Se le pasa al amanecer. «Hablar claro» sirve para todas; las demás, según la tabla de arriba. Cuenta como ayuda."],
+      [B("Desahogarse"), "El jugador, como actividad del campamento", "Se le pasa al amanecer. Cuenta como ayuda."]
+    ])
+    + P(`Al pasársele vuelve a 0 y en dos días no baja de −2. «Cuenta como ayuda» quiere decir que la próxima vez necesita 1 menos para sobreponerse.`)
+    + H2("fa-solid fa-spa", "Desahogarse")
+    + P(`Es una actividad más del campamento: esa noche el personaje no caza, no hierve agua ni monta nada. A cambio sube 1 de moral, hasta +2, se le pasa la falencia si la lleva y, si está a punto de quebrarse, tira dos dados. No se puede repetir en las tres noches siguientes. Lo que hace depende del test (escribir cartas, meterse en el río…); el efecto es el mismo.`)
     + H2("fa-solid fa-hand-fist", "Apretar los dientes")
     + P(`En la tarjeta de una actividad o una salvación fallada, ${btn("Apretar los dientes")} la repite por 2 de moral, que se pagan al momento. Es una vez al día en todo el grupo, no vale tras una pifia y hay que poder pagarlo.`)
     + H2("fa-solid fa-fire", "La velada")
     + P(`En la ventana del campamento, el grupo elige una cada noche. Todos suben 1, hasta +2, y la misma no sirve dos noches seguidas.`)
-    + T(["Velada", "Qué pide o qué añade"], [[B("Historias junto al fuego"), "Que alguien elija Contar historias y supere su CD 12. Si nadie elige otra, cuenta sola."], [B("Música"), "Un instrumento."], [B("Cena compartida"), "1 lb más de comida por persona."], [B("Dados"), "Todos tiran 1d20: quien gana sube 1 más."], [B("Plan de mañana"), "Si mañana avanzan sin perderse, todos suben 1 más. Si se pierden, bajan 1."], [B("Recordar a los caídos"), "Tras una muerte: todos recuperan 2 más."]])
+    + T(["Velada", "Qué pide o qué añade", "Le va bien a"], [
+      [B("Historias junto al fuego"), "Que alguien elija Contar historias y supere su CD 12. Si nadie elige otra, cuenta sola.", "Ausente"],
+      [B("Música"), "Un instrumento.", "Nostálgico"],
+      [B("Cena compartida"), "1 lb más de comida por persona.", "Acaparador, Tembloroso"],
+      [B("Dados"), "Todos tiran 1d20: quien gana sube 1 más.", "—"],
+      [B("Plan de mañana"), "Si mañana avanzan sin perderse, todos suben 1 más. Si se pierden, bajan 1.", "—"],
+      [B("Lo bueno del día"), "Quien peor esté sube 1 más.", "Fanfarrón"],
+      [B("Hablar claro"), "Solo si alguien lleva una falencia o está en −3 o menos. Quienes estén en −3 o menos suben 1 más.", "Cualquiera"],
+      [B("Recordar a los caídos"), "Tras una muerte: todos recuperan 2 más.", "—"]
+    ])
     + H2("fa-solid fa-user-shield", "Para el DJ")
     + UL([
       `${btn("Moral alta")} le da la virtud ya. ${btn("Moral baja")} lo quiebra ya, con una tirada. Estos botones no esperan a nada.`,
       `${btn("Tentarlo")} vuelve a poner la tarjeta de su falencia cuando te venga bien en la escena.`,
       `El más y el menos mueven a uno o a todos. ${btn("Reiniciar moral…")} borra el test y la moral de todos.`,
       `En los ajustes, ${B("Moral individual: ritmo")} hace que haya más o menos virtudes y quiebres. En las reglas, ${B("Falencias suaves")} las deja solo para interpretar, y al apagar ${B("Moral de cada personaje")} vuelve el ánimo del grupo que tenían.`
+    ])
+  )],
+
+  ["tempertest", "El test de la moral", PAGE(
+    HERO("fa-solid fa-comments", "El test de la moral", "Una guardia, una fogata y alguien que no se calla. El jugador contesta lo que diría su personaje y de ahí sale todo lo demás.", ["19 preguntas", "Unos siete minutos", "6 respuestas en cada una", "La falencia, en secreto"])
+    + H2("fa-solid fa-paper-plane", "Cómo se hace")
+    + OL([
+      `En la pestaña ${B("Expedición")} del Panel, ${btn("Mandar el test")} lo abre en la pantalla de cada jugador conectado. Si falta alguien, ${btn("Cambiar")} y ${btn("Hacer el test aquí")}.`,
+      `Se elige la respuesta que más se parezca a lo que diría el personaje. No hay buenas ni malas, y se puede volver a la anterior. Si se cierra la ventana a medias, sigue donde estaba mientras no se recargue Foundry.`,
+      `Al final, el jugador ve su virtud y puede cambiarla por otra de sus cuatro finalistas. Con ${btn("Guardar")} queda puesta, y a ti te llega una tarjeta con todo.`
+    ])
+    + H2("fa-solid fa-scale-balanced", "Cómo decide")
+    + P(`Trece preguntas miran la virtud (seis) y la falencia (siete). Cada respuesta es un voto para un rasgo, y cada rasgo sale en tres preguntas, siempre contra otros cinco. Las cuatro virtudes más votadas se enfrentan en una pregunta final, y las cuatro falencias, en otra: esa respuesta decide. Si hay empate por entrar en la final, lo rompe la suerte. Las últimas cuatro preguntas son para lo que lo anima, lo que no soporta, su desahogo y su apoyo. El orden de las respuestas cambia de un personaje a otro.`)
+    + H2("fa-solid fa-user-secret", "La falencia es secreta")
+    + P(`El jugador no la ve hasta su primer quiebre. Tú sí, en el Panel y en la tarjeta que te llega. Si no le va al personaje, cámbiala con ${btn("Cambiar")}; ahí puedes ponerlo todo a mano, sin test, y marcar si el jugador ya la conoce.`)
+    + H2("fa-solid fa-face-smile", "Lo que lo anima")
+    + P(`Si pasa ese día, +1 de moral, una vez.`)
+    + T(["Respuesta", "Cuenta cuando"], [
+      ["Comer lo que se cazó ese mismo día", "Alguien consigue comida, o hay una cena especial."],
+      ["Las historias de la noche", "Sale bien Contar historias."],
+      ["Encontrar cosas que otro dejó escondidas", "El grupo encuentra un alijo."],
+      ["Dormir en seco, cuando se puede", "El refugio sale bien, o duermen en un campamento propio o en una cabaña mágica."],
+      ["Las mañanas despejadas", "El día amanece sin lluvia."],
+      ["Llegar a un sitio que no está en el mapa", "Llegan a un lugar o lo descubren."],
+      ["Los dados y la música de la noche", "La velada es de dados o de música."],
+      ["Oír la tormenta desde un sitio seco", "Lluvia intensa o tormenta, y duermen en seco."],
+      ["Una buena pelea", "Hay un encuentro y no lo esquivan."],
+      ["Encontrar plantas que no conozco", "Alguien vuelve con hierbas."]
+    ])
+    + H2("fa-solid fa-face-frown", "Lo que no soporta")
+    + P(`Si pasa ese día, −1 de moral, una vez.`)
+    + T(["Respuesta", "Cuenta cuando"], [
+      ["Pasar la noche con la ropa mojada", "Duermen calados, o llueve fuerte y no hay refugio."],
+      ["Dar vueltas sin saber dónde estamos", "El grupo se pierde."],
+      ["Racionar la comida y el agua", "Alguien pasa hambre o sed, o come media ración."],
+      ["El calor del mediodía", "El día es muy caluroso o abrasador."],
+      ["Ir con prisa", "Avanzan a paso rápido."],
+      ["Que me despierten a media noche", "Hay un encuentro de noche, o no descansan."],
+      ["Pasar el día en el mismo sitio", "Se quedan el día sin viajar."],
+      ["Tener que pelear", "Hay un encuentro y no lo esquivan."],
+      ["Las nubes de mosquitos", "El clima trae insectos, hormigas o langostas."],
+      ["Ver a alguien arrastrando los pies", "Alguien del grupo tiene 3 o más de cansancio."]
+    ])
+    + H2("fa-solid fa-spa", "Su desahogo")
+    + P(`Lo que hace cuando elige ${B("Desahogarse")} en el campamento: contar chistes malos, irse un rato, arreglar algo, soltarlo todo, rezar, escribir cartas, cantar bajito o meterse en el río. Todos tienen el mismo efecto; sirve para contar la escena.`)
+    + H2("fa-solid fa-handshake", "Su apoyo")
+    + P(`El compañero al que se lo diría. Si el personaje se quiebra, su apoyo lo calma con ${btn("Hablarle")}, sin tirar. A cambio, si su apoyo cae a 0 PG, pierde 2 de moral ese día.`)
+    + H2("fa-solid fa-rotate", "Repetirlo")
+    + UL([
+      `${btn("Repetir el test")} lo vuelve a mandar a todos, y el botón de la charla en la fila de cada uno, solo a él.`,
+      `Hasta que lo guarden conservan su virtud y su falencia. La moral no cambia, y si sale otra falencia vuelve a ser secreta.`,
+      `Quien hizo el test antes de la versión 1.72 no tiene que repetirlo. Solo le falta el desahogo: ponlo con ${btn("Cambiar")} o déjalo así, que la actividad le funciona igual.`
     ])
   )],
 
@@ -509,7 +610,7 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       `${B("Mini resumen de marcha:")} si se hicieron tiradas durante el viaje, la cabecera muestra al instante la comida, agua, agua sin hervir y alijos ya conseguidos.`,
       `${B("Actividades:")} cada uno elige una. Solo salen las que puede hacer; están todas en la tabla de abajo.`,
-      `${B("La velada:")} el grupo elige una cada noche (historias, música, cena, dados, plan de mañana o recordar a los caídos) y sube la moral. Se cuenta en ${B("Moral de cada uno")}, igual que ${btn("Apretar los dientes")}, para repetir una tirada fallada.`,
+      `${B("La velada:")} el grupo elige una cada noche (historias, música, cena, dados, plan de mañana, lo bueno del día, hablar claro o recordar a los caídos) y sube la moral. Se cuenta en ${B("Moral de cada uno")}, igual que ${btn("Apretar los dientes")}, para repetir una tirada fallada.`,
       `${B("Cansancio y etiquetas:")} cada fila muestra la CD, el motivo de desventaja y chips con bonos activos (como ${B("Poción reconstituyente")}, que quita el cansancio diurno).`,
       `${B("Turnos de guardia:")} 3 turnos nocturnos. Si hay encuentro nocturno, un 1d3 secreto decide qué turno estaba vigilando.`,
       `${B("Incienso y magia:")} encender un bloque de incienso (si hay en reserva) y lanzar conjuros de agua, comida, purificación, ${B("Pequeña choza de Leomund")} o ${B("Alarma")}.`,
@@ -536,6 +637,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Leer libro de Volo"), "Sin tirada", "Un día de estudio en un libro de Volo (Heridas Graves)."],
       [B("Contar historias"), "Interpretación, CD 12", "Anima al grupo. Con la moral de cada uno, cuenta como velada."],
       [B("Construir en el campamento"), "Atletismo o Supervivencia, CD 12", "Adelanta la obra: un trabajo, o dos si supera la CD por 5 o más."],
+      [B("Desahogarse"), "Sin tirada", "La noche para uno mismo: +1 de moral, hasta +2, y se le pasa la falencia. Cada cuatro noches. Con la moral de cada uno."],
       [B("Descansar"), "Sin tirada", "Esta noche no hace nada más."]
     ])
     + H2("fa-solid fa-bacon", "Secar y ahumar comida")

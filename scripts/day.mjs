@@ -35,7 +35,7 @@ import { scarHere } from "./trip-mods.mjs";
 import { currentGuide, guideCue, guideName, guideNumber, guideNumberParts, guideTurn, navigatorOf, remarkFor, remarkHTML, settleBond } from "./guides.mjs";
 import { lullTonight, wallTonight } from "./guide-favors.mjs";
 import { moraleDie, moraleLabel, moraleValue, reasonsText, settleMorale } from "./morale.mjs";
-import { moveLine, temperMorning } from "./temper.mjs";
+import { hasFlaw, moveLine, temperMorning } from "./temper.mjs";
 import { campHere, campNumber, returnToCamp, sleptAtCamp } from "./named-camps.mjs";
 import { announcePlaces, checkArrival, drawTrail, fadeTrails } from "./route.mjs";
 import { pickText } from "./data/texts.mjs";
@@ -96,7 +96,8 @@ export function assistFormula(actor, activityKey, rules = getRules()) {
 export function marchHelperFor(targetKey, plan, rules = getRules()) {
   if (rules.extras?.marchAssist === false) return null;
   const helper = members().find(a => roleOf(a, plan) === `assist:${targetKey}`);
-  if (!helper) return null;
+  // «Huraño» (moral individual) no ayuda a nadie.
+  if (!helper || hasFlaw(helper, "aloof")) return null;
   const info = assistFormula(helper, targetKey, rules);
   return info?.formula ? info : null;
 }
@@ -244,7 +245,7 @@ export function navHelpFormula(actor, rules = getRules()) {
  */
 export function navHelper(plan, rules = getRules()) {
   if (rules.extras?.navHelp === false) return null;
-  const helpers = members().filter(a => roleOf(a, plan) === "help");
+  const helpers = members().filter(a => roleOf(a, plan) === "help" && !hasFlaw(a, "aloof"));
   if (!helpers.length) return null;
   const scored = helpers.map(a => ({ actor: a, ...navHelpFormula(a, rules) })).filter(x => x.formula);
   if (!scored.length) return null;
