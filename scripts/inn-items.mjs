@@ -27,7 +27,7 @@ export function innItemData(line, f, linked = null) {
   const system = { quantity: 1, weight: { value: weight, units: "lb" }, price: priceData(lineCost(line)), rarity: "common", identified: true, description: { value: text } };
   const base = kind === "rations" ? { name: T("Fare.rations.Name"), type: "consumable", system: { ...system, identifier: "rations", type: { value: "food" }, properties: ["nutritious"] } }
     : kind === "food" ? { name: line.name, type: "consumable", system: { ...system, type: { value: "food" }, properties: ["nutritious"] } }
-    : f.slot === "game" ? { name: line.name, type: "tool", system: { ...system, type: { value: "game", baseItem: kind }, activities: { [USE_ID]: useActivity(false) } } }
+    : f.slot === "game" ? { name: line.name, type: "tool", system: { ...system, type: { value: "game", baseItem: ["dice", "card"].includes(kind) ? kind : "" }, activities: { [USE_ID]: useActivity(false) } } }
     : f.slot === "gear" ? { name: line.name, type: "loot", system }
     : { name: line.name, type: "consumable", system: { ...system, type: { value: "trinket" }, uses: { max: String(uses), spent: 0, autoDestroy: true, recovery: [] }, activities: { [USE_ID]: useActivity(spends) } } };
   const doc = { img: f.img, ...base, flags: { [MODULE_ID]: { innFare: key, inn: line.inn } } };

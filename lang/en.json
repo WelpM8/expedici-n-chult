@@ -6620,7 +6620,8 @@
         "rooms": "Rooms",
         "lizard": "Thundering Lizard",
         "kaya": "Kaya",
-        "rumors": "Rumors"
+        "rumors": "Rumors",
+        "bill": "The bill"
       },
       "Rooms": "Where everyone sleeps",
       "ColRoom": "Room",
@@ -7042,6 +7043,118 @@
         "meal": {
           "Name": "Dish of the day",
           "Lore": "Whatever is in the pot today. It's good, and you don't have to choose."
+        },
+        "hangover": {
+          "Name": "Hangover broth",
+          "Lore": "Cow's foot, lime and chili, from five in the morning. There's a line of people at the bar who aren't speaking. By the second bowl they start apologizing."
+        },
+        "iguana": {
+          "Name": "Grilled iguana",
+          "Lore": "Marinated in sour orange and roasted whole. The bazaar kids catch them with a palm noose and name them before they're cooked. Bad idea, they say, every year."
+        },
+        "crocBroth": {
+          "Name": "Crocodile tail broth",
+          "Lore": "Tail cut into rounds, with cassava and a lot of garlic. The dockworkers order it before the rains start, and nobody misses work that day."
+        },
+        "ants": {
+          "Name": "Toasted ants",
+          "Lore": "They taste of nuts and they crunch. Half the table eats and the other half watches. Anyone brave enough takes the second one without thinking."
+        },
+        "citrusFish": {
+          "Name": "Lime-cured fish",
+          "Lore": "This morning's fish, diced and cooked in nothing but lime, onion and chili. It comes cold, on a leaf. You drink the juice that's left; you don't leave it."
+        },
+        "lobster": {
+          "Name": "Bay lobster",
+          "Lore": "Whole, split down the middle, with garlic butter. A diver goes down for each one with no more air than he can hold. The menu gives the diver's name."
+        },
+        "flowerSalad": {
+          "Name": "Flower salad",
+          "Lore": "Nasturtium, hibiscus and leaves with a little bite. The waiter tells you which one is which, and which look-alike you shouldn't touch."
+        },
+        "coconutIce": {
+          "Name": "Coconut ice",
+          "Lore": "The ice is made by a retired wizard who takes his pay in lunches. It comes in half a coconut and you have to eat fast: nothing stays cold here."
+        },
+        "chocolates": {
+          "Name": "Chocolates",
+          "Lore": "Four of them, filled with fruit, in a little box with a ribbon. People buy them as a gift. The box tends to arrive with three."
+        },
+        "coconut": {
+          "Name": "Coconut water",
+          "Lore": "A green coconut, a machete and one blow. The harbor kids bet on whether the lid will come off in one piece. It nearly always does."
+        },
+        "tamarind": {
+          "Name": "Tamarind cooler",
+          "Lore": "Sour, sweet and the color of the river. The seller pours it from jug to jug at arm's length without spilling, and charges extra if you clap."
+        },
+        "gingerBeer": {
+          "Name": "Ginger beer",
+          "Lore": "There's no alcohol in it, though it burns as if there were. The market healers recommend it before eating anything you can't identify."
+        },
+        "hibiscus": {
+          "Name": "Hibiscus cooler",
+          "Lore": "Cold hibiscus flower, so red it's almost black. On the terrace they bring it without asking to anyone who turns up with a red face."
+        },
+        "sunrise": {
+          "Name": "Bay sunrise",
+          "Lore": "Mango at the bottom, pomegranate on top, and no alcohol at all. It's for the one who has to sing tonight, and for the one who sang too much last night."
+        },
+        "palmWine": {
+          "Name": "Palm wine",
+          "Lore": "It's tapped from the tree in the morning and already fermenting by noon. Monkeys love it. More than one tapper has climbed his palm and found it taken."
+        },
+        "sparkling": {
+          "Name": "Sparkling wine",
+          "Lore": "They fire the cork toward the street, out of habit, and someone always shouts from below. At Kaya's they send down a glass so they'll stop shouting."
+        },
+        "rum": {
+          "Name": "Harbor rum",
+          "Lore": "Cane rum, dark, kept in barrels that used to hold something else. You drink it standing and slam the glass on the bar. The bar has worn to fit."
+        },
+        "song": {
+          "Name": "Dedicated song",
+          "Lore": "You tell the musician the name and one bad habit. He does the rest, in rhyme, in front of everyone. No refunds."
+        },
+        "race": {
+          "Name": "Gecko race",
+          "Lore": "Six painted geckos, a long bar and a fly at the end. Number four hasn't won in two years, and has more fans than any of them."
+        },
+        "dance": {
+          "Name": "Dance lesson",
+          "Lore": "An hour in the empty theater, with a teacher who counts out loud and steps on you if you step on her. You learn to fall without it looking like a fall."
+        },
+        "mancala": {
+          "Name": "Mancala",
+          "Lore": "A wooden board with twelve hollows and a handful of seeds. It takes a minute to learn. The old men at the bazaar have been arguing for forty years about how to open."
+        },
+        "tooth": {
+          "Name": "Lucky tooth",
+          "Lore": "A fang on a cord; tyrannosaurus, they say. Going by the size, a very young tyrannosaurus. You squeeze it in your fist when something big comes out of the trees, and it nearly always breaks."
+        },
+        "perfume": {
+          "Name": "Flower perfume",
+          "Lore": "Three drops and the whole room knows you've arrived. The city guard knows the scent. In the jungle other things know it too."
+        },
+        "soap": {
+          "Name": "Mint soap",
+          "Lore": "A green bar in waxed paper, stamped with the sleeping eye. It does clothes, straps and hands. You don't need a whole river: one ladle is enough."
+        },
+        "laundry": {
+          "Name": "Laundry",
+          "Lore": "You leave it in a basket with your name on it, and it comes back folded, dry and with the missing button. The laundresses know where every stain came from, and they don't tell for free."
+        },
+        "saltBath": {
+          "Name": "Salt bath",
+          "Lore": "A copper tub, salt from the bay and petals nobody asked for. They take your dirty gear while you're in it and bring it back clean before the water cools."
+        },
+        "steam": {
+          "Name": "Steam room",
+          "Lore": "A tiled room with eucalyptus on the coals. You go in coughing. The attendant can tell from the cough which swamp each of you slept in."
+        },
+        "nap": {
+          "Name": "Nap with incense",
+          "Lore": "A hammock in the shade, a stick of incense and an hour. They wake you when the stick burns out. Some people buy two."
         }
       },
       "Err": {
@@ -7097,7 +7210,12 @@
         "drink": "DC {dc} Constitution saving throw or it goes to their head.",
         "tankard": "Whoever carries it pays half for any drink served at the Lizard.",
         "patch": "Whoever carries it pays 10% less on Kaya's menu.",
-        "woodPipe": "Tobacco lasts twice as long with it."
+        "woodPipe": "Tobacco lasts twice as long with it.",
+        "poison": "Advantage on Constitution saving throws against poison for {time}.",
+        "sober": "Lowers intoxication by {n}.",
+        "clean": "Cleans their gear: soaked, gritty or moldy.",
+        "hitDie": "Restores {n} spent Hit Die.",
+        "bet": "On a 6 on 1d6, they win {n} times the bet."
       },
       "Stat": {
         "acr": "Acrobatics",
@@ -7131,7 +7249,11 @@
         "dice": "Game",
         "smoke": "Tobacco",
         "gear": "Keepsake",
-        "drink": "Drink"
+        "drink": "Drink",
+        "board": "Game",
+        "treat": "Sweet",
+        "scent": "Toiletries",
+        "charm": "Charm"
       },
       "NoMore": "{name} already had something like this today ({had}): it does nothing more.",
       "GotTemp": "Gains {n} temporary hit points.",
@@ -7144,7 +7266,6 @@
       "Price": "Menu prices",
       "PriceTip": "How much your journal's prices are multiplied by. The room doesn't change; included meals do.",
       "PriceTimes": "× {n}",
-      "All": "Everything",
       "Eat": "You can eat and drink without staying: everyone pays their own.",
       "KayaBetter": "Here you pay for quality: what lasts 1 hour lasts {h}, and temporary hit points go up by {t}.",
       "Mug": "With their tankard: half price",
@@ -7159,7 +7280,91 @@
         "suite": "A balcony, a bathtub and all your Hit Dice in the morning.",
         "bath": "A double bed, a thick door and a bathtub they come up to fill when you ask."
       },
-      "NoMoreHere": "Already had something like this today ({had}): it does nothing more."
+      "NoMoreHere": "Already had something like this today ({had}): it does nothing more.",
+      "Sobered": "Their head clears: −1 intoxication.",
+      "Cleaned": "Their gear is clean.",
+      "WasClean": "Their gear was already clean.",
+      "GotHitDie": "Regains 1 Hit Die.",
+      "NoHitDie": "They had no spent Hit Dice.",
+      "BetWon": "It's a {n}. They win! They collect {won}.",
+      "BetLost": "It's a {n}. Theirs got distracted by a crumb.",
+      "Group": {
+        "all": "Everything",
+        "food": "Food",
+        "soft": "No alcohol",
+        "booze": "Alcohol",
+        "care": "Care",
+        "fun": "Fun",
+        "road": "For the road",
+        "other": "Other"
+      },
+      "Cat": {
+        "morning": "To start the day",
+        "main": "Mains",
+        "snack": "Bread, cheese, fruit and sweets",
+        "soft": "No alcohol",
+        "beer": "Beer, cider and tej",
+        "wine": "Wine",
+        "spirits": "Spirits",
+        "cocktails": "Cocktails",
+        "care": "Care",
+        "show": "Shows",
+        "games": "Games",
+        "smoke": "Tobacco",
+        "provisions": "Provisions",
+        "bottles": "Bottles and casks",
+        "keepsakes": "Keepsakes and toiletries",
+        "other": "Other"
+      },
+      "Tag": {
+        "all": "Anything",
+        "hunger": "Filling up",
+        "hp": "Temporary hit points",
+        "mood": "Morale",
+        "rest": "Resting and washing",
+        "heat": "Heat and thirst",
+        "tough": "Toughing it out (cold, fear, poison)",
+        "social": "Talking to people",
+        "wild": "Jungle, senses and speed",
+        "body": "Strength and agility",
+        "mind": "Knowledge and focus"
+      },
+      "Sort": {
+        "menu": "By section",
+        "cheap": "Cheapest first",
+        "dear": "Priciest first",
+        "name": "By name"
+      },
+      "Search": "Search the menu",
+      "UseFor": "Good for",
+      "SortBy": "Order",
+      "OnlyNow": "Only what would work today",
+      "OnlyAfford": "Only what they can afford",
+      "Compact": "Hide stories",
+      "Clear": "Clear filters",
+      "None": "Nothing on the menu is like that. Try clearing a filter.",
+      "Shown": "{n} of {of}",
+      "Extra": "From the house: added by the module, not in your journal",
+      "Extras": "Include what the module adds",
+      "Purse": "Carries {total}",
+      "PurseFund": "{name} pays: {total}",
+      "TodayLabel": "Today",
+      "Slot": {
+        "dish": "Dish",
+        "drink": "Drink",
+        "smoke": "Tobacco",
+        "game": "Game",
+        "show": "Show"
+      },
+      "SlotFree": "{slot}: nothing yet today",
+      "SlotUsed": "{slot}: {had}. The next one of this kind won't have an effect today.",
+      "BillEmpty": "Nothing on the bill yet.",
+      "BillBy": "By person",
+      "BillTotal": "In total",
+      "BillNote": "Keeps the latest entries while you're staying.",
+      "ColWho": "Who",
+      "ColWhat": "What",
+      "ColCost": "Price"
     }
   }
 }

@@ -277,16 +277,21 @@ export const MANUAL_PAGES = Object.freeze([
       ["Equipo sucio", "Limpio en la suite", "Limpio"],
       ["Recuerdo", "La jarra: bebida a mitad de precio allí", "El parche: 10 % menos en la carta de Kaya"]
     ])
-    + P("El DJ cambia por cuánto se multiplican los precios en la pestaña de cada posada. La moral no pasa de esos topes ni da virtudes. Los animales van a la cuadra.")
+    + P("El DJ cambia por cuánto se multiplican los precios en la pestaña de cuartos, en la tarjeta de cada posada. La moral no pasa de esos topes ni da virtudes. Los animales van a la cuadra.")
     + H3("La carta")
     + UL([
       "Todo lo que venden hace algo y tiene su historia; las dos cosas se leen en la carta y salen en el chat al pedirlo.",
+      "Va por apartados. Arriba se filtra por grupo o por para qué sirve (moral, calor y sed, hablar con gente…), se busca por nombre o efecto y se ordena por precio. También se puede ver solo lo que hoy haría efecto o lo que alcanza.",
+      "Junto al nombre de cada personaje se ve lo que ya ha tomado hoy de cada clase.",
+      `Lo que lleva una estrella lo añade el módulo. Se quita en la pestaña de cuartos, con ${btn("Include what the module adds")}.`,
       "De cada clase (plato, bebida, tabaco, juego y teatro) solo hace efecto lo primero del día. Repetir se puede, pero no suma. En los tratamientos cada uno cuenta aparte.",
       "Todo se pasa al amanecer. Para el camino, pídanlo la mañana en que salen.",
       `El masaje con piedras calientes quita 1 nivel de cansancio, una vez cada ${STONES_EVERY} días. No quita el que viene de una enfermedad.`,
       "El alcohol pide una salvación de Constitución (CD +2 con la Picadora de carne), con un botón en la tarjeta. Con Armería y Botica Ampliadas, quien falla suma 1 de intoxicación.",
       "Las botellas (6 medidas), los barriles (8), el tabaco y los juegos van a la mochila y hacen lo mismo al usarlos. Con una pipa, el tabaco dura el doble.",
-      "El botón de las personas pide una ronda para todos (solo el DJ)."
+      "El botón de las personas pide una ronda para todos (solo el DJ).",
+      "La carrera de lagartijas es una apuesta: 1d6, y con un 6 pagan 5 veces lo apostado. A la larga gana la casa.",
+      `${btn("The bill")} enseña lo que ha gastado cada uno mientras se alojan.`
     ])
     + H3("Pasar noches")
     + UL([

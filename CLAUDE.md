@@ -49,6 +49,8 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - Qué hace cada cosa: `FARE` en `data/inns.mjs`, por su nombre; gana la primera que coincide, así que el orden importa. Su nombre y su historia (nuestra), en `Inn.Fare.<clave>`; lo que hace se escribe solo (`doesOf` en `stay.mjs`), nunca a mano. Algo nuevo lleva las dos cosas: `tests/inns.test.mjs` lo exige.
 - **Un efecto por clase y día** (`slot`), y todo se pasa al amanecer (`innUntil`). Kaya es más cara a petición del usuario (`price: 2`): no lo bajes; el DJ lo cambia en la ventana.
 - El mapa de la ciudad se reconoce por su nombre (`PORT_SCENE`).
+- **Algo nuevo en la carta:** en `DEFS`, su apartado en `CATS`, `Name` y `Lore` en los dos idiomas y, si lo pone el módulo, su precio en `EXTRAS`. Para qué sirve (`tagsOf`) sale solo. La prueba avisa de lo que falte.
+- **Los pedidos van en fila** con `queued`, nunca con `exclusive`: falla si hay otra acción en marcha, y el objeto ya se habría gastado.
 - Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.
 - Una noche pasa la fecha con `turnDay`, igual que el amanecer. Lo que escuche `newDay` y saque una tarjeta mira `passing`.
 - La verdad de un rumor es solo del DJ.

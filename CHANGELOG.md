@@ -1,3 +1,9 @@
+## 1.78.0
+- **Carta ordenada y filtros** (`apps/stay-view.mjs`, `filterMenu`): apartados propios (`GROUPS` y `catOf` en `data/inns.mjs`; la sección del diario ya no manda), `tagsOf` saca de los números para qué sirve cada cosa, buscador sin tildes que no redibuja, orden, y casillas. Preferencias por usuario en el ajuste de cliente `innView`. Los precios de la carta pasan a la pestaña de cuartos.
+- **28 cosas nuevas** (`EXTRAS`), con historia es/en. Mecánicas nuevas: `sober`, `clean`, `hitDie`, `bet` y `adv: "poison"`. Ajuste `innExtras` para quitarlas. Si el diario ya trae una, no se repite.
+- **La cuenta** (`stay.log`, las últimas 120 líneas) y lo que lleva tomado hoy cada personaje.
+- **Corregido:** los pedidos van en fila (`queued`) y no fallan con «hay otra acción en marcha»; usar una botella en ese momento la gastaba sin efecto. Los ganchos de uso solo miran nuestra actividad (`USE_ID`). Los renglones tienen una clave por su nombre, no por su posición: cambiar el diario con la ventana abierta ya no puede cobrar otra cosa.
+
 ## 1.77.0
 - **Posadas, botones:** `portCardHTML` (`hud.mjs`) en las escenas con «Nyanzaru» en el nombre, `innSceneControl` en los controles de escena e `innJournalControl` en la cabecera del diario de cada posada. `innState` vale también con el mapa de la ciudad abierto.
 - **Carta completa** (`data/inns.mjs`): 79 cosas con efecto (`up`, `adv`, `flip`, `temp`…) y su historia propia (`Inn.Fare.<clave>.Lore`, es y en). Las frases de lo que hacen se arman con los números (`doesOf`): no hay otra copia. Un efecto por clase y día (`camp.treats`); los cócteles que el módulo no conoce siguen a suertes.

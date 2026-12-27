@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.78.0": [
+    "<strong>La carta de las posadas, ordenada:</strong> por apartados (platos, sin alcohol, licores, cuidados, para el camino…), con filtros por grupo y por para qué sirve, buscador, orden por precio o nombre, y casillas para ver solo lo que hoy haría efecto o lo que alcanza.",
+    "<strong>28 cosas nuevas</strong> entre las dos casas: caldo para la resaca, lavado de ropa, siesta que devuelve un Dado de Golpe, jabón para el camino, helado de coco, langosta, clase de baile, y una carrera de lagartijas para apostar. Llevan una estrella; se quitan con una casilla en la pestaña de cuartos.",
+    "<strong>La cuenta:</strong> una pestaña con lo que ha gastado cada uno, día por día. Y arriba de la carta, lo que cada personaje ya ha tomado hoy.",
+    "Corregido: si dos jugadores pedían a la vez, a uno le daba error, y una botella usada en ese momento se perdía. Los dados y las cartas del compendio ya no gastan el efecto de la posada al usar su propia tirada."
+  ],
   "1.77.0": [
     "<strong>Las posadas se abren desde el mapa de la ciudad:</strong> en una escena con «Nyanzaru» en el nombre, la tarjeta de la expedición enseña El Lagarto Atronador y Kaya. También hay un botón con una cama en los controles de escena y otro en el diario de cada posada.",
     "<strong>Todo lo de la carta hace algo y tiene su historia:</strong> panes, quesos, los nueve cócteles, puros, pipas, tratamientos. De cada clase solo cuenta lo primero del día, y se pasa al amanecer.",

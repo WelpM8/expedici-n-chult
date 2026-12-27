@@ -985,3 +985,36 @@
 :not(.xp-off) .xi-hud-now { margin: 0; color: var(--xp-muted); font-size: 12.5px; }
 :not(.xp-off) .xi-hud { flex-direction: column; align-items: stretch; }
 :not(.xp-off) .xi-hud .xp-btn { justify-content: flex-start; width: 100%; }
+
+/* ---------- 1.78.0: la carta ordenada y sus filtros ---------- */
+:not(.xp-off) .exp-stay [hidden] { display: none !important; }
+:not(.xp-off) .xi-chips button b { margin-left: 6px; color: var(--xp-muted); font-weight: 600; font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xi-chips button[aria-pressed="true"] b { color: var(--xi-tone); }
+:not(.xp-off) .xi-chips button:disabled { opacity: .45; cursor: default; }
+:not(.xp-off) .xi-today { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; color: var(--xp-muted); font-size: 12.5px; }
+:not(.xp-off) .xi-today > span:first-child { font-weight: 600; color: var(--xp-ink); }
+:not(.xp-off) .xi-slot { display: inline-flex; align-items: center; gap: 6px; }
+:not(.xp-off) .xi-slot.is-used { color: var(--xp-jade); }
+:not(.xp-off) .xi-bar { position: sticky; top: -16px; z-index: 2; display: flex; flex-direction: column; gap: 8px; margin: 0 -16px; padding: 10px 16px; border-bottom: 1px solid var(--xp-line-strong); background: var(--xp-canopy); }
+:not(.xp-off) .xi-filters { display: grid; grid-template-columns: minmax(160px, 1.3fr) minmax(170px, 1.2fr) minmax(130px, .8fr); gap: 8px; }
+:not(.xp-off) .xi-filters :is(select, input) { width: 100%; min-width: 0; height: 34px; }
+:not(.xp-off) .xi-filters input { padding: 0 10px; border: 1px solid var(--xp-line-strong); border-radius: var(--xp-radius); background: var(--xp-sunk); color: var(--xp-ink); }
+:not(.xp-off) .xi-filters input::placeholder { color: var(--xp-muted); }
+:not(.xp-off) .xi-filters :is(select, input):focus-visible { outline: 2px solid var(--xp-jade); outline-offset: 1px; }
+:not(.xp-off) .xi-set { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--xp-line); color: var(--xp-muted); font-size: 13px; }
+:not(.xp-off) .xi-checks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; }
+:not(.xp-off) .xi-count { margin-left: auto; color: var(--xp-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xi-clear { width: auto; height: auto; padding: 2px 6px; border: 0; background: transparent; color: var(--xi-tone); font-size: 12.5px; }
+:not(.xp-off) .xi-clear:hover { text-decoration: underline; }
+:not(.xp-off) .xi-extra { margin-left: 4px; color: var(--xi-tone); font-size: 10px; vertical-align: middle; }
+:not(.xp-off) .xi-lines { display: flex; flex-direction: column; gap: 10px; }
+:not(.xp-off) .xi-lines.is-compact .xi-line { padding: 6px 0; align-items: center; }
+:not(.xp-off) .xi-lines.is-compact .xi-line > img, :not(.xp-off) .xi-lines.is-compact .xi-noimg { width: 32px; height: 32px; }
+:not(.xp-off) .xi-lines.is-compact .xi-buy { flex-direction: row; align-items: center; gap: 10px; }
+:not(.xp-off) .xi-bill { width: 100%; margin: 0; border: 0; border-collapse: collapse; background: transparent; font-size: 13.5px; }
+:not(.xp-off) .xi-bill :is(th, td) { padding: 6px 8px 6px 0; border: 0; border-bottom: 1px solid var(--xp-line); background: transparent; color: var(--xp-ink); text-align: left; }
+:not(.xp-off) .xi-bill th { color: var(--xp-muted); font-size: 12px; font-weight: 400; }
+:not(.xp-off) .xi-bill :is(th, td):last-child { padding-right: 0; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xi-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 24px; list-style: none; margin: 0; padding: 0; }
+:not(.xp-off) .xi-people li { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 0; border-bottom: 1px solid var(--xp-line); }
+@container (max-width: 640px) { :not(.xp-off) .xi-filters { grid-template-columns: 1fr 1fr; } :not(.xp-off) .xi-filters input { grid-column: 1 / -1; } :not(.xp-off) .xi-bar { position: static; } }

@@ -42,9 +42,9 @@ export const STABLE_KEYS = Object.freeze(Object.keys(STABLES));
 const FIELD = { init: "system.attributes.init.roll.bonus", conc: "system.attributes.concentration.roll.bonus", speed: "system.attributes.movement.bonus",
   conSave: "system.abilities.con.save.roll.bonus", wisSave: "system.abilities.wis.save.roll.bonus" };
 export const STATS = Object.freeze(["acr", "ani", "arc", "ath", "dec", "his", "ins", "itm", "inv", "med", "nat", "prc", "prf", "per", "rel", "slt", "ste", "sur", ...Object.keys(FIELD)]);
-/** Los cambios de efecto de `up` (`[estadística, cuánto]`) y `adv` («afraid», «charm»). */
+/** Los cambios de efecto de `up` (`[estadística, cuánto]`) y `adv` («afraid», «charm», «poison»). */
 export const changesOf = ({ up = [], adv = null }) => [...up.map(([stat, n]) => add(FIELD[stat] ?? `system.skills.${stat}.roll.bonus`, n)),
-  ...(adv === "afraid" ? [rollWhen("save:all", "adv", WHEN.frightened)] : adv === "charm" ? [rollWhen("save:all", "adv", "riderStatuses?.charmed")] : [])];
+  ...(adv === "afraid" ? [rollWhen("save:all", "adv", WHEN.frightened)] : adv === "charm" ? [rollWhen("save:all", "adv", "riderStatuses?.charmed")] : adv === "poison" ? [rollWhen("save:con", "adv", WHEN.poison)] : [])];
 
 const IMG = { drinks: "icons/consumables/drinks/", food: "icons/consumables/food/", potions: "icons/consumables/potions/", games: "icons/sundries/gaming/" };
 const cup = (x) => `${IMG.drinks}${x}.webp`, plate = (x) => `${IMG.food}${x}.webp`, vial = (x) => `${IMG.potions}${x}.webp`;
@@ -58,7 +58,8 @@ const BOWL = "icons/tools/cooking/bowl-steaming-brown.webp", JUG = "icons/consum
  * `show`; en `spa`, cada tratamiento cuenta aparte y no se repite el mismo día. `goods` y `gear` se compran, sin más.
  * Lo que hace: `up`, `adv`, `fills` (no hace falta más comida), `plain` (llena, pero no gasta el plato del día), `temp`,
  * `thirst` y `cool` (CD de la sed y del calor), `warm` (temblores), `mood` (anima), `cheer` (velada), `stones`, `flip`
- * (una u otra, a suertes), `day` (hasta el amanecer). `drink`: CD contra la intoxicación (la escala de Armería).
+ * (una u otra, a suertes), `day` (hasta el amanecer), `sober` (baja la intoxicación), `clean` (limpia el equipo), `hitDie`
+ * (devuelve Dados de Golpe), `bet` (una apuesta: con 6 en 1d6 paga tantas veces lo apostado). `drink`: CD contra la intoxicación (la escala de Armería).
  * `carry`: va a la mochila, `{ kind, uses, weight }`; si tiene efecto, lo hace al usarla.
  */
 const dish = (find, img, x = {}) => ({ find, slot: "dish", img, ...x }), pour = (find, img, x = {}) => ({ find, slot: "drink", img, ...x });
@@ -75,6 +76,35 @@ const DEFS = {
   moonshae: mix(/moonshae/i, cup("mug-brown"), { up: [["init", 2], ["slt", -2]] }),
   twoMoons: mix(/shar y sel|shar and sel/i, vial("potion-bottle-corked-purple"), { flip: [[["ste", 2]], [["prc", 2]]] }),
   rashemi: mix(/rashem/i, cup("bottle-ceramic-white"), { up: [["sur", 2], ["inv", -2]] }),
+  // Lo que añade el módulo a cada carta (EXTRAS). Va antes, porque algún nombre se parece a otro de abajo.
+  hangover: dish(/levantamuertos|hangover/i, SOUP, { fills: true, sober: 1 }),
+  crocBroth: dish(/cocodrilo|crocodile/i, STEW, { fills: true, up: [["conSave", 1]] }),
+  iguana: dish(/iguana/i, LEG, { fills: true, up: [["ani", 1]] }),
+  ants: dish(/hormigas|toasted ants/i, GRAIN, { up: [["acr", 1]] }),
+  citrusFish: dish(/pescado en lim[oó]n|lime.cured/i, SOUP, { fills: true, cool: 1 }),
+  lobster: dish(/langosta|lobster/i, RED, { fills: true, temp: "1d8" }),
+  flowerSalad: dish(/ensalada de flores|flower salad/i, HERBS, { up: [["nat", 1]] }),
+  coconutIce: dish(/helado de coco|coconut ice/i, SOUP, { cool: 2 }),
+  chocolates: { find: /bombones|chocolates/i, slot: "sweet", img: FRUIT, temp: "1d4", carry: { kind: "treat", uses: 4, weight: 0 } },
+  coconut: pour(/agua de coco|coconut water/i, BOWL, { thirst: 2 }),
+  tamarind: pour(/tamarind/i, cup("mug-amber-spice"), { cool: 1 }),
+  gingerBeer: pour(/cerveza de jengibre|ginger beer/i, cup("mug-beer-yellow"), { adv: "poison" }),
+  hibiscus: pour(/hibisc|jamaica/i, vial("bottle-round-corked-red"), { thirst: 1, cool: 1 }),
+  sunrise: pour(/amanecer en la bah|bay sunrise/i, vial("bottle-round-corked-orange"), { thirst: 1, up: [["prf", 1]] }),
+  palmWine: pour(/vino de palma|palm wine/i, cup("cup-ceramic-white"), { drink: 9, up: [["ani", 1]] }),
+  sparkling: pour(/espumoso|sparkling/i, vial("bottle-round-yellow"), { drink: 11, up: [["per", 1], ["prf", 1]] }),
+  rum: pour(/\bron\b|\brum\b/i, cup("alcohol-jug-spirits-brown"), { drink: 14, up: [["itm", 1], ["ath", 1]] }),
+  song: { find: /canci[oó]n dedicada|dedicated song/i, slot: "show", img: "icons/sundries/gaming/rune-card.webp", mood: true },
+  race: { find: /carrera de lagartijas|gecko race/i, slot: "bet", img: "icons/sundries/gaming/dice-runed-brown.webp", bet: 5 },
+  dance: { find: /clase de baile|dance lesson/i, slot: "show", img: "icons/sundries/gaming/rune-card.webp", day: true, up: [["acr", 1]] },
+  mancala: { find: /mancala/i, slot: "game", img: "icons/sundries/gaming/dice-runed-brown.webp", up: [["inv", 1]], carry: { kind: "board", weight: 2 } },
+  tooth: { find: /colmillo|lucky tooth/i, slot: "charm", img: "icons/commodities/gems/pearl-rough-white.webp", adv: "afraid", carry: { kind: "charm", uses: 1, weight: 0 } },
+  perfume: { find: /perfume/i, slot: "scent", img: vial("bottle-heart-pink"), up: [["per", 2], ["ste", -2]], carry: { kind: "scent", uses: 3, weight: 0 } },
+  soap: { find: /jab[oó]n|\bsoap\b/i, slot: "soap", img: vial("bottle-corked-brown"), clean: true, carry: { kind: "scent", uses: 3, weight: 0 } },
+  laundry: spa(/lavado de ropa|laundry/i, vial("bottle-spray-blue"), { clean: true }),
+  saltBath: spa(/ba[nñ]o de sales|salt bath/i, vial("potion-flask-corked-teal"), { clean: true, cool: 1 }),
+  steam: spa(/vapor|steam room/i, HERBS, { up: [["conSave", 1]] }),
+  nap: spa(/siesta|\bnap\b/i, vial("potion-flask-corked-blue"), { hitDie: 1 }),
   // Para llevar.
   rations: { find: /para llevar|packed lunch|\brations?\b|raciones/i, slot: "goods", img: BREAD, carry: { kind: "rations", weight: 2 } },
   groundnuts: { find: /cacahuetes molidos|groundnuts/i, slot: "goods", img: GRAIN, carry: { kind: "food", weight: 0.5 } },
@@ -169,6 +199,49 @@ export function fareOf(name, section = "") {
 }
 /** Todo lo que se come o se bebe allí, por la clave que se apunta en la jornada (`meals.mjs`). */
 export const DISH_BY_ID = Object.freeze(Object.fromEntries([...LIST, COCKTAIL].map(d => [d.id, d])));
+
+/**
+ * Cómo se ordena la carta: grupos (los botones de filtro) y, dentro, apartados. La sección del diario no cuenta: cada
+ * diario las llama a su manera. Una botella va en `bottles`, lleve lo que lleve.
+ */
+export const GROUPS = Object.freeze({ food: ["morning", "main", "snack"], soft: ["soft"], booze: ["beer", "wine", "spirits", "cocktails"], care: ["care"], fun: ["show", "games", "smoke"], road: ["provisions", "bottles", "keepsakes"], other: ["other"] });
+const CATS = {
+  morning: ["porridge", "hearty", "hangover", "highTea"],
+  main: ["feast", "chickpeas", "chakalaka", "pumpkin", "hadroStew", "hadroSteak", "raptor", "shrimp", "kapenta", "quipper", "fishBalls", "egusi", "crocBroth", "iguana", "citrusFish", "lobster", "meal"],
+  snack: ["bread", "blackBread", "bananaBread", "fruitCake", "custard", "pepperCheese", "cheese", "popcorn", "melon", "mango", "ants", "flowerSalad", "coconutIce"],
+  soft: ["water", "juice", "coconut", "tamarind", "hibiscus", "sunrise", "gingerBeer", "tea", "coffee", "cocoa"],
+  beer: ["tej", "ale", "goldenAle", "darkAle", "stout", "cider"], wine: ["wine", "palmWine", "lycheeWine", "mangoWine", "spicedWine", "fineWine", "fireWine", "sparkling"],
+  spirits: ["akpeteshie", "figBrandy", "rum", "whiskey", "evermead"], cocktails: ["zariel", "blueMoon", "halruaa", "beach", "mule", "matron", "moonshae", "twoMoons", "rashemi", "cocktail"],
+  care: ["trim", "mask", "manicure", "pedicure", "massage", "stones", "saltBath", "steam", "nap", "laundry"],
+  show: ["theater", "song", "dance", "race"], games: ["dice", "cards", "dragonAnte", "mancala"], smoke: ["cigarette", "cigar", "murkyCigar", "tobacco", "nettle", "nexalan", "waterPipe", "woodPipe"],
+  provisions: ["rations", "groundnuts", "dried", "chocolates"], keepsakes: ["tankard", "patch", "tooth", "perfume", "soap"]
+};
+const CAT_OF = Object.fromEntries(Object.entries(CATS).flatMap(([cat, keys]) => keys.map(k => [k, cat])));
+/** El apartado de un renglón. */
+export const catOf = (f) => (!f ? "other" : f.pour ? "bottles" : CAT_OF[f.key] ?? "other");
+
+/** Para qué sirve algo: los filtros de «Que sirva para». Sale de lo que hace, no se apunta a mano. */
+const SKILLS = { social: ["per", "dec", "itm", "prf", "ins"], wild: ["sur", "nat", "ani", "prc", "ste", "init", "speed"], body: ["ath", "acr", "slt"], mind: ["arc", "his", "inv", "rel", "med", "conc", "wisSave"] };
+export const TAGS = Object.freeze(["hunger", "hp", "mood", "rest", "heat", "tough", "social", "wild", "body", "mind"]);
+export function tagsOf(f) {
+  if (!f) return [];
+  if (f.pour) return tagsOf(fareByKey(f.pour));
+  const ups = [...(f.up ?? []), ...(f.flip ?? []).flat()].filter(([, n]) => n > 0).map(([stat]) => stat), out = new Set();
+  if (f.fills || ["rations", "food"].includes(f.carry?.kind)) out.add("hunger");
+  if (f.temp) out.add("hp");
+  if (f.mood) out.add("mood");
+  if (f.stones || f.hitDie || f.sober || f.clean) out.add("rest");
+  if (f.thirst || f.cool) out.add("heat");
+  if (f.warm || f.adv || ups.includes("conSave")) out.add("tough");
+  for (const [tag, list] of Object.entries(SKILLS)) if (ups.some(x => list.includes(x))) out.add(tag);
+  return [...out];
+}
+
+/** Lo que el módulo añade a la carta de cada casa, con su precio. No sale si el diario ya lo trae, o si el DJ lo quita. */
+export const EXTRAS = Object.freeze({
+  lizard: [["hangover", 20], ["iguana", 40], ["crocBroth", 50], ["ants", 10], ["coconut", 5], ["tamarind", 10], ["gingerBeer", 60], ["palmWine", 4], ["rum", 50], ["song", 20], ["race", 100], ["laundry", 30], ["mancala", 50], ["tooth", 50]],
+  kaya: [["citrusFish", 60], ["lobster", 300], ["flowerSalad", 30], ["coconutIce", 60], ["hibiscus", 10], ["sunrise", 40], ["sparkling", 150], ["saltBath", 50], ["steam", 50], ["nap", 40], ["dance", 60], ["chocolates", 100], ["perfume", 200], ["soap", 100]]
+});
 
 /** Carta corta, para quien no tenga los diarios: claves de `Inn.Fare` y su precio. */
 export const PLAIN_MENU = Object.freeze({

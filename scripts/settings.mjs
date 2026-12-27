@@ -51,6 +51,9 @@ export function registerSettings() {
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   /** Por cuánto se multiplica la carta de cada posada (data/inns.mjs tiene lo de fábrica). */
   reg("innPrices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
+  /** Si la carta lleva también lo que añade el módulo, y cómo la ordena cada usuario. */
+  reg("innExtras", { type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.innBooks`) });
+  reg("innView", { scope: "client", type: Object, default: {} });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
   reg("hudCard", { scope: "client", type: Object, default: {} });
   reg("hudCombatFold", { name: "EXP.Settings.hudCombatFold.Name", hint: "EXP.Settings.hudCombatFold.Hint", scope: "client", config: true, type: Boolean, default: true });

@@ -6620,7 +6620,8 @@
         "rooms": "Cuartos",
         "lizard": "Lagarto Atronador",
         "kaya": "Kaya",
-        "rumors": "Rumores"
+        "rumors": "Rumores",
+        "bill": "La cuenta"
       },
       "Rooms": "Dónde duerme cada uno",
       "ColRoom": "Cuarto",
@@ -7042,6 +7043,118 @@
         "meal": {
           "Name": "Plato del día",
           "Lore": "Lo que hay hoy en la olla. Está rico y no hay que elegir."
+        },
+        "hangover": {
+          "Name": "Caldo levantamuertos",
+          "Lore": "Pata de vaca, limón y chile, desde las cinco de la mañana. En la barra hay una fila de gente que no se habla. Con el segundo plato empiezan a pedir perdón."
+        },
+        "iguana": {
+          "Name": "Iguana a la brasa",
+          "Lore": "Marinada en naranja agria y asada entera. Los chicos del bazar las atrapan con un lazo de palma, y antes de cocinarlas les ponen nombre. Mala idea, dicen todos los años."
+        },
+        "crocBroth": {
+          "Name": "Caldo de cola de cocodrilo",
+          "Lore": "Cola cortada en ruedas, con yuca y mucho ajo. Lo mandan a hacer los estibadores antes de la temporada de lluvias, y ese día nadie falta al trabajo."
+        },
+        "ants": {
+          "Name": "Hormigas tostadas",
+          "Lore": "Saben a nuez y crujen. La mitad de la mesa come y la otra mitad mira. Quien se anima agarra la segunda sin pensarlo."
+        },
+        "citrusFish": {
+          "Name": "Pescado en limón",
+          "Lore": "Pescado de la mañana, cortado en dados y cocido solo con limón, cebolla y ají. Se sirve frío, sobre una hoja. El jugo que queda se bebe, y no se deja."
+        },
+        "lobster": {
+          "Name": "Langosta de la bahía",
+          "Lore": "Entera, partida al medio, con mantequilla de ajo. Un buzo baja por cada una sin más aire que el que lleva puesto. En la carta sale el nombre del buzo."
+        },
+        "flowerSalad": {
+          "Name": "Ensalada de flores",
+          "Lore": "Capuchinas, hibisco y hojas que pican un poco. El camarero dice cuál es cada una, y cuál se le parece y no hay que tocar."
+        },
+        "coconutIce": {
+          "Name": "Helado de coco",
+          "Lore": "El hielo lo hace un mago jubilado que cobra en almuerzos. Llega dentro de medio coco y hay que comerlo rápido: aquí nada se queda frío."
+        },
+        "chocolates": {
+          "Name": "Bombones de cacao",
+          "Lore": "Cuatro, rellenos de fruta, en una cajita con lazo. Se compran para regalar. La cajita suele llegar con tres."
+        },
+        "coconut": {
+          "Name": "Agua de coco",
+          "Lore": "Un coco verde, un machete y un golpe. Los niños del puerto apuestan si cae la tapa entera. Casi siempre cae."
+        },
+        "tamarind": {
+          "Name": "Refresco de tamarindo",
+          "Lore": "Ácido, dulce y del color del río. El vendedor lo pasa de una jarra a otra desde arriba, sin derramar, y cobra aparte si uno aplaude."
+        },
+        "gingerBeer": {
+          "Name": "Cerveza de jengibre",
+          "Lore": "No lleva alcohol, aunque pica como si lo llevara. Los curanderos del mercado la recomiendan antes de comer algo que no se sabe qué es."
+        },
+        "hibiscus": {
+          "Name": "Agua de hibisco",
+          "Lore": "Flor de hibisco, fría, casi negra de tan roja. En la terraza la sirven sola, sin preguntar, a quien llega con la cara colorada."
+        },
+        "sunrise": {
+          "Name": "Amanecer en la bahía",
+          "Lore": "Mango abajo, granada arriba, y nada de alcohol. Lo pide el que esta noche tiene que cantar, y también el que ayer cantó de más."
+        },
+        "palmWine": {
+          "Name": "Vino de palma",
+          "Lore": "Se saca del árbol por la mañana y ya está fermentando al mediodía. A los monos les encanta. Más de un recolector ha subido a su palmera y se la ha encontrado ocupada."
+        },
+        "sparkling": {
+          "Name": "Vino espumoso",
+          "Lore": "El corcho se dispara hacia la calle, por costumbre, y siempre hay alguien que grita desde abajo. En Kaya les mandan una copa para que no griten."
+        },
+        "rum": {
+          "Name": "Ron del puerto",
+          "Lore": "De caña, oscuro, guardado en barriles que antes fueron de otra cosa. Se bebe de pie y golpeando el vaso en la barra. La barra ya tiene la forma."
+        },
+        "song": {
+          "Name": "Canción dedicada",
+          "Lore": "Se le dice al músico el nombre y un defecto. Él pone el resto, con rima, delante de todos. No aceptan devoluciones."
+        },
+        "race": {
+          "Name": "Carrera de lagartijas",
+          "Lore": "Seis lagartijas pintadas, una barra larga y una mosca al final. La número cuatro lleva dos años sin ganar, y tiene más seguidores que ninguna."
+        },
+        "dance": {
+          "Name": "Clase de baile",
+          "Lore": "Una hora en el teatro vacío, con una maestra que cuenta en voz alta y pisa cuando la pisan. Se aprende a caer sin que parezca una caída."
+        },
+        "mancala": {
+          "Name": "Mancala",
+          "Lore": "Un tablero de madera con doce huecos y un puñado de semillas. Se aprende en un minuto. Los viejos del bazar llevan cuarenta años en la misma discusión sobre cómo se empieza."
+        },
+        "tooth": {
+          "Name": "Colmillo de la suerte",
+          "Lore": "Un colmillo en un cordón, dicen que de tiranosaurio. Por el tamaño, sería un tiranosaurio muy joven. Se aprieta en el puño cuando algo grande sale de los árboles, y casi siempre se rompe."
+        },
+        "perfume": {
+          "Name": "Perfume de flores",
+          "Lore": "Tres gotas y toda la sala se entera de que llegaste. La guardia de la ciudad lo reconoce. En la selva también lo reconocen, pero otras cosas."
+        },
+        "soap": {
+          "Name": "Jabón de menta",
+          "Lore": "Una pastilla verde, envuelta en papel encerado, con el ojo dormido grabado. Sirve para la ropa, las correas y las manos. No hace falta un río entero: basta un cazo."
+        },
+        "laundry": {
+          "Name": "Lavado de ropa",
+          "Lore": "Se deja en una canasta con el nombre y vuelve doblado, seco y con el botón que faltaba. Las lavanderas saben de dónde viene cada mancha, y no lo cuentan gratis."
+        },
+        "saltBath": {
+          "Name": "Baño de sales",
+          "Lore": "Una bañera de cobre, sal de la bahía y pétalos que nadie pidió. Se llevan el equipo sucio mientras uno está dentro, y lo traen limpio antes de que se enfríe el agua."
+        },
+        "steam": {
+          "Name": "Baño de vapor",
+          "Lore": "Un cuarto de azulejo con eucalipto en las brasas. Se entra tosiendo. El que lo atiende sabe por la tos en qué pantano ha dormido cada uno."
+        },
+        "nap": {
+          "Name": "Siesta con incienso",
+          "Lore": "Una hamaca a la sombra, un palito de incienso y una hora. Cuando se acaba el palito, te despiertan. Hay quien compra dos."
         }
       },
       "Err": {
@@ -7097,7 +7210,12 @@
         "drink": "Salvación de Constitución CD {dc} o se le sube.",
         "tankard": "Quien la lleva paga la mitad por cualquier bebida servida en el Lagarto.",
         "patch": "Quien lo lleva paga un 10 % menos en la carta de Kaya.",
-        "woodPipe": "Con ella, el tabaco dura el doble."
+        "woodPipe": "Con ella, el tabaco dura el doble.",
+        "poison": "Ventaja en las salvaciones de Constitución contra el veneno durante {time}.",
+        "sober": "Baja {n} la intoxicación.",
+        "clean": "Deja limpio el equipo: lo empapado, la arenilla o el moho.",
+        "hitDie": "Devuelve {n} Dado de Golpe gastado.",
+        "bet": "Con un 6 en 1d6 ganan {n} veces lo apostado."
       },
       "Stat": {
         "acr": "Acrobacias",
@@ -7131,7 +7249,11 @@
         "dice": "Juego",
         "smoke": "Tabaco",
         "gear": "Recuerdo",
-        "drink": "Bebida"
+        "drink": "Bebida",
+        "board": "Juego",
+        "treat": "Dulce",
+        "scent": "Tocador",
+        "charm": "Amuleto"
       },
       "NoMore": "{name} ya tomó algo así hoy ({had}): esto no le hace nada más.",
       "GotTemp": "Gana {n} puntos de golpe temporales.",
@@ -7144,7 +7266,6 @@
       "Price": "Precios de la carta",
       "PriceTip": "Por cuánto se multiplican los precios de tu diario. El cuarto no cambia; la comida incluida, sí.",
       "PriceTimes": "× {n}",
-      "All": "Todo",
       "Eat": "Se puede comer y beber sin alojarse: cada uno paga lo suyo.",
       "KayaBetter": "Aquí se paga la calidad: lo que dura 1 hora dura {h}, y los puntos de golpe temporales suben {t}.",
       "Mug": "Con su jarra: mitad de precio",
@@ -7159,7 +7280,91 @@
         "suite": "Balcón, bañera y todos los Dados de Golpe por la mañana.",
         "bath": "Cama doble, puerta gruesa y una bañera que suben a llenar cuando se pide."
       },
-      "NoMoreHere": "Ya tomó algo así hoy ({had}): esto no hace nada más."
+      "NoMoreHere": "Ya tomó algo así hoy ({had}): esto no hace nada más.",
+      "Sobered": "Se le despeja la cabeza: −1 de intoxicación.",
+      "Cleaned": "El equipo queda limpio.",
+      "WasClean": "El equipo ya estaba limpio.",
+      "GotHitDie": "Recupera 1 Dado de Golpe.",
+      "NoHitDie": "No tenía Dados de Golpe gastados.",
+      "BetWon": "Sale un {n}. ¡Gana! Cobra {won}.",
+      "BetLost": "Sale un {n}. La suya se distrajo con una miga.",
+      "Group": {
+        "all": "Todo",
+        "food": "Comida",
+        "soft": "Sin alcohol",
+        "booze": "Con alcohol",
+        "care": "Cuidados",
+        "fun": "Ocio",
+        "road": "Para el camino",
+        "other": "Otras cosas"
+      },
+      "Cat": {
+        "morning": "Para empezar el día",
+        "main": "Platos",
+        "snack": "Pan, queso, fruta y dulces",
+        "soft": "Sin alcohol",
+        "beer": "Cerveza, sidra y tej",
+        "wine": "Vinos",
+        "spirits": "Licores",
+        "cocktails": "Cócteles",
+        "care": "Cuidados",
+        "show": "Espectáculo",
+        "games": "Juegos",
+        "smoke": "Tabaco",
+        "provisions": "Provisiones",
+        "bottles": "Botellas y barriles",
+        "keepsakes": "Recuerdos y tocador",
+        "other": "Otras cosas"
+      },
+      "Tag": {
+        "all": "Cualquier cosa",
+        "hunger": "Llenar el estómago",
+        "hp": "Puntos de golpe temporales",
+        "mood": "Moral",
+        "rest": "Descansar y limpiarse",
+        "heat": "Calor y sed",
+        "tough": "Resistir (frío, miedo, veneno)",
+        "social": "Hablar con gente",
+        "wild": "Selva, sentidos y rapidez",
+        "body": "Fuerza y agilidad",
+        "mind": "Saber y concentrarse"
+      },
+      "Sort": {
+        "menu": "Por apartados",
+        "cheap": "Más barato primero",
+        "dear": "Más caro primero",
+        "name": "Por nombre"
+      },
+      "Search": "Buscar en la carta",
+      "UseFor": "Que sirva para",
+      "SortBy": "Orden",
+      "OnlyNow": "Solo lo que hoy haría efecto",
+      "OnlyAfford": "Solo lo que le alcanza",
+      "Compact": "Sin historias",
+      "Clear": "Quitar filtros",
+      "None": "Nada en la carta es así. Prueba a quitar algún filtro.",
+      "Shown": "{n} de {of}",
+      "Extra": "De la casa: lo añade el módulo, no está en tu diario",
+      "Extras": "Con lo que añade el módulo",
+      "Purse": "Lleva {total}",
+      "PurseFund": "Paga {name}: {total}",
+      "TodayLabel": "Hoy",
+      "Slot": {
+        "dish": "Plato",
+        "drink": "Bebida",
+        "smoke": "Tabaco",
+        "game": "Juego",
+        "show": "Espectáculo"
+      },
+      "SlotFree": "{slot}: todavía nada hoy",
+      "SlotUsed": "{slot}: {had}. Lo siguiente de esta clase ya no hará efecto hoy.",
+      "BillEmpty": "Todavía no se ha apuntado nada.",
+      "BillBy": "Por persona",
+      "BillTotal": "En total",
+      "BillNote": "Se guarda lo último que se ha apuntado mientras se alojan.",
+      "ColWho": "Quién",
+      "ColWhat": "Qué",
+      "ColCost": "Precio"
     }
   }
 }

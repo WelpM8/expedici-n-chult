@@ -7,7 +7,7 @@ import { dialogs, dice, here, hooks, liven, messages, partyActor, setDay } from 
 const imp = (f) => import(`../scripts/${f}.mjs`);
 const I = await imp("data/inns"), J = await imp("inn-journal"), S = await imp("stay"), V = await imp("apps/stay-view"), M = await imp("temper"), Day = await imp("day"), Saves = await imp("saves");
 const { replaceJourney, readJourney, updateJourney } = await imp("journey"), { getState } = await imp("state"), { purseCp } = await imp("feats"), { mealToday } = await imp("meals"), { phaseActions, hudActions } = await imp("phase-actions");
-const { hudCardHTML } = await imp("hud"), { initSocket } = await imp("socket"), { setDiseaseStage, diseasesOf } = await imp("diseases"), { getDay } = await imp("toa");
+const { USE_ID } = await imp("inn-items"); const { hudCardHTML } = await imp("hud"), { initSocket } = await imp("socket"), { setDiseaseStage, diseasesOf } = await imp("diseases"), { getDay } = await imp("toa");
 for (const a of members) { liven(a); a.testUserPermission = () => true; a.statuses = new Set(); a.system.attributes.hp = { value: 20, max: 20 }; a.system.currency = { gp: 5, sp: 0, cp: 0, ep: 0, pp: 0 }; a.rested = 0; a.longRest = async () => { a.rested++; a.system.attributes.exhaustion = Math.max(0, a.system.attributes.exhaustion - 1); }; }
 const [ana, bru, ciri, dren, mula] = members;
 game.socket = { emit() {}, on() {} }; game.users[Symbol.iterator] = () => [user][Symbol.iterator](); ui.notifications.error = (m) => { throw new Error(m); }; Saves.initSaves?.(); M.initTemper(); S.initStay(); V.initStayView();
@@ -159,18 +159,59 @@ const spent = (fn, who = partyActor) => { const b = purseCp(who); return Promise
   assert.equal(item("whiskey").system.uses.max, "6"); assert.equal(item("cigar").system.uses.max, "1"); assert.equal(item("dice").type, "tool"); assert.equal(Object.keys(item("dice").system.activities).length, 1); assert.equal(item("woodPipe").type, "loot");
   const { scanInventories } = await imp("inventory"); assert.deepEqual(scanInventories().rows.filter(r => r.actorId === ana.id).map(r => r.kind), ["food"]);
   await S.leaveInn(); setState({ phase: "camp", plan: {} });
-  const pre = (i) => (hooks["dnd5e.preUseActivity"] ?? []).some(f => f({ item: i }) === false), use = async (i) => { for (const f of hooks["dnd5e.postUseActivity"] ?? []) f({ item: i }); await new Promise(r => setTimeout(r, 20)); };
+  const pre = (i) => (hooks["dnd5e.preUseActivity"] ?? []).some(f => f({ id: USE_ID, item: i }) === false), use = async (i) => { for (const f of hooks["dnd5e.postUseActivity"] ?? []) f({ id: USE_ID, item: i }); await new Promise(r => setTimeout(r, 20)); };
+  // La tirada propia de unos dados del compendio no es cosa nuestra.
+  for (const f of hooks["dnd5e.postUseActivity"] ?? []) f({ id: "otraActividad001", item: item("dice") }); await new Promise(r => setTimeout(r, 20)); assert.equal(ana.effects.length, 0);
   assert.ok(!pre(item("cigar"))); await use(item("cigar")); assert.deepEqual(ana.effects.map(e => e.duration.seconds), [7200], "con pipa, el doble"); assert.ok(pre(item("cigar")), "no se gasta otro en balde"); assert.ok(!pre(item("whiskey")), "otra copa sí");
   await use(item("whiskey")); assert.match(clean(last()), /exp-inn-drink/); await use(item("dice")); assert.equal(ana.effects.length, 3);
   await wipe(); await assert.rejects(async () => { game.user = { id: "pl", isGM: false }; game.users.get = () => game.user; try { await S.order(ana.id, line("Tej")); } finally { game.user = user; game.users.get = () => user; } }, "un jugador no pide desde la selva");
 }
+// 7c. Dos que piden a la vez, y uno que pide mientras pasa la noche: nadie se queda sin lo suyo y la cuenta cuadra.
+{
+  await wipe({ gold: 500 }); await S.openStay(); const id = (n) => J.innBook("lizard").menu.find(m => m.name.startsWith(n)).id, night = S.nightTotal();
+  const [paid] = await spent(() => Promise.all([S.order(ana.id, id("Desayuno")), S.order(bru.id, id("Desayuno")), S.passNights(1), S.order(ciri.id, id("Desayuno"))]));
+  assert.equal(paid, 150 + night); assert.equal(S.getStay().spent, paid); assert.equal(S.getStay().log.reduce((n, x) => n + x.cp, 0), paid); assert.equal(S.getStay().log.length, 3 + S.guests().length);
+  assert.ok(mealToday(ciri.id), "quien pidió después de la noche ya desayuna en el día nuevo"); assert.equal(mealToday(ana.id), null);
+}
+// 7d. Lo que añade el módulo: la resaca, la ropa, el Dado de Golpe y las lagartijas; y el DJ puede quitarlo.
+{
+  await wipe({ gold: 500 }); await S.openStay(); const id = (inn, k) => J.innBook(inn).menu.find(m => m.fare?.key === k)?.id;
+  for (const k of I.INN_KEYS) for (const [f] of I.EXTRAS[k]) { assert.ok(id(k, f), f); assert.equal(I.fareOf(JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url))).EXP.Inn.Fare[f].Name)?.key, f, `«${f}» se reconoce si lo trae un diario`); }
+  const drunk = []; globalThis.ArmasAmpliadas = { adjustIntoxication: async (a, n) => drunk.push(n) }; await S.order(ana.id, id("lizard", "hangover")); assert.deepEqual(drunk, [-1]); delete globalThis.ArmasAmpliadas;
+  const { soilGear, grimeOn } = await imp("gear-grime"); await soilGear(ana, "moldy"); await S.order(ana.id, id("lizard", "laundry")); assert.equal(grimeOn(ana), null);
+  ana.items.push({ id: "c1", type: "class", system: { hd: { spent: 2, denomination: "d8" } } }, { id: "c2", type: "class", system: { hd: { spent: 1, denomination: "d10" } } }); await S.order(ana.id, id("kaya", "nap")); assert.deepEqual([ana.items.find(i => i.id === "c1").system.hd.spent, ana.items.find(i => i.id === "c2").system.hd.spent], [2, 0]);
+  dice.queue = [6]; let [cost] = await spent(() => S.order(ana.id, id("lizard", "race"))); assert.equal(cost, -400); dice.queue = [5]; [cost] = await spent(() => S.order(ana.id, id("lizard", "race"))); assert.equal(cost, 100, "se puede repetir, y se pierde"); clean(last());
+  settings.set("expedicion-chult.innExtras", false); J.forgetBooks(); assert.equal(id("lizard", "race"), undefined); settings.set("expedicion-chult.innExtras", true); J.forgetBooks();
+}
+// 7e. La carta: cada cosa en su apartado y con para qué sirve; filtros que cuadran; y un renglón sigue siendo el mismo aunque se mueva.
+{
+  const cats = Object.values(I.GROUPS).flat(), L = (l) => JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP.Inn;
+  for (const f of [...Object.values(I.FARE), I.COCKTAIL]) { assert.ok(cats.includes(I.catOf(f)) && I.catOf(f) !== "other", `${f.key} sin apartado`); assert.ok(I.tagsOf(f).length || f.slot === "gear" || f.bet, `${f.key} sin utilidad`); for (const t of I.tagsOf(f)) assert.ok(I.TAGS.includes(t)); }
+  for (const l of ["es", "en"]) { const x = L(l); assert.deepEqual(Object.keys(x.Group).sort(), ["all", ...Object.keys(I.GROUPS)].sort()); assert.deepEqual(Object.keys(x.Cat).sort(), [...cats].sort()); assert.deepEqual(Object.keys(x.Tag).sort(), ["all", ...I.TAGS].sort()); }
+  await wipe({ gold: 1 }); await S.openStay(); const menu = J.innBook("lizard").menu, no = { group: "", tag: "", q: "", now: false, afford: false };
+  assert.equal(new Set(menu.map(m => m.id)).size, menu.length); const all = V.filterMenu(menu, no, ana); assert.equal(all.list.length, menu.length); assert.equal(Object.values(all.count).reduce((a, b) => a + b, 0), menu.length);
+  for (const g of Object.keys(I.GROUPS)) assert.equal(V.filterMenu(menu, { ...no, group: g }, ana).list.length, all.count[g] ?? 0);
+  assert.ok(V.filterMenu(menu, { ...no, tag: "heat" }, ana).list.every(l => I.tagsOf(l.fare).includes("heat"))); assert.ok(V.filterMenu(menu, { ...no, afford: true }, ana).list.every(l => S.lineCost(l, ana) <= 100));
+  const cheap = V.filterMenu(menu, no, ana, { sort: "cheap" }).list.map(l => S.lineCost(l, ana)); assert.deepEqual(cheap, [...cheap].sort((a, b) => a - b));
+  await S.order(ana.id, menu.find(m => m.fare?.key === "tej").id); const now = V.filterMenu(menu, { ...no, now: true }, ana).list; assert.ok(!now.some(l => l.fare.slot === "drink")); assert.ok(now.some(l => l.fare.pour), "una botella para llevar sigue sirviendo");
+  assert.ok(V.matches(V.fold("Té de la Tarde, +1 a Historia"), "HISTORIA te")); assert.ok(!V.matches("pan", "vino"));
+  const one = J.readInn([table("Comida", [["Sopa rara", "1 pp"], ["Otra sopa", "2 pp"]])], "kaya").menu, two = J.readInn([table("Comida", [["Otra sopa", "2 pp"], ["Sopa rara", "1 pp"]])], "kaya").menu; assert.equal(one[0].id, two[1].id);
+}
 // 8. La ventana, el HUD y lo que no ve un jugador.
 {
   await wipe(); const app = new V.StayApp(); clean(await app._renderHTML()); await S.openStay();
-  for (const tab of ["rooms", "lizard", "kaya", "rumors"]) { app.view.tab = tab; const h = clean(await app._renderHTML()); for (const [, a] of h.matchAll(/data-action="([^"]+)"/g)) assert.ok(V.StayApp.DEFAULT_OPTIONS.actions[a], a); }
+  for (const tab of ["rooms", "lizard", "kaya", "bill", "rumors"]) { app.view.tab = tab; const h = clean(await app._renderHTML()); for (const [, a] of h.matchAll(/data-action="([^"]+)"/g)) assert.ok(V.StayApp.DEFAULT_OPTIONS.actions[a], a); }
   await S.passNights(1); game.user = { id: "pl", isGM: false }; app.view.tab = "rumors";
-  const h = clean(await app._renderHTML()); assert.doesNotMatch(h, /innPass|innTell|innPayer|Falso|Verdad\./); app.view.tab = "kaya"; assert.doesNotMatch(await app._renderHTML(), /innRound|innPrice/); assert.match(hudCardHTML(getState()), /data-inn-open/); game.user = user;
+  const h = clean(await app._renderHTML()); assert.doesNotMatch(h, /innPass|innTell|innPayer|Falso|Verdad\./); app.view.tab = "kaya"; assert.doesNotMatch(await app._renderHTML(), /innRound|innPrice|innExtras/); app.view.tab = "bill"; assert.match(clean(await app._renderHTML()), /xi-bill/); app.view.tab = "kaya"; app.view.tag = "rest"; app.view.group = "soft"; assert.match(clean(await app._renderHTML()), /innClear/); assert.match(hudCardHTML(getState()), /data-inn-open/); game.user = user;
   const s = getState(); assert.ok(phaseActions(s, { inn: "in" }).filter(x => x.primary).length === 1); assert.ok(hudActions(s, { inn: "near" }).some(x => x.key === "inn")); assert.ok(!phaseActions(s, {}).some(x => x.key === "inn"));
+  // Buscar esconde renglones y apartados vacíos sin volver a dibujar.
+  {
+    const li = (t) => ({ dataset: { find: V.fold(t) }, hidden: false }), a = [li("Café"), li("Té negro")], b = [li("Pan")], sec = (x) => ({ hidden: false, querySelector: () => x.find(l => !l.hidden) ?? null }), blocks = [sec(a), sec(b)], none = { hidden: true }, count = { dataset: { of: "3" }, textContent: "" }, on = {};
+    const box = { value: "", addEventListener: (k, f) => { on[k] = f; } }; app.view.q = "";
+    app.element = { querySelectorAll: (q) => (q === "[data-find]" ? [...a, ...b] : q === "[data-inn-block]" ? blocks : []), querySelector: (q) => ({ "[data-inn-search]": box, "[data-inn-none]": none, "[data-inn-count]": count })[q] ?? null };
+    app._onRender(); box.value = "TE"; on.input(); assert.deepEqual([...a, ...b].map(l => l.hidden), [true, false, true]); assert.deepEqual(blocks.map(x => x.hidden), [false, true]); assert.equal(count.textContent, "1 of 3"); assert.ok(none.hidden);
+    box.value = "zzz"; on.input(); assert.equal(none.hidden, false); app.view.q = ""; delete app.element;
+  }
   // Los tres botones: la tarjeta en el mapa de la ciudad, los controles de escena y el diario de la posada.
   const { portCardHTML } = await imp("hud"), port = clean(portCardHTML()); for (const k of ["lizard", "kaya", "rooms"]) assert.match(port, new RegExp(`data-inn-open="${k}"`));
   const c = { tokens: { tools: { select: {} } } }; V.innSceneControl(c); assert.ok(c.tokens.tools.expInn.visible && c.tokens.tools.expInn.button); V.innSceneControl({});

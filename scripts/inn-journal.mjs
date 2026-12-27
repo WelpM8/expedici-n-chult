@@ -2,8 +2,9 @@
  * Lee la carta, los precios y los rumores de las posadas en los diarios de la mesa: tablas de dos columnas, con el precio o
  * el rumor en la segunda. Si el DJ cambia un precio en su diario, cambia aquí. Sin diario, la carta corta de `data/inns.mjs`.
  */
-import { FARE, INNS, PLAIN_MENU, STABLES, fareOf } from "./data/inns.mjs";
+import { EXTRAS, FARE, INNS, PLAIN_MENU, STABLES, fareOf } from "./data/inns.mjs";
 import { loc } from "./constants.mjs";
+import { getSetting } from "./settings.mjs";
 
 const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", "#39": "'" };
 const UUID = /@(?:UUID|Compendium|Item)\[([^\]]+)\](?:\{([^}]*)\})?/;
@@ -34,10 +35,19 @@ export function rowsOf(html) {
 const lodging = (name) => (/suite|nupcial|honeymoon/i.test(name) ? "suite" : /compartid|\bdorm/i.test(name) ? "dorm" : /habitaci[oó]n|\broom\b|lodging/i.test(name) ? "room" : null);
 const withMeals = (name) => /inclu/i.test(name) && !/not included|no incluid/i.test(name);
 
+/** Una clave que no depende del orden: si el DJ mueve o quita un renglón, los demás siguen siendo los mismos. */
+function idFor(inn, name, used) {
+  const slug = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "x";
+  let id = `${inn}:${slug}`;
+  for (let n = 2; used.has(id); n++) id = `${inn}:${slug}-${n}`;
+  used.add(id);
+  return id;
+}
+
 /** Lo que dice un diario: `{ menu, rooms, stables, rumors }`. */
 export function readInn(pages, key) {
   const menu = [], rooms = structuredClone(Object.fromEntries(Object.entries(INNS[key].rooms).map(([k, r]) => [k, { bed: r.bed, full: r.full }])));
-  const stables = structuredClone(STABLES), rumors = [];
+  const stables = structuredClone(STABLES), rumors = [], used = new Set();
   for (const html of pages) for (const { section, cells } of rowsOf(html)) {
     const name = plain(cells[0]), cp = priceOf(cells[1]);
     if (/rumor/i.test(section) && /^\d+$/.test(name)) {
@@ -60,7 +70,7 @@ export function readInn(pages, key) {
       continue;
     }
     const uuid = cells[0].match(/@UUID\[([^\]]+)\]/)?.[1] ?? null;
-    menu.push({ id: `${key}:${menu.length}`, inn: key, name: name.replace(/\s*\.,/g, ",").replace(/\.$/, ""), cp, section, uuid, fare: fareOf(name, section) });
+    menu.push({ id: idFor(key, name, used), inn: key, name: name.replace(/\s*\.,/g, ",").replace(/\.$/, ""), cp, section, uuid, fare: fareOf(name, section) });
   }
   return { menu, rooms, stables, rumors };
 }
@@ -78,6 +88,9 @@ export function innBook(key) {
   if (hit && Date.now() - hit.at < 5000) return hit.book;
   const j = innJournal(key), book = readInn(pagesOf(j), key);
   if (!j) book.menu = PLAIN_MENU[key].map(([fare, cp], n) => { const name = loc(`Inn.Fare.${fare}.Name`); return { id: `${key}:${n}`, inn: key, name, cp, section: loc("Inn.House"), uuid: null, fare: FARE[fare] }; });
+  let extras = true;
+  try { extras = getSetting("innExtras") !== false; } catch { /* aún sin ajustes */ }
+  if (extras) for (const [fare, cp] of EXTRAS[key]) if (!book.menu.some(l => l.fare?.key === fare)) book.menu.push({ id: `${key}:mas-${fare}`, inn: key, name: loc(`Inn.Fare.${fare}.Name`), cp, section: loc("Inn.House"), uuid: null, fare: FARE[fare], extra: true });
   Object.assign(book, { found: !!j, journal: j?.name ?? null, uuid: j?.uuid ?? null });
   cache.set(key, { at: Date.now(), book });
   return book;
