@@ -57,7 +57,7 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
   }
   const slam = Object.values(item("Slam").system.activities)[0]; assert.equal(slam.save.dc.formula, String(8 + prof + mod("str"))); assert.ok(text("Slam").includes(`DC ${slam.save.dc.formula}`)); assert.ok(text("Slam").includes(`15 (2d10 + ${mod("str")})`));
   assert.deepEqual([slam.damage.parts[0].number, slam.damage.parts[0].denomination], [2, 10]); assert.equal(slam.effects[0]._id, item("Slam").effects[0]._id); assert.equal(item("Slam").system.uses.recovery[0].formula, "5");
-  const shell = item("Shell").effects[0]; assert.equal(shell.changes.find(c => c.key === "system.attributes.ac.bonus").value, "4"); assert.match(text("Shell"), /\+4 bonus to AC/); assert.equal(shell.transfer, false); assert.deepEqual(shell.changes.slice(1).map(c => c.value), ["1", "1", "-1"]);
+  const shell = item("Shell").effects[0]; assert.equal(shell.changes.find(c => c.key === "system.attributes.ac.bonus").value, "4"); assert.match(text("Shell"), /\+4 bonus to AC/); assert.equal(shell.transfer, false); assert.deepEqual(shell.changes.slice(1).map(c => c.value), ["1", "1", "-1", "0"]);
   assert.equal(item("Clumsy").effects[0].changes.length, 3); assert.equal(item("Clumsy").effects[0].transfer, true); assert.equal(item("Bullets").system.quantity, 6); assert.equal(item("Pistol").system.ammunition.type, "firearmBullet");
   for (const t of [es, en]) { assert.match(t.Guides.roshan.Perk, /−4.*\+2.*−4/); assert.match(t.Guides.roshan.Flaw, /−1.*\+2/); assert.match(t.Guides.roshan.Legacy, /−2.*\+1/); }
 }

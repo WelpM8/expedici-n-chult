@@ -5,6 +5,7 @@
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { aeChange, giveInspiration, inspirationCount } from "./compat.mjs";
+import { markAmbush } from "./ambush.mjs";
 import { DAWN_AFTER_REST, continueDay, markAvoided } from "./day.mjs";
 import { treatDisease } from "./disease-care.mjs";
 import { heal } from "./feats.mjs";
@@ -128,7 +129,7 @@ export const FAVORS = Object.freeze({
     if (!["avoid", "ambush"].includes(choice)) return null;
     const lines = [T(choice === "avoid" ? "Avoided" : "Ambushed")];
     if (g.loyal) { const n = await roll("2d6"); await changeReserve({ food: n }); lines.push(T("Food", { n })); }
-    return { lines, after: choice === "avoid" ? async () => { await markAvoided(index); await log("encounter", loc("Log.avoided")); await continueDay(); } : null };
+    return { lines, after: choice === "avoid" ? async () => { await markAvoided(index); await log("encounter", loc("Log.avoided")); await continueDay(); } : () => markAmbush(index) };
   },
   async river(g) {
     const k = g.loyal ? 2 : 1, water = await roll(`${k}d6`), food = await roll(`${k}d6`), repellent = members().length * k;

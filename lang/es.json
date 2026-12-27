@@ -3669,7 +3669,7 @@
           "rank": "Hoy no los he oído llegar. Tardaron, pero bien."
         },
         "FavorName": "Ya los olí",
-        "Favor": "Cuando un encuentro los detiene, Azaka lo supo antes: el grupo elige rodearlo sin que los vean o sorprenderlo.",
+        "Favor": "Cuando un encuentro los detiene, Azaka lo supo antes: el grupo elige rodearlo sin que los vean o sorprenderlo. Si lo sorprenden, los enemigos empiezan el combate sorprendidos.",
         "FavorLoyal": "Vuelve también con una presa: 2d6 libras de comida.",
         "FlawGone": "Sube con los ojos cerrados y de la mano: se acabó el +2 CD en montañas y colinas. Las caídas de más de 60 pies siguen sin gustarle.",
         "LegacyName": "Olfato de tigresa",
@@ -4468,7 +4468,8 @@
         "Avoid": "Rodearlo",
         "Ambush": "Sorprenderlo",
         "Avoided": "Lo rodean sin que los vean. El viaje sigue.",
-        "Ambushed": "El grupo tiene la sorpresa.",
+        "Ambushed": "El grupo tiene la sorpresa: al empezar el combate, los enemigos están sorprendidos hasta el final de su primer turno.",
+        "Surprised": "Sorprendidos hasta el final de su primer turno: {names}. Si alguno no puede quedar sorprendido, quítaselo.",
         "Wall": "Refugio −10 CD y, esta noche, los encuentros son mucho más raros.",
         "WallLoyal": "Refugio −10 CD, y esta noche no los encuentra nadie.",
         "Grog": "Ventaja en las salvaciones de Constitución hasta el alba: {names}.",
@@ -5862,7 +5863,7 @@
           },
           "Chatter": {
             "Name": "Cháchara",
-            "Text": "Acción adicional. Beatrix le habla sin parar a una criatura a 30 pies o menos que la oiga y la entienda. Debe hacer una salvación de Sabiduría CD 13. Si falla, tiene desventaja en su próxima tirada de ataque antes del final de su siguiente turno. Después se le quita el efecto a mano."
+            "Text": "Acción adicional. Beatrix le habla sin parar a una criatura a 30 pies o menos que la oiga y la entienda. Debe hacer una salvación de Sabiduría CD 13. Si falla, tiene desventaja en su próxima tirada de ataque antes del final de su siguiente turno."
           },
           "Dodge": {
             "Name": "Reflejos de gata",

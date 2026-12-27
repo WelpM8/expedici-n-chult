@@ -204,8 +204,8 @@ export async function spoilTreats(...kinds) {
 }
 
 /** Al alba, tras el descanso largo, cada cocinero hace su tanda para el día. */
-async function dawnTreats(_s, { rested = false } = {}) {
-  if (!rested || !featsOn()) return;
+async function dawnTreats(_s, { rested = false, byHand = false } = {}) {
+  if (!(rested || byHand) || !featsOn()) return;
   for (const actor of members()) if (cookOf(actor)) await cookTreats(actor, "dawn");
 }
 

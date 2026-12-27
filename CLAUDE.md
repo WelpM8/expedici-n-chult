@@ -26,6 +26,8 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, todas las frases de `SAY`). En español hablan de «ustedes». Lo que cambia una cifra va en los campos sueltos (don), en `flaw` (deja de contar con lealtad 10) o en `legacy` (para siempre): se suma con `guideNumber`/`guideParts`, nunca a mano.
 - **Vínculo:** `journey.bonds[clave]` (`guide-bond.mjs`), no `journey.guide`: sobrevive al despido. Favores en `guide-favors.mjs`; ventanas en `apps/guide-view.mjs`.
 - **Ramas y confianza:** `paths` en `data/guides.mjs`, textos en `EXP.Guides.<clave>.Paths.<rama>.<rango>`. Un campo nuevo se añade también a `numbersOf` (`guide-paths.test.mjs` lo exige). La rama elegida no se cambia: nada de botones para hacerlo.
+- **Sorpresa de Azaka:** `ambush.mjs`; solo quita el estado que puso él (marca `ambush`).
+- **Reacciones de una ficha** (`data/cast.mjs`): siempre con `useConditionText` (`ONLY`), o Midi-QOL las ofrece a cada golpe. Lo que tiene un final, con `rounds` y `until`.
 - **Artus y los gigantes:** todo lo del rastro vive en `giants.mjs`; dentro de una acción del día se usa `launchEncounterNow`, no `launchManualEncounter` (que espera su turno y fallaría).
 - **Nombres de encuentro:** para enseñarlos, `encounterName(draw.name)`; nunca `draw.name` a secas.
 - **Al cargar un archivo no hay idiomas ni ajustes:** nada de `loc()` ni `getRules()` fuera de una función (`module-load.test.mjs`).

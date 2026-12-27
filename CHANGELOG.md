@@ -1,3 +1,9 @@
+## 1.71.0
+- `ambush.mjs`: «Ya los olí» de Azaka, al elegir sorprender, apunta `ambush` en el encuentro; `combatStart` pone `surprised` a los hostiles y `combatTurnChange` se lo quita a cada uno al acabar su turno (o `deleteCombat`). Solo el que puso el módulo.
+- `keepMorningHP`: un descanso largo desde la hoja, antes de empezar el día, repone los puntos de golpe temporales del guía y de la carta de Trece. `DAWN_AFTER_REST` recibe `byHand` (descanso largo «Nunca» y noche con descanso): `guideMorning` y las golosinas del cocinero lo cuentan.
+- `data/cast.mjs`: efectos en `Dodge`, `Foreseen`, `Cover`, `Agility` y `Nameless`; velocidad 0 en `Shell`; `OverTime` en `Skin`; `otherActivityId` en la daga de Lyricus; duración y `specialDuration` donde el texto pone un final; `useConditionText` en todas las reacciones (sin él, Midi-QOL las ofrece siempre que aciertan).
+- `tests/ambush.test.mjs`.
+
 ## 1.70.0
 - Caras (`assets/guides/<clave>-face.webp`, campo `img` de `GUIDES`) para los nueve guías de la aventura; salen de su tarjeta con `tools/cards/faces.py`.
 - `guideImg(key)`: una sola regla para la cara (la del actor, salvo la de Foundry por defecto; si no, la del módulo). La usan `guideFace` y `voiceCard`.

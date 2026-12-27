@@ -37,6 +37,7 @@ import { drawCard, initTarot } from "./tarot.mjs";
 import { adoptHerbs, openHerbalism } from "./herbs.mjs";
 import { initGuideFavors } from "./guide-favors.mjs";
 import { initGuidePaths } from "./guide-paths.mjs";
+import { initAmbush } from "./ambush.mjs";
 import { initGiants } from "./giants.mjs";
 import { initMorale } from "./morale.mjs";
 import { initTemper, temperOf } from "./temper.mjs";
@@ -175,6 +176,7 @@ Hooks.once("init", () => {
   initGuides();
   initGuideFavors();
   initGuidePaths();
+  initAmbush();
   initTarot();
   initGuideCards();
   initGiants();

@@ -706,7 +706,7 @@ export async function runNight() {
 
 /** Pasos del alba que añaden otras partes (repelente, enfermedades…). Cada uno recibe el estado y puede ser async. */
 export const DAWN_STEPS_EXTRA = [];
-/** Pasos del alba tras el descanso largo (golosinas, mantenimiento…). Reciben el estado y `{ rested }`. */
+/** Pasos del alba tras el descanso largo (golosinas, mantenimiento…). Reciben el estado y `{ rested, byHand }` (`byHand`: el módulo no lleva el descanso, lo hacen ellos por su cuenta). */
 export const DAWN_AFTER_REST = [];
 /** Pasos al acabar el viaje del día, antes de acampar. */
 export const END_DAY_STEPS = [];
@@ -723,7 +723,7 @@ async function dawnImpl() {
   const rest = canLongRest(s);
   for (const step of DAWN_STEPS_EXTRA) await step(s);
   const rested = await longRest({ allowed: rest });
-  for (const step of DAWN_AFTER_REST) await step(s, { rested });
+  for (const step of DAWN_AFTER_REST) await step(s, { rested, byHand: rest && getSetting("longRest") === "never" });
   const day = getDay(), newDay = day + 1;
   const home = await sleptAtCamp().catch(() => null), g = currentGuide();
   const mood = await settleMorale(getState(), { rested: rest, home, cheer: guideTurn("cheer", day, g) }).catch(err => { console.warn(`${MODULE_ID} | ánimo`, err); return null; });

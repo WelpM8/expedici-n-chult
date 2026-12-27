@@ -3,15 +3,16 @@
  * ventajas) y lo que reparten al amanecer (puntos de golpe temporales y un descanso de verdad). Los números que cambian una
  * CD, un vigía o un encuentro no están aquí: los suma `sources()` de guides.mjs.
  */
-import { MODULE_ID, loc } from "./constants.mjs";
+import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { aeChange } from "./compat.mjs";
-import { DAWN_AFTER_REST } from "./day.mjs";
+import { DAWN_AFTER_REST, dawnRest } from "./day.mjs";
 import { recoverableExhaustion } from "./diseases.mjs";
-import { currentGuide, guideName, guideNumber, guideTurn, poem, sources } from "./guides.mjs";
+import { currentGuide, guideName, guideNumber, guideTop, guideTurn, poem, sources } from "./guides.mjs";
 import { upkeep } from "./upkeep.mjs";
 import { rollMode } from "./roll-modes.mjs";
 import { isAuthority } from "./socket.mjs";
+import { getState } from "./state.mjs";
 import { members } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -50,9 +51,9 @@ async function syncAuraNow() {
 }
 
 /** Tras el descanso largo: puntos de golpe temporales y, cada tantos días, un nivel de cansancio menos. Sin descanso, nada. */
-export async function guideMorning(_s, { rested = true } = {}) {
+export async function guideMorning(_s, { rested = true, byHand = false } = {}) {
   const g = currentGuide();
-  if (!g || !rested || !isAuthority()) return [];
+  if (!g || !(rested || byHand) || !isAuthority()) return [];
   const lines = [], hp = guideNumber("dawnHP");
   if (hp > 0) {
     const got = [];
@@ -75,6 +76,18 @@ export async function guideMorning(_s, { rested = true } = {}) {
   return lines;
 }
 
+/**
+ * Un descanso largo hecho desde la hoja borra los puntos de golpe temporales. Si es de la mañana (el día no ha empezado), se
+ * reponen los que dieron el guía y la carta de hoy. Suena solo en quien descansa. Los del descanso del módulo llegan después.
+ */
+export async function keepMorningHP(actor, result) {
+  const long = !!(result?.longRest || result?.type === "long"), hp = Math.max(guideNumber("dawnHP"), guideTop("temp"));
+  if (!long || dawnRest() || hp <= 0 || !actor?.isOwner || getState().phase !== PHASE.IDLE || !people().some(a => a.id === actor.id)) return 0;
+  if ((Number(actor.system?.attributes?.hp?.temp) || 0) >= hp) return 0;
+  await actor.update({ "system.attributes.hp.temp": hp });
+  return hp;
+}
+
 /** El repaso de cada tantos días (Beatrix, su rama o su legado, que sigue aunque ella no esté). Solo se cuenta si había algo que arreglar. */
 async function guideTidy() {
   if (!isAuthority() || !guideTurn("tidy")) return [];
@@ -87,6 +100,7 @@ async function guideTidy() {
 
 export function initGuidePaths() {
   DAWN_AFTER_REST.push(guideMorning, guideTidy);
+  Hooks.on("dnd5e.restCompleted", (actor, result) => { keepMorningHP(actor, result).catch(err => console.warn(`${MODULE_ID} | puntos de golpe del alba`, err)); });
   Hooks.on(`${MODULE_ID}.journeyChanged`, () => { syncAura(); });
   Hooks.on(`${MODULE_ID}.newDay`, () => { syncAura(); });
   // Al arrancar aún no hay usuario ni actores: el primer reparto espera al mundo.

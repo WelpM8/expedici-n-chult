@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.71.0": [
+    "<strong>Azaka y la sorpresa:</strong> si el grupo elige sorprender lo que viene, al empezar el combate los enemigos llevan ya el estado «sorprendido», y a cada uno se le quita al acabar su primer turno. Antes solo lo decía la tarjeta.",
+    "<strong>Puntos de golpe del alba</strong> (Shago, Hew, Musharib, Artus y otros): si alguien hace el descanso largo desde su hoja, ya no los pierde. Y con «Descanso largo al amanecer: Nunca», el guía reparte lo suyo igual.",
+    "<strong>Fichas de Roshan, Beatrix, Lyricus y Trece:</strong> los reflejos de Beatrix y «Ya había salido» de Trece dejan el daño a la mitad; el caparazón de Roshan lo deja quieto, y «¡Agáchate!» da el +2 a la CA; la daga de Lyricus pide sola la salvación de veneno; la carta sin nombre impide curarse. Con Midi-QOL, cada reacción se ofrece solo cuando toca, y los efectos se quitan solos con DAE.",
+    "<strong>Ojo:</strong> las fichas que ya están en tu mundo no se tocan. Para tener las nuevas, borra la del guía y vuelve a traerla."
+  ],
   "1.70.0": [
     "<strong>Los guías de la aventura ya tienen cara:</strong> Salida, Azaka, Hew, Shago y los demás salen con su retrato al elegir guía, en su ficha y en el HUD, como los de la mesa. Artus Cimber sigue con su icono.",
     "Cuando un guía habla en el chat (al contratarlo, al subir de confianza, al hacer un favor), su cara sale en la tarjeta. Si tiene un actor con imagen propia, se usa la tuya."

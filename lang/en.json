@@ -3669,7 +3669,7 @@
           "rank": "I didn't hear you coming today. Took you long enough. Good."
         },
         "FavorName": "I smelled them already",
-        "Favor": "When an encounter stops you, Azaka knew first: the party chooses to slip around it unseen or to surprise it.",
+        "Favor": "When an encounter stops you, Azaka knew first: the party chooses to slip around it unseen or to surprise it. If you surprise it, the enemies start the combat surprised.",
         "FavorLoyal": "She also comes back with a kill: 2d6 pounds of food.",
         "FlawGone": "She climbs with her eyes shut, holding someone's hand: the +2 DC in mountains and hills is gone. She still dislikes falls of more than 60 feet.",
         "LegacyName": "A tigress's nose",
@@ -4468,7 +4468,8 @@
         "Avoid": "Slip around it",
         "Ambush": "Surprise it",
         "Avoided": "You slip around it unseen. The journey goes on.",
-        "Ambushed": "The party has surprise.",
+        "Ambushed": "The party has surprise: when combat starts, the enemies are surprised until the end of their first turn.",
+        "Surprised": "Surprised until the end of their first turn: {names}. If one of them can't be surprised, remove it.",
         "Wall": "Shelter −10 DC and, tonight, encounters are much rarer.",
         "WallLoyal": "Shelter −10 DC, and tonight nothing finds you.",
         "Grog": "Advantage on Constitution saves until dawn: {names}.",
@@ -5862,7 +5863,7 @@
           },
           "Chatter": {
             "Name": "Chatter",
-            "Text": "Bonus action. Beatrix talks nonstop at a creature within 30 feet that can hear and understand her. It must make a DC 13 Wisdom saving throw. On a failure, it has disadvantage on its next attack roll before the end of its next turn. Remove the effect by hand afterward."
+            "Text": "Bonus action. Beatrix talks nonstop at a creature within 30 feet that can hear and understand her. It must make a DC 13 Wisdom saving throw. On a failure, it has disadvantage on its next attack roll before the end of its next turn."
           },
           "Dodge": {
             "Name": "Cat's Reflexes",
