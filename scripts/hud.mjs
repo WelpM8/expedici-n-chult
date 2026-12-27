@@ -48,7 +48,8 @@ import { placeBonus } from "./place-bonus.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { openHGClinic } from "./hg-bridge.mjs";
-import { getStay, innState } from "./stay.mjs";
+import { coins, getStay, innName, innState, isPortScene } from "./stay.mjs";
+import { INNS, INN_KEYS } from "./data/inns.mjs";
 import { openInn } from "./apps/stay-view.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -301,6 +302,18 @@ function companyHTML(s, { gm }) {
     + (others.length ? `<div class="xh-others"><span>${esc(loc(others.every(isAnimal) ? "Company.Animals" : "Company.Others"))}</span>${chips(others)}</div>` : "") + `</div>`;
 }
 
+/** En el mapa de Puerto Nyanzaru, la misma tarjeta enseña las dos posadas (las cifras de la selva no pintan nada allí). */
+export function portCardHTML() {
+  const stay = getStay(), folded = !!hudCardState().collapsed, gm = !!game.user?.isGM;
+  const btn = (tab, icon, label, tip = "") => `<button type="button" class="exp-btn xp-btn" data-inn-open="${tab}"${tip ? ` data-tooltip="${esc(tip)}"` : ""}><i class="${icon}" inert></i><span>${esc(label)}</span></button>`;
+  const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}"><div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>${esc(loc("Inn.Port"))}</span></div><div class="xh-tools">`
+    + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
+    + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button></div></header>`;
+  const body = folded ? "" : `<div class="xh-body" id="${HUD_ID}-body">${stay ? `<p class="xi-hud-now">${esc(loc(stay.nights === 1 ? "Inn.HudOne" : "Inn.HudIn", { n: stay.nights, total: coins(stay.spent) }))}</p>` : ""}`
+    + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}</div></div>`;
+  return `<section id="${HUD_ID}" class="expedicion-hud is-port${folded ? " is-collapsed" : ""}" aria-label="${esc(loc("Inn.Title"))}">${head}${body}</section>`;
+}
+
 /** Tarjeta del HUD para este usuario. `mode`: "full", "basic" o "none" (el DJ siempre "full"). */
 export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLevel() } = {}) {
   if (!gm && mode === "none") return "";
@@ -501,7 +514,7 @@ function wireCard(el) {
       else await openTemperSheet();
     } catch (err) { ui.notifications?.warn?.(err.message); }
   }));
-  el.querySelectorAll("[data-inn-open]").forEach(b => b.addEventListener("click", () => openInn()));
+  el.querySelectorAll("[data-inn-open]").forEach(b => b.addEventListener("click", () => openInn({ tab: b.dataset.innOpen || null })));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {
     if (b.disabled) return;
@@ -564,13 +577,13 @@ export function selectActorToken(actor) {
   return true;
 }
 
-/** Crea, actualiza o quita la tarjeta según la escena (solo en el mapa de Chult) y el ajuste de los jugadores. */
+/** Crea, actualiza o quita la tarjeta según la escena (el mapa de Chult o el de Puerto Nyanzaru) y el ajuste de los jugadores. */
 export function mountHudCard() {
   const doc = globalThis.document;
   if (!doc?.body) return null;
   const scene = globalThis.canvas?.scene;
   const onChult = !!scene && scene.id === regionScene()?.id;
-  const html = onChult && hudVisible() ? hudCardHTML() : "";
+  const html = !hudVisible() ? "" : onChult ? hudCardHTML() : isPortScene(scene) ? portCardHTML() : "";
   const old = doc.getElementById(HUD_ID);
   if (!html) { old?.remove(); return null; }
   // Igual que la que ya está: solo se recoloca.

@@ -6618,7 +6618,8 @@
       },
       "Tab": {
         "rooms": "Rooms",
-        "menu": "Menu",
+        "lizard": "Thundering Lizard",
+        "kaya": "Kaya",
         "rumors": "Rumors"
       },
       "Rooms": "Where everyone sleeps",
@@ -6668,8 +6669,7 @@
       "GuideGM": "Players choose the rooms of their own characters. Prices, menu and rumors come from your journals.",
       "GuidePlayer": "Choose where your character sleeps and whether they pay for meals.",
       "For": "For",
-      "OnlyUseful": "Only what does something",
-      "MenuNote": "One special dish per person per day. What you eat today lasts until dawn: for the road, order it on the morning you leave.",
+      "MenuNote": "Of each kind (dish, drink, tobacco, game), only the first of the day has an effect. Everything wears off at dawn.",
       "Order": "Order {what} for {name}",
       "NoOwn": "You have nobody in the party.",
       "NightsLabel": "Nights",
@@ -6719,129 +6719,329 @@
       "NoneHeard": "You haven't heard any yet.",
       "Forget": "Forget the rumors",
       "ForgetTip": "They can all come up again, including the ones already heard.",
-      "Packed": "{name} puts it in their pack.",
+      "Packed": "Puts it in their pack.",
       "From": "From {inn}.",
-      "Cheered": "{name} cheers up a little: +1 morale.",
-      "Drunk": "Failed: +1 intoxication",
-      "DrinkDoes": "DC {dc} Constitution saving throw or it goes to their head.",
-      "Surprise": {
-        "0": "They feel like performing: +2 to Performance for 1 hour.",
-        "1": "They trip over everything: −2 to Stealth for 1 hour.",
-        "2": "Light feet: +5 ft. speed for 1 hour.",
-        "3": "They stare and don't blink: +2 to Intimidation for 1 hour.",
-        "4": "Everything reaches them late: −2 to initiative for 1 hour.",
-        "5": "They feel enormous: +2 to Athletics for 1 hour."
-      },
+      "Cheered": "Cheers up: morale {before} → {now}.",
       "Fare": {
-        "cask": {
-          "Name": "Drink to go",
-          "Does": "To go."
+        "zariel": {
+          "Name": "Red Avernus cocktail",
+          "Lore": "Tomato, pepper and a liquor nobody wants to name. It comes on fire, with a real flame, and you have to blow it out before you drink. Anyone who swallows it lit eats free; so far, nobody has come to collect."
         },
-        "rations": {
-          "Name": "Rations",
-          "Does": "To go: one day of food."
+        "blueMoon": {
+          "Name": "Blue cocktail",
+          "Lore": "So blue it stains your teeth until the next day. Sailors from the north say their sea turns that color when something is about to happen."
         },
-        "cards": {
-          "Name": "Playing cards",
-          "Does": "To go: a gaming set."
+        "halruaa": {
+          "Name": "Iced tea with liquors",
+          "Lore": "There is no tea in it. It has ice made by magic, which crackles by itself in the glass, and five liquors that behave well enough on their own."
         },
-        "dice": {
-          "Name": "Dice set",
-          "Does": "To go: a gaming set."
+        "beach": {
+          "Name": "Bay cocktail",
+          "Lore": "Orange, peach and rum, with a paper umbrella. After the second one, people get up to sing. A boy from the docks makes the umbrellas, a copper piece for every ten."
         },
-        "smoke": {
-          "Name": "Tobacco",
-          "Does": "To go."
+        "mule": {
+          "Name": "Ginger cocktail",
+          "Lore": "Ginger, lime and Rashemi spirits in a dented copper mug. The customers put the dents there: you punch the mug to ask for another."
         },
-        "keepsake": {
-          "Name": "Keepsake",
-          "Does": "To go."
+        "matron": {
+          "Name": "Mushroom cocktail",
+          "Lore": "Clear and dry, with a black mushroom at the bottom of the glass. You drink it without taking your eyes off whoever is across from you. You don't eat the mushroom; they tell you twice."
         },
-        "dried": {
-          "Name": "Dried fruit",
-          "Does": "To go: half a pound of food."
+        "moonshae": {
+          "Name": "Coffee with liquor",
+          "Lore": "Chultan coffee, island liquor and a layer of cream you drink without stirring. It's for people who have to be up early and don't plan on going to bed."
         },
-        "theater": {
-          "Name": "Theater ticket",
-          "Does": "+1 morale, to a maximum of +1."
+        "twoMoons": {
+          "Name": "Two-colored cocktail",
+          "Lore": "Half black, half white, and they don't mix. The night goes one way or the other depending on which side of the glass you start with. Selûne's faithful turn it around; Shar's order nothing else, and don't mention it."
         },
-        "stones": {
-          "Name": "Hot stone massage",
-          "Does": "Removes 1 level of exhaustion. Once every two days."
-        },
-        "massage": {
-          "Name": "Massage",
-          "Does": "+1 morale, to a maximum of +1."
-        },
-        "trim": {
-          "Name": "Hair or beard trim",
-          "Does": "+1 to Persuasion for a day."
-        },
-        "evermead": {
-          "Name": "Evermead"
-        },
-        "akpeteshie": {
-          "Name": "Akpeteshie"
-        },
-        "whiskey": {
-          "Name": "Whiskey"
-        },
-        "brandy": {
-          "Name": "Brandy"
-        },
-        "fireWine": {
-          "Name": "Fire wine"
-        },
-        "wine": {
-          "Name": "Wine"
-        },
-        "stout": {
-          "Name": "Stout"
-        },
-        "cider": {
-          "Name": "Cider"
-        },
-        "ale": {
-          "Name": "Ale"
-        },
-        "tej": {
-          "Name": "Tej"
-        },
-        "feast": {
-          "Name": "Garden barbecue",
-          "Does": "No more food needed that day. +1 morale, to a maximum of +1."
-        },
-        "hearty": {
-          "Name": "Hearty breakfast",
-          "Does": "No more food needed that day, and 1d4 temporary hit points."
-        },
-        "spicy": {
-          "Name": "Spicy stew",
-          "Does": "No more food needed that day. Advantage against the shivering sickness until dawn."
-        },
-        "coffee": {
-          "Name": "Coffee",
-          "Does": "+1 to Perception for 1 hour."
-        },
-        "cocoa": {
-          "Name": "Cocoa",
-          "Does": "+1 to Persuasion for 1 hour."
-        },
-        "tea": {
-          "Name": "Tea",
-          "Does": "+1 to concentration saving throws for 1 hour."
-        },
-        "meal": {
-          "Name": "Dish of the day",
-          "Does": "A full meal."
-        },
-        "fruit": {
-          "Name": "Fresh fruit",
-          "Does": "The DC against dehydration drops by 1 that day."
+        "rashemi": {
+          "Name": "White cocktail",
+          "Lore": "Milk, coffee and spirits from a country where it snows half the year. Here they use goat's milk, and it kicks harder. A real Rashemi tried it once, nodded and stayed three days."
         },
         "cocktail": {
           "Name": "House cocktail",
-          "Does": "DC {dc} Constitution saving throw or it goes to their head. And 1d6: something odd for 1 hour."
+          "Lore": "Whatever is behind the bar today. The color gives nothing away."
+        },
+        "rations": {
+          "Name": "Packed lunch",
+          "Lore": "Smoked meat, hard bread and dried fruit, wrapped in banana leaf and tied with palm thread. The leaf is good kindling afterward, if it doesn't rain."
+        },
+        "groundnuts": {
+          "Name": "Ground peanuts",
+          "Lore": "Stone-ground with salt and a little chili. Eat them by the spoonful, stir them into broth or spread them on whatever you have. Porters leave the city with a bag of them around their necks."
+        },
+        "dried": {
+          "Name": "Dried fruit",
+          "Lore": "It dries on the rooftops, on nets, with a child and a stick to scare off the birds. It stands the damp better than bread does."
+        },
+        "dragonAnte": {
+          "Name": "Three-Dragon Ante",
+          "Lore": "The deck for the game they play in every tavern on the Sword Coast. In this one, Tiamat has been redrawn by hand, and it shows. Everyone at the table pretends not to notice."
+        },
+        "cards": {
+          "Name": "Playing cards",
+          "Lore": "Thick cards, waxed so the damp won't warp them. Three rounds are enough to learn who scratches their ear when they lie."
+        },
+        "dice": {
+          "Name": "Bone dice set",
+          "Lore": "Dice carved from dinosaur bone, with the pips burned in. Porters roll once before heading into the jungle. If it comes up bad, they say it didn't count."
+        },
+        "tankard": {
+          "Name": "Thundering Lizard tankard",
+          "Lore": "Fired clay, with a lizard opening its mouth on the handle. Bring it along and they fill it for less. The house keeps count of the ones broken in fights, and whoever owned the mug buys the next round."
+        },
+        "patch": {
+          "Name": "Sleeping eye patch",
+          "Lore": "A closed eye, embroidered in silver thread. People who wear it on their packs nod to each other in the middle of the jungle, even as strangers. At Kaya's, the staff notice it too."
+        },
+        "waterPipe": {
+          "Name": "Water pipe",
+          "Lore": "One pipe per table, with four hoses and whatever fruit they have that day. By the second round, someone starts talking about the stars and the rest take it seriously."
+        },
+        "woodPipe": {
+          "Name": "Wooden pipe",
+          "Lore": "Dark wood from the bay, the bowl already charred inside so it won't taste bitter. Tobacco burns slowly in it and lasts twice as long as it does rolled."
+        },
+        "nettle": {
+          "Name": "Nettle tobacco",
+          "Lore": "Leaf with chopped nettle. It scratches the throat and makes your feet tingle until you can't stay in your seat. Messengers smoke it before they set off running."
+        },
+        "nexalan": {
+          "Name": "Maztican tobacco",
+          "Lore": "It comes from Maztica, across the sea, pressed into bricks. Over there they smoke it to speak with the gods. Here they smoke it after dinner, but people still lower their voices."
+        },
+        "murkyCigar": {
+          "Name": "Fine cigar",
+          "Lore": "Thin, dark, with smoke so thick it hides half your face. The card tables at the docks banned it, and sales went up."
+        },
+        "cigar": {
+          "Name": "Broadleaf cigar",
+          "Lore": "As thick as a thumb. You take your time lighting it while the other person finishes talking, and then you answer."
+        },
+        "cigarette": {
+          "Name": "Cigarette",
+          "Lore": "Cheap leaf rolled in letter paper. Every dockworker can roll one with a single hand, without looking, and it shows in other things they do without looking."
+        },
+        "tobacco": {
+          "Name": "Chultan tobacco",
+          "Lore": "Cured over mahogany embers, it smells of burned jungle. Guides light it to see which way the air is moving before they pick a path."
+        },
+        "theater": {
+          "Name": "Theater ticket",
+          "Lore": "A wooden bench, a cardboard fan and two acts. This week it's a comedy about two merchant princes in love with the same goat. The names have been changed. More or less."
+        },
+        "mask": {
+          "Name": "Clay mask",
+          "Lore": "Cold river clay with mint. You let it dry until it pulls at your face, and it comes off in one piece. Your skin stays cool all day, and in Chult that's worth paying for."
+        },
+        "stones": {
+          "Name": "Hot stone massage",
+          "Lore": "Black stones from the volcano, heated in water and laid one by one along your back. Most people are asleep before the fifth. There are nine."
+        },
+        "massage": {
+          "Name": "Massage",
+          "Lore": "Coconut oil and a pair of hands that find the knot on the first try. They don't ask where the scar came from."
+        },
+        "trim": {
+          "Name": "Hair or beard trim",
+          "Lore": "Scissors, a razor and a full-length mirror, which the jungle doesn't have. More than one guest is surprised by what they see."
+        },
+        "manicure": {
+          "Name": "Manicure",
+          "Lore": "First they get three weeks of mud out, which is what takes the time. Then they file, oil and give you back fingers that can feel things again."
+        },
+        "pedicure": {
+          "Name": "Pedicure",
+          "Lore": "A basin of salts, a pumice stone and a lady who clicks her tongue at your blisters. You walk out as if the floor were new."
+        },
+        "evermead": {
+          "Name": "Evermeet mead",
+          "Lore": "The elves make it on Evermeet, and it hardly ever leaves their hands. This bottle arrived with its seal unbroken and no papers. It tastes of a summer you never lived through, and it's hard to put the glass down."
+        },
+        "akpeteshie": {
+          "Name": "Akpeteshie",
+          "Lore": "Palm spirits. Under Amnian rule it was banned, and people distilled it at night, deep in the bush. They still serve it from under the bar, though nobody hunts for it anymore. It takes away fear, and sometimes you needed that fear."
+        },
+        "whiskey": {
+          "Name": "Whiskey",
+          "Lore": "It crosses half the world in a barrel and arrives darker than it left. You drink it short. One settles your head; three unsettle it."
+        },
+        "figBrandy": {
+          "Name": "Fig brandy",
+          "Lore": "Jungle figs, sweet and nearly black, distilled twice. Grandmothers give it by the spoonful for a bad chest. The tavern doesn't use a spoon."
+        },
+        "fireWine": {
+          "Name": "Fire wine",
+          "Lore": "Thick and dark, it warms you from the stomach out. Kwayothé, who controls the city's wine and prays to a god of fire, likes it served beside a candle."
+        },
+        "fineWine": {
+          "Name": "Fine wine",
+          "Lore": "From an Amnian cellar, with the year on the label. Some people can tell the hillside by the smell. Some say they can, and watch to see if anyone believes them."
+        },
+        "lycheeWine": {
+          "Name": "Lychee wine",
+          "Lore": "Clear, sweet and treacherous. They serve it in small glasses, because with the big ones people told too much."
+        },
+        "mangoWine": {
+          "Name": "Mango wine",
+          "Lore": "Made from mangoes too ripe to sell, and better than the mangoes were. At weddings they pass a single jug, and you have to say something kind to your neighbor before you let go of it."
+        },
+        "spicedWine": {
+          "Name": "Spiced wine",
+          "Lore": "Clove, cinnamon, pepper and an hour beside the fire. In this heat nobody sees the point of it, until their first night soaked through in the jungle."
+        },
+        "wine": {
+          "Name": "Wine",
+          "Lore": "House wine. It has no year and no hillside, and the jug still comes back empty."
+        },
+        "stout": {
+          "Name": "Dwarven stout",
+          "Lore": "Black and thick, with a head that can hold up a copper piece. Dwarves count it as supper. They're not far off."
+        },
+        "cider": {
+          "Name": "Cider",
+          "Lore": "Dry, bubbly apple from the Sword Coast. Ship crews drink it against scurvy, and then climb the mainmast without being asked."
+        },
+        "darkAle": {
+          "Name": "Dark ale",
+          "Lore": "Toasty, with almost no head, good for drinking without being looked at. The people who order it sit with their backs to the wall."
+        },
+        "goldenAle": {
+          "Name": "Golden ale",
+          "Lore": "Light and cellar-cold. It's what you drink after unloading a ship, and by the second one somebody always wants to arm wrestle."
+        },
+        "ale": {
+          "Name": "Ale",
+          "Lore": "Ale from the barrel, leveled with a flick of the paddle. It comes warm. Everything here comes warm."
+        },
+        "tej": {
+          "Name": "Tej",
+          "Lore": "Fermented honey, the color of amber. In Chult people drink it more than beer, and every drop sold in the city passes through the hands of Princess Kwayothé. The first song usually arrives with the second mug."
+        },
+        "coffee": {
+          "Name": "Coffee",
+          "Lore": "Roasted on the street in a pan; the smell wakes the block before the rooster does. Black, no sugar, and you have to chew a little at the bottom."
+        },
+        "cocoa": {
+          "Name": "Cocoa",
+          "Lore": "Ground cocoa with hot water, cinnamon and a pinch of chili, whisked until it foams. Half the deals in Chult are closed over a cup of it."
+        },
+        "highTea": {
+          "Name": "Afternoon tea",
+          "Lore": "A teapot for the table and three tiers of little plates. What you pay for is the hour: nobody comes to hurry you. There's always someone older at the next table with a story from before independence."
+        },
+        "tea": {
+          "Name": "Tea",
+          "Lore": "Leaves from the hillside, rolled by hand. You drink without talking until the cup is half empty. After that, you may."
+        },
+        "juice": {
+          "Name": "Fruit juice",
+          "Lore": "Fruit squeezed in front of you, seeds and all. Guides drink two glasses before they set out and look sideways at anyone who orders one."
+        },
+        "water": {
+          "Name": "Fresh water",
+          "Lore": "Rainwater, strained and kept in clay in the coolest part of the cellar. It's free, and in a city where river water makes you sick, that says a lot about the house."
+        },
+        "feast": {
+          "Name": "Garden barbecue",
+          "Lore": "Meat carved at the table until you raise your hand. You eat with your fingers and share a plate with whoever sits next to you. By the third round you know each other's names."
+        },
+        "hearty": {
+          "Name": "Hearty breakfast",
+          "Lore": "Ankylosaurus bacon, cut with a saw and fried in its own fat, with eggs and bread to mop up. People heading into the jungle order this. People coming back order two."
+        },
+        "porridge": {
+          "Name": "Porridge breakfast",
+          "Lore": "Ground corn and milk with fruit on top. It's ready before dawn, while it's still cool, and whoever eats first leaves first."
+        },
+        "chickpeas": {
+          "Name": "Chickpea stew",
+          "Lore": "You eat it with bread and no spoon. The recipe comes from people who walked a lot: it keeps you going until nightfall, and yesterday's pot is better than today's."
+        },
+        "chakalaka": {
+          "Name": "Spicy stew",
+          "Lore": "Vegetables, beans and a heat that arrives late. You sweat while you eat. There's a glass of milk at the bar for anyone who asks, and everyone watches to see who does."
+        },
+        "pumpkin": {
+          "Name": "Pumpkin and pepper soup",
+          "Lore": "Sweet at first, fierce at the end. In the rainy season they hand it by the mug to anyone who arrives soaked, before asking their name."
+        },
+        "hadroStew": {
+          "Name": "Hadrosaur stew",
+          "Lore": "Half a morning on the fire with plantain and okra, until the meat gives up. It comes out of a pot a halfling could fit in. That's not a joke: there's a mark on the rim."
+        },
+        "hadroSteak": {
+          "Name": "Hadrosaur steak",
+          "Lore": "A steak that hangs off the plate, with crisp fat and fried sweet potatoes. Whoever finishes it bangs on the table, and the kitchen answers by banging on a pan."
+        },
+        "raptor": {
+          "Name": "Velociraptor drumsticks",
+          "Lore": "Two drumsticks on rice, all muscle. They say the speed rubs off. The hunter who brings them has a limp, and nobody has asked him about the connection."
+        },
+        "shrimp": {
+          "Name": "Shrimp skewers",
+          "Lore": "Shrimp the size of your hand, their tails spread like fans. They're caught at night, standing up in a canoe, and whoever falls in buys dinner."
+        },
+        "kapenta": {
+          "Name": "Little fish with corn",
+          "Lore": "Tiny fish, dried and fried whole, with corn mash. Fishermen draw them in with a lamp, and can tell by the head which lagoon they came from."
+        },
+        "quipper": {
+          "Name": "Grilled quipper",
+          "Lore": "It comes with the head on, and the teeth in the head. The point is to look it in the face while you eat it: it would have done the same."
+        },
+        "fishBalls": {
+          "Name": "Fish balls",
+          "Lore": "Fried, the size of a walnut, in a leaf cone. You get six and eat five: the sixth always goes to someone walking by."
+        },
+        "egusi": {
+          "Name": "Seed soup",
+          "Lore": "Ground seeds, bitter leaves and a long broth. It's what you bring to someone sick, and anyone who learns to make it ends up knowing a lot about sick people."
+        },
+        "bananaBread": {
+          "Name": "Banana bread",
+          "Lore": "Dense and still warm. Runners at the coliseum eat a slice before they go out, and another if they win."
+        },
+        "fruitCake": {
+          "Name": "Fruit cake",
+          "Lore": "Fruit soaked in liquor and baked slowly. The first slice of every cake is left on the windowsill for whoever comes by. By morning it's gone."
+        },
+        "custard": {
+          "Name": "Amnian custard",
+          "Lore": "The Amnians left and the custard stayed. It wobbles when it lands on the table, and there's always someone who imitates it and makes everyone laugh."
+        },
+        "pepperCheese": {
+          "Name": "Pepper cheese",
+          "Lore": "Every so often you bite a whole peppercorn. The game is to keep it off your face when it's your turn."
+        },
+        "cheese": {
+          "Name": "Cheese with holes",
+          "Lore": "Pale, sour and full of holes. It travels sealed in wax, and there's always a piece missing when you open it. Nobody has worked out yet who eats it on the ship."
+        },
+        "popcorn": {
+          "Name": "Popcorn",
+          "Lore": "Corn popped in a covered pot, with salt or honey. It keeps your mouth busy, and with your mouth busy you hear the next table better."
+        },
+        "melon": {
+          "Name": "Jungle melon",
+          "Lore": "Green outside, almost purple inside, and nearly all water. They sell it cut open so you can see no bug got there first."
+        },
+        "mango": {
+          "Name": "Mango",
+          "Lore": "Scored in a grid so you can bite it off the skin. It always stains your shirt. Some people take it off first."
+        },
+        "blackBread": {
+          "Name": "Black bread",
+          "Lore": "Dark, moist and a little sweet, a recipe from the Amnian years. One loaf feeds two people, if they get along."
+        },
+        "bread": {
+          "Name": "Loaf of bread",
+          "Lore": "It comes out of the oven three times a day, and the neighborhood knows the times. You burn your hands, but you get it hot."
+        },
+        "meal": {
+          "Name": "Dish of the day",
+          "Lore": "Whatever is in the pot today. It's good, and you don't have to choose."
         }
       },
       "Err": {
@@ -6850,8 +7050,116 @@
         "Nobody": "Nobody is staying.",
         "Room": "That inn doesn't have that room.",
         "Line": "That's no longer on the menu.",
-        "Stones": "{name} already had that massage. Two days have to pass."
-      }
+        "Stones": "{name} already had that massage. Two days have to pass.",
+        "City": "You order that in Port Nyanzaru.",
+        "Again": "{name} already had that done today."
+      },
+      "Night": {
+        "lizard": {
+          "1": "Two sailors bet on who could stand on a barrel the longest. The barrel won.",
+          "2": "A drum started up in the street, another answered from the bar, and nobody went to bed until almost dawn.",
+          "3": "A guide told the story of how he escaped a tyrannosaurus for the fourth time. This time there were two of them.",
+          "4": "A gust of wind blew out the lamps, and half the tavern went on singing in the dark.",
+          "5": "A dice game ended with a man paying his debt in chickens. The chickens are still inside.",
+          "6": "It rained so hard that the bazaar moved in, stalls and all. Breakfast was served among cloth and baskets of fruit."
+        },
+        "kaya": {
+          "1": "There wasn't a sound all night. More than one of you woke up because of it.",
+          "2": "Someone played the harp in the empty theater until late. In the morning, nobody said it had been them.",
+          "3": "It smelled of clean sheets and open flowers. For weeks you had smelled nothing but mud.",
+          "4": "An old merchant asked you to tell him about the jungle. He kept his eyes closed, smiling, until the end.",
+          "5": "It rained on the roof tiles and you could hear the water running down to the cisterns. Nobody had to get up to hang a tarp.",
+          "6": "You left your boots at the door out of habit. At dawn they had been polished."
+        }
+      },
+      "Does": {
+        "jar": "To go, {n} measures. Each one:",
+        "hour": "{n} hour",
+        "hours": "{n} hours",
+        "day": "the rest of the day",
+        "up": "{n} to {what}",
+        "speed": "{n} ft. speed",
+        "or": " or ",
+        "for": "{what} for {time}.",
+        "flip": "At random, for {time}: {what}.",
+        "rations": "To go: one day of food.",
+        "food": "To go: half a pound of food.",
+        "uses": "{n} uses.",
+        "fills": "No more food needed that day.",
+        "temp": "{n} temporary hit points.",
+        "afraid": "Advantage on saving throws against being frightened for {time}.",
+        "charm": "Advantage on saving throws against being charmed for {time}.",
+        "thirst": "DC against dehydration −{n} today.",
+        "cool": "DC against extreme heat and dehydration −{n} today.",
+        "warm": "Advantage today against the shivering sickness.",
+        "mood": "+1 morale, to a maximum of +1.",
+        "stones": "Removes 1 level of exhaustion, once every {n} days.",
+        "drink": "DC {dc} Constitution saving throw or it goes to their head.",
+        "tankard": "Whoever carries it pays half for any drink served at the Lizard.",
+        "patch": "Whoever carries it pays 10% less on Kaya's menu.",
+        "woodPipe": "Tobacco lasts twice as long with it."
+      },
+      "Stat": {
+        "acr": "Acrobatics",
+        "ani": "Animal Handling",
+        "arc": "Arcana",
+        "ath": "Athletics",
+        "dec": "Deception",
+        "his": "History",
+        "ins": "Insight",
+        "itm": "Intimidation",
+        "inv": "Investigation",
+        "med": "Medicine",
+        "nat": "Nature",
+        "prc": "Perception",
+        "prf": "Performance",
+        "per": "Persuasion",
+        "rel": "Religion",
+        "slt": "Sleight of Hand",
+        "ste": "Stealth",
+        "sur": "Survival",
+        "init": "initiative",
+        "conc": "concentration saving throws",
+        "speed": "speed",
+        "conSave": "Constitution saving throws",
+        "wisSave": "Wisdom saving throws"
+      },
+      "Kind": {
+        "rations": "Provisions",
+        "food": "Provisions",
+        "card": "Game",
+        "dice": "Game",
+        "smoke": "Tobacco",
+        "gear": "Keepsake",
+        "drink": "Drink"
+      },
+      "NoMore": "{name} already had something like this today ({had}): it does nothing more.",
+      "GotTemp": "Gains {n} temporary hit points.",
+      "Flipped": "They get: {what}.",
+      "LessTired": "Exhaustion {before} → {now}.",
+      "Round": "A round for everyone",
+      "RoundTip": "A round of {what} for everyone",
+      "RollDrink": "Constitution saving throw (DC {dc})",
+      "NobodyLeft": "None of yours are left to roll.",
+      "Price": "Menu prices",
+      "PriceTip": "How much your journal's prices are multiplied by. The room doesn't change; included meals do.",
+      "PriceTimes": "× {n}",
+      "All": "Everything",
+      "Eat": "You can eat and drink without staying: everyone pays their own.",
+      "KayaBetter": "Here you pay for quality: what lasts 1 hour lasts {h}, and temporary hit points go up by {t}.",
+      "Mug": "With their tankard: half price",
+      "Sewn": "With their patch: 10% off",
+      "ToolTip": "Inns of Port Nyanzaru",
+      "JournalOpen": "Open the inn",
+      "HudIn": "{n} nights, {total} spent",
+      "HudOne": "1 night, {total} spent",
+      "RoomGives": {
+        "dorm": "Beds in a row, a lockbox and the noise from downstairs.",
+        "room": "Your own bed, your own door and a window onto the bazaar.",
+        "suite": "A balcony, a bathtub and all your Hit Dice in the morning.",
+        "bath": "A double bed, a thick door and a bathtub they come up to fill when you ask."
+      },
+      "NoMoreHere": "Already had something like this today ({had}): it does nothing more."
     }
   }
 }

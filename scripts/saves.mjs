@@ -10,7 +10,7 @@ import { getRules, isMeatgrinder } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
 import { AA, inspirationCount, managedMessage, naturalD20, spendInspiration } from "./compat.mjs";
 import { noteRoll, payPush, pushBlocked, temperOn, tirelessToday, travellers } from "./temper.mjs";
-import { mealToday } from "./meals.mjs";
+import { reliefToday } from "./meals.mjs";
 import { getState, log } from "./state.mjs";
 import { needsProfile } from "./needs.mjs";
 import { expDialog } from "./ui.mjs";
@@ -49,11 +49,11 @@ export function isTreated(actor, key, day = getDay()) {
 
 /** Algo que abriga (temblores y noche de refugio fallido): pieles o plato picante; si no, una taza de sidra, que se gasta. */
 function warmth(actor, already) {
-  if (already || hasGear(actor, "winterFurs") || mealToday(actor.id)?.warm) return { advantage: true, spend: [] };
+  if (already || hasGear(actor, "winterFurs") || reliefToday(actor.id).warm) return { advantage: true, spend: [] };
   return hasGear(actor, "spicedCider") ? { advantage: true, spend: [SHELTER_GEAR_BY_KEY.spicedCider.flag] } : { advantage: false, spend: [] };
 }
 /** Lo que baja la CD el plato de hoy: contra el calor (`cool`) y, además, contra la sed (`thirst`). */
-const mealCool = (actor) => mealToday(actor.id)?.cool ?? 0;
+const mealCool = (actor) => reliefToday(actor.id).cool;
 
 /** Contexto de las salvaciones de hoy. */
 export const saveContext = () => ({ pace: getState().plan.pace, rules: getRules(), meatgrinder: isMeatgrinder() });
@@ -116,7 +116,7 @@ function plainSpec(kind, actor, { pace = "normal", rules = getRules(), meatgrind
         const acc = accEntry?.key ? potionSpec(accEntry.key) : null;
         const auto = acc?.heatAuto ? "pass" : null;
         const useSalts = !auto && hasPalmSalts(actor);
-        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0) + mealCool(actor) + (mealToday(actor.id)?.thirst ?? 0);
+        const heatGear = (hasSunVeilHat(actor) ? 1 : 0) + (useSalts ? 1 : 0) + mealCool(actor) + reliefToday(actor.id).thirst;
         const consumedGear = useSalts ? ["palmSalts"] : [];
         return { ...spec, dc: Math.max(5, (pace === "fast" ? S.dehydrationFast : S.dehydration) + mg - (Number(acc?.heatBonus) || 0) - heatGear), advantage: !!(p.exhaustionAdvantage || acc?.heatAdv), disadvantage: heavyArmor(actor), auto, consumedGear };
       }

@@ -90,6 +90,9 @@ export function scanInventories() {
     for (const item of actor.items ?? []) {
       const q = qtyOf(item);
       if (!q) continue;
+      // Las bebidas, el tabaco y los recuerdos de las posadas no son provisiones; lo de comer, sí.
+      const inn = item.flags?.[MODULE_ID]?.innFare;
+      if (inn && !["rations", "dried", "groundnuts"].includes(inn)) continue;
       const base = { actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, qty: q };
       if (CATCHER.test(item.name ?? "")) { rows.push({ ...base, kind: "catchers", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
       if (isShelterTarp(item)) { rows.push({ ...base, kind: "shelterTarp", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.shelterTarp") }); continue; }

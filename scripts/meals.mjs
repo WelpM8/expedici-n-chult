@@ -21,6 +21,17 @@ export function mealToday(actorId, state = getState(), day = getDay()) {
   return m && m.day === day ? dishById(m.id) : null;
 }
 
+/** Lo que ha tomado hoy de una clase en una posada («drink», «smoke», «game», «show» o la clave de un tratamiento), o null. */
+export function treatToday(actorId, slot, state = getState(), day = getDay()) {
+  const m = state?.camp?.treats?.[actorId]?.[slot];
+  return m && m.day === day ? dishById(m.id) : null;
+}
+/** Lo que alivia hoy el calor (`cool`), la sed (`thirst`) y los temblores (`warm`): lo mejor entre lo que comió, bebió o se hizo. */
+export function reliefToday(actorId, state = getState(), day = getDay()) {
+  const slots = Object.keys(state?.camp?.treats?.[actorId] ?? {}), all = [mealToday(actorId, state, day), ...slots.map(k => treatToday(actorId, k, state, day))].filter(Boolean);
+  return { cool: Math.max(0, ...all.map(x => x.cool ?? 0)), thirst: Math.max(0, ...all.map(x => x.thirst ?? 0)), warm: all.some(x => x.warm) };
+}
+
 /** ¿Alegra la noche? Si al menos la mitad del grupo ha tomado algo especial ese día. */
 export function mealsCheer(state, list = members()) {
   const people = list.filter(a => a.type === "character");
@@ -79,7 +90,7 @@ export function initMeals() {
     const item = activity?.item, actor = item?.actor;
     if (!actor || !mealOf(item)) return;
     const had = mealToday(actor.id);
-    if (!had) return;
+    if (!had || had.plain) return;
     ui.notifications?.warn?.(loc("Meal.Already", { name: actor.name, meal: had.name }));
     return false;
   });

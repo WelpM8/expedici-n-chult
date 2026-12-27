@@ -6618,7 +6618,8 @@
       },
       "Tab": {
         "rooms": "Cuartos",
-        "menu": "La carta",
+        "lizard": "Lagarto Atronador",
+        "kaya": "Kaya",
         "rumors": "Rumores"
       },
       "Rooms": "Dónde duerme cada uno",
@@ -6668,8 +6669,7 @@
       "GuideGM": "Los jugadores eligen el cuarto de los suyos. Los precios, la carta y los rumores salen de tus diarios.",
       "GuidePlayer": "Elige dónde duerme tu personaje y si paga la comida.",
       "For": "Para",
-      "OnlyUseful": "Solo lo que hace algo",
-      "MenuNote": "Un plato especial por persona y día. Lo que se come hoy vale hasta el amanecer: para el camino, pídanlo la mañana en que salen.",
+      "MenuNote": "De cada clase (plato, bebida, tabaco, juego) solo hace efecto lo primero del día. Todo se pasa al amanecer.",
       "Order": "Pedir {what} para {name}",
       "NoOwn": "No tienes a nadie en el grupo.",
       "NightsLabel": "Noches",
@@ -6719,129 +6719,329 @@
       "NoneHeard": "Todavía no han oído ninguno.",
       "Forget": "Olvidar los rumores",
       "ForgetTip": "Vuelven a salir todos, también los que ya oyeron.",
-      "Packed": "{name} lo guarda en la mochila.",
+      "Packed": "Lo guarda en la mochila.",
       "From": "De {inn}.",
-      "Cheered": "{name} se anima un poco: +1 de moral.",
-      "Drunk": "Falló: +1 de intoxicación",
-      "DrinkDoes": "Salvación de Constitución CD {dc} o se le sube.",
-      "Surprise": {
-        "0": "Le da por actuar: +2 a Interpretación durante 1 hora.",
-        "1": "Tropieza con todo: −2 a Sigilo durante 1 hora.",
-        "2": "Pies ligeros: +5 pies de velocidad durante 1 hora.",
-        "3": "Mira fijo y no parpadea: +2 a Intimidación durante 1 hora.",
-        "4": "Todo le llega tarde: −2 a la iniciativa durante 1 hora.",
-        "5": "Se siente enorme: +2 a Atletismo durante 1 hora."
-      },
+      "Cheered": "Se anima: moral {before} → {now}.",
       "Fare": {
-        "cask": {
-          "Name": "Bebida para llevar",
-          "Does": "Para llevar."
+        "zariel": {
+          "Name": "Cóctel rojo de Averno",
+          "Lore": "Tomate, pimiento y un licor que nadie quiere nombrar. Lo sirven ardiendo, con llama de verdad, y hay que soplarla antes de beber. Quien se la traga encendida come gratis; hasta hoy, nadie ha venido a cobrar."
         },
-        "rations": {
-          "Name": "Raciones",
-          "Does": "Para llevar: comida de un día."
+        "blueMoon": {
+          "Name": "Cóctel azul",
+          "Lore": "Es tan azul que tiñe los dientes hasta el día siguiente. Los marineros del norte dicen que ese color tiene el mar en su tierra cuando va a pasar algo."
         },
-        "cards": {
-          "Name": "Juego de cartas",
-          "Does": "Para llevar: un juego."
+        "halruaa": {
+          "Name": "Té helado con licores",
+          "Lore": "De té no lleva nada. Trae hielo hecho con magia, que cruje solo en el vaso, y cinco licores que por separado se portan bien."
         },
-        "dice": {
-          "Name": "Juego de dados",
-          "Does": "Para llevar: un juego."
+        "beach": {
+          "Name": "Cóctel de la bahía",
+          "Lore": "Naranja, durazno y ron, con una sombrilla de papel. Después del segundo, la gente se levanta a cantar. Las sombrillas las hace un niño del muelle, que cobra una pieza de cobre por cada diez."
         },
-        "smoke": {
-          "Name": "Tabaco",
-          "Does": "Para llevar."
+        "mule": {
+          "Name": "Cóctel de jengibre",
+          "Lore": "Jengibre, lima y aguardiente de Rashemen en una taza de cobre abollada. Las abolladuras son de los clientes: a la taza de cobre se le pega con el puño para pedir otra."
         },
-        "keepsake": {
-          "Name": "Recuerdo",
-          "Does": "Para llevar."
+        "matron": {
+          "Name": "Cóctel de hongos",
+          "Lore": "Transparente, seco, con un hongo negro en el fondo del vaso. Se bebe sin quitarle los ojos de encima a quien esté enfrente. El hongo no se come; lo dicen dos veces."
         },
-        "dried": {
-          "Name": "Fruta seca",
-          "Does": "Para llevar: media libra de comida."
+        "moonshae": {
+          "Name": "Café con licor",
+          "Lore": "Café de Chult, licor de las islas y una capa de crema que hay que beber sin revolver. Lo piden los que tienen que madrugar y no piensan acostarse."
         },
-        "theater": {
-          "Name": "Entrada para el teatro",
-          "Does": "+1 de moral, hasta +1."
+        "twoMoons": {
+          "Name": "Cóctel de dos colores",
+          "Lore": "Mitad negro, mitad blanco, y no se mezclan. Según por qué lado del vaso se empiece, la noche va de una manera o de otra. Las devotas de Selûne le dan la vuelta; los de Shar no piden otra cosa y no lo dicen."
         },
-        "stones": {
-          "Name": "Masaje con piedras calientes",
-          "Does": "Quita 1 nivel de cansancio. Una vez cada dos días."
-        },
-        "massage": {
-          "Name": "Masaje",
-          "Does": "+1 de moral, hasta +1."
-        },
-        "trim": {
-          "Name": "Corte de pelo o barba",
-          "Does": "+1 a Persuasión durante un día."
-        },
-        "evermead": {
-          "Name": "Evermead"
-        },
-        "akpeteshie": {
-          "Name": "Akpeteshie"
-        },
-        "whiskey": {
-          "Name": "Whisky"
-        },
-        "brandy": {
-          "Name": "Brandy"
-        },
-        "fireWine": {
-          "Name": "Vino de fuego"
-        },
-        "wine": {
-          "Name": "Vino"
-        },
-        "stout": {
-          "Name": "Cerveza negra"
-        },
-        "cider": {
-          "Name": "Sidra"
-        },
-        "ale": {
-          "Name": "Cerveza"
-        },
-        "tej": {
-          "Name": "Tej"
-        },
-        "feast": {
-          "Name": "Barbacoa en el jardín",
-          "Does": "No necesita más comida ese día. +1 de moral, hasta +1."
-        },
-        "hearty": {
-          "Name": "Desayuno abundante",
-          "Does": "No necesita más comida ese día y gana 1d4 puntos de golpe temporales."
-        },
-        "spicy": {
-          "Name": "Guiso picante",
-          "Does": "No necesita más comida ese día. Ventaja contra el mal de los temblores hasta el amanecer."
-        },
-        "coffee": {
-          "Name": "Café",
-          "Does": "+1 a Percepción durante 1 hora."
-        },
-        "cocoa": {
-          "Name": "Cacao",
-          "Does": "+1 a Persuasión durante 1 hora."
-        },
-        "tea": {
-          "Name": "Té",
-          "Does": "+1 a las salvaciones de concentración durante 1 hora."
-        },
-        "meal": {
-          "Name": "Plato del día",
-          "Does": "Una comida completa."
-        },
-        "fruit": {
-          "Name": "Fruta fresca",
-          "Does": "La CD contra la deshidratación baja 1 ese día."
+        "rashemi": {
+          "Name": "Cóctel blanco",
+          "Lore": "Leche, café y aguardiente de un país donde nieva medio año. Aquí la leche es de cabra y el resultado es más bravo. Un rashemí de verdad lo probó una vez, asintió y se quedó tres días."
         },
         "cocktail": {
           "Name": "Cóctel de la casa",
-          "Does": "Salvación de Constitución CD {dc} o se le sube. Y 1d6: algo raro durante 1 hora."
+          "Lore": "Lo que haya hoy detrás de la barra. El color no da ninguna pista."
+        },
+        "rations": {
+          "Name": "Almuerzo para llevar",
+          "Lore": "Carne ahumada, pan duro y fruta seca, envuelto en hoja de plátano y atado con hilo de palma. La hoja sirve luego para prender el fuego, si no llueve."
+        },
+        "groundnuts": {
+          "Name": "Cacahuetes molidos",
+          "Lore": "Molidos en piedra con sal y un poco de chile. Se comen a cucharadas, se echan al caldo o se untan en lo que haya. Los porteadores salen de la ciudad con una bolsa colgada del cuello."
+        },
+        "dried": {
+          "Name": "Fruta seca",
+          "Lore": "Se seca en los techos, sobre redes, con un niño y un palo para espantar a los pájaros. Aguanta la humedad mejor que el pan."
+        },
+        "dragonAnte": {
+          "Name": "Apuesta de los Tres Dragones",
+          "Lore": "La baraja del juego que se juega en todas las tabernas de la Costa de la Espada. Esta tiene un Tiamat repuesto a mano, y se nota. Todos los de la mesa hacen como que no."
+        },
+        "cards": {
+          "Name": "Juego de cartas",
+          "Lore": "Cartas gruesas, enceradas para que la humedad no las doble. Tres rondas bastan para saber quién se rasca la oreja cuando miente."
+        },
+        "dice": {
+          "Name": "Juego de dados de hueso",
+          "Lore": "Dados tallados en hueso de dinosaurio, con los puntos quemados a hierro. Antes de salir a la selva, los porteadores tiran una vez. Si sale mal, dicen que no contaba."
+        },
+        "tankard": {
+          "Name": "Jarra del Lagarto Atronador",
+          "Lore": "Barro cocido con un lagarto que abre la boca en el asa. Si la traes, te la llenan más barato. La casa lleva la cuenta de las que se rompen en las peleas, y el dueño de la jarra paga la siguiente ronda."
+        },
+        "patch": {
+          "Name": "Parche del ojo dormido",
+          "Lore": "Un ojo cerrado, bordado con hilo de plata. Los que lo llevan en la mochila se saludan con la cabeza en medio de la selva, aunque no se conozcan. En la casa de Kaya, el personal también se fija."
+        },
+        "waterPipe": {
+          "Name": "Pipa de agua",
+          "Lore": "Una pipa por mesa, con cuatro mangueras y la fruta que toque ese día. A la segunda ronda, alguien empieza a hablar de las estrellas y los demás lo escuchan en serio."
+        },
+        "woodPipe": {
+          "Name": "Pipa de madera",
+          "Lore": "Madera oscura de la bahía, con la cazoleta ya quemada por dentro para que no amargue. Con ella el tabaco arde despacio y dura el doble que liado."
+        },
+        "nettle": {
+          "Name": "Tabaco de ortiga",
+          "Lore": "Hoja con ortiga picada. Pica en la garganta y da un hormigueo en los pies que no deja estar sentado. Los mensajeros la fuman antes de salir corriendo."
+        },
+        "nexalan": {
+          "Name": "Tabaco de Maztica",
+          "Lore": "Viene de Maztica, al otro lado del mar, prensado en ladrillos. Allá se fuma para hablar con los dioses. Aquí se fuma después de cenar, pero la gente baja la voz igual."
+        },
+        "murkyCigar": {
+          "Name": "Puro fino",
+          "Lore": "Delgado, oscuro y con el humo tan espeso que tapa media cara. En las mesas de cartas del muelle lo prohibieron, y las ventas subieron."
+        },
+        "cigar": {
+          "Name": "Puro de hoja ancha",
+          "Lore": "Gordo como un dedo pulgar. Se enciende sin prisa mientras el otro termina de hablar, y después se le contesta."
+        },
+        "cigarette": {
+          "Name": "Cigarrillo",
+          "Lore": "Hoja barata liada en papel de carta. Todos los estibadores saben liarlo con una mano, sin mirar, y se nota después en otras cosas que hacen sin mirar."
+        },
+        "tobacco": {
+          "Name": "Tabaco chultano",
+          "Lore": "Se cura sobre brasas de caoba y huele a selva quemada. Los guías lo encienden para ver hacia dónde va el aire antes de elegir camino."
+        },
+        "theater": {
+          "Name": "Entrada para el teatro",
+          "Lore": "Banco de madera, abanico de cartón y dos actos. Esta semana hacen una comedia sobre dos príncipes mercaderes enamorados de la misma cabra. Los nombres están cambiados. Más o menos."
+        },
+        "mask": {
+          "Name": "Mascarilla de arcilla",
+          "Lore": "Arcilla fría del río, con menta. Se deja secar hasta que tira de la cara y sale en una sola pieza. La piel queda fresca todo el día, y eso en Chult se paga."
+        },
+        "stones": {
+          "Name": "Masaje con piedras calientes",
+          "Lore": "Piedras negras del volcán, calentadas en agua y puestas una por una en la espalda. La mayoría se duerme antes de la quinta. Las piedras son nueve."
+        },
+        "massage": {
+          "Name": "Masaje",
+          "Lore": "Aceite de coco y unas manos que encuentran el nudo a la primera. No preguntan de qué es la cicatriz."
+        },
+        "trim": {
+          "Name": "Corte de pelo o barba",
+          "Lore": "Tijera, navaja y un espejo de cuerpo entero, que en la selva no hay. Más de uno se sorprende de lo que ve."
+        },
+        "manicure": {
+          "Name": "Manicura",
+          "Lore": "Primero sacan el barro de tres semanas, que es lo que tarda. Después liman, aceitan y devuelven unos dedos que vuelven a sentir las cosas."
+        },
+        "pedicure": {
+          "Name": "Pedicura",
+          "Lore": "Un barreño con sales, piedra pómez y una señora que chasquea la lengua al ver las ampollas. Se sale pisando como si el suelo fuera nuevo."
+        },
+        "evermead": {
+          "Name": "Aguamiel de Siempre Unidos",
+          "Lore": "La hacen los elfos en Siempre Unidos y casi nunca sale de sus manos. Esta botella llegó con el sello intacto y sin papeles. Sabe a un verano que uno no vivió, y cuesta dejar el vaso en la mesa."
+        },
+        "akpeteshie": {
+          "Name": "Akpeteshie",
+          "Lore": "Aguardiente de palma. Cuando mandaban los amnianos estaba prohibido, y se destilaba de noche, monte adentro. Todavía se sirve por debajo de la barra, aunque ya nadie lo persigue. Quita el miedo, y a veces hacía falta."
+        },
+        "whiskey": {
+          "Name": "Whisky",
+          "Lore": "Cruza medio mundo en barril y llega más oscuro de lo que salió. Se bebe corto. Un trago sienta la cabeza; tres la sueltan."
+        },
+        "figBrandy": {
+          "Name": "Brandy de higo",
+          "Lore": "Higos de la selva, dulces y casi negros, destilados dos veces. Las abuelas lo dan con cuchara para el pecho. En la taberna no usan cuchara."
+        },
+        "fireWine": {
+          "Name": "Vino de fuego",
+          "Lore": "Espeso, oscuro, y calienta desde el estómago hacia afuera. A Kwayothé, que controla el vino en la ciudad y reza a un dios del fuego, le gusta que lo sirvan junto a una vela."
+        },
+        "fineWine": {
+          "Name": "Vino de calidad",
+          "Lore": "De bodega amniana, con el año en la etiqueta. Hay quien reconoce la ladera por el olor. Hay quien lo dice y mira a ver si cuela."
+        },
+        "lycheeWine": {
+          "Name": "Vino de lichi",
+          "Lore": "Claro, dulce y traicionero. Se sirve en vasos pequeños porque con los grandes la gente contaba demasiado."
+        },
+        "mangoWine": {
+          "Name": "Vino de mango",
+          "Lore": "Se hace con el mango que ya no se puede vender, y es mejor que el mango. En las bodas lo pasan en una sola jarra y hay que decirle algo amable al de al lado antes de soltarla."
+        },
+        "spicedWine": {
+          "Name": "Vino especiado",
+          "Lore": "Clavo, canela, pimienta y una hora al lado del fuego. Con este calor nadie entiende para qué sirve, hasta la primera noche calado en la selva."
+        },
+        "wine": {
+          "Name": "Vino",
+          "Lore": "Vino de la casa. No tiene año ni ladera, y la jarra vuelve vacía igual."
+        },
+        "stout": {
+          "Name": "Cerveza negra enana",
+          "Lore": "Negra, espesa, con una espuma que aguanta una moneda de cobre encima. Los enanos la cuentan como cena. No van tan errados."
+        },
+        "cider": {
+          "Name": "Sidra",
+          "Lore": "Manzana de la Costa de la Espada, seca y con burbuja. En los barcos la beben contra el escorbuto, y después suben al palo mayor sin que nadie se lo pida."
+        },
+        "darkAle": {
+          "Name": "Cerveza oscura",
+          "Lore": "Tostada, casi sin espuma, buena para beberla sin que te miren. La piden los que se sientan de espaldas a la pared."
+        },
+        "goldenAle": {
+          "Name": "Cerveza dorada",
+          "Lore": "Ligera y fría de sótano. Es la de después de descargar un barco, y a la segunda siempre hay alguien que quiere echar un pulso."
+        },
+        "ale": {
+          "Name": "Cerveza",
+          "Lore": "Cerveza de barril, cortada con un golpe de paleta. Llega tibia. Aquí todo llega tibio."
+        },
+        "tej": {
+          "Name": "Tej",
+          "Lore": "Miel fermentada, de color ámbar. En Chult se bebe más que la cerveza, y toda la que se vende en la ciudad pasa por las manos de la princesa Kwayothé. La primera canción suele llegar con la segunda jarra."
+        },
+        "coffee": {
+          "Name": "Café",
+          "Lore": "Se tuesta en la calle, en sartén, y el olor despierta a la cuadra antes que el gallo. Negro, sin azúcar, y hasta el fondo hay que masticar un poco."
+        },
+        "cocoa": {
+          "Name": "Cacao",
+          "Lore": "Cacao molido con agua caliente, canela y una pizca de chile, batido hasta que hace espuma. Con una taza delante, en Chult se cierran la mitad de los tratos."
+        },
+        "highTea": {
+          "Name": "Té de la tarde",
+          "Lore": "Una tetera para la mesa y tres pisos de platitos. Lo que se paga es la hora: nadie viene a apurar a nadie. Siempre hay alguien mayor en la mesa de al lado con una historia de antes de la independencia."
+        },
+        "tea": {
+          "Name": "Té",
+          "Lore": "Hojas de la ladera, enrolladas a mano. Se toma sin hablar hasta la mitad de la taza. Después ya se puede."
+        },
+        "juice": {
+          "Name": "Jugo de fruta",
+          "Lore": "Fruta exprimida delante del cliente, con pepitas y todo. Los guías se toman dos vasos antes de salir y miran raro a quien pide solo uno."
+        },
+        "water": {
+          "Name": "Agua fresca",
+          "Lore": "De lluvia, colada y guardada en barro, en lo más fresco del sótano. Es gratis, y en una ciudad donde el agua de río enferma, eso dice bastante de la casa."
+        },
+        "feast": {
+          "Name": "Barbacoa en el jardín",
+          "Lore": "Carne cortada en la mesa, a cuchillo, hasta que uno levanta la mano. Se come con los dedos y se comparte plato con quien toque al lado. A la tercera tanda ya se saben los nombres."
+        },
+        "hearty": {
+          "Name": "Desayuno abundante",
+          "Lore": "Panceta de anquilosaurio, que se corta con sierra y se fríe en su propia grasa, huevos y pan para rebañar. Los que van a la selva piden esto. Los que vuelven piden dos."
+        },
+        "porridge": {
+          "Name": "Desayuno de gachas",
+          "Lore": "Maíz molido y leche, con fruta encima. Está listo antes del amanecer, cuando todavía no hace calor, y quien desayuna primero sale primero."
+        },
+        "chickpeas": {
+          "Name": "Estofado de garbanzos",
+          "Lore": "Se come con pan y sin cuchara. La receta es de gente que caminaba mucho: con esto en el cuerpo se aguanta hasta la noche, y la olla de ayer es mejor que la de hoy."
+        },
+        "chakalaka": {
+          "Name": "Estofado picante",
+          "Lore": "Verduras, frijoles y un picante que llega tarde. Se come sudando. Hay un vaso de leche en la barra para el que lo pida, y todos miran quién lo pide."
+        },
+        "pumpkin": {
+          "Name": "Sopa de calabaza y pimientos",
+          "Lore": "Dulce al principio, brava al final. En temporada de lluvias la dan en jarra a los que llegan empapados, antes de preguntarles el nombre."
+        },
+        "hadroStew": {
+          "Name": "Estofado de hadrosaurio",
+          "Lore": "Media mañana al fuego con plátano y okra, hasta que la carne se rinde. Sale de una olla en la que cabe un mediano. No es broma: hay una marca en el borde."
+        },
+        "hadroSteak": {
+          "Name": "Filete de hadrosaurio",
+          "Lore": "Un filete que se sale del plato, con la grasa crujiente y papas dulces fritas. Quien lo termina golpea la mesa, y la cocina contesta golpeando una sartén."
+        },
+        "raptor": {
+          "Name": "Muslos de velociraptor",
+          "Lore": "Dos muslos sobre arroz, puro músculo. Dicen que lo rápido se pega. El cazador que los trae cojea, y nadie le ha preguntado por la relación."
+        },
+        "shrimp": {
+          "Name": "Brochetas de camarón",
+          "Lore": "Camarones del tamaño de una mano, con la cola abierta en abanico. Se pescan de noche, de pie en una canoa, y el que se cae paga la cena."
+        },
+        "kapenta": {
+          "Name": "Pescadito con maíz",
+          "Lore": "Pececitos secos y fritos, enteros, con masa de maíz. Los pescadores los sacan con una lámpara y saben por la cabeza de qué laguna vienen."
+        },
+        "quipper": {
+          "Name": "Quipper a la parrilla",
+          "Lore": "Lo sirven con la cabeza, y la cabeza con los dientes. La gracia está en comérselo mirándolo a la cara: él habría hecho lo mismo."
+        },
+        "fishBalls": {
+          "Name": "Bolas de pescado",
+          "Lore": "Fritas, del tamaño de una nuez, en un cucurucho de hoja. Salen seis y se comen cinco: la sexta siempre se la lleva alguien que pasaba."
+        },
+        "egusi": {
+          "Name": "Sopa de semillas",
+          "Lore": "Semillas molidas, hojas amargas y caldo largo. Es lo que se le lleva a un enfermo, y quien la aprende a hacer termina sabiendo bastante de enfermos."
+        },
+        "bananaBread": {
+          "Name": "Pan de plátano",
+          "Lore": "Denso y todavía tibio. Los corredores del coliseo se comen una rebanada antes de salir, y otra si ganan."
+        },
+        "fruitCake": {
+          "Name": "Pastel de frutas",
+          "Lore": "Fruta remojada en licor y horneada despacio. La primera rebanada de cada pastel se deja en la ventana, para quien pase. Por la mañana no está."
+        },
+        "custard": {
+          "Name": "Flan amniano",
+          "Lore": "Los amnianos se fueron y el flan se quedó. Tiembla cuando lo ponen en la mesa, y siempre hay alguien que lo imita y hace reír a todos."
+        },
+        "pepperCheese": {
+          "Name": "Queso a la pimienta",
+          "Lore": "Cada tanto toca un grano entero de pimienta. El juego es que no se te note en la cara cuando te toca a ti."
+        },
+        "cheese": {
+          "Name": "Queso con ojos",
+          "Lore": "Pálido, ácido y lleno de agujeros. Viaja envuelto en cera y al abrirlo siempre falta un trozo. Nadie ha descubierto todavía quién se lo come en el barco."
+        },
+        "popcorn": {
+          "Name": "Palomitas de maíz",
+          "Lore": "Maíz reventado en una olla con tapa, con sal o con miel. Mantiene la boca ocupada, y con la boca ocupada se escucha mejor la mesa de al lado."
+        },
+        "melon": {
+          "Name": "Melón de la selva",
+          "Lore": "Verde por fuera, casi morado por dentro, y pura agua. Se vende abierto para que se vea que no lo ha abierto antes un bicho."
+        },
+        "mango": {
+          "Name": "Mango",
+          "Lore": "Cortado en rejilla, para comerlo a mordiscos. Mancha la camisa siempre. Hay gente que se la quita antes."
+        },
+        "blackBread": {
+          "Name": "Pan negro",
+          "Lore": "Oscuro, húmedo y un poco dulce, receta de los años amnianos. Una hogaza llega para dos si los dos se llevan bien."
+        },
+        "bread": {
+          "Name": "Hogaza de pan",
+          "Lore": "Sale del horno tres veces al día y la gente del barrio sabe las horas. Con las manos quemadas, pero caliente."
+        },
+        "meal": {
+          "Name": "Plato del día",
+          "Lore": "Lo que hay hoy en la olla. Está rico y no hay que elegir."
         }
       },
       "Err": {
@@ -6850,8 +7050,116 @@
         "Nobody": "Nadie se aloja.",
         "Room": "Esa posada no tiene ese cuarto.",
         "Line": "Eso ya no está en la carta.",
-        "Stones": "{name} ya se dio ese masaje. Hay que dejar pasar dos días."
-      }
+        "Stones": "{name} ya se dio ese masaje. Hay que dejar pasar dos días.",
+        "City": "Eso se pide en Puerto Nyanzaru.",
+        "Again": "{name} ya se hizo eso hoy."
+      },
+      "Night": {
+        "lizard": {
+          "1": "Dos marineros apostaron quién aguantaba más de pie sobre un barril. Ganó el barril.",
+          "2": "Un tambor empezó en la calle, otro le contestó desde la barra, y hasta la madrugada nadie se fue a dormir.",
+          "3": "Un guía contó por cuarta vez cómo escapó de un tiranosaurio. Esta vez eran dos.",
+          "4": "Se fue la luz de las lámparas con un golpe de viento y media taberna siguió cantando a oscuras.",
+          "5": "Una partida de dados terminó con un hombre pagando su deuda en gallinas. Las gallinas siguen dentro.",
+          "6": "Llovió tanto que los del bazar entraron con sus puestos. Se desayunó entre telas y canastas de fruta."
+        },
+        "kaya": {
+          "1": "No se oyó nada en toda la noche. Más de uno se despertó por eso.",
+          "2": "Alguien tocó el arpa en el teatro vacío hasta tarde. Por la mañana nadie dijo que hubiera sido él.",
+          "3": "Olía a sábana limpia y a flor abierta. Hacía semanas que no olían a otra cosa que barro.",
+          "4": "Un mercader viejo les pidió que le contaran la selva. Se quedó con los ojos cerrados, sonriendo, hasta el final.",
+          "5": "Llovió sobre las tejas y se oía bajar el agua a las cisternas. Nadie tuvo que levantarse a poner una lona.",
+          "6": "Dejaron las botas en la puerta, por costumbre. Al amanecer estaban lustradas."
+        }
+      },
+      "Does": {
+        "jar": "Para llevar, {n} medidas. Cada una:",
+        "hour": "{n} hora",
+        "hours": "{n} horas",
+        "day": "el resto del día",
+        "up": "{n} a {what}",
+        "speed": "{n} pies de velocidad",
+        "or": " o ",
+        "for": "{what} durante {time}.",
+        "flip": "A suertes, durante {time}: {what}.",
+        "rations": "Para llevar: comida de un día.",
+        "food": "Para llevar: media libra de comida.",
+        "uses": "{n} usos.",
+        "fills": "No hace falta más comida ese día.",
+        "temp": "{n} puntos de golpe temporales.",
+        "afraid": "Ventaja en las salvaciones contra el miedo durante {time}.",
+        "charm": "Ventaja en las salvaciones contra el hechizo durante {time}.",
+        "thirst": "CD contra la deshidratación −{n} hoy.",
+        "cool": "CD contra el calor extremo y la deshidratación −{n} hoy.",
+        "warm": "Ventaja hoy contra el mal de los temblores.",
+        "mood": "+1 de moral, hasta +1.",
+        "stones": "Quita 1 nivel de cansancio, una vez cada {n} días.",
+        "drink": "Salvación de Constitución CD {dc} o se le sube.",
+        "tankard": "Quien la lleva paga la mitad por cualquier bebida servida en el Lagarto.",
+        "patch": "Quien lo lleva paga un 10 % menos en la carta de Kaya.",
+        "woodPipe": "Con ella, el tabaco dura el doble."
+      },
+      "Stat": {
+        "acr": "Acrobacias",
+        "ani": "Trato con Animales",
+        "arc": "Arcanos",
+        "ath": "Atletismo",
+        "dec": "Engaño",
+        "his": "Historia",
+        "ins": "Perspicacia",
+        "itm": "Intimidación",
+        "inv": "Investigación",
+        "med": "Medicina",
+        "nat": "Naturaleza",
+        "prc": "Percepción",
+        "prf": "Interpretación",
+        "per": "Persuasión",
+        "rel": "Religión",
+        "slt": "Juego de Manos",
+        "ste": "Sigilo",
+        "sur": "Supervivencia",
+        "init": "la iniciativa",
+        "conc": "las salvaciones de concentración",
+        "speed": "velocidad",
+        "conSave": "las salvaciones de Constitución",
+        "wisSave": "las salvaciones de Sabiduría"
+      },
+      "Kind": {
+        "rations": "Provisiones",
+        "food": "Provisiones",
+        "card": "Juego",
+        "dice": "Juego",
+        "smoke": "Tabaco",
+        "gear": "Recuerdo",
+        "drink": "Bebida"
+      },
+      "NoMore": "{name} ya tomó algo así hoy ({had}): esto no le hace nada más.",
+      "GotTemp": "Gana {n} puntos de golpe temporales.",
+      "Flipped": "Le toca: {what}.",
+      "LessTired": "Cansancio {before} → {now}.",
+      "Round": "Ronda para todos",
+      "RoundTip": "Una ronda de {what} para todos",
+      "RollDrink": "Salvación de Constitución (CD {dc})",
+      "NobodyLeft": "No queda nadie de los tuyos por tirar.",
+      "Price": "Precios de la carta",
+      "PriceTip": "Por cuánto se multiplican los precios de tu diario. El cuarto no cambia; la comida incluida, sí.",
+      "PriceTimes": "× {n}",
+      "All": "Todo",
+      "Eat": "Se puede comer y beber sin alojarse: cada uno paga lo suyo.",
+      "KayaBetter": "Aquí se paga la calidad: lo que dura 1 hora dura {h}, y los puntos de golpe temporales suben {t}.",
+      "Mug": "Con su jarra: mitad de precio",
+      "Sewn": "Con su parche: 10 % menos",
+      "ToolTip": "Posadas de Puerto Nyanzaru",
+      "JournalOpen": "Abrir la posada",
+      "HudIn": "{n} noches, {total} gastados",
+      "HudOne": "1 noche, {total} gastados",
+      "RoomGives": {
+        "dorm": "Camas en fila, una caja con llave y el ruido de abajo.",
+        "room": "Cama propia, puerta propia y una ventana al bazar.",
+        "suite": "Balcón, bañera y todos los Dados de Golpe por la mañana.",
+        "bath": "Cama doble, puerta gruesa y una bañera que suben a llenar cuando se pide."
+      },
+      "NoMoreHere": "Ya tomó algo así hoy ({had}): esto no hace nada más."
     }
   }
 }

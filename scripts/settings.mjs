@@ -49,6 +49,8 @@ export function registerSettings() {
   reg("calendariaSyncWeather", { name: "EXP.Settings.calendariaSyncWeather.Name", hint: "EXP.Settings.calendariaSyncWeather.Hint", config: true, type: Boolean, default: true });
   reg("hudPlayers", { name: "EXP.Settings.hudPlayers.Name", hint: "EXP.Settings.hudPlayers.Hint", config: true, type: String,
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
+  /** Por cuánto se multiplica la carta de cada posada (data/inns.mjs tiene lo de fábrica). */
+  reg("innPrices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
   reg("hudCard", { scope: "client", type: Object, default: {} });
   reg("hudCombatFold", { name: "EXP.Settings.hudCombatFold.Name", hint: "EXP.Settings.hudCombatFold.Hint", scope: "client", config: true, type: Boolean, default: true });

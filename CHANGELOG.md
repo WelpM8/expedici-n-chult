@@ -1,3 +1,11 @@
+## 1.77.0
+- **Posadas, botones:** `portCardHTML` (`hud.mjs`) en las escenas con «Nyanzaru» en el nombre, `innSceneControl` en los controles de escena e `innJournalControl` en la cabecera del diario de cada posada. `innState` vale también con el mapa de la ciudad abierto.
+- **Carta completa** (`data/inns.mjs`): 79 cosas con efecto (`up`, `adv`, `flip`, `temp`…) y su historia propia (`Inn.Fare.<clave>.Lore`, es y en). Las frases de lo que hacen se arman con los números (`doesOf`): no hay otra copia. Un efecto por clase y día (`camp.treats`); los cócteles que el módulo no conoce siguen a suertes.
+- **Precios:** multiplicador por posada (ajuste `innPrices`; Kaya, 2 de fábrica, decisión de la mesa). El cuarto no cambia. En la mesa de Kaya los efectos de 1 hora duran 4 y los puntos temporales suben 2.
+- **Para llevar** (`inn-items.mjs`): botellas y barriles con medidas, tabaco y juegos con actividad. No cuentan como provisiones en la reserva. La jarra y el parche dan descuento.
+- Se pide sin alojarse, ronda para todos, y la salvación de la bebida la apunta el DJ una vez por cabeza.
+- `meals.mjs`: `treatToday` y `reliefToday` (calor, sed y temblores juntan lo que se comió, se bebió y se hizo).
+
 ## 1.76.0
 - **Posadas de Puerto Nyanzaru** (`stay.mjs`, `inn-journal.mjs`, `data/inns.mjs`, `apps/stay-view.mjs`): estancia aparte del día de expedición, en `journey.stay`. Cuartos, cuenta en cobre, noches de 1 a 10 con vista previa y paradas, carta con efectos, rumores para el DJ.
 - La carta, los precios y los rumores se leen de los diarios del mundo; el módulo solo lleva una carta corta propia. Los textos de esos diarios no se copian al repositorio.

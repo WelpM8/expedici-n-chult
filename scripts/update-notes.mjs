@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.77.0": [
+    "<strong>Las posadas se abren desde el mapa de la ciudad:</strong> en una escena con «Nyanzaru» en el nombre, la tarjeta de la expedición enseña El Lagarto Atronador y Kaya. También hay un botón con una cama en los controles de escena y otro en el diario de cada posada.",
+    "<strong>Todo lo de la carta hace algo y tiene su historia:</strong> panes, quesos, los nueve cócteles, puros, pipas, tratamientos. De cada clase solo cuenta lo primero del día, y se pasa al amanecer.",
+    "<strong>Kaya cobra el doble</strong> por la carta (la cama, no). A cambio, en su mesa los efectos duran 4 horas. Cada posada tiene un selector para cambiarlo.",
+    "<strong>Se puede comer sin alojarse</strong>, y pedir una ronda para todos. Las botellas, el tabaco y los juegos van a la mochila y funcionan al usarlos.",
+    "La salvación de quien bebe es ahora un botón. Con Armería y Botica Ampliadas, quien falla suma la intoxicación solo."
+  ],
   "1.76.0": [
     "<strong>El Lagarto Atronador y la Casa de Reposo de Kaya:</strong> en Puerto Nyanzaru, sin un día en marcha, sale el botón Inn. Cada uno elige cuarto y se pasan de 1 a 10 noches: cobra, da el descanso largo, pasa la fecha y se para si hay una enfermedad, una herida grave, falta dinero o se acaba lo pagado al guía.",
     "<strong>La carta</strong> se lee de sus diarios de las dos posadas, con sus precios. Cada uno pide lo suyo, y lo que tiene efecto lo hace solo. Las raciones y los recuerdos van a la mochila.",

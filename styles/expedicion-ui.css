@@ -932,32 +932,56 @@
 /* ---------- 1.66.0: la tarjeta de cada guía ---------- */
 :not(.xp-off) .xg-dossier > header .xg-card-btn { flex: 0 0 auto; width: auto; margin-left: auto; align-self: center; }
 
-/* ---------- 1.76.0: las posadas de Puerto Nyanzaru ---------- */
-:not(.xp-off) .xi-tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--xp-line); background: var(--xp-moss); }
+/* ---------- 1.77.0: las posadas de Puerto Nyanzaru ---------- */
+:not(.xp-off) .exp-stay { --xi-tone: var(--xp-amber); --xi-soft: var(--xp-amber-soft); }
+:not(.xp-off) .exp-stay.is-kaya, :not(.xp-off) .xi-inn.is-kaya { --xi-tone: #a99be8; --xi-soft: rgb(169 155 232 / 14%); }
+:not(.xp-off) .theme-light .exp-stay.is-kaya, :not(.xp-off) .theme-light .xi-inn.is-kaya { --xi-tone: #5b4a9c; --xi-soft: rgb(91 74 156 / 11%); }
+:not(.xp-off) .xi-inn.is-lizard { --xi-tone: var(--xp-amber); --xi-soft: var(--xp-amber-soft); }
+:not(.xp-off) .xi-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--xp-line); background: var(--xp-moss); }
 :not(.xp-off) .xi-tabs button { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 40px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--xp-muted); font-family: var(--xp-body); font-size: 14px; }
 :not(.xp-off) .xi-tabs button:hover { color: var(--xp-ink); }
-:not(.xp-off) .xi-tabs button[aria-selected="true"] { color: var(--xp-ink); border-bottom-color: var(--xp-amber); }
-:not(.xp-off) .xi-tabs button[aria-selected="true"] i { color: var(--xp-amber); }
-:not(.xp-off) .xi-tabs button:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: -2px; }
-:not(.xp-off) .xi-inns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-:not(.xp-off) .xi-inn { padding: 12px 14px; border: 1px solid var(--xp-line); border-radius: var(--xp-radius); background: var(--xp-moss); }
+:not(.xp-off) .xi-tabs button[aria-selected="true"] { color: var(--xp-ink); border-bottom-color: var(--xi-tone); }
+:not(.xp-off) .xi-tabs button[aria-selected="true"] i { color: var(--xi-tone); }
+:not(.xp-off) .xi-tabs button:focus-visible, :not(.xp-off) .xi-chips button:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: -2px; }
+:not(.xp-off) .xi-inns { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+:not(.xp-off) .xi-inn { padding: 14px 16px; border: 1px solid var(--xp-line); border-top: 3px solid var(--xi-tone); border-radius: var(--xp-radius); background: var(--xp-moss); }
 :not(.xp-off) .xi-inn header { display: flex; align-items: center; gap: 8px; }
-:not(.xp-off) .xi-inn header i { color: var(--xp-amber); }
+:not(.xp-off) .xi-inn header i { color: var(--xi-tone); }
 :not(.xp-off) .xi-inn h4 { font-family: var(--xp-title); font-size: 20px; }
 :not(.xp-off) .xi-inn p { margin: 4px 0 8px; color: var(--xp-muted); font-size: 13px; }
 :not(.xp-off) .xi-inn ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
-:not(.xp-off) .xi-price { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--xp-amber); }
-:not(.xp-off) .xi-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
-:not(.xp-off) .xi-switch { display: inline-flex; gap: 4px; }
-:not(.xp-off) .xi-switch button[aria-pressed="true"] { border-color: var(--xp-amber); background: var(--xp-amber-soft); color: var(--xp-ink); }
-:not(.xp-off) .xi-menu { columns: 320px 2; column-gap: 20px; }
-:not(.xp-off) .xi-list { margin-bottom: 14px; }
-:not(.xp-off) .xi-list > h4 { break-after: avoid; padding-bottom: 4px; border-bottom: 1px solid var(--xp-line-strong); font-family: var(--xp-title); font-size: 17px; }
-:not(.xp-off) .xi-line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--xp-line); break-inside: avoid; }
-:not(.xp-off) .xi-what { display: flex; flex-direction: column; min-width: 0; font-size: 13px; line-height: 1.35; }
+:not(.xp-off) .xi-beds { margin: 0 0 10px; }
+:not(.xp-off) .xi-beds > div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--xp-line); font-size: 13.5px; }
+:not(.xp-off) .xi-beds dt { font-weight: 600; }
+:not(.xp-off) .xi-beds dt small { display: block; color: var(--xp-muted); font-size: 12px; font-weight: 400; }
+:not(.xp-off) .xi-beds dd { margin: 0; white-space: nowrap; color: var(--xi-tone); font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xi-price { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--xi-tone); }
+:not(.xp-off) .xi-look { max-width: 640px; margin: 0; font-size: 14px; line-height: 1.5; }
+:not(.xp-off) .xi-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; }
+:not(.xp-off) .xi-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+:not(.xp-off) .xi-chips button { width: auto; height: auto; min-height: 30px; padding: 4px 12px; border: 1px solid var(--xp-line); border-radius: 15px; background: transparent; color: var(--xp-muted); font-size: 12.5px; line-height: 1.3; }
+:not(.xp-off) .xi-chips button:hover { color: var(--xp-ink); border-color: var(--xp-line-strong); }
+:not(.xp-off) .xi-chips button[aria-pressed="true"] { border-color: var(--xi-tone); background: var(--xi-soft); color: var(--xp-ink); }
+:not(.xp-off) .xi-list { margin-bottom: 8px; }
+:not(.xp-off) .xi-list > h4 { padding-bottom: 4px; border-bottom: 1px solid var(--xp-line-strong); font-family: var(--xp-title); font-size: 19px; }
+:not(.xp-off) .xi-list > ul { list-style: none; margin: 0; padding: 0; }
+:not(.xp-off) .xi-line { display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; align-items: start; gap: 12px; margin: 0; padding: 10px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .xi-list > .xi-line { grid-template-columns: minmax(0, 1fr) auto; }
+:not(.xp-off) .xi-line > img, :not(.xp-off) .xi-noimg { width: 40px; height: 40px; border: 1px solid var(--xp-line-strong); border-radius: 6px; background: var(--xp-sunk); object-fit: cover; }
+:not(.xp-off) .xi-noimg { display: grid; place-items: center; color: var(--xp-muted); }
+:not(.xp-off) .xi-what { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; line-height: 1.4; }
 :not(.xp-off) .xi-what strong { font-weight: 600; }
+:not(.xp-off) .xi-what p { margin: 0; }
+:not(.xp-off) .xi-does { color: var(--xp-jade); font-size: 13px; }
+:not(.xp-off) .xi-lore { max-width: 580px; color: var(--xp-muted); font-size: 12.5px; font-style: italic; line-height: 1.45; }
 :not(.xp-off) .xi-what small { color: var(--xp-muted); font-size: 12px; }
+:not(.xp-off) .xi-line.is-spent .xi-does { color: var(--xp-muted); text-decoration: line-through; }
+:not(.xp-off) .xi-buy { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+:not(.xp-off) .xi-buy > span { display: flex; gap: 4px; }
 :not(.xp-off) .xi-nights input { width: 64px; text-align: center; }
 :not(.xp-off) .xi-payer select { min-width: 150px; }
 :not(.xp-off) .xi-pre { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 :not(.xp-off) .xi-pre i { width: 20px; text-align: center; color: var(--xp-amber); }
+:not(.xp-off) .xi-hud-now { margin: 0; color: var(--xp-muted); font-size: 12.5px; }
+:not(.xp-off) .xi-hud { flex-direction: column; align-items: stretch; }
+:not(.xp-off) .xi-hud .xp-btn { justify-content: flex-start; width: 100%; }

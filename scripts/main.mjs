@@ -13,7 +13,7 @@ import * as Day from "./day.mjs";
 import { ExpeditionPanel, openPanel, openPanelAt, refreshPanel } from "./apps/panel.mjs";
 import { currentZone } from "./zones.mjs";
 import { getStay, initStay, innState, leaveInn, openStay, passNights } from "./stay.mjs";
-import { initStayView, openInn } from "./apps/stay-view.mjs";
+import { initInnButtons, initStayView, openInn, refreshInn, toggleInn } from "./apps/stay-view.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
 import { party } from "./toa.mjs";
 import { initCamp } from "./camp.mjs";
@@ -91,7 +91,7 @@ const api = {
   openMarch,
   toggleMarch,
   /** Posadas de Puerto Nyanzaru: ventana, entrar, pasar noches y salir. */
-  openInn, openStay, passNights, leaveInn, getStay, innState,
+  openInn, toggleInn, openStay, passNights, leaveInn, getStay, innState,
   diseaseKeys: () => Object.keys(DISEASES),
   startDay: Day.startDay,
   endTravel: Day.endTravel,
@@ -202,6 +202,7 @@ Hooks.once("init", () => {
   game.settings.registerMenu(MODULE_ID, "rulesMenu", {
     name: "EXP.Rules.Title", label: "EXP.Rules.Open", hint: "EXP.Rules.MenuHint", icon: "fa-solid fa-scale-balanced", type: RulesApp, restricted: true
   });
+  initInnButtons();
   game.keybindings?.register?.(MODULE_ID, "openPanel", {
     name: "EXP.Keybindings.Open", editable: [], restricted: true, onDown: () => { openPanel(); return true; }
   });
@@ -245,7 +246,7 @@ Hooks.once("ready", () => {
 });
 
 /** Las ventanas abiertas, una sola vez aunque lleguen varios cambios seguidos (un amanecer guarda más de diez). */
-const refreshWindows = foundry.utils.debounce(() => { refreshPanel(); refreshCamp(); refreshMarch(); }, 40);
+const refreshWindows = foundry.utils.debounce(() => { refreshPanel(); refreshCamp(); refreshMarch(); refreshInn(); }, 40);
 /**
  * Pasar los efectos viejos a las claves de hoy se hace una vez por mundo. Recorre también las fichas sueltas de todas las
  * escenas, y pedir el actor de cada una obliga a Foundry a montarlo: repetirlo en cada entrada alargaba la carga del DJ.

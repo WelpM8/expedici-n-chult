@@ -1,14 +1,15 @@
 /**
- * Ventana de la posada (1.76.0): dónde duerme cada uno, la carta y, para el DJ, las noches y los rumores. Los jugadores
- * eligen el cuarto de los suyos y piden para ellos; lo demás es del DJ. La lógica está en `stay.mjs`.
+ * Ventana de las posadas (1.76.0; una pestaña por casa, 1.77.0): dónde duerme cada uno, la carta de cada una y, para el DJ,
+ * las noches, los precios y los rumores. Los jugadores eligen el cuarto de los suyos y piden para ellos; lo demás es del
+ * DJ. Se abre desde el mapa de la ciudad, los controles de escena, el Panel o el diario de la posada. La lógica, en `stay.mjs`.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { INNS, INN_KEYS, MAX_NIGHTS, STABLE_KEYS } from "../data/inns.mjs";
+import { INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS } from "../data/inns.mjs";
 import { innBook, forgetBooks } from "../inn-journal.mjs";
-import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, innName, leaveInn, nightCost, openStay, order, orderBlocked, passNights, preview, setPayer, tellRumor } from "../stay.mjs";
+import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, roomCost, setInnPrice, setPayer, tellRumor } from "../stay.mjs";
 import { readJourney } from "../journey.mjs";
 import { isAnimal } from "../needs.mjs";
-import { emit, register } from "../socket.mjs";
+import { register } from "../socket.mjs";
 import { getDay, members } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 
@@ -30,41 +31,51 @@ function roomSelect(actor, g, can) {
   const now = g.inn ? `${g.inn}:${g.room}` : "";
   if (!can) return `<span>${esc(g.inn ? (g.inn === "stable" ? T(`Stable.${g.room}`) : `${innName(g.inn)}: ${T(`${g.inn}.Room.${g.room}.Name`)}`) : T("Away"))}</span>`;
   const opt = (v, label) => `<option value="${v}"${v === now ? " selected" : ""}>${esc(label)}</option>`;
-  const beds = INN_KEYS.map(k => `<optgroup label="${esc(innName(k))}">${Object.keys(INNS[k].rooms).map(r => opt(`${k}:${r}`, `${T(`${k}.Room.${r}.Name`)}, ${coins(innBook(k).rooms[r][g.board ? "full" : "bed"])}`)).join("")}</optgroup>`).join("");
+  const beds = INN_KEYS.map(k => `<optgroup label="${esc(innName(k))}">${Object.keys(INNS[k].rooms).map(r => opt(`${k}:${r}`, `${T(`${k}.Room.${r}.Name`)}, ${coins(roomCost(k, r, g.board))}`)).join("")}</optgroup>`).join("");
   const stalls = isAnimal(actor) ? `<optgroup label="${esc(T("Stables"))}">${STABLE_KEYS.map(k => opt(`stable:${k}`, `${T(`Stable.${k}`)}, ${coins(innBook(INN_KEYS[0]).stables[k].stall)}`)).join("")}</optgroup>` : "";
   return `<select data-inn-room="${actor.id}" aria-label="${esc(T("ColRoom"))}">${stalls}${beds}${opt("", T("Away"))}</select>`;
 }
+const inside = (k) => `<ul>${T(`${k}.Gives`).split("\n").map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
+/** Las dos casas, con sus cuartos y lo que dan. */
+function housesHTML() {
+  return `<div class="xi-inns">${INN_KEYS.map(k => `<article class="xi-inn is-${k}"><header><i class="${INNS[k].icon}" inert></i><h4>${esc(innName(k))}</h4></header><p>${esc(T(`${k}.Look`))}</p>`
+    + `<dl class="xi-beds">${Object.keys(INNS[k].rooms).map(r => `<div><dt>${esc(T(`${k}.Room.${r}.Name`))}<small>${esc(T(`RoomGives.${k === "kaya" ? "bath" : r}`))}</small></dt><dd>${esc(coins(roomCost(k, r, false)))}</dd></div>`).join("")}</dl>${inside(k)}`
+    + (innBook(k).found || !game.user.isGM ? "" : `<p class="xp-sub">${esc(T("NoJournal", { inn: innName(k) }))}</p>`) + `</article>`).join("")}</div>`;
+}
 function roomsHTML(stay) {
-  const cards = INN_KEYS.map(k => `<article class="xi-inn"><header><i class="${INNS[k].icon}" inert></i><h4>${esc(innName(k))}</h4></header><p>${esc(T(`${k}.Look`))}</p><ul>${T(`${k}.Gives`).split("\n").map(t => `<li>${esc(t)}</li>`).join("")}</ul>`
-    + (innBook(k).found ? "" : `<p class="xp-sub">${esc(T("NoJournal", { inn: innName(k) }))}</p>`) + `</article>`).join("");
+  if (!stay) return housesHTML();
   const rows = members().map(actor => {
     const g = guestOf(actor, stay), can = game.user.isGM || actor.isOwner;
     return `<div class="xp-tr${g.inn ? "" : " is-out"}"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span><span class="xp-cell">${roomSelect(actor, g, can)}</span>`
       + `<label class="xp-check"><input type="checkbox" data-inn-board="${actor.id}"${g.board ? " checked" : ""}${can && g.inn ? "" : " disabled"}> ${esc(T(g.inn === "stable" ? "Feed" : "Board"))}</label><b class="xi-price">${g.inn ? esc(coins(nightCost(g))) : "—"}</b></div>`;
   }).join("");
   const pay = game.user.isGM ? `<label class="xp-inline xi-payer"><span>${esc(T("Payer.Label"))}</span><select data-inn-payer>${["fund", "each"].map(p => `<option value="${p}"${stay.payer === p ? " selected" : ""}>${esc(T(`Payer.${p}`))}</option>`).join("")}</select></label>` : "";
-  return `<div class="xi-inns">${cards}</div>` + xpSection({ icon: "fa-solid fa-bed", title: T("Rooms"), tools: pay,
-    body: `<div class="xp-table" style="--xp-cols: 44px minmax(100px, 1fr) minmax(200px, 1.7fr) minmax(110px, auto) 84px"><div class="xp-thead"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(T("ColRoom"))}</span><span>${esc(T("ColBoard"))}</span><span>${esc(T("ColPrice"))}</span></div>${rows}</div>` });
+  return xpSection({ icon: "fa-solid fa-bed", title: T("Rooms"), tools: pay,
+    body: `<div class="xp-table" style="--xp-cols: 44px minmax(100px, 1fr) minmax(200px, 1.7fr) minmax(110px, auto) 84px"><div class="xp-thead"><span></span><span>${esc(loc("Camp.ColMember"))}</span><span>${esc(T("ColRoom"))}</span><span>${esc(T("ColBoard"))}</span><span>${esc(T("ColPrice"))}</span></div>${rows}</div>` }) + housesHTML();
 }
 
 /* -------------------------------------------- */
 /*  La carta                                    */
 /* -------------------------------------------- */
 
-function menuHTML(view) {
-  const who = mine().find(a => a.id === view.who) ?? mine().find(a => a.type === "character") ?? mine()[0];
+function menuHTML(view, inn) {
+  const all = mine().filter(a => !isAnimal(a)), who = all.find(a => a.id === view.who) ?? all.find(a => a.id === game.user.character?.id) ?? all[0];
   if (!who) return xpEmpty({ icon: "fa-solid fa-utensils", text: T("NoOwn") });
-  const inn = view.inn ?? (INNS[guestOf(who).inn] ? guestOf(who).inn : INN_KEYS[0]), book = innBook(inn);
-  const pick = `<div class="xi-pick"><label class="xp-inline"><span>${esc(T("For"))}</span><select data-inn-who>${mine().filter(a => !isAnimal(a)).map(a => `<option value="${a.id}"${a.id === who.id ? " selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>`
-    + `<div class="xi-switch" role="group">${INN_KEYS.map(k => `<button type="button" class="exp-btn xp-btn" data-action="innHouse" data-inn="${k}" aria-pressed="${k === inn}"><i class="${INNS[k].icon}" inert></i><span>${esc(innName(k))}</span></button>`).join("")}</div>`
-    + `<label class="xp-check"><input type="checkbox" data-inn-useful${view.useful ? " checked" : ""}> ${esc(T("OnlyUseful"))}</label></div>`;
-  const by = new Map();
-  for (const line of book.menu) { if (view.useful && !line.fare) continue; if (!by.has(line.section)) by.set(line.section, []); by.get(line.section).push(line); }
-  const list = [...by].map(([section, lines]) => `<section class="xi-list"><h4>${esc(section)}</h4>${lines.map(l => {
-    const no = orderBlocked(who, l), does = fareText(l.fare);
-    return `<div class="xi-line"><span class="xi-what"><strong>${esc(l.name)}</strong>${does ? `<small>${esc(does)}</small>` : ""}</span><b class="xi-price">${esc(coins(l.cp))}</b>${xpIconBtn({ action: "innOrder", icon: "fa-solid fa-plus", tip: no || T("Order", { what: l.name, name: who.name }), data: { line: l.id, actor: who.id }, disabled: !!no })}</div>`;
-  }).join("")}</section>`).join("");
-  return pick + `<p class="xp-section-note">${esc(T("MenuNote"))}</p><div class="xi-menu">${list}</div>`;
+  const book = innBook(inn), gm = game.user.isGM, sections = [...new Set(book.menu.map(l => l.section))], only = sections.includes(view.section) ? view.section : "";
+  const own = lineCost({ cp: 1000, inn, fare: { slot: "drink" } }, who) < lineCost({ cp: 1000, inn }) ? T(inn === "lizard" ? "Mug" : "Sewn") : "";
+  const price = gm ? `<label class="xp-inline" data-tooltip="${esc(T("PriceTip"))}"><span>${esc(T("Price"))}</span><select data-inn-price="${inn}">${PRICE_STEPS.map(n => `<option value="${n}"${n === priceOfInn(inn) ? " selected" : ""}>${esc(T("PriceTimes", { n }))}</option>`).join("")}</select></label>` : "";
+  const head = `<div class="xi-pick"><label class="xp-inline"><span>${esc(T("For"))}</span><select data-inn-who>${all.map(a => `<option value="${a.id}"${a.id === who.id ? " selected" : ""}>${esc(a.name)}</option>`).join("")}</select></label>${price}${own ? xpChip({ icon: "fa-solid fa-tag", label: own, tone: "jade" }) : ""}</div>`
+    + `<div class="xi-chips" role="group">${["", ...sections].map(x => `<button type="button" data-action="innSection" data-section="${esc(x)}" aria-pressed="${x === only}">${esc(x || T("All"))}</button>`).join("")}</div>`;
+  const line = (l) => {
+    const no = orderBlocked(who, l), note = orderNote(who, l), f = l.fare;
+    return `<li class="xi-line${note ? " is-spent" : ""}">${f?.img ? `<img src="${esc(f.img)}" alt="">` : `<span class="xi-noimg"><i class="fa-solid fa-utensils" inert></i></span>`}`
+      + `<div class="xi-what"><strong>${esc(l.name)}</strong>${f ? `<p class="xi-does">${esc(fareText(f, inn, who))}</p><p class="xi-lore">${esc(loreOf(f))}</p>` : ""}</div>`
+      + `<div class="xi-buy"><b class="xi-price">${esc(coins(lineCost(l, who)))}</b><span>${xpIconBtn({ action: "innOrder", icon: "fa-solid fa-plus", tip: no || note || T("Order", { what: l.name, name: who.name }), data: { line: l.id, actor: who.id }, disabled: !!no })}`
+      + `${gm && !["gear", "spa"].includes(f?.slot) ? xpIconBtn({ action: "innRound", icon: "fa-solid fa-users", tip: T("RoundTip", { what: l.name }), data: { line: l.id } }) : ""}</span></div></li>`;
+  };
+  const better = INNS[inn].hours > 1 ? ` ${T("KayaBetter", { h: INNS[inn].hours, t: INNS[inn].temp })}` : "";
+  return `<p class="xi-look">${esc(T(`${inn}.Look`))}${esc(better)}</p>${head}<p class="xp-section-note">${esc(T("MenuNote"))}${getStay() ? "" : ` ${esc(T("Eat"))}`}</p>`
+    + sections.filter(x => !only || x === only).map(x => `<section class="xi-list"><h4>${esc(x)}</h4><ul>${book.menu.filter(l => l.section === x).map(line).join("")}</ul></section>`).join("");
 }
 
 /* -------------------------------------------- */
@@ -85,7 +96,7 @@ function rumorsHTML() {
 /*  La ventana                                  */
 /* -------------------------------------------- */
 
-const TABS = [["rooms", "fa-solid fa-bed"], ["menu", "fa-solid fa-utensils"], ["rumors", "fa-solid fa-ear-listen"]];
+const TABS = [["rooms", "fa-solid fa-bed"], ...INN_KEYS.map(k => [k, INNS[k].icon]), ["rumors", "fa-solid fa-ear-listen"]];
 
 export class StayApp extends ApplicationV2 {
   static DEFAULT_OPTIONS = {
@@ -93,12 +104,13 @@ export class StayApp extends ApplicationV2 {
     classes: ["expedicion", "exp-stay-app", "xp-app"],
     tag: "section",
     window: { title: "EXP.Inn.Title", icon: "fa-solid fa-bed", resizable: true },
-    position: { width: 760, height: 680 },
+    position: { width: 820, height: 740 },
     actions: {
-      innTab: function (_ev, t) { this.view.tab = t.dataset.tab; this.render(); },
-      innHouse: function (_ev, t) { this.view.inn = t.dataset.inn; this.render(); },
+      innTab: function (_ev, t) { this.view.tab = t.dataset.tab; this.view.section = ""; this.render(); },
+      innSection: function (_ev, t) { this.view.section = t.dataset.section; this.render(); },
       innOpen: run(() => openStay()),
       innOrder: run((_ev, t) => order(t.dataset.actor, t.dataset.line)),
+      innRound: run((_ev, t) => orderRound(t.dataset.line)),
       innTell: run((_ev, t) => tellRumor(t.dataset.inn, t.dataset.i)),
       innForget: run(async () => { if (await expDialog("confirm", { title: T("Forget"), icon: "fa-solid fa-rotate-left", lead: T("ForgetTip") })) await forgetRumors(); }),
       innPass: run(function () { return askNights(this.view.nights); }),
@@ -106,29 +118,29 @@ export class StayApp extends ApplicationV2 {
       innReread: run(() => forgetBooks())
     }
   };
-  view = { tab: "rooms", nights: 1, who: null, inn: null, useful: false };
+  view = { tab: "rooms", nights: 1, who: null, section: "" };
 
   get title() { return T("Title"); }
 
   async _renderHTML() {
     const stay = getStay(), gm = game.user.isGM;
-    if (!stay) return `<div class="xp-frame exp-stay">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: T("Title"), sub: [esc(T("Port"))] })}<div class="xp-body">${xpEmpty({ icon: "fa-solid fa-bed", text: T(gm ? "Closed" : "ClosedPlayer") })}</div>`
-      + `${gm ? xpFoot({ buttons: [xpBtn({ action: "innOpen", icon: "fa-solid fa-door-open", label: T("CheckIn"), primary: true })] }) : ""}</div>`;
     if (!gm && this.view.tab === "rumors") this.view.tab = "rooms";
-    const p = preview(this.view.nights, stay);
-    const chips = xpChip({ icon: "fa-solid fa-moon", label: T(stay.nights === 1 ? "ChipOne" : "ChipNights", { n: stay.nights }) }) + xpChip({ icon: "fa-solid fa-coins", label: T("ChipSpent", { total: coins(stay.spent) }) }) + xpChip({ icon: "fa-solid fa-bed", label: T("ChipNight", { total: coins(p.perNight) }), tone: "jade" });
-    const nav = `<nav class="xi-tabs" role="tablist">${TABS.filter(([k]) => gm || k !== "rumors").map(([k, ic]) => `<button type="button" role="tab" data-action="innTab" data-tab="${k}" aria-selected="${k === this.view.tab}"><i class="${ic}" inert></i><span>${esc(T(`Tab.${k}`))}</span></button>`).join("")}</nav>`;
-    const body = this.view.tab === "menu" ? menuHTML(this.view) : this.view.tab === "rumors" ? rumorsHTML() : roomsHTML(stay);
-    const foot = gm ? xpFoot({ left: `<label class="xp-inline xi-nights"><span>${esc(T("NightsLabel"))}</span><input type="number" min="1" max="${MAX_NIGHTS}" value="${this.view.nights}" data-inn-nights></label><span class="xp-sub">${esc(T("Until", { day: p.to, total: coins(p.total) }))}</span>`,
-      buttons: [xpBtn({ action: "innLeave", icon: "fa-solid fa-door-closed", label: T("Leave") }), xpBtn({ action: "innPass", icon: "fa-solid fa-bed", label: T("Pass"), primary: true, disabled: !guests(stay).length })] }) : "";
-    return `<div class="xp-frame exp-stay">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: T("Title"), sub: [esc(T("Since", { day: stay.since }))], chips,
-      tools: gm ? xpIconBtn({ action: "innReread", icon: "fa-solid fa-book-open", tip: T("Reread") }) : "" })}${nav}${this.view.tab === "rooms" ? xpGuide({ icon: "fa-solid fa-circle-info", text: T(gm ? "GuideGM" : "GuidePlayer") }) : ""}<div class="xp-body">${body}</div>${foot}</div>`;
+    const tab = this.view.tab, p = stay ? preview(this.view.nights, stay) : null;
+    const chips = stay ? xpChip({ icon: "fa-solid fa-moon", label: T(stay.nights === 1 ? "ChipOne" : "ChipNights", { n: stay.nights }) }) + xpChip({ icon: "fa-solid fa-coins", label: T("ChipSpent", { total: coins(stay.spent) }) }) + xpChip({ icon: "fa-solid fa-bed", label: T("ChipNight", { total: coins(p.perNight) }), tone: "jade" }) : "";
+    const nav = `<nav class="xi-tabs" role="tablist">${TABS.filter(([k]) => gm || k !== "rumors").map(([k, ic]) => `<button type="button" role="tab" data-action="innTab" data-tab="${k}" aria-selected="${k === tab}"><i class="${ic}" inert></i><span>${esc(T(`Tab.${k}`))}</span></button>`).join("")}</nav>`;
+    const body = INNS[tab] ? menuHTML(this.view, tab) : tab === "rumors" ? rumorsHTML() : roomsHTML(stay);
+    const foot = !gm ? "" : !stay ? xpFoot({ left: `<span class="xp-sub">${esc(T("Closed"))}</span>`, buttons: [xpBtn({ action: "innOpen", icon: "fa-solid fa-door-open", label: T("CheckIn"), primary: true })] })
+      : xpFoot({ left: `<label class="xp-inline xi-nights"><span>${esc(T("NightsLabel"))}</span><input type="number" min="1" max="${MAX_NIGHTS}" value="${this.view.nights}" data-inn-nights></label><span class="xp-sub">${esc(T("Until", { day: p.to, total: coins(p.total) }))}</span>`,
+        buttons: [xpBtn({ action: "innLeave", icon: "fa-solid fa-door-closed", label: T("Leave") }), xpBtn({ action: "innPass", icon: "fa-solid fa-bed", label: T("Pass"), primary: true, disabled: !guests(stay).length })] });
+    const guide = tab === "rooms" && (stay || !gm) ? xpGuide({ icon: "fa-solid fa-circle-info", text: T(!stay ? "ClosedPlayer" : gm ? "GuideGM" : "GuidePlayer") }) : "";
+    return `<div class="xp-frame exp-stay is-${tab}">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: INNS[tab] ? innName(tab) : T("Title"), sub: [esc(stay ? T("Since", { day: stay.since }) : T("Port"))], chips,
+      tools: gm ? xpIconBtn({ action: "innReread", icon: "fa-solid fa-book-open", tip: T("Reread") }) : "" })}${nav}${guide}<div class="xp-body">${body}</div>${foot}</div>`;
   }
 
   _replaceHTML(result, content) {
-    const top = content.querySelector(".xp-body")?.scrollTop ?? 0, same = this._lastTab === `${this.view.tab}:${this.view.inn}`;
+    const at = `${this.view.tab}:${this.view.section}`, top = content.querySelector(".xp-body")?.scrollTop ?? 0, same = this._lastTab === at;
     content.innerHTML = result;
-    this._lastTab = `${this.view.tab}:${this.view.inn}`;
+    this._lastTab = at;
     if (same) { const b = content.querySelector(".xp-body"); if (b) b.scrollTop = top; }
   }
 
@@ -138,8 +150,8 @@ export class StayApp extends ApplicationV2 {
     on("[data-inn-board]", (x) => chooseRoom(x.dataset.innBoard, { board: x.checked }));
     on("[data-inn-payer]", (x) => setPayer(x.value));
     on("[data-inn-nights]", (x) => { this.view.nights = Math.min(MAX_NIGHTS, Math.max(1, Math.round(Number(x.value) || 1))); });
-    on("[data-inn-who]", (x) => { this.view.who = x.value; this.view.inn = null; });
-    on("[data-inn-useful]", (x) => { this.view.useful = x.checked; });
+    on("[data-inn-who]", (x) => { this.view.who = x.value; });
+    on("[data-inn-price]", (x) => setInnPrice(x.dataset.innPrice, x.value));
   }
 }
 
@@ -158,17 +170,48 @@ export async function askNights(n) {
 }
 
 let app = null;
-export function openInn() { app ??= new StayApp(); return app.render({ force: true }); }
+/** Abre la ventana. `tab`: «rooms», «lizard», «kaya» o «rumors» (solo el DJ). */
+export function openInn({ tab = null } = {}) {
+  app ??= new StayApp();
+  if (TABS.some(([k]) => k === tab)) { app.view.tab = tab; app.view.section = ""; }
+  return app.render({ force: true });
+}
+export function toggleInn() { return app?.rendered ? app.close() : openInn(); }
 export function refreshInn() { if (app?.rendered) app.render(); }
+
+/** Botón en los controles de escena: el DJ lo tiene siempre; los jugadores, con el mapa de la ciudad o alojados. */
+export function innSceneControl(controls) {
+  const tools = controls?.tokens?.tools;
+  if (!tools) return;
+  let stay = null;
+  try { stay = getStay(); } catch { /* aún sin ajustes */ }
+  tools.expInn = { name: "expInn", title: "EXP.Inn.ToolTip", icon: "fa-solid fa-bed", order: Object.keys(tools).length, button: true,
+    visible: !!game.user?.isGM || isPortScene() || !!stay, onChange: () => { toggleInn(); } };
+}
+/** Botón en la cabecera del diario de cada posada (el que está puesto en el mapa): abre la ventana en su carta. */
+export function innJournalControl(sheet, controls) {
+  const doc = sheet?.document ?? sheet?.entry, name = doc?.parent?.name ?? doc?.name ?? "";
+  if (!["JournalEntry", "JournalEntryPage"].includes(doc?.documentName) || controls.some(c => c.action === "expInnOpen")) return;
+  const key = INN_KEYS.find(k => INNS[k].journal.test(name));
+  if (key) controls.unshift({ action: "expInnOpen", icon: INNS[key].icon, label: "EXP.Inn.JournalOpen", onClick: () => { openInn({ tab: key }); } });
+}
+
+/** Se apunta al arrancar: los controles de escena se arman antes de que el mundo esté listo. */
+export function initInnButtons() {
+  Hooks.on("getSceneControlButtons", innSceneControl);
+  Hooks.on("getHeaderControlsApplicationV2", innJournalControl);
+}
 
 export function initStayView() {
   register("innShow", () => openInn());
-  Hooks.on(`${MODULE_ID}.journeyChanged`, refreshInn);
+  // A un jugador, el botón de los controles le sale y se le quita según el mapa y la estancia.
+  let seen = null;
+  const controls = () => { const now = isPortScene() || !!getStay(); if (now !== seen && !game.user.isGM) globalThis.ui?.controls?.render?.({ reset: true }); seen = now; };
+  Hooks.on("canvasReady", controls);
+  Hooks.on(`${MODULE_ID}.journeyChanged`, controls);
+  for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, (item) => { if (item?.flags?.[MODULE_ID]?.innFare) refreshInn(); });
   Hooks.on("updateJournalEntryPage", () => { forgetBooks(); refreshInn(); });
   Hooks.on(`${MODULE_ID}.cardAction`, (action) => { if (action === "exp-inn-open") openInn(); });
-  // El botón de la posada del Panel y del HUD: si aún no se alojan, entran y se abre a todos.
-  Hooks.on(`${MODULE_ID}.panelAction`, async (key) => {
-    if (key !== "inn" || !game.user.isGM) return;
-    try { if (!getStay()) { await openStay(); emit("innShow", {}, "all"); } await openInn(); } catch (err) { ui.notifications.error(err.message); }
-  });
+  // El botón de la posada del Panel y del HUD.
+  Hooks.on(`${MODULE_ID}.panelAction`, (key) => { if (key === "inn") openInn(); });
 }

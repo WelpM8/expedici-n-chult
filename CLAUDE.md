@@ -46,7 +46,9 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 
 ## 1e. Posadas de Puerto Nyanzaru (`scripts/stay.mjs`, desde la 1.76.0)
 - **La carta, los precios y los rumores salen de los diarios de la mesa** (`inn-journal.mjs`). Son de un suplemento de otro autor y este repo es público: no copies sus textos ni sus archivos aquí, tampoco en las pruebas (`tests/inns.test.mjs` usa un diario inventado).
-- Qué hace cada cosa: `FARE` en `data/inns.mjs`, por su nombre; gana la primera que coincide, así que el orden importa. Su nombre y su texto, en `Inn.Fare.<clave>`.
+- Qué hace cada cosa: `FARE` en `data/inns.mjs`, por su nombre; gana la primera que coincide, así que el orden importa. Su nombre y su historia (nuestra), en `Inn.Fare.<clave>`; lo que hace se escribe solo (`doesOf` en `stay.mjs`), nunca a mano. Algo nuevo lleva las dos cosas: `tests/inns.test.mjs` lo exige.
+- **Un efecto por clase y día** (`slot`), y todo se pasa al amanecer (`innUntil`). Kaya es más cara a petición del usuario (`price: 2`): no lo bajes; el DJ lo cambia en la ventana.
+- El mapa de la ciudad se reconoce por su nombre (`PORT_SCENE`).
 - Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.
 - Una noche pasa la fecha con `turnDay`, igual que el amanecer. Lo que escuche `newDay` y saque una tarjeta mira `passing`.
 - La verdad de un rumor es solo del DJ.
