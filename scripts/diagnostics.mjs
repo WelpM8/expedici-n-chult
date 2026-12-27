@@ -25,6 +25,9 @@ import { SHELTER_GEAR_ITEMS, partyGearSummary } from "./data/shelter-gear.mjs";
 import { WEATHER_EVENTS } from "./data/weather-events.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { REMEDIES } from "./data/remedies.mjs";
+import { INN_KEYS } from "./data/inns.mjs";
+import { innBook } from "./inn-journal.mjs";
+import { innName } from "./stay.mjs";
 
 /** Puerto Nyanzaru en la rejilla de Chult (donde se coloca el token si falta). */
 const PORT_NYANZARU = Object.freeze({ i: 45, j: 63 });
@@ -83,6 +86,9 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   out.push(row("cast", hasCast ? "ok" : "warn", {}, hasCast ? null : "cast"));
   const clash = restRecoveryClash();
   out.push(row("rr", clash ? "warn" : "ok", {}, clash ? "rrPause" : null));
+  // Las posadas: qué diarios se han encontrado. Sin ellos hay una carta corta, así que no es un fallo.
+  const books = INN_KEYS.map(k => [k, innBook(k)]), noBook = books.filter(([, b]) => !b.found);
+  out.push(row("inns", noBook.length ? "info" : "ok", { list: books.map(([k, b]) => `${innName(k)}: ${b.found ? loc("Diag.innRead", { menu: b.menu.length, rumors: b.rumors.length }) : loc("Diag.innPlain")}`).join("; ") }));
   const age = lockAge(), stuck = isBusy() && age >= staleMs;
   out.push(row("lock", stuck ? "warn" : "ok", { s: Math.round(age / 1000) }, stuck ? "unlock" : null));
   out.push(row("dsn", "info", { on: game.dice3d ? loc("Diag.yes") : loc("Diag.no") }));

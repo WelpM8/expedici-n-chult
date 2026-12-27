@@ -5,6 +5,7 @@
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { MEAL_BY_ID, mealOf } from "./data/meals.mjs";
+import { DISH_BY_ID } from "./data/inns.mjs";
 import { card, postCard } from "./chat.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getState, log, updateState } from "./state.mjs";
@@ -12,22 +13,24 @@ import { getDay, members } from "./toa.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
+/** Un plato de viaje, o uno de la carta de las posadas (con su nombre). */
+const dishById = (id) => MEAL_BY_ID[id] ?? (DISH_BY_ID[id] ? { ...DISH_BY_ID[id], name: loc(`Inn.Fare.${DISH_BY_ID[id].key}.Name`) } : null);
 /** El plato que ha tomado hoy, o null. */
 export function mealToday(actorId, state = getState(), day = getDay()) {
   const m = state?.camp?.meals?.[actorId];
-  return m && m.day === day ? MEAL_BY_ID[m.id] ?? null : null;
+  return m && m.day === day ? dishById(m.id) : null;
 }
 
 /** ¿Alegra la noche? Si al menos la mitad del grupo ha tomado algo especial ese día. */
 export function mealsCheer(state, list = members()) {
   const people = list.filter(a => a.type === "character");
   if (!people.length) return false;
-  const ate = people.reduce((n, a) => { const m = MEAL_BY_ID[state?.camp?.meals?.[a.id]?.id]; return n + (m ? m.cheer ?? 1 : 0); }, 0);
+  const ate = people.reduce((n, a) => { const m = dishById(state?.camp?.meals?.[a.id]?.id); return n + (m ? m.cheer ?? 1 : 0); }, 0);
   return ate * 2 >= people.length;
 }
 
 /** Quien come: puntos temporales y efecto. Devuelve los puntos ganados. */
-async function feel(actor, item, meal) {
+export async function feel(actor, item, meal) {
   let temp = 0;
   if (meal.temp) {
     temp = (await new Roll(meal.temp).evaluate()).total;

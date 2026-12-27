@@ -1,3 +1,10 @@
+## 1.76.0
+- **Posadas de Puerto Nyanzaru** (`stay.mjs`, `inn-journal.mjs`, `data/inns.mjs`, `apps/stay-view.mjs`): estancia aparte del día de expedición, en `journey.stay`. Cuartos, cuenta en cobre, noches de 1 a 10 con vista previa y paradas, carta con efectos, rumores para el DJ.
+- La carta, los precios y los rumores se leen de los diarios del mundo; el módulo solo lleva una carta corta propia. Los textos de esos diarios no se copian al repositorio.
+- `day.mjs`: `turnDay` (sale de `dawn`, sin cambiarlo), `restAtInn` y `BEFORE_DAY`. `diseases.mjs`: `cityDiseases`. `temper.mjs`: `innMood`, con tope y una vez al día.
+- El gancho `expedicion-chult.newDay` lleva un segundo dato en las noches de posada: `{ city, passing }`. Nuevo gancho `expedicion-chult.innNights`.
+- API: `openInn`, `openStay`, `passNights`, `leaveInn`, `getStay`, `innState`. Prueba: `tests/inns.test.mjs`.
+
 ## 1.75.3
 - **Roshan** (`EXP.Cast.roshan.Bio`, `Guides.roshan.Say.legacy`, es y en): once montones, no diecinueve (ocho familias ya habían cobrado). La caja de piedras era la de engañar ladrones, y contaba con que Aremag no la abriera hasta el fondo. Aremag no cuenta como pago la caja buena. Por qué Nela sigue callada, pista nueva en Ahoyhoy y la pistola ya no flota.
 

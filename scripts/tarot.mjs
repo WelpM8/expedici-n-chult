@@ -83,5 +83,5 @@ async function drawNow() {
 }
 
 export function initTarot() {
-  Hooks.on(`${MODULE_ID}.newDay`, () => { drawCard().catch(err => console.warn(`${MODULE_ID} | la carta del día`, err)); });
+  Hooks.on(`${MODULE_ID}.newDay`, (_day, { passing = false } = {}) => { if (!passing) drawCard().catch(err => console.warn(`${MODULE_ID} | la carta del día`, err)); });
 }

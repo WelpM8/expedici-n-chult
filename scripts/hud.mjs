@@ -48,6 +48,8 @@ import { placeBonus } from "./place-bonus.mjs";
 import { SCARS } from "./data/scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { openHGClinic } from "./hg-bridge.mjs";
+import { getStay, innState } from "./stay.mjs";
+import { openInn } from "./apps/stay-view.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
@@ -367,6 +369,7 @@ export function hudCardHTML({ gm = !!game.user?.isGM, mode = gm ? "full" : hudLe
       + `<dl>${parts.join("")}</dl></div>`);
   } else if (gm) body.push(slotsHTML(s));
   if (gm) body.push(actionsHTML(s));
+  else body.push(innLink());
   return `<section id="${HUD_ID}" class="expedicion-hud" aria-label="${esc(loc("Title"))}">${head}<div class="xh-body" id="${HUD_ID}-body">${body.join("")}</div></section>`;
 }
 
@@ -396,11 +399,14 @@ function slotsHTML(s, target = null) {
   return `<div class="xh-slots"><span class="xh-slots-label">${esc(loc("Hud.Checks"))}${target ? ` <b>${esc(target)}+</b>` : ""}</span>${cells}</div>`;
 }
 
+/** Para un jugador, la posada mientras se alojan (el DJ la tiene entre los botones del momento). */
+const innLink = () => (!game.user?.isGM && getStay() ? `<div class="xh-actions"><button type="button" class="exp-btn xp-btn" data-inn-open><i class="fa-solid fa-bed" inert></i><span>${esc(loc("Inn.Button"))}</span></button></div>` : "");
+
 /** Botones del momento (como mucho dos; el principal destacado). Los ejecuta el Panel (runPanelAction). */
 function actionsHTML(s) {
   let route = null;
   try { route = currentRoute(s); } catch { /* sin ruta */ }
-  const list = hudActions(s, { mode: getSetting("mode"), route });
+  const list = hudActions(s, { mode: getSetting("mode"), route, inn: innState(s) });
   if (!list.length) return "";
   const btn = (a) => {
     const data = a.panelTab ? `data-hud="panel" data-tab="${esc(a.panelTab)}"` : `data-hud="run" data-run="${esc(a.action)}"${a.key ? ` data-key="${esc(a.key)}"` : ""}`;
@@ -495,6 +501,7 @@ function wireCard(el) {
       else await openTemperSheet();
     } catch (err) { ui.notifications?.warn?.(err.message); }
   }));
+  el.querySelectorAll("[data-inn-open]").forEach(b => b.addEventListener("click", () => openInn()));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {
     if (b.disabled) return;

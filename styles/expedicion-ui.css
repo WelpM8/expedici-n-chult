@@ -931,3 +931,33 @@
 
 /* ---------- 1.66.0: la tarjeta de cada guía ---------- */
 :not(.xp-off) .xg-dossier > header .xg-card-btn { flex: 0 0 auto; width: auto; margin-left: auto; align-self: center; }
+
+/* ---------- 1.76.0: las posadas de Puerto Nyanzaru ---------- */
+:not(.xp-off) .xi-tabs { display: flex; gap: 4px; padding: 0 16px; border-bottom: 1px solid var(--xp-line); background: var(--xp-moss); }
+:not(.xp-off) .xi-tabs button { display: inline-flex; align-items: center; gap: 8px; width: auto; height: auto; min-height: 40px; padding: 8px 14px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; color: var(--xp-muted); font-family: var(--xp-body); font-size: 14px; }
+:not(.xp-off) .xi-tabs button:hover { color: var(--xp-ink); }
+:not(.xp-off) .xi-tabs button[aria-selected="true"] { color: var(--xp-ink); border-bottom-color: var(--xp-amber); }
+:not(.xp-off) .xi-tabs button[aria-selected="true"] i { color: var(--xp-amber); }
+:not(.xp-off) .xi-tabs button:focus-visible { outline: 2px solid var(--xp-jade); outline-offset: -2px; }
+:not(.xp-off) .xi-inns { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+:not(.xp-off) .xi-inn { padding: 12px 14px; border: 1px solid var(--xp-line); border-radius: var(--xp-radius); background: var(--xp-moss); }
+:not(.xp-off) .xi-inn header { display: flex; align-items: center; gap: 8px; }
+:not(.xp-off) .xi-inn header i { color: var(--xp-amber); }
+:not(.xp-off) .xi-inn h4 { font-family: var(--xp-title); font-size: 20px; }
+:not(.xp-off) .xi-inn p { margin: 4px 0 8px; color: var(--xp-muted); font-size: 13px; }
+:not(.xp-off) .xi-inn ul { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; }
+:not(.xp-off) .xi-price { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; color: var(--xp-amber); }
+:not(.xp-off) .xi-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-bottom: 8px; }
+:not(.xp-off) .xi-switch { display: inline-flex; gap: 4px; }
+:not(.xp-off) .xi-switch button[aria-pressed="true"] { border-color: var(--xp-amber); background: var(--xp-amber-soft); color: var(--xp-ink); }
+:not(.xp-off) .xi-menu { columns: 320px 2; column-gap: 20px; }
+:not(.xp-off) .xi-list { margin-bottom: 14px; }
+:not(.xp-off) .xi-list > h4 { break-after: avoid; padding-bottom: 4px; border-bottom: 1px solid var(--xp-line-strong); font-family: var(--xp-title); font-size: 17px; }
+:not(.xp-off) .xi-line { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--xp-line); break-inside: avoid; }
+:not(.xp-off) .xi-what { display: flex; flex-direction: column; min-width: 0; font-size: 13px; line-height: 1.35; }
+:not(.xp-off) .xi-what strong { font-weight: 600; }
+:not(.xp-off) .xi-what small { color: var(--xp-muted); font-size: 12px; }
+:not(.xp-off) .xi-nights input { width: 64px; text-align: center; }
+:not(.xp-off) .xi-payer select { min-width: 150px; }
+:not(.xp-off) .xi-pre { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+:not(.xp-off) .xi-pre i { width: 20px; text-align: center; color: var(--xp-amber); }

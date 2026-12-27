@@ -12,6 +12,8 @@ import { getState } from "./state.mjs";
 import * as Day from "./day.mjs";
 import { ExpeditionPanel, openPanel, openPanelAt, refreshPanel } from "./apps/panel.mjs";
 import { currentZone } from "./zones.mjs";
+import { getStay, initStay, innState, leaveInn, openStay, passNights } from "./stay.mjs";
+import { initStayView, openInn } from "./apps/stay-view.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
 import { party } from "./toa.mjs";
 import { initCamp } from "./camp.mjs";
@@ -88,6 +90,8 @@ const api = {
   openCamp,
   openMarch,
   toggleMarch,
+  /** Posadas de Puerto Nyanzaru: ventana, entrar, pasar noches y salir. */
+  openInn, openStay, passNights, leaveInn, getStay, innState,
   diseaseKeys: () => Object.keys(DISEASES),
   startDay: Day.startDay,
   endTravel: Day.endTravel,
@@ -216,6 +220,8 @@ Hooks.once("ready", () => {
   initShelterFire();
   initProvisions();
   initMeals();
+  initStay();
+  initStayView();
   initSupplies();
   initSaves();
   initTables();

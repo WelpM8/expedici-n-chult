@@ -2506,7 +2506,8 @@
       "guidePath": "El grupo elige una de sus dos ramas. No se puede cambiar.",
       "giantsAdd": "Si hicieron algo que se nota desde lejos.",
       "giantsClear": "Si los perdieron de vista.",
-      "guideBring": "Pone su ficha en la pestaña Actores, en la carpeta «Expedición: personajes». Al contratarlo entra sola."
+      "guideBring": "Pone su ficha en la pestaña Actores, en la carpeta «Expedición: personajes». Al contratarlo entra sola.",
+      "inn": "Dónde duerme cada uno, la carta y pasar noches en Puerto Nyanzaru."
     },
     "Help": {
       "NoManual": "El compendio del manual todavía no está listo (se rellena cuando entra el DJ).",
@@ -2688,7 +2689,14 @@
         "label": "Mercado negro de Trece",
         "ok": "Armería y Botica aplica su rebaja y reparte los frascos de los alijos.",
         "warn": "Hace falta Armería y Botica 2.11.8 o posterior para la rebaja en las tiendas y los frascos. Mientras tanto, Trece vende los frascos y el dinero va al fondo."
-      }
+      },
+      "inns": {
+        "label": "Posadas",
+        "ok": "{list}.",
+        "info": "{list}."
+      },
+      "innRead": "{menu} cosas en la carta y {rumors} rumores, del diario",
+      "innPlain": "sin diario, con la carta corta"
     },
     "Route": {
       "Label": "Destino",
@@ -6587,6 +6595,263 @@
       "See": "Ver su tarjeta",
       "SeeTip": "La abre solo en tu pantalla.",
       "Shown": "Todos los conectados tienen delante la tarjeta de {name}."
+    },
+    "Inn": {
+      "Title": "Posadas de Puerto Nyanzaru",
+      "Button": "Posada",
+      "Port": "Puerto Nyanzaru",
+      "Open": "Ver la posada",
+      "CheckIn": "Alojarse",
+      "House": "De la casa",
+      "Closed": "No se alojan en ninguna posada. Al entrar, cada uno elige su cuarto, y las noches se pasan desde aquí.",
+      "ClosedPlayer": "Ahora no se alojan en ninguna posada.",
+      "Welcome": "Hoy duermen bajo techo",
+      "WelcomeBody": "Cada uno puede elegir dónde duerme y pedir lo que quiera de la carta.",
+      "Bye": "Dejan la posada",
+      "ByeBody": "{n} noches. En total: {total}.",
+      "ByeOne": "Una noche. En total: {total}.",
+      "Free": "gratis",
+      "Coin": {
+        "gp": "{n} po",
+        "sp": "{n} pp",
+        "cp": "{n} pc"
+      },
+      "Tab": {
+        "rooms": "Cuartos",
+        "menu": "La carta",
+        "rumors": "Rumores"
+      },
+      "Rooms": "Dónde duerme cada uno",
+      "ColRoom": "Cuarto",
+      "ColBoard": "Comida",
+      "ColPrice": "Por noche",
+      "Board": "Con comida",
+      "Feed": "Con pienso",
+      "Away": "No se aloja",
+      "Stables": "Cuadra",
+      "Stable": {
+        "herbivore": "Cuadra, herbívoro",
+        "carnivore": "Cuadra, carnívoro"
+      },
+      "Payer": {
+        "Label": "Paga",
+        "fund": "El fondo del grupo",
+        "each": "Cada uno lo suyo"
+      },
+      "lizard": {
+        "Name": "El Lagarto Atronador",
+        "Look": "Ruido, música y mesas hasta la calle, frente al Bazar Rojo.",
+        "Gives": "Cada noche, quien ande bajo de moral sube 1, hasta +1.\nCada noche se oye un rumor.\nLa suite devuelve todos los Dados de Golpe y sale el equipo limpio.",
+        "Room": {
+          "dorm": {
+            "Name": "Dormitorio compartido"
+          },
+          "room": {
+            "Name": "Habitación"
+          },
+          "suite": {
+            "Name": "Suite nupcial"
+          }
+        }
+      },
+      "kaya": {
+        "Name": "La Casa de Reposo de Kaya",
+        "Look": "Una calle tranquila, un jardín y nadie que cante de madrugada.",
+        "Gives": "Se recuperan todos los Dados de Golpe y sale el equipo limpio.\nLa primera mañana se pasa la falencia que se lleve encima.\nCada noche, quien tenga la moral bajo 0 sube 1, hasta 0. También se oyen rumores.",
+        "Room": {
+          "room": {
+            "Name": "Habitación con baño"
+          }
+        }
+      },
+      "NoJournal": "No encuentro el diario de {inn} con su carta. Se usa una carta corta; si lo importas con ese nombre, se leerá de ahí.",
+      "GuideGM": "Los jugadores eligen el cuarto de los suyos. Los precios, la carta y los rumores salen de tus diarios.",
+      "GuidePlayer": "Elige dónde duerme tu personaje y si paga la comida.",
+      "For": "Para",
+      "OnlyUseful": "Solo lo que hace algo",
+      "MenuNote": "Un plato especial por persona y día. Lo que se come hoy vale hasta el amanecer: para el camino, pídanlo la mañana en que salen.",
+      "Order": "Pedir {what} para {name}",
+      "NoOwn": "No tienes a nadie en el grupo.",
+      "NightsLabel": "Noches",
+      "Until": "Hasta el día {day}. {total}.",
+      "Pass": "Pasar las noches",
+      "Leave": "Dejar la posada",
+      "LeaveAsk": "Se cierra la cuenta. También se cierra sola al empezar un día de viaje.",
+      "Since": "Desde el día {day}",
+      "Reread": "Volver a leer los diarios",
+      "ChipOne": "1 noche",
+      "ChipNights": "{n} noches",
+      "ChipSpent": "Gastado: {total}",
+      "ChipNight": "Por noche: {total}",
+      "OneNight": "Una noche en la posada",
+      "Nights": "{n} noches en la posada",
+      "Row": {
+        "Day": "Día",
+        "Paid": "Pagado",
+        "Mood": "Moral",
+        "Rest": "Cansancio"
+      },
+      "Rested": "{name} {before} → {now}",
+      "NotTired": "No estaba cansado, o su cansancio es de una enfermedad.",
+      "Pre": {
+        "Lead": "Si se quedan:",
+        "Days": "Del día {from} al {to}.",
+        "Total": "{total}, a {night} por noche.",
+        "Short": "No les alcanza: {who}. Se pararán cuando se acabe el dinero.",
+        "Curse": "La Maldición de la Muerte quita {n} puntos de golpe máximos más a {who}.",
+        "CurseOne": "La Maldición de la Muerte quita 1 punto de golpe máximo más a {who}.",
+        "Guide": "A {name} se le deberán {days} días.",
+        "Sick": "Enfermos: {who}. Se parará cada mañana para sus salvaciones.",
+        "Hurt": "Con heridas graves: {who}. Se parará cada mañana para tratarlas.",
+        "IgnoreHurt": "No parar por las heridas"
+      },
+      "Stop": {
+        "money": "Se acabó el dinero: {who}.",
+        "sick": "Se paran aquí. Falta la salvación de esta mañana de {who}.",
+        "wounds": "Se paran aquí. {who} tiene heridas graves, y hoy se pueden tratar.",
+        "guide": "Se paran aquí. Desde hoy se le debe el día a {who}."
+      },
+      "Clinic": "Abrir la clínica",
+      "Rumor": "Un rumor",
+      "Tell": "Contarlo en la mesa",
+      "Heard": "{n} de {of}",
+      "NoRumors": "El diario de esta posada no trae tabla de rumores.",
+      "NoneHeard": "Todavía no han oído ninguno.",
+      "Forget": "Olvidar los rumores",
+      "ForgetTip": "Vuelven a salir todos, también los que ya oyeron.",
+      "Packed": "{name} lo guarda en la mochila.",
+      "From": "De {inn}.",
+      "Cheered": "{name} se anima un poco: +1 de moral.",
+      "Drunk": "Falló: +1 de intoxicación",
+      "DrinkDoes": "Salvación de Constitución CD {dc} o se le sube.",
+      "Surprise": {
+        "0": "Le da por actuar: +2 a Interpretación durante 1 hora.",
+        "1": "Tropieza con todo: −2 a Sigilo durante 1 hora.",
+        "2": "Pies ligeros: +5 pies de velocidad durante 1 hora.",
+        "3": "Mira fijo y no parpadea: +2 a Intimidación durante 1 hora.",
+        "4": "Todo le llega tarde: −2 a la iniciativa durante 1 hora.",
+        "5": "Se siente enorme: +2 a Atletismo durante 1 hora."
+      },
+      "Fare": {
+        "cask": {
+          "Name": "Bebida para llevar",
+          "Does": "Para llevar."
+        },
+        "rations": {
+          "Name": "Raciones",
+          "Does": "Para llevar: comida de un día."
+        },
+        "cards": {
+          "Name": "Juego de cartas",
+          "Does": "Para llevar: un juego."
+        },
+        "dice": {
+          "Name": "Juego de dados",
+          "Does": "Para llevar: un juego."
+        },
+        "smoke": {
+          "Name": "Tabaco",
+          "Does": "Para llevar."
+        },
+        "keepsake": {
+          "Name": "Recuerdo",
+          "Does": "Para llevar."
+        },
+        "dried": {
+          "Name": "Fruta seca",
+          "Does": "Para llevar: media libra de comida."
+        },
+        "theater": {
+          "Name": "Entrada para el teatro",
+          "Does": "+1 de moral, hasta +1."
+        },
+        "stones": {
+          "Name": "Masaje con piedras calientes",
+          "Does": "Quita 1 nivel de cansancio. Una vez cada dos días."
+        },
+        "massage": {
+          "Name": "Masaje",
+          "Does": "+1 de moral, hasta +1."
+        },
+        "trim": {
+          "Name": "Corte de pelo o barba",
+          "Does": "+1 a Persuasión durante un día."
+        },
+        "evermead": {
+          "Name": "Evermead"
+        },
+        "akpeteshie": {
+          "Name": "Akpeteshie"
+        },
+        "whiskey": {
+          "Name": "Whisky"
+        },
+        "brandy": {
+          "Name": "Brandy"
+        },
+        "fireWine": {
+          "Name": "Vino de fuego"
+        },
+        "wine": {
+          "Name": "Vino"
+        },
+        "stout": {
+          "Name": "Cerveza negra"
+        },
+        "cider": {
+          "Name": "Sidra"
+        },
+        "ale": {
+          "Name": "Cerveza"
+        },
+        "tej": {
+          "Name": "Tej"
+        },
+        "feast": {
+          "Name": "Barbacoa en el jardín",
+          "Does": "No necesita más comida ese día. +1 de moral, hasta +1."
+        },
+        "hearty": {
+          "Name": "Desayuno abundante",
+          "Does": "No necesita más comida ese día y gana 1d4 puntos de golpe temporales."
+        },
+        "spicy": {
+          "Name": "Guiso picante",
+          "Does": "No necesita más comida ese día. Ventaja contra el mal de los temblores hasta el amanecer."
+        },
+        "coffee": {
+          "Name": "Café",
+          "Does": "+1 a Percepción durante 1 hora."
+        },
+        "cocoa": {
+          "Name": "Cacao",
+          "Does": "+1 a Persuasión durante 1 hora."
+        },
+        "tea": {
+          "Name": "Té",
+          "Does": "+1 a las salvaciones de concentración durante 1 hora."
+        },
+        "meal": {
+          "Name": "Plato del día",
+          "Does": "Una comida completa."
+        },
+        "fruit": {
+          "Name": "Fruta fresca",
+          "Does": "La CD contra la deshidratación baja 1 ese día."
+        },
+        "cocktail": {
+          "Name": "Cóctel de la casa",
+          "Does": "Salvación de Constitución CD {dc} o se le sube. Y 1d6: algo raro durante 1 hora."
+        }
+      },
+      "Err": {
+        "Day": "Primero termina el día en marcha.",
+        "Closed": "No se alojan en ninguna posada.",
+        "Nobody": "Nadie se aloja.",
+        "Room": "Esa posada no tiene ese cuarto.",
+        "Line": "Eso ya no está en la carta.",
+        "Stones": "{name} ya se dio ese masaje. Hay que dejar pasar dos días."
+      }
     }
   }
 }

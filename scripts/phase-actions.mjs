@@ -23,8 +23,8 @@ export function phasePrimary(s, { mode = "auto" } = {}) {
 /** Clave del texto de ayuda (Tip.*) de una acción. */
 export const tipKey = (action, key, mode = "auto") => action === "panelAction" ? key : action === "continueDay" && mode === "step" ? "nextStep" : action;
 
-/** Botones de la barra del Panel, en orden; el principal lleva primary. `route`: la ruta en curso (currentRoute). */
-export function phaseActions(s, { mode = "auto", route = null } = {}) {
+/** Botones de la barra del Panel, en orden; el principal lleva primary. `route`: la ruta en curso (currentRoute). `inn`: `innState()`. */
+export function phaseActions(s, { mode = "auto", route = null, inn = "" } = {}) {
   const b = phasePrimary(s, { mode });
   const a = (action, label, icon, extra = {}) => ({ action, label, icon, ...extra, tip: tipKey(action, extra.key, mode) });
   const out = [];
@@ -44,7 +44,9 @@ export function phaseActions(s, { mode = "auto", route = null } = {}) {
     } else if (s.phase === PHASE.IDLE && s.dawnStep > 0 && !s.stopped && !s.inPlace) out.push(a("stayToday", loc("Panel.StayToday"), "fa-solid fa-tent"));
     // Clima vivo: de noche se puede leer el cielo (una vez) para saber el tiempo de mañana.
     if (s.phase === PHASE.NIGHT && !s.forecast?.read) out.push(a("panelAction", loc("Forecast.Button"), "fa-solid fa-binoculars", { key: "readSky" }));
-    out.push(a(b.action, b.label, b.icon, { key: b.key ?? undefined, primary: true }));
+    // En Puerto Nyanzaru, la posada; mientras se alojan, es lo principal y empezar el día pasa a segundo plano.
+    if (inn) out.push(a("panelAction", loc("Inn.Button"), "fa-solid fa-bed", { key: "inn", ...(inn === "in" ? { primary: true } : {}) }));
+    out.push(a(b.action, b.label, b.icon, { key: b.key ?? undefined, primary: inn !== "in" }));
   }
   return out;
 }
@@ -54,13 +56,13 @@ export function phaseActions(s, { mode = "auto", route = null } = {}) {
  * En viaje sin ruta no hay un «siguiente hex» que pulsar desde la tarjeta: se abre el Panel en la pestaña Día
  * (`{ panelTab: "day" }`) para elegir dirección en la rosa.
  */
-export function hudActions(s, { mode = "auto", route = null } = {}) {
-  const all = phaseActions(s, { mode, route });
+export function hudActions(s, { mode = "auto", route = null, inn = "" } = {}) {
+  const all = phaseActions(s, { mode, route, inn });
   const pick = (name) => all.find(x => x.action === name);
   if (s.stopped === "storm") return [pick("go"), pick("shelter")].filter(Boolean);
   if (phasePrimary(s, { mode }).action === "step") {
     const adv = pick("advanceRoute");
     return [adv ?? { action: "openPanel", panelTab: "day", label: loc("Hud.ChooseHex"), icon: "fa-solid fa-compass", primary: true, tip: "chooseHex" }, pick("endTravel")].filter(Boolean);
   }
-  return all.filter(x => x.primary || x.key === "readSky");
+  return all.filter(x => x.primary || x.key === "readSky" || x.key === "inn" || (inn === "in" && x.action === "startDay"));
 }

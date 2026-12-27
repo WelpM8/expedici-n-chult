@@ -2506,7 +2506,8 @@
       "guidePath": "The party chooses one of their two paths. It can't be changed.",
       "giantsAdd": "If they did something that can be felt from afar.",
       "giantsClear": "If they lost them.",
-      "guideBring": "Puts the sheet in the Actors tab, in the “Expedition: characters” folder. It arrives on its own when you hire them."
+      "guideBring": "Puts the sheet in the Actors tab, in the “Expedition: characters” folder. It arrives on its own when you hire them.",
+      "inn": "Where everyone sleeps, the menu and passing nights in Port Nyanzaru."
     },
     "Help": {
       "NoManual": "The manual compendium isn't ready yet (it fills when the GM logs in).",
@@ -2688,7 +2689,14 @@
         "label": "Thirteen's black market",
         "ok": "Armería y Botica applies his discount and hands out the vials from caches.",
         "warn": "Armería y Botica 2.11.8 or later is needed for the shop discount and the vials. Until then, Thirteen sells the vials and the money goes to the party's funds."
-      }
+      },
+      "inns": {
+        "label": "Inns",
+        "ok": "{list}.",
+        "info": "{list}."
+      },
+      "innRead": "{menu} menu items and {rumors} rumors, from the journal",
+      "innPlain": "no journal, using the short menu"
     },
     "Route": {
       "Label": "Destination",
@@ -6587,6 +6595,263 @@
       "See": "See their card",
       "SeeTip": "Opens it on your screen only. The card is in Spanish.",
       "Shown": "Everyone connected is now looking at {name}'s card."
+    },
+    "Inn": {
+      "Title": "Inns of Port Nyanzaru",
+      "Button": "Inn",
+      "Port": "Port Nyanzaru",
+      "Open": "See the inn",
+      "CheckIn": "Check in",
+      "House": "From the house",
+      "Closed": "You aren't staying at an inn. Once you check in, everyone picks a room, and you pass the nights from here.",
+      "ClosedPlayer": "You aren't staying at an inn right now.",
+      "Welcome": "A roof over your heads tonight",
+      "WelcomeBody": "Everyone can choose where to sleep and order anything from the menu.",
+      "Bye": "You leave the inn",
+      "ByeBody": "{n} nights. In total: {total}.",
+      "ByeOne": "One night. In total: {total}.",
+      "Free": "free",
+      "Coin": {
+        "gp": "{n} gp",
+        "sp": "{n} sp",
+        "cp": "{n} cp"
+      },
+      "Tab": {
+        "rooms": "Rooms",
+        "menu": "Menu",
+        "rumors": "Rumors"
+      },
+      "Rooms": "Where everyone sleeps",
+      "ColRoom": "Room",
+      "ColBoard": "Meals",
+      "ColPrice": "Per night",
+      "Board": "With meals",
+      "Feed": "With feed",
+      "Away": "Not staying",
+      "Stables": "Stables",
+      "Stable": {
+        "herbivore": "Stable, herbivore",
+        "carnivore": "Stable, carnivore"
+      },
+      "Payer": {
+        "Label": "Paid by",
+        "fund": "The party fund",
+        "each": "Each their own"
+      },
+      "lizard": {
+        "Name": "The Thundering Lizard",
+        "Look": "Noise, music and tables spilling onto the street, across from the Red Bazaar.",
+        "Gives": "Every night, anyone with low morale goes up by 1, to a maximum of +1.\nEvery night you hear a rumor.\nThe suite restores all Hit Dice, and your gear comes out clean.",
+        "Room": {
+          "dorm": {
+            "Name": "Shared dorm"
+          },
+          "room": {
+            "Name": "Room"
+          },
+          "suite": {
+            "Name": "Honeymoon suite"
+          }
+        }
+      },
+      "kaya": {
+        "Name": "Kaya's House of Repose",
+        "Look": "A quiet street, a garden and nobody singing in the small hours.",
+        "Gives": "You regain all Hit Dice, and your gear comes out clean.\nOn the first morning, any active flaw passes.\nEvery night, anyone with morale below 0 goes up by 1, to a maximum of 0. You hear rumors here too.",
+        "Room": {
+          "room": {
+            "Name": "Room with a bath"
+          }
+        }
+      },
+      "NoJournal": "I can't find the journal for {inn} with its menu. A short menu is used instead; if you import it under that name, it will be read from there.",
+      "GuideGM": "Players choose the rooms of their own characters. Prices, menu and rumors come from your journals.",
+      "GuidePlayer": "Choose where your character sleeps and whether they pay for meals.",
+      "For": "For",
+      "OnlyUseful": "Only what does something",
+      "MenuNote": "One special dish per person per day. What you eat today lasts until dawn: for the road, order it on the morning you leave.",
+      "Order": "Order {what} for {name}",
+      "NoOwn": "You have nobody in the party.",
+      "NightsLabel": "Nights",
+      "Until": "Until day {day}. {total}.",
+      "Pass": "Pass the nights",
+      "Leave": "Leave the inn",
+      "LeaveAsk": "This settles the bill. It also settles itself when a day of travel begins.",
+      "Since": "Since day {day}",
+      "Reread": "Read the journals again",
+      "ChipOne": "1 night",
+      "ChipNights": "{n} nights",
+      "ChipSpent": "Spent: {total}",
+      "ChipNight": "Per night: {total}",
+      "OneNight": "One night at the inn",
+      "Nights": "{n} nights at the inn",
+      "Row": {
+        "Day": "Day",
+        "Paid": "Paid",
+        "Mood": "Morale",
+        "Rest": "Exhaustion"
+      },
+      "Rested": "{name} {before} → {now}",
+      "NotTired": "They weren't exhausted, or their exhaustion comes from a disease.",
+      "Pre": {
+        "Lead": "If you stay:",
+        "Days": "From day {from} to day {to}.",
+        "Total": "{total}, at {night} per night.",
+        "Short": "Not enough money: {who}. You'll stop when it runs out.",
+        "Curse": "The Death Curse takes {n} more maximum hit points from {who}.",
+        "CurseOne": "The Death Curse takes 1 more maximum hit point from {who}.",
+        "Guide": "You'll owe {name} {days} days.",
+        "Sick": "Sick: {who}. You'll stop every morning for their saving throws.",
+        "Hurt": "With grievous wounds: {who}. You'll stop every morning to treat them.",
+        "IgnoreHurt": "Don't stop for wounds"
+      },
+      "Stop": {
+        "money": "The money ran out: {who}.",
+        "sick": "You stop here. {who} still has to make this morning's saving throw.",
+        "wounds": "You stop here. {who} has grievous wounds, and they can be treated today.",
+        "guide": "You stop here. From today, you owe {who} for the day."
+      },
+      "Clinic": "Open the clinic",
+      "Rumor": "A rumor",
+      "Tell": "Tell the table",
+      "Heard": "{n} of {of}",
+      "NoRumors": "This inn's journal has no rumor table.",
+      "NoneHeard": "You haven't heard any yet.",
+      "Forget": "Forget the rumors",
+      "ForgetTip": "They can all come up again, including the ones already heard.",
+      "Packed": "{name} puts it in their pack.",
+      "From": "From {inn}.",
+      "Cheered": "{name} cheers up a little: +1 morale.",
+      "Drunk": "Failed: +1 intoxication",
+      "DrinkDoes": "DC {dc} Constitution saving throw or it goes to their head.",
+      "Surprise": {
+        "0": "They feel like performing: +2 to Performance for 1 hour.",
+        "1": "They trip over everything: −2 to Stealth for 1 hour.",
+        "2": "Light feet: +5 ft. speed for 1 hour.",
+        "3": "They stare and don't blink: +2 to Intimidation for 1 hour.",
+        "4": "Everything reaches them late: −2 to initiative for 1 hour.",
+        "5": "They feel enormous: +2 to Athletics for 1 hour."
+      },
+      "Fare": {
+        "cask": {
+          "Name": "Drink to go",
+          "Does": "To go."
+        },
+        "rations": {
+          "Name": "Rations",
+          "Does": "To go: one day of food."
+        },
+        "cards": {
+          "Name": "Playing cards",
+          "Does": "To go: a gaming set."
+        },
+        "dice": {
+          "Name": "Dice set",
+          "Does": "To go: a gaming set."
+        },
+        "smoke": {
+          "Name": "Tobacco",
+          "Does": "To go."
+        },
+        "keepsake": {
+          "Name": "Keepsake",
+          "Does": "To go."
+        },
+        "dried": {
+          "Name": "Dried fruit",
+          "Does": "To go: half a pound of food."
+        },
+        "theater": {
+          "Name": "Theater ticket",
+          "Does": "+1 morale, to a maximum of +1."
+        },
+        "stones": {
+          "Name": "Hot stone massage",
+          "Does": "Removes 1 level of exhaustion. Once every two days."
+        },
+        "massage": {
+          "Name": "Massage",
+          "Does": "+1 morale, to a maximum of +1."
+        },
+        "trim": {
+          "Name": "Hair or beard trim",
+          "Does": "+1 to Persuasion for a day."
+        },
+        "evermead": {
+          "Name": "Evermead"
+        },
+        "akpeteshie": {
+          "Name": "Akpeteshie"
+        },
+        "whiskey": {
+          "Name": "Whiskey"
+        },
+        "brandy": {
+          "Name": "Brandy"
+        },
+        "fireWine": {
+          "Name": "Fire wine"
+        },
+        "wine": {
+          "Name": "Wine"
+        },
+        "stout": {
+          "Name": "Stout"
+        },
+        "cider": {
+          "Name": "Cider"
+        },
+        "ale": {
+          "Name": "Ale"
+        },
+        "tej": {
+          "Name": "Tej"
+        },
+        "feast": {
+          "Name": "Garden barbecue",
+          "Does": "No more food needed that day. +1 morale, to a maximum of +1."
+        },
+        "hearty": {
+          "Name": "Hearty breakfast",
+          "Does": "No more food needed that day, and 1d4 temporary hit points."
+        },
+        "spicy": {
+          "Name": "Spicy stew",
+          "Does": "No more food needed that day. Advantage against the shivering sickness until dawn."
+        },
+        "coffee": {
+          "Name": "Coffee",
+          "Does": "+1 to Perception for 1 hour."
+        },
+        "cocoa": {
+          "Name": "Cocoa",
+          "Does": "+1 to Persuasion for 1 hour."
+        },
+        "tea": {
+          "Name": "Tea",
+          "Does": "+1 to concentration saving throws for 1 hour."
+        },
+        "meal": {
+          "Name": "Dish of the day",
+          "Does": "A full meal."
+        },
+        "fruit": {
+          "Name": "Fresh fruit",
+          "Does": "The DC against dehydration drops by 1 that day."
+        },
+        "cocktail": {
+          "Name": "House cocktail",
+          "Does": "DC {dc} Constitution saving throw or it goes to their head. And 1d6: something odd for 1 hour."
+        }
+      },
+      "Err": {
+        "Day": "Finish the current day first.",
+        "Closed": "You aren't staying at an inn.",
+        "Nobody": "Nobody is staying.",
+        "Room": "That inn doesn't have that room.",
+        "Line": "That's no longer on the menu.",
+        "Stones": "{name} already had that massage. Two days have to pass."
+      }
     }
   }
 }

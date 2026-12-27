@@ -5,6 +5,12 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.76.0": [
+    "<strong>El Lagarto Atronador y la Casa de Reposo de Kaya:</strong> en Puerto Nyanzaru, sin un día en marcha, sale el botón Inn. Cada uno elige cuarto y se pasan de 1 a 10 noches: cobra, da el descanso largo, pasa la fecha y se para si hay una enfermedad, una herida grave, falta dinero o se acaba lo pagado al guía.",
+    "<strong>La carta</strong> se lee de sus diarios de las dos posadas, con sus precios. Cada uno pide lo suyo, y lo que tiene efecto lo hace solo. Las raciones y los recuerdos van a la mochila.",
+    "<strong>Rumores:</strong> llegan solo al DJ, con lo que hay de cierto, y un botón para contarlos en la mesa.",
+    "En la ciudad la moral sube un poco: hasta +1 en el Lagarto y hasta 0 en Kaya. No da virtudes. Todo está en el manual, en «Posadas de Puerto Nyanzaru»."
+  ],
   "1.75.3": [
     "<strong>Roshan, historia afinada:</strong> cuadran las cuentas del final y hay una pista más. Sus cifras y rasgos no cambian.",
     "La ficha que ya esté en Actores no se toca: para ver la nueva, bórrenla y tráiganla otra vez."

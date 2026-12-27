@@ -1,4 +1,10 @@
-# Hospedajes de Puerto Nyanzaru (diseño, sin construir)
+# Hospedajes de Puerto Nyanzaru (construido en la 1.76.0)
+
+## Lo que cambió al construirlo
+- El usuario dio sus diarios de las dos posadas. Mandan ellos: la carta, los precios y los rumores se leen del mundo, y las tablas
+  de «Cuartos» y «Carta» de abajo quedan solo como historia. No se copian textos al repo, que es público.
+- Fuera: hamacas, suite del jardín, efectos de salida, encargos y caja fuerte. El nivel extra de cansancio lo quita el masaje de
+  piedras calientes, una vez cada dos días. No se abre sola: hay un botón.
 
 ## Pedido del usuario (27-12-2026)
 Que Expedición se encargue de El Lagarto Atronador y la Casa de Reposo de Kaya: cuartos, objetos que venden, efectos,

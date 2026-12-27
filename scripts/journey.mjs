@@ -27,6 +27,9 @@ export const defaultJourney = () => ({
   temper: { chars: {}, party: {} },
   /** Campamentos con nombre: id → campamento. */
   camps: {},
+  /** Estancia en una posada (stay.mjs), o null; y los rumores ya oídos en cada una. */
+  stay: null,
+  rumors: {},
   /** Momentos para la crónica. */
   deeds: [],
   /** Último día leído en la crónica. */

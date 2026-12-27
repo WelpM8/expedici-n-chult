@@ -307,6 +307,7 @@ async function startDayImpl() {
     ui.notifications?.info(loc("Repel.salve.Cancelled"));
     return getState();
   }
+  for (const step of BEFORE_DAY) await step(s);
   await updateState({ startZone: zone.zone, startKey: zone.key, startGround: s.ground ?? null, dayStartedAt: getDay(), dawnStep: 0 });
   await log("dawn", loc("Log.dawn", { day: getDay(), zone: loc(`Zone.${zone.zone}`) }));
   return advance(getSetting("mode") !== "step");
@@ -712,6 +713,32 @@ export const DAWN_AFTER_REST = [];
 /** Pasos al acabar el viaje del día, antes de acampar. */
 export const END_DAY_STEPS = [];
 
+/**
+ * Pasa al día siguiente: calendario, contador y estado limpio. Lo usan el amanecer y las noches en una posada.
+ * Con calendario (dnd5e o Calendaria) avanza el tiempo del mundo un día (86 400 s) y espera un momento por si el gancho
+ * updateWorldTime de ToA actualiza el contador; si no, se fija aquí.
+ */
+export async function turnDay(day = getDay()) {
+  const next = day + 1;
+  if (calendarOn()) {
+    try {
+      await withCalendarGuard(async () => {
+        await game.time.advance(dawnAdvanceSeconds());
+        await settleCalendar(day);
+      });
+    } catch (err) {
+      console.warn(`${MODULE_ID} | calendario`, err);
+    }
+    if (getDay() !== next) await setDay(next);
+  } else {
+    await setDay(next);
+  }
+  await resetDay({ day });
+  return next;
+}
+/** Pasos antes de empezar un día de viaje o parado (cerrar la cuenta de la posada). */
+export const BEFORE_DAY = [];
+
 /** Amanecer: pasos extra, descanso largo, día +1, diario y vuelta a empezar. */
 export function dawn() { return exclusive(dawnImpl); }
 
@@ -732,22 +759,7 @@ async function dawnImpl() {
   await settleBond(getState(), { rested: rest, home, reasons: mood?.reasons ?? [] }).catch(err => console.warn(`${MODULE_ID} | lealtad del guía`, err));
   await writeDayPage(getState(), day);
   try { await recordDay({ ...statsFromState(getState(), day), morale: mood?.value ?? 0, camp: home?.camp?.name ?? null }); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
-  // Con calendario (dnd5e o Calendaria), avanzar el tiempo del mundo un día completo (86 400 s).
-  // Esperamos brevemente por si el gancho updateWorldTime de ToA actualiza el contador; si no, lo fijamos aquí.
-  if (calendarOn()) {
-    try {
-      await withCalendarGuard(async () => {
-        await game.time.advance(dawnAdvanceSeconds());
-        await settleCalendar(day);
-      });
-    } catch (err) {
-      console.warn(`${MODULE_ID} | calendario`, err);
-    }
-    if (getDay() !== newDay) await setDay(newDay);
-  } else {
-    await setDay(newDay);
-  }
-  await resetDay({ day });
+  await turnDay(day);
   await log("dawn", loc("Log.newDay", { day: newDay }));
   await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never", mood });
   await temperMorning(mood?.temper).catch(err => console.warn(`${MODULE_ID} | moral`, err));
@@ -761,6 +773,16 @@ async function dawnImpl() {
 let dawnResting = false;
 /** ¿Está descansando el grupo al amanecer? Heridas Graves lo mira para no avisar entonces, sino al acampar. */
 export const dawnRest = () => dawnResting;
+/** Descanso largo de quienes duermen en una posada, sin tarjetas. Heridas Graves calla sus avisos mientras dura. */
+export async function restAtInn(actors) {
+  dawnResting = true;
+  try {
+    for (const actor of actors) {
+      try { await actor.longRest?.({ dialog: false, chat: false, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso en la posada`, err); }
+    }
+  } finally { dawnResting = false; }
+  Hooks.callAll(`${MODULE_ID}.longRest`);
+}
 /** Descanso largo de todo el grupo. @returns {Promise<boolean>} si lo hubo. */
 async function longRest({ allowed = true } = {}) {
   const mode = getSetting("longRest");

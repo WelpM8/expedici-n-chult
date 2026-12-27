@@ -560,6 +560,18 @@ async function dawnDiseases(s = getState()) {
   }
 }
 
+/** Una noche en la ciudad: sin mosquitos ni repelente, pero quien está enfermo tira como cada mañana. @returns {Promise<number>} salvaciones pedidas. */
+export async function cityDiseases(list = members()) {
+  const saves = [];
+  await expireTreatments({ rested: true });
+  for (const actor of list) for (const key of diseasesOf(actor)) saves.push({ actorId: actor.id, kind: DISEASES[key].cure });
+  if (saves.length) await requestSaves(saves);
+  await diseaseOnsets(list);
+  blocked.clear();
+  for (const actor of list) { const floor = restFloor(actor); if (floor > 0) blocked.set(actor.id, floor); }
+  return saves.length;
+}
+
 async function afterLongRest() {
   // Quien sigue agotado por su enfermedad, en una sola tarjeta.
   const sick = [...blocked.keys()].map(id => game.actors.get(id)).filter(a => a && diseaseExhaustion(a) > 0);

@@ -7,7 +7,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Ecosistema:** este módulo, *Armería y Botica Ampliadas* (`armas-ampliadas`) y *Heridas Graves* (`heridas-graves`). Cada uno tiene su `CLAUDE.md`; el de Armería explica el flujo común (importar versiones del usuario, commits, push y zips) con más detalle.
 - **Una sola fuente por texto:** no crees resúmenes ni copias de descripciones para listas o tooltips, y no vuelvas a traducir lo que ya tiene inglés: se revisa. Auditoría de los tres repos: `node armas-ampliadas/tools/i18n/audit-lang.mjs armas-ampliadas expedici-n-chult heridas-graves`. El manual (`scripts/data/manual-pages.mjs`) se queda en español por decisión del usuario: no traducirlo salvo que lo pida.
 - **Vocabulario y traducciones:** términos de reglas del SRD 5.1 en [`docs/glosario-srd.md`](docs/glosario-srd.md) (igual en los tres repos); la guía de redacción es `docs/traduccion.md` del repo de Armería. `GEMINI.md` importa este archivo y el glosario: si cambias una regla, cámbiala aquí o en `docs/`, no en `GEMINI.md`.
-- **Repo:** la carpeta y el repositorio se llaman `expedici-n-chult` (GitHub `WelpM8/expedici-n-chult`, privado, rama `main`), pero el **id del módulo es `expedicion-chult`**. No hay releases ni tags. **Pregunta siempre antes de subir.**
+- **Repo:** la carpeta y el repositorio se llaman `expedici-n-chult` (GitHub `WelpM8/expedici-n-chult`, **público**, rama `main`), pero el **id del módulo es `expedicion-chult`**. No hay releases ni tags. **Pregunta siempre antes de subir.**
 - **Zip para el usuario:** `git archive --format=zip --prefix=expedicion-chult/ -o expedicion-chult-vX.Y.Z.zip HEAD` (el prefijo es el id, no el nombre del repo), y pasa las pruebas desde el zip descomprimido.
 - **Cuando el usuario sube una versión suya:** impórtala, haz un commit solo con ella y después, aparte, tus arreglos con su propia subida de versión. Revisa el diff completo.
 
@@ -43,6 +43,13 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Quién participa:** `participates(actor)` antes de enseñar o usar un papel, una actividad o una guardia (el estado guarda papeles viejos). Cómo viaja y si sale en el HUD: `company.mjs`.
 - **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.
+
+## 1e. Posadas de Puerto Nyanzaru (`scripts/stay.mjs`, desde la 1.76.0)
+- **La carta, los precios y los rumores salen de los diarios de la mesa** (`inn-journal.mjs`). Son de un suplemento de otro autor y este repo es público: no copies sus textos ni sus archivos aquí, tampoco en las pruebas (`tests/inns.test.mjs` usa un diario inventado).
+- Qué hace cada cosa: `FARE` en `data/inns.mjs`, por su nombre; gana la primera que coincide, así que el orden importa. Su nombre y su texto, en `Inn.Fare.<clave>`.
+- Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.
+- Una noche pasa la fecha con `turnDay`, igual que el amanecer. Lo que escuche `newDay` y saque una tarjeta mira `passing`.
+- La verdad de un rumor es solo del DJ.
 
 ## 1d. Moral individual (`scripts/temper.mjs`, desde la 1.61.0)
 - Claves y topes en `data/temper.mjs`; textos en `EXP.Temper`. Diseño y simulaciones: `docs/superpowers/specs/2026-12-24-moral-individual-design.md`. Antes de cambiar un tope, repite la simulación o mira los quiebres de `full-days.test.mjs`.

@@ -3,6 +3,7 @@
  * Cada página: [clave, nombre, HTML]. Solo importa datos puros: se prueba con node.
  */
 import { MEALS } from "./meals.mjs";
+import { MAX_NIGHTS, MAX_RUMORS, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
 const PAGE = (html) => `<div class="exp-manual">${html}</div>`;
@@ -256,6 +257,34 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("warn", "fa-solid fa-bolt", "72 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("72 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
+  ["inns", "Posadas de Puerto Nyanzaru", PAGE(
+    HERO("fa-solid fa-bed", "El Lagarto Atronador y la Casa de Reposo de Kaya", "Los días de ciudad: cuartos, carta, rumores y noches que pasan, sin gastar la reserva ni tirar encuentros.")
+    + P(`Con el grupo en el hexágono de Puerto Nyanzaru y sin un día en marcha, el Panel y la tarjeta de la expedición enseñan ${btn("Inn")}. Al pulsarlo se alojan. Cada jugador elige el cuarto de los suyos.`)
+    + CALLOUT("tip", "fa-solid fa-book-open", "Sale de sus diarios", P(`Los precios, la carta y los rumores se leen del diario de cada posada que haya en el mundo (en español o en inglés, por su nombre). Si cambian un precio ahí, cambia aquí. Sin diario se usa una carta corta.`))
+    + H3("Qué da cada una")
+    + T(["", "El Lagarto Atronador", "Casa de Reposo de Kaya"], [
+      ["Moral", "Sube 1 por noche, hasta +1", "Sube 1 por noche, hasta 0; la primera mañana se pasa la falencia"],
+      ["Dados de Golpe", "Los del descanso largo; todos, en la suite", "Todos"],
+      ["Equipo sucio", "Limpio en la suite", "Limpio"]
+    ])
+    + P("La moral no pasa de esos topes ni da virtudes. Los animales van a la cuadra.")
+    + H3("Pasar noches")
+    + UL([
+      `De 1 a ${MAX_NIGHTS} de una vez. Antes de confirmar se ve el total, el día de salida, lo que quita la Maldición de la Muerte y lo que se le deberá al guía.`,
+      "Cada noche se cobra, se descansa, los enfermos hacen su salvación y pasa un día en el calendario.",
+      "Se para antes si alguien tiene que salvar contra una enfermedad, si hay heridas graves que tratar, si se acaba el dinero o si se acaba lo pagado al guía.",
+      `Se oye un rumor por noche, ${MAX_RUMORS} como mucho cada vez. Llega solo al DJ, con lo que hay de cierto, y un botón para contarlo en la mesa sin decir si es verdad.`,
+      "Al empezar un día de viaje se cierra la cuenta sola."
+    ])
+    + H3("La carta")
+    + UL([
+      "Un plato especial por persona y día, y cuenta como el de los platos de viaje. Vale hasta el amanecer: para el camino, pídanlo la mañana en que salen.",
+      `El masaje con piedras calientes quita 1 nivel de cansancio, una vez cada ${STONES_EVERY} días. No quita el que viene de una enfermedad.`,
+      "El alcohol pide una salvación de Constitución (CD +2 con la Picadora de carne). Con Armería y Botica Ampliadas, un botón suma la intoxicación.",
+      "Las raciones, los juegos y los recuerdos van a la mochila de quien los pide."
+    ])
+    + P(`Lo que no hace nada en las reglas también se puede pedir: se cobra y sale en el chat. ${B("Solo lo que hace algo")} filtra la carta.`)
+  )],
   ["temper", "Moral de cada uno", PAGE(
     HERO("fa-solid fa-heart", "Moral de cada uno", "Cada personaje lleva su propia moral. Arriba del todo tiene una virtud de un solo uso; abajo del todo se quiebra y le puede salir la falencia.", ["De −5 a +5", "12 virtudes", "14 falencias", "8 veladas"])
     + H2("fa-solid fa-list-ol", "Cómo funciona, paso a paso")

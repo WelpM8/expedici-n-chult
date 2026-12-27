@@ -249,6 +249,33 @@ const healed = (c, day, value = 0) => ({ broken: null, edge: false, value, easeU
 /** Las veces que lo han calmado, una más. */
 const soothed = (c) => Math.min(STEADY_AT - STEADY_MIN, c.calmed + 1);
 
+/**
+ * Una noche en una posada, o algo que anima (un masaje, el teatro). En la ciudad la moral no se mueve sola: quien esté por
+ * debajo de `cap` sube 1, una vez al día, y nunca pasa de ahí ni gana una virtud. `calm`: se pasa la falencia que lleve.
+ * @returns {Promise<{id: string, name: string, before: number, value: number, over: boolean}[]>}
+ */
+export function innMood(ids, { cap = 0, calm = false, day = today() } = {}) {
+  if (!temperOn() || !isAuthority()) return Promise.resolve([]);
+  return inLine(async () => {
+    const patch = {}, moved = [];
+    for (const a of travellers().filter(x => ids.includes(x.id))) {
+      const c = temperOf(a);
+      if (c.broken) {
+        if (!calm && c.broken.until > day) continue;
+        patch[a.id] = { ...healed(c, day), innDay: day };
+        moved.push({ id: a.id, name: a.name, before: c.value, value: 0, over: true });
+        continue;
+      }
+      if (c.edge || c.innDay === day || c.value >= cap) continue;
+      patch[a.id] = { value: c.value + 1, innDay: day };
+      moved.push({ id: a.id, name: a.name, before: c.value, value: c.value + 1, over: false });
+    }
+    if (moved.length) await patchChars(patch);
+    for (const x of moved) if (x.over) await clearFlawEffect(game.actors.get(x.id));
+    return moved;
+  });
+}
+
 /* -------------------------------------------- */
 /*  Lo que se apunta durante el día             */
 /* -------------------------------------------- */

@@ -28,6 +28,7 @@ import { weatherReadAloud } from "../weather.mjs";
 import { GUIDE_NAV, currentGuide, guideActor, guideName, navigatorOf } from "../guides.mjs";
 import { guideCardHTML } from "./guide-view.mjs";
 import { nightOrDay } from "../day.mjs";
+import { innState } from "../stay.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -367,7 +368,7 @@ export class ExpeditionPanel extends ApplicationV2 {
   #footHTML(s, ready) {
     const current = s.phase === PHASE.IDLE ? 0 : s.phase === PHASE.TRAVEL ? 1 : s.phase === PHASE.CAMP ? 2 : 3;
     const mode = getSetting("mode");
-    const parts = phaseActions(s, { mode, route: currentRoute(s) }).map(a => xpBtn({ action: a.action, label: a.label, icon: a.icon, primary: !!a.primary,
+    const parts = phaseActions(s, { mode, route: currentRoute(s), inn: innState(s) }).map(a => xpBtn({ action: a.action, label: a.label, icon: a.icon, primary: !!a.primary,
       disabled: !ready, tip: loc(`Tip.${a.tip}`), data: a.key ? { key: a.key } : {} }));
     return xpFoot({ left: xpSteps(PHASES.slice(0, 4).map(ph => loc(`Phase.${ph}`)), current), buttons: parts });
   }
