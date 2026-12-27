@@ -18,17 +18,20 @@ export const STEADY_AT = 16, STEADY_MIN = 11;
 /** «A medias»: desde este número, aguantarse la falencia cuesta `HALF_DC`. «Se encierra»: hasta `DEEP_TO`, dura un día más. */
 export const HALF_AT = 12, HALF_DC = 10, DEEP_TO = 4;
 /** Hablarle a quien se quebró: una prueba de un compañero, una vez por falencia. */
+/** «Sangre fría»: el d20 pasa a ser este número. */
+export const COOL_D20 = 15;
 export const TALK_DC = 13, TALK_SKILLS = Object.freeze(["per", "ins", "med"]);
 /** Tras desahogarse, noches sin poder repetirlo. */
 export const UNWIND_DAYS = 3;
 /** Cuánto pesa lo que destaca según el ritmo que elija el DJ. */
 export const PACES = Object.freeze({ slow: 0.5, normal: 1, fast: 1.5 });
 
-/** `target`: a quién se le pide; `phase`: solo en marcha o en el campamento; `down`: solo si uno mismo está a 0 PG. */
+/** `target`: a quién se le pide; `phase`: solo en marcha o en el campamento; `down`: solo si uno mismo está a 0 PG;
+ * `picksRoll`: se elige una tirada ya hecha (cool-head.mjs). */
 export const VIRTUES = Object.freeze({
   protector: { icon: "fa-solid fa-shield-halved", target: "fallen" },
-  inspirer: { icon: "fa-solid fa-bullhorn" },
-  steady: { icon: "fa-solid fa-snowflake" },
+  inspirer: { icon: "fa-solid fa-bullhorn", img: "icons/svg/sound.svg" },
+  steady: { icon: "fa-solid fa-snowflake", picksRoll: true },
   tireless: { icon: "fa-solid fa-person-hiking" },
   tracker: { icon: "fa-solid fa-leaf", phase: true },
   daring: { icon: "fa-solid fa-bolt" },
@@ -41,11 +44,12 @@ export const VIRTUES = Object.freeze({
 });
 export const VIRTUE_KEYS = Object.freeze(Object.keys(VIRTUES));
 
-/** `roll`: desventaja que lleva el efecto (`rollMode`); `fear`: también contra quedar asustado; `soothe`: la velada que lo calma. */
+/** `roll`: desventaja que lleva el efecto (`rollMode`); `fear`: también contra quedar asustado; `soothe`: la velada que lo calma;
+ * `rushed`: ventaja contra él en la primera ronda. */
 export const FLAWS = Object.freeze({
   paranoid: { icon: "fa-solid fa-eye", img: "icons/svg/eye.svg" },
   hoarder: { icon: "fa-solid fa-sack-xmark", img: "icons/svg/item-bag.svg", soothe: "dinner" },
-  reckless: { icon: "fa-solid fa-person-running", img: "icons/svg/hazard.svg" },
+  reckless: { icon: "fa-solid fa-person-running", img: "icons/svg/hazard.svg", rushed: true },
   defeatist: { icon: "fa-solid fa-cloud-rain", img: "icons/svg/downgrade.svg" },
   absent: { icon: "fa-solid fa-cloud", img: "icons/svg/daze.svg", roll: ["skill:prc"], soothe: "tales" },
   irritable: { icon: "fa-solid fa-fire", img: "icons/svg/fire.svg", roll: ["skill:dec", "skill:prf", "skill:per"] },

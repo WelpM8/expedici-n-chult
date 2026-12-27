@@ -5862,7 +5862,15 @@
         "ins": "Insight: let them speak",
         "med": "Medicine: get them to breathe and sit down"
       },
-      "TalkFlavor": "Talking to {name} (DC {dc})"
+      "TalkFlavor": "Talking to {name} (DC {dc})",
+      "Cool": {
+        "Which": "Which roll?",
+        "Other": "Another one (change it at the table)",
+        "Some": "Roll",
+        "Roll": "{name}: rolled {nat}, total {total}. Becomes {now}",
+        "Now": "{name}: the {nat} becomes a {n}. Total: {now}, was {total}.",
+        "Done": "{name}: the {nat} becomes a {n}."
+      }
     },
     "Cast": {
       "Folder": "Expedition: characters",

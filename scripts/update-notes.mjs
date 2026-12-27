@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.73.0": [
+    "<strong>Moral, cuatro rasgos que ya no hay que recordar:</strong>",
+    "<strong>Voz de mando:</strong> a cada compañero le sale una casilla con +1d6 en la ventana de cualquier tirada de d20. Se marca una vez y se gasta; si no la usa, se va al día siguiente. Pide AC5e.",
+    "<strong>Sangre fría:</strong> se elige la tirada en una lista. Si es de la expedición (actividades, marcha, salvaciones), el 15 se pone solo; si es otra, la tarjeta dice el total nuevo.",
+    "<strong>Arrebato:</strong> con Midi-QOL, le devuelve la acción de ese turno.",
+    "<strong>Temerario:</strong> los ataques contra él tienen ventaja en la primera ronda de cada combate. Pide AC5e."
+  ],
   "1.72.1": [
     "<strong>Entrar al mundo es más rápido para el DJ:</strong> un arreglo de efectos viejos se repetía en cada entrada y recorría todas las fichas de todas las escenas. Ahora se hace una vez y no vuelve.",
     "Las ventanas abiertas se redibujan una sola vez cuando llegan varios cambios seguidos, como al amanecer."

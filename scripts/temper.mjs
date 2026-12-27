@@ -285,7 +285,7 @@ const ownFlaw = (c) => c.flaw ?? FLAW_KEYS[Math.floor(Math.random() * FLAW_KEYS.
 async function putFlawEffect(actor, key) {
   await clearFlawEffect(actor);
   if (!actor?.createEmbeddedDocuments) return;
-  const f = FLAWS[key], changes = softFlaws() ? [] : [...(f.roll ?? []).flatMap(t => rollMode(t, "dis")), ...(f.fear ? [rollWhen("save:all", "dis", WHEN.frightened)] : [])];
+  const f = FLAWS[key], changes = softFlaws() ? [] : [...(f.roll ?? []).flatMap(t => rollMode(t, "dis")), ...(f.fear ? [rollWhen("save:all", "dis", WHEN.frightened)] : []), ...(f.rushed ? [rollWhen("grants.attack", "adv", "combat?.round === 1")] : [])];
   let inSystem = false;
   try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
   await actor.createEmbeddedDocuments("ActiveEffect", [{ name: T(`Flaw.${key}.Name`), img: f.img, description: `<p>${esc(T(`Flaw.${key}.Effect`))}</p><p>${esc(T("CalmIf"))}: ${esc(T(`Flaw.${key}.Calm`))}</p>`,
@@ -296,17 +296,24 @@ async function clearFlawEffect(actor) {
   if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
 }
 
-/** «Ojo avizor»: un dado a la iniciativa de cada uno, hasta el amanecer. */
+/**
+ * Lo que una virtud deja puesto hasta el amanecer. «Ojo avizor»: un dado a la iniciativa. «Voz de mando»: una casilla de AC5E en la
+ * ventana de cualquier tirada de d20; al usarla, AC5E borra el efecto (`usesCount=1`). Sin AC5E queda de recordatorio.
+ */
+const BOONS = {
+  watchful: () => ({ key: "system.attributes.init.roll.bonus", type: "add", value: "+1d4", priority: null }),
+  inspirer: () => ({ key: "flags.automated-conditions-5e.d20.bonus", type: "override", value: `bonus=1d6; optin; usesCount=1; name=${T("Virtue.inspirer.Name").replace(/[;=]/g, ",")}`, priority: null })
+};
 async function putBoon(actor, key) {
   if (!actor?.createEmbeddedDocuments) return;
-  await clearBoons(actor);
-  const changes = [{ key: "system.attributes.init.roll.bonus", type: "add", value: "+1d4", priority: null }];
+  await clearBoons(actor, { key });
+  const changes = [BOONS[key]()];
   let inSystem = false;
   try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
-  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: T(`Virtue.${key}.Name`), img: VIRTUES[key].img, description: `<p>${esc(T(`Virtue.${key}.Effect`))}</p>`, ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { temperBoon: today() } } }]);
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name: T(`Virtue.${key}.Name`), img: VIRTUES[key].img, description: `<p>${esc(T(`Virtue.${key}.Effect`))}</p>`, ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { temperBoon: today(), temperBoonKey: key } } }]);
 }
-async function clearBoons(actor, { old = false } = {}) {
-  const ids = [...(actor?.effects ?? [])].filter(e => { const d = e.flags?.[MODULE_ID]?.temperBoon; return d != null && (!old || d !== today() || !temperOn()); }).map(e => e.id);
+async function clearBoons(actor, { old = false, key = null } = {}) {
+  const ids = [...(actor?.effects ?? [])].filter(e => { const f = e.flags?.[MODULE_ID], d = f?.temperBoon; return d != null && (!key || f.temperBoonKey === key) && (!old || d !== today() || !temperOn()); }).map(e => e.id);
   if (ids.length) await actor.deleteEmbeddedDocuments("ActiveEffect", ids);
 }
 
@@ -474,9 +481,10 @@ export function virtueBlocked(actorId) {
   if (v.target && !virtueTargets(actorId).length) return T(`Err.${v.target}`);
   return "";
 }
-export const useVirtue = (actorId, { targetId = null } = {}) => asGM("temperVirtue", { actorId, targetId });
+/** `note`: una línea más en su tarjeta (la tirada que cambió «Sangre fría»). */
+export const useVirtue = (actorId, { targetId = null, note = "" } = {}) => asGM("temperVirtue", { actorId, targetId, note });
 
-async function virtueImpl({ actorId, targetId = null }) {
+async function virtueImpl({ actorId, targetId = null, note = "" }) {
   const actor = game.actors.get(actorId), no = virtueBlocked(actorId), c = temperOf(actorId), key = c.virtue, day = today();
   if (no) throw new Error(no);
   const target = VIRTUES[key].target ? virtueTargets(actorId).find(a => a.id === targetId) : null;
@@ -491,8 +499,10 @@ async function virtueImpl({ actorId, targetId = null }) {
     if (ex > 0) await actor.update({ "system.attributes.exhaustion": ex - 1 });
     patch[actorId].tireless = day;
   } else if (key === "tracker") await updateState({ camp: { sure: { [actorId]: true } } });
-  else if (key === "inspirer") for (const a of travellers()) { const o = temperOf(a); if (a.id !== actorId && !o.broken && !o.edge) patch[a.id] = { value: Math.max(o.value, Math.min(HIGH - 1, o.value + 1)) }; }
+  else if (key === "inspirer") for (const a of travellers().filter(x => x.id !== actorId)) { await putBoon(a, key); const o = temperOf(a); if (!o.broken && !o.edge) patch[a.id] = { value: Math.max(o.value, Math.min(HIGH - 1, o.value + 1)) }; }
   else if (key === "survivor") await actor.update({ "system.attributes.hp.value": 1 });
+  // Arrebato: Midi-QOL cuenta la acción gastada (y avisa o no deja otra): se le devuelve.
+  else if (key === "daring") { if (game.modules.get("midi-qol")?.active && actor.flags?.["midi-qol"]?.actions?.action) await actor.update({ "flags.midi-qol.actions.action": false }); }
   else if (key === "watchful") for (const a of travellers()) await putBoon(a, key);
   else if (key === "joker") for (const a of travellers()) {
     const o = temperOf(a);
@@ -501,7 +511,7 @@ async function virtueImpl({ actorId, targetId = null }) {
     if (a.statuses?.has?.("frightened")) await a.toggleStatusEffect?.("frightened", { active: false });
   }
   await patchChars(patch);
-  await post(actor, { icon: VIRTUES[key].icon, tone: "good", title: `${actor.name}: ${T(`Virtue.${key}.Name`)}`, subtitle: target?.name ?? "", body: say(T(`Virtue.${key}.Say`)) + `<p>${esc(T(`Virtue.${key}.Effect`))}</p>` });
+  await post(actor, { icon: VIRTUES[key].icon, tone: "good", title: `${actor.name}: ${T(`Virtue.${key}.Name`)}`, subtitle: target?.name ?? "", body: say(T(`Virtue.${key}.Say`)) + `<p>${esc(T(`Virtue.${key}.Effect`))}</p>${note ? `<p><strong>${esc(note)}</strong></p>` : ""}` });
   await log("morale", T("Virtue.Log", { name: actor.name, virtue: T(`Virtue.${key}.Name`) }));
   Hooks.callAll(`${MODULE_ID}.temper`, "used", actorId);
   return true;

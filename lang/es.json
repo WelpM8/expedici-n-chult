@@ -5862,7 +5862,15 @@
         "ins": "Perspicacia: dejar que hable",
         "med": "Medicina: que respire y se siente"
       },
-      "TalkFlavor": "Hablar con {name} (CD {dc})"
+      "TalkFlavor": "Hablar con {name} (CD {dc})",
+      "Cool": {
+        "Which": "¿Qué tirada?",
+        "Other": "Otra (la cambian en la mesa)",
+        "Some": "Tirada",
+        "Roll": "{name}: sacó {nat}, total {total}. Pasa a {now}",
+        "Now": "{name}: el {nat} pasa a {n}. Total: {now}, antes {total}.",
+        "Done": "{name}: el {nat} pasa a {n}."
+      }
     },
     "Cast": {
       "Folder": "Expedición: personajes",

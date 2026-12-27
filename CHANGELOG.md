@@ -1,3 +1,9 @@
+## 1.73.0
+- **Voz de mando** (`inspirer`): `BOONS` y `putBoon` ponen a cada compañero un efecto con `flags.automated-conditions-5e.d20.bonus` (`bonus=1d6; optin; usesCount=1`). `clearBoons` lo quita al día siguiente; la marca es `temperBoonKey`.
+- **Sangre fría** (`steady`): `scripts/cool-head.mjs`. `coolRolls` reúne las tiradas que se pueden cambiar (actividades, marcha, salvaciones sin resolver y d20 del chat de los últimos 10 minutos con menos de 15) y `coolRoll` cambia el dado con `addToActivity`/`addToSave` (`nat`), o calcula el total nuevo para la tarjeta.
+- **Arrebato** (`daring`): pone a `false` `flags.midi-qol.actions.action`.
+- **Temerario** (`reckless`): `rollWhen("grants.attack", "adv", …)` con `combat?.round === 1`.
+
 ## 1.72.1
 - **Entrada del DJ:** `migrateRollModes` corría en cada `ready` y pedía `token.actor` a todas las fichas sueltas de todas las escenas, lo que obliga a Foundry a montar esos actores. `rollModesOnce` lo hace una vez por mundo (`rollModesDone`).
 - **Ventanas:** Panel, campamento y marcha se refrescan juntas con un `debounce` de 40 ms. Un día guarda unos 44 cambios de estado y el amanecer, más de diez seguidos.

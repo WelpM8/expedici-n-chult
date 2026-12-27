@@ -513,6 +513,8 @@ async function deliverActivityItems(actor, key, result) {
 
 /** Actividades a las que «Añadir» no tiene sentido (no es una tirada contra una CD de lo que se consigue). */
 const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp", "maintain", "shelter", "read"]);
+/** ¿Se le puede añadir algo a ese resultado? */
+export const canAddTo = (r) => r?.total != null && r.dc != null && !NO_ADD.has(r.key);
 
 /**
  * Añadir a la tirada de una actividad (en el cliente de quien la lleva o del DJ) un dado o un número: Guía,
@@ -520,7 +522,7 @@ const NO_ADD = new Set(["goodberry", "nurse", "tend", "camp", "maintain", "shelt
  * lo conseguido; un añadido no puede convertir un éxito en fallo (lo conseguido ya se tiró).
  * @param {"results"|"march"} where  actividad del campamento o de la marcha
  */
-export async function addToActivity(actorId, where = "results", { formula = "", reason = "", messageId = null } = {}) {
+export async function addToActivity(actorId, where = "results", { formula = "", reason = "", messageId = null, nat = null } = {}) {
   const s = getState();
   const phaseOk = where === "march" ? s.phase === PHASE.TRAVEL : s.phase === PHASE.CAMP;
   if (!phaseOk || s.camp?.resolved) throw new Error(loc("Camp.AddClosed"));
@@ -535,7 +537,8 @@ export async function addToActivity(actorId, where = "results", { formula = "", 
   const total = prev.total + value;
   if (prev.success && total < prev.dc) throw new Error(loc("Camp.AddCantUndo"));
   await roll.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: loc("Save.AddFlavor", { name: actor.name, reason: reason || f, kind: activityLabel(actor, prev.key) }) });
-  let result = { ...foundry.utils.deepClone(prev), adds: [...(prev.adds ?? []), { formula: f, value, reason: String(reason ?? "").trim() }] };
+  // `nat`: el d20 que cuenta desde ahora (Sangre fría lo cambia: una pifia deja de serlo).
+  let result = { ...foundry.utils.deepClone(prev), ...(nat ? { nat } : {}), adds: [...(prev.adds ?? []), { formula: f, value, reason: String(reason ?? "").trim() }] };
   if (!prev.success && total >= prev.dc) {
     const ctx = { ...campContext(), ...(where === "march" ? { march: true } : {}) };
     const prep = activityPrep(actor, prev.key, ctx);

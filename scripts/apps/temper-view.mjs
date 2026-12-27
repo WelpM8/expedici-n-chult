@@ -9,6 +9,7 @@ import { FLAWS, FLAW_KEYS, HATES, HIGH, LIKES, LOW, NOTICE, QUIZ, RELIEFS, TALK_
 import { emit, register } from "../socket.mjs";
 import { getState } from "../state.mjs";
 import { calmFlaw, crack, editTemper, grantVirtue, holdDC, holdFlaw, nudgeTemper, partyTemper, reasonLabel, resetTemper, retakeTemper, saveQuiz, showFlaw, signed, softFlaws, talkFlaw, temperLook, temperOf, temperOn, travellers, untilText, useVirtue, virtueBlocked, virtueTargets, yieldFlaw } from "../temper.mjs";
+import { coolRoll, coolRolls } from "../cool-head.mjs";
 import { chooseVigil, vigilBlocked } from "../vigil.mjs";
 import { expDialog, xpBtn, xpEmpty, xpFoot, xpIconBtn, xpSection } from "../ui.mjs";
 
@@ -176,10 +177,14 @@ export async function askVirtue(actorId) {
   const no = virtueBlocked(actorId);
   if (no) { ui.notifications?.info?.(no); return null; }
   const c = temperOf(actorId), list = virtueTargets(actorId), name = T(`Virtue.${c.virtue}.Name`);
-  const to = VIRTUES[c.virtue].target ? `<label class="xp-field">${esc(T("Use.Who"))}<select name="target">${list.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select></label>` : "";
+  // «Sangre fría»: qué tirada cambia. Siempre se puede decir «otra» y cambiarla en la mesa.
+  const rolls = VIRTUES[c.virtue].picksRoll ? coolRolls(actorId) : [];
+  const to = VIRTUES[c.virtue].picksRoll ? `<label class="xp-field">${esc(T("Cool.Which"))}<select name="target">${rolls.map(r => `<option value="${esc(r.id)}">${esc(r.label)}</option>`).join("")}<option value="other">${esc(T("Cool.Other"))}</option></select></label>`
+    : VIRTUES[c.virtue].target ? `<label class="xp-field">${esc(T("Use.Who"))}<select name="target">${list.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join("")}</select></label>` : "";
   const targetId = await expDialog("wait", { title: name, icon: VIRTUES[c.virtue].icon, lead: T(`Virtue.${c.virtue}.Effect`), content: `${to}<p>${esc(T("Use.Reset"))}</p>`,
     buttons: [{ action: "use", label: T("Btn.Use"), icon: "fa-solid fa-star", default: true, callback: (_ev, button) => button?.form?.elements?.target?.value ?? "use" }, { action: "no", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", callback: () => "no" }] });
   if (!targetId || targetId === "no") return null;
+  if (VIRTUES[c.virtue].picksRoll) return coolRoll(actorId, rolls.find(r => r.id === targetId) ?? null);
   return useVirtue(actorId, { targetId: to ? targetId : null });
 }
 

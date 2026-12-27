@@ -50,6 +50,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **El test es una conversación:** respuestas habladas, con hechos concretos y largos distintos. Nada de frases redondas ni respuestas que expliquen el rasgo (lo pidió el usuario). Cada rasgo sale tres veces, entre seis, y ninguna pareja coincide más de dos; si añades uno, rehaz el reparto (`temper.test.mjs` lo vigila).
 - **Una virtud, falencia, velada o gusto nuevos** van también en el manual (`temper` y `tempertest`): `manual-facts.test.mjs` lo exige.
 - Lo que anima o no se soporta tiene que ser algo que `temperFacts` detecte.
+- **Lo que una virtud deja puesto hasta el amanecer** va en `BOONS` (`temper.mjs`); *Sangre fría*, en `cool-head.mjs`. Lo que un rasgo ponga solo se dice en la columna «Lo pone el módulo» del manual.
 
 ## 1c. Dados temáticos (`scripts/dice.mjs`, `scripts/dice-models.mjs`, desde la 1.55.0)
 - Toda tirada propia pasa por `secretRoll`, `rollD20` o `waitDice` con `theme` (clave de `THEMES`). `applyTheme` manda siempre `colorset` **y** `appearance.system`: solo con el color, un jugador con dados de modelo 3D no vería el tema.

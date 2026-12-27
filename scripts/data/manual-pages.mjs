@@ -292,11 +292,11 @@ export const MANUAL_PAGES = Object.freeze([
     + P(`Se usa una vez, desde la tarjeta, el HUD o su ficha, y no se pierde aunque baje la moral. Al usarla la moral vuelve a 0 y en cinco días no pasa de +4.`)
     + T(["Virtud", "Qué hace", "Lo pone el módulo"], [
       [B("Escudo"), "Justo después de que un aliado que ve caiga a 0 PG, vuelve a 1 PG y él se coloca a su lado. Heridas Graves cuenta la caída como siempre.", "Los PG"],
-      [B("Voz de mando"), "Cada aliado que lo oye suma 1d6 a una tirada de ese día y sube 1 de moral, hasta +4.", "La moral. El 1d6, ustedes"],
-      [B("Sangre fría"), "Tras ver el dado, cambia el d20 de una tirada suya por un 15.", "No: aplíquenlo ustedes"],
+      [B("Voz de mando"), "Cada aliado que lo oye suma 1d6 a una tirada de ese día y sube 1 de moral, hasta +4.", "La moral y, con AC5e, el 1d6: sale como casilla en la ventana de la tirada"],
+      [B("Sangre fría"), "Tras ver el dado, cambia el d20 de una tirada suya por un 15.", "Se elige la tirada en la lista. Las de la expedición se corrigen solas; las demás, la tarjeta dice el total nuevo"],
       [B("Incansable"), "Pierde un nivel de cansancio y ese día no gana ninguno por el viaje.", "Sí"],
       [B("Hijo de la selva"), "Su próxima actividad de hoy sale bien sin tirar. Comida, agua y hierbas, el doble.", "Sí"],
-      [B("Arrebato"), "Una acción más en su turno, que no puede ser lanzar un conjuro.", "No: aplíquenlo ustedes"],
+      [B("Arrebato"), "Una acción más en su turno, que no puede ser lanzar un conjuro.", "Con Midi-QOL, le devuelve la acción. Que no sea un conjuro lo cuidan ustedes"],
       [B("As en la manga"), "Recupera un rasgo de descanso corto o un espacio de conjuro: de nivel 1, de nivel 2 desde el nivel 5 de personaje o de nivel 3 desde el 9.", "No: aplíquenlo ustedes"],
       [B("Manos firmes"), "Con una acción, un aliado al que toca recupera la mitad de sus PG máximos y supera su próxima salvación contra una enfermedad.", "Sí"],
       [B("Ojo avizor"), "Hasta el próximo amanecer nadie del grupo puede quedar sorprendido, y todos suman 1d4 a la iniciativa.", "El 1d4. La sorpresa, ustedes"],
@@ -321,7 +321,7 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Falencia", "Qué hace", "Tentación", "Se calma si", "Lo pone el módulo"], [
       [B("Paranoico"), "No acepta Ayudar ni dados de otros.", "Rechazar una ayuda delante de todos.", "Alguien hace la guardia con él.", "En las actividades de marcha"],
       [B("Acaparador"), "Come y bebe el doble.", "Guardarse algo sin decirlo.", "Reparte algo suyo, o hay cena compartida.", "Sí"],
-      [B("Temerario"), "Ventaja contra él en la primera ronda de cada combate.", "Ir primero, sin esperar.", "Deja que otro vaya delante.", "No: aplíquenlo ustedes"],
+      [B("Temerario"), "Ventaja contra él en la primera ronda de cada combate.", "Ir primero, sin esperar.", "Deja que otro vaya delante.", "Sí, con AC5e"],
       [B("Derrotista"), "Si falla una tirada de la expedición, otro pierde 1 de moral.", "Decir en voz alta que no va a salir.", "Supera una tirada de CD 15 o más.", "Sí"],
       [B("Ausente"), "Desventaja en Percepción y sin guardias.", "Enterarse tarde: actúa el último en la primera ronda.", "Le cuentan historias junto al fuego.", "Sí"],
       [B("Irascible"), "Desventaja en Carisma, salvo Intimidación.", "Contestarle mal a quien no debe.", "Se disculpa con alguien.", "En Engaño, Interpretación y Persuasión"],

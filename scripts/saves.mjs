@@ -212,7 +212,7 @@ export function saveOutcome(x, actor = game.actors?.get?.(x.actorId)) {
   return x.success ? "" : loc(EXHAUSTION_KINDS.includes(x.kind) ? "Save.PlusExhaustion" : "Save.Sick");
 }
 
-const sumAdds = (x) => (x.adds ?? []).reduce((n, a) => n + (Number(a.value) || 0), 0);
+export const sumAdds = (x) => (x.adds ?? []).reduce((n, a) => n + (Number(a.value) || 0), 0);
 const ownerOnly = (x, i) => `data-index="${i}" data-actor="${x.actorId}" data-kind="${x.kind}" data-owner-only`;
 
 /** Desglose de una tirada retocada: «11 + 1d6 (4)». */
@@ -386,14 +386,14 @@ export async function rollSave(actorId, kind, { messageId = null, index = null, 
 }
 
 /** Añadir a una tirada ya hecha: un dado o un número (inspiración bárdica, una dote…). Lo ve todo el mundo. */
-export async function addToSave(messageId, index, { formula = "", reason = "" } = {}) {
+export async function addToSave(messageId, index, { formula = "", reason = "", nat = null } = {}) {
   const { x, actor } = rowFor(messageId, index);
   const f = String(formula ?? "").trim();
   if (!f || !Roll.validate?.(f)) throw new Error(loc("Save.BadFormula"));
   const roll = await new Roll(f).evaluate();
   const value = Number(roll.total) || 0;
   await roll.toMessage?.({ speaker: ChatMessage.getSpeaker?.({ actor }), flavor: loc("Save.AddFlavor", { name: actor.name, reason: reason || f, kind: loc(`Save.${x.kind}`) }) });
-  return asGM("saveAdjust", { messageId, index, formula: f, value, reason: String(reason ?? "").trim() });
+  return asGM("saveAdjust", { messageId, index, formula: f, value, reason: String(reason ?? "").trim(), nat });
 }
 
 /** Repetir una tirada gastando inspiración: vale la nueva (más lo que ya se le añadió). */
@@ -473,6 +473,7 @@ const onSaveRolled = (p, from) => editRow(p, from, (x) => {
 const onSaveAdjust = (p, from) => editRow(p, from, (x) => {
   if (!x.rolled || x.auto) return false;
   x.adds = [...(x.adds ?? []), { formula: p.formula, value: Number(p.value) || 0, reason: p.reason ?? "" }];
+  if (p.nat) x.nat = p.nat;
   return true;
 });
 const onSaveRerolled = (p, from) => editRow(p, from, (x) => {
