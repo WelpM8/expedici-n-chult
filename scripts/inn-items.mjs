@@ -23,7 +23,7 @@ const priceData = (cp) => (cp % 100 === 0 ? { value: cp / 100, denomination: "gp
 export function innItemData(line, f, linked = null) {
   const { kind, uses, weight = 0 } = f.carry, key = f.pour ?? f.key, food = ["rations", "food"].includes(kind), spends = !!uses;
   const does = food || f.slot === "gear" || uses || f.slot === "game";
-  const text = expCard({ pills: [{ text: T(`Kind.${kind}`), kind: "type" }], body: `<p>${esc(loreOf(f))}</p>`, rule: does ? esc(fareText(f)) : "", source: esc(T("From", { inn: innName(line.inn) })) });
+  const text = expCard({ pills: [{ text: T(`Kind.${kind}`), kind: "type" }], body: `<p>${esc(loreOf(f))}</p>`, rule: does ? esc(fareText(f, null, null, line.inn)) : "", source: esc(T("From", { inn: innName(line.inn) })) });
   const system = { quantity: 1, weight: { value: weight, units: "lb" }, price: priceData(lineCost(line)), rarity: "common", identified: true, description: { value: text } };
   const base = kind === "rations" ? { name: T("Fare.rations.Name"), type: "consumable", system: { ...system, identifier: "rations", type: { value: "food" }, properties: ["nutritious"] } }
     : kind === "food" ? { name: line.name, type: "consumable", system: { ...system, type: { value: "food" }, properties: ["nutritious"] } }

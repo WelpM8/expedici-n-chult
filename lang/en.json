@@ -2623,7 +2623,8 @@
         "unlock": "Releases the stuck action.",
         "setParty": "Marks the Group actor as the primary party.",
         "placeToken": "Puts the party token in Port Nyanzaru.",
-        "objetos": "Repopulate the items and potions compendium."
+        "objetos": "Repopulate the items and potions compendium.",
+        "innTest": "Tests every menu effect with a temporary character."
       },
       "SummaryWarnOne": "You can travel, but 1 thing needs a look.",
       "SummaryBadOne": "1 thing is missing before you can travel.",
@@ -2696,7 +2697,13 @@
         "info": "{list}."
       },
       "innRead": "{menu} menu items and {rumors} rumors, from the journal",
-      "innPlain": "no journal, using the short menu"
+      "innPlain": "no journal, using the short menu",
+      "innFx": {
+        "label": "Menu effects",
+        "ok": "Tested in your Foundry: {n} work.",
+        "info": "Not tested in your Foundry yet. Press Fix: a temporary character tries everything and takes a long rest, their sheet is checked, and they're deleted.",
+        "warn": "{n} work. These don't change the sheet as they should: {bad}."
+      }
     },
     "Route": {
       "Label": "Destination",
@@ -2965,7 +2972,8 @@
       "DoneWage": "{by} performs {name}'s maintenance (1 hour; {name} pays for the parts, {gp} gp, from his fee).",
       "Alone": "{name} does his own maintenance and can't reach his back: he stays at stage {n}. {what}",
       "AloneWarn": "Alone he can't reach his back: he'll wake up at stage {n}",
-      "HandsHow": "At camp, choose who helps him in {name}'s maintenance row. Anyone will do, and it doesn't take up their activity."
+      "HandsHow": "At camp, choose who helps him in {name}'s maintenance row. Anyone will do, and it doesn't take up their activity.",
+      "CitySmith": "a smith in the city"
     },
     "Potion": {
       "Heading": "Expedition potions (8h / shift)",
@@ -6643,7 +6651,7 @@
       "lizard": {
         "Name": "The Thundering Lizard",
         "Look": "Noise, music and tables spilling onto the street, across from the Red Bazaar.",
-        "Gives": "Every night, anyone with low morale goes up by 1, to a maximum of +1.\nEvery night you hear a rumor.\nThe suite restores all Hit Dice, and your gear comes out clean.",
+        "Gives": "Every night, anyone with low morale goes up by 1, to a maximum of +1.\nEvery night you hear a rumor.\nThey pour the alcohol strong: it's harder to hold and does more.\nThe suite restores all Hit Dice, and your gear comes out clean.",
         "Room": {
           "dorm": {
             "Name": "Shared dorm"
@@ -6675,7 +6683,6 @@
       "NoOwn": "You have nobody in the party.",
       "NightsLabel": "Nights",
       "Until": "Until day {day}. {total}.",
-      "Pass": "Pass the nights",
       "Leave": "Leave the inn",
       "LeaveAsk": "This settles the bill. It also settles itself when a day of travel begins.",
       "Since": "Since day {day}",
@@ -6690,9 +6697,8 @@
         "Day": "Day",
         "Paid": "Paid",
         "Mood": "Morale",
-        "Rest": "Exhaustion"
+        "Unfed": "No supper"
       },
-      "Rested": "{name} {before} → {now}",
       "NotTired": "They weren't exhausted, or their exhaustion comes from a disease.",
       "Pre": {
         "Lead": "If you stay:",
@@ -6704,7 +6710,9 @@
         "Guide": "You'll owe {name} {days} days.",
         "Sick": "Sick: {who}. You'll stop every morning for their saving throws.",
         "Hurt": "With grievous wounds: {who}. You'll stop every morning to treat them.",
-        "IgnoreHurt": "Don't stop for wounds"
+        "IgnoreHurt": "Don't stop for wounds",
+        "Drunk": "They'll wake up hungover: {who}.",
+        "Hungry": "Going to bed without supper: {who}. The rest won't remove their exhaustion."
       },
       "Stop": {
         "money": "The money ran out: {who}.",
@@ -7155,6 +7163,10 @@
         "nap": {
           "Name": "Nap with incense",
           "Lore": "A hammock in the shade, a stick of incense and an hour. They wake you when the stick burns out. Some people buy two."
+        },
+        "amnBlood": {
+          "Name": "Blood of Amn",
+          "Lore": "Red, thick and unlabeled. They say that in Amn people used it to close deals: whoever was still standing named the price. The Lizard has a table with names carved into it by knife, the ones who held it down. There are four."
         }
       },
       "Err": {
@@ -7215,7 +7227,9 @@
         "sober": "Lowers intoxication by {n}.",
         "clean": "Cleans their gear: soaked, gritty or moldy.",
         "hitDie": "Restores {n} spent Hit Die.",
-        "bet": "On a 6 on 1d6, they win {n} times the bet."
+        "bet": "On a 6 on 1d6, they win {n} times the bet.",
+        "cure": "Cures a hangover.",
+        "drinkHard": "DC {dc} Constitution saving throw or it hits all at once: {n} levels of intoxication."
       },
       "Stat": {
         "acr": "Acrobatics",
@@ -7364,7 +7378,44 @@
       "BillNote": "Keeps the latest entries while you're staying.",
       "ColWho": "Who",
       "ColWhat": "What",
-      "ColCost": "Price"
+      "ColCost": "Price",
+      "RestLong": "Long rest",
+      "RestMany": "Rest {n} nights",
+      "RestShort": "Short rest",
+      "RestLongTip": "Charges for the night, gives everyone staying a long rest and moves to the next day. Shows what will happen first.",
+      "RestShortTip": "Opens each player's own short rest, to spend as many Hit Dice as they like. The day doesn't pass.",
+      "BoardTip": "Without meals, they eat whatever they ordered from the menu that day, or from the reserve. With neither, the rest doesn't remove exhaustion.",
+      "LizardStrong": "They pour the alcohol strong here: DC +{dc} to hold it, and its bonus goes up by {up}.",
+      "DrinkOk": "{name} holds it down.",
+      "DrinkBad": "It goes to {name}'s head: intoxication {level}/10.",
+      "DrinkBadPlain": "It goes to {name}'s head.",
+      "DrinkCalm": "That settles the craving.",
+      "CuredHangover": "Their hangover passes.",
+      "TestName": "Menu test (temporary)",
+      "TestAdv": "advantage",
+      "TestRest": "the long rest (another module doesn't finish it)",
+      "Status": {
+        "Drunk": "Intoxication {n}/10",
+        "DrunkTip": "At 3 or more when they go to bed, they wake up hungover. A long rest brings it to 0.",
+        "Hangover": "Hungover",
+        "HangoverTip": "Disadvantage on initiative and Perception; on all ability checks if it's a bad one. A hangover broth cures it.",
+        "Habit": "Habit {n}/3",
+        "HabitTip": "Days in a row of overdoing it. On the third, a saving throw or addiction to alcohol. A day without drinking lowers it.",
+        "Addicted": "Addicted to alcohol",
+        "AddictedTip": "Any drink settles it for a few days. It can be treated at the Wound Clinic (Heridas Graves).",
+        "Withdrawal": "Withdrawal",
+        "WithdrawalTip": "They need a drink, or treatment at the Wound Clinic (Heridas Graves)."
+      }
+    },
+    "RestReport": {
+      "HP": "+{n} HP",
+      "HitDie": "+1 Hit Die",
+      "HitDice": "+{n} Hit Dice",
+      "Slots": "spell slots",
+      "Exhaustion": "exhaustion {from} → {to}",
+      "Clean": "clean gear",
+      "Sober": "sober",
+      "Hangover": "wakes up hungover"
     }
   }
 }

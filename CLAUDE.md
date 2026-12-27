@@ -50,8 +50,11 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Un efecto por clase y día** (`slot`), y todo se pasa al amanecer (`innUntil`). Kaya es más cara a petición del usuario (`price: 2`): no lo bajes; el DJ lo cambia en la ventana.
 - El mapa de la ciudad se reconoce por su nombre (`PORT_SCENE`).
 - **Algo nuevo en la carta:** en `DEFS`, su apartado en `CATS`, `Name` y `Lore` en los dos idiomas y, si lo pone el módulo, su precio en `EXTRAS`. Para qué sirve (`tagsOf`) sale solo. La prueba avisa de lo que falte.
+- **Alcohol:** las consecuencias son de Armería (`ArmasAmpliadas.drink`, `drinkingStatus`, `wakeUp`); aquí solo la CD, los niveles y la casa. Sangre de Amn es CD 22 fija y la más dura de todas, a petición del usuario; el Lagarto lo sirve más fuerte que Kaya. La prueba de los dos juntos está en Armería (`tests/inn-drinking.test.mjs`).
+- **Un paso nuevo del amanecer** corre también en la ciudad. Si es solo de la selva, `paso.jungle = true`; si da algo cada mañana, mira `passing`.
 - **Los pedidos van en fila** con `queued`, nunca con `exclusive`: falla si hay otra acción en marcha, y el objeto ya se habría gastado.
 - Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.
+- **Descansos y Rest Recovery** (`rest-guard.mjs`, el mismo archivo que en Transformaciones): un descanso largo se pide con `fullRest`, nunca con `actor.longRest` a secas (vuelve antes de guardar); lo que no se quita durmiendo se apunta con `holdRest`, no solo en `result.updateData`.
 - Una noche pasa la fecha con `turnDay`, igual que el amanecer. Lo que escuche `newDay` y saque una tarjeta mira `passing`.
 - La verdad de un rumor es solo del DJ.
 

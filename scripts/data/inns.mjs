@@ -24,12 +24,12 @@ export const NIGHT_TALES = 6;
  * `rooms`: precio sin comida (`bed`) y con comida (`full`); `hd`: devuelve todos los Dados de Golpe. `mood`: tope hasta el
  * que una noche allí sube la moral. `quiet`: a la primera mañana se pasa una falencia. `price`: por cuánto se multiplica
  * la carta (el DJ lo cambia en la ventana). `hours` y `temp`: en su mesa, lo que dura 1 hora dura eso, y los puntos de
- * golpe temporales de más.
+ * golpe temporales de más. `strong`: lo que sube la CD del alcohol, y `kick`, su efecto: en el Lagarto lo sirven fuerte.
  */
 export const INNS = Object.freeze({
-  lizard: { icon: "fa-solid fa-beer-mug-empty", journal: /lagarto atronador|thundering lizard/i, mood: 1, price: 1, hours: 1, temp: 0,
+  lizard: { icon: "fa-solid fa-beer-mug-empty", journal: /lagarto atronador|thundering lizard/i, mood: 1, price: 1, hours: 1, temp: 0, strong: 2, kick: 1,
     rooms: { dorm: { bed: 50, full: 100 }, room: { bed: 60, full: 110 }, suite: { bed: 90, full: 140, hd: true } } },
-  kaya: { icon: "fa-solid fa-moon", journal: /casa de reposo de kaya|kaya.?s house of repose/i, mood: 0, quiet: true, price: 2, hours: 4, temp: 2,
+  kaya: { icon: "fa-solid fa-moon", journal: /casa de reposo de kaya|kaya.?s house of repose/i, mood: 0, quiet: true, price: 2, hours: 4, temp: 2, strong: 0, kick: 0,
     rooms: { room: { bed: 100, full: 160, hd: true } } }
 });
 export const INN_KEYS = Object.freeze(Object.keys(INNS));
@@ -59,7 +59,8 @@ const BOWL = "icons/tools/cooking/bowl-steaming-brown.webp", JUG = "icons/consum
  * Lo que hace: `up`, `adv`, `fills` (no hace falta más comida), `plain` (llena, pero no gasta el plato del día), `temp`,
  * `thirst` y `cool` (CD de la sed y del calor), `warm` (temblores), `mood` (anima), `cheer` (velada), `stones`, `flip`
  * (una u otra, a suertes), `day` (hasta el amanecer), `sober` (baja la intoxicación), `clean` (limpia el equipo), `hitDie`
- * (devuelve Dados de Golpe), `bet` (una apuesta: con 6 en 1d6 paga tantas veces lo apostado). `drink`: CD contra la intoxicación (la escala de Armería).
+ * (devuelve Dados de Golpe), `cure` (quita la resaca), `fixed` (su CD no cambia ni con la casa ni con la Picadora),
+ * `proof` (niveles de ebriedad si falla; si no se dice, 1, o 2 con CD de 17 o más), `bet` (una apuesta: con 6 en 1d6 paga tantas veces lo apostado). `drink`: CD contra la intoxicación (la escala de Armería).
  * `carry`: va a la mochila, `{ kind, uses, weight }`; si tiene efecto, lo hace al usarla.
  */
 const dish = (find, img, x = {}) => ({ find, slot: "dish", img, ...x }), pour = (find, img, x = {}) => ({ find, slot: "drink", img, ...x });
@@ -77,7 +78,7 @@ const DEFS = {
   twoMoons: mix(/shar y sel|shar and sel/i, vial("potion-bottle-corked-purple"), { flip: [[["ste", 2]], [["prc", 2]]] }),
   rashemi: mix(/rashem/i, cup("bottle-ceramic-white"), { up: [["sur", 2], ["inv", -2]] }),
   // Lo que añade el módulo a cada carta (EXTRAS). Va antes, porque algún nombre se parece a otro de abajo.
-  hangover: dish(/levantamuertos|hangover/i, SOUP, { fills: true, sober: 1 }),
+  hangover: dish(/levantamuertos|hangover/i, SOUP, { fills: true, sober: 1, cure: true }),
   crocBroth: dish(/cocodrilo|crocodile/i, STEW, { fills: true, up: [["conSave", 1]] }),
   iguana: dish(/iguana/i, LEG, { fills: true, up: [["ani", 1]] }),
   ants: dish(/hormigas|toasted ants/i, GRAIN, { up: [["acr", 1]] }),
@@ -130,7 +131,8 @@ const DEFS = {
   trim: spa(/cabello|\bbarba\b|\btrim\b/i, vial("bottle-spray-blue"), { up: [["per", 1]] }),
   manicure: spa(/manicur/i, vial("bottle-heart-pink"), { up: [["slt", 1]] }),
   pedicure: spa(/pedicur/i, vial("bottle-corked-brown"), { up: [["ste", 1]] }),
-  // Bebidas con alcohol.
+  // Bebidas con alcohol. La Sangre de Amn es la más dura de todas: CD 22 fija, a petición del usuario.
+  amnBlood: pour(/sangre de amn|blood of amn/i, cup("bottle-wine-red"), { drink: 22, fixed: true, proof: 3, temp: "2d6", adv: "afraid", up: [["ath", 2]] }),
   evermead: pour(/evermead|aguamiel eterna/i, cup("mug-gold-honey"), { drink: 15, temp: "2d6", adv: "charm", mood: true }),
   akpeteshie: pour(/akpeteshie/i, cup("bottle-ceramic-white"), { drink: 15, adv: "afraid" }),
   whiskey: pour(/whisk/i, cup("alcohol-spirits-bottle-blue"), { drink: 14, up: [["wisSave", 1]] }),
@@ -185,6 +187,11 @@ export const FARE = Object.freeze(Object.fromEntries(Object.entries(DEFS).map(([
 /** Un cóctel que el módulo no conoce: a quien lo bebe le toca una de estas (1d6), durante una hora. */
 export const COCKTAIL = Object.freeze({ key: "cocktail", id: "inn-cocktail", slot: "drink", img: vial("bottle-round-corked-green"), drink: 13, cocktail: true,
   flip: Object.freeze([[["prf", 2]], [["ste", -2]], [["speed", 5]], [["itm", 2]], [["init", -2]], [["ath", 2]]]) });
+/** La CD de una bebida en esa casa, sin la Picadora de carne, y los niveles de ebriedad que suma fallarla. */
+export const drinkBase = (f, house = null) => f.drink + (f.fixed ? 0 : INNS[house]?.strong ?? 0);
+export const proofOf = (f, house = null) => f.proof ?? (drinkBase(f, house) >= 17 ? 2 : 1);
+/** Lo que sube una cosa en esa casa: el alcohol fuerte del Lagarto da un punto más de lo suyo. */
+export const upOf = (f, house = null) => (f.drink && !f.cocktail && INNS[house]?.kick ? (f.up ?? []).map(([stat, n]) => [stat, n > 0 ? n + INNS[house].kick : n]) : f.up ?? []);
 export const fareByKey = (key) => (key === "cocktail" ? COCKTAIL : FARE[key] ?? null);
 
 const LIST = Object.values(FARE), FULL = /gal[oó]n|gallon|barrilito|\bcask\b/i, BOTTLE = /botella|bottle/i;
@@ -211,7 +218,7 @@ const CATS = {
   snack: ["bread", "blackBread", "bananaBread", "fruitCake", "custard", "pepperCheese", "cheese", "popcorn", "melon", "mango", "ants", "flowerSalad", "coconutIce"],
   soft: ["water", "juice", "coconut", "tamarind", "hibiscus", "sunrise", "gingerBeer", "tea", "coffee", "cocoa"],
   beer: ["tej", "ale", "goldenAle", "darkAle", "stout", "cider"], wine: ["wine", "palmWine", "lycheeWine", "mangoWine", "spicedWine", "fineWine", "fireWine", "sparkling"],
-  spirits: ["akpeteshie", "figBrandy", "rum", "whiskey", "evermead"], cocktails: ["zariel", "blueMoon", "halruaa", "beach", "mule", "matron", "moonshae", "twoMoons", "rashemi", "cocktail"],
+  spirits: ["amnBlood", "akpeteshie", "figBrandy", "rum", "whiskey", "evermead"], cocktails: ["zariel", "blueMoon", "halruaa", "beach", "mule", "matron", "moonshae", "twoMoons", "rashemi", "cocktail"],
   care: ["trim", "mask", "manicure", "pedicure", "massage", "stones", "saltBath", "steam", "nap", "laundry"],
   show: ["theater", "song", "dance", "race"], games: ["dice", "cards", "dragonAnte", "mancala"], smoke: ["cigarette", "cigar", "murkyCigar", "tobacco", "nettle", "nexalan", "waterPipe", "woodPipe"],
   provisions: ["rations", "groundnuts", "dried", "chocolates"], keepsakes: ["tankard", "patch", "tooth", "perfume", "soap"]

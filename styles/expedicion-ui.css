@@ -975,7 +975,7 @@
 :not(.xp-off) .xi-does { color: var(--xp-jade); font-size: 13px; }
 :not(.xp-off) .xi-lore { max-width: 580px; color: var(--xp-muted); font-size: 12.5px; font-style: italic; line-height: 1.45; }
 :not(.xp-off) .xi-what small { color: var(--xp-muted); font-size: 12px; }
-:not(.xp-off) .xi-line.is-spent .xi-does { color: var(--xp-muted); text-decoration: line-through; }
+:not(.xp-off) .xi-line.is-spent .xi-does { color: var(--xp-muted); }
 :not(.xp-off) .xi-buy { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 :not(.xp-off) .xi-buy > span { display: flex; gap: 4px; }
 :not(.xp-off) .xi-nights input { width: 64px; text-align: center; }
@@ -1018,3 +1018,8 @@
 :not(.xp-off) .xi-people { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 6px 24px; list-style: none; margin: 0; padding: 0; }
 :not(.xp-off) .xi-people li { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 0; border-bottom: 1px solid var(--xp-line); }
 @container (max-width: 640px) { :not(.xp-off) .xi-filters { grid-template-columns: 1fr 1fr; } :not(.xp-off) .xi-filters input { grid-column: 1 / -1; } :not(.xp-off) .xi-bar { position: static; } }
+
+/* ---------- 1.79.0: descansos y bebida ---------- */
+:not(.xp-off) .exp-rest { margin: 6px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.45; }
+:not(.xp-off) .xi-drank { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--xp-line); color: var(--xp-jade); font-size: 13px; }
+:not(.xp-off) .xi-drank.is-bad { color: var(--xp-coral); }

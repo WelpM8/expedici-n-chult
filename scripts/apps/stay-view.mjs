@@ -6,7 +6,8 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
 import { innBook, forgetBooks } from "../inn-journal.mjs";
-import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, tellRumor } from "../stay.mjs";
+import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor } from "../stay.mjs";
+import { drinkingOf } from "../rest-report.mjs";
 import { readJourney } from "../journey.mjs";
 import { isAnimal } from "../needs.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
@@ -50,7 +51,7 @@ function roomsHTML(stay) {
   const rows = members().map(actor => {
     const g = guestOf(actor, stay), can = game.user.isGM || actor.isOwner;
     return `<div class="xp-tr${g.inn ? "" : " is-out"}"><img src="${esc(actor.img)}" alt=""><span class="xp-who"><strong>${esc(actor.name)}</strong></span><span class="xp-cell">${roomSelect(actor, g, can)}</span>`
-      + `<label class="xp-check"><input type="checkbox" data-inn-board="${actor.id}"${g.board ? " checked" : ""}${can && g.inn ? "" : " disabled"}> ${esc(T(g.inn === "stable" ? "Feed" : "Board"))}</label><b class="xi-price">${g.inn ? esc(coins(nightCost(g))) : "—"}</b></div>`;
+      + `<label class="xp-check" data-tooltip="${esc(T("BoardTip"))}"><input type="checkbox" data-inn-board="${actor.id}"${g.board ? " checked" : ""}${can && g.inn ? "" : " disabled"}> ${esc(T(g.inn === "stable" ? "Feed" : "Board"))}</label><b class="xi-price">${g.inn ? esc(coins(nightCost(g))) : "—"}</b></div>`;
   }).join("");
   const pay = game.user.isGM ? `<label class="xp-inline xi-payer"><span>${esc(T("Payer.Label"))}</span><select data-inn-payer>${["fund", "each"].map(p => `<option value="${p}"${stay.payer === p ? " selected" : ""}>${esc(T(`Payer.${p}`))}</option>`).join("")}</select></label>` : "";
   return xpSection({ icon: "fa-solid fa-bed", title: T("Rooms"), tools: pay,
@@ -80,6 +81,14 @@ export function filterMenu(menu, view, who, { sort = "menu" } = {}) {
   return { list: by ? [...list].sort(by) : list, count, total: pass.length };
 }
 
+/** Cómo va con la bebida, si está Armería: ebriedad, resaca, adicción. */
+function drinkHTML(who) {
+  const d = drinkingOf(who);
+  if (!d) return "";
+  const chip = (icon, key, data, tone) => xpChip({ icon, label: T(`Status.${key}`, data), tip: T(`Status.${key}Tip`), tone });
+  return (d.level ? chip("fa-solid fa-wine-glass", "Drunk", { n: d.level }, d.level >= 3 ? "coral" : "amber") : "") + (d.hangover ? chip("fa-solid fa-face-dizzy", "Hangover", {}, "coral") : "")
+    + (d.addicted ? chip("fa-solid fa-wine-bottle", d.withdrawal ? "Withdrawal" : "Addicted", {}, "coral") : d.habit ? chip("fa-solid fa-wine-bottle", "Habit", { n: d.habit }, "amber") : "");
+}
 /** Lo que ya ha tomado hoy de cada clase: de un vistazo se ve qué le queda por aprovechar. */
 function todayHTML(who) {
   return `<div class="xi-today"><span data-tooltip="${esc(T("MenuNote"))}">${esc(T("TodayLabel"))}</span>${SLOTS.map(([slot, icon]) => {
@@ -94,7 +103,7 @@ function menuHTML(view, inn) {
   const own = lineCost({ cp: 1000, inn, fare: { slot: "drink" } }, who) < lineCost({ cp: 1000, inn }) ? T(inn === "lizard" ? "Mug" : "Sewn") : "";
   const options = (keys, now, label) => keys.map(k => `<option value="${k}"${k === now ? " selected" : ""}>${esc(label(k))}</option>`).join("");
   const top = `<div class="xi-pick"><label class="xp-inline"><span>${esc(T("For"))}</span><select data-inn-who>${options(all.map(a => a.id), who.id, id => all.find(a => a.id === id).name)}</select></label>`
-    + xpChip({ icon: "fa-solid fa-coins", label: purse.name ? T("PurseFund", { name: purse.name, total: coins(purse.cp) }) : T("Purse", { total: coins(purse.cp) }) }) + (own ? xpChip({ icon: "fa-solid fa-tag", label: own, tone: "jade" }) : "") + `${todayHTML(who)}</div>`;
+    + xpChip({ icon: "fa-solid fa-coins", label: purse.name ? T("PurseFund", { name: purse.name, total: coins(purse.cp) }) : T("Purse", { total: coins(purse.cp) }) }) + (own ? xpChip({ icon: "fa-solid fa-tag", label: own, tone: "jade" }) : "") + drinkHTML(who) + `${todayHTML(who)}</div>`;
   const groups = Object.keys(GROUPS).filter(g => g === view.group || book.menu.some(l => groupOf(catOf(l.fare)) === g));
   const chips = `<div class="xi-chips" role="group">${["", ...groups].map(g => `<button type="button" data-action="innGroup" data-group="${g}" aria-pressed="${g === view.group}"${g && !count[g] && g !== view.group ? " disabled" : ""}>${esc(T(`Group.${g || "all"}`))}<b>${g ? count[g] ?? 0 : total}</b></button>`).join("")}</div>`;
   const dirty = view.group || view.tag || view.now || view.afford || view.q;
@@ -111,7 +120,7 @@ function menuHTML(view, inn) {
   };
   const block = (title, lines) => `<section class="xi-list" data-inn-block>${title ? `<h4>${esc(title)}</h4>` : ""}<ul>${lines.map(line).join("")}</ul></section>`;
   const body = sort !== "menu" ? block("", list) : Object.values(GROUPS).flat().map(cat => [cat, list.filter(l => catOf(l.fare) === cat)]).filter(([, x]) => x.length).map(([cat, x]) => block(T(`Cat.${cat}`), x)).join("");
-  const better = INNS[inn].hours > 1 ? ` ${T("KayaBetter", { h: INNS[inn].hours, t: INNS[inn].temp })}` : "";
+  const better = INNS[inn].hours > 1 ? ` ${T("KayaBetter", { h: INNS[inn].hours, t: INNS[inn].temp })}` : INNS[inn].strong ? ` ${T("LizardStrong", { dc: INNS[inn].strong, up: INNS[inn].kick })}` : "";
   return `<p class="xi-look">${esc(T(`${inn}.Look`))}${esc(better)}${getStay() ? "" : ` ${esc(T("Eat"))}`}</p>${top}<div class="xi-bar">${chips}${filters}</div>`
     + `<div class="xi-lines${compact ? " is-compact" : ""}">${list.length ? body : ""}</div><div data-inn-none${list.length ? " hidden" : ""}>${xpEmpty({ icon: "fa-solid fa-filter-circle-xmark", text: T("None") })}</div>`;
 }
@@ -170,6 +179,7 @@ export class StayApp extends ApplicationV2 {
       innTell: run((_ev, t) => tellRumor(t.dataset.inn, t.dataset.i)),
       innForget: run(async () => { if (await expDialog("confirm", { title: T("Forget"), icon: "fa-solid fa-rotate-left", lead: T("ForgetTip") })) await forgetRumors(); }),
       innPass: run(function () { return askNights(this.view.nights); }),
+      innShort: run(() => shortRest()),
       innLeave: run(async () => { if (await expDialog("confirm", { title: T("Leave"), icon: "fa-solid fa-door-closed", lead: T("LeaveAsk") })) await leaveInn(); }),
       innReread: run(() => forgetBooks())
     }
@@ -187,7 +197,7 @@ export class StayApp extends ApplicationV2 {
     const body = INNS[tab] ? menuHTML(this.view, tab) : tab === "bill" ? billHTML(stay) : tab === "rumors" ? rumorsHTML() : roomsHTML(stay);
     const foot = !gm ? "" : !stay ? xpFoot({ left: `<span class="xp-sub">${esc(T("Closed"))}</span>`, buttons: [xpBtn({ action: "innOpen", icon: "fa-solid fa-door-open", label: T("CheckIn"), primary: true })] })
       : xpFoot({ left: `<label class="xp-inline xi-nights"><span>${esc(T("NightsLabel"))}</span><input type="number" min="1" max="${MAX_NIGHTS}" value="${this.view.nights}" data-inn-nights></label><span class="xp-sub">${esc(T("Until", { day: p.to, total: coins(p.total) }))}</span>`,
-        buttons: [xpBtn({ action: "innLeave", icon: "fa-solid fa-door-closed", label: T("Leave") }), xpBtn({ action: "innPass", icon: "fa-solid fa-bed", label: T("Pass"), primary: true, disabled: !guests(stay).length })] });
+        buttons: [xpBtn({ action: "innLeave", icon: "fa-solid fa-door-closed", label: T("Leave") }), xpBtn({ action: "innShort", icon: "fa-solid fa-mug-saucer", label: T("RestShort"), tip: T("RestShortTip") }), xpBtn({ action: "innPass", icon: "fa-solid fa-bed", label: this.view.nights === 1 ? T("RestLong") : T("RestMany", { n: this.view.nights }), tip: T("RestLongTip"), primary: true, disabled: !guests(stay).length })] });
     const guide = tab === "rooms" && (stay || !gm) ? xpGuide({ icon: "fa-solid fa-circle-info", text: T(!stay ? "ClosedPlayer" : gm ? "GuideGM" : "GuidePlayer") }) : "";
     return `<div class="xp-frame exp-stay is-${tab}">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: INNS[tab] ? innName(tab) : T("Title"), sub: [esc(stay ? T("Since", { day: stay.since }) : T("Port"))], chips,
       tools: gm ? xpIconBtn({ action: "innReread", icon: "fa-solid fa-book-open", tip: T("Reread") }) : "" })}${nav}${guide}<div class="xp-body">${body}</div>${foot}</div>`;
@@ -242,10 +252,12 @@ export async function askNights(n) {
     ...(p.short.length ? [li("fa-solid fa-triangle-exclamation", T("Pre.Short", { who: p.short.join(", ") }))] : []),
     ...(p.cursed.length ? [li("fa-solid fa-skull", T(n === 1 ? "Pre.CurseOne" : "Pre.Curse", { n, who: p.cursed.join(", ") }))] : []),
     ...(p.guide ? [li("fa-solid fa-person-hiking", T("Pre.Guide", p.guide))] : []),
+    ...(p.drunk.length ? [li("fa-solid fa-face-dizzy", T("Pre.Drunk", { who: p.drunk.join(", ") }))] : []),
+    ...(p.hungry.length ? [li("fa-solid fa-bowl-food", T("Pre.Hungry", { who: p.hungry.join(", ") }))] : []),
     ...(p.sick.length ? [li("fa-solid fa-virus", T("Pre.Sick", { who: p.sick.join(", ") }))] : []),
     ...(p.hurt.length ? [li("fa-solid fa-kit-medical", T("Pre.Hurt", { who: p.hurt.join(", ") }))] : [])].join("");
   const r = await expDialog("wait", { title: T(n === 1 ? "OneNight" : "Nights", { n }), icon: "fa-solid fa-bed", lead: T("Pre.Lead"), content: `<ul class="xi-pre">${lines}</ul>${p.hurt.length ? `<label class="xp-check"><input type="checkbox" name="wounds"> ${esc(T("Pre.IgnoreHurt"))}</label>` : ""}`,
-    buttons: [{ action: "ok", label: T("Pass"), icon: "fa-solid fa-bed", default: true, callback: (_ev, b) => ({ ok: true, ignoreWounds: !!b.form?.elements?.wounds?.checked }) }, { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", callback: () => "cancel" }] });
+    buttons: [{ action: "ok", label: n === 1 ? T("RestLong") : T("RestMany", { n }), icon: "fa-solid fa-bed", default: true, callback: (_ev, b) => ({ ok: true, ignoreWounds: !!b.form?.elements?.wounds?.checked }) }, { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", callback: () => "cancel" }] });
   return r?.ok ? passNights(n, { ignoreWounds: r.ignoreWounds }) : null;
 }
 

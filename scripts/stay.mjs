@@ -8,9 +8,12 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { HOUR, INNS, INN_KEYS, MAX_NIGHTS, MAX_RUMORS, NIGHT_TALES, PORT_KEY, PORT_SCENE, PRICE_STEPS, STABLE_KEYS, STONES_EVERY, changesOf, fareByKey } from "./data/inns.mjs";
+import { HOUR, INNS, INN_KEYS, MAX_NIGHTS, MAX_RUMORS, NIGHT_TALES, PORT_KEY, PORT_SCENE, PRICE_STEPS, STABLE_KEYS, STONES_EVERY, changesOf, drinkBase, fareByKey, proofOf, upOf } from "./data/inns.mjs";
 import { USE_ID, giveInnItem } from "./inn-items.mjs";
-import { BEFORE_DAY, restAtInn, turnDay } from "./day.mjs";
+import { BEFORE_DAY, innAfter, innBefore, restAtInn, turnDay } from "./day.mjs";
+import { writeCityPage } from "./diary.mjs";
+import { drinkingOf, restHTML, restLines, restSnap } from "./rest-report.mjs";
+import { changeReserve, getReserve } from "./supplies.mjs";
 import { curseOf, syncDeathCurse } from "./days.mjs";
 import { cityDiseases, diseasesOf, restFloor } from "./diseases.mjs";
 import { payGold, purseCp } from "./feats.mjs";
@@ -21,7 +24,7 @@ import { readJourney, updateJourney } from "./journey.mjs";
 import { feel, mealToday, treatToday } from "./meals.mjs";
 import { isAnimal } from "./needs.mjs";
 import { resolvePendingSaves } from "./saves.mjs";
-import { getSetting, isMeatgrinder, setSetting } from "./settings.mjs";
+import { getSetting, isMeatgrinder, readRules, setSetting } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
 import { exclusive, getState, updateState } from "./state.mjs";
 import { getDay, hexKey, members, party, partyOffset } from "./toa.mjs";
@@ -172,12 +175,43 @@ async function roomImpl({ actorId, inn, room, board }, from) {
 
 const wounded = (actor) => [...(actor.effects ?? [])].some(e => e.flags?.["heridas-graves"]?.wound?.type === "grievous");
 
+/** Nivel de ebriedad con el que se amanece con resaca (el `heavy` de Armería). */
+const HANGOVER_AT = 3;
+const FEED_LB = 10;
+/** Quienes no pagan la comida, no han comido algo que llene y no tienen qué cenar en la reserva. No toca nada: lo dice. */
+function hungryAt(list, day = getDay()) {
+  const r = getReserve(), lb = Number(readRules().food) || 1, out = [];
+  for (const g of list) {
+    if (g.board || mealToday(g.actor.id, getState(), day)?.fills) continue;
+    const key = isAnimal(g.actor) ? "feed" : "food", need = key === "feed" ? FEED_LB : lb;
+    if (r[key] >= need) r[key] -= need; else out.push(g.actor);
+  }
+  return out;
+}
+/** Quien no paga la comida cena de la carta de hoy o de la reserva. Devuelve a quienes se acuestan sin cenar. */
+async function supper(list) {
+  const hungry = hungryAt(list), eats = list.filter(g => !g.board && !mealToday(g.actor.id)?.fills && !hungry.includes(g.actor)), lb = Number(readRules().food) || 1;
+  const feed = eats.filter(g => isAnimal(g.actor)).length * FEED_LB, food = eats.filter(g => !isAnimal(g.actor)).length * lb;
+  if (feed || food) await changeReserve({ feed: -feed, food: -food });
+  return hungry;
+}
+
 /** Lo que pasará si se quedan `n` noches: para enseñarlo antes de confirmar. */
 export function preview(n, stay = getStay()) {
   const day = getDay(), perNight = nightTotal(stay), list = guests(stay), by = bills(list.map(g => [g.actor, nightCost(g) * n]), stay), g = currentGuide();
   return { n, from: day, to: day + n, perNight, total: perNight * n, short: [...by].filter(([p, cp]) => purseCp(p) < cp).map(([p]) => p.name),
     cursed: members().filter(a => curseOf(a)).map(a => a.name), guide: g && guideDebt(g, day + n) > 0 ? { name: guideName(g.key), days: guideDebt(g, day + n) } : null,
+    drunk: list.filter(x => (drinkingOf(x.actor)?.level ?? 0) >= HANGOVER_AT).map(x => x.actor.name), hungry: hungryAt(list, day).map(a => a.name),
     sick: list.filter(x => diseasesOf(x.actor).length).map(x => x.actor.name), hurt: list.filter(x => wounded(x.actor)).map(x => x.actor.name) };
+}
+
+/** Un descanso corto: a cada jugador se le abre el suyo, para que gaste los Dados de Golpe que quiera; el DJ, por quien no esté. */
+export function shortRest() { needGM(); emit("innShort", {}, "all"); return shortHere(); }
+async function shortHere() {
+  const away = (a) => ![...(game.users ?? [])].some(u => u.active && !u.isGM && a.testUserPermission?.(u, "OWNER")), stay = getStay();
+  const list = (stay ? guests(stay).map(g => g.actor) : members()).filter(a => !isAnimal(a) && (game.user.isGM ? away(a) : a.isOwner));
+  for (const a of list) try { await a.shortRest?.({ dialog: true, advanceTime: false }); } catch { /* lo cerró */ }
+  return list.length;
 }
 
 /** Todos los Dados de Golpe, en los cuartos que los devuelven. */
@@ -210,7 +244,7 @@ async function passImpl(n, { ignoreWounds }) {
   if (s.phase !== PHASE.IDLE || s.dawnStep > 0) throw new Error(T("Err.Day"));
   if (!guests().length) throw new Error(T("Err.Nobody"));
   await resolvePendingSaves();
-  const from = getDay(), moods = new Map(), rumors = [], tired = new Map(guests().map(g => [g.actor.id, Number(g.actor.system?.attributes?.exhaustion) || 0]));
+  const from = getDay(), moods = new Map(), rumors = [], unfed = new Set(), slept = guests().map(g => g.actor), before = restSnap(slept);
   let nights = 0, spent = 0, stop = null, who = [];
   const paidBefore = guideDebt() === 0;
   while (nights < n && !stop) {
@@ -219,14 +253,19 @@ async function passImpl(n, { ignoreWounds }) {
     if (short.length && !nights) throw new Error(T("Stop.money", { who: short.join(", ") }));
     if (short.length) { stop = "money"; who = short; break; }
     spent += nightTotal(stay);
-    // Quien paga la comida come; quien no, se busca la vida en el bazar: en la ciudad nadie pasa hambre.
-    for (const { actor } of list) if (actor.getFlag?.(MODULE_ID, "daysUnfed") || actor.getFlag?.(MODULE_ID, "malnourished")) await actor.update({ [`flags.${MODULE_ID}.daysUnfed`]: 0, [`flags.${MODULE_ID}.malnourished`]: false });
+    // Quien paga la comida, come; quien no, de la carta o de la reserva. Sin cenar, el descanso no quita cansancio (regla de 2014).
+    const hungry = await supper(list), hadExh = new Map(hungry.map(a => [a, Number(a.system?.attributes?.exhaustion) || 0]));
+    for (const a of hungry) unfed.add(a.name);
+    for (const { actor } of list) if (!hungry.includes(actor) && (actor.getFlag?.(MODULE_ID, "daysUnfed") || actor.getFlag?.(MODULE_ID, "malnourished"))) await actor.update({ [`flags.${MODULE_ID}.daysUnfed`]: 0, [`flags.${MODULE_ID}.malnourished`]: false });
+    await innBefore();
     const sick = await cityDiseases(list.map(g => g.actor));
     await restAtInn(list.map(g => g.actor));
+    for (const [a, was] of hadExh) if ((Number(a.system?.attributes?.exhaustion) || 0) < was) await a.update({ "system.attributes.exhaustion": was });
     // Los cuartos con baño devuelven todos los Dados de Golpe y lavan el equipo.
     const best = list.filter(g => INNS[g.inn]?.rooms[g.room]?.hd).map(g => g.actor);
     for (const actor of best) await restoreHitDice(actor);
     await cleanGrime(best);
+    await innAfter({ passing: nights + 1 < n });
     for (const key of INN_KEYS) {
       const ids = list.filter(g => g.inn === key).map(g => g.actor.id);
       if (!ids.length) continue;
@@ -247,21 +286,23 @@ async function passImpl(n, { ignoreWounds }) {
   }
   const to = getDay();
   if (nights) await syncDeathCurse(to).catch(err => console.warn(`${MODULE_ID} | maldición`, err));
-  const rested = [...tired].map(([id, before]) => { const a = game.actors.get(id), now = Number(a?.system?.attributes?.exhaustion) || 0; return before > now ? T("Rested", { name: a.name, before, now }) : null; }).filter(Boolean);
-  const slept = INN_KEYS.filter(k => guests().some(g => g.inn === k)), tales = [];
-  for (const k of slept) tales.push([k, (await new Roll(`1d${NIGHT_TALES}`).evaluate()).total]);
-  const result = { nights, asked: n, from, to, spent, stop, who, moods: [...moods.values()], rumors, rested, tales };
+  const rested = restLines(before, slept);
+  const houses = INN_KEYS.filter(k => guests().some(g => g.inn === k)), tales = [];
+  for (const k of houses) tales.push([k, (await new Roll(`1d${NIGHT_TALES}`).evaluate()).total]);
+  const result = { nights, asked: n, from, to, spent, stop, who, moods: [...moods.values()], rumors, rested, tales, unfed: [...unfed] };
   await postCard(nightsCard(result), { flags: { kind: "inn" } });
+  await writeCityPage(from, to, `<p>${esc(T(nights === 1 ? "OneNight" : "Nights", { n: nights }))}. ${esc(T("Row.Paid"))}: ${esc(coins(spent))}.</p>${taleHTML(result)}${restHTML(rested)}`).catch(err => console.warn(`${MODULE_ID} | diario`, err));
   if (rumors.length) await postRumors(rumors);
   Hooks.callAll(`${MODULE_ID}.innNights`, result);
   return result;
 }
+const taleHTML = (r) => r.tales.map(([k, i]) => `<blockquote class="exp-read">${esc(T(`Night.${k}.${Math.min(NIGHT_TALES, Math.max(1, i))}`))}</blockquote>`).join("");
 function nightsCard(r) {
   const rows = [{ label: T("Row.Day"), value: `${r.from} → ${r.to}` }, { label: T("Row.Paid"), value: coins(r.spent) },
     ...(r.moods.length ? [{ label: T("Row.Mood"), value: r.moods.map(m => `${m.name} ${m.before} → ${m.value}`).join(", ") }] : []),
-    ...(r.rested.length ? [{ label: T("Row.Rest"), value: r.rested.join(", ") }] : [])];
+    ...(r.unfed.length ? [{ label: T("Row.Unfed"), value: r.unfed.join(", "), tone: "bad" }] : [])];
   return card({ icon: "fa-solid fa-bed", kind: "inn", tone: r.stop ? "bad" : "good", title: T(r.nights === 1 ? "OneNight" : "Nights", { n: r.nights }), subtitle: T("Port"), rows,
-    body: r.tales.map(([k, i]) => `<blockquote class="exp-read">${esc(T(`Night.${k}.${Math.min(NIGHT_TALES, Math.max(1, i))}`))}</blockquote>`).join("") + (r.stop ? `<p>${esc(T(`Stop.${r.stop}`, { who: r.who.join(", ") }))}</p>` : ""), buttons: r.stop === "wounds" ? [{ action: "exp-inn-clinic", label: T("Clinic"), icon: "fa-solid fa-staff-snake" }] : [] });
+    body: taleHTML(r) + restHTML(r.rested) + (r.stop ? `<p>${esc(T(`Stop.${r.stop}`, { who: r.who.join(", ") }))}</p>` : ""), buttons: r.stop === "wounds" ? [{ action: "exp-inn-clinic", label: T("Clinic"), icon: "fa-solid fa-staff-snake" }] : [] });
 }
 
 /* -------------------------------------------- */
@@ -314,15 +355,16 @@ export function orderNote(actor, line) {
   const f = line.fare, had = f && !f.carry ? hadToday(actor, f) : null;
   return had ? T("NoMore", { name: actor.name, had: had.name }) : "";
 }
-export const drinkDC = (fare) => fare.drink + (isMeatgrinder() ? 2 : 0);
+/** CD de una bebida: la de la carta, más lo fuerte que la sirva esa casa y la Picadora. La Sangre de Amn, 22 siempre. */
+export const drinkDC = (fare, house = null) => drinkBase(fare, house) + (!fare.fixed && isMeatgrinder() ? 2 : 0);
 /** Horas que dura en la mesa de esa posada (`inn` null: usado por el camino), y con pipa, el doble de tabaco. */
 const hoursOf = (f, inn, actor = null) => (f.day ? 0 : (inn ? INNS[inn].hours : 1) * (f.slot === "smoke" && f.carry && carries(actor, "woodPipe") ? 2 : 1));
 const tempOf = (f, inn) => `${f.temp}${inn && INNS[inn].temp ? ` + ${INNS[inn].temp}` : ""}`;
 const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 /** Las frases de lo que hace, una por cosa. Salen de los números de `data/inns.mjs`: no hay otra copia. */
-export function doesOf(f, inn = null, actor = null) {
+export function doesOf(f, inn = null, actor = null, house = inn) {
   if (!f) return [];
-  if (f.pour) return [T("Does.jar", { n: f.carry.uses }), ...doesOf(fareByKey(f.pour), null, actor)];
+  if (f.pour) return [T("Does.jar", { n: f.carry.uses }), ...doesOf(fareByKey(f.pour), null, actor, house)];
   const h = hoursOf(f, f.carry ? null : inn, actor), time = h ? T(h === 1 ? "Does.hour" : "Does.hours", { n: h }) : T("Does.day"), out = [];
   const ups = (list) => list.map(([stat, n]) => T(stat === "speed" ? "Does.speed" : "Does.up", { n: signed(n), what: T(`Stat.${stat}`) })).join(", ");
   if (f.carry?.kind === "rations") out.push(T("Does.rations"));
@@ -331,22 +373,23 @@ export function doesOf(f, inn = null, actor = null) {
   if (f.carry?.uses > 1 && !f.pour) out.push(T("Does.uses", { n: f.carry.uses }));
   if (f.fills) out.push(T("Does.fills"));
   if (f.temp) out.push(T("Does.temp", { n: tempOf(f, inn) }));
-  if (f.up) out.push(T("Does.for", { what: ups(f.up), time }));
+  if (f.up) out.push(T("Does.for", { what: ups(upOf(f, house)), time }));
   if (f.flip) out.push(T("Does.flip", { what: f.flip.map(ups).join(T("Does.or")), time }));
   if (f.adv) out.push(T(`Does.${f.adv}`, { time }));
   if (f.thirst) out.push(T("Does.thirst", { n: f.thirst }));
   if (f.cool) out.push(T("Does.cool", { n: f.cool }));
   if (f.warm) out.push(T("Does.warm"));
   if (f.mood) out.push(T("Does.mood"));
+  if (f.cure) out.push(T("Does.cure"));
   if (f.sober) out.push(T("Does.sober", { n: f.sober }));
   if (f.clean) out.push(T("Does.clean"));
   if (f.hitDie) out.push(T("Does.hitDie", { n: f.hitDie }));
   if (f.bet) out.push(T("Does.bet", { n: f.bet }));
   if (f.stones) out.push(T("Does.stones", { n: STONES_EVERY }));
-  if (f.drink) out.push(T("Does.drink", { dc: drinkDC(f) }));
+  if (f.drink) out.push(T(proofOf(f, house) > 1 ? "Does.drinkHard" : "Does.drink", { dc: drinkDC(f, house), n: proofOf(f, house) }));
   return out;
 }
-export const fareText = (f, inn = null, actor = null) => doesOf(f, inn, actor).join(" ");
+export const fareText = (f, inn = null, actor = null, house = inn) => doesOf(f, inn, actor, house).join(" ");
 export const loreOf = (f) => (f ? T(`Fare.${f.pour ?? f.key}.Lore`) : "");
 
 /** Pide algo para uno. Lo paga quien pague la cuenta (sin alojarse, cada uno lo suyo). */
@@ -385,21 +428,21 @@ async function serveAll(list, line) {
     if (f?.carry) { await giveInnItem(actor, line, f); notes.push([actor, [T("Packed")]]); }
     else notes.push([actor, f ? await enjoy(actor, f, { inn: line.inn, name: line.name, paid: lineCost(line, actor) }) : []]);
   }
-  await postCard(fareCard({ name: line.name, fare: f, inn: line.inn, notes, sub: `${list.length > 1 ? T("Round") : list[0].name}, ${coins(total)}` }), { flags: fareFlags(f?.carry ? null : f, list) });
+  await postCard(fareCard({ name: line.name, fare: f, inn: line.inn, notes, sub: `${list.length > 1 ? T("Round") : list[0].name}, ${coins(total)}` }), { flags: fareFlags(f?.carry ? null : f, list, line.inn) });
 }
-const fareFlags = (f, list) => ({ kind: "inn", ...(f?.drink ? { innDrink: { dc: drinkDC(f), actors: list.map(a => a.id), done: {} } } : {}) });
-function fareCard({ name, fare: f, inn, notes, sub }) {
+const fareFlags = (f, list, house) => ({ kind: "inn", ...(f?.drink ? { innDrink: { dc: drinkDC(f, house), level: proofOf(f, house), actors: list.map(a => a.id), done: {} } } : {}) });
+function fareCard({ name, fare: f, inn, house = inn, notes, sub }) {
   const said = notes.filter(([, x]) => x.length), one = notes.length === 1;
   return card({ icon: f?.img ? null : "fa-solid fa-utensils", img: f?.img ?? null, kind: "inn", tone: "good", title: name, subtitle: sub,
-    body: (f ? `<p class="xi-lore">${esc(loreOf(f))}</p><p>${esc(fareText(f, inn, one ? notes[0][0] : null))}</p>` : "")
+    body: (f ? `<p class="xi-lore">${esc(loreOf(f))}</p><p>${esc(fareText(f, inn, one ? notes[0][0] : null, house))}</p>` : "")
       + (said.length ? (one ? said[0][1].map(t => `<p><strong>${esc(t)}</strong></p>`).join("") : `<ul>${said.map(([a, x]) => `<li><strong>${esc(a.name)}:</strong> ${esc(x.join(" "))}</li>`).join("")}</ul>`) : ""),
-    buttons: f?.drink && !f.carry ? [{ action: "exp-inn-drink", label: T("RollDrink", { dc: drinkDC(f) }), icon: "fa-solid fa-dice-d20" }] : [] });
+    buttons: f?.drink && !f.carry ? [{ action: "exp-inn-drink", label: T("RollDrink", { dc: drinkDC(f, house) }), icon: "fa-solid fa-dice-d20" }] : [] });
 }
 /**
  * Alguien se come, se bebe o se hace eso (solo el DJ activo): apunta la clase, pone el efecto y devuelve lo que ha pasado.
  * `inn`: en la mesa de esa posada; sin ella, sacado de la mochila.
  */
-async function enjoy(actor, f, { inn = null, name = f.key, paid = 0 } = {}) {
+async function enjoy(actor, f, { inn = null, house = inn, name = f.key, paid = 0 } = {}) {
   const had = hadToday(actor, f), out = [];
   if (f.bet) {
     const n = (await new Roll("1d6").evaluate()).total, won = n >= 6 ? paid * f.bet : 0;
@@ -410,16 +453,17 @@ async function enjoy(actor, f, { inn = null, name = f.key, paid = 0 } = {}) {
   if (f.slot === "dish") { if (!f.plain || !mealToday(actor.id)) await updateState({ camp: { meals: { [actor.id]: { id: f.id, day: getDay() } } } }); }
   else await updateState({ camp: { treats: { [actor.id]: { [slotOf(f)]: { id: f.id, day: getDay() } } } } });
   if (f.temp) { const n = await feel(actor, null, { temp: tempOf(f, inn) }); out.push(T("GotTemp", { n })); }
-  let up = f.up ?? [];
+  let up = upOf(f, house);
   if (f.flip) {
     const i = Math.min(f.flip.length, Math.max(1, (await new Roll(`1d${f.flip.length}`).evaluate()).total)) - 1;
     up = f.flip[i];
     out.push(T("Flipped", { what: up.map(([stat, n]) => T(stat === "speed" ? "Does.speed" : "Does.up", { n: signed(n), what: T(`Stat.${stat}`) })).join(", ") }));
   }
   const changes = changesOf({ up, adv: f.adv });
-  if (changes.length) await effectFor(actor, name, f, (hoursOf(f, inn, actor) || 24) * HOUR, changes, inn);
+  if (changes.length) await effectFor(actor, name, f, (hoursOf(f, inn, actor) || 24) * HOUR, changes, inn, house);
   if (f.mood) { const [m] = await innMood([actor.id], { cap: 1 }); if (m) out.push(T("Cheered", { before: m.before, now: m.value })); }
-  if (f.sober && typeof globalThis.ArmasAmpliadas?.adjustIntoxication === "function") { await globalThis.ArmasAmpliadas.adjustIntoxication(actor, -f.sober); out.push(T("Sobered")); }
+  if (f.cure && typeof globalThis.ArmasAmpliadas?.cureHangover === "function" && await globalThis.ArmasAmpliadas.cureHangover(actor)) out.push(T("CuredHangover"));
+  if (f.sober && (drinkingOf(actor)?.level ?? 1) > 0 && typeof globalThis.ArmasAmpliadas?.adjustIntoxication === "function") { await globalThis.ArmasAmpliadas.adjustIntoxication(actor, -f.sober); out.push(T("Sobered")); }
   if (f.clean) out.push(T((await cleanGrime([actor])).length ? "Cleaned" : "WasClean"));
   if (f.hitDie) out.push(T((await healHitDie(actor)) ? "GotHitDie" : "NoHitDie"));
   if (f.stones) {
@@ -430,10 +474,10 @@ async function enjoy(actor, f, { inn = null, name = f.key, paid = 0 } = {}) {
   }
   return out;
 }
-async function effectFor(actor, name, f, secs, changes, inn) {
+async function effectFor(actor, name, f, secs, changes, inn, house) {
   let inSystem = false;
   try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
-  await actor.createEmbeddedDocuments("ActiveEffect", [{ name, img: f.img, origin: actor.uuid, disabled: false, duration: { seconds: secs }, description: `<p>${esc(fareText(f, inn, actor))}</p>`,
+  await actor.createEmbeddedDocuments("ActiveEffect", [{ name, img: f.img, origin: actor.uuid, disabled: false, duration: { seconds: secs }, description: `<p>${esc(fareText(f, inn, actor, house))}</p>`,
     ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { innUntil: getDay() } } }]);
 }
 
@@ -443,12 +487,12 @@ async function effectFor(actor, name, f, secs, changes, inn) {
 
 /** Lo que es un objeto comprado en las posadas, si hace algo al usarlo; o null. */
 export const fareOfItem = (item) => { const f = fareByKey(item?.flags?.[MODULE_ID]?.innFare); return f && !["goods", "gear"].includes(f.slot) ? f : null; };
-async function useImpl({ actorId, key, name }, from) {
-  const actor = game.actors.get(actorId), f = fareByKey(key);
+async function useImpl({ actorId, key, name, inn }, from) {
+  const actor = game.actors.get(actorId), f = fareByKey(key), house = INNS[inn] ? inn : null;
   if (!actor || !f) return false;
   if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
-  const notes = [[actor, await enjoy(actor, f, { name })]];
-  await postCard(fareCard({ name, fare: { ...f, carry: null }, inn: null, notes, sub: actor.name }), { flags: fareFlags(f, [actor]) });
+  const notes = [[actor, await enjoy(actor, f, { name, house })]];
+  await postCard(fareCard({ name, fare: { ...f, carry: null }, inn: null, house, notes, sub: actor.name }), { flags: fareFlags(f, [actor], house) });
   return true;
 }
 
@@ -465,7 +509,9 @@ async function rollDrink(message) {
   const list = game.user.isGM ? (left.some(away) ? left.filter(away) : left) : left.filter(a => a.isOwner);
   if (!list.length) return void ui.notifications?.info?.(T("NobodyLeft"));
   for (const actor of list) {
-    const rolls = await actor.rollSavingThrow({ ability: "con", target: d.dc }, { configure: false }), total = rolls?.[0]?.total;
+    // Al inmune al veneno no le hace nada; quien lo resiste tira con ventaja, como con las bebidas de Armería.
+    const st = drinkingOf(actor);
+    const rolls = st?.immune ? [{ total: 99 }] : await actor.rollSavingThrow({ ability: "con", target: d.dc, ...(st?.resist ? { advantage: true } : {}) }, { configure: false }), total = rolls?.[0]?.total;
     if (Number.isFinite(total)) await asGM("innDrank", { messageId: message.id, actorId: actor.id, total });
   }
 }
@@ -473,9 +519,13 @@ async function drankImpl({ messageId, actorId, total }, from) {
   const message = game.messages.get(messageId), actor = game.actors.get(actorId), d = message?.flags?.[MODULE_ID]?.innDrink;
   if (!d || !actor || !d.actors.includes(actorId) || d.done?.[actorId] !== undefined) return false;
   if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
-  const ok = Number(total) >= d.dc;
-  await message.setFlag(MODULE_ID, "innDrink", { ...d, done: { ...(d.done ?? {}), [actorId]: ok } });
-  if (!ok) await globalThis.ArmasAmpliadas?.adjustIntoxication?.(actor, 1);
+  const ok = Number(total) >= d.dc, level = Number(d.level) || 1, AA = globalThis.ArmasAmpliadas;
+  // Con Armería: ebriedad, costumbre y adicción. Con una versión anterior, solo la ebriedad.
+  let r = null;
+  if (typeof AA?.drink === "function") r = await AA.drink(actor, { dc: d.dc, level, total: Number(total) });
+  else if (!ok) r = await AA?.adjustIntoxication?.(actor, level);
+  const said = ok ? T("DrinkOk", { name: actor.name }) : Number.isFinite(r?.level) ? T("DrinkBad", { name: actor.name, level: r.level }) : T("DrinkBadPlain", { name: actor.name });
+  await message.update({ content: `${message.content}<p class="xi-drank${ok ? "" : " is-bad"}">${esc(said)}${r?.calmed ? ` ${esc(T("DrinkCalm"))}` : ""}</p>`, [`flags.${MODULE_ID}.innDrink.done.${actorId}`]: ok });
   return ok;
 }
 
@@ -483,6 +533,7 @@ export function initStay() {
   register("innRoom", roomImpl);
   register("innOrder", (p, from) => queued(() => orderImpl(p, from)));
   register("innUse", (p, from) => queued(() => useImpl(p, from)));
+  register("innShort", () => { shortHere(); });
   register("innDrank", (p, from) => queued(() => drankImpl(p, from)));
   // Lo de la mochila: el tabaco, las cartas o los dados no se gastan si hoy ya no harían nada. Una copa, sí: es su problema.
   // Solo con nuestra actividad: los dados y las cartas del compendio traen además su propia tirada.
@@ -497,7 +548,7 @@ export function initStay() {
     if (activity?.id !== USE_ID) return;
     const item = activity?.item, actor = item?.actor, f = fareOfItem(item);
     if (!f || !actor?.isOwner) return;
-    asGM("innUse", { actorId: actor.id, key: f.key, name: item.name }).catch(err => ui.notifications?.error?.(err.message));
+    asGM("innUse", { actorId: actor.id, key: f.key, name: item.name, inn: item.flags[MODULE_ID].inn }).catch(err => ui.notifications?.error?.(err.message));
   });
   if (!BEFORE_DAY.includes(leaveInn)) BEFORE_DAY.push(leaveInn);
   Hooks.on(`${MODULE_ID}.newDay`, () => { if (isAuthority()) clearTreats().catch(err => console.warn(`${MODULE_ID} | posada`, err)); });

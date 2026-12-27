@@ -51,10 +51,11 @@ async function syncAuraNow() {
 }
 
 /** Tras el descanso largo: puntos de golpe temporales y, cada tantos días, un nivel de cansancio menos. Sin descanso, nada. */
-export async function guideMorning(_s, { rested = true, byHand = false } = {}) {
+export async function guideMorning(_s, { rested = true, byHand = false, passing = false } = {}) {
   const g = currentGuide();
   if (!g || !(rested || byHand) || !isAuthority()) return [];
-  const lines = [], hp = guideNumber("dawnHP");
+  // En una posada, los puntos temporales y los versos son de la última mañana; el cansancio que quita, de la que toque.
+  const lines = [], hp = passing ? 0 : guideNumber("dawnHP");
   if (hp > 0) {
     const got = [];
     for (const a of people()) {
@@ -71,7 +72,7 @@ export async function guideMorning(_s, { rested = true, byHand = false } = {}) {
     }
   }
   // Los días que Lyricus anima al grupo, un verso. Nadie se lo ha pedido.
-  if (g.key === "lyricus" && guideTurn("cheer")) lines.push(poem());
+  if (!passing && g.key === "lyricus" && guideTurn("cheer")) lines.push(poem());
   if (lines.length) await postCard(card({ icon: g.icon, kind: "guide", tone: "good", title: loc("Guides.Morning", { name: guideName(g.key) }), body: lines.map(l => `<p>${esc(l)}</p>`).join("") }), { flags: { kind: "guide" } });
   return lines;
 }

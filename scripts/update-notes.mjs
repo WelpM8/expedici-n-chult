@@ -5,6 +5,15 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.79.0": [
+    "<strong>Descansar en la posada tiene botones:</strong> Long rest y Short rest, en la ventana y (el largo) en la tarjeta del mapa de la ciudad. El corto le abre a cada jugador el suyo, para gastar Dados de Golpe.",
+    "<strong>La noche en la ciudad hace lo mismo que el amanecer de la selva</strong> cuando toca: mantenimiento de forjados, lo que da el guía por la mañana, favores que se acaban y comida que se estropea. Deja su página en el diario. Aquí y en la selva, la tarjeta dice qué recuperó cada uno.",
+    "<strong>La comida cuenta:</strong> quien no paga la comida cena de la carta o de la reserva. Sin cenar, el descanso no le quita cansancio.",
+    "<strong>El alcohol usa las reglas de Armería y Botica Ampliadas</strong> (2.15.0 o posterior): ebriedad, resaca al día siguiente y, si se hace costumbre, adicción. El caldo levantamuertos quita la resaca. En el Lagarto lo sirven más fuerte (CD +2) y hace más efecto.",
+    "<strong>Sangre de Amn:</strong> la más dura. CD 22 siempre, y 3 niveles de ebriedad si falla.",
+    "<strong>Con Rest Recovery:</strong> dormir ya no quita el cansancio de una enfermedad ni el de no haber comido, y la noche espera a que termine su descanso antes de seguir. El descanso corto abre su ventana.",
+    "<strong>¿Funcionan los efectos?</strong> En el diagnóstico, «Efectos de la carta» los prueba todos en tu Foundry con un personaje temporal."
+  ],
   "1.78.0": [
     "<strong>La carta de las posadas, ordenada:</strong> por apartados (platos, sin alcohol, licores, cuidados, para el camino…), con filtros por grupo y por para qué sirve, buscador, orden por precio o nombre, y casillas para ver solo lo que hoy haría efecto o lo que alcanza.",
     "<strong>28 cosas nuevas</strong> entre las dos casas: caldo para la resaca, lavado de ropa, siesta que devuelve un Dado de Golpe, jabón para el camino, helado de coco, langosta, clase de baile, y una carrera de lagartijas para apostar. Llevan una estrella; se quitan con una casilla en la pestaña de cuartos.",

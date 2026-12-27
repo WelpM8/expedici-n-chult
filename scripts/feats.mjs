@@ -204,8 +204,8 @@ export async function spoilTreats(...kinds) {
 }
 
 /** Al alba, tras el descanso largo, cada cocinero hace su tanda para el día. */
-async function dawnTreats(_s, { rested = false, byHand = false } = {}) {
-  if (!(rested || byHand) || !featsOn()) return;
+async function dawnTreats(_s, { rested = false, byHand = false, passing = false } = {}) {
+  if (passing || !(rested || byHand) || !featsOn()) return;
   for (const actor of members()) if (cookOf(actor)) await cookTreats(actor, "dawn");
 }
 
@@ -410,13 +410,14 @@ async function maintBefore(s) {
 }
 
 /** Tras el descanso del alba: paga y resetea, o desgaste. Sin descanso largo, nada. */
-async function maintAfter(_s, { rested = false } = {}) {
+async function maintAfter(_s, { rested = false, city = false } = {}) {
   const plan = new Map(maintPlan); maintPlan.clear();
   if (!rested) return;
   for (const [id, p] of plan) {
     const actor = game.actors.get(id);
     if (!actor) continue;
-    const by = p.by ? game.actors.get(p.by) : null;
+    // En la ciudad siempre hay un herrero que cobra lo mismo.
+    const by = p.by ? game.actors.get(p.by) : city ? { id: null, name: loc("Maint.CitySmith") } : null;
     const before = wearOf(actor);
     const paid = !!by && p.money && (p.wage || await payGold(actor, p.care.gp));
     if (paid) {

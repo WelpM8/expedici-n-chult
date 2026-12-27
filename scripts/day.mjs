@@ -18,6 +18,8 @@ import { getDay, hexKey, members, moveTokenTo, partyOffset, setDay, setSky, setT
 import { activePotions, potionSpec } from "./data/potions.mjs";
 import { decayGearOnDawn } from "./data/shelter-gear.mjs";
 import { cleanGrime } from "./gear-grime.mjs";
+import { restHTML, restLines, restSnap } from "./rest-report.mjs";
+import { fullRest } from "./rest-guard.mjs";
 import { hunters } from "./camp.mjs";
 import { secretRoll } from "./dice.mjs";
 import { writeDayPage } from "./diary.mjs";
@@ -734,8 +736,17 @@ export async function turnDay(day = getDay()) {
     await setDay(next);
   }
   await resetDay({ day });
+  // Quien se acostó bebido se levanta con resaca: cuenta desde ahora, no desde antes del salto de la noche.
+  try { await globalThis.ArmasAmpliadas?.wakeUp?.(members()); } catch (err) { console.warn(`${MODULE_ID} | resaca`, err); }
   return next;
 }
+/**
+ * Lo mismo que hace el amanecer de la selva alrededor del descanso, para una noche en la ciudad: se estropea lo cocinado, se
+ * apaga el repelente, mantenimiento de forjados, favores que se acaban, lo que da el guía por la mañana. Los pasos que solo
+ * tienen sentido en la selva llevan `jungle`. `passing`: no es la última noche de la tanda.
+ */
+export async function innBefore() { for (const step of DAWN_STEPS_EXTRA) if (!step.jungle) await step(getState(), { city: true }); }
+export async function innAfter({ passing = false } = {}) { for (const step of DAWN_AFTER_REST) await step(getState(), { rested: true, city: true, passing }); }
 /** Pasos antes de empezar un día de viaje o parado (cerrar la cuenta de la posada). */
 export const BEFORE_DAY = [];
 
@@ -748,7 +759,7 @@ async function dawnImpl() {
   if (s.phase !== PHASE.NIGHT) throw new Error(loc("Errors.notNight"));
   // Lo del campamento que quedó tirado y sin resolver se aplica antes del descanso (cansancio de la noche incluido).
   await resolvePendingSaves();
-  const rest = canLongRest(s);
+  const rest = canLongRest(s), slept = restSnap(members());
   for (const step of DAWN_STEPS_EXTRA) await step(s);
   const rested = await longRest({ allowed: rest });
   for (const step of DAWN_AFTER_REST) await step(s, { rested, byHand: rest && getSetting("longRest") === "never" });
@@ -761,7 +772,7 @@ async function dawnImpl() {
   try { await recordDay({ ...statsFromState(getState(), day), morale: mood?.value ?? 0, camp: home?.camp?.name ?? null }); await writeSummaryPage(); } catch (err) { console.warn(`${MODULE_ID} | resumen`, err); }
   await turnDay(day);
   await log("dawn", loc("Log.newDay", { day: newDay }));
-  await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never", mood });
+  await postDawnCard(day, newDay, { noRest: !rest && getSetting("longRest") !== "never", mood, rested: rested ? restLines(slept, members()) : [] });
   await temperMorning(mood?.temper).catch(err => console.warn(`${MODULE_ID} | moral`, err));
   // Nuevo día: cada uno elige qué hace en la marcha.
   emit("openMarch", {}, "all");
@@ -778,7 +789,7 @@ export async function restAtInn(actors) {
   dawnResting = true;
   try {
     for (const actor of actors) {
-      try { await actor.longRest?.({ dialog: false, chat: false, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso en la posada`, err); }
+      try { await fullRest(actor, { dialog: false, chat: false, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso en la posada`, err); }
     }
   } finally { dawnResting = false; }
   Hooks.callAll(`${MODULE_ID}.longRest`);
@@ -795,17 +806,18 @@ async function longRest({ allowed = true } = {}) {
   }
   dawnResting = true;
   for (const actor of members()) {
-    try { await actor.longRest?.({ dialog: false, chat: true, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso largo`, err); }
+    try { await fullRest(actor, { dialog: false, chat: true, newDay: true, advanceTime: false }); } catch (err) { console.warn(`${MODULE_ID} | descanso largo`, err); }
   }
   dawnResting = false;
   Hooks.callAll(`${MODULE_ID}.longRest`);
   return true;
 }
 
-async function postDawnCard(prevDay, newDay, { noRest = false, mood = null } = {}) {
+async function postDawnCard(prevDay, newDay, { noRest = false, mood = null, rested = [] } = {}) {
   const html = card({ icon: "fa-solid fa-sun", kind: "dawn", title: loc("Dawn.Title", { day: newDay }),
     body: readAloud(pickText("dawn", currentZone()?.zone, { day: newDay }))
       + (noRest ? `<p class="exp-bad"><i class="fa-solid fa-fire-flame-curved"></i> ${esc(loc("Dawn.NoIncense"))}</p>` : "")
+      + restHTML(rested)
       + (mood && (mood.value !== mood.before || mood.reasons.length) ? `<p class="${mood.value < mood.before ? "exp-bad" : mood.value > mood.before ? "exp-good" : "exp-hint"}"><i class="fa-solid fa-heart" inert></i> ${esc(loc(mood.reasons.length ? "Morale.Dawn" : "Morale.DawnCalm", { level: moraleLabel(mood.value), why: reasonsText(mood.reasons) }))}</p>` : "")
       + (moveLine(mood?.temper?.people) ? `<p class="exp-hint">${esc(loc("Temper.DawnLine", { moves: moveLine(mood.temper.people) }))}</p>` : "")
       + `<p class="exp-hint">${esc(loc("Dawn.Diary", { day: prevDay }))}</p>` });

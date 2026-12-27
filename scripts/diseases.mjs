@@ -13,6 +13,7 @@ import { getState, log } from "./state.mjs";
 import { changeReserve, getReserve } from "./supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { getDay, members } from "./toa.mjs";
+import { holdRest, registerRestGuard } from "./rest-guard.mjs";
 import { JUNGLE_DISEASES, MAX_STAGE, MOSQUITO_FEVERS, MOSQUITO_TERRAIN, STAGNANT_TERRAIN, WADING_TERRAIN, cureSourceOf, exposuresFor, nextStage, stageChanges, stageEffects } from "./data/diseases.mjs";
 import { card, postCard } from "./chat.mjs";
 import { expDialog } from "./ui.mjs";
@@ -177,6 +178,7 @@ export function onPreRest(actor, result, config) {
   const next = result?.updateData?.[path];
   const floor = restFloor(actor);
   if (next !== undefined && next < floor) result.updateData[path] = floor;
+  if (floor > 0) holdRest(actor, { exhaustion: floor });
 }
 
 /** Cansancio con el que se queda, como poco, tras el descanso largo de esta noche. */
@@ -590,6 +592,7 @@ async function afterLongRest() {
 }
 
 export function initDiseases() {
+  dawnDiseases.jungle = true; // en la ciudad no hay mosquitos: las posadas usan `cityDiseases`
   if (!DAWN_STEPS_EXTRA.includes(dawnDiseases)) DAWN_STEPS_EXTRA.push(dawnDiseases);
   Hooks.on(`${MODULE_ID}.disease`, (actor, key) => applyDisease(actor, key));
   Hooks.on(`${MODULE_ID}.saveResolved`, resolveDiseaseSave);
@@ -600,6 +603,7 @@ export function initDiseases() {
     else if (action === "exp-cure" && game.user.isGM) await cureFromCard(message, button.dataset.actor, button.dataset.kind);
   });
   Hooks.on("updateActor", (actor, changes, options) => { onExhaustionDrop(actor, changes, options).catch(err => console.warn(`${MODULE_ID} | cansancio`, err)); });
+  registerRestGuard();
   Hooks.on("dnd5e.preRestCompleted", (actor, result, config) => { try { onPreRest(actor, result, config); } catch (err) { console.warn(`${MODULE_ID} | descanso`, err); } });
   Hooks.on("dnd5e.restCompleted", (actor, result, config) => { onRestDone(actor, result, config).catch(err => console.warn(`${MODULE_ID} | descanso`, err)); });
   Hooks.on("dnd5e.postUseActivity", (activity) => { onCureSpell(activity).catch(err => console.warn(`${MODULE_ID} | curar enfermedad`, err)); });

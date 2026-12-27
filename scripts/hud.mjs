@@ -50,7 +50,7 @@ import { scarHere } from "./trip-mods.mjs";
 import { openHGClinic } from "./hg-bridge.mjs";
 import { coins, getStay, innName, innState, isPortScene } from "./stay.mjs";
 import { INNS, INN_KEYS } from "./data/inns.mjs";
-import { openInn } from "./apps/stay-view.mjs";
+import { askNights, openInn } from "./apps/stay-view.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
@@ -310,7 +310,7 @@ export function portCardHTML() {
     + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button></div></header>`;
   const body = folded ? "" : `<div class="xh-body" id="${HUD_ID}-body">${stay ? `<p class="xi-hud-now">${esc(loc(stay.nights === 1 ? "Inn.HudOne" : "Inn.HudIn", { n: stay.nights, total: coins(stay.spent) }))}</p>` : ""}`
-    + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}</div></div>`;
+    + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}${gm && stay ? `<button type="button" class="exp-btn xp-btn xp-primary" data-inn-rest data-tooltip="${esc(loc("Inn.RestLongTip"))}"><i class="fa-solid fa-moon" inert></i><span>${esc(loc("Inn.RestLong"))}</span></button>` : ""}</div></div>`;
   return `<section id="${HUD_ID}" class="expedicion-hud is-port${folded ? " is-collapsed" : ""}" aria-label="${esc(loc("Inn.Title"))}">${head}${body}</section>`;
 }
 
@@ -514,6 +514,7 @@ function wireCard(el) {
       else await openTemperSheet();
     } catch (err) { ui.notifications?.warn?.(err.message); }
   }));
+  el.querySelector("[data-inn-rest]")?.addEventListener("click", async () => { try { await askNights(1); } catch (err) { ui.notifications?.error?.(err.message); } });
   el.querySelectorAll("[data-inn-open]").forEach(b => b.addEventListener("click", () => openInn({ tab: b.dataset.innOpen || null })));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {

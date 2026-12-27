@@ -51,6 +51,13 @@ export function dayHTML(s, day) {
   return `<p><em>${esc(loc("Diary.Intro", { day }))}</em></p>${parts.join("")}`;
 }
 
+/** Una página para los días pasados en la ciudad. */
+export async function writeCityPage(from, to, html) {
+  const j = await diaryJournal();
+  const [page] = await j.createEmbeddedDocuments("JournalEntryPage", [{ name: loc("Diary.PageName", { day: to - from > 1 ? `${from}–${to - 1}` : from, zone: loc("Inn.Port") }), type: "text", text: { content: html, format: 1 }, flags: { [MODULE_ID]: { day: from, city: true } } }]);
+  return page;
+}
+
 /** Escribe la página del día que termina. */
 export async function writeDayPage(s, day) {
   const j = await diaryJournal();

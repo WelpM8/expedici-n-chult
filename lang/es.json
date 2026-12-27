@@ -2623,7 +2623,8 @@
         "unlock": "Suelta la acción atascada.",
         "setParty": "Marca el actor Grupo como grupo principal.",
         "placeToken": "Pone el token del grupo en Puerto Nyanzaru.",
-        "objetos": "Rellena el compendio de objetos y pociones."
+        "objetos": "Rellena el compendio de objetos y pociones.",
+        "innTest": "Prueba cada efecto de la carta con un personaje temporal."
       },
       "SummaryWarnOne": "Se puede viajar, pero hay 1 cosa que mirar.",
       "SummaryBadOne": "Falta 1 cosa para poder viajar.",
@@ -2696,7 +2697,13 @@
         "info": "{list}."
       },
       "innRead": "{menu} cosas en la carta y {rumors} rumores, del diario",
-      "innPlain": "sin diario, con la carta corta"
+      "innPlain": "sin diario, con la carta corta",
+      "innFx": {
+        "label": "Efectos de la carta",
+        "ok": "Probados en tu Foundry: {n} funcionan.",
+        "info": "Sin probar en tu Foundry. Pulsa Arreglar: un personaje temporal toma cada cosa y descansa, se mira su ficha y se borra.",
+        "warn": "{n} funcionan. No cambian la ficha como deberían: {bad}."
+      }
     },
     "Route": {
       "Label": "Destino",
@@ -2965,7 +2972,8 @@
       "DoneWage": "{by} hace el mantenimiento de {name} (1 hora; las piezas, {gp} po, las pone {name} de lo que cobra).",
       "Alone": "{name} se hace el mantenimiento solo y no llega a la espalda: se queda en la fase {n}. {what}",
       "AloneWarn": "Solo no llega a la espalda: amanecerá en la fase {n}",
-      "HandsHow": "En el campamento, elijan quién le ayuda en la fila de mantenimiento de {name}. Vale cualquiera, y no ocupa su actividad."
+      "HandsHow": "En el campamento, elijan quién le ayuda en la fila de mantenimiento de {name}. Vale cualquiera, y no ocupa su actividad.",
+      "CitySmith": "un herrero de la ciudad"
     },
     "Potion": {
       "Heading": "Pociones de expedición (8 h / turno)",
@@ -6643,7 +6651,7 @@
       "lizard": {
         "Name": "El Lagarto Atronador",
         "Look": "Ruido, música y mesas hasta la calle, frente al Bazar Rojo.",
-        "Gives": "Cada noche, quien ande bajo de moral sube 1, hasta +1.\nCada noche se oye un rumor.\nLa suite devuelve todos los Dados de Golpe y sale el equipo limpio.",
+        "Gives": "Cada noche, quien ande bajo de moral sube 1, hasta +1.\nCada noche se oye un rumor.\nEl alcohol lo sirven fuerte: cuesta más aguantarlo y hace más efecto.\nLa suite devuelve todos los Dados de Golpe y sale el equipo limpio.",
         "Room": {
           "dorm": {
             "Name": "Dormitorio compartido"
@@ -6675,7 +6683,6 @@
       "NoOwn": "No tienes a nadie en el grupo.",
       "NightsLabel": "Noches",
       "Until": "Hasta el día {day}. {total}.",
-      "Pass": "Pasar las noches",
       "Leave": "Dejar la posada",
       "LeaveAsk": "Se cierra la cuenta. También se cierra sola al empezar un día de viaje.",
       "Since": "Desde el día {day}",
@@ -6690,9 +6697,8 @@
         "Day": "Día",
         "Paid": "Pagado",
         "Mood": "Moral",
-        "Rest": "Cansancio"
+        "Unfed": "Sin cenar"
       },
-      "Rested": "{name} {before} → {now}",
       "NotTired": "No estaba cansado, o su cansancio es de una enfermedad.",
       "Pre": {
         "Lead": "Si se quedan:",
@@ -6704,7 +6710,9 @@
         "Guide": "A {name} se le deberán {days} días.",
         "Sick": "Enfermos: {who}. Se parará cada mañana para sus salvaciones.",
         "Hurt": "Con heridas graves: {who}. Se parará cada mañana para tratarlas.",
-        "IgnoreHurt": "No parar por las heridas"
+        "IgnoreHurt": "No parar por las heridas",
+        "Drunk": "Amanecerán con resaca: {who}.",
+        "Hungry": "Se acuestan sin cenar: {who}. El descanso no les quitará cansancio."
       },
       "Stop": {
         "money": "Se acabó el dinero: {who}.",
@@ -7155,6 +7163,10 @@
         "nap": {
           "Name": "Siesta con incienso",
           "Lore": "Una hamaca a la sombra, un palito de incienso y una hora. Cuando se acaba el palito, te despiertan. Hay quien compra dos."
+        },
+        "amnBlood": {
+          "Name": "Sangre de Amn",
+          "Lore": "Roja, espesa y sin etiqueta. Dicen que en Amn la usaban para cerrar negocios: quien seguía de pie se quedaba con el precio que quisiera. En el Lagarto hay una mesa con nombres grabados a cuchillo, los de quienes la aguantaron. Son cuatro."
         }
       },
       "Err": {
@@ -7215,7 +7227,9 @@
         "sober": "Baja {n} la intoxicación.",
         "clean": "Deja limpio el equipo: lo empapado, la arenilla o el moho.",
         "hitDie": "Devuelve {n} Dado de Golpe gastado.",
-        "bet": "Con un 6 en 1d6 ganan {n} veces lo apostado."
+        "bet": "Con un 6 en 1d6 ganan {n} veces lo apostado.",
+        "cure": "Quita la resaca.",
+        "drinkHard": "Salvación de Constitución CD {dc} o se le sube de golpe: {n} niveles de ebriedad."
       },
       "Stat": {
         "acr": "Acrobacias",
@@ -7364,7 +7378,44 @@
       "BillNote": "Se guarda lo último que se ha apuntado mientras se alojan.",
       "ColWho": "Quién",
       "ColWhat": "Qué",
-      "ColCost": "Precio"
+      "ColCost": "Precio",
+      "RestLong": "Descanso largo",
+      "RestMany": "Descansar {n} noches",
+      "RestShort": "Descanso corto",
+      "RestLongTip": "Cobra la noche, da el descanso largo a todos los alojados y pasa al día siguiente. Antes enseña lo que va a pasar.",
+      "RestShortTip": "A cada jugador se le abre su descanso corto, para gastar los Dados de Golpe que quiera. No pasa el día.",
+      "BoardTip": "Sin comida, cada uno cena lo que haya pedido de la carta ese día o come de la reserva. Si no hay nada, el descanso no le quita cansancio.",
+      "LizardStrong": "Aquí el alcohol lo sirven fuerte: CD +{dc} para aguantarlo, y lo que sube, sube {up} más.",
+      "DrinkOk": "{name} lo aguanta.",
+      "DrinkBad": "A {name} se le sube: ebriedad {level}/10.",
+      "DrinkBadPlain": "A {name} se le sube.",
+      "DrinkCalm": "Con eso se le calman las ganas.",
+      "CuredHangover": "Se le pasa la resaca.",
+      "TestName": "Prueba de la carta (temporal)",
+      "TestAdv": "la ventaja",
+      "TestRest": "el descanso largo (otro módulo no lo termina)",
+      "Status": {
+        "Drunk": "Ebriedad {n}/10",
+        "DrunkTip": "Con 3 o más al acostarse, amanece con resaca. El descanso largo la baja a 0.",
+        "Hangover": "Resaca",
+        "HangoverTip": "Desventaja en iniciativa y Percepción; si es de las malas, en todas las pruebas. Un caldo levantamuertos la quita.",
+        "Habit": "Costumbre {n}/3",
+        "HabitTip": "Días seguidos pasándose. Al tercero, salvación o adicción al alcohol. Un día sin beber la baja.",
+        "Addicted": "Adicción al alcohol",
+        "AddictedTip": "Cualquier copa la calma unos días. Se trata en la clínica de Heridas Graves.",
+        "Withdrawal": "Abstinencia",
+        "WithdrawalTip": "Necesita beber, o que lo traten en la clínica de Heridas Graves."
+      }
+    },
+    "RestReport": {
+      "HP": "+{n} PG",
+      "HitDie": "+1 Dado de Golpe",
+      "HitDice": "+{n} Dados de Golpe",
+      "Slots": "espacios de conjuro",
+      "Exhaustion": "cansancio {from} → {to}",
+      "Clean": "equipo limpio",
+      "Sober": "sobrio",
+      "Hangover": "amanece con resaca"
     }
   }
 }

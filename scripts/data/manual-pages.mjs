@@ -272,6 +272,7 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["", "El Lagarto Atronador", "Casa de Reposo de Kaya"], [
       ["Precios de la carta", `Los del diario (× ${INNS.lizard.price})`, `El doble (× ${INNS.kaya.price}); la cama, lo del diario`],
       ["En la mesa", "Lo que dura 1 hora, dura 1 hora", `Lo que dura 1 hora dura ${INNS.kaya.hours}; los puntos de golpe temporales, +${INNS.kaya.temp}`],
+      ["Alcohol", `Fuerte: CD +${INNS.lizard.strong} para aguantarlo, y lo que sube, +${INNS.lizard.kick}`, "Lo normal"],
       ["Moral por la noche", "Sube 1, hasta +1", "Sube 1, hasta 0; la primera mañana se pasa la falencia"],
       ["Dados de Golpe", "Los del descanso largo; todos, en la suite", "Todos"],
       ["Equipo sucio", "Limpio en la suite", "Limpio"],
@@ -287,16 +288,25 @@ export const MANUAL_PAGES = Object.freeze([
       "De cada clase (plato, bebida, tabaco, juego y teatro) solo hace efecto lo primero del día. Repetir se puede, pero no suma. En los tratamientos cada uno cuenta aparte.",
       "Todo se pasa al amanecer. Para el camino, pídanlo la mañana en que salen.",
       `El masaje con piedras calientes quita 1 nivel de cansancio, una vez cada ${STONES_EVERY} días. No quita el que viene de una enfermedad.`,
-      "El alcohol pide una salvación de Constitución (CD +2 con la Picadora de carne), con un botón en la tarjeta. Con Armería y Botica Ampliadas, quien falla suma 1 de intoxicación.",
+      "Sangre de Amn es la bebida más dura: CD 22 siempre, y 3 niveles de ebriedad de golpe.",
       "Las botellas (6 medidas), los barriles (8), el tabaco y los juegos van a la mochila y hacen lo mismo al usarlos. Con una pipa, el tabaco dura el doble.",
       "El botón de las personas pide una ronda para todos (solo el DJ).",
       "La carrera de lagartijas es una apuesta: 1d6, y con un 6 pagan 5 veces lo apostado. A la larga gana la casa.",
       `${btn("The bill")} enseña lo que ha gastado cada uno mientras se alojan.`
     ])
-    + H3("Pasar noches")
+    + H3("Beber (con Armería y Botica Ampliadas)")
     + UL([
-      `De 1 a ${MAX_NIGHTS} de una vez. Antes de confirmar se ve el total, el día de salida, lo que quita la Maldición de la Muerte y lo que se le deberá al guía.`,
-      "Cada noche se cobra, se descansa, los enfermos hacen su salvación y pasa un día en el calendario.",
+      "Cada copa pide una salvación de Constitución (CD +2 con la Picadora de carne), con un botón en su tarjeta. Quien falla suma ebriedad: 1 nivel, o 2 con las de CD 17 o más.",
+      "Acostarse con ebriedad 3 o más deja resaca: 8 horas con desventaja en iniciativa y Percepción. Con 6 o más, en todas las pruebas de característica. El caldo levantamuertos la quita.",
+      "Tres días pasándose, y toca una salvación CD 11 o adicción al alcohol. Un día sin beber baja la cuenta. La adicción se trata en la clínica de Heridas Graves, y mientras tanto cualquier copa la calma unos días.",
+      "Junto al nombre del personaje se ve cómo va: ebriedad, resaca, costumbre o adicción."
+    ])
+    + H3("Descansar")
+    + UL([
+      `${btn("Short rest")} le abre a cada jugador su descanso corto, para gastar Dados de Golpe. No pasa el día.`,
+      `${btn("Long rest")} pasa la noche: de 1 a ${MAX_NIGHTS} de una vez. Antes de confirmar se ve el total, el día de salida, lo que quita la Maldición de la Muerte y lo que se le deberá al guía.`,
+      "Cada noche se cobra, se descansa, los enfermos hacen su salvación y pasa un día en el calendario. También corre lo del amanecer de la selva que tiene sentido aquí: mantenimiento de forjados, lo que da el guía, favores que se acaban. La tarjeta dice qué recuperó cada uno.",
+      "Quien no paga la comida cena lo que haya pedido ese día o come de la reserva. Sin cenar, el descanso no le quita cansancio.",
       "Se para antes si alguien tiene que salvar contra una enfermedad, si hay heridas graves que tratar, si se acaba el dinero o si se acaba lo pagado al guía.",
       `Se oye un rumor por noche, ${MAX_RUMORS} como mucho cada vez. Llega solo al DJ, con lo que hay de cierto, y un botón para contarlo en la mesa sin decir si es verdad.`,
       "Al empezar un día de viaje se cierra la cuenta sola."

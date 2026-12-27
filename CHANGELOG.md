@@ -1,3 +1,13 @@
+## 1.79.0
+- **Descansos en las posadas:** botones de descanso largo (una o varias noches) y corto (`shortRest`, cada cliente abre el de los suyos).
+- **Pasos del amanecer en la ciudad** (`innBefore` e `innAfter` en `day.mjs`): `DAWN_STEPS_EXTRA` y `DAWN_AFTER_REST` corren también en una noche de posada, con `{ city, passing }`; los que son solo de la selva llevan `jungle`. Antes no se hacían: un favor de guía o el desgaste de un forjado se quedaban a medias.
+- **Qué recuperó cada uno** (`rest-report.mjs`), en la tarjeta de la posada y en la del amanecer. Página del diario por tanda (`writeCityPage`).
+- **Cena:** sin comida pagada, de la carta del día o de la reserva; sin nada, el descanso no quita cansancio (regla de 2014).
+- **Alcohol con Armería 2.15:** `ArmasAmpliadas.drink`, resaca (`wakeUp` tras pasar la fecha, en `turnDay`), costumbre y adicción. `drinkBase`, `proofOf` y `upOf`: el Lagarto suma 2 a la CD y 1 al efecto (`strong`, `kick`); desde CD 17, 2 niveles. Con una Armería anterior, solo sube la ebriedad.
+- **Sangre de Amn** (`amnBlood`): CD 22 fija, 3 niveles. Decisión de la mesa.
+- **Rest Recovery** (`rest-guard.mjs`): con ese módulo activo, `longRest()` vuelve antes de guardar, y él pisa el cansancio que dejábamos en `dnd5e.preRestCompleted`. `fullRest` espera a que el descanso esté guardado (posada y amanecer) y `holdRest` corrige el cansancio al guardarlo, también en el descanso pedido desde la ficha. Antes, con él, dormir quitaba el cansancio de las enfermedades y el de no comer. `tests/rest-recovery.test.mjs` lo prueba con uno que hace lo mismo que la 7.0.2.
+- **Prueba en Foundry** (`inn-test.mjs`, desde el diagnóstico): compara la ficha antes y después de cada efecto.
+
 ## 1.78.0
 - **Carta ordenada y filtros** (`apps/stay-view.mjs`, `filterMenu`): apartados propios (`GROUPS` y `catOf` en `data/inns.mjs`; la sección del diario ya no manda), `tagsOf` saca de los números para qué sirve cada cosa, buscador sin tildes que no redibuja, orden, y casillas. Preferencias por usuario en el ajuste de cliente `innView`. Los precios de la carta pasan a la pestaña de cuartos.
 - **28 cosas nuevas** (`EXTRAS`), con historia es/en. Mecánicas nuevas: `sober`, `clean`, `hitDie`, `bet` y `adv: "poison"`. Ajuste `innExtras` para quitarlas. Si el diario ya trae una, no se repite.

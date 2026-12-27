@@ -28,6 +28,7 @@ import { REMEDIES } from "./data/remedies.mjs";
 import { INN_KEYS } from "./data/inns.mjs";
 import { innBook } from "./inn-journal.mjs";
 import { innName } from "./stay.mjs";
+import { innSelfTest, lastInnTest } from "./inn-test.mjs";
 
 /** Puerto Nyanzaru en la rejilla de Chult (donde se coloca el token si falta). */
 const PORT_NYANZARU = Object.freeze({ i: 45, j: 63 });
@@ -89,6 +90,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   // Las posadas: qué diarios se han encontrado. Sin ellos hay una carta corta, así que no es un fallo.
   const books = INN_KEYS.map(k => [k, innBook(k)]), noBook = books.filter(([, b]) => !b.found);
   out.push(row("inns", noBook.length ? "info" : "ok", { list: books.map(([k, b]) => `${innName(k)}: ${b.found ? loc("Diag.innRead", { menu: b.menu.length, rumors: b.rumors.length }) : loc("Diag.innPlain")}`).join("; ") }));
+  const tried = lastInnTest();
+  out.push(row("innFx", !tried ? "info" : tried.bad.length ? "warn" : "ok", { n: tried?.ok ?? 0, bad: tried?.bad.join("; ") ?? "" }, "innTest"));
   const age = lockAge(), stuck = isBusy() && age >= staleMs;
   out.push(row("lock", stuck ? "warn" : "ok", { s: Math.round(age / 1000) }, stuck ? "unlock" : null));
   out.push(row("dsn", "info", { on: game.dice3d ? loc("Diag.yes") : loc("Diag.no") }));
@@ -164,6 +167,7 @@ export async function fixDiagnostic(fix) {
     case "rrPause": return pauseRestRecovery();
     case "temper": await tidyFlawEffects(); return true;
     case "unlock": forceUnlock(); return true;
+    case "innTest": return innSelfTest();
     case "setParty": {
       const g = game.actors.find(a => a.type === "group");
       if (g) await game.settings.set("dnd5e", "primaryParty", { actor: g.id });
