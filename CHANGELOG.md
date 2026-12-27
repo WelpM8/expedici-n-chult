@@ -1,3 +1,7 @@
+## 1.75.1
+- **Lyricus** (`EXP.Cast.lyricus.Bio`, `Guides.lyricus.Secret`, es y en): la expedición de Odalys fue hace cinco años, no veinte. El campamento son huesos descalzos y mochilas medio podridas; la octava mochila se explica (Crewe la dejó para que lo esperaran). El libro sale el primer año y Lyricus tarda más de uno en llegar a la ciudad. Crewe cambia su versión por pánico. En Dungrunglung solo hay un dorado, Groak, como en la aventura.
+- `cast.test.mjs` vigila esas fechas.
+
 ## 1.75.0
 - **Trece, trasfondo nuevo** (`EXP.Cast.trece.Bio`, `Item.Deck/Contract/Drawing`, `Guides.trece.Secret`, es y en): una sola cadena de causas que sale del préstamo de Candela. Fuera el contrato reutilizado, los cuarenta años de cartas a «A.» y el desván. Cuatro cosas por descubrir, con tres pistas o más cada una, y un plazo (cuatro meses). Sin cambios en cifras, rasgos, lealtad ni misiones.
 - La ficha que ya esté en Actores no se toca: hay que borrarla y volver a traerla.

@@ -42,7 +42,10 @@ for (const [who, r] of Object.entries({ roshan: C.castDocs()[0], beatrix: C.cast
     const dc = 8 + prof + mod("cha"); for (const at of ["Sonnet", "Eyes", "Tantrum"]) assert.ok(text(at).includes(`DC ${dc}`), at);
     for (const [at, n, d] of [["Sonnet", 3, 6], ["Tantrum", 2, 8], ["Dagger", 2, 4]]) assert.ok(text(at).includes(`${Math.floor(n * (d + 1) / 2)} (${n}d${d})`), at);
     assert.equal(item("Sonnet").system.activities.expLyricusSonnAc.damage.onSave, "none"); assert.deepEqual([...item("Skin").effects[0].statuses, ...item("Eyes").effects[0].statuses], ["poisoned", "charmed"]); assert.equal(item("Inspire").system.uses.max, "3"); assert.equal(s.traits.size, "sm"); assert.deepEqual(s.traits.di.value, ["poison"]);
-    for (const t of [es, en]) assert.equal(Object.values(t.Guides.lyricus.Poems).filter(Boolean).length, G.POEMS); continue;
+    for (const t of [es, en]) assert.equal(Object.values(t.Guides.lyricus.Poems).filter(Boolean).length, G.POEMS);
+    // Su historia (1.75.1): cinco años, un solo dorado en la aldea y una mochila de más con su porqué.
+    for (const t of [es, en]) { const B = t.Cast.lyricus.Bio; assert.doesNotMatch(JSON.stringify([B, t.Guides.lyricus.Secret]), /veinte años|twenty years|los dorados (?:decid|pregunt)|the golds (?:decid|asked)/); for (const at of ["Past", "Knows"]) assert.match(B[at].Text, /cinco años|five years/i); assert.match(B.Truth.Text, /su mochila|his pack/); assert.match(B.Clues.Text, /descalzas|barefoot/); }
+    continue;
   }
   if (who === "trece") {
     const dc = 8 + prof + mod("wis"), hit = prof + mod("wis"); assert.equal(s.details.cr, 11); for (const at of ["Spread", "Nameless", "Spellcasting"]) assert.ok(text(at).includes(`DC ${dc}`), at);

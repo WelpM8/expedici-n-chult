@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.75.1": [
+    "<strong>Lyricus, historia afinada:</strong> cuadran las fechas y lo que se encuentra en la selva, y Dungrunglung queda como en la aventura. Sus cifras y rasgos no cambian.",
+    "Como con Trece, la ficha que ya esté en Actores no se toca: para ver la nueva, bórrenla y tráiganla otra vez."
+  ],
   "1.75.0": [
     "<strong>Trece, historia reescrita:</strong> menos casualidades y más decisiones. Cada cosa pasa por culpa de la anterior, las pistas van ordenadas por lo que ayudan a descubrir y los finales dicen qué cuesta cada uno. Sus cifras y rasgos no cambian.",
     "Si ya tenían su ficha en Actores, se queda como estaba. Para ver la nueva, bórrenla y tráiganla otra vez desde la pestaña Expedición o desde el compendio de personajes."
