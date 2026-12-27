@@ -69,6 +69,17 @@ foundry.applications.api.DialogV2.wait = async (o) => {
 };
 assert.equal(await editCompany(), 1, "solo la mula cambia");
 
+// 1.74.1: el cofre hecho como personaje no viaja, pero lo que guarda es del grupo. El DJ puede decir que sí.
+{
+  const { carriers, members: going } = await import("../scripts/toa.mjs"), { scanInventories } = await import("../scripts/inventory.mjs"), chest = members[2], before = { d: chest.system.details, i: chest.items };
+  assert.equal(going().length, members.length); chest.system.details = { level: 0 }; chest.items = [{ id: "r", name: "Rations", system: { identifier: "rations", quantity: 4 } }];
+  assert.ok(!going().includes(chest) && carriers().includes(chest)); assert.ok(scanInventories().rows.some(r => r.actorId === chest.id && r.kind === "food"), "sus raciones cuentan");
+  assert.doesNotMatch(hudCardHTML({ gm: true }), new RegExp(`data-actor-id="${chest.id}"`)); foundry.applications.api.DialogV2.wait = async (o) => { assert.match(o.content, /\((chest|cofre)\)/i); return null; }; await editCompany();
+  const users = game.users.contents; game.users.contents = [{ id: "pl", isGM: false, character: chest }]; assert.ok(going().includes(chest), "con jugador es un personaje, aunque no tenga niveles"); game.users.contents = users;
+  await setCompany(chest, { as: "person", hud: null }); assert.ok(going().includes(chest), "el DJ manda"); await setCompany(chest, { as: null, hud: null });
+  chest.system.details = { level: 5 }; assert.ok(going().includes(chest)); chest.flags["item-piles"] = { data: { enabled: true } }; assert.ok(!going().includes(chest)); delete chest.flags["item-piles"]; chest.system.details = before.d; chest.items = before.i;
+}
+
 // Elegir guía: los botones invisibles no pueden estirar la ventana, y cada necesidad tiene a alguien que ayuda.
 const css = readFileSync(new URL("../styles/expedicion-ui.css", import.meta.url), "utf8");
 assert.match(css, /:is\(\.xg-list, \.xg-detail\) \{ position: relative/);

@@ -2,7 +2,7 @@
  * Adaptador de Tomb of Annihilation: todo lo que este módulo lee o escribe del módulo oficial pasa por aquí.
  * No se copia nada suyo: se leen `CONFIG.ToA`, sus ajustes y las flags del grupo principal.
  */
-import { TOA_ID } from "./constants.mjs";
+import { MODULE_ID, TOA_ID } from "./constants.mjs";
 
 /** ¿Está la aventura activa y con su mapa de hexágonos? */
 export const toaReady = () => !!game.modules.get(TOA_ID)?.active && !!CONFIG.ToA?.HEXES;
@@ -10,8 +10,20 @@ export const toaReady = () => !!game.modules.get(TOA_ID)?.active && !!CONFIG.ToA
 /** Grupo principal de dnd5e (el mismo que usa ToA). */
 export const party = () => game.settings.get("dnd5e", "primaryParty")?.actor ?? null;
 
-/** Miembros del grupo principal. */
-export const members = () => (party()?.system?.members ?? []).map(m => m.actor).filter(Boolean);
+/** Todo lo que hay en el grupo principal, también el cofre. Para mirar inventarios y para el cuadro «Quién va». */
+export const carriers = () => (party()?.system?.members ?? []).map(m => m.actor).filter(Boolean);
+/**
+ * El cofre del grupo hecho como personaje: un montón de Item Piles, o un personaje sin niveles que no lleva ningún jugador.
+ * No come, no hace guardias ni se le cae un árbol encima, pero lo que guarda es del grupo. Si el DJ dice cómo viaja, viaja.
+ */
+export const isStorage = (actor) => !!actor && !actor.getFlag?.(MODULE_ID, "travelAs") && looksStored(actor);
+/** Lo mismo, sin mirar lo que haya dicho el DJ. */
+export function looksStored(actor) {
+  if (actor.flags?.["item-piles"]?.data?.enabled) return true;
+  return actor.type === "character" && Number(actor.system?.details?.level) === 0 && !(game.users?.contents ?? [...(game.users ?? [])]).some(u => !u.isGM && u.character?.id === actor.id);
+}
+/** Quienes van en la expedición: el grupo principal sin su cofre. */
+export const members = () => carriers().filter(a => !isStorage(a));
 
 /** Escena del mapa de Chult. */
 export const regionScene = () => game.scenes?.get(CONFIG.ToA?.regionSceneId) ?? null;

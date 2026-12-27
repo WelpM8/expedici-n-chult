@@ -5138,7 +5138,7 @@
     },
     "Company": {
       "Title": "Who's on the expedition",
-      "Lead": "Animals eat fodder and take no activities or watches. The hired guide already has their own strip, so they only show with the party when tired, sick or wounded.",
+      "Lead": "Animals eat fodder and take no activities or watches. The hired guide already has their own strip, so they only show with the party when tired, sick or wounded. The party chest doesn't travel: only what it holds counts.",
       "As": "Travels as",
       "Card": "On the card",
       "Auto": "Automatic ({what})",
@@ -5146,6 +5146,7 @@
       "AutoGuide": "only if something's wrong",
       "person": "Traveller",
       "animal": "Animal",
+      "storage": "Chest",
       "Show": "Always shown",
       "Hide": "Not shown",
       "Save": "Save",

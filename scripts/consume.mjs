@@ -203,7 +203,7 @@ async function resolveCampImpl() {
   const fromFresh = Math.min(freshFood, usedFood - fromMagicFood);
   const surplus = r2(freshFood - fromFresh);
   // Lo que alguien puso a secar: solo lo que de verdad sobra, y solo entonces se gasta la sal.
-  const dry = surplus > 0 ? await drySurplus(surplus, s, list) : { dried: 0, salt: 0, room: 0 };
+  const dry = surplus > 0 ? await drySurplus(surplus, s) : { dried: 0, salt: 0, room: 0 };
   const freshSpoiled = r2(surplus - dry.dried);
   const finalWater = Math.max(0, r2(reserve.water - Math.max(0, usedWater - extraWater)));
   const finalRaw = Math.max(0, r2(raw));

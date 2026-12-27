@@ -16,7 +16,7 @@ import { SOURCES } from "./provisions.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
-import { members } from "./toa.mjs";
+import { carriers, members } from "./toa.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
 import { findShelterGearDef, gearCapacity, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
@@ -57,7 +57,7 @@ export function containerOf(item) {
 /** Recipientes de agua detectados en los inventarios del grupo. */
 export function partyContainers() {
   const list = [];
-  for (const actor of members()) {
+  for (const actor of carriers()) {
     for (const item of actor.items ?? []) {
       const box = containerOf(item);
       if (!box) continue;
@@ -86,7 +86,7 @@ const isRation = (item) => item.system?.identifier === "rations" || RATION.test(
 export function scanInventories() {
   const rules = getRules();
   const rows = [];
-  for (const actor of members()) {
+  for (const actor of carriers()) {
     for (const item of actor.items ?? []) {
       const q = qtyOf(item);
       if (!q) continue;
@@ -169,7 +169,7 @@ export function planReturn() {
     .filter(x => x.rations > 0);
   let left = r.water;
   const water = [];
-  for (const actor of members()) {
+  for (const actor of carriers()) {
     for (const item of actor.items ?? []) {
       if (left <= 1e-9) break;
       const box = containerOf(item);

@@ -10,7 +10,7 @@ import { diseasesOf } from "./diseases.mjs";
 import { currentGuide } from "./guides.mjs";
 import { participates } from "./needs.mjs";
 import { getState, updateState } from "./state.mjs";
-import { members } from "./toa.mjs";
+import { carriers, looksStored, members } from "./toa.mjs";
 import { expDialog } from "./ui.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
@@ -56,12 +56,12 @@ export async function setCompany(actor, { as = null, hud = null }) {
 /** Cuadro del DJ: por cada miembro, cómo viaja y si sale en la tarjeta. */
 export async function editCompany() {
   if (!game.user?.isGM) return null;
-  const list = members();
+  const list = carriers();
   if (!list.length) return null;
   const opt = (v, label, on) => `<option value="${v}"${on ? " selected" : ""}>${esc(label)}</option>`;
   const row = (a) => {
     const as = flag(a, "travelAs") ?? "", hud = flag(a, "hud");
-    const auto = a.type === "npc" && a.system?.details?.type?.value === "beast" ? "animal" : "person";
+    const auto = looksStored(a) ? "storage" : a.type === "npc" && a.system?.details?.type?.value === "beast" ? "animal" : "person";
     const seen = isHiredGuide(a) ? loc("Company.AutoGuide") : loc("Company.AutoShow");
     return `<div class="xc-row"><img src="${esc(a.prototypeToken?.texture?.src || a.img || "icons/svg/mystery-man.svg")}" alt=""><strong>${esc(a.name)}</strong>`
       + `<select name="as.${a.id}" aria-label="${esc(`${a.name}: ${loc("Company.As")}`)}">${opt("", loc("Company.Auto", { what: loc(`Company.${auto}`).toLowerCase() }), !as)}${opt("person", loc("Company.person"), as === "person")}${opt("animal", loc("Company.animal"), as === "animal")}</select>`

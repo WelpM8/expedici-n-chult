@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.74.1": [
+    "<strong>El cofre del grupo ya no viaja:</strong> si lo tienen hecho como personaje, dejaba de ser un cofre y comía, bebía, contaba para la moral y hasta le podía caer un rayo. Ahora se reconoce solo (sin niveles y sin jugador, o un montón de Item Piles). Lo que guarda sigue contando para la reserva y el equipo de secado.",
+    "Si alguna vez se equivoca, en «Quién va y quién sale en la tarjeta» se le pone Viajero o Animal."
+  ],
   "1.74.0": [
     "<strong>La velada ya no es de todas las noches:</strong> al terminar se tira 1d4, que son las noches hasta la siguiente. Eligiendo una cada noche, casi nadie llegaba a quebrarse. Contar historias espera lo mismo, porque cuenta como velada. Recordar a los caídos no espera.",
     "<strong>Refugio y fuego:</strong> si alguien elegía la actividad Refugio, quien lo ayudaba no sumaba su dado. Ahora sí. Desde la tarjeta ya funcionaba.",

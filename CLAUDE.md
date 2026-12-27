@@ -37,6 +37,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Hierbas, drogas y armas nuevas:** se añaden en Armas Ampliadas, con su guía `docs/anadir-contenido.md`; aquí salen solas.
 - **Hierbas:** todas son del Herbolario de Armas Ampliadas; aquí no hay datos, ventana ni reglas de hierbas, y no se vuelven a copiar. Se buscan y se dan con `scripts/herbs.mjs` (`forageFinds`, `lootHerb`, `giveHerb`), sin `known` en todo lo que se recoge. La excepción son las «Hierbas medicinales de Chult» (`Camp.HerbItem`), material de Heridas Graves.
 - **Solo para el DJ:** número de lealtad y de confianza, rastro de los gigantes, `Goal*`, `Secret`, `Cue` y el legado que aún no se ha ganado. `guide-bond.test.mjs` comprueba que no salgan en la ficha ni en el HUD de un jugador.
+- **El grupo:** `members()` son los que viajan; `carriers()` incluye el cofre y es para mirar inventarios (`toa.mjs`).
 - **Quién participa:** `participates(actor)` antes de enseñar o usar un papel, una actividad o una guardia (el estado guarda papeles viejos). Cómo viaja y si sale en el HUD: `company.mjs`.
 - **Botones de opción invisibles** (`position: absolute; opacity: 0`): su etiqueta y su lista llevan `position: relative`, o la ventana se desplaza al enfocarlos.
 - **Prueba de días enteros:** `tests/full-days.test.mjs` juega 90 días con las funciones reales; pásala tras tocar `day.mjs`, `camp.mjs` o `consume.mjs`.

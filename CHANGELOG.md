@@ -1,3 +1,6 @@
+## 1.74.1
+- **Cofre del grupo:** `isStorage` (`toa.mjs`) reconoce el personaje sin niveles y sin jugador, y los montones de Item Piles. `members()` ya no lo incluye; `carriers()` sí, y es la que usan los inventarios, la sal, el equipo de secado y el cuadro «Quién va». `travelAs` manda sobre la detección.
+
 ## 1.74.0
 - **Velada con espera (balanceo intencional):** `runVigil` tira `VIGIL_REST` (1d4) y `settleTemper` guarda `party.vigilNext`; `vigilRest()` dice cuánto falta. Bloquea las veladas (menos `fallen`) y la actividad `tales` (`requires: "tales"`). Simulado en 4 campañas de 140 días con velada siempre que se puede: sin espera, 0 quiebres (2,8 con Picadora); con espera, 12 (18 con Picadora, moral media −0,75).
 - **Corregido, ayudantes de refugio y fuego:** `rollShelterFire` no aceptaba `shelterHelperId` ni `fireHelperId`, que la actividad *Refugio* sí le mandaba; el ayudante perdía su noche y no sumaba nada.

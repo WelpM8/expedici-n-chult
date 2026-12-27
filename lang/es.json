@@ -5138,7 +5138,7 @@
     },
     "Company": {
       "Title": "Quién va en la expedición",
-      "Lead": "Los animales comen forraje y no hacen actividades ni guardias. El guía contratado ya tiene su franja, así que solo sale en el grupo si está cansado, enfermo o herido.",
+      "Lead": "Los animales comen forraje y no hacen actividades ni guardias. El guía contratado ya tiene su franja, así que solo sale en el grupo si está cansado, enfermo o herido. El cofre del grupo no viaja: solo cuenta lo que guarda.",
       "As": "Viaja como",
       "Card": "En la tarjeta",
       "Auto": "Automático ({what})",
@@ -5146,6 +5146,7 @@
       "AutoGuide": "solo si le pasa algo",
       "person": "Viajero",
       "animal": "Animal",
+      "storage": "Cofre",
       "Show": "Sale siempre",
       "Hide": "No sale",
       "Save": "Guardar",

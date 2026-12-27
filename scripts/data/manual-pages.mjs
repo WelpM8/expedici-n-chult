@@ -1027,6 +1027,7 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-circle-question", "Preguntas frecuentes", "Soluciones rápidas a las dudas más habituales en partida.")
     + T(["Si ocurre esto…", "Solución"], [
       ["Un dinosaurio u otra bestia sale con actividades o guardias", `En ${btn("El grupo")}, pulsa el icono ${B("Hace actividades")} para excluirlo.`],
+      ["El cofre del grupo es un personaje y no quiero que viaje", `No viaja: sin niveles y sin jugador asignado, solo cuenta lo que guarda. Si se equivoca con alguien, ponle ${B("Viajero")} en ${btn("Quién va")}.`],
       ["No sé por qué una tirada va con desventaja", "La propia fila y la tarjeta del chat detallan el motivo (tormenta, marcha, cansancio o condición de ficha)."],
       ["No aparecen las pociones de expedición en el compendio", `Ejecuta <code>await ExpedicionChult.syncItemsPack({ force: true })</code> o revisa ${btn("Diagnóstico")}.`],
       ["No sale un conjuro en Marcha o Campamento", "Comprueba que está preparado en la ficha y que tiene un espacio disponible (o es ritual)."],

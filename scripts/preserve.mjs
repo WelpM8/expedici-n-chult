@@ -9,7 +9,7 @@ import { consumeGearUse, findGearByFlag, hasGearFlag } from "./data/shelter-gear
 import { campHas } from "./named-camps.mjs";
 import { getRules } from "./settings.mjs";
 import { getState } from "./state.mjs";
-import { members } from "./toa.mjs";
+import { carriers } from "./toa.mjs";
 
 /** Lo que cura una bolsa de sal, lo que conserva el humo solo y el tope de una persona en una noche (libras). */
 export const SALT_LB = 10, SMOKE_LB = 5, DRY_LB = 10, DRY_BIG_LB = 20;
@@ -17,9 +17,9 @@ const SKY = { clear: -2, light: 1, heavy: 3, storm: 5 };
 
 export const hasDryingKit = (actor) => hasGearFlag(actor, "dryingKit", /equipo de secado|drying (?:kit|rack)/i);
 const saltBags = (actor) => { const it = findGearByFlag(actor, "curingSalt"); return it ? Math.max(0, Number(it.system?.quantity) || 0) : 0; };
-export const partySalt = (list = members()) => list.reduce((n, a) => n + saltBags(a), 0);
+export const partySalt = (list = carriers()) => list.reduce((n, a) => n + saltBags(a), 0);
 /** Se puede hoy: la comida fresca se estropea en esta mesa y alguien lleva el equipo. */
-export const canPreserve = (rules = getRules(), list = members()) => rules.extras?.preserveFood !== false && rules.extras?.freshFood !== false && list.some(hasDryingKit);
+export const canPreserve = (rules = getRules(), list = carriers()) => rules.extras?.preserveFood !== false && rules.extras?.freshFood !== false && list.some(hasDryingKit);
 
 /** CD de secar hoy, con sus partes. */
 export function preserveDC({ weather = {}, rules = getRules(), meatgrinder = false } = {}) {
@@ -55,7 +55,7 @@ export function dryPlan(surplus, { room = 0, salt = 0, fire = true } = {}) {
 }
 
 /** Al resolver el campamento: seca lo que sobra, gasta la sal y un uso del equipo. `{ dried, salt }`. */
-export async function drySurplus(surplus, state = getState(), list = members()) {
+export async function drySurplus(surplus, state = getState(), list = carriers()) {
   const room = Object.values(state.camp?.results ?? {}).reduce((n, r) => n + (Number(r?.dry) || 0), 0);
   const plan = dryPlan(surplus, { room, salt: partySalt(list), fire: state.camp?.shelter?.fireLit !== false });
   if (!plan.dried) return { dried: 0, salt: 0, room };
