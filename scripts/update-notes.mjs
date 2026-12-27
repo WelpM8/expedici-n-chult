@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.80.0": [
+    "<strong>El spa de Kaya:</strong> jacuzzi, baño de barro, masaje profundo, de pies y de cabeza, y un día de spa con jacuzzi, masaje y mascarilla a mejor precio. Están en Care.",
+    "<strong>El patio del Lagarto:</strong> piscina, barbero del bazar y el masaje del estibador, que a veces sale mal.",
+    "<strong>Mejor acompañados:</strong> si dos del grupo entran el mismo día al jacuzzi o a la piscina, suben 1 de moral los dos.",
+    "<strong>Tres tratamientos al día</strong> por personaje, como mucho. La ropa, el corte y el barbero no cuentan.",
+    "<strong>Retos, con apuesta y rival:</strong> pulso, cuchillos y duelo de copas en el Lagarto. El duelo va copa a copa y acaba en la Sangre de Amn (CD 22). También se puede contar una hazaña en el Lagarto o subir al escenario de Kaya por propinas. Uno de cada al día, con su botón en el chat."
+  ],
   "1.79.0": [
     "<strong>Descansar en la posada tiene botones:</strong> Long rest y Short rest, en la ventana y (el largo) en la tarjeta del mapa de la ciudad. El corto le abre a cada jugador el suyo, para gastar Dados de Golpe.",
     "<strong>La noche en la ciudad hace lo mismo que el amanecer de la selva</strong> cuando toca: mantenimiento de forjados, lo que da el guía por la mañana, favores que se acaban y comida que se estropea. Deja su página en el diario. Aquí y en la selva, la tarjeta dice qué recuperó cada uno.",

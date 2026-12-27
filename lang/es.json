@@ -7167,6 +7167,62 @@
         "amnBlood": {
           "Name": "Sangre de Amn",
           "Lore": "Roja, espesa y sin etiqueta. Dicen que en Amn la usaban para cerrar negocios: quien seguía de pie se quedaba con el precio que quisiera. En el Lagarto hay una mesa con nombres grabados a cuchillo, los de quienes la aguantaron. Son cuatro."
+        },
+        "spaDay": {
+          "Name": "Día de spa",
+          "Lore": "Una bata, unas sandalias y tres citas seguidas. Las armas se quedan en recepción, con un numerito. Hasta la tarde nadie te pregunta nada."
+        },
+        "jacuzzi": {
+          "Name": "Jacuzzi",
+          "Lore": "Una tina de piedra para seis, con agua caliente del volcán. Las burbujas las hace un elemental de agua muy pequeño que cobra en sal. Conviene darle los buenos días."
+        },
+        "deepMassage": {
+          "Name": "Masaje profundo",
+          "Lore": "Con los codos. Duele, y a la media hora te das cuenta de que llevabas un mes caminando torcido."
+        },
+        "footMassage": {
+          "Name": "Masaje de pies",
+          "Lore": "Agua tibia, piedra pómez y mucha paciencia. La señora mira las botas antes que los pies y ya sabe por dónde empezar."
+        },
+        "headMassage": {
+          "Name": "Masaje de cabeza",
+          "Lore": "Aceite de coco en las sienes y veinte minutos sin hablar. Los magos lo piden antes de copiar conjuros."
+        },
+        "mudBath": {
+          "Name": "Baño de barro",
+          "Lore": "Barro gris traído del río, hasta el cuello. Quita la comezón de los mosquitos y deja un olor a tierra que a los animales no les molesta."
+        },
+        "pool": {
+          "Name": "Piscina del patio",
+          "Lore": "Es chica y siempre hay alguien haciendo la bomba. A la sombra del muro el agua no se calienta ni a mediodía."
+        },
+        "dockMassage": {
+          "Name": "Masaje del estibador",
+          "Lore": "Lo da uno que descarga barcos por la mañana. A la mitad los deja nuevos. A la otra mitad les pide perdón."
+        },
+        "barber": {
+          "Name": "Barbero del bazar",
+          "Lore": "Silla en la puerta, navaja y conversación. Nunca pregunta cómo lo quieres: o sales guapo o sales con cara de pocos amigos."
+        },
+        "armWrestle": {
+          "Name": "Pulso en la barra",
+          "Lore": "Hay una marca de tiza para el codo y otra, más abajo, de una vez que se rompió la barra. Se apuesta antes y se da la mano después."
+        },
+        "knives": {
+          "Name": "Cuchillos a la diana",
+          "Lore": "La diana es la tapa de un barril con un tiranosaurio pintado. El ojo vale doble, dicen todos los que nunca le dieron."
+        },
+        "drinkOff": {
+          "Name": "Duelo de copas",
+          "Lore": "Cuatro copas, de la más suave a la Sangre de Amn. Ponen un balde a cada lado de la mesa y nadie se ríe del balde."
+        },
+        "tale": {
+          "Name": "Contar una hazaña",
+          "Lore": "Te subes a una mesa y cuentas lo que pasó en la selva. Aquí la mitad ha estado allá, así que exagerar se puede, pero con medida."
+        },
+        "stage": {
+          "Name": "Escenario abierto",
+          "Lore": "Cuando no hay función, el teatro de la casa deja subir a cualquiera. El público es amable, paga bien y se da cuenta de todo."
         }
       },
       "Err": {
@@ -7177,7 +7233,11 @@
         "Line": "Eso ya no está en la carta.",
         "Stones": "{name} ya se dio ese masaje. Hay que dejar pasar dos días.",
         "City": "Eso se pide en Puerto Nyanzaru.",
-        "Again": "{name} ya se hizo eso hoy."
+        "Again": "{name} ya se hizo eso hoy.",
+        "PackHad": "{name} ya se hizo hoy algo de lo que incluye.",
+        "SpaFull": "{name} ya lleva {n} tratamientos hoy. No da tiempo a más.",
+        "SpaPack": "A {name} no le da tiempo: el día de spa ocupa {n} tratamientos.",
+        "Immune": "A {name} el alcohol no le hace nada, y aquí ya lo saben. No le aceptan la apuesta."
       },
       "Night": {
         "lizard": {
@@ -7229,7 +7289,14 @@
         "hitDie": "Devuelve {n} Dado de Golpe gastado.",
         "bet": "Con un 6 en 1d6 ganan {n} veces lo apostado.",
         "cure": "Quita la resaca.",
-        "drinkHard": "Salvación de Constitución CD {dc} o se le sube de golpe: {n} niveles de ebriedad."
+        "drinkHard": "Salvación de Constitución CD {dc} o se le sube de golpe: {n} niveles de ebriedad.",
+        "pack": "Incluye: {what}.",
+        "together": "Si ese día entra también otro del grupo, +1 de moral a los dos, hasta +1.",
+        "duel": "Prueba de {skill} contra el rival que toque.",
+        "drinkOff": "Por rondas, salvación de Constitución: CD {dcs}. Pierde quien caiga antes, y cada copa cuenta para la ebriedad.",
+        "pot": "Ganar paga de {least} a {most} veces lo apostado, según el rival. Un empate lo devuelve.",
+        "crowd": "Prueba de {skill} CD {dc}. Si gusta, {pay} pp de propina y +1 de moral, hasta +1.",
+        "once": "Una vez al día."
       },
       "Stat": {
         "acr": "Acrobacias",
@@ -7328,7 +7395,10 @@
         "provisions": "Provisiones",
         "bottles": "Botellas y barriles",
         "keepsakes": "Recuerdos y tocador",
-        "other": "Otras cosas"
+        "other": "Otras cosas",
+        "baths": "Baños",
+        "massages": "Masajes",
+        "contests": "Retos"
       },
       "Tag": {
         "all": "Cualquier cosa",
@@ -7405,6 +7475,61 @@
         "AddictedTip": "Cualquier copa la calma unos días. Se trata en la clínica de Heridas Graves.",
         "Withdrawal": "Abstinencia",
         "WithdrawalTip": "Necesita beber, o que lo traten en la clínica de Heridas Graves."
+      },
+      "Shared": "No fue solo: {who} también.",
+      "CheeredWho": "{name} se anima: moral {before} → {now}.",
+      "SpaCount": "Cuidados {n}/{of}",
+      "SpaTip": "Tratamientos de hoy. Hay tiempo para {n}; la ropa, el corte y el barbero no cuentan.",
+      "ContestRoll": "Tirar {skill}",
+      "ContestCrowd": "Tirar {skill} (CD {dc})",
+      "ContestDrink": "{what}: salvación de Constitución (CD {dc})",
+      "ContestTotals": "{name} saca {mine}; el rival, {his}.",
+      "ContestTotal": "{name} saca {mine}.",
+      "RivalHolds": "El rival aguanta ({n}).",
+      "RivalDrops": "El rival no puede más ({n}).",
+      "PotWon": "Cobra {won}.",
+      "PotBack": "Recupera {won}.",
+      "Rival": {
+        "armWrestle": {
+          "1": "Le toca un chico que vende pescado. Viene con ganas y con su mamá mirando.",
+          "2": "Le toca una cargadora del muelle que se remanga sin decir palabra.",
+          "3": "Le toca un minero enano con el codo más ancho que la tiza. En la barra cambian las apuestas."
+        },
+        "knives": {
+          "1": "Le toca un cocinero. Trae sus propios cuchillos y huelen a cebolla.",
+          "2": "Le toca una guía jubilada a la que le falta un dedo. Dice que eso ayuda.",
+          "3": "Le toca una acróbata del puerto. Lanza de espaldas, y no es por presumir."
+        },
+        "drinkOff": {
+          "1": "Le toca un marinero que ya venía contento.",
+          "2": "Le toca una comerciante de ron que huele cada copa y dice de qué año es.",
+          "3": "Le toca una abuela que se acomoda el chal y pide que no le sirvan poco."
+        }
+      },
+      "End": {
+        "armWrestle": {
+          "win": "La mano toca la madera. {name} gana.",
+          "lose": "{name} pierde, y le invitan a sacudir el brazo.",
+          "tie": "Se quedan trabados hasta que alguien necesita la mesa. Empate."
+        },
+        "knives": {
+          "win": "El de {name} queda más cerca del ojo. Gana.",
+          "lose": "El de {name} se clava en la pared. Hay más marcas ahí que en la diana.",
+          "tie": "Los dos en el mismo aro. Empate."
+        },
+        "drinkOff": {
+          "win": "{name} sigue en la silla. El otro, no.",
+          "lose": "A {name} le acercan el balde. Pierde.",
+          "tie": "Acaban los dos igual, y la casa devuelve la apuesta. Empate."
+        },
+        "tale": {
+          "win": "Aplauden con las jarras. Alguien le pide a {name} que cuente otra vez la mejor parte.",
+          "lose": "A mitad de la historia de {name}, en otra mesa empiezan a cantar."
+        },
+        "stage": {
+          "win": "Se hace silencio, y luego se ponen de pie. {name} baja con flores.",
+          "lose": "Aplauden por educación. {name} lo nota."
+        }
       }
     },
     "RestReport": {

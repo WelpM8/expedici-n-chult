@@ -3,7 +3,7 @@
  * Cada página: [clave, nombre, HTML]. Solo importa datos puros: se prueba con node.
  */
 import { MEALS } from "./meals.mjs";
-import { INNS, MAX_NIGHTS, MAX_RUMORS, STONES_EVERY } from "./inns.mjs";
+import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
 const PAGE = (html) => `<div class="exp-manual">${html}</div>`;
@@ -286,6 +286,9 @@ export const MANUAL_PAGES = Object.freeze([
       "Junto al nombre de cada personaje se ve lo que ya ha tomado hoy de cada clase.",
       `Lo que lleva una estrella lo añade el módulo. Se quita en la pestaña de cuartos, con ${btn("Include what the module adds")}.`,
       "De cada clase (plato, bebida, tabaco, juego y teatro) solo hace efecto lo primero del día. Repetir se puede, pero no suma. En los tratamientos cada uno cuenta aparte.",
+      `Cada personaje tiene tiempo para ${SPA_MAX} tratamientos al día; la ropa, el corte y el barbero no cuentan. El día de spa de Kaya ya son ${SPA_MAX}.`,
+      "En el jacuzzi de Kaya o en la piscina del Lagarto, si entran dos o más del grupo el mismo día, sube 1 la moral de todos ellos, hasta +1.",
+      "Los retos (pulso, cuchillos, duelo de copas, contar una hazaña, escenario abierto) se pagan al pedirlos y dejan una tarjeta con su botón. Uno de cada al día. Ganar paga más cuanto mejor es el rival, y un empate devuelve la apuesta. En el duelo de copas cada copa cuenta para la ebriedad, y la última es Sangre de Amn.",
       "Todo se pasa al amanecer. Para el camino, pídanlo la mañana en que salen.",
       `El masaje con piedras calientes quita 1 nivel de cansancio, una vez cada ${STONES_EVERY} días. No quita el que viene de una enfermedad.`,
       "Sangre de Amn es la bebida más dura: CD 22 siempre, y 3 niveles de ebriedad de golpe.",

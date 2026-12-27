@@ -217,10 +217,39 @@ const spent = (fn, who = partyActor) => { const b = purseCp(who); return Promise
   dice.queue = [6]; let [cost] = await spent(() => S.order(ana.id, id("lizard", "race"))); assert.equal(cost, -400); dice.queue = [5]; [cost] = await spent(() => S.order(ana.id, id("lizard", "race"))); assert.equal(cost, 100, "se puede repetir, y se pierde"); clean(last());
   settings.set("expedicion-chult.innExtras", false); J.forgetBooks(); assert.equal(id("lizard", "race"), undefined); settings.set("expedicion-chult.innExtras", true); J.forgetBooks();
 }
+// 7d2. El spa y el patio: en compañía anima, tres tratamientos al día, y el día de spa es la suma de sus partes.
+{
+  await wipe({ gold: 900 }); await S.openStay(); const id = (inn, k) => J.innBook(inn).menu.find(m => m.fare?.key === k).id, mood = (a) => M.temperOf(a).value, treats = (a) => Object.keys(getState().camp.treats?.[a.id] ?? {}).sort();
+  await S.order(ana.id, id("kaya", "jacuzzi")); assert.equal(mood(ana), 0, "solo no anima"); assert.equal(ana.system.attributes.hp.temp, 10, "los puntos temporales");
+  await S.order(bru.id, id("kaya", "jacuzzi")); assert.deepEqual([mood(ana), mood(bru), mood(ciri)], [1, 1, 0]); assert.match(clean(last()), /Not alone: /); assert.equal(S.spaToday(ana), 1);
+  await S.order(ana.id, id("kaya", "footMassage")); await S.order(ana.id, id("kaya", "headMassage")); assert.equal(S.spaToday(ana), I.SPA_MAX);
+  const had = purseCp(partyActor); await assert.rejects(() => S.order(ana.id, id("kaya", "mudBath")), /3 treatments/); assert.equal(purseCp(partyActor), had, "si no hay tiempo, no se cobra"); await S.order(ana.id, id("lizard", "barber")); await S.order(ana.id, id("lizard", "laundry"));
+  await assert.rejects(() => S.order(bru.id, id("kaya", "spaDay")), /part of that/); await S.order(dren.id, id("kaya", "steam")); await assert.rejects(() => S.order(dren.id, id("kaya", "spaDay")), /no time/);
+  const [cost] = await spent(() => S.order(ciri.id, id("kaya", "spaDay"))), parts = ["jacuzzi", "massage", "mask"]; assert.equal(cost, 280); assert.deepEqual(treats(ciri), [...parts].sort()); assert.equal(S.spaToday(ciri), 3); assert.equal(mood(ciri), 1); clean(last());
+  assert.ok(cost < parts.reduce((n, k) => n + 2 * (I.EXTRAS.kaya.find(([f]) => f === k) ?? I.PLAIN_MENU.kaya.find(([f]) => f === k))[1], 0), "sale más barato que por separado");
+  setDay(51); assert.equal(S.spaToday(ana), 0); assert.ok(await S.orderRound(id("lizard", "pool")) >= 3); assert.match(clean(last()), /Not alone/);
+}
+// 7d3. Los retos: contra un rival, contra el público y copa a copa. Se paga una vez, se cobra una vez y un clic de más no cuenta.
+{
+  await wipe({ gold: 100 }); await S.openStay(); const id = (inn, k) => J.innBook(inn).menu.find(m => m.fare?.key === k).id, live = () => { const m = messages.at(-1); m.id = "reto"; m.update = async (u) => { for (const [k, v] of Object.entries(u)) foundry.utils.setProperty(m, k, v); }; game.messages.get = () => m; return m; };
+  const hit = async (m) => { for (const f of hooks["expedicion-chult.cardAction"]) await f("exp-inn-contest", m, { dataset: {} }); }, end = (m) => m.flags["expedicion-chult"].innContest.end;
+  let total = 18, asked = null; for (const a of members) { a.rollSkill = async (c) => { asked = c; return [{ total }]; }; a.rollSavingThrow = async (c) => { asked = c; return [{ total }]; }; }
+  const play = async (inn, k, rolls, mine) => { total = mine; const before = purseCp(partyActor); dice.queue = [...rolls]; await S.order(ana.id, id(inn, k)); const m = live(); await hit(m); await hit(m); clean(m.content); assert.equal(dice.queue.length, 0, `${k}: ni un dado de más`); return [end(m), purseCp(partyActor) - before, m]; };
+  assert.deepEqual((await play("lizard", "armWrestle", [3, 10], 18)).slice(0, 2), ["win", 200]); assert.equal(asked.skill, "ath"); await assert.rejects(() => S.order(ana.id, id("lizard", "armWrestle")), /already/);
+  assert.deepEqual((await play("lizard", "knives", [1, 18], 18)).slice(0, 2), ["tie", 0]); assert.deepEqual((await play("lizard", "tale", [], 12)).slice(0, 2), ["lose", 0]);
+  const [e, won, m] = await play("kaya", "stage", [30], 16); assert.deepEqual([e, won], ["win", 300]); assert.doesNotMatch(m.content, /exp-inn-contest/, "acabado, sin botón"); assert.equal(M.temperOf(ana).value, 1);
+  await assert.rejects(() => S.orderRound(id("lizard", "armWrestle"))); 
+  // Copa a copa: cada una es una salvación, y la última es la Sangre de Amn.
+  const sips = []; globalThis.ArmasAmpliadas = { drinkingStatus: () => ({ level: 0 }), drink: async (_a, o) => { sips.push([o.dc, o.level]); return { level: 3 }; } };
+  setDay(51); const before = purseCp(partyActor); dice.queue = [2]; await S.order(ana.id, id("lizard", "drinkOff")); const d = live(); total = 25;
+  for (const his of [20, 20, 20, 21]) { dice.queue = [his]; await S.leaveInn(); await hit(d); } assert.deepEqual(sips, [[12, 1], [16, 1], [17, 2], [22, 3]]); assert.equal(asked.target, 22); assert.equal(end(d), "win"); assert.equal(purseCp(partyActor) - before, 200, "el bote vuelve al fondo, que fue quien pagó"); clean(d.content);
+  globalThis.ArmasAmpliadas.drinkingStatus = () => ({ level: 0, immune: true }); await S.openStay(); await assert.rejects(() => S.order(bru.id, id("lizard", "drinkOff")), /does nothing/); delete globalThis.ArmasAmpliadas; game.messages.get = () => null;
+  for (const l of ["es", "en"]) { const x = JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP.Inn; for (const f of Object.values(I.FARE).filter(f => f.contest)) { assert.deepEqual(Object.keys(x.End[f.key]).sort(), f.contest.rivals ? ["lose", "tie", "win"] : ["lose", "win"]); assert.equal(Object.keys(x.Rival[f.key] ?? {}).length, f.contest.rivals?.length ?? 0); } }
+}
 // 7e. La carta: cada cosa en su apartado y con para qué sirve; filtros que cuadran; y un renglón sigue siendo el mismo aunque se mueva.
 {
   const cats = Object.values(I.GROUPS).flat(), L = (l) => JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP.Inn;
-  for (const f of [...Object.values(I.FARE), I.COCKTAIL]) { assert.ok(cats.includes(I.catOf(f)) && I.catOf(f) !== "other", `${f.key} sin apartado`); assert.ok(I.tagsOf(f).length || f.slot === "gear" || f.bet, `${f.key} sin utilidad`); for (const t of I.tagsOf(f)) assert.ok(I.TAGS.includes(t)); }
+  for (const f of [...Object.values(I.FARE), I.COCKTAIL]) { assert.ok(cats.includes(I.catOf(f)) && I.catOf(f) !== "other", `${f.key} sin apartado`); assert.ok(I.tagsOf(f).length || f.slot === "gear" || f.bet || f.contest, `${f.key} sin utilidad`); for (const t of I.tagsOf(f)) assert.ok(I.TAGS.includes(t)); }
   for (const l of ["es", "en"]) { const x = L(l); assert.deepEqual(Object.keys(x.Group).sort(), ["all", ...Object.keys(I.GROUPS)].sort()); assert.deepEqual(Object.keys(x.Cat).sort(), [...cats].sort()); assert.deepEqual(Object.keys(x.Tag).sort(), ["all", ...I.TAGS].sort()); }
   await wipe({ gold: 1 }); await S.openStay(); const menu = J.innBook("lizard").menu, no = { group: "", tag: "", q: "", now: false, afford: false };
   assert.equal(new Set(menu.map(m => m.id)).size, menu.length); const all = V.filterMenu(menu, no, ana); assert.equal(all.list.length, menu.length); assert.equal(Object.values(all.count).reduce((a, b) => a + b, 0), menu.length);

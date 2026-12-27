@@ -4,9 +4,9 @@
  * DJ. Se abre desde el mapa de la ciudad, los controles de escena, el Panel o el diario de la posada. La lógica, en `stay.mjs`.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
+import { SPA_MAX, GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
 import { innBook, forgetBooks } from "../inn-journal.mjs";
-import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor } from "../stay.mjs";
+import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor, spaToday } from "../stay.mjs";
 import { drinkingOf } from "../rest-report.mjs";
 import { readJourney } from "../journey.mjs";
 import { isAnimal } from "../needs.mjs";
@@ -94,7 +94,7 @@ function todayHTML(who) {
   return `<div class="xi-today"><span data-tooltip="${esc(T("MenuNote"))}">${esc(T("TodayLabel"))}</span>${SLOTS.map(([slot, icon]) => {
     const had = hadToday(who, { slot }), name = T(`Slot.${slot}`), tip = had ? T("SlotUsed", { slot: name, had: had.name }) : T("SlotFree", { slot: name });
     return `<span class="xi-slot${had ? " is-used" : ""}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="${icon}" inert></i>${esc(had?.name ?? name)}</span>`;
-  }).join("")}</div>`;
+  }).join("")}<span class="xi-slot${spaToday(who) ? " is-used" : ""}" data-tooltip="${esc(T("SpaTip", { n: SPA_MAX }))}"><i class="fa-solid fa-spa" inert></i>${esc(T("SpaCount", { n: spaToday(who), of: SPA_MAX }))}</span></div>`;
 }
 function menuHTML(view, inn) {
   const all = mine().filter(a => !isAnimal(a)), who = all.find(a => a.id === view.who) ?? all.find(a => a.id === game.user.character?.id) ?? all[0];
@@ -116,7 +116,7 @@ function menuHTML(view, inn) {
     return `<li class="xi-line${note || no ? " is-spent" : ""}" data-find="${esc(fold(`${l.name} ${does}`))}">${f?.img ? `<img src="${esc(f.img)}" alt="" loading="lazy">` : `<span class="xi-noimg"><i class="fa-solid fa-utensils" inert></i></span>`}`
       + `<div class="xi-what"><strong>${esc(l.name)}${l.extra ? ` <i class="fa-solid fa-star xi-extra" data-tooltip="${esc(T("Extra"))}" aria-label="${esc(T("Extra"))}"></i>` : ""}</strong>${f ? `<p class="xi-does">${esc(does)}</p>${compact ? "" : `<p class="xi-lore">${esc(loreOf(f))}</p>`}` : ""}</div>`
       + `<div class="xi-buy"><b class="xi-price">${esc(coins(lineCost(l, who)))}</b><span>${xpIconBtn({ action: "innOrder", icon: "fa-solid fa-plus", tip: no || note || T("Order", { what: l.name, name: who.name }), data: { line: l.id, actor: who.id }, disabled: !!no })}`
-      + `${gm && !["gear", "spa", "bet"].includes(f?.slot) ? xpIconBtn({ action: "innRound", icon: "fa-solid fa-users", tip: T("RoundTip", { what: l.name }), data: { line: l.id } }) : ""}</span></div></li>`;
+      + `${gm && (f?.together || !["gear", "spa", "bet", "contest"].includes(f?.slot)) ? xpIconBtn({ action: "innRound", icon: "fa-solid fa-users", tip: T("RoundTip", { what: l.name }), data: { line: l.id } }) : ""}</span></div></li>`;
   };
   const block = (title, lines) => `<section class="xi-list" data-inn-block>${title ? `<h4>${esc(title)}</h4>` : ""}<ul>${lines.map(line).join("")}</ul></section>`;
   const body = sort !== "menu" ? block("", list) : Object.values(GROUPS).flat().map(cat => [cat, list.filter(l => catOf(l.fare) === cat)]).filter(([, x]) => x.length).map(([cat, x]) => block(T(`Cat.${cat}`), x)).join("");

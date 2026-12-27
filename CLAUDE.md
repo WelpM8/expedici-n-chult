@@ -51,6 +51,8 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - El mapa de la ciudad se reconoce por su nombre (`PORT_SCENE`).
 - **Algo nuevo en la carta:** en `DEFS`, su apartado en `CATS`, `Name` y `Lore` en los dos idiomas y, si lo pone el módulo, su precio en `EXTRAS`. Para qué sirve (`tagsOf`) sale solo. La prueba avisa de lo que falte.
 - **Alcohol:** las consecuencias son de Armería (`ArmasAmpliadas.drink`, `drinkingStatus`, `wakeUp`); aquí solo la CD, los niveles y la casa. Sangre de Amn es CD 22 fija y la más dura de todas, a petición del usuario; el Lagarto lo sirve más fuerte que Kaya. La prueba de los dos juntos está en Armería (`tests/inn-drinking.test.mjs`).
+- **Tratamientos:** como mucho `SPA_MAX` al día (los `quick` no cuentan), para que nadie junte ocho bonos. `pack` junta varios; `together` anima en compañía.
+- **Retos** (`contest`): su rival en `Inn.Rival.<clave>.<n>` y cómo acaba en `Inn.End.<clave>`, en los dos idiomas. El duelo de copas saca sus CD de la carta: no las escribas aparte, y la última copa es la Sangre de Amn.
 - **Un paso nuevo del amanecer** corre también en la ciudad. Si es solo de la selva, `paso.jungle = true`; si da algo cada mañana, mira `passing`.
 - **Los pedidos van en fila** con `queued`, nunca con `exclusive`: falla si hay otra acción en marcha, y el objeto ya se habría gastado.
 - Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.

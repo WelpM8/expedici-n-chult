@@ -7167,6 +7167,62 @@
         "amnBlood": {
           "Name": "Blood of Amn",
           "Lore": "Red, thick and unlabeled. They say that in Amn people used it to close deals: whoever was still standing named the price. The Lizard has a table with names carved into it by knife, the ones who held it down. There are four."
+        },
+        "spaDay": {
+          "Name": "Spa day",
+          "Lore": "A robe, a pair of sandals and three appointments in a row. Weapons stay at the front desk, with a numbered tag. Nobody asks you anything until late afternoon."
+        },
+        "jacuzzi": {
+          "Name": "Hot tub",
+          "Lore": "A stone tub for six, with hot water off the volcano. The bubbles come from a very small water elemental who gets paid in salt. It's a good idea to say good morning."
+        },
+        "deepMassage": {
+          "Name": "Deep tissue massage",
+          "Lore": "Elbows. It hurts, and half an hour in you realize you've been walking crooked for a month."
+        },
+        "footMassage": {
+          "Name": "Foot massage",
+          "Lore": "Warm water, a pumice stone and a lot of patience. She looks at the boots before the feet and already knows where to start."
+        },
+        "headMassage": {
+          "Name": "Scalp massage",
+          "Lore": "Coconut oil on the temples and twenty minutes without talking. Wizards book it before copying spells."
+        },
+        "mudBath": {
+          "Name": "Mud bath",
+          "Lore": "Gray mud from the river, up to your neck. It takes the itch out of the mosquito bites and leaves an earthy smell that animals don't mind."
+        },
+        "pool": {
+          "Name": "Courtyard pool",
+          "Lore": "It's small and somebody is always doing a cannonball. In the shade of the wall the water stays cold even at noon."
+        },
+        "dockMassage": {
+          "Name": "Docker's massage",
+          "Lore": "Given by a man who unloads ships in the morning. Half his customers come out like new. He apologizes to the other half."
+        },
+        "barber": {
+          "Name": "Bazaar barber",
+          "Lore": "A chair by the door, a razor and a chat. He never asks how you want it: you come out either handsome or looking like trouble."
+        },
+        "armWrestle": {
+          "Name": "Arm wrestling",
+          "Lore": "There's a chalk mark for your elbow and another one, lower down, from the time the bar broke. You bet first and shake hands after."
+        },
+        "knives": {
+          "Name": "Knife throwing",
+          "Lore": "The target is a barrel lid with a tyrannosaur painted on it. The eye counts double, say all the people who've never hit it."
+        },
+        "drinkOff": {
+          "Name": "Drinking contest",
+          "Lore": "Four drinks, from the mildest to Blood of Amn. They put a bucket on each side of the table, and nobody laughs at the bucket."
+        },
+        "tale": {
+          "Name": "Tell your tale",
+          "Lore": "You get up on a table and tell them what happened in the jungle. Half of them have been there, so you can exaggerate, within reason."
+        },
+        "stage": {
+          "Name": "Open stage",
+          "Lore": "When there's no show on, the house theater lets anyone up. The audience is kind, tips well and notices everything."
         }
       },
       "Err": {
@@ -7177,7 +7233,11 @@
         "Line": "That's no longer on the menu.",
         "Stones": "{name} already had that massage. Two days have to pass.",
         "City": "You order that in Port Nyanzaru.",
-        "Again": "{name} already had that done today."
+        "Again": "{name} already had that done today.",
+        "PackHad": "{name} already had part of that today.",
+        "SpaFull": "{name} already had {n} treatments today. There's no time for more.",
+        "SpaPack": "There's no time for {name}: the spa day takes up {n} treatments.",
+        "Immune": "Alcohol does nothing to {name}, and they know it here. Nobody will take the bet."
       },
       "Night": {
         "lizard": {
@@ -7229,7 +7289,14 @@
         "hitDie": "Restores {n} spent Hit Die.",
         "bet": "On a 6 on 1d6, they win {n} times the bet.",
         "cure": "Cures a hangover.",
-        "drinkHard": "DC {dc} Constitution saving throw or it hits all at once: {n} levels of intoxication."
+        "drinkHard": "DC {dc} Constitution saving throw or it hits all at once: {n} levels of intoxication.",
+        "pack": "Includes: {what}.",
+        "together": "If someone else from the party goes in that day, +1 morale to both, to a maximum of +1.",
+        "duel": "{skill} check against whichever rival shows up.",
+        "drinkOff": "In rounds, Constitution saving throw: DC {dcs}. Whoever drops first loses, and every drink counts toward intoxication.",
+        "pot": "Winning pays {least} to {most} times the bet, depending on the rival. A tie returns it.",
+        "crowd": "DC {dc} {skill} check. If they like it, {pay} sp in tips and +1 morale, to a maximum of +1.",
+        "once": "Once per day."
       },
       "Stat": {
         "acr": "Acrobatics",
@@ -7328,7 +7395,10 @@
         "provisions": "Provisions",
         "bottles": "Bottles and casks",
         "keepsakes": "Keepsakes and toiletries",
-        "other": "Other"
+        "other": "Other",
+        "baths": "Baths",
+        "massages": "Massages",
+        "contests": "Contests"
       },
       "Tag": {
         "all": "Anything",
@@ -7405,6 +7475,61 @@
         "AddictedTip": "Any drink settles it for a few days. It can be treated at the Wound Clinic (Heridas Graves).",
         "Withdrawal": "Withdrawal",
         "WithdrawalTip": "They need a drink, or treatment at the Wound Clinic (Heridas Graves)."
+      },
+      "Shared": "Not alone: {who} went too.",
+      "CheeredWho": "{name} cheers up: morale {before} → {now}.",
+      "SpaCount": "Care {n}/{of}",
+      "SpaTip": "Today's treatments. There's time for {n}; laundry, trims and the barber don't count.",
+      "ContestRoll": "Roll {skill}",
+      "ContestCrowd": "Roll {skill} (DC {dc})",
+      "ContestDrink": "{what}: Constitution save (DC {dc})",
+      "ContestTotals": "{name} gets {mine}; the rival, {his}.",
+      "ContestTotal": "{name} gets {mine}.",
+      "RivalHolds": "The rival holds it down ({n}).",
+      "RivalDrops": "The rival is done ({n}).",
+      "PotWon": "They collect {won}.",
+      "PotBack": "They get {won} back.",
+      "Rival": {
+        "armWrestle": {
+          "1": "It's a kid who sells fish. He's keen, and his mother is watching.",
+          "2": "It's a dock loader who rolls up her sleeves without a word.",
+          "3": "It's a dwarf miner whose elbow is wider than the chalk mark. Bets change hands along the bar."
+        },
+        "knives": {
+          "1": "It's a cook. He brings his own knives, and they smell of onion.",
+          "2": "It's a retired guide with a finger missing. She says it helps.",
+          "3": "It's an acrobat from the harbor. She throws with her back turned, and she isn't showing off."
+        },
+        "drinkOff": {
+          "1": "It's a sailor who was already cheerful.",
+          "2": "It's a rum trader who sniffs each glass and names the year.",
+          "3": "It's a grandmother who settles her shawl and asks them not to pour her short."
+        }
+      },
+      "End": {
+        "armWrestle": {
+          "win": "The hand hits the wood. {name} wins.",
+          "lose": "{name} loses, and someone tells them to shake the arm out.",
+          "tie": "They stay locked until somebody needs the table. It's a tie."
+        },
+        "knives": {
+          "win": "{name}'s lands closer to the eye. They win.",
+          "lose": "{name}'s sticks in the wall. There are more marks there than on the target.",
+          "tie": "Both in the same ring. It's a tie."
+        },
+        "drinkOff": {
+          "win": "{name} is still in the chair. The other one isn't.",
+          "lose": "Someone slides the bucket over to {name}. They lose.",
+          "tie": "They both end up the same way, and the house returns the bets. It's a tie."
+        },
+        "tale": {
+          "win": "They bang their tankards. Somebody asks {name} to tell the best part again.",
+          "lose": "Halfway through {name}'s story, another table starts singing."
+        },
+        "stage": {
+          "win": "It goes quiet, and then they stand up. {name} walks off with flowers.",
+          "lose": "They clap out of politeness. {name} can tell."
+        }
       }
     },
     "RestReport": {

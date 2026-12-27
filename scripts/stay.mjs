@@ -8,7 +8,7 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { HOUR, INNS, INN_KEYS, MAX_NIGHTS, MAX_RUMORS, NIGHT_TALES, PORT_KEY, PORT_SCENE, PRICE_STEPS, STABLE_KEYS, STONES_EVERY, changesOf, drinkBase, fareByKey, proofOf, upOf } from "./data/inns.mjs";
+import { HOUR, INNS, INN_KEYS, MAX_NIGHTS, MAX_RUMORS, NIGHT_TALES, PORT_KEY, PORT_SCENE, PRICE_STEPS, SPA_MAX, STABLE_KEYS, STONES_EVERY, changesOf, drinkBase, fareByKey, proofOf, upOf } from "./data/inns.mjs";
 import { USE_ID, giveInnItem } from "./inn-items.mjs";
 import { BEFORE_DAY, innAfter, innBefore, restAtInn, turnDay } from "./day.mjs";
 import { writeCityPage } from "./diary.mjs";
@@ -336,7 +336,9 @@ export const forgetRumors = async () => { needGM(); await updateJourney({ rumors
 
 const lineOf = (id) => innBook(String(id).split(":")[0]).menu.find(r => r.id === id) ?? null;
 /** La clase en la que cuenta: los tratamientos, cada uno la suya. */
-const slotOf = (f) => (f?.slot === "spa" ? f.key : f?.slot);
+const slotOf = (f) => (["spa", "contest"].includes(f?.slot) ? f.key : f?.slot);
+/** Cuántos tratamientos lleva hoy, de los que ocupan un rato. */
+export const spaToday = (actor) => Object.keys(getState().camp?.treats?.[actor.id] ?? {}).filter(k => { const f = fareByKey(k); return f?.slot === "spa" && !f.quick && treatToday(actor.id, k); }).length;
 /** De cada clase, solo la primera del día hace efecto. Lo que ya tomó de esa clase, o null. */
 export function hadToday(actor, f) {
   if (!f || f.plain || ["goods", "gear", "bet"].includes(f.slot)) return null;
@@ -345,9 +347,12 @@ export function hadToday(actor, f) {
 }
 /** Por qué ese no puede pedir eso ahora, o "". Repetir un plato o una copa sí se puede: solo que ya no hace nada. */
 export function orderBlocked(actor, line) {
-  const f = line.fare;
+  const f = line.fare, parts = (f?.pack ?? []).map(fareByKey);
+  if (parts.some(p => hadToday(actor, p))) return T("Err.PackHad", { name: actor.name });
+  if (f?.contest?.drinks && drinkingOf(actor)?.immune) return T("Err.Immune", { name: actor.name });
   if (f?.stones && getDay() - Number(actor.getFlag?.(MODULE_ID, "hotStones") ?? -99) < STONES_EVERY) return T("Err.Stones", { name: actor.name });
-  if (["spa", "show"].includes(f?.slot) && hadToday(actor, f)) return T("Err.Again", { name: actor.name });
+  if (["spa", "show", "contest"].includes(f?.slot) && hadToday(actor, f)) return T("Err.Again", { name: actor.name });
+  if (f?.slot === "spa" && !f.quick && spaToday(actor) + (parts.length || 1) > SPA_MAX) return T(parts.length ? "Err.SpaPack" : "Err.SpaFull", { name: actor.name, n: SPA_MAX });
   return "";
 }
 /** Lo que se avisa antes de pedir algo que hoy ya no le hará efecto, o "". */
@@ -365,6 +370,8 @@ const signed = (n) => `${n > 0 ? "+" : "−"}${Math.abs(n)}`;
 export function doesOf(f, inn = null, actor = null, house = inn) {
   if (!f) return [];
   if (f.pour) return [T("Does.jar", { n: f.carry.uses }), ...doesOf(fareByKey(f.pour), null, actor, house)];
+  if (f.pack) return [T("Does.pack", { what: f.pack.map(k => T(`Fare.${k}.Name`)).join(", ") }), ...f.pack.flatMap(k => doesOf(fareByKey(k), inn, actor, house))];
+  if (f.contest) return contestText(f, house);
   const h = hoursOf(f, f.carry ? null : inn, actor), time = h ? T(h === 1 ? "Does.hour" : "Does.hours", { n: h }) : T("Does.day"), out = [];
   const ups = (list) => list.map(([stat, n]) => T(stat === "speed" ? "Does.speed" : "Does.up", { n: signed(n), what: T(`Stat.${stat}`) })).join(", ");
   if (f.carry?.kind === "rations") out.push(T("Does.rations"));
@@ -380,6 +387,7 @@ export function doesOf(f, inn = null, actor = null, house = inn) {
   if (f.cool) out.push(T("Does.cool", { n: f.cool }));
   if (f.warm) out.push(T("Does.warm"));
   if (f.mood) out.push(T("Does.mood"));
+  if (f.together) out.push(T("Does.together"));
   if (f.cure) out.push(T("Does.cure"));
   if (f.sober) out.push(T("Does.sober", { n: f.sober }));
   if (f.clean) out.push(T("Does.clean"));
@@ -411,7 +419,7 @@ export function orderRound(lineId) {
   return queued(async () => {
     if (getState().phase !== PHASE.IDLE) throw new Error(T("Err.Day"));
     const line = lineOf(lineId), stay = getStay(), here = stay ? guests(stay).map(g => g.actor) : members();
-    if (!line) throw new Error(T("Err.Line"));
+    if (!line || line.fare?.contest) throw new Error(T("Err.Line"));
     const list = here.filter(a => a.type === "character" && !isAnimal(a) && !orderBlocked(a, line));
     if (!list.length) throw new Error(T("Err.Nobody"));
     await serveAll(list, line);
@@ -423,6 +431,7 @@ async function serveAll(list, line) {
   const short = await charge(bill, stay);
   if (short.length) throw new Error(T("Stop.money", { who: short.join(", ") }));
   await toBill(bill.map(([a, cp]) => ({ day: getDay(), inn: line.inn, who: a.name, what: line.name, cp })), total);
+  if (f?.contest) return startContest(list[0], line, bill[0][1]);
   const notes = [];
   for (const actor of list) {
     if (f?.carry) { await giveInnItem(actor, line, f); notes.push([actor, [T("Packed")]]); }
@@ -444,6 +453,7 @@ function fareCard({ name, fare: f, inn, house = inn, notes, sub }) {
  */
 async function enjoy(actor, f, { inn = null, house = inn, name = f.key, paid = 0 } = {}) {
   const had = hadToday(actor, f), out = [];
+  if (f.pack) { for (const k of f.pack) out.push(...await enjoy(actor, fareByKey(k), { inn, house, name: T(`Fare.${k}.Name`) })); return out; }
   if (f.bet) {
     const n = (await new Roll("1d6").evaluate()).total, won = n >= 6 ? paid * f.bet : 0;
     if (won) await earn(actor, won, getStay());
@@ -462,6 +472,10 @@ async function enjoy(actor, f, { inn = null, house = inn, name = f.key, paid = 0
   const changes = changesOf({ up, adv: f.adv });
   if (changes.length) await effectFor(actor, name, f, (hoursOf(f, inn, actor) || 24) * HOUR, changes, inn, house);
   if (f.mood) { const [m] = await innMood([actor.id], { cap: 1 }); if (m) out.push(T("Cheered", { before: m.before, now: m.value })); }
+  if (f.together) {
+    const others = members().filter(a => a.id !== actor.id && a.type === "character" && hadToday(a, f));
+    if (others.length) out.push(T("Shared", { who: others.map(a => a.name).join(", ") }), ...(await innMood([actor, ...others].map(a => a.id), { cap: 1 })).map(m => T("CheeredWho", { name: m.name, before: m.before, now: m.value })));
+  }
   if (f.cure && typeof globalThis.ArmasAmpliadas?.cureHangover === "function" && await globalThis.ArmasAmpliadas.cureHangover(actor)) out.push(T("CuredHangover"));
   if (f.sober && (drinkingOf(actor)?.level ?? 1) > 0 && typeof globalThis.ArmasAmpliadas?.adjustIntoxication === "function") { await globalThis.ArmasAmpliadas.adjustIntoxication(actor, -f.sober); out.push(T("Sobered")); }
   if (f.clean) out.push(T((await cleanGrime([actor])).length ? "Cleaned" : "WasClean"));
@@ -515,21 +529,90 @@ async function rollDrink(message) {
     if (Number.isFinite(total)) await asGM("innDrank", { messageId: message.id, actorId: actor.id, total });
   }
 }
+/** Lo que le hace una copa, según la salvación. Con Armería: ebriedad, costumbre y adicción. Con una versión anterior, solo la ebriedad. */
+async function swallow(actor, dc, level, total) {
+  const ok = total >= dc, AA = globalThis.ArmasAmpliadas;
+  let r = null;
+  if (typeof AA?.drink === "function") r = await AA.drink(actor, { dc, level, total });
+  else if (!ok) r = await AA?.adjustIntoxication?.(actor, level);
+  return { ok, r, said: ok ? T("DrinkOk", { name: actor.name }) : Number.isFinite(r?.level) ? T("DrinkBad", { name: actor.name, level: r.level }) : T("DrinkBadPlain", { name: actor.name }) };
+}
 async function drankImpl({ messageId, actorId, total }, from) {
   const message = game.messages.get(messageId), actor = game.actors.get(actorId), d = message?.flags?.[MODULE_ID]?.innDrink;
   if (!d || !actor || !d.actors.includes(actorId) || d.done?.[actorId] !== undefined) return false;
   if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
-  const ok = Number(total) >= d.dc, level = Number(d.level) || 1, AA = globalThis.ArmasAmpliadas;
-  // Con Armería: ebriedad, costumbre y adicción. Con una versión anterior, solo la ebriedad.
-  let r = null;
-  if (typeof AA?.drink === "function") r = await AA.drink(actor, { dc: d.dc, level, total: Number(total) });
-  else if (!ok) r = await AA?.adjustIntoxication?.(actor, level);
-  const said = ok ? T("DrinkOk", { name: actor.name }) : Number.isFinite(r?.level) ? T("DrinkBad", { name: actor.name, level: r.level }) : T("DrinkBadPlain", { name: actor.name });
+  const { ok, r, said } = await swallow(actor, d.dc, Number(d.level) || 1, Number(total));
   await message.update({ content: `${message.content}<p class="xi-drank${ok ? "" : " is-bad"}">${esc(said)}${r?.calmed ? ` ${esc(T("DrinkCalm"))}` : ""}</p>`, [`flags.${MODULE_ID}.innDrink.done.${actorId}`]: ok });
   return ok;
 }
 
+/* -------------------------------------------- */
+/*  Retos: contra un rival o contra el público  */
+/* -------------------------------------------- */
+
+const skillsText = (list) => list.map(k => T(`Stat.${k}`)).join(T("Does.or"));
+const roundsOf = (f, house) => f.contest.drinks.map(k => { const d = fareByKey(k); return { key: k, dc: drinkDC(d, house), level: proofOf(d, house) }; });
+function contestText(f, house) {
+  const c = f.contest, pays = (c.rivals ?? []).map(r => r[1]), most = Math.max(...pays), least = Math.min(...pays), once = T("Does.once");
+  if (c.drinks) return [T("Does.drinkOff", { dcs: roundsOf(f, house).map(r => r.dc).join(", ") }), T("Does.pot", { least, most }), once];
+  if (c.rivals) return [T("Does.duel", { skill: skillsText(c.skills) }), T("Does.pot", { least, most }), once];
+  return [T("Does.crowd", { skill: skillsText(c.skills), dc: c.dc, pay: c.pay }), once];
+}
+/** Sale el rival y se deja la tarjeta con su botón. La apuesta ya está pagada. */
+async function startContest(actor, line, stake) {
+  const f = line.fare, c = f.contest;
+  await updateState({ camp: { treats: { [actor.id]: { [slotOf(f)]: { id: f.id, day: getDay() } } } } });
+  const rival = c.rivals ? Math.min(c.rivals.length, Math.max(1, (await new Roll(`1d${c.rivals.length}`).evaluate()).total)) : 0;
+  // `payer`: lo que se gane vuelve a quien pagó, aunque para entonces ya hayan dejado la posada.
+  const d = { payer: getStay()?.payer ?? "each", actor: actor.id, key: f.key, inn: line.inn, name: line.name, stake, rival, round: 0, log: [], end: "" };
+  await postCard(contestCard(d), { flags: { kind: "inn", innContest: d } });
+}
+function contestCard(d) {
+  const f = fareByKey(d.key), c = f.contest, actor = game.actors.get(d.actor), next = c.drinks ? roundsOf(f, d.inn)[d.round] : null;
+  const label = d.end ? "" : next ? T("ContestDrink", { what: T(`Fare.${next.key}.Name`), dc: next.dc }) : c.dc ? T("ContestCrowd", { skill: skillsText(c.skills), dc: c.dc }) : T("ContestRoll", { skill: skillsText(c.skills) });
+  return card({ img: f.img, kind: "inn", tone: d.end === "lose" ? "bad" : "good", title: d.name, subtitle: `${actor?.name ?? ""}${d.stake ? `, ${coins(d.stake)}` : ""}`,
+    body: `<p class="xi-lore">${esc(loreOf(f))}</p>${d.rival ? `<p>${esc(T(`Rival.${d.key}.${d.rival}`))}</p>` : ""}${d.log.map(t => `<p>${esc(t)}</p>`).join("")}`,
+    buttons: d.end ? [] : [{ action: "exp-inn-contest", label, icon: "fa-solid fa-dice-d20" }] });
+}
+/** Tira el dueño del personaje, con su ventana de dnd5e, y el DJ lo resuelve. */
+async function rollContest(message) {
+  const d = message?.flags?.[MODULE_ID]?.innContest, actor = game.actors.get(d?.actor), c = fareByKey(d?.key)?.contest;
+  if (!c || d.end || !actor) return;
+  if (!game.user.isGM && !actor.isOwner) return void ui.notifications?.info?.(T("NobodyLeft"));
+  let rolls;
+  if (c.drinks) { const { dc } = roundsOf(fareByKey(d.key), d.inn)[d.round]; rolls = await actor.rollSavingThrow({ ability: "con", target: dc, ...(drinkingOf(actor)?.resist ? { advantage: true } : {}) }); }
+  else {
+    const mod = (k) => Number(actor.system?.skills?.[k]?.total) || 0, skill = [...c.skills].sort((a, b) => mod(b) - mod(a))[0];
+    rolls = await actor.rollSkill({ skill, ...(c.dc ? { target: c.dc } : {}) });
+  }
+  const total = rolls?.[0]?.total;
+  if (Number.isFinite(total)) await asGM("innContest", { messageId: message.id, round: d.round, total });
+}
+async function contestImpl({ messageId, round, total }, from) {
+  const message = game.messages.get(messageId), was = message?.flags?.[MODULE_ID]?.innContest, actor = game.actors.get(was?.actor), f = fareByKey(was?.key);
+  // `round`: dos clics seguidos son dos tiradas, pero solo cuenta la primera.
+  if (!actor || !f?.contest || was.end || was.round !== round || !Number.isFinite(Number(total))) return false;
+  if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
+  const c = f.contest, d = { ...was, log: [...was.log], round: round + 1 }, [bonus, pays] = c.rivals?.[was.rival - 1] ?? [0, 0];
+  const his = c.rivals ? (await new Roll(`1d20 + ${bonus}`).evaluate()).total : 0;
+  if (c.drinks) {
+    const all = roundsOf(f, was.inn), { key, dc, level } = all[round], { ok, said } = await swallow(actor, dc, level, Number(total)), held = his >= dc;
+    d.log.push(`${T(`Fare.${key}.Name`)} (${dc}): ${said} ${T(held ? "RivalHolds" : "RivalDrops", { n: his })}`);
+    if (ok !== held) d.end = ok ? "win" : "lose"; else if (!ok || round + 1 >= all.length) d.end = "tie";
+  } else if (c.rivals) { d.log.push(T("ContestTotals", { name: actor.name, mine: total, his })); d.end = total > his ? "win" : total < his ? "lose" : "tie"; }
+  else { d.log.push(T("ContestTotal", { name: actor.name, mine: total })); d.end = total >= c.dc ? "win" : "lose"; }
+  if (d.end) {
+    const won = d.end === "tie" ? d.stake : d.end !== "win" ? 0 : c.pay ? (await new Roll(c.pay).evaluate()).total * 10 : d.stake * pays;
+    if (won) await earn(actor, won, { payer: d.payer });
+    d.log.push(T(`End.${d.key}.${d.end}`, { name: actor.name }), ...(won ? [T(d.end === "tie" ? "PotBack" : "PotWon", { won: coins(won) })] : []));
+    if (d.end === "win" && c.mood) { const [m] = await innMood([actor.id], { cap: 1 }); if (m) d.log.push(T("Cheered", { before: m.before, now: m.value })); }
+  }
+  await message.update({ content: contestCard(d), [`flags.${MODULE_ID}.innContest`]: d });
+  return d.end || true;
+}
+
 export function initStay() {
+  register("innContest", (p, from) => queued(() => contestImpl(p, from)));
   register("innRoom", roomImpl);
   register("innOrder", (p, from) => queued(() => orderImpl(p, from)));
   register("innUse", (p, from) => queued(() => useImpl(p, from)));
@@ -557,6 +640,7 @@ export function initStay() {
       if (action === "exp-inn-tell" && game.user.isGM) await tellRumor(button.dataset.inn, button.dataset.i);
       else if (action === "exp-inn-clinic") game.modules.get("heridas-graves")?.api?.openClinic?.();
       else if (action === "exp-inn-drink") await rollDrink(message);
+      else if (action === "exp-inn-contest") await rollContest(message);
     } catch (err) { ui.notifications?.error?.(err.message); }
   });
 }

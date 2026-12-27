@@ -1,3 +1,10 @@
+## 1.80.0
+- **Spa y patio** (`data/inns.mjs`): `jacuzzi`, `mudBath`, `deepMassage`, `footMassage`, `headMassage` y `spaDay` en Kaya; `pool`, `dockMassage` y `barber` en el Lagarto. Apartados nuevos: `baths`, `massages` y `contests`.
+- **`together`**: con otro del grupo en lo mismo ese día, `innMood` a los dos. **`pack`**: un renglón que son varios tratamientos; se paga una vez y cada parte cuenta por su lado.
+- **`SPA_MAX`** (3): tratamientos al día por personaje, sin contar los `quick`. Si no cabe, no se cobra.
+- **Retos** (`contest`, `startContest` y `contestImpl` en `stay.mjs`): contra un rival a suertes, contra una CD o por rondas (`drinks`, con la CD y los niveles de cada bebida de la carta). Tira el dueño del personaje con la ventana de dnd5e y resuelve el DJ; `round` evita que un segundo clic cuente. El bote vuelve a quien pagó (`payer`). A quien el alcohol no le hace nada no le aceptan el duelo de copas.
+- `swallow`: lo que hace una copa, en un solo sitio (la carta y el duelo).
+
 ## 1.79.0
 - **Descansos en las posadas:** botones de descanso largo (una o varias noches) y corto (`shortRest`, cada cliente abre el de los suyos).
 - **Pasos del amanecer en la ciudad** (`innBefore` e `innAfter` en `day.mjs`): `DAWN_STEPS_EXTRA` y `DAWN_AFTER_REST` corren también en una noche de posada, con `{ city, passing }`; los que son solo de la selva llevan `jungle`. Antes no se hacían: un favor de guía o el desgaste de un forjado se quedaban a medias.

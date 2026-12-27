@@ -17,6 +17,8 @@ export const PORT_KEY = "0045-0063", PORT_SCENE = /nyanzaru/i;
 export const MAX_NIGHTS = 10, MAX_RUMORS = 3;
 /** Días que han de pasar entre dos masajes de piedras calientes. */
 export const STONES_EVERY = 2;
+/** Tratamientos al día: no hay horas para más. Lo que lleva `quick` (la ropa, la navaja) no cuenta. */
+export const SPA_MAX = 3;
 /** Estampas de la noche de cada posada (`Inn.Night.<posada>.<n>`). */
 export const NIGHT_TALES = 6;
 
@@ -61,12 +63,32 @@ const BOWL = "icons/tools/cooking/bowl-steaming-brown.webp", JUG = "icons/consum
  * (una u otra, a suertes), `day` (hasta el amanecer), `sober` (baja la intoxicación), `clean` (limpia el equipo), `hitDie`
  * (devuelve Dados de Golpe), `cure` (quita la resaca), `fixed` (su CD no cambia ni con la casa ni con la Picadora),
  * `proof` (niveles de ebriedad si falla; si no se dice, 1, o 2 con CD de 17 o más), `bet` (una apuesta: con 6 en 1d6 paga tantas veces lo apostado). `drink`: CD contra la intoxicación (la escala de Armería).
+ * `together`: con otro del grupo en lo mismo ese día, anima a los dos. `pack`: varios tratamientos de una vez.
+ * `contest`: un reto con botón, uno de cada al día. Con `rivals` (`[bonificador, cuánto paga]`) se juega contra alguien; con `dc`
+ * y `pay` (en piezas de plata), contra el público; con `drinks`, por rondas, copa a copa de esta misma carta.
  * `carry`: va a la mochila, `{ kind, uses, weight }`; si tiene efecto, lo hace al usarla.
  */
 const dish = (find, img, x = {}) => ({ find, slot: "dish", img, ...x }), pour = (find, img, x = {}) => ({ find, slot: "drink", img, ...x });
 const smoke = (find, img, uses, x = {}) => ({ find, slot: "smoke", img, carry: { kind: "smoke", uses, weight: 0 }, ...x }), spa = (find, img, x = {}) => ({ find, slot: "spa", img, day: true, ...x });
 const mix = (find, img, x) => ({ find, slot: "drink", img, drink: 13, cocktail: true, ...x });
+const reto = (find, img, contest) => ({ find, slot: "contest", img, contest });
 const DEFS = {
+  // El spa de Kaya y el patio del Lagarto (1.80.0). Antes que «masaje» y «baño», que valen para cualquiera.
+  spaDay: { find: /d[ií]a de spa|spa day/i, slot: "spa", img: vial("potion-bottle-corked-purple"), pack: ["jacuzzi", "massage", "mask"] },
+  jacuzzi: spa(/jacuzzi|hidromasaje|hot tub/i, "icons/magic/water/orb-water-bubbles.webp", { temp: "1d6", clean: true, together: true }),
+  deepMassage: spa(/masaje profundo|deep.tissue/i, vial("bottle-corked-brown"), { up: [["ath", 1], ["acr", 1]] }),
+  footMassage: spa(/masaje de pies|foot massage/i, vial("potion-flask-corked-green"), { up: [["speed", 5]] }),
+  headMassage: spa(/masaje de cabeza|scalp massage/i, vial("bottle-round-yellow"), { up: [["conc", 1], ["wisSave", 1]] }),
+  mudBath: spa(/ba[nñ]o de barro|mud bath/i, BOWL, { cool: 1, up: [["sur", 1]] }),
+  pool: spa(/piscina|\bpool\b/i, "icons/magic/water/bubbles-air-water-light.webp", { cool: 2, together: true }),
+  dockMassage: spa(/masaje del estibador|docker.?s massage/i, vial("bottle-corked-brown"), { flip: [[["ath", 2]], [["acr", -2]]] }),
+  barber: spa(/barbero|\bbarber\b/i, vial("bottle-spray-blue"), { quick: true, flip: [[["per", 2]], [["itm", 2]]] }),
+  // Retos. Los rivales tienen nombre y maneras en `Inn.Rival.<clave>.<n>`.
+  armWrestle: reto(/\bpulso\b|arm.wrestling/i, "icons/skills/melee/unarmed-punch-fist.webp", { skills: ["ath"], rivals: [[2, 2], [5, 2], [8, 3]] }),
+  knives: reto(/cuchillos|knife.throwing/i, "icons/weapons/daggers/dagger-straight-blue.webp", { skills: ["slt", "acr"], rivals: [[3, 2], [5, 2], [8, 3]] }),
+  drinkOff: reto(/duelo de copas|drinking contest/i, cup("alcohol-beer-stein-wooden-brown"), { drinks: ["tej", "rum", "akpeteshie", "amnBlood"], rivals: [[3, 2], [5, 2], [8, 3]] }),
+  tale: reto(/contar una haza[nñ]a|tell your tale/i, "icons/sundries/gaming/rune-card.webp", { skills: ["prf", "per"], dc: 13, pay: "3d6", mood: true }),
+  stage: reto(/escenario abierto|open stage/i, "icons/sundries/gaming/rune-card.webp", { skills: ["prf"], dc: 16, pay: "8d6", mood: true }),
   // Cócteles de la casa: se reconocen por el nombre, antes que el café o el té que lleven dentro.
   zariel: mix(/zariel/i, vial("bottle-round-corked-red"), { up: [["itm", 2], ["per", -2]] }),
   blueMoon: mix(/luna azul|blue moon|moonsea/i, vial("bottle-round-corked-blue"), { up: [["prc", 2], ["init", -2]] }),
@@ -102,7 +124,7 @@ const DEFS = {
   tooth: { find: /colmillo|lucky tooth/i, slot: "charm", img: "icons/commodities/gems/pearl-rough-white.webp", adv: "afraid", carry: { kind: "charm", uses: 1, weight: 0 } },
   perfume: { find: /perfume/i, slot: "scent", img: vial("bottle-heart-pink"), up: [["per", 2], ["ste", -2]], carry: { kind: "scent", uses: 3, weight: 0 } },
   soap: { find: /jab[oó]n|\bsoap\b/i, slot: "soap", img: vial("bottle-corked-brown"), clean: true, carry: { kind: "scent", uses: 3, weight: 0 } },
-  laundry: spa(/lavado de ropa|laundry/i, vial("bottle-spray-blue"), { clean: true }),
+  laundry: spa(/lavado de ropa|laundry/i, vial("bottle-spray-blue"), { quick: true, clean: true }),
   saltBath: spa(/ba[nñ]o de sales|salt bath/i, vial("potion-flask-corked-teal"), { clean: true, cool: 1 }),
   steam: spa(/vapor|steam room/i, HERBS, { up: [["conSave", 1]] }),
   nap: spa(/siesta|\bnap\b/i, vial("potion-flask-corked-blue"), { hitDie: 1 }),
@@ -128,7 +150,7 @@ const DEFS = {
   mask: spa(/mascarilla|face mask|facial/i, vial("potion-flask-corked-green"), { cool: 1 }),
   stones: spa(/piedras volc|hot stone/i, "icons/commodities/gems/gem-rough-ball-purple.webp", { stones: true }),
   massage: spa(/masaje|massage/i, vial("bottle-round-yellow"), { mood: true }),
-  trim: spa(/cabello|\bbarba\b|\btrim\b/i, vial("bottle-spray-blue"), { up: [["per", 1]] }),
+  trim: spa(/cabello|\bbarba\b|\btrim\b/i, vial("bottle-spray-blue"), { quick: true, up: [["per", 1]] }),
   manicure: spa(/manicur/i, vial("bottle-heart-pink"), { up: [["slt", 1]] }),
   pedicure: spa(/pedicur/i, vial("bottle-corked-brown"), { up: [["ste", 1]] }),
   // Bebidas con alcohol. La Sangre de Amn es la más dura de todas: CD 22 fija, a petición del usuario.
@@ -211,7 +233,7 @@ export const DISH_BY_ID = Object.freeze(Object.fromEntries([...LIST, COCKTAIL].m
  * Cómo se ordena la carta: grupos (los botones de filtro) y, dentro, apartados. La sección del diario no cuenta: cada
  * diario las llama a su manera. Una botella va en `bottles`, lleve lo que lleve.
  */
-export const GROUPS = Object.freeze({ food: ["morning", "main", "snack"], soft: ["soft"], booze: ["beer", "wine", "spirits", "cocktails"], care: ["care"], fun: ["show", "games", "smoke"], road: ["provisions", "bottles", "keepsakes"], other: ["other"] });
+export const GROUPS = Object.freeze({ food: ["morning", "main", "snack"], soft: ["soft"], booze: ["beer", "wine", "spirits", "cocktails"], care: ["baths", "massages", "care"], fun: ["contests", "show", "games", "smoke"], road: ["provisions", "bottles", "keepsakes"], other: ["other"] });
 const CATS = {
   morning: ["porridge", "hearty", "hangover", "highTea"],
   main: ["feast", "chickpeas", "chakalaka", "pumpkin", "hadroStew", "hadroSteak", "raptor", "shrimp", "kapenta", "quipper", "fishBalls", "egusi", "crocBroth", "iguana", "citrusFish", "lobster", "meal"],
@@ -219,7 +241,8 @@ const CATS = {
   soft: ["water", "juice", "coconut", "tamarind", "hibiscus", "sunrise", "gingerBeer", "tea", "coffee", "cocoa"],
   beer: ["tej", "ale", "goldenAle", "darkAle", "stout", "cider"], wine: ["wine", "palmWine", "lycheeWine", "mangoWine", "spicedWine", "fineWine", "fireWine", "sparkling"],
   spirits: ["amnBlood", "akpeteshie", "figBrandy", "rum", "whiskey", "evermead"], cocktails: ["zariel", "blueMoon", "halruaa", "beach", "mule", "matron", "moonshae", "twoMoons", "rashemi", "cocktail"],
-  care: ["trim", "mask", "manicure", "pedicure", "massage", "stones", "saltBath", "steam", "nap", "laundry"],
+  baths: ["jacuzzi", "pool", "saltBath", "mudBath", "steam"], massages: ["massage", "stones", "deepMassage", "footMassage", "headMassage", "dockMassage"],
+  care: ["spaDay", "mask", "manicure", "pedicure", "trim", "barber", "nap", "laundry"], contests: ["armWrestle", "knives", "drinkOff", "tale", "stage"],
   show: ["theater", "song", "dance", "race"], games: ["dice", "cards", "dragonAnte", "mancala"], smoke: ["cigarette", "cigar", "murkyCigar", "tobacco", "nettle", "nexalan", "waterPipe", "woodPipe"],
   provisions: ["rations", "groundnuts", "dried", "chocolates"], keepsakes: ["tankard", "patch", "tooth", "perfume", "soap"]
 };
@@ -233,10 +256,11 @@ export const TAGS = Object.freeze(["hunger", "hp", "mood", "rest", "heat", "toug
 export function tagsOf(f) {
   if (!f) return [];
   if (f.pour) return tagsOf(fareByKey(f.pour));
+  if (f.pack) return [...new Set(f.pack.flatMap(k => tagsOf(FARE[k])))];
   const ups = [...(f.up ?? []), ...(f.flip ?? []).flat()].filter(([, n]) => n > 0).map(([stat]) => stat), out = new Set();
   if (f.fills || ["rations", "food"].includes(f.carry?.kind)) out.add("hunger");
   if (f.temp) out.add("hp");
-  if (f.mood) out.add("mood");
+  if (f.mood || f.together || f.contest?.mood) out.add("mood");
   if (f.stones || f.hitDie || f.sober || f.clean) out.add("rest");
   if (f.thirst || f.cool) out.add("heat");
   if (f.warm || f.adv || ups.includes("conSave")) out.add("tough");
@@ -246,8 +270,10 @@ export function tagsOf(f) {
 
 /** Lo que el módulo añade a la carta de cada casa, con su precio. No sale si el diario ya lo trae, o si el DJ lo quita. */
 export const EXTRAS = Object.freeze({
-  lizard: [["hangover", 20], ["iguana", 40], ["crocBroth", 50], ["ants", 10], ["coconut", 5], ["tamarind", 10], ["gingerBeer", 60], ["palmWine", 4], ["rum", 50], ["song", 20], ["race", 100], ["laundry", 30], ["mancala", 50], ["tooth", 50]],
-  kaya: [["citrusFish", 60], ["lobster", 300], ["flowerSalad", 30], ["coconutIce", 60], ["hibiscus", 10], ["sunrise", 40], ["sparkling", 150], ["saltBath", 50], ["steam", 50], ["nap", 40], ["dance", 60], ["chocolates", 100], ["perfume", 200], ["soap", 100]]
+  lizard: [["hangover", 20], ["iguana", 40], ["crocBroth", 50], ["ants", 10], ["coconut", 5], ["tamarind", 10], ["gingerBeer", 60], ["palmWine", 4], ["rum", 50], ["song", 20], ["race", 100], ["laundry", 30], ["mancala", 50], ["tooth", 50],
+    ["pool", 10], ["dockMassage", 30], ["barber", 10], ["armWrestle", 100], ["knives", 100], ["drinkOff", 200], ["tale", 0]],
+  kaya: [["jacuzzi", 80], ["deepMassage", 80], ["footMassage", 40], ["headMassage", 50], ["mudBath", 60], ["spaDay", 140], ["stage", 0],
+    ["citrusFish", 60], ["lobster", 300], ["flowerSalad", 30], ["coconutIce", 60], ["hibiscus", 10], ["sunrise", 40], ["sparkling", 150], ["saltBath", 50], ["steam", 50], ["nap", 40], ["dance", 60], ["chocolates", 100], ["perfume", 200], ["soap", 100]]
 });
 
 /** Carta corta, para quien no tenga los diarios: claves de `Inn.Fare` y su precio. */
