@@ -5,6 +5,7 @@
  * Se detecta por el tipo de criatura (también el de la raza de los personajes), sus inmunidades y resistencias,
  * y rasgos u objetos conocidos (en español y en inglés). El DJ puede corregir cada cosa a mano.
  */
+import { byText } from "./memo.mjs";
 import { MODULE_ID, loc } from "./constants.mjs";
 
 /** Claves del perfil que el DJ puede corregir. */
@@ -47,6 +48,9 @@ const RULES = Object.freeze([
     diseaseAdvantage: true, exhaustionAdvantage: true, halfNeeds: true
   }
 ]);
+
+/** Las reglas que cumple un objeto por su identificador o su nombre (`identificador\nnombre`): casi todos, ninguna. */
+const rulesOf = byText(t => { const at = t.indexOf("\n"), id = t.slice(0, at), name = t.slice(at + 1); return RULES.filter(r => r.ids.includes(id) || r.re.test(name)); });
 
 const setHas = (actor, trait, v) => {
   const set = actor?.system?.traits?.[trait]?.value;
@@ -116,9 +120,7 @@ export function detectNeeds(actor) {
   if (setHas(actor, "ci", "diseased")) mark("diseaseImmune", true, game.i18n?.localize?.("DND5E.ConImm") ?? "ci");
   if (setHas(actor, "dr", "fire") || setHas(actor, "di", "fire")) mark("heatAdapted", true, game.i18n?.localize?.("DND5E.DamageFire") ?? "fire");
   for (const item of actor.items ?? []) {
-    const id = item.system?.identifier ?? "";
-    for (const rule of RULES) {
-      if (!(rule.ids.includes(id) || rule.re.test(item.name ?? ""))) continue;
+    for (const rule of rulesOf(`${item.system?.identifier ?? ""}\n${item.name ?? ""}`)) {
       if (rule.equipped && !worn(item)) continue;
       for (const key of ["food", "water", "diseaseImmune", "diseaseAdvantage", "diseaseDisadvantage", "exhaustionAdvantage", "halfNeeds"]) if (key in rule) mark(key, rule[key], item.name);
     }

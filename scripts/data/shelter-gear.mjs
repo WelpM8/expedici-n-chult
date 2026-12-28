@@ -5,6 +5,7 @@
  * Incluye los 3 ítems de refugio, los de clima, navegación, supervivencia y salud, y 8 de Amethyst Dragon (1.57.0).
  * El rasgo «En un aprieto» cuenta lo que hace en una escena del clima; la regla está en `weather-help.mjs`.
  */
+import { byText, nameMatches } from "../memo.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
 import { GEAR_EN, WEAR_EN } from "./gear-texts.en.mjs";
 import { expCard, rarityPill, spanish } from "./item-card.mjs";
@@ -769,7 +770,7 @@ const OLD_ICONS = new Set([
   "icons/tools/navigation/compass-brass-blue-glow.webp"
 ]);
 
-const matchesName = (item, re) => re.test(String(item?.name ?? ""));
+const matchesName = (item, re) => nameMatches(re, String(item?.name ?? ""));
 const itemsOf = (actor) => actor?.items?.contents ?? (Array.isArray(actor?.items) ? actor.items : []);
 
 /** Los objetos con usos se gastan con el mal tiempo (`decayGearOnDawn`). */
@@ -950,9 +951,9 @@ export function findShelterGearDef(item) {
     const byFlag = SHELTER_GEAR_ITEMS.find(d => d.flag === flag);
     if (byFlag) return byFlag;
   }
-  const name = String(item?.name ?? "");
-  return SHELTER_GEAR_ITEMS.find(d => d.re.test(name)) ?? null;
+  return defByName(String(item?.name ?? ""));
 }
+const defByName = byText(name => SHELTER_GEAR_ITEMS.find(d => d.re.test(name)));
 
 /** Busca el primer ítem activo (quantity > 0) de un actor para un `flag` de equipo de expedición. */
 export function findGearByFlag(actor, flag) {

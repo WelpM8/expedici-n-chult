@@ -5,6 +5,10 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.89.2": [
+    "<strong>Más ligero:</strong> cargar y devolver el equipo de todo el grupo se hace de un golpe, sin que la mesa se quede pensando.",
+    "<strong>Ventanas más rápidas:</strong> la lista para salir de la ciudad, el reparto del peso y la tarjeta del mapa se dibujan en menos tiempo, y dejan de redibujarse cuando el cambio no es del grupo."
+  ],
   "1.89.1": [
     "<strong>El agua ya no se multiplica:</strong> devolver 25 galones a un barril de 40 lo dejaba lleno. Ahora queda a medias, y pesa lo que lleva.",
     "<strong>Desmarcar no quita nada:</strong> los recolectores y canoas que dejes en una ficha siguen contando para la lluvia y el viaje.",

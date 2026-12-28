@@ -1,3 +1,8 @@
+## 1.89.2
+- **Escrituras en bloque:** `transferImpl` y `returnImpl` juntan lo de cada ficha en un borrado, un cambio y una creación (40 objetos: de 62 escrituras a 8). Si el borrado de una ficha falla, se repite de uno en uno. Devolver descuenta de la reserva que haya al acabar.
+- **`memo.mjs`:** lo que se saca del nombre de un objeto (`findShelterGearDef`, `containerOf`, reglas de `needs.mjs`, `matchesName`) se calcula una vez por nombre.
+- **Menos redibujados:** `syncBurden` avisa con `burdenDone` (solo las ventanas abiertas) y no con `journeyChanged`; la ventana de la ciudad y la de la posada solo escuchan al grupo.
+
 ## 1.89.1
 - **Recipientes a medias** (`holds`, `waterState`, `setWater`): devolver menos agua de la que cabe ya no los llena. De un montón salen los llenos, uno a medias y los vacíos. Sustituye a `setEmptied`.
 - **`held` sustituye a `countsMoved`:** cuántos recolectores y canoas de los que cuenta la reserva siguen en una ficha. Desmarcarlos al cargar ya no los descuenta.

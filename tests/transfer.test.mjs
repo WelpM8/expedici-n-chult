@@ -89,4 +89,11 @@ settings.set(`${ID}.reserveWeight`, "off"); await give(ana, "food", 1); { let le
     const was = tally(); if (act <= 3) await I.applyTransfer(I.scanInventories().rows.filter(() => ri(10) < 7)); else await I.applyReturn(null, { goods: ri(2) === 1 });
     const now = tally(); for (const key of Object.keys(was)) assert.ok(Math.abs(was[key] - now[key]) < (key === "lb" ? 1 : 0.05), `${key}: ${was[key]} → ${now[key]} (partida ${g}, paso ${k})`); assert.ok(Object.values(getReserve()).every(n => n >= 0));
   } } }
+
+// 16. Sin atascos: cargar y devolver escriben una vez por ficha, no una por objeto; y lo que se recuerda de un nombre es lo mismo que saldría sin recordarlo.
+{ settings.set(`${ID}.reserveWeight`, "off"); await fresh(); settings.set(`${ID}.reserveWeight`, "off"); for (const a of members) for (const k of ["food", "waterskin", "catchers", "jug", "incense", "tinderbox", "repellent"]) await give(a, k, 2);
+  const real = [], count = { n: 0 }; for (const a of members) for (const k of ["createEmbeddedDocuments", "updateEmbeddedDocuments", "deleteEmbeddedDocuments"]) { const f = a[k]; real.push([a, k, f]); a[k] = (...x) => { count.n++; return f(...x); }; }
+  await I.applyTransfer(I.scanInventories().rows); assert.equal(count.n, members.length, "un borrado por ficha"); count.n = 0; await I.applyReturn(null, { goods: true }); assert.ok(count.n <= members.length * 2, `devolver: ${count.n}`); for (const [a, k, f] of real) a[k] = f;
+  const { nameMatches } = await imp("memo"), G = await imp("data/shelter-gear"); for (const n of ["Waterproof Tarp", "waterproof tarp ", "Sword", "", "Lona impermeable"]) for (let i = 0; i < 2; i++) assert.equal(nameMatches(/lona impermeable|waterproof tarp/i, n), /lona impermeable|waterproof tarp/i.test(n));
+  const thing = { name: "Canopy Hammock", flags: {}, system: {} }; assert.ok(G.findShelterGearDef(thing)); thing.name = "Sword"; assert.equal(G.findShelterGearDef(thing), null, "al cambiar de nombre, cambia"); }
 console.log("TRANSFER_OK");

@@ -159,7 +159,7 @@ export function syncBurden({ everyone = false, loose = false } = {}) {
     if (loose && [...list.values()].every(a => { const own = itemsOf(a).filter(isShare); return own.length < 2 && Math.abs(own.reduce((n, i) => n + lbOf(i), 0) - (lb.get(a.id) ?? 0)) < 1; })) return 0;
     let n = 0;
     for (const a of list.values()) try { if (await put(a, lb.get(a.id) ?? 0)) n++; } catch (err) { console.warn(`${MODULE_ID} | peso de las provisiones (${a.name})`, err); }
-    if (n) Hooks.callAll(`${MODULE_ID}.journeyChanged`);
+    if (n) Hooks.callAll(`${MODULE_ID}.burdenDone`);
     return n;
   };
   return (line = line.catch(() => {}).then(run));
@@ -187,7 +187,7 @@ async function evenImpl(from) {
 export function initBurden() {
   register("burdenShare", (p, from) => shareImpl(p, from));
   register("burdenEven", (_p, from) => evenImpl(from));
-  const soon = foundry.utils.debounce(() => syncBurden(), 400);
+  const soon = foundry.utils.debounce(() => syncBurden(), 700);
   Hooks.on("updateActor", (actor, diff) => { if (actor?.id === party()?.id && (diff?.flags?.[MODULE_ID] || diff?.system?.members)) soon(); });
   Hooks.on(`${MODULE_ID}.state`, soon);
   Hooks.on(`${MODULE_ID}.burden`, () => syncBurden({ everyone: true }));

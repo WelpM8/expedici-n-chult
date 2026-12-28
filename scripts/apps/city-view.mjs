@@ -22,7 +22,7 @@ import { openHGClinic } from "../hg-bridge.mjs";
 import { currentRoute } from "../route.mjs";
 import { getState } from "../state.mjs";
 import { coins, getStay, inCity, purseOf } from "../stay.mjs";
-import { getDay, members } from "../toa.mjs";
+import { getDay, members, party } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 import { openInn } from "./stay-view.mjs";
 
@@ -324,6 +324,8 @@ export function wireCityHud(el) {
   el.querySelectorAll("[data-city-visit]").forEach(b => b.addEventListener("click", () => { try { visitShop(b.dataset.cityVisit, whoActs()); } catch (err) { ui.notifications?.error?.(err.message); } }));
 }
 export function initCityView() {
-  Hooks.on("updateActor", (_a, diff) => { if (diff?.system?.currency || diff?.system?.attributes || diff?.flags?.[MODULE_ID]) refreshCity(); });
+  // Solo si es de los suyos: con la ventana abierta, los golpes a un monstruo no tienen por qué redibujarla.
+  const soon = foundry.utils.debounce(refreshCity, 150), ours = (a) => a?.id === party()?.id || members().some(m => m.id === a?.id);
+  Hooks.on("updateActor", (a, diff) => { if (app?.rendered && (diff?.system?.currency || diff?.system?.attributes || diff?.flags?.[MODULE_ID]) && ours(a)) soon(); });
   Hooks.on(`${MODULE_ID}.panelAction`, (key) => { if (key === "city") openCity(); });
 }

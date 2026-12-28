@@ -15,7 +15,7 @@ import { readJourney } from "../journey.mjs";
 import { isAnimal } from "../needs.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
 import { register } from "../socket.mjs";
-import { getDay, members } from "../toa.mjs";
+import { getDay, members, party } from "../toa.mjs";
 import { expDialog, xpBtn, xpChip, xpEmpty, xpFoot, xpGuide, xpIconBtn, xpPlaque, xpSection } from "../ui.mjs";
 
 const { ApplicationV2 } = foundry.applications.api;
@@ -322,7 +322,7 @@ export function initStayView() {
   for (const h of ["createItem", "updateItem", "deleteItem"]) Hooks.on(h, (item) => { if (item?.flags?.[MODULE_ID]?.innFare) refreshInn(); });
   for (const h of ["updateJournalEntryPage", "createJournalEntry", "deleteJournalEntry", `${MODULE_ID}.innBooks`]) Hooks.on(h, () => { forgetBooks(); refreshInn(); });
   // La bolsa de quien paga: al cobrar o gastar, cambia lo que se enseña.
-  Hooks.on("updateActor", (_a, diff) => { if (diff?.system?.currency) refreshInn(); });
+  Hooks.on("updateActor", (a, diff) => { if (diff?.system?.currency && (a?.id === party()?.id || members().some(m => m.id === a?.id))) refreshInn(); });
   Hooks.on(`${MODULE_ID}.cardAction`, (action) => { if (action === "exp-inn-open") openInn(); });
   // El botón de la posada del Panel y del HUD.
   Hooks.on(`${MODULE_ID}.panelAction`, (key) => { if (key === "inn") openInn(); });

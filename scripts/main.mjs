@@ -293,6 +293,7 @@ export async function rollModesOnce() {
 }
 Hooks.on(`${MODULE_ID}.state`, refreshWindows);
 Hooks.on(`${MODULE_ID}.journeyChanged`, refreshWindows);
+Hooks.on(`${MODULE_ID}.burdenDone`, refreshWindows);
 Hooks.on("updateActor", (actor, diff) => { if (actor?.id && actor.id === party()?.id && diff?.flags?.[MODULE_ID]) refreshWindows(); });
 Hooks.on(`${MODULE_ID}.openMarch`, () => openMarch());
 Hooks.on(`${MODULE_ID}.openCamp`, () => openCamp());
