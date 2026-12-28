@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.88.0": [
+    "<strong>Las provisiones pesan:</strong> lo que hay en la reserva se reparte entre quienes viajan, y cada uno tiene en la ficha «Your Share of the Supplies» con su peso. Heridas Graves lo cuenta como cualquier otro objeto. Al comer y beber, pesa menos.",
+    "<strong>El reparto es justo:</strong> todos acaban igual de cargados para lo que aguantan. Antes cargan los animales, la carreta, las canoas si van por el río y Zongo, si llevan a Faroul y Gondolo. Cada jugador puede pedir llevar más, menos o nada.",
+    "<strong>Se ve antes de salir:</strong> quién lleva qué, quién va cargado y cómo quedarían al comprar lo que falta. También en Provisiones, en el Panel.",
+    "<strong>Comprar en objetos:</strong> en el mostrador eliges si va a la reserva o a la ficha de alguien.",
+    "<strong>Se apaga en los ajustes</strong> (Weight of the supplies). De fábrica, solo pesan si la mesa juega con carga."
+  ],
   "1.87.0": [
     "<strong>El agua se compra en odres llenos</strong> y siempre cuesta: 2 sp el odre de medio galón, 3 con la Picadora de carne. La jarra y el barril siguen a ese precio. Si ya le habías puesto precio al agua, revísalo: antes era por galón.",
     "<strong>El mostrador cuenta en lo que se vende:</strong> 20 odres, 2 frascos, 1 saco. Y suma los odres al agua que puede guardar el grupo.",

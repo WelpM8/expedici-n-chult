@@ -80,6 +80,8 @@ import { registerDice } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
 import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
 import { supplyCatalog } from "./prices.mjs";
+import { initBurden, sharePlan, syncBurden } from "./burden.mjs";
+import { registerBurdenSection } from "./apps/burden-view.mjs";
 import { buildVoloItem, voloCatalog } from "./data/volo-maps.mjs";
 import { runTestDay } from "./test-day.mjs";
 import * as Weather from "./weather.mjs";
@@ -146,6 +148,9 @@ const api = {
   zone: currentZone,
   reserve: getReserve,
   changeReserve,
+  /** Cuánto pesan las provisiones y quién las lleva; ponerlo al día en las fichas. */
+  burden: sharePlan,
+  syncBurden,
   loadFromInventories,
   resolveCamp,
   requestSaves,
@@ -186,6 +191,7 @@ const api = {
 Hooks.once("init", () => {
   registerSettings();
   registerSupplies();
+  registerBurdenSection();
   registerNeedsSection();
   registerJourneySection();
   registerToolsSection();
@@ -249,6 +255,7 @@ Hooks.once("ready", () => {
   initRaces();
   initShops();
   initDeparture();
+  initBurden();
   initCityView();
   initSupplies();
   initSaves();

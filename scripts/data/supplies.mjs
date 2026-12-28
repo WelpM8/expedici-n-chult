@@ -17,7 +17,7 @@ export const STOCK_KEYS = Object.freeze(Object.keys(STOCK));
 
 /**
  * Los objetos. `of`: es una medida de esa clave del mostrador y cuesta lo mismo. `gallons`: un recipiente que se vende lleno; vale lo que esa agua
- * en odres por `share`, así que comprar a lo grande sale algo mejor y nunca un chollo. `dry`: lo que pesa vacío. `stock`: cuántos tiene un tendero en un día normal. Los nombres los reconoce `inventory.mjs` al cargar la reserva.
+ * en odres por `share`, así que comprar a lo grande sale algo mejor y nunca un chollo. `stock`: cuántos tiene un tendero en un día normal. Los nombres los reconoce `inventory.mjs` al cargar la reserva.
  */
 export const SUPPLIES = Object.freeze({
   food: { of: "food", id: "expSupFood000001", type: "consumable", sub: "food", props: ["nutritious"], identifier: "rations", weight: 2, stock: [30, 60] },
@@ -27,9 +27,9 @@ export const SUPPLIES = Object.freeze({
   catchers: { of: "catchers", id: "expSupCatcher001", type: "loot", sub: "gear", weight: 5, stock: [3, 6] },
   feed: { of: "feed", id: "expSupFeed000001", type: "loot", sub: "gear", weight: 10, stock: [10, 20] },
   canoes: { of: "canoes", id: "expSupCanoe00001", type: "loot", sub: "gear", weight: 100, stock: [1, 3] },
-  jug: { gallons: 1, share: 0.9, id: "expSupJug0000001", type: "loot", sub: "gear", weight: 12, dry: 4, stock: [8, 16], img: "icons/containers/kitchenware/jug-terracotta-orange.webp" },
-  waterskin: { of: "water", id: "expSupWaterskin1", type: "loot", sub: "gear", identifier: "waterskin", weight: 5, dry: 1, stock: [20, 40] },
-  barrel: { gallons: 40, share: 0.85, id: "expSupBarrel0001", type: "loot", sub: "gear", identifier: "barrel", weight: 400, dry: 70, stock: [1, 3], img: "icons/containers/barrels/barrel-oak-banded-tan.webp" },
+  jug: { gallons: 1, share: 0.9, id: "expSupJug0000001", type: "loot", sub: "gear", weight: 12, stock: [8, 16], img: "icons/containers/kitchenware/jug-terracotta-orange.webp" },
+  waterskin: { of: "water", id: "expSupWaterskin1", type: "loot", sub: "gear", identifier: "waterskin", weight: 5, stock: [20, 40] },
+  barrel: { gallons: 40, share: 0.85, id: "expSupBarrel0001", type: "loot", sub: "gear", identifier: "barrel", weight: 400, stock: [1, 3], img: "icons/containers/barrels/barrel-oak-banded-tan.webp" },
   tent: { cp: 200, id: "expSupTent000001", type: "loot", sub: "gear", identifier: "tent", weight: 20, stock: [2, 5], img: "icons/environment/settlement/tent.webp" },
   bedroll: { cp: 100, id: "expSupBedroll001", type: "loot", sub: "gear", identifier: "bedroll", weight: 7, stock: [4, 8], img: "icons/sundries/survival/bedroll-grey.webp" },
   rope: { cp: 100, id: "expSupRope000001", type: "loot", sub: "gear", weight: 10, stock: [4, 8], img: "icons/sundries/survival/rope-wrapped-brown.webp" },
@@ -39,5 +39,9 @@ export const SUPPLIES = Object.freeze({
 });
 export const SUPPLY_KEYS = Object.freeze(Object.keys(SUPPLIES));
 export const supplyId = (key) => `ec_sup_${key}`;
-/** Lo que pesa uno de los nuestros, lleno o vacío; null si no es un recipiente del módulo. */
-export const skinWeight = (key, empty) => { const s = SUPPLIES[key]; return s?.dry ? (empty ? s.dry : s.weight) : null; };
+/** Libras de un galón de agua (las mismas con las que dnd5e y la reserva convierten las bebidas). */
+export const WATER_LB = 8;
+/** Lo que pesa cada cosa de la reserva, por unidad de la reserva. Las canoas no: van por el agua. */
+export const RESERVE_LB = Object.freeze({ water: WATER_LB, raw: WATER_LB, food: 1, feed: 1, repellent: 0.025, incense: 0.5, tinderbox: 1, catchers: 5 });
+/** Libras que caben en una canoa y en una carreta (sus 40 galones). */
+export const CARGO = Object.freeze({ canoe: 300, wagon: 40 * WATER_LB });

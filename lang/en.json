@@ -133,6 +133,10 @@
         "slow": "Slow",
         "normal": "Normal",
         "fast": "Fast"
+      },
+      "reserveWeight": {
+        "Name": "Weight of the supplies",
+        "Hint": "What's in the party supplies has weight, split between everyone travelling: each one has their share on their sheet. On automatic, only if you play with encumbrance (Grievous Wounds or dnd5e)."
       }
     },
     "Zone": {
@@ -4804,7 +4808,8 @@
         "gp": "{n} gp for the party's funds",
         "draw": "{n} more cards come up",
         "supplyFoodToday": "{n} lb of food for supper",
-        "supplyWaterToday": "{n} gallons of clean water"
+        "supplyWaterToday": "{n} gallons of clean water",
+        "haul": "carries {n} pounds of the supplies"
       },
       "Help": {
         "Title": "How to read the numbers",
@@ -7542,7 +7547,12 @@
         "HowMany": "How much to buy: {what}",
         "Prices": "Change prices",
         "PricesTip": "Only you can see this",
-        "ShopTip": "Go in and see the travel gear"
+        "ShopTip": "Go in and see the travel gear",
+        "To": "Goes to",
+        "ToWho": "{name} takes it",
+        "ToReserve": "Goes to the party supplies",
+        "Lb": "It weighs {n} lb.",
+        "ToNote": "Handed over as items, on {name}'s sheet. It doesn't count as supplies until the DM loads it from the Panel."
       },
       "Leave": {
         "Days": "Days of travel",
@@ -7561,7 +7571,8 @@
           "hurt": "Grievous wounds",
           "tired": "Exhaustion",
           "low": "Hit points",
-          "drunk": "Too much to drink"
+          "drunk": "Too much to drink",
+          "heavy": "Weight"
         },
         "guide": {
           "ok": "{name} is coming, and you're paid up.",
@@ -7597,7 +7608,11 @@
           "clinic": "Open the clinic",
           "inn": "See the inns"
         },
-        "Carry": "You have {have}."
+        "Carry": "You have {have}.",
+        "heavy": {
+          "warn": "Weighed down: {who}.",
+          "bad": "Weighed down: {who}."
+        }
       },
       "Shops": {
         "None": "No shops are open.",
@@ -8952,6 +8967,39 @@
         "Name": "Healer's Kit",
         "Text": "Bandages, salves and splints in a leather pouch. The stains on the pouch were there already.",
         "Does": "It has 10 uses. As an action, you spend one to stabilize a creature with 0 hit points, no Medicine check needed."
+      }
+    },
+    "Burden": {
+      "Title": "Who's carrying the supplies",
+      "Total": "{n} lb in all",
+      "Lb": "{n} lb",
+      "Haul": "Carrying {n} of {max} lb",
+      "Carries": "Carries {n} lb of supplies. With their own gear, {cur} of {max} lb ({pct}%).",
+      "CarriesNone": "Carries no supplies. Their own gear is {cur} of {max} lb ({pct}%).",
+      "Tier": {
+        "1": "Encumbered.",
+        "2": "Heavily encumbered."
+      },
+      "Share": {
+        "0": "Nothing",
+        "05": "Less",
+        "1": "Fair share",
+        "2": "More"
+      },
+      "ShareOf": "How much {name} carries",
+      "After": "With what's missing, it would be {n} lb.",
+      "Worse": "These would be worse off: {who}.",
+      "Wagon": "Wagon",
+      "Mode": "Supplies have weight",
+      "Modes": {
+        "auto": "If you play with weight",
+        "on": "Always",
+        "off": "Never"
+      },
+      "Off": "Right now they weigh nothing: nobody feels what the party is hauling.",
+      "Item": {
+        "Name": "Your Share of the Supplies",
+        "Text": "Water, food and everything else the party carries between them, tied on however it would stay. It gets lighter every night, after supper. That's the only good news."
       }
     }
   }

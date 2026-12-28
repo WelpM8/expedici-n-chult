@@ -51,6 +51,8 @@ export function registerSettings() {
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   /** Por cuánto se multiplica la carta de cada posada (data/inns.mjs tiene lo de fábrica). */
   reg("innPrices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
+  reg("reserveWeight", { name: "EXP.Settings.reserveWeight.Name", hint: "EXP.Settings.reserveWeight.Hint", config: true, type: String,
+    choices: { auto: "EXP.Burden.Modes.auto", on: "EXP.Burden.Modes.on", off: "EXP.Burden.Modes.off" }, default: "auto", onChange: () => { Hooks.callAll(`${MODULE_ID}.burden`); Hooks.callAll(`${MODULE_ID}.journeyChanged`); } });
   /** Los precios que ha cambiado el DJ (`data/price-book.mjs`): `{ own, by }`. */
   reg("prices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.prices`) });
   /** Si la carta lleva también lo que añade el módulo, y cómo la ordena cada usuario. */

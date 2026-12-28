@@ -359,6 +359,7 @@ export function numbersOf(def, { today = false } = {}) {
   if (def.tidy) out.push(N(def.tidy === 1 ? "tidyOne" : "tidy", { n: def.tidy }));
   if (def.favorRest) out.push(N(def.favorRest === -1 ? "favorRestOne" : "favorRest", { n: -def.favorRest }));
   if (def.trail) out.push(N(def.trail > 0 ? "trailUp" : "trailDown", { n: Math.abs(def.trail) }));
+  if (def.haul) out.push(N("haul", { n: def.haul }));
   if (def.bargain) out.push(N("bargain", { n: def.bargain }));
   if (def.stash) out.push(N(def.stash === 1 ? "stashOne" : "stash", { n: def.stash }));
   if (def.tarot) out.push(N(`tarot${def.tarot}`));

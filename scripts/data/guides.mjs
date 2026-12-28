@@ -117,7 +117,7 @@ export const GUIDES = Object.freeze({
   },
   faroul: {
     tier: 5, icon: "fa-solid fa-guitar", img: "modules/expedicion-chult/assets/guides/faroul-face.webp", card: true, match: /faroul|gondolo/i, sur: 5, fee: 2, advance: [10, 20], cue: { every: 6 },
-    dc: [{ kinds: ["forage"], value: -1 }], cheer: 3, flaw: { dc: [{ kinds: ["nav"], value: 2 }] },
+    dc: [{ kinds: ["forage"], value: -1 }], cheer: 3, haul: 600, flaw: { dc: [{ kinds: ["nav"], value: 2 }] },
     favor: { rest: 2, when: "travel" }, likes: ["tales", "cook"], dislikes: ["rushed", "hunger"],
     legacy: { dc: [{ kinds: ["explore"], value: -3 }] }, places: [null, /needle|huesos de aguja/i],
     paths: {

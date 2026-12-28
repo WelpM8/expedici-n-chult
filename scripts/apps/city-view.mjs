@@ -11,11 +11,12 @@ import { placeName } from "../guide-places.mjs";
 import { dcOf, partyLevel, runnerOf, scaleNow } from "../city-scale.mjs";
 import { bet, callRace, enterRace, nextRace, posterOf, raceToday, rideWait, runnerName, startRace } from "../city-race.mjs";
 import { addShop, allShops, openShops, shopIcon, shopPresets, shopsState, toggleShop, visitShop } from "../city-shops.mjs";
-import { BUY_MAX, buyStock, departure, purseText, stockCost, totalCost, tripDays } from "../departure.mjs";
-import { STOCK, STOCK_KEYS } from "../data/supplies.mjs";
+import { BUY_MAX, buyStock, departure, purseText, stockCost, stockLb, totalCost, tripDays } from "../departure.mjs";
+import { RESERVE_LB, STOCK, STOCK_KEYS } from "../data/supplies.mjs";
 import { stockPrice } from "../prices.mjs";
 import { getReserve } from "../supplies.mjs";
 import { openPrices } from "./prices-app.mjs";
+import { burdenHTML, wireBurden } from "./burden-view.mjs";
 import { diseasesOf } from "../diseases.mjs";
 import { openHGClinic } from "../hg-bridge.mjs";
 import { currentRoute } from "../route.mjs";
@@ -179,9 +180,16 @@ function shopsHTML() {
 const MARK = { none: "fa-solid fa-minus", ok: "fa-solid fa-circle-check", warn: "fa-solid fa-circle-exclamation", bad: "fa-solid fa-triangle-exclamation" };
 /** Quién puede pagar en el mostrador: el DJ y quien tenga la cuenta del fondo, del fondo; un jugador, de los suyos. */
 const payers = () => [...(game.user.isGM || getStay()?.payer === "fund" ? ["fund"] : []), ...mine().map(a => a.id)];
+/** Adónde va lo comprado: a la reserva o, en objetos, a la ficha de uno. */
+const takers = () => ["reserve", ...mine().map(a => a.id)];
+const takerOf = (view) => (takers().includes(view.to) ? view.to : "reserve");
+const toName = (t) => (t === "reserve" ? loc("Reserve.Title") : members().find(a => a.id === t)?.name ?? "");
 const payerName = (p) => (p === "fund" ? C("Stock.Fund") : members().find(a => a.id === p)?.name ?? "");
-/** «5 sp per pound», con la rebaja de hoy si la hay. */
-const priceText = (key) => { const { cp, each } = stockPrice(key), today = stockCost(key, each); return cp ? `${loc("Prices.Per", { price: coins(today), measure: loc(`Prices.Measure.${key}`, { n: each }) })}.` : `${loc("Prices.Free")}.`; };
+/** «5 sp per pound, 1 lb», con la rebaja de hoy si la hay. */
+const priceText = (key) => {
+  const { cp, each } = stockPrice(key), lb = Math.round(each * (RESERVE_LB[key] ?? 0) * 10) / 10;
+  return `${cp ? loc("Prices.Per", { price: coins(stockCost(key, each)), measure: loc(`Prices.Measure.${key}`, { n: each }) }) : loc("Prices.Free")}${lb ? `, ${loc("Burden.Lb", { n: lb })}` : ""}.`;
+};
 const buyLabel = (key, units) => { const cp = stockCost(key, units * STOCK[key].each); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
 const unitName = (key, n) => loc(`Prices.Unit.${key}.${n === 1 ? "one" : "many"}`);
 const mostUnits = (key) => Math.min(BUY_MAX, Math.floor(BUY_MAX / STOCK[key].each));
@@ -203,12 +211,12 @@ function leaveHTML(view) {
     if (!rows.length) return "";
     const edit = stock && gm ? xpBtn({ action: "cityPrices", icon: "fa-solid fa-tags", label: C("Stock.Prices"), tip: C("Stock.PricesTip") }) : "", shop = stock ? openShops().find(m => m.specialty === "expedition") : null;
     const visit = shop ? xpBtn({ action: "cityShop", icon: shopIcon("expedition"), label: shop.name, tip: C("Stock.ShopTip"), data: { id: shop.id } }) : "";
-    return `<section class="xi-list"><h4>${esc(C(`Leave.Group.${g}`))}</h4>${edit || visit ? `<div class="xp-row-btns">${visit}${edit}</div>` : ""}${stock && d.rows.some(r => r.key === "catchers" && r.state === "ok") && d.days > WATER_DAYS ? `<p class="xp-sub">${esc(C("Leave.CatchNote", { n: WATER_DAYS }))}</p>` : ""}<ul>${rows.map(row).join("")}</ul></section>`;
+    return `<section class="xi-list"><h4>${esc(C(`Leave.Group.${g}`))}</h4>${edit || visit ? `<div class="xp-row-btns">${visit}${edit}</div>` : ""}${stock && d.rows.some(r => r.key === "catchers" && r.state === "ok") && d.days > WATER_DAYS ? `<p class="xp-sub">${esc(C("Leave.CatchNote", { n: WATER_DAYS }))}</p>` : ""}<ul>${rows.map(row).join("")}</ul></section>${stock ? burdenHTML({ missing: stockLb(d.short) }) : ""}`;
   }).join("");
   const left = d.bad + d.warn;
   return `<div class="xi-pick"><label class="xp-inline"><span>${esc(C("Leave.Days"))}</span><input type="number" min="${TRIP_DAYS.min}" max="${TRIP_DAYS.max}" value="${d.days}" data-city-days></label>${xpChip({ icon: left ? "fa-solid fa-list-check" : "fa-solid fa-circle-check", label: left ? C("Leave.Count", { n: left }) : C("Leave.Ready"), tone: d.bad ? "coral" : left ? "amber" : "jade" })}${label ? `<span class="xp-sub">${esc(C("Leave.Route", { place: label }))}</span>` : ""}</div>`
-    + (payer ? `<div class="xi-pick xc-counter"><label class="xp-inline"><span>${esc(C("Stock.Payer"))}</span><select data-city-payer>${options(list, payer, payerName)}</select></label>${xpChip({ icon: "fa-solid fa-coins", label: purseText(payer) })}${Object.keys(d.short).length ? xpBtn({ action: "cityStockAll", icon: "fa-solid fa-basket-shopping", label: C("Stock.BuyAll", { total: coins(total) }), primary: true, disabled: !!no }) : `<span class="xp-sub">${esc(C("Stock.Nothing"))}</span>`}</div>` : "")
-    + groups;
+    + (payer ? `<div class="xi-pick xc-counter"><label class="xp-inline"><span>${esc(C("Stock.Payer"))}</span><select data-city-payer>${options(list, payer, payerName)}</select></label><label class="xp-inline"><span>${esc(C("Stock.To"))}</span><select data-city-to>${options(takers(), takerOf(view), toName)}</select></label>${xpChip({ icon: "fa-solid fa-coins", label: purseText(payer) })}${Object.keys(d.short).length ? xpBtn({ action: "cityStockAll", icon: "fa-solid fa-basket-shopping", label: C("Stock.BuyAll", { total: coins(total) }), primary: true, disabled: !!no }) : `<span class="xp-sub">${esc(C("Stock.Nothing"))}</span>`}</div>` : "")
+    + (takerOf(view) === "reserve" ? "" : `<p class="xp-sub">${esc(C("Stock.ToNote", { name: toName(takerOf(view)) }))}</p>`) + groups;
 }
 
 /* ---------- la ventana ---------- */
@@ -244,14 +252,14 @@ export class CityApp extends ApplicationV2 {
       cityShop: run((_ev, t) => visitShop(t.dataset.id, whoActs())),
       cityAddShop: run((_ev, t) => addShop(t.dataset.preset)),
       cityMerchants: run(() => globalThis.ArmasAmpliadas?.openMerchants?.()),
-      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: Math.ceil(n) * STOCK[key].each }, this.#payer()); delete this.view.qty[key]; }),
+      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: Math.ceil(n) * STOCK[key].each }, this.#payer(), takerOf(this.view)); delete this.view.qty[key]; }),
       cityPrices: () => { openPrices("supplies"); },
-      cityStockAll: run(async function () { await buyStock(departure(this.view.days ?? tripDays()).short, this.#payer()); this.view.qty = {}; }),
+      cityStockAll: run(async function () { await buyStock(departure(this.view.days ?? tripDays()).short, this.#payer(), takerOf(this.view)); this.view.qty = {}; }),
       cityFix: function (_ev, t) { const to = t.dataset.to; if (to === "clinic") openHGClinic(); else if (to === "inn") openInn({ tab: "rooms" }); else { this.view.tab = to; this.render(); } },
       cityInn: () => { openInn(); }
     }
   };
-  view = { tab: "today", who: null, place: "", jobs: false, stake: 5, days: null, payer: null, qty: {} };
+  view = { tab: "today", who: null, place: "", jobs: false, stake: 5, days: null, payer: null, to: "reserve", qty: {} };
   #payer() { const list = payers(); return list.includes(this.view.payer) ? this.view.payer : list[0]; }
 
   get title() { return C("Title"); }
@@ -283,6 +291,8 @@ export class CityApp extends ApplicationV2 {
       this.view.qty[key] = n; if (label) label.textContent = buyLabel(key, n); box.querySelector("label span").textContent = unitName(key, n);
     }));
     on("[data-city-payer]", (x) => { this.view.payer = x.value; });
+    on("[data-city-to]", (x) => { this.view.to = x.value; });
+    wireBurden(this.element, () => this.render());
     on("[data-city-errands]", (x) => setCityConf({ errands: Number(x.value) }));
     on("[data-city-chance]", (x) => setCityConf({ chance: Number(x.value) }));
     on("[data-city-shop]", (x) => toggleShop(x.dataset.cityShop, x.checked));

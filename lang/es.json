@@ -133,6 +133,10 @@
         "slow": "Lento",
         "normal": "Normal",
         "fast": "Rápido"
+      },
+      "reserveWeight": {
+        "Name": "Peso de las provisiones",
+        "Hint": "Lo que hay en la reserva pesa y se reparte entre quienes viajan: cada uno tiene su parte en la ficha. En automático, solo si se juega con carga (la de Heridas Graves o la de dnd5e)."
       }
     },
     "Zone": {
@@ -4804,7 +4808,8 @@
         "gp": "{n} po para el fondo",
         "draw": "salen {n} cartas más",
         "supplyFoodToday": "{n} lb de comida para la cena",
-        "supplyWaterToday": "{n} galones de agua limpia"
+        "supplyWaterToday": "{n} galones de agua limpia",
+        "haul": "carga con {n} libras de las provisiones"
       },
       "Help": {
         "Title": "Cómo se leen los números",
@@ -7542,7 +7547,12 @@
         "HowMany": "Cuánto comprar: {what}",
         "Prices": "Cambiar los precios",
         "PricesTip": "Solo lo ves tú",
-        "ShopTip": "Entrar a ver el equipo de viaje"
+        "ShopTip": "Entrar a ver el equipo de viaje",
+        "To": "Va a",
+        "ToWho": "Se lo queda {name}",
+        "ToReserve": "Va a la reserva",
+        "Lb": "Pesa {n} lb.",
+        "ToNote": "Se entrega en objetos, en la ficha de {name}. No cuenta como reserva hasta que el DJ lo cargue desde el Panel."
       },
       "Leave": {
         "Days": "Días de viaje",
@@ -7561,7 +7571,8 @@
           "hurt": "Heridas graves",
           "tired": "Cansancio",
           "low": "Puntos de golpe",
-          "drunk": "Copas de más"
+          "drunk": "Copas de más",
+          "heavy": "Peso"
         },
         "guide": {
           "ok": "{name} va con ustedes y está al día.",
@@ -7597,7 +7608,11 @@
           "clinic": "Abrir la clínica",
           "inn": "Ir a las posadas"
         },
-        "Carry": "Llevan {have}."
+        "Carry": "Llevan {have}.",
+        "heavy": {
+          "warn": "Van cargados: {who}.",
+          "bad": "Van cargados: {who}."
+        }
       },
       "Shops": {
         "None": "No hay ninguna tienda abierta.",
@@ -8952,6 +8967,39 @@
         "Name": "Útiles de sanador",
         "Text": "Vendas, ungüentos y tablillas en una bolsa de cuero. Las manchas de la bolsa ya venían.",
         "Does": "Tienen 10 usos. Con una acción, gastas uno y estabilizas a una criatura con 0 puntos de golpe, sin tirar Medicina."
+      }
+    },
+    "Burden": {
+      "Title": "Quién lleva las provisiones",
+      "Total": "{n} lb en total",
+      "Lb": "{n} lb",
+      "Haul": "Lleva {n} lb de {max}",
+      "Carries": "Lleva {n} lb de provisiones. Con lo suyo, {cur} de {max} lb ({pct} %).",
+      "CarriesNone": "No lleva provisiones. Lo suyo pesa {cur} de {max} lb ({pct} %).",
+      "Tier": {
+        "1": "Va cargado.",
+        "2": "Va muy cargado."
+      },
+      "Share": {
+        "0": "Nada",
+        "05": "Menos",
+        "1": "Lo que le toque",
+        "2": "Más"
+      },
+      "ShareOf": "Cuánto lleva {name}",
+      "After": "Con lo que falta serían {n} lb.",
+      "Worse": "Irían más cargados: {who}.",
+      "Wagon": "Carreta",
+      "Mode": "Las provisiones pesan",
+      "Modes": {
+        "auto": "Si se juega con peso",
+        "on": "Siempre",
+        "off": "Nunca"
+      },
+      "Off": "Ahora no pesan: nadie nota lo que carga el grupo.",
+      "Item": {
+        "Name": "Tu parte de las provisiones",
+        "Text": "Agua, comida y todo lo que el grupo lleva a medias, atado como se ha podido. Pesa menos cada noche, después de cenar. Es la única buena noticia."
       }
     }
   }

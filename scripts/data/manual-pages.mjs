@@ -7,7 +7,8 @@ import { MAP_DC, VOLO_MAPS } from "./volo-maps.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
 import { ARENA_CP, ASK_DC, ASK_MAX, ASK_MORE, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, GRINDER, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, TIERS, TIER_AT, WAGES, WATER_DAYS } from "./city.mjs";
-import { STOCK } from "./supplies.mjs";
+import { GUIDES } from "./guides.mjs";
+import { CARGO, RESERVE_LB, STOCK } from "./supplies.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -336,6 +337,16 @@ export const MANUAL_PAGES = Object.freeze([
       "Lo que escribas es lo que se cobra en el mostrador y en las tiendas, y lo que pone la ficha del objeto. Después solo cuentan la rebaja del día y el ajuste de cada tienda.",
       `${btn("The whole group")} multiplica una pestaña entera. No toca lo que tenga precio propio.`,
       `Con la Picadora de carne las provisiones suben solas: el odre pasa de ${STOCK.water.cp / 10} a ${STOCK.water.hard / 10} pp. A lo que tenga precio tuyo no le suma nada.`
+    ])
+    + H3("Lo que pesan las provisiones")
+    + P("Lo que hay en la reserva pesa, y alguien lo lleva. Cada personaje tiene en la ficha «Your Share of the Supplies», que cambia sola de peso según comen, beben y compran. La carga de Heridas Graves la cuenta como un objeto más.")
+    + UL([
+      `Un galón de agua pesa ${RESERVE_LB.water} libras, la comida y el pienso lo que dicen, un yesquero ${RESERVE_LB.tinderbox}, un recolector ${RESERVE_LB.catchers}. Las canoas no cuentan.`,
+      `Primero cargan los demás: el guía que traiga con qué (Zongo, hasta ${GUIDES.faroul.haul} libras), la carreta a pie (${CARGO.wagon}), cada canoa si van por el río (${CARGO.canoe}) y los animales, hasta lo que aguantan.`,
+      "Lo que queda se reparte para que todos vayan igual de cargados según su Fuerza y lo que ya llevan puesto. Quien va hasta arriba no recibe más.",
+      "En la lista para salir y en la pestaña de provisiones del Panel se ve quién lleva qué. Cada jugador elige si lleva lo que le toca, más, menos o nada.",
+      `En los ajustes, ${btn("Weight of the supplies")}: automático (solo si se juega con carga), siempre o nunca.`,
+      "Al comprar eliges si va a la reserva o, en objetos, a la ficha de alguien. En objetos no cuenta como reserva hasta que lo cargues."
     ])
     + H3("La Bota Seca (con Armería y Botica Ampliadas 2.18.0)")
     + P("La plantilla The Dry Boot vende todo lo que hay en este módulo para el viaje: provisiones, equipo, platos, remedios y pociones, y algunas cosas de Armería. La abres en la pestaña Shops, como las demás. Las provisiones están siempre; el resto cambia cada 3 días, o cuando digas en el Creador de mercaderes. Lo que compren en objetos pasa a la reserva con «Cargar desde los inventarios».")
@@ -1158,6 +1169,7 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Temporada"), "Según el calendario, o fija."],
       [B("Moral individual: ritmo"), "Lento, normal o rápido: cuánto pesa lo que destaca del día."],
       [B("Descanso largo al amanecer") + " y " + B("Regla de la casa: sin incienso no hay descanso largo"), "Preguntar, siempre o nunca; y si hace falta encender incienso."],
+      [B("Peso de las provisiones"), "Lo que hay en la reserva pesa y cada uno lleva su parte en la ficha. En automático, solo si se juega con carga. Se puede poner siempre o nunca."],
       [B("Dotes y rasgos del campamento"), "Chef, Ambrosía y Mantenimiento de constructo."],
       [B("Usar el Herbolario de Armería y Botica") + " y " + B("Picadora de carne (Herbolario)"), "Qué Herbolario se abre, y si el propio va con +2 a sus CD."],
       [B("Ajustar el reloj a la hora de amanecer") + " y " + B("Hora de amanecer"), "A qué hora empieza cada día."],

@@ -9,7 +9,7 @@ import { MODULE_ID, loc } from "./constants.mjs";
 import { boughtSkins } from "./inventory.mjs";
 import { card, postCard } from "./chat.mjs";
 import { PER_CANOE, PER_CATCHER, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
-import { STOCK, STOCK_KEYS } from "./data/supplies.mjs";
+import { RESERVE_LB, STOCK, STOCK_KEYS, SUPPLIES } from "./data/supplies.mjs";
 import { diseasesOf } from "./diseases.mjs";
 import { purseCp } from "./feats.mjs";
 import { currentGuide, guideDebt, guideName } from "./guides.mjs";
@@ -17,7 +17,8 @@ import { grievousOf } from "./hg-bridge.mjs";
 import { isAnimal, needsProfile, participates } from "./needs.mjs";
 import { incenseRule } from "./repellent.mjs";
 import { drinkingOf } from "./rest-report.mjs";
-import { stockPrice } from "./prices.mjs";
+import { burdenOn, sharePlan } from "./burden.mjs";
+import { stockPrice, supplyItemData } from "./prices.mjs";
 import { currentRoute, daysFor } from "./route.mjs";
 import { readRules } from "./settings.mjs";
 import { asGM, register } from "./socket.mjs";
@@ -70,6 +71,8 @@ export function departure(days = tripDays()) {
   add("body", "sick", sick.length ? "bad" : "ok", { who: names(sick) }, sick.length ? { tab: "temples" } : {});
   if (hurt.length) add("body", "hurt", "bad", { who: names(hurt) }, { tab: "clinic" });
   add("body", "tired", tired.length ? "warn" : "ok", { who: tired.map(a => `${a.name} (${a.system.attributes.exhaustion})`).join(", ") }, tired.length ? { tab: "inn" } : {});
+  const heavy = burdenOn() ? sharePlan().people.filter(x => !x.animal && x.tier) : [];
+  if (heavy.length) add("body", "heavy", heavy.some(x => x.tier > 1) ? "bad" : "warn", { who: heavy.map(x => `${x.actor.name} (${Math.round(x.pct * 100)} %)`).join(", ") });
   if (low.length) add("body", "low", "warn", { who: names(low) }, { tab: "temples" });
   if (drunk.length) add("body", "drunk", "warn", { who: names(drunk) }, { tab: "inn" });
   return { days: n, rows, short: Object.fromEntries(rows.filter(r => r.short).map(r => [r.key, r.short])), bad: rows.filter(r => r.state === "bad").length, warn: rows.filter(r => r.state === "warn").length };
@@ -88,21 +91,44 @@ const listed = (items) => STOCK_KEYS.map(k => [k, stockGives(k, Math.min(BUY_MAX
 /** Cuántas medidas son `n` de la reserva, dicho: «20 odres». */
 export const unitsText = (key, n) => { const u = Math.round(n / STOCK[key].each); return `${u} ${loc(`Prices.Unit.${key}.${u === 1 ? "one" : "many"}`)}`; };
 export const totalCost = (items) => listed(items).reduce((sum, [k, n]) => sum + stockCost(k, n), 0);
-/** Compra para la reserva. `payer`: «fund» o un personaje. Un jugador solo puede pagar de lo suyo. */
-export const buyStock = (items, payer = "fund") => asGM("cityStock", { items, payer });
-async function buyImpl({ items, payer }, from) {
+/** Libras de esa compra. */
+export const stockLb = (items) => Math.round(listed(items).reduce((n, [k, x]) => n + x * (RESERVE_LB[k] ?? 0), 0) * 10) / 10;
+/** Con qué objeto se entrega cada cosa del mostrador. */
+const itemOf = (key) => Object.keys(SUPPLIES).find(k => SUPPLIES[k].of === key);
+/** Se lo da en objetos: lo que ya lleva igual y sin empezar se amontona. */
+async function handOver(actor, list) {
+  const per = Math.max(1, Math.ceil(Number(readRules().food) || 1));
+  for (const [k, n] of list) {
+    const key = itemOf(k), qty = Math.ceil(n / STOCK[k].each / (k === "food" ? per : 1)), same = [...(actor.items ?? [])].find(i => i.flags?.[MODULE_ID]?.supply === key && !i.getFlag?.(MODULE_ID, "emptied") && !Number(i.system?.uses?.spent));
+    if (same) await same.update({ "system.quantity": (Number(same.system?.quantity) || 0) + qty });
+    else { const data = supplyItemData(key, qty); delete data._id; await actor.createEmbeddedDocuments("Item", [data]); }
+  }
+}
+/**
+ * Compra. `payer`: «fund» o un personaje; un jugador solo puede pagar de lo suyo. `to`: «reserve» (la del grupo) o el personaje que se lleva los
+ * objetos, que tiene que ser suyo.
+ */
+export const buyStock = (items, payer = "fund", to = "reserve") => asGM("cityStock", { items, payer, to });
+async function buyImpl({ items, payer, to = "reserve" }, from) {
+  const taker = to === "reserve" ? null : members().find(a => a.id === to);
   const list = listed(items), gm = !from || !!game.users?.get?.(from)?.isGM, actor = payer === "fund" ? party() : members().find(a => a.id === payer);
   if (!party()) throw new Error(C("Err.NoFund"));
   if (!list.length || !actor) throw new Error(C("Err.What"));
   if (payer === "fund" ? !(gm || getStay()?.payer === "fund") : !owns(actor, from)) throw new Error(loc("Errors.notOwner"));
+  if (to !== "reserve" && !taker) throw new Error(C("Err.What"));
+  if (taker && !owns(taker, from)) throw new Error(loc("Errors.notOwner"));
   mustBeInCity(from);
   const total = totalCost(items), short = await charge([[actor, total]], { payer: payer === "fund" ? "fund" : "each" });
   if (short.length) throw new Error(loc("Inn.Stop.money", { who: short.join(", ") }));
-  await changeReserve(Object.fromEntries(list));
-  // Los odres se quedan con el grupo: cuentan para el agua que pueden guardar.
-  const water = list.find(([k]) => k === "water")?.[1] ?? 0;
-  if (water) await party().setFlag(MODULE_ID, "skins", boughtSkins() + water);
-  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: ${unitsText(k, n)}`)}</li>`).join("")}</ul>` }), { flags: { kind: "city" } });
+  if (taker) await handOver(taker, list);
+  else {
+    await changeReserve(Object.fromEntries(list));
+    // Los odres se quedan con el grupo: cuentan para el agua que pueden guardar.
+    const water = list.find(([k]) => k === "water")?.[1] ?? 0;
+    if (water) await party().setFlag(MODULE_ID, "skins", boughtSkins() + water);
+  }
+  const lb = stockLb(items), where = taker ? C("Stock.ToWho", { name: taker.name }) : C("Stock.ToReserve");
+  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: ${unitsText(k, n)}`)}</li>`).join("")}</ul><p>${esc(`${where}. ${C("Stock.Lb", { n: lb })}`)}</p>` }), { flags: { kind: "city" } });
   return total;
 }
 /** Lo que lleva encima quien paga, para enseñarlo. */

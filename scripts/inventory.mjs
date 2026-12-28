@@ -17,7 +17,7 @@ import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
 import { carriers, members, party } from "./toa.mjs";
-import { skinWeight } from "./data/supplies.mjs";
+import { WATER_LB } from "./data/supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
 import { findShelterGearDef, gearCapacity, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
@@ -99,6 +99,7 @@ export function scanInventories() {
       // Las bebidas, el tabaco y los recuerdos de las posadas no son provisiones; lo de comer, sí.
       const inn = item.flags?.[MODULE_ID]?.innFare;
       if (inn && !["rations", "dried", "groundnuts"].includes(inn)) continue;
+      if (item.flags?.[MODULE_ID]?.burden) continue;
       const base = { actorId: actor.id, actorName: actor.name, itemId: item.id, itemName: item.name, qty: q };
       if (CATCHER.test(item.name ?? "")) { rows.push({ ...base, kind: "catchers", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.count") }); continue; }
       if (isShelterTarp(item)) { rows.push({ ...base, kind: "shelterTarp", amount: q, unit: "", action: "count", rule: loc("Transfer.Rule.shelterTarp") }); continue; }
@@ -141,11 +142,15 @@ function totalsOf(rows) {
   return t;
 }
 
-/** Vacía o llena un recipiente. Los nuestros, además, pesan lo que toca: un barril vacío no son 400 libras. */
+/**
+ * Vacía o llena un recipiente. El agua que sale ya pesa en la reserva: el recipiente deja de pesarla (un odre de 5 libras se queda en 1) y al
+ * llenarlo vuelve a lo de antes. Si en la ficha pesa menos que su agua, es que ya se contaba vacío y no se toca.
+ */
 async function setEmptied(item, on) {
-  const weight = skinWeight(item.flags?.[MODULE_ID]?.supply, on);
-  if (weight === null) return item.setFlag(MODULE_ID, "emptied", on);
-  return item.update({ [`flags.${MODULE_ID}.emptied`]: on, "system.weight.value": weight });
+  const now = Number(item.system?.weight?.value) || 0, full = item.getFlag?.(MODULE_ID, "fullWeight"), water = (containerOf(item)?.gallons ?? 0) * WATER_LB;
+  const next = !on ? full ?? null : (item.system?.weight?.units ?? "lb") === "lb" && now > water ? r2(now - water) : null;
+  if (next === null) return item.setFlag(MODULE_ID, "emptied", on);
+  return item.update({ [`flags.${MODULE_ID}.emptied`]: on, [`flags.${MODULE_ID}.fullWeight`]: on ? now : null, "system.weight.value": next });
 }
 
 /** Pasa a la reserva las filas elegidas: la comida y el repelente salen del inventario; los recipientes quedan vacíos. */

@@ -1,3 +1,12 @@
+## 1.88.0
+- **Peso de la reserva** (`burden.mjs`, `RESERVE_LB` y `CARGO` en `data/supplies.mjs`): un objeto por personaje (`flags.burden`) con su parte. Orden: guía (`haul`), canoas o carreta, animales y, el resto, por nivel (todos a la misma parte de lo que aguantan, contando su equipo). `loadShare` en el actor: 0, 0,5, 1 o 2. Solo escribe el DJ activo, en fila y si cambia algo.
+- **Ajuste** `reserveWeight`: `auto` (si hay carga de Heridas Graves o de dnd5e), `on` u `off`.
+- **Ventana** (`apps/burden-view.mjs`): la misma sección en el Panel y en «Antes de salir», con el peso que tendrían al comprar lo que falta. Aviso `heavy` en la lista.
+- **Mostrador:** `buyStock(items, payer, to)`; `to` es `reserve` o el personaje que se lleva los objetos.
+- **Recipientes:** al vaciarlos en la reserva dejan de pesar su agua, también los que no son del módulo (`fullWeight` guarda lo de antes). Sustituye al `dry` de la 1.87.0.
+- **Faroul y Gondolo:** `haul: 600`. Su don ya decía que Zongo carga con lo que haga falta.
+- Prueba nueva `burden`.
+
 ## 1.87.0
 - **Agua en odres:** `STOCK.water` se mide en odres de medio galón (`each: 0.5`) y siempre cuesta. La jarra y el barril (`share`) siguen al precio del agua, salvo que el DJ les ponga uno. `ec_sup_waterskin` es una medida de agua.
 - **Mostrador por medidas** (`Prices.Unit`, `unitsText`): la cantidad, la tarjeta y el botón hablan de odres, frascos o sacos. `buyStock` sigue recibiendo unidades de la reserva.
