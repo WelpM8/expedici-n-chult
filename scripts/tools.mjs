@@ -8,7 +8,7 @@
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { defaultState, getState, log, replaceState, updateState } from "./state.mjs";
-import { getReserve, setReserve } from "./supplies.mjs";
+import { foodLb, getReserve, setReserve } from "./supplies.mjs";
 import { DISEASES, applyDisease, cureDisease, diseaseStage, diseasesOf, incubatingOf, isTreated, setDiseaseStage } from "./diseases.mjs";
 import { isAuthority } from "./socket.mjs";
 import { getDay, hexKey, members, moveTokenTo, party, partyOffset, setDay, setTravelFlags, travelFlags } from "./toa.mjs";
@@ -36,7 +36,7 @@ export const getSnapshot = () => getSetting("snapshot") ?? null;
 export async function snapshot(reason = "") {
   const off = partyOffset();
   const snap = {
-    at: Date.now(), reason, day: getDay(), journey: getJourney(), state: getState(), reserve: getReserve(), lost: travelFlags().lost,
+    at: Date.now(), reason, day: getDay(), journey: getJourney(), state: getState(), reserve: getReserve(), foodLb: foodLb(), lost: travelFlags().lost,
     hex: off ? hexKey(off) : null,
     marks: Object.fromEntries(members().map(a => [a.id, Object.fromEntries(MARK_FLAGS.map(k => [k, a.getFlag(MODULE_ID, k) ?? null]))])),
     diseases: members().flatMap(a => diseasesOf(a).map(key => ({ actorId: a.id, key, stage: diseaseStage(a, key), flags: a.effects.find(e => e.flags?.[MODULE_ID]?.disease === key)?.flags?.[MODULE_ID] ?? null }))),
@@ -53,7 +53,7 @@ export async function restoreSnapshot() {
   if (!snap) throw new Error(loc("Tools.NoSnapshot"));
   await replaceState(snap.state);
   if (snap.journey) { await replaceJourney(snap.journey); await tidyFlawEffects(); }
-  await setReserve(snap.reserve ?? {});
+  await setReserve(snap.reserve ?? {}, { exactLb: snap.foodLb ?? null });
   for (const [id, marks] of Object.entries(snap.marks ?? {})) {
     const a = game.actors.get(id);
     if (a) await a.update(Object.fromEntries(Object.entries(marks).map(([k, v]) => [`flags.${MODULE_ID}.${k}`, v])));

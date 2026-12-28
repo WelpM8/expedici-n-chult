@@ -12,8 +12,8 @@ import { dcOf, partyLevel, runnerOf, scaleNow } from "../city-scale.mjs";
 import { bet, callRace, enterRace, nextRace, posterOf, raceToday, rideWait, runnerName, startRace } from "../city-race.mjs";
 import { addShop, allShops, openShops, shopIcon, shopPresets, shopsState, toggleShop, visitShop } from "../city-shops.mjs";
 import { BUY_MAX, buyStock, departure, purseText, stockCost, stockLb, totalCost, tripDays } from "../departure.mjs";
-import { RESERVE_LB, STOCK, STOCK_KEYS } from "../data/supplies.mjs";
-import { stockPrice } from "../prices.mjs";
+import { STOCK_KEYS, unitLb } from "../data/supplies.mjs";
+import { eachOf, stockPrice } from "../prices.mjs";
 import { getReserve } from "../supplies.mjs";
 import { openPrices } from "./prices-app.mjs";
 import { burdenHTML, wireBurden } from "./burden-view.mjs";
@@ -187,15 +187,15 @@ const toName = (t) => (t === "reserve" ? loc("Reserve.Title") : members().find(a
 const payerName = (p) => (p === "fund" ? C("Stock.Fund") : members().find(a => a.id === p)?.name ?? "");
 /** «5 sp per pound, 1 lb», con la rebaja de hoy si la hay. */
 const priceText = (key) => {
-  const { cp, each } = stockPrice(key), lb = Math.round(each * (RESERVE_LB[key] ?? 0) * 10) / 10;
+  const { cp, each } = stockPrice(key), lb = unitLb(key);
   return `${cp ? loc("Prices.Per", { price: coins(stockCost(key, each)), measure: loc(`Prices.Measure.${key}`, { n: each }) }) : loc("Prices.Free")}${lb ? `, ${loc("Burden.Lb", { n: lb })}` : ""}.`;
 };
-const buyLabel = (key, units) => { const cp = stockCost(key, units * STOCK[key].each); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
+const buyLabel = (key, units) => { const cp = stockCost(key, units * eachOf(key)); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
 const unitName = (key, n) => loc(`Prices.Unit.${key}.${n === 1 ? "one" : "many"}`);
-const mostUnits = (key) => Math.min(BUY_MAX, Math.floor(BUY_MAX / STOCK[key].each));
+const mostUnits = (key) => Math.min(BUY_MAX, Math.floor(BUY_MAX / eachOf(key)));
 /** Cuánto y comprar, en lo que se vende: odres, frascos, sacos… Viene puesto lo que falta; si no falta nada, uno. */
 function buyHTML(r, view, off) {
-  const n = view.qty[r.key] ?? Math.max(1, Math.ceil(r.short / STOCK[r.key].each));
+  const n = view.qty[r.key] ?? Math.max(1, Math.ceil(r.short / eachOf(r.key)));
   return `<div class="xc-buy"><label><input type="number" min="1" max="${mostUnits(r.key)}" step="1" value="${n}" data-city-qty="${r.key}" aria-label="${esc(C("Stock.HowMany", { what: loc(`Reserve.${r.key}`) }))}"${off ? " disabled" : ""}><span>${esc(unitName(r.key, n))}</span></label>`
     + `${xpBtn({ action: "cityStock", icon: "fa-solid fa-basket-shopping", label: buyLabel(r.key, n), data: { key: r.key }, disabled: off })}</div>`;
 }
@@ -252,7 +252,7 @@ export class CityApp extends ApplicationV2 {
       cityShop: run((_ev, t) => visitShop(t.dataset.id, whoActs())),
       cityAddShop: run((_ev, t) => addShop(t.dataset.preset)),
       cityMerchants: run(() => globalThis.ArmasAmpliadas?.openMerchants?.()),
-      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: Math.ceil(n) * STOCK[key].each }, this.#payer(), takerOf(this.view)); delete this.view.qty[key]; }),
+      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: Math.ceil(n) * eachOf(key) }, this.#payer(), takerOf(this.view)); delete this.view.qty[key]; }),
       cityPrices: () => { openPrices("supplies"); },
       cityStockAll: run(async function () { await buyStock(departure(this.view.days ?? tripDays()).short, this.#payer(), takerOf(this.view)); this.view.qty = {}; }),
       cityFix: function (_ev, t) { const to = t.dataset.to; if (to === "clinic") openHGClinic(); else if (to === "inn") openInn({ tab: "rooms" }); else { this.view.tab = to; this.render(); } },

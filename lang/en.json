@@ -2254,7 +2254,7 @@
     },
     "Transfer": {
       "Title": "Load from inventories",
-      "Hint": "This is what the party members carry and what it becomes in the reserve. Untick whatever should stay in their inventory.",
+      "Intro": "This is what the party members carry and what it becomes in the reserve. Whatever you load leaves their sheets and weighs in each one's “Your Share of the Supplies” instead. Untick anything that should stay put.",
       "Who": "Who",
       "Item": "Item",
       "Gives": "Gives",
@@ -2263,9 +2263,9 @@
         "ration": "1 ration = 1 day ({n} lb)",
         "food": "food: its pounds",
         "drink": "drink: 8 lb = 1 gallon",
-        "container": "{n} gal each; left empty",
+        "boxed": "{n} gal each; the container goes with the reserve",
         "repellent": "1 vial = {n} applications (or what's left)",
-        "count": "only counted (stays)",
+        "kept": "goes with the reserve; can be returned",
         "incense": "1 block = 1 night",
         "feed": "its pounds (10 per unit if weightless)",
         "tinderbox": "Moved to the group reserve for lighting campfires.",
@@ -2273,24 +2273,32 @@
         "shelterHammock": "shields bearer from wet wear on failed shelter",
         "pitchTinder": "waterproof tinder (−3 DC to fire)",
         "tent": "camping tent (−1 DC; −2 if enough for party)",
-        "expeditionGear": "expedition gear ({cost} gp) · stays on sheet and triggers automatically"
+        "expeditionGear": "expedition gear ({cost} gp) · stays on sheet and triggers automatically",
+        "vessel": "empty; goes with the reserve"
       },
       "Totals": "In total: {food} lb of food, {water} gal of water, {repellent} repellent, {catchers} rain catchers, {canoes} canoes.",
       "Load": "Load the ticked ones",
       "Cancel": "Cancel",
       "Nothing": "Nothing to load from the party's inventories.",
       "BackTitle": "Return to inventories",
-      "BackHint": "Shares out the reserve: rations evenly among those who eat, and water into the waterskins and jugs emptied when it was loaded.",
+      "BackIntro": "Hands the reserve back out: rations evenly, and to each their own waterskins, jugs and barrels with whatever water is left.",
       "BackFood": "{name}: {n} rations",
       "BackWater": "{name}: fills {item} ({n} gal)",
-      "BackLeft": "Stays in the reserve: {food} lb of food and {water} gal of water (no containers for more).",
-      "NothingBack": "Nothing to return (or no empty containers for the water).",
+      "BackRest": "Stays in the reserve: {food} lb of food and {water} gal of water.",
+      "NoBack": "Nothing to return.",
       "Returned": "Returned to inventories: {food} lb of food and {water} gal of water.",
       "RationName": "Rations (1 day)",
       "RationHint": "Dry food for a day: jerky, dried fruit, hardtack and nuts.",
       "WaterClean": "Clean water",
       "WaterDirty": "Dirty water",
-      "BackPartial": "partial"
+      "BackPartial": "partial",
+      "Stays": "Stays on the sheets, because it works from there: {list}.",
+      "BackVessel": "{name}: gets back {item} ({n} gal)",
+      "BackSkins": "{name}: full waterskins ×{n}",
+      "BackGoods": "{name}: {item}",
+      "BackAlso": "And if you return everything, also:",
+      "BackBasic": "Food and water only",
+      "BackAll": "Return everything"
     },
     "Days": {
       "Title": "Day corrected",
@@ -8842,7 +8850,7 @@
       "Per": "{price} {measure}",
       "Measure": {
         "water": "per half-gallon waterskin",
-        "food": "per pound",
+        "food": "per ration",
         "feed": "per {n}-pound sack",
         "repellent": "per vial of {n}",
         "incense": "per block",
@@ -8857,8 +8865,8 @@
           "many": "waterskins"
         },
         "food": {
-          "one": "pound",
-          "many": "pounds"
+          "one": "ration",
+          "many": "rations"
         },
         "feed": {
           "one": "sack",
@@ -8984,7 +8992,8 @@
         "0": "Nothing",
         "05": "Less",
         "1": "Fair share",
-        "2": "More"
+        "2": "More",
+        "exact": "Exact weight"
       },
       "ShareOf": "How much {name} carries",
       "After": "With what's missing, it would be {n} lb.",
@@ -9000,7 +9009,14 @@
       "Item": {
         "Name": "Your Share of the Supplies",
         "Text": "Water, food and everything else the party carries between them, tied on however it would stay. It gets lighter every night, after supper. That's the only good news."
-      }
+      },
+      "Unit": "lb",
+      "ExactOf": "Pounds {name} carries",
+      "Said": "Carries a set {n} lb",
+      "How": "It splits itself by how strong everyone is. To do it by hand, pick “Exact weight” for whoever needs it and the rest adjusts.",
+      "Even": "Split evenly",
+      "Over": "Nobody took {n} lb, so it's shared among those already carrying.",
+      "Split": "Now they carry: {list}."
     }
   }
 }

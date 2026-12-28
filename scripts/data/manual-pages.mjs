@@ -8,7 +8,7 @@ import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
 import { ARENA_CP, ASK_DC, ASK_MAX, ASK_MORE, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, GRINDER, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, TIERS, TIER_AT, WAGES, WATER_DAYS } from "./city.mjs";
 import { GUIDES } from "./guides.mjs";
-import { CARGO, RESERVE_LB, STOCK } from "./supplies.mjs";
+import { CARGO, RATION_LB, RESERVE_LB, STOCK } from "./supplies.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -79,7 +79,7 @@ export const MANUAL_PAGES = Object.freeze([
       `Activa ${B("Tomb of Annihilation")} y verifica que el ${B("grupo principal")} de dnd5e contiene a los personajes y su token está colocado en el Mapa de Chult.`,
       `En el panel del DJ, elige ${B("ritmo")}, ${B("medio")} (a pie o en canoa) y ${B("orientador")}. Puedes arrastrar PNJs guías directamente al panel.`,
       `En la pestaña ${B("Expedición")}, elige la ${B("temporada")} (o déjala en automático, según el calendario) y el ${B("guía")}: uno de los nueve de la aventura, Artus Cimber con Dragonbait, Roshan Blackwater, Beatrix Flint, Lyricus Notadorada, Trece, o ir sin guía, que pesa.`,
-      `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo.`,
+      `Pulsa ${btn("Cargar desde los inventarios")} para pasar comida, agua, pienso, repelentes, recolectores y canoas a la reserva del grupo. Todo eso sale de las fichas.`,
       `Abre ${btn("El grupo")} y revisa las necesidades detectadas automáticamente (constructos, forjados, paladines, bestias montura, transformados en no muerto, etc.).`,
       `Si usas ${B("Rest Recovery")} con comida y agua activas, pulsa ${btn("Pausar su comida y agua")} en el aviso del panel para evitar doble consumo.`,
       `Configura las reglas en Ajustes → ${B("Reglas de la expedición")} (por defecto las del módulo; también disponible el preajuste ${btn("Solo reglas oficiales")}).`
@@ -341,10 +341,11 @@ export const MANUAL_PAGES = Object.freeze([
     + H3("Lo que pesan las provisiones")
     + P("Lo que hay en la reserva pesa, y alguien lo lleva. Cada personaje tiene en la ficha «Your Share of the Supplies», que cambia sola de peso según comen, beben y compran. La carga de Heridas Graves la cuenta como un objeto más.")
     + UL([
-      `Un galón de agua pesa ${RESERVE_LB.water} libras, la comida y el pienso lo que dicen, un yesquero ${RESERVE_LB.tinderbox}, un recolector ${RESERVE_LB.catchers}. Las canoas no cuentan.`,
+      `Un galón de agua pesa ${RESERVE_LB.water} libras, una ración ${RATION_LB}, la carne fresca y el pienso lo que dicen, un yesquero ${RESERVE_LB.tinderbox}, un recolector ${RESERVE_LB.catchers}. Los odres, jarras y barriles también pesan, vacíos o llenos. Las canoas no cuentan.`,
       `Primero cargan los demás: el guía que traiga con qué (Zongo, hasta ${GUIDES.faroul.haul} libras), la carreta a pie (${CARGO.wagon}), cada canoa si van por el río (${CARGO.canoe}) y los animales, hasta lo que aguantan.`,
       "Lo que queda se reparte para que todos vayan igual de cargados según su Fuerza y lo que ya llevan puesto. Quien va hasta arriba no recibe más.",
       "En la lista para salir y en la pestaña de provisiones del Panel se ve quién lleva qué. Cada jugador elige si lleva lo que le toca, más, menos o nada.",
+      `Para repartir a mano, pon ${btn("Exact weight")} en quien quieras y escribe las libras. Eso se carga primero, antes que el guía o la carreta, y lo demás se acomoda solo. Si nadie se queda con el resto, va entre los que ya cargan y la ventana lo avisa. ${btn("Split evenly")} (solo el DJ) lo deja como al principio.`,
       `En los ajustes, ${btn("Weight of the supplies")}: automático (solo si se juega con carga), siempre o nunca.`,
       "Al comprar eliges si va a la reserva o, en objetos, a la ficha de alguien. En objetos no cuenta como reserva hasta que lo cargues."
     ])
@@ -887,12 +888,14 @@ export const MANUAL_PAGES = Object.freeze([
     + T(["Objeto en inventario", "Equivalencia en reserva", "Tras cargar"], [
       ["Raciones", `${B("1 ración = 1 día de comida")} (1 lb por defecto)`, "Sale del inventario"],
       ["Comida / Bebida de dnd5e 6.1", "Sus libras (agua: 8 lb = 1 galón)", "Sale del inventario"],
-      ["Odre / Jarra / Barril", "½ galón / 1 galón / 40 galones", "Se queda vacío"],
+      ["Odre / Jarra / Barril", "½ galón / 1 galón / 40 galones", "Sale del inventario y se guarda con la reserva"],
       ["Ungüento repelente", "20 aplicaciones por frasco", "Sale del inventario"],
       ["Bloque de incienso", "1 bloque por unidad", "Sale del inventario"],
       ["Pienso (feed)", "Sus libras (10 lb si no indica peso)", "Sale del inventario"],
-      ["Recolector de lluvia / Canoa", "Se cuentan para lluvia y transporte", "Se quedan"]
+      ["Recolector de lluvia / Canoa", "Uno por unidad", "Sale del inventario y se guarda con la reserva"],
+      ["Machetes, botas, tiendas, lonas…", "Nada: funcionan desde la ficha", "Se quedan"]
     ])
+    + P(`Lo que sale de las fichas pasa a pesar en «Your Share of the Supplies» de cada uno. ${btn("Return to inventories")} lo devuelve: solo comida y agua, o todo. Los recipientes, recolectores y canoas vuelven a su dueño; si ya no está en el grupo, al primero de la lista. Un recipiente con otras cosas dentro se queda en su ficha, vacío.`)
   )],
 
   ["feats", "Dotes y rasgos del campamento", PAGE(

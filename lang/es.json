@@ -2254,7 +2254,7 @@
     },
     "Transfer": {
       "Title": "Cargar desde los inventarios",
-      "Hint": "Esto es lo que llevan los miembros del grupo y en qué se convierte en la reserva. Desmarca lo que quieras que se quede en su inventario.",
+      "Intro": "Esto es lo que llevan los miembros del grupo y en qué se convierte en la reserva. Lo que cargues sale de sus fichas y pasa a pesar en «Tu parte de las provisiones» de cada uno. Desmarca lo que se tenga que quedar.",
       "Who": "Quién",
       "Item": "Objeto",
       "Gives": "Da",
@@ -2263,9 +2263,9 @@
         "ration": "1 ración = 1 día ({n} lb)",
         "food": "comida: sus libras",
         "drink": "bebida: 8 lb = 1 galón",
-        "container": "{n} gal cada uno; se queda vacío",
+        "boxed": "{n} gal cada uno; el recipiente va con la reserva",
         "repellent": "1 frasco = {n} aplicaciones (o las que le queden)",
-        "count": "sólo se cuenta (se queda)",
+        "kept": "va con la reserva; se puede devolver",
         "incense": "1 bloque = 1 noche",
         "feed": "sus libras (10 por unidad si no pesa)",
         "tinderbox": "Se mueven a la reserva común del grupo para encender fuegos.",
@@ -2273,24 +2273,32 @@
         "shelterHammock": "protege del desgaste por humedad al fallar refugio",
         "pitchTinder": "yesca impermeable (−3 CD al fuego)",
         "tent": "tienda de campaña (−1 CD; −2 si cubren al grupo)",
-        "expeditionGear": "equipo de expedición ({cost} po) · se queda en la hoja y actúa solo"
+        "expeditionGear": "equipo de expedición ({cost} po) · se queda en la hoja y actúa solo",
+        "vessel": "vacío; va con la reserva"
       },
       "Totals": "En total: {food} lb de comida, {water} gal de agua, {repellent} de repelente, {catchers} recolectores, {canoes} canoas.",
       "Load": "Cargar lo marcado",
       "Cancel": "Cancelar",
       "Nothing": "No hay nada que cargar en los inventarios del grupo.",
       "BackTitle": "Devolver a los inventarios",
-      "BackHint": "Reparte la reserva: raciones a partes iguales entre quienes comen y agua en los odres y jarras que se vaciaron al cargarla.",
+      "BackIntro": "Vuelve a repartir la reserva: raciones a partes iguales y a cada uno sus odres, jarras y barriles, con el agua que quede.",
       "BackFood": "{name}: {n} raciones",
       "BackWater": "{name}: llena {item} ({n} gal)",
-      "BackLeft": "Se quedan en la reserva: {food} lb de comida y {water} gal de agua (no hay recipientes para más).",
-      "NothingBack": "No hay nada que devolver (o no hay recipientes vacíos para el agua).",
+      "BackRest": "Se quedan en la reserva: {food} lb de comida y {water} gal de agua.",
+      "NoBack": "No hay nada que devolver.",
       "Returned": "Devuelto a los inventarios: {food} lb de comida y {water} gal de agua.",
       "RationName": "Raciones (1 día)",
       "RationHint": "Comida seca para un día: carne curada, fruta seca, galletas y frutos secos.",
       "WaterClean": "Agua limpia",
       "WaterDirty": "Agua sucia",
-      "BackPartial": "parcial"
+      "BackPartial": "parcial",
+      "Stays": "Se queda en las fichas, porque funciona desde ahí: {list}.",
+      "BackVessel": "{name}: recupera {item} ({n} gal)",
+      "BackSkins": "{name}: odres llenos ×{n}",
+      "BackGoods": "{name}: {item}",
+      "BackAlso": "Y si devuelves todo, también:",
+      "BackBasic": "Solo comida y agua",
+      "BackAll": "Devolver todo"
     },
     "Days": {
       "Title": "Día corregido",
@@ -8842,7 +8850,7 @@
       "Per": "{price} {measure}",
       "Measure": {
         "water": "el odre de medio galón",
-        "food": "la libra",
+        "food": "la ración",
         "feed": "el saco de {n} libras",
         "repellent": "el frasco de {n}",
         "incense": "el bloque",
@@ -8857,8 +8865,8 @@
           "many": "odres"
         },
         "food": {
-          "one": "libra",
-          "many": "libras"
+          "one": "ración",
+          "many": "raciones"
         },
         "feed": {
           "one": "saco",
@@ -8984,7 +8992,8 @@
         "0": "Nada",
         "05": "Menos",
         "1": "Lo que le toque",
-        "2": "Más"
+        "2": "Más",
+        "exact": "Peso exacto"
       },
       "ShareOf": "Cuánto lleva {name}",
       "After": "Con lo que falta serían {n} lb.",
@@ -9000,7 +9009,14 @@
       "Item": {
         "Name": "Tu parte de las provisiones",
         "Text": "Agua, comida y todo lo que el grupo lleva a medias, atado como se ha podido. Pesa menos cada noche, después de cenar. Es la única buena noticia."
-      }
+      },
+      "Unit": "lb",
+      "ExactOf": "Libras que lleva {name}",
+      "Said": "Lleva {n} lb fijas",
+      "How": "Se reparte solo, según la fuerza de cada uno. Si quieren hacerlo a mano, elijan «Peso exacto» en quien haga falta y lo demás se acomoda.",
+      "Even": "Repartir parejo",
+      "Over": "Nadie se quedó con {n} lb, así que van repartidas entre los que ya cargan.",
+      "Split": "Ahora lo cargan así: {list}."
     }
   }
 }

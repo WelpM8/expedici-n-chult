@@ -5,7 +5,7 @@ import { members, setState, settings, user } from "./helpers/world.mjs";
 import { hooks, liven, messages, setDay } from "./helpers/live.mjs";
 const imp = (f) => import(`../scripts/${f}.mjs`), ID = "expedicion-chult";
 const B = await imp("data/price-book"), D = await imp("data/supplies"), P = await imp("prices"), W = await imp("apps/prices-app"), A = await imp("aa-bridge"), L = await imp("departure"), V = await imp("apps/city-view"), S = await imp("stay"), Pack = await imp("items-pack"), Shops = await imp("city-shops");
-const { SHELTER_GEAR_BY_KEY: GEAR, buildShelterGearItem } = await imp("data/shelter-gear"), { applyReturn, applyTransfer, scanInventories, waterCapacity } = await imp("inventory"), { getReserve, setReserve } = await imp("supplies"), { purseCp } = await imp("feats"), { replaceJourney } = await imp("journey");
+const { SHELTER_GEAR_BY_KEY: GEAR, buildShelterGearItem } = await imp("data/shelter-gear"), { applyReturn, applyTransfer, scanInventories, stowed, waterCapacity } = await imp("inventory"), { getReserve, setReserve } = await imp("supplies"), { purseCp } = await imp("feats"), { replaceJourney } = await imp("journey");
 for (const a of members) { liven(a); a.testUserPermission = () => true; a.statuses = new Set(); a.isOwner = true; }
 game.socket = { emit() {}, on() {} }; game.actors[Symbol.iterator] = () => members[Symbol.iterator](); globalThis.canvas = { scene: { id: "c", name: "Port Nyanzaru" } };
 const [ana] = members, hard = (on) => settings.set(`${ID}.meatgrinder`, on), clean = (h) => { assert.doesNotMatch(h, /undefined|NaN|\[object|EXP\.[A-Z]|(Prices|Supply|City)\.[A-Z]/); return h; };
@@ -54,9 +54,9 @@ for (const lang of ["es", "en"]) {
   // Un odre es medio galón: se cobra uno, no dos. Lo comprado lo dice la tarjeta en odres, y suma sitio para el agua si el grupo lleva la cuenta.
   await setReserve({}); const purse = purseCp(ana); await L.buyStock({ water: 0.5 }, ana.id); assert.equal(purse - purseCp(ana), 20); assert.equal(getReserve().water, 0.5); await L.buyStock({ water: 10, repellent: 1 }, ana.id); assert.equal(purse - purseCp(ana), 520); assert.match(messages.at(-1).content, /20 waterskins/); assert.match(messages.at(-1).content, /1 vial</); assert.equal(getReserve().repellent, 20);
   assert.equal(waterCapacity(), 0, "sin recipientes en las fichas no se lleva la cuenta"); const barrel = { id: "b", ...P.supplyItemData("barrel"), getFlag: (_m, k) => barrel.flags[ID][k], update: async (u) => { barrel.flags[ID].emptied = u[`flags.${ID}.emptied`]; barrel.flags[ID].fullWeight = u[`flags.${ID}.fullWeight`]; barrel.system.weight.value = u["system.weight.value"]; } }; ana.items.length = 0; ana.items.push(barrel); assert.equal(waterCapacity(), 40 + 10.5);
-  // Al vaciar un barril en la reserva deja de pesar 400 libras, y al llenarlo vuelve.
-  ana.items.get = (id) => ana.items.find(i => i.id === id); const had = getReserve().water; await applyTransfer(scanInventories().rows); assert.equal(barrel.system.weight.value, 80); assert.equal(getReserve().water, had + 40); assert.equal(scanInventories().rows.length, 0, "no se cuenta dos veces");
-  await applyReturn(); assert.equal(barrel.system.weight.value, 400); assert.equal(getReserve().water, had); ana.items.length = 0;
+  // Un barril pasa a la reserva entero, pesa lo suyo vacío y vuelve igual.
+  const had = getReserve().water; ana.items.length = 0; ana.items.get = (id) => ana.items.find(i => i.id === id); await ana.createEmbeddedDocuments("Item", [P.supplyItemData("barrel")]); await applyTransfer(scanInventories().rows); assert.equal(ana.items.length, 0, "sale de la ficha"); assert.equal(stowed("water")[0].lb, 80); assert.equal(waterCapacity() > 40, true); assert.equal(getReserve().water, had + 40);
+  await applyReturn(); { const b = ana.items.filter(i => i.name === P.supplyItemData("barrel").name); assert.equal(b.length, 1); assert.equal(b[0].system.weight.value, 400); assert.ok(!b[0].getFlag(ID, "emptied")); } assert.equal(stowed().length, 0); ana.items.length = 0;
   globalThis.ArmasAmpliadas = { merchants: () => [{ id: "o", name: "The Dry Boot", specialty: "expedition", label: "x" }], merchantPresets: () => [] }; await Shops.toggleShop("o", true); assert.match(await app._renderHTML(), /The Dry Boot/); delete globalThis.ArmasAmpliadas;
 }
 

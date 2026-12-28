@@ -85,7 +85,7 @@ const spent = (fn, who = partyActor) => { const b = purseCp(who); return Promise
   const [paid, r] = await spent(() => S.passNights(3));
   assert.equal(paid, night * 3, "cobra justo"); assert.equal(r.nights, 3); assert.equal(r.stop, null); assert.equal(getDay(), 53); assert.equal(ana.rested, 3); assert.equal(dren.rested, 0, "quien no se aloja no descansa allí");
   assert.equal(ciri.system.attributes.exhaustion, 0); assert.equal(ana.flags["expedicion-chult"].daysUnfed, 0); assert.equal(ana.items[0].system.hd.spent, 0); assert.equal(bru.items[0].system.hd.spent, 4, "solo los cuartos con baño");
-  assert.deepEqual(partyActor.flags["expedicion-chult"].reserve, { ...reserve, food: reserve.food - 3 }, "de la reserva, solo lo que cena quien no paga la comida"); await partyActor.setFlag("expedicion-chult", "reserve", reserve);
+  assert.deepEqual(partyActor.flags["expedicion-chult"].reserve, { ...reserve, food: reserve.food - 3, foodLb: (reserve.food - 3) * 2 }, "de la reserva, solo lo que cena quien no paga la comida"); await partyActor.setFlag("expedicion-chult", "reserve", reserve);
   assert.equal(r.rested.find(x => x.actor === ciri).text, "exhaustion 3 → 0."); assert.match(diary.pages.at(-1).name, /50–52/); clean(diary.pages.at(-1).text.content); assert.equal(getState().encounters?.length ?? 0, 0);
   assert.deepEqual(news.map(x => x[1]), [true, true, false], "solo la última noche avisa del día nuevo"); assert.deepEqual([S.getStay().nights, S.getStay().spent], [3, night * 3]);
   // Rumores: los dos que hay, sin repetir; la verdad, solo en susurro.

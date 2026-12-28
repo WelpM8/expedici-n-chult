@@ -1096,7 +1096,7 @@
 :not(.xp-off) .xc-track li.is-bolt > i { background: linear-gradient(to right, var(--xp-coral) var(--at), var(--xp-sunk) var(--at)); }
 :not(.xp-off) .xc-track li.is-push > i { background: linear-gradient(to right, var(--xp-amber) var(--at), var(--xp-sunk) var(--at)); }
 :not(.xp-off) .xc-track li.is-first strong { text-decoration: underline; text-underline-offset: 3px; }
-@container (max-width: 640px) { :not(.xp-off) .exp-city .xi-line, :not(.xp-off) .exp-city .xi-list > .xi-line { grid-template-columns: 32px minmax(0, 1fr); } :not(.xp-off) .exp-city .xi-buy { grid-column: 2; flex-direction: row; align-items: center; } :not(.xp-off) .exp-city .xc-row { grid-template-columns: 22px minmax(0, 1fr); } :not(.xp-off) .exp-city .xc-row .xp-btn { grid-column: 2; justify-self: start; } }
+@container (max-width: 640px) { :not(.xp-off) .exp-city .xi-line, :not(.xp-off) .exp-city .xi-list > .xi-line { grid-template-columns: 32px minmax(0, 1fr); } :not(.xp-off) .exp-city .xi-buy { grid-column: 2; flex-direction: row; align-items: center; } :not(.xp-off) .exp-city .xc-row { grid-template-columns: 22px minmax(0, 1fr); } :not(.xp-off) .exp-city .xc-row .xp-btn, :not(.xp-off) .exp-city .xc-row .xc-burden-set { grid-column: 2; justify-self: start; } }
 
 /* ---------- 1.85.0: la libreta y quién va ---------- */
 :not(.xp-off) .xc-who button { display: inline-flex; align-items: center; gap: 6px; }
@@ -1144,4 +1144,9 @@
 :not(.xp-off) .xc-burden .xc-row select { width: 150px; }
 :not(.xp-off) .xc-burden .xc-row b { color: var(--xp-amber); font-weight: 600; }
 :not(.xp-off) .xc-burden .xc-row.is-bad b { color: var(--xp-coral); }
-:not(.xp-off) .xc-burden > .xp-inline select { width: auto; min-width: 190px; }
+:not(.xp-off) .xc-burden .xc-burden-foot .xp-inline select { width: auto; min-width: 190px; }
+:not(.xp-off) .xc-burden .xc-burden-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+:not(.xp-off) .xc-burden .xc-burden-set { display: flex; flex-direction: row-reverse; align-items: center; gap: 6px; flex: 0 0 auto; }
+:not(.xp-off) .xc-burden .xc-burden-set label { display: inline-flex; align-items: center; gap: 4px; }
+:not(.xp-off) .xc-burden .xc-burden-set input[type="number"] { width: 64px; text-align: right; }
+:not(.xp-off) .xc-burden .xp-sub.is-warn { color: var(--xp-amber); }

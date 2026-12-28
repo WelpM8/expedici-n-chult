@@ -50,6 +50,7 @@ export function liven(a) {
     x.getFlag = (m, k) => foundry.utils.getProperty(x.flags?.[m] ?? {}, k);
     x.setFlag = async (m, k, v) => { x.flags ??= {}; setProperty(x.flags, `${m}.${k}`, v); };
     x.update = async (u) => { for (const [k, v] of Object.entries(u)) setProperty(x, k, v); return x; };
+    x.toObject = () => { const { parent: _p, actor: _a, id, ...o } = x; return JSON.parse(JSON.stringify({ _id: id, ...o })); };
     x.delete = async () => { list.splice(list.indexOf(x), 1); };
     list.push(x);
     return x;

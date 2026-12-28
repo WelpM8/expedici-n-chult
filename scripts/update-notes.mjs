@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.89.0": [
+    "<strong>Lo que cargas sale de las fichas:</strong> con «Load from inventories» también se van los odres, jarras, barriles, recolectores y canoas, y todo pasa a pesar en «Your Share of the Supplies». El equipo que funciona desde la ficha (machetes, tiendas, lonas) se queda, y el cuadro te dice cuál.",
+    "<strong>Y se puede devolver:</strong> «Return to inventories» pregunta si solo comida y agua o todo. A cada uno le vuelven sus recipientes.",
+    "<strong>Repartir el peso a mano:</strong> pon «Exact weight» en quien quieras y escribe las libras. El resto se acomoda solo, y «Split evenly» lo deja parejo otra vez.",
+    "<strong>La comida ya no adelgaza:</strong> una ración pesa 2 libras en la ficha y ahora también en la reserva. Los recipientes también pesan. Puede que vean subir un poco la carga.",
+    "<strong>Volver a la copia del día</strong> ya no pierde lo que hayas cargado después de guardarla."
+  ],
   "1.88.0": [
     "<strong>Las provisiones pesan:</strong> lo que hay en la reserva se reparte entre quienes viajan, y cada uno tiene en la ficha «Your Share of the Supplies» con su peso. Heridas Graves lo cuenta como cualquier otro objeto. Al comer y beber, pesa menos.",
     "<strong>El reparto es justo:</strong> todos acaban igual de cargados para lo que aguantan. Antes cargan los animales, la carreta, las canoas si van por el río y Zongo, si llevan a Faroul y Gondolo. Cada jugador puede pedir llevar más, menos o nada.",

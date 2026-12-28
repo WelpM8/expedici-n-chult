@@ -5,11 +5,11 @@
  * `state` es «ok», «warn» o «bad»; `short`, cuánto falta de la reserva (se compra en el mostrador); `tab`, adónde ir a arreglarlo.
  * No impide salir a nadie. Lo ve todo el grupo, así que aquí no entra nada que sea solo del DJ.
  */
-import { MODULE_ID, loc } from "./constants.mjs";
-import { boughtSkins } from "./inventory.mjs";
+import { loc } from "./constants.mjs";
+import { giveSupply, keepSkins } from "./inventory.mjs";
 import { card, postCard } from "./chat.mjs";
 import { PER_CANOE, PER_CATCHER, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
-import { RESERVE_LB, STOCK, STOCK_KEYS, SUPPLIES } from "./data/supplies.mjs";
+import { RATION_LB, STOCK_KEYS, itemOf, unitLb } from "./data/supplies.mjs";
 import { diseasesOf } from "./diseases.mjs";
 import { purseCp } from "./feats.mjs";
 import { currentGuide, guideDebt, guideName } from "./guides.mjs";
@@ -18,7 +18,7 @@ import { isAnimal, needsProfile, participates } from "./needs.mjs";
 import { incenseRule } from "./repellent.mjs";
 import { drinkingOf } from "./rest-report.mjs";
 import { burdenOn, sharePlan } from "./burden.mjs";
-import { stockPrice, supplyItemData } from "./prices.mjs";
+import { eachOf, stockPrice } from "./prices.mjs";
 import { currentRoute, daysFor } from "./route.mjs";
 import { readRules } from "./settings.mjs";
 import { asGM, register } from "./socket.mjs";
@@ -81,29 +81,20 @@ export function departure(days = tripDays()) {
 /* ---------- el mostrador ---------- */
 
 /** Lo que cuesta esa cantidad: se vende por medidas enteras, con la rebaja que haya hoy. */
-export function stockCost(key, n) { const { cp, each } = stockPrice(key); return Math.ceil(Math.ceil(n / each) * cp * (1 - bargain("expedition").pct / 100)); }
+export function stockCost(key, n) { const { cp, each } = stockPrice(key); return Math.ceil(Math.ceil(n / each - 1e-9) * cp * (1 - bargain("expedition").pct / 100)); }
 /** Lo que entra en la reserva al comprar `n`: medidas enteras. */
-export const stockGives = (key, n) => Math.ceil(n / STOCK[key].each) * STOCK[key].each;
+export const stockGives = (key, n) => Math.ceil(n / eachOf(key) - 1e-9) * eachOf(key);
 /** Lo más que se compra de una vez de cada cosa. */
 export const BUY_MAX = 999;
 /** Por medidas enteras: un frasco son 20 aplicaciones, un odre medio galón. */
 const listed = (items) => STOCK_KEYS.map(k => [k, stockGives(k, Math.min(BUY_MAX, Math.max(0, Number(items?.[k]) || 0)))]).filter(([, n]) => n > 0);
 /** Cuántas medidas son `n` de la reserva, dicho: «20 odres». */
-export const unitsText = (key, n) => { const u = Math.round(n / STOCK[key].each); return `${u} ${loc(`Prices.Unit.${key}.${u === 1 ? "one" : "many"}`)}`; };
+export const unitsText = (key, n) => { const u = Math.round(n / eachOf(key)); return `${u} ${loc(`Prices.Unit.${key}.${u === 1 ? "one" : "many"}`)}`; };
 export const totalCost = (items) => listed(items).reduce((sum, [k, n]) => sum + stockCost(k, n), 0);
 /** Libras de esa compra. */
-export const stockLb = (items) => Math.round(listed(items).reduce((n, [k, x]) => n + x * (RESERVE_LB[k] ?? 0), 0) * 10) / 10;
-/** Con qué objeto se entrega cada cosa del mostrador. */
-const itemOf = (key) => Object.keys(SUPPLIES).find(k => SUPPLIES[k].of === key);
-/** Se lo da en objetos: lo que ya lleva igual y sin empezar se amontona. */
-async function handOver(actor, list) {
-  const per = Math.max(1, Math.ceil(Number(readRules().food) || 1));
-  for (const [k, n] of list) {
-    const key = itemOf(k), qty = Math.ceil(n / STOCK[k].each / (k === "food" ? per : 1)), same = [...(actor.items ?? [])].find(i => i.flags?.[MODULE_ID]?.supply === key && !i.getFlag?.(MODULE_ID, "emptied") && !Number(i.system?.uses?.spent));
-    if (same) await same.update({ "system.quantity": (Number(same.system?.quantity) || 0) + qty });
-    else { const data = supplyItemData(key, qty); delete data._id; await actor.createEmbeddedDocuments("Item", [data]); }
-  }
-}
+export const stockLb = (items) => Math.round(listed(items).reduce((n, [k, x]) => n + x / eachOf(k) * unitLb(k), 0) * 10) / 10;
+/** Se lo da en objetos. */
+async function handOver(actor, list) { for (const [k, n] of list) await giveSupply(actor, itemOf(k), Math.round(n / eachOf(k))); }
 /**
  * Compra. `payer`: «fund» o un personaje; un jugador solo puede pagar de lo suyo. `to`: «reserve» (la del grupo) o el personaje que se lleva los
  * objetos, que tiene que ser suyo.
@@ -122,10 +113,9 @@ async function buyImpl({ items, payer, to = "reserve" }, from) {
   if (short.length) throw new Error(loc("Inn.Stop.money", { who: short.join(", ") }));
   if (taker) await handOver(taker, list);
   else {
-    await changeReserve(Object.fromEntries(list));
-    // Los odres se quedan con el grupo: cuentan para el agua que pueden guardar.
-    const water = list.find(([k]) => k === "water")?.[1] ?? 0;
-    if (water) await party().setFlag(MODULE_ID, "skins", boughtSkins() + water);
+    const food = list.find(([k]) => k === "food")?.[1] ?? 0, water = list.find(([k]) => k === "water")?.[1] ?? 0;
+    await changeReserve(Object.fromEntries(list), null, { foodLb: food / eachOf("food") * RATION_LB });
+    if (water) await keepSkins(water);
   }
   const lb = stockLb(items), where = taker ? C("Stock.ToWho", { name: taker.name }) : C("Stock.ToReserve");
   await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: ${unitsText(k, n)}`)}</li>`).join("")}</ul><p>${esc(`${where}. ${C("Stock.Lb", { n: lb })}`)}</p>` }), { flags: { kind: "city" } });

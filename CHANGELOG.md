@@ -1,3 +1,14 @@
+## 1.89.0
+- **Cargar vacía las fichas** (`applyTransfer`): recipientes, recolectores y canoas (`action: "stow"`) se guardan enteros en la bandera `stowed` del grupo antes de borrarlos. Solo se queda, vacío, un recipiente con otras cosas dentro. Los que quedaron vacíos de versiones anteriores también se pueden cargar (`vessel`).
+- **Recolectores y canoas** se suman a la reserva. Hasta ahora se contaban sin moverlos: `countsMoved` y `looseCount` evitan contarlos dos veces la primera vez.
+- **Devolver** (`planReturn`, `applyReturn(plan, { goods })`, `returnDialog`): comida y agua, o todo. Cada cosa guardada vuelve a su dueño, o al primero del grupo si ya no está; un montón a medio llenar sale en dos.
+- **Peso de la comida** (`foodLb`, junto a la reserva): 2 libras por ración, lo suyo si es carne fresca, y baja en proporción al comer. `setReserve(r, { foodLb })` dice lo que pesa lo que entra. El mostrador vende la comida por raciones (`eachOf`).
+- **Peso de los recipientes** en `reserveLb` (`vesselsLb`). Al comprar agua se rellenan antes los odres vacíos (`keepSkins`).
+- **Reparto a mano** (`loadLb`, `setLb`, `evenOut`): las libras justas van antes que el guía, la carreta y los animales. `sharePlan().over` es lo que nadie quiso.
+- **Copia de seguridad:** guarda `foodLb`, y lo cargado o devuelto después se apunta también en ella (`alsoInSnapshot`).
+- Un objeto que no se deje borrar ya no deja sin apuntar los demás.
+- Prueba nueva `transfer`.
+
 ## 1.88.0
 - **Peso de la reserva** (`burden.mjs`, `RESERVE_LB` y `CARGO` en `data/supplies.mjs`): un objeto por personaje (`flags.burden`) con su parte. Orden: guía (`haul`), canoas o carreta, animales y, el resto, por nivel (todos a la misma parte de lo que aguantan, contando su equipo). `loadShare` en el actor: 0, 0,5, 1 o 2. Solo escribe el DJ activo, en fila y si cambia algo.
 - **Ajuste** `reserveWeight`: `auto` (si hay carga de Heridas Graves o de dnd5e), `on` u `off`.

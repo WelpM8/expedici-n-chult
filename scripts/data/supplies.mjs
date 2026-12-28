@@ -41,7 +41,13 @@ export const SUPPLY_KEYS = Object.freeze(Object.keys(SUPPLIES));
 export const supplyId = (key) => `ec_sup_${key}`;
 /** Libras de un galón de agua (las mismas con las que dnd5e y la reserva convierten las bebidas). */
 export const WATER_LB = 8;
-/** Lo que pesa cada cosa de la reserva, por unidad de la reserva. Las canoas no: van por el agua. */
-export const RESERVE_LB = Object.freeze({ water: WATER_LB, raw: WATER_LB, food: 1, feed: 1, repellent: 0.025, incense: 0.5, tinderbox: 1, catchers: 5 });
+/** Un odre de medio galón pesa 1 libra vacío: 2 por galón. Y una ración, que es la comida de un día, 2. */
+export const SKIN_LB = 2;
+export const RATION_LB = 2;
+/** Lo que pesa cada cosa de la reserva, por unidad de la reserva. La comida lleva su propia cuenta (`foodLb`); las canoas no pesan: van por el agua. */
+export const RESERVE_LB = Object.freeze({ water: WATER_LB, raw: WATER_LB, feed: 1, repellent: 0.025, incense: 0.5, tinderbox: 1, catchers: 5 });
 /** Libras que caben en una canoa y en una carreta (sus 40 galones). */
 export const CARGO = Object.freeze({ canoe: 300, wagon: 40 * WATER_LB });
+/** Con qué objeto se entrega cada cosa del mostrador, y lo que pesa: lo mismo que en la ficha. */
+export const itemOf = (key) => SUPPLY_KEYS.find(k => SUPPLIES[k].of === key);
+export const unitLb = (key) => (key === "canoes" ? 0 : SUPPLIES[itemOf(key)].weight);

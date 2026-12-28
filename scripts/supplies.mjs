@@ -16,6 +16,7 @@ import { weatherEffects } from "./weather.mjs";
 import { isAnimal, needsProfile } from "./needs.mjs";
 import { diseaseThirst } from "./diseases.mjs";
 import { hasFlaw } from "./temper.mjs";
+import { RATION_LB } from "./data/supplies.mjs";
 import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
 export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
@@ -29,20 +30,34 @@ export function getReserve() {
   return Object.fromEntries(RESERVE_KEYS.map(k => [k, Math.max(0, Number(stored[k]) || 0)]));
 }
 
-/** Guarda la reserva entera (solo el DM). */
-export async function setReserve(reserve) {
+/**
+ * Libras que pesa la comida de la reserva. Se cuenta por días de comida, pero una ración pesa 2 libras y la carne fresca lo que dice: el peso va
+ * aparte, junto a la reserva. Lo guardado antes de la 1.89.0 se toma por raciones.
+ */
+export function foodLb() {
+  const stored = party()?.getFlag(MODULE_ID, "reserve") ?? {}, food = Math.max(0, Number(stored.food) || 0), lb = stored.foodLb;
+  if (!food) return 0;
+  return Number.isFinite(lb) && lb >= 0 ? lb : round(food / (Number(readRules().food) || 1) * RATION_LB);
+}
+
+/**
+ * Guarda la reserva entera (solo el DM). Al gastar comida, su peso baja en proporción; la que entra pesa sus libras, o las que diga `added`
+ * (las raciones). `exactLb`: el peso tal cual, al volver a una copia.
+ */
+export async function setReserve(reserve, { foodLb: added = null, exactLb = null } = {}) {
   const p = party();
   if (!p || !game.user.isGM) return null;
   const clean = Object.fromEntries(RESERVE_KEYS.map(k => [k, round(Math.max(0, Number(reserve[k]) || 0))]));
-  await p.setFlag(MODULE_ID, "reserve", clean);
+  const had = getReserve().food, lb = foodLb(), more = clean.food - had;
+  await p.setFlag(MODULE_ID, "reserve", { ...clean, foodLb: exactLb ?? round(more >= 0 ? lb + (added ?? more) : had > 0 ? lb * clean.food / had : 0) });
   return clean;
 }
 
 /** Suma o resta a la reserva (nunca por debajo de 0). */
-export async function changeReserve(delta, reason = null) {
+export async function changeReserve(delta, reason = null, opts = {}) {
   const r = getReserve();
   for (const [k, v] of Object.entries(delta)) if (k in r) r[k] = r[k] + (Number(v) || 0);
-  const out = await setReserve(r);
+  const out = await setReserve(r, opts);
   if (reason) await log("reserve", reason);
   return out;
 }
@@ -115,7 +130,7 @@ export function supplyDays(reserve, weather, rules) {
 export async function loadFromInventories() {
   const scan = scanInventories();
   const done = await applyTransfer(scan.rows);
-  return { moved: done.rows.filter(r => r.action !== "count").map(r => ({ actor: r.actorName, item: r.itemName, qty: r.qty })), delta: done.totals };
+  return { moved: done.rows.map(r => ({ actor: r.actorName, item: r.itemName, qty: r.qty })), delta: done.totals };
 }
 
 /* -------------------------------------------- */
@@ -143,7 +158,7 @@ function reserveSection(s) {
     icon: "fa-solid fa-sack-xmark", title: loc("Reserve.Title"), hint: loc("Reserve.ShiftHint"),
     body: `<div class="xp-stocks">${RESERVE_KEYS.map(stock).join("")}</div>`
       + `<div class="xp-row-btns">${xpBtn({ action: "panelAction", icon: "fa-solid fa-boxes-packing", label: loc("Reserve.Load"), tip: loc("Tip.load"), data: { key: "loadInventories" } })}`
-      + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackHint"), data: { key: "returnInventories" } })}`
+      + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackIntro"), data: { key: "returnInventories" } })}`
       + `${game.user?.isGM ? xpBtn({ action: "panelAction", icon: "fa-solid fa-tags", label: loc("Prices.Open"), tip: loc("Prices.Sub"), data: { key: "prices" } }) : ""}</div>`
   });
 }

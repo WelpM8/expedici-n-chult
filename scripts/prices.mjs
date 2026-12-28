@@ -25,17 +25,17 @@ export async function resetGroup(group) { const c = conf(); for (const id of Obj
 
 /** El precio de fábrica de hoy, en cobre por medida: con la Picadora, otro. */
 const stockBase = (key) => (isMeatgrinder() ? STOCK[key].hard : STOCK[key].cp);
+/** Cuánto de la reserva trae una medida. La de comida es una ración: las libras que pida la regla para un día. */
+export const eachOf = (key) => (key === "food" ? Math.max(0.1, Number(readRules().food) || 1) : STOCK[key].each);
 /** `{ cp, each }`: lo que cuesta una medida y cuánto de la reserva trae, sin la rebaja del día. */
-export const stockPrice = (key) => ({ cp: priceCp(supplyId(key), stockBase(key)), each: STOCK[key].each });
+export const stockPrice = (key) => ({ cp: priceCp(supplyId(key), stockBase(key)), each: eachOf(key) });
 
 /* ---------- los objetos ---------- */
 
-/** Una ración da de comer un día: son las libras que pida la regla. */
-const measures = (s) => (s.of === "food" ? Math.max(1, Math.ceil(Number(readRules().food) || 1)) : 1);
 /** Lo que vale uno si el DJ no le pone precio propio, en cobre. Un recipiente lleno sigue al precio del agua. */
 function supplyBase(key) {
   const s = SUPPLIES[key];
-  if (s.of) return stockPrice(s.of).cp * measures(s);
+  if (s.of) return stockPrice(s.of).cp;
   if (!s.gallons) return listCp(supplyId(key), s.cp);
   const { cp, each } = stockPrice("water");
   return tidy(s.gallons / each * cp * s.share);
@@ -68,6 +68,6 @@ export function supplyItemData(key, qty = 1) {
 
 /** Todo lo que se puede cambiar de las provisiones: lo del mostrador y, aparte, lo que solo vende la tienda. */
 export const supplyRows = () => [
-  ...Object.keys(STOCK).map(key => ({ id: supplyId(key), name: loc(`Reserve.${key}`), note: loc(`Prices.Measure.${key}`, { n: STOCK[key].each }), img: STOCK[key].img, base: listCp(supplyId(key), stockBase(key)) })),
+  ...Object.keys(STOCK).map(key => ({ id: supplyId(key), name: loc(`Reserve.${key}`), note: loc(`Prices.Measure.${key}`, { n: eachOf(key) }), img: STOCK[key].img, base: listCp(supplyId(key), stockBase(key)) })),
   ...SUPPLY_KEYS.filter(k => !SUPPLIES[k].of).map(key => ({ id: supplyId(key), name: supplyName(key), note: SUPPLIES[key].gallons ? loc("Prices.Full", { n: SUPPLIES[key].gallons }) : "", img: imgOf(key), base: supplyBase(key) }))
 ];

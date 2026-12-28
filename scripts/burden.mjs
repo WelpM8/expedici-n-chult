@@ -4,19 +4,20 @@
  *
  * Primero cargan los que no se quejan: el guía que traiga con qué, las carretas (a pie), las canoas (por el río) y los animales. Lo que quede va
  * a los personajes de forma que todos acaben igual de cargados para lo que aguanta cada uno, contando su propio equipo. Con `loadShare` alguien
- * lleva más, menos o nada. Solo escribe el DJ activo, en fila y solo si algo ha cambiado.
+ * lleva más, menos o nada, y con `loadLb`, las libras justas que diga: eso va antes que todo lo demás. Solo escribe el DJ activo, en fila y solo
+ * si algo ha cambiado.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
 import { CARGO, RESERVE_LB } from "./data/supplies.mjs";
 import { findShelterGearDef } from "./data/shelter-gear.mjs";
 import { guideName, guideNumber, currentGuide } from "./guides.mjs";
-import { scanInventories } from "./inventory.mjs";
+import { looseCount, stowed, vesselsLb } from "./inventory.mjs";
 import { isAnimal } from "./needs.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import { owns } from "./stay.mjs";
-import { getReserve } from "./supplies.mjs";
+import { foodLb, getReserve } from "./supplies.mjs";
 import { carriers, members, party } from "./toa.mjs";
 
 export const BURDEN_MODES = Object.freeze(["auto", "on", "off"]);
@@ -49,10 +50,15 @@ const itemsOf = (a) => [...(a?.items ?? [])];
 export const isShare = (item) => !!item?.flags?.[MODULE_ID]?.burden;
 const lbOf = (item) => (Number(item?.system?.weight?.value) || 0) * (Number(item?.system?.quantity ?? 1) || 0);
 
-/** Libras de la reserva. Las canoas no cuentan: van por el agua. De los recolectores, solo los que no lleve ya alguien en la ficha. */
-export function reserveLb(reserve = getReserve()) {
-  const held = scanInventories().rows.filter(r => r.kind === "catchers").reduce((n, r) => n + r.qty, 0);
-  return r1(Object.entries(RESERVE_LB).reduce((n, [k, lb]) => n + (k === "catchers" ? Math.max(0, reserve[k] - held) : Number(reserve[k]) || 0) * lb, 0));
+/** Los recolectores: los que salieron de una ficha pesan lo que pesaban allí; el resto, lo de siempre. */
+function catchersLb(n) {
+  const own = stowed("catchers"), q = own.reduce((t, x) => t + x.qty, 0), lb = own.reduce((t, x) => t + x.lb, 0);
+  return q ? lb * Math.min(1, n / q) + Math.max(0, n - q) * RESERVE_LB.catchers : n * RESERVE_LB.catchers;
+}
+/** Libras de la reserva, con sus odres y barriles. Las canoas no cuentan: van por el agua. */
+export function reserveLb() {
+  const r = getReserve(), plain = Object.entries(RESERVE_LB).reduce((n, [k, lb]) => n + (k === "catchers" ? 0 : (Number(r[k]) || 0) * lb), 0);
+  return r1(plain + foodLb() + vesselsLb() + catchersLb(looseCount("catchers", r)));
 }
 const SIZE = { tiny: 0.5, sm: 1, med: 1, lg: 2, huge: 4, grg: 8 };
 /** `{ cur, max }` en libras, sin contar su parte de las provisiones. */
@@ -63,6 +69,11 @@ export function capacityOf(actor) {
   return { cur: Math.max(0, r1(value - mine)), max };
 }
 export const shareOf = (actor) => { const n = Number(actor.getFlag?.(MODULE_ID, "loadShare") ?? 1); return SHARES.includes(n) ? n : 1; };
+/** Las libras justas que lleva alguien, si las ha dicho; si no, `null`. */
+export const fixedOf = (actor) => { const n = actor.getFlag?.(MODULE_ID, "loadLb"); return Number.isFinite(n) && n >= 0 ? n : null; };
+export const FIXED_MAX = 9999;
+/** ¿Hay alguien que no lleve «lo que le toque»? */
+export const customShares = () => members().some(a => shareOf(a) !== 1 || fixedOf(a) !== null);
 
 /** Quien lleva sin ser del grupo: `[{ key, name, cap }]`. */
 function haulers() {
@@ -83,29 +94,36 @@ function level(list, lb) {
   for (let i = 0; i < 50; i++) { const mid = (lo + hi) / 2; if (at(mid) < lb) lo = mid; else hi = mid; }
   return hi;
 }
+/** Reparte `lb` entre esos, encima de lo que ya lleven, para que acaben igual de cargados. */
+function spread(list, lb) {
+  const who = list.map(x => ({ x, max: x.max, w: x.w > 0 ? x.w : 1, cur: x.cur + x.lb })), f = level(who, lb); let given = 0;
+  for (const p of who) { const add = r1(Math.max(0, f * p.max * p.w - p.cur)); p.x.lb = r1(p.x.lb + add); given += add; }
+  // Los picos del redondeo, para quien más aguanta de los que ya cargan.
+  const strong = list.filter(x => x.lb > 0).sort((a, b) => b.max - a.max)[0];
+  if (strong) strong.lb = r1(Math.max(0, strong.lb + lb - given));
+}
 /**
- * El reparto: `{ total, haul: [{ key, name, lb, cap }], people: [{ actor, animal, w, lb, cur, max, pct, tier }] }`. `extra`: libras de más, para
- * saber cómo quedarían después de comprar.
+ * El reparto: `{ total, over, haul: [{ key, name, lb, cap }], people: [{ actor, animal, w, fixed, lb, cur, max, pct, tier }] }`. `extra`: libras de
+ * más, para saber cómo quedarían después de comprar. `over`: lo que nadie quiso y se ha tenido que repartir igual.
  */
 export function sharePlan(extra = 0) {
-  const total = r1(reserveLb() + extra); let left = total;
+  const total = r1(reserveLb() + extra); let left = total, over = 0;
   const take = (cap) => { const lb = r1(Math.min(left, Math.max(0, cap))); left = r1(left - lb); return lb; };
+  const all = members().map(actor => ({ actor, animal: isAnimal(actor), w: shareOf(actor), fixed: fixedOf(actor), lb: 0, ...capacityOf(actor) }));
+  // Primero, lo que alguien dijo que llevaba. Si ya no queda tanto, cada uno lleva menos, en proporción.
+  const said = all.filter(p => p.fixed !== null), asked = said.reduce((n, p) => n + p.fixed, 0), k = asked > left ? left / asked : 1;
+  for (const x of said) x.lb = take(x.fixed * k);
   const haul = haulers().map(h => ({ ...h, lb: take(h.cap) }));
-  const all = members().map(actor => ({ actor, animal: isAnimal(actor), w: shareOf(actor), lb: 0, ...capacityOf(actor) }));
-  for (const x of all.filter(p => p.animal && p.w > 0)) x.lb = take(x.max * Math.min(1, x.w) - x.cur);
-  const folk = all.filter(p => !p.animal), willing = folk.filter(p => p.w > 0);
-  // Si nadie quiere, lo llevan entre todos: las cosas no andan solas.
-  const who = willing.length ? willing : folk.map(p => ({ ...p, w: 1, of: p }));
-  if (left > 0 && who.length) {
-    const f = level(who, left); let given = 0; const goal = left;
-    for (const x of who) { const lb = r1(Math.max(0, f * x.max * x.w - x.cur)); (x.of ?? x).lb = lb; given += lb; }
-    // Los picos del redondeo, para quien más aguanta de los que ya cargan.
-    const strong = who.map(x => x.of ?? x).filter(x => x.lb > 0).sort((a, b) => b.max - a.max)[0];
-    if (strong) strong.lb = r1(Math.max(0, strong.lb + goal - given));
+  for (const x of all.filter(p => p.animal && p.fixed === null && p.w > 0)) x.lb = take(x.max * Math.min(1, x.w) - x.cur);
+  const folk = all.filter(p => !p.animal), willing = folk.filter(p => p.fixed === null && p.w > 0);
+  if (left > 0 && willing.length) spread(willing, left);
+  else if (left > 0 && folk.length) {
+    // Si nadie lleva el resto, va a quienes ya llevan algo, y si no, a todos: las cosas no andan solas.
+    over = left; const some = folk.filter(p => p.lb > 0); spread(some.length ? some : folk, left);
   }
   const steps = loadSteps();
   for (const x of all) { x.pct = x.max > 0 ? (x.cur + x.lb) / x.max : 0; x.tier = tierOf(x.pct, steps); }
-  return { total, haul, people: all };
+  return { total, over, haul, people: all };
 }
 /** Quienes irían peor si además compran esas libras: `[nombre]`. */
 export function worseWith(extra) {
@@ -143,18 +161,28 @@ export function syncBurden({ everyone = false } = {}) {
   return (line = line.catch(() => {}).then(run));
 }
 
-/** Cuánto lleva alguien: lo pide él o el DJ. */
+/** Cuánto lleva alguien: lo pide él o el DJ. Con `setLb`, las libras justas (`null` vuelve a lo que le toque). */
 export const setShare = (actorId, n) => asGM("burdenShare", { actorId, n: Number(n) });
-async function shareImpl({ actorId, n }, from) {
+export const setLb = (actorId, lb) => asGM("burdenShare", { actorId, lb: lb === null || lb === "" ? null : Number(lb) });
+/** Todos a partes iguales otra vez (solo el DJ). */
+export const evenOut = () => asGM("burdenEven", {});
+async function shareImpl({ actorId, n = 1, lb = null }, from) {
   const actor = members().find(a => a.id === actorId);
-  if (!actor || !SHARES.includes(n)) throw new Error(loc("City.Err.What"));
+  if (!actor || !SHARES.includes(n) || (lb !== null && !(Number.isFinite(lb) && lb >= 0 && lb <= FIXED_MAX))) throw new Error(loc("City.Err.What"));
   if (from && !game.users?.get?.(from)?.isGM && !owns(actor, from)) throw new Error(loc("Errors.notOwner"));
-  await actor.setFlag(MODULE_ID, "loadShare", n);
+  await mark(actor, n, lb);
+  return syncBurden();
+}
+const mark = (actor, n, lb) => actor.update({ [`flags.${MODULE_ID}.loadShare`]: n, [`flags.${MODULE_ID}.loadLb`]: lb === null ? null : r1(lb) });
+async function evenImpl(from) {
+  if (from && !game.users?.get?.(from)?.isGM) throw new Error(loc("Errors.gmOnly"));
+  for (const a of members()) if (shareOf(a) !== 1 || fixedOf(a) !== null) await mark(a, 1, null);
   return syncBurden();
 }
 
 export function initBurden() {
   register("burdenShare", (p, from) => shareImpl(p, from));
+  register("burdenEven", (_p, from) => evenImpl(from));
   const soon = foundry.utils.debounce(() => syncBurden(), 400);
   Hooks.on("updateActor", (actor, diff) => { if (actor?.id === party()?.id && (diff?.flags?.[MODULE_ID] || diff?.system?.members)) soon(); });
   Hooks.on(`${MODULE_ID}.state`, soon);
