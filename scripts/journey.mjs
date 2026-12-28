@@ -29,6 +29,8 @@ export const defaultJourney = () => ({
   camps: {},
   /** Estancia en una posada (stay.mjs), o null; y los rumores ya oídos en cada una. */
   stay: null,
+  /** Cómo los tratan en cada posada (inn-regulars.mjs): casa → { pts, day, told, job, done }. */
+  inns: {},
   rumors: {},
   /** Momentos para la crónica. */
   deeds: [],

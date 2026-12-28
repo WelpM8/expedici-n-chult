@@ -5211,8 +5211,6 @@
         "Rule": "Si van a un lugar donde ha estado, orientarse baja {sure} la CD. Si solo ha oído hablar de él, baja {heard}.",
         "QuietAsleep": "Si llega a lealtad 10, se lo cuenta y sabe llevarlos.",
         "QuietAwake": "Ya confía en ustedes: puede contarlo y llevarlos.",
-        "DCSure": "{name} sabe llegar",
-        "DCHeard": "{name} ha oído cómo se llega",
         "Where": "¿Adónde van?",
         "Any": "A cualquier parte",
         "Hexes": "{n} hexágonos",
@@ -5220,8 +5218,6 @@
         "Here": "aquí mismo",
         "Go": "Poner como destino: {place}",
         "Gone": "Destino: {place}.",
-        "Tell": "Contarlo en el chat",
-        "TellTip": "Manda a todos los lugares que conoce, con lo que dice de cada uno. No incluye lo que se calla.",
         "Said": "{name}, sobre {place}:"
       }
     },
@@ -7646,6 +7642,91 @@
         "stage": {
           "win": "Se hace silencio, y luego se ponen de pie. {name} baja con flores.",
           "lose": "Aplauden por educación. {name} lo nota."
+        }
+      },
+      "Known": {
+        "Level": {
+          "0": "Recién llegados",
+          "1": "Caras conocidas",
+          "2": "Clientes de siempre",
+          "3": "De la casa"
+        },
+        "lizard": {
+          "1": "El de la barra ya no pregunta qué van a tomar. Lo sirve, y la primera no la cobra.",
+          "2": "Les guardan la mesa del rincón. Desde ahí se oye a las otras dos.",
+          "3": "Alguien limpió la suite y puso sus nombres en la puerta. Uno está mal escrito."
+        },
+        "kaya": {
+          "1": "Kaya baja a saludarlos y se acuerda de qué hombro le dolía a cada quien.",
+          "2": "Kaya los invita a tomar el té en el jardín. No pregunta por la selva. Al final manda decir en los baños que a ustedes no los apuren.",
+          "3": "En recepción hay un paquete de comida con sus nombres. Kaya dice que es cosa de la cocina. La cocina dice que es cosa de Kaya."
+        },
+        "Perk": {
+          "round": "La primera copa del día de cada uno no se cobra (las que cuestan hasta 1 po).",
+          "rumor": "Cada noche se oye un rumor más.",
+          "suite": "La suite, al precio de una habitación.",
+          "care": "El primer tratamiento del día de cada uno, a mitad de precio.",
+          "spa": "Un tratamiento más al día.",
+          "packed": "Al irse, comida de un día para cada uno que durmió ahí."
+        },
+        "Locked": "Todavía no los conocen tanto.",
+        "Points": "Trato {n}, el siguiente con {next}",
+        "Full": "Trato {n}",
+        "Good": "Se portaron bien: +1",
+        "Bad": "Se portaron mal: −1",
+        "Packed": "Kaya les dio comida para el camino: {n} libras más en la reserva."
+      },
+      "Job": {
+        "Ask": "Que la casa les pida algo",
+        "AskTip": "Sale un encargo a suertes. Lo que piden lo ven todos; lo que pasa de verdad, solo tú.",
+        "None": "Esta casa ya no tiene más encargos.",
+        "Done": "Cumplido: {gp}",
+        "Drop": "Dejarlo",
+        "DropTip": "No pasa nada. Puede volver a salir.",
+        "Paid": "La casa cumple: {gp} para el fondo del grupo.",
+        "lizard": {
+          "cask": {
+            "Name": "El barril que golpea",
+            "Ask": "Hay un barril de tej en la bodega que golpea desde adentro. Tres golpes, una pausa, tres golpes. El de la barra no piensa abrirlo él.",
+            "Note": "Adentro hay un muchacho goblin de Yellyark que se coló en una carreta para ver la ciudad. Está asustado y muerde. Convencerlo es Persuasión o Trato con animales CD 12. Si lo tratan bien, puede contarles cómo llegar a su aldea."
+          },
+          "tab": {
+            "Name": "La cuenta del muerto",
+            "Ask": "Un cliente debía mucho y se murió. Eso dice su hermana. Pero ayer alguien lo vio comprando pescado.",
+            "Note": "Está vivo y vive detrás del mercado. Fingió su muerte por miedo a un cobrador, no al Lagarto. Encontrarlo es Investigación CD 13. Paga la mitad de lo que debe si prometen no decir dónde está."
+          },
+          "band": {
+            "Name": "Falta música",
+            "Ask": "El tamborilero se fue a la selva detrás de una guía y esta noche no hay quien toque. El público del Lagarto, sin música, tira cosas.",
+            "Note": "Alguien del grupo tiene que aguantar la noche: Interpretación CD 14, o CD 11 si tocan dos o más. Si fallan, vuelan jarras: cada uno que tocaba recibe 1d4 de daño contundente, y el encargo cuenta igual si terminan el repertorio."
+          },
+          "knife": {
+            "Name": "Un cuchillo en la puerta",
+            "Ask": "Amaneció un cuchillo clavado en la puerta con un papel: «Mañana». Nadie sabe quién, ni qué pasa mañana. La casa paga por no tener que averiguarlo.",
+            "Note": "Son tres cobradores de una banda del puerto (usa matones, uno por cada dos personajes). Vienen a medianoche a pedir una cuota. Se van si alguien los asusta de verdad (Intimidación CD 15) o si pierden a uno. La casa pide que no rompan la barra."
+          }
+        },
+        "kaya": {
+          "guest": {
+            "Name": "El huésped del siete",
+            "Ask": "Paga puntual, no baja a comer y pide las sábanas dobles. Kaya no quiere molestarlo. Quiere saber si está bien.",
+            "Note": "Murió una vez, hace años, y lo revivieron. Ahora la maldición de la muerte lo consume: pierde peso cada día y tiene frío. No se lo ha dicho a nadie. Si el grupo cuenta que busca la causa, les da lo que ahorraba para su entierro: una poción de curación mayor."
+          },
+          "tea": {
+            "Name": "Lo que falta para el té",
+            "Ask": "Se acabó la hierba del té de la tarde, y la que venden en el bazar sabe a cesto. La buena crece afuera de las murallas, a medio día de camino.",
+            "Note": "Medio día a pie. Encontrarla es Supervivencia o Naturaleza CD 13. Crece alrededor de un árbol donde duerme un zorbo de mal humor. Con Sigilo CD 12 no se despierta. Kaya paga igual si traen poca."
+          },
+          "bubbles": {
+            "Name": "El jacuzzi está de huelga",
+            "Ask": "El elemental del jacuzzi no hace burbujas desde el martes. Está en el fondo, de brazos cruzados, y salpica al que se acerca.",
+            "Note": "Le falta su cuenco de sal. Se lo llevó un cliente borracho y ahora está en la barra del Lagarto, de cenicero. Se entiende con él quien hable acuático o primordial, o con Perspicacia CD 13. En el Lagarto lo cambian por una canción o por 1 po."
+          },
+          "towels": {
+            "Name": "Doce toallas",
+            "Ask": "Faltan doce toallas. No es por las toallas, dice Kaya. Es que las están llevando de una en una, y siempre mojadas.",
+            "Note": "Dos niños de la calle cuidan a una cría de triceratops con fiebre en un corral vacío, y la envuelven en toallas frías. Medicina o Trato con animales CD 13 para bajarle la fiebre. Si se lo cuentan a Kaya, manda más toallas."
+          }
         }
       }
     },

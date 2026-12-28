@@ -49,6 +49,7 @@ import { SCARS } from "./data/scars.mjs";
 import { scarHere } from "./trip-mods.mjs";
 import { openHGClinic } from "./hg-bridge.mjs";
 import { coins, getStay, innName, innState, isPortScene } from "./stay.mjs";
+import { jobText, knownAt } from "./inn-regulars.mjs";
 import { INNS, INN_KEYS } from "./data/inns.mjs";
 import { askNights, openInn } from "./apps/stay-view.mjs";
 
@@ -309,7 +310,7 @@ export function portCardHTML() {
   const head = `<header class="xh-head" data-tooltip="${esc(loc("Hud.DragHint"))}"><div class="xh-title"><strong>${esc(loc("Hud.Day", { day: getDay() }))}</strong><span>${esc(loc("Inn.Port"))}</span></div><div class="xh-tools">`
     + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button></div></header>`;
-  const body = folded ? "" : `<div class="xh-body" id="${HUD_ID}-body">${stay ? `<p class="xi-hud-now">${esc(loc(stay.nights === 1 ? "Inn.HudOne" : "Inn.HudIn", { n: stay.nights, total: coins(stay.spent) }))}</p>` : ""}`
+  const body = folded ? "" : `<div class="xh-body" id="${HUD_ID}-body">${stay ? `<p class="xi-hud-now">${esc(loc(stay.nights === 1 ? "Inn.HudOne" : "Inn.HudIn", { n: stay.nights, total: coins(stay.spent) }))}</p>` : ""}${INN_KEYS.map(k => [k, knownAt(k).job]).filter(([, j]) => j).map(([k, j]) => `<p class="xi-hud-now" data-tooltip="${esc(jobText(k, j, "Ask"))}"><i class="fa-solid fa-handshake" inert></i> ${esc(jobText(k, j, "Name"))}</p>`).join("")}`
     + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}${gm && stay ? `<button type="button" class="exp-btn xp-btn xp-primary" data-inn-rest data-tooltip="${esc(loc("Inn.RestLongTip"))}"><i class="fa-solid fa-moon" inert></i><span>${esc(loc("Inn.RestLong"))}</span></button>` : ""}</div></div>`;
   return `<section id="${HUD_ID}" class="expedicion-hud is-port${folded ? " is-collapsed" : ""}" aria-label="${esc(loc("Inn.Title"))}">${head}${body}</section>`;
 }

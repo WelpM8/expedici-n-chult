@@ -2,7 +2,7 @@
  * Escenas del clima (1.50.74): una grieta tras el temblor, un socavón, la manada que abre camino… Un botón del DJ en la
  * tarjeta del día tira por quien toque y aplica lo que pase. Los datos están en `SCENES` (data/weather-events.mjs).
  */
-import { giveInspiration } from "./compat.mjs";
+import { managedMessage, giveInspiration } from "./compat.mjs";
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { SCENES } from "./data/weather-events.mjs";
 import { sceneHelp, useHelp } from "./gear-help.mjs";
@@ -65,8 +65,8 @@ export async function resolveScene(key, { rand = Math.random } = {}) {
   const dc = scene.dc + (isMeatgrinder() ? 2 : 0);
   const help = sceneHelp(key, actor), adv = help.adv ? { advantage: true } : {};
   const rolls = scene.skill
-    ? await actor.rollSkill?.({ skill: scene.skill, target: dc, ...adv }, { configure: false })
-    : await actor.rollSavingThrow?.({ ability: scene.save, target: dc, ...adv }, { configure: false });
+    ? await actor.rollSkill?.({ skill: scene.skill, target: dc, ...adv }, { configure: false }, managedMessage())
+    : await actor.rollSavingThrow?.({ ability: scene.save, target: dc, ...adv }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   const what = ok ? scene.ok : scene.fail;

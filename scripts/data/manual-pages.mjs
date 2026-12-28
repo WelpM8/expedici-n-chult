@@ -4,6 +4,7 @@
  */
 import { MEALS } from "./meals.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
+import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -298,6 +299,14 @@ export const MANUAL_PAGES = Object.freeze([
       "La carrera de lagartijas es una apuesta: 1d6, y con un 6 pagan 5 veces lo apostado. A la larga gana la casa.",
       `${btn("The bill")} enseña lo que ha gastado cada uno mientras se alojan.`
     ])
+    + H3("El trato y los encargos de la casa")
+    + P(`Cada casa los va conociendo. Suma 1 el día que piden algo o duermen allí (una vez al día por casa) y ${JOB_POINTS} por cada encargo cumplido. Si se portan muy bien o muy mal, el DJ suma o quita 1 en la tarjeta de la casa, en la pestaña de cuartos. El número solo lo ve él.`)
+    + T(["Trato", "El Lagarto Atronador", "Casa de Reposo de Kaya"], [
+      [`Caras conocidas (${KNOWN_AT[0]})`, "La primera copa del día de cada uno, gratis (hasta 1 po)", "El primer tratamiento del día de cada uno, a mitad de precio"],
+      [`Clientes de siempre (${KNOWN_AT[1]})`, "Un rumor más por noche", "Un tratamiento más al día"],
+      [`De la casa (${KNOWN_AT[2]})`, "La suite, al precio de una habitación", "Al irse, comida de un día para cada uno que durmió allí"]
+    ])
+    + P(`${B("Encargos:")} con ${btn("Que la casa les pida algo")} sale uno a suertes. Todos ven lo que piden; el DJ recibe aparte lo que pasa de verdad, con las CD. Al acabarlo, ${btn("Cumplido")} paga al fondo del grupo. Si lo dejan, puede volver a salir. Hay cuatro en cada casa.`)
     + H3("Beber (con Armería y Botica Ampliadas)")
     + UL([
       "Cada copa pide una salvación de Constitución (CD +2 con la Picadora de carne), con un botón en su tarjeta. Quien falla suma ebriedad: 1 nivel, o 2 con las de CD 17 o más.",
@@ -523,8 +532,8 @@ export const MANUAL_PAGES = Object.freeze([
       [B("Lyricus Notadorada"), "4 po al día; 100 po por 30 días", "Grung bardo: encontrar agua −2 CD, anima al grupo cada 3 días y su rana se come los mosquitos (sin fiebres de mosquito).", "No se calla nunca: caza +2 CD y encuentros de noche −1."],
       [B("Trece"), "15 po al día; 450 po por 30 días. Si prometen no preguntarle por su trabajo, 10 po al día", "Forjado, cartomante y clérigo de Tymora, y no duerme: vigías de noche +5, orientación −2 CD y menos encuentros donde hay muertos vivientes (+2).", "Se le olvida que los demás comen y beben: encontrar agua y forrajeo +2 CD. Es un modelo viejo y necesita ayuda con su mantenimiento cada noche."]
     ])
-    + P(`${B("Adónde los puede llevar:")} al elegir guía, la pestaña ${btn("Lugares")} dice a qué sitios sabe llegar y de cuáles solo ha oído hablar, con lo que cuenta de cada uno y a cuántos hexágonos están. Arriba, en ${B("¿Adónde van?")}, se elige un sitio y quedan encendidos solo los guías que lo conocen. Si el destino del grupo es un lugar donde el guía ha estado, orientarse baja ${-KNOWS_DC.sure} la CD; si solo ha oído hablar de él, ${-KNOWS_DC.heard}. ${btn("Contarlo en el chat")} se lo enseña a todos, y los jugadores lo tienen también en la ficha del guía.`)
-    + P(`${B("Lo que se callan:")} algunos conocen lugares de los que no hablan. Solo los ve el DJ, en su parte. Con lealtad 10 el guía ya los contaría, y desde entonces cuentan como los demás. Al entrar en un lugar que el guía conoce, la tarjeta del DJ trae lo que sabe de él.`)
+    + P(`${B("Adónde los puede llevar")} (solo para el DJ): al elegir guía, la pestaña ${btn("Lugares")} dice a qué sitios sabe llegar y de cuáles solo ha oído hablar, con lo que cuenta de cada uno y a cuántos hexágonos están. Arriba, en ${B("¿Adónde van?")}, se elige un sitio y quedan encendidos solo los guías que lo conocen. Si el destino del grupo es un lugar donde el guía ha estado, orientarse baja ${-KNOWS_DC.sure} la CD; si solo ha oído hablar de él, ${-KNOWS_DC.heard}. Los jugadores no ven nada de esto: si quieres que lo sepan, léeles lo que dice.`)
+    + P(`${B("Lo que se callan:")} algunos conocen lugares de los que no hablan. Con lealtad 10 el guía ya los contaría, y desde entonces cuentan como los demás. Al entrar en un lugar que el guía conoce, la tarjeta del DJ trae lo que sabe de él.`)
     + P(`${B("Roshan Blackwater")}, ${B("Beatrix Flint")}, ${B("Lyricus Notadorada")} y ${B("Trece")} no salen en la aventura: son de la mesa, y traen su ficha (valor de desafío 4, 3, 2 y 11, con rasgos, ataques y equipo). Al contratarlos entra sola en Actores, en la carpeta ${B("Expedición: personajes")}. También está en el compendio ${B("Expedición por Chult · Personajes")} y, si la borran, con ${btn("Traer su ficha")} en la pestaña Expedición. Si no quieren pagar a Roshan, su trato es un quinto de todo el oro que encuentren, la primera elección de cada tesoro y llevarlo al Fondeadero Jahaka antes de treinta días: eso lo lleva el DJ. Beatrix se conforma con comida, compañía y una promesa. Lyricus cobra en historias: cada noche, uno del grupo le cuenta algo que no le haya contado a nadie. Trece, sin oro, pide que nadie le pregunte por su trabajo y que un día lo acompañen a hablar con alguien.`)
     + P(`${B("Sus tarjetas:")} los cuatro traen una carta de presentación escrita por ellos, y también la tienen los guías de la aventura, menos Artus Cimber. Llevan los precios que trae el módulo: si los cambias en tu mesa, avísalo al enseñarla. ${btn("Enseñar su tarjeta")}, al elegir guía o en la pestaña Expedición, la abre en la pantalla de todos los conectados. Después, cualquier jugador puede volver a verla en la ficha del guía con ${btn("Ver su tarjeta")}.`)
     + P(`${B("Trece y las preguntas:")} al pagarle por adelantado hay una casilla para prometer que nadie le preguntará por su trabajo, y cobra 10 po al día en vez de 15. En la pestaña Expedición, ${btn("Prometen no preguntar")} y ${btn("Han preguntado")} lo cambian cuando haga falta. Lo ya pagado no se toca.`)

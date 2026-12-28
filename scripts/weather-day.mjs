@@ -4,6 +4,7 @@
  * Lo que es puro (`shiftedWeather`, `squallSaves`, `forecastChip`) se puede probar sin Foundry.
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
+import { managedMessage } from "./compat.mjs";
 import { card, postCard, readAloud } from "./chat.mjs";
 import { BEE_HIVE, DRY_CAVE, DRY_WELL, LIGHTNING_STRIKE, LOCUST_PLAGUE, LOST_IN_FOG, SECURE_CAMP, SPORE_NIGHTMARE, SCENES, TREEFALL, WHIRLPOOL, WINDFALL_FRUIT, GEAR_WEAR_EVENTS, grimeOf, eventEnds, weatherHazardKeys, weatherMods } from "./data/weather-events.mjs";
 import { hasCanopyHammock, hasGear, spendPitchOil } from "./data/shelter-gear.mjs";
@@ -205,7 +206,7 @@ export async function resolveTreefall(message, { rand = Math.random } = {}) {
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const dc = TREEFALL.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("treefall", actor);
-  const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false });
+  const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false }, managedMessage());
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const success = save >= dc;
   const rolled = (await new Roll(TREEFALL.damage).evaluate()).total;
@@ -247,7 +248,7 @@ export async function resolveDryCave(message) {
   const navId = getState().plan?.navigatorId;
   const actor = list.find(a => a.id === navId) ?? [...list].sort((a, b) => (Number(b.system?.skills?.sur?.total) || 0) - (Number(a.system?.skills?.sur?.total) || 0))[0];
   const dc = DRY_CAVE.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSkill?.({ skill: "sur", target: dc }, { configure: false });
+  const rolls = await actor.rollSkill?.({ skill: "sur", target: dc }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   if (ok) await updateState({ camp: { dryCave: true } });
@@ -268,8 +269,8 @@ export async function resolveWhirlpool(message, { rand = Math.random } = {}) {
   const ath = Number(actor.system?.skills?.ath?.total) || 0;
   const dex = Number(actor.system?.abilities?.dex?.mod) || 0, help = sceneHelp("whirlpool", actor);
   const rolls = ath >= dex
-    ? await actor.rollSkill?.({ skill: "ath", target: dc, ...advOf(help) }, { configure: false })
-    : await actor.rollAbilityCheck?.({ ability: "dex", target: dc, ...advOf(help) }, { configure: false });
+    ? await actor.rollSkill?.({ skill: "ath", target: dc, ...advOf(help) }, { configure: false }, managedMessage())
+    : await actor.rollAbilityCheck?.({ ability: "dex", target: dc, ...advOf(help) }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   let lostText = "", saved = "";
@@ -294,7 +295,7 @@ export async function resolveBeeHive(message, { rand = Math.random } = {}) {
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const dc = BEE_HIVE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("beeHive", actor);
-  const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc, ...advOf(help) }, { configure: false });
+  const rolls = await actor.rollSavingThrow?.({ ability: "con", target: dc, ...advOf(help) }, { configure: false }, managedMessage());
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   const rolled = (await new Roll(BEE_HIVE.damage).evaluate()).total;
@@ -542,7 +543,7 @@ export async function resolveWindfallFruit(message) {
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = [...list].sort((a, b) => (Number(b.system?.skills?.sur?.total) || 0) - (Number(a.system?.skills?.sur?.total) || 0))[0];
   const dc = WINDFALL_FRUIT.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSkill?.({ skill: "sur", target: dc }, { configure: false });
+  const rolls = await actor.rollSkill?.({ skill: "sur", target: dc }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   let n = 0;
@@ -566,7 +567,7 @@ export async function resolveLightningStrike(message, { rand = Math.random } = {
   const pool = metal.length ? metal : list;
   const actor = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
   const dc = LIGHTNING_STRIKE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("lightningStrike", actor);
-  const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false });
+  const rolls = await actor.rollSavingThrow?.({ ability: "dex", target: dc }, { configure: false }, managedMessage());
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   const rolled = (await new Roll(LIGHTNING_STRIKE.damage).evaluate()).total;
@@ -587,7 +588,7 @@ export async function resolveLostInFog(message) {
   const actor = [...list].sort((a, b) => score(b) - score(a))[0];
   const skill = (Number(actor.system?.skills?.sur?.total) || 0) >= (Number(actor.system?.skills?.prc?.total) || 0) ? "sur" : "prc";
   const dc = LOST_IN_FOG.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("lostInFog", actor);
-  const rolls = await actor.rollSkill?.({ skill, target: dc, ...advOf(help) }, { configure: false });
+  const rolls = await actor.rollSkill?.({ skill, target: dc, ...advOf(help) }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   // Desviarse cuesta camino: 1 hex menos hoy.
@@ -607,7 +608,7 @@ export async function resolveSecureCamp(message) {
   const actor = [...list].sort((a, b) => score(b) - score(a))[0];
   const skill = (Number(actor.system?.skills?.sur?.total) || 0) >= (Number(actor.system?.skills?.ath?.total) || 0) ? "sur" : "ath";
   const dc = SECURE_CAMP.dc + (isMeatgrinder() ? 2 : 0);
-  const rolls = await actor.rollSkill?.({ skill, target: dc }, { configure: false });
+  const rolls = await actor.rollSkill?.({ skill, target: dc }, { configure: false }, managedMessage());
   const total = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = total >= dc;
   let lost = 0;
@@ -628,7 +629,7 @@ export async function resolveSporeNightmare(message, { rand = Math.random } = {}
   if (!list.length) throw new Error(loc("Errors.noParty"));
   const actor = list[Math.min(list.length - 1, Math.floor(rand() * list.length))];
   const dc = SPORE_NIGHTMARE.dc + (isMeatgrinder() ? 2 : 0), help = sceneHelp("sporeNightmare", actor);
-  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc, ...advOf(help) }, { configure: false });
+  const rolls = await actor.rollSavingThrow?.({ ability: "wis", target: dc, ...advOf(help) }, { configure: false }, managedMessage());
   const save = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const ok = save >= dc;
   if (!ok && typeof actor.createEmbeddedDocuments === "function") {
@@ -883,7 +884,7 @@ export async function startSupplyHazard(kind, originMessage) {
   const actor = game.actors.get(actorId);
   if (!actor) return null;
   const help = sceneHelp(kind, actor).adv;
-  const rolls = await actor.rollSkill?.({ skill: "sur", target: meta.dc, ...(help ? { advantage: true } : {}) }, { configure: true });
+  const rolls = await actor.rollSkill?.({ skill: "sur", target: meta.dc, ...(help ? { advantage: true } : {}) }, { configure: true }, managedMessage());
   if (!rolls || (Array.isArray(rolls) && !rolls.length)) return null;
   const base = Number((Array.isArray(rolls) ? rolls[0] : rolls)?.total) || 0;
   const payload = {

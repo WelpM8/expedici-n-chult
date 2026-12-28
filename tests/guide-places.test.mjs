@@ -10,7 +10,7 @@ const { GUIDES, GUIDE_KEYS } = await imp("data/guides"), { computeDC } = await i
 (await imp("trip-mods")).initTripMods();
 const clean = (h) => { assert.doesNotMatch(h, /undefined|NaN|\[object|EXP\.[A-Z]/); return h; }, esc = foundry.utils.escapeHTML, last = () => messages.at(-1);
 for (const a of members) { a.update = async () => a; a.setFlag = async () => a; a.createEmbeddedDocuments = async (_t, d) => d; a.deleteEmbeddedDocuments = async () => []; }
-setDay(50); setState({ plan: {} });
+game.users.filter = () => [user]; setDay(50); setState({ plan: {} });
 const L = Object.fromEntries(["es", "en"].map(l => [l, JSON.parse(readFileSync(new URL(`../lang/${l}.json`, import.meta.url))).EXP]));
 
 // 1. Cada guía con lo suyo, cada lugar con quien lo conozca, y todo escrito en los dos idiomas, sin renglones de sobra ni repetidos.
@@ -34,18 +34,18 @@ const map = K.placesOnMap(); assert.deepEqual([map.firefinger.hexes, map.omu.hex
 assert.equal(R.routeTo(hexKeyOf(here.i, here.j), map.beluarian.key).length, map.beluarian.hexes, "cuenta lo mismo que la ruta");
 
 // 3. Orientarse: 2 menos si sabe llegar, 1 si ha oído, nada si no; lo que calla, solo cuando confía. Y solo orientarse.
-const parts = (kind = "nav") => computeDC(kind, { zone: "jungle", rules, weather: { sky: "light" } }).parts.filter(p => /knows the way|has heard/.test(p.label)).map(p => p.value);
+const parts = (kind = "nav") => K.placeParts(kind).map(p => p.value);
 const hire = async (g, loyalty) => { await G.hireGuide(g, "deal"); await B.patchBond(g, { loyalty }); }, goto = (k) => R.setDestination(map[k].key, map[k].label);
 await goto("firefinger"); assert.deepEqual(parts(), [], "sin guía, nada");
 await hire("azaka", 5); assert.deepEqual(parts(), [-2]); assert.deepEqual(parts("hunt"), []); await hire("shago", 5); assert.deepEqual(parts(), [-1]); await hire("beatrix", 5); assert.deepEqual(parts(), []);
 await goto("omu"); await hire("eku", 9); assert.deepEqual(parts(), [], "se lo calla"); await hire("eku", 10); assert.deepEqual(parts(), [-2]);
-const label = computeDC("nav", { zone: "jungle", rules, weather: { sky: "light" } }).parts.map(p => p.label).join(" "); assert.doesNotMatch(label, /Omu/, "la CD la ven todos: no dice a qué lugar");
+const label = computeDC("nav", { zone: "jungle", rules, weather: { sky: "light" } }).parts.map(p => p.label).join(" "); assert.match(label, /Eku/); assert.doesNotMatch(label, /Omu|know|heard|way/i, "la CD la ven todos: solo dice su nombre");
 await R.setDestination(null); assert.deepEqual(parts(), []); await R.setDestination(map.omu.key, map.omu.key); assert.deepEqual(parts(), [-2], "elegido pulsando el mapa");
 
 // 4. Elegir: la pestaña, los botones y «¿Adónde van?», que apaga a quien no conoce el sitio y se junta con «¿Qué necesitan?».
 {
   let shown = null; const DV = foundry.applications.api.DialogV2, wait = DV.wait; DV.wait = async (o) => { shown = o; return null; }; await V.chooseGuide(); DV.wait = wait;
-  const h = clean(shown.content); for (const g of GUIDE_KEYS) assert.ok(h.includes(`data-xg-tell="${g}"`) && h.includes(`data-xg-how="${g}"`)); assert.equal((h.match(/data-xg-tab="places"/g) ?? []).length, GUIDE_KEYS.length); assert.match(h, /Fort Beluarian \(3 hexes\)/); assert.match(h, /data-xg-go="beluarian" data-hex="0010-0027"/); assert.doesNotMatch(h, /data-xg-go="mezro"/, "lo que no está en el mapa no lleva botón");
+  const h = clean(shown.content); for (const g of GUIDE_KEYS) assert.ok(h.includes(`data-xg-how="${g}"`)); assert.equal((h.match(/data-xg-tab="places"/g) ?? []).length, GUIDE_KEYS.length); assert.match(h, /Fort Beluarian \(3 hexes\)/); assert.match(h, /data-xg-go="beluarian" data-hex="0010-0027"/); assert.doesNotMatch(h, /data-xg-go="mezro"/, "lo que no está en el mapa no lleva botón");
   const el = (dataset = {}, value = "") => ({ dataset, value, hidden: true, textContent: "", on: {}, attrs: {}, cls: new Set(), addEventListener(k, f) { this.on[k] = f; }, setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k]; } });
   const keys = ["none", ...GUIDE_KEYS], items = keys.map(k => { const i = el({}, k), box = { classList: { toggle: (_c, on) => { i.out = on; } } }; i.closest = () => box; return i; }), hows = GUIDE_KEYS.map(k => el({ xgHow: k })), needs = ["route", "night"].map(n => el({ xgNeed: n })), where = el({}, "omu");
   const root = { querySelector: (q) => (q === "[data-xg-where]" ? where : null), querySelectorAll: (q) => ({ ".xg-list input": items, "[data-xg-how]": hows, "[data-xg-need]": needs })[q] ?? [] };
@@ -54,17 +54,17 @@ await R.setDestination(null); assert.deepEqual(parts(), []); await R.setDestinat
   where.value = "firefinger"; where.on.change(); assert.deepEqual(on().sort(), ["azaka", "river", "shago"]); needs[1].on.click(); assert.ok(on().includes("azaka") && on().every(k => ["azaka", "river", "shago"].includes(k))); needs[1].on.click(); where.value = ""; where.on.change(); assert.equal(on().length, keys.length); assert.ok(hows.every(x => x.hidden));
 }
 
-// 5. Lo que ve cada uno: los jugadores, lo que cuenta; el DJ, también lo que calla. La tarjeta pública no lo suelta.
+// 5. Todo esto es solo del DJ: ni en la ficha, ni en el HUD, ni en el chat sale nada para un jugador. Él lo tiene en el Panel.
 for (const g of GUIDE_KEYS) {
-  await hire(g, 7); const sheet = clean(V.sheetHTML()), panel = clean(V.guideCardHTML()), hud = hudCardHTML({ gm: false }); await K.tellPlaces(g); const told = clean(last().content);
-  for (const k of [...P.KNOWS[g].sure, ...P.KNOWS[g].heard]) for (const h of [sheet, panel, told]) assert.ok(h.includes(esc(L.en.Guides[g].Places[k])), `${g} ${k}`);
-  for (const k of P.KNOWS[g].quiet) { const t = esc(L.en.Guides[g].Places[k]); assert.ok(panel.includes(t)); for (const h of [sheet, told, hud]) assert.ok(!h.includes(t), `${g} suelta ${k}`); }
-  assert.doesNotMatch(sheet + told, /guideGo|data-xg-go/);
+  await hire(g, 7); const panel = clean(V.guideCardHTML()), at = messages.length; user.isGM = false; const sheet = clean(V.sheetHTML()), hud = hudCardHTML({ gm: false, mode: "full" }); user.isGM = true;
+  for (const k of [...P.KNOWS[g].sure, ...P.KNOWS[g].heard, ...P.KNOWS[g].quiet]) { const t = esc(L.en.Guides[g].Places[k]); assert.ok(panel.includes(t), `${g} ${k}`); for (const h of [sheet, hud]) assert.ok(!h.includes(t), `${g}: un jugador ve ${k}`); }
+  assert.ok(panel.indexOf("xg-places-now") > panel.indexOf("xg-gm"), "dentro de lo del DJ"); assert.doesNotMatch(sheet + hud, /guideGo|data-xg-go|xg-places|Where they can take you/); assert.equal(messages.length, at);
 }
-await hire("azaka", 5); assert.match(clean(journeySection()), /data-key="guideGo"/); user.isGM = false; assert.throws(() => K.tellPlaces("azaka")); user.isGM = true;
+assert.equal(K.tellPlaces, undefined);
+await hire("azaka", 5); assert.match(clean(journeySection()), /data-key="guideGo"/);
 await V.goToPlace(map.beluarian.key, "beluarian"); assert.deepEqual(getState().plan.destination, { key: "0010-0027", label: "Fort Beluarian" });
 
 // 6. Al entrar en el lugar, la tarjeta del DJ trae lo que el guía sabe de él; y una sola vez.
-setState({ placesSeen: [] }); await R.announcePlaces(map.firefinger.key); const card = messages.findLast(m => /Firefinger/.test(m.content) && m.content.includes(esc(L.en.Guides.azaka.Places.firefinger))); assert.ok(card); clean(card.content); assert.equal((await R.announcePlaces(map.firefinger.key)).length, 0);
+setState({ placesSeen: [] }); await R.announcePlaces(map.firefinger.key); const card = messages.findLast(m => /Firefinger/.test(m.content) && m.content.includes(esc(L.en.Guides.azaka.Places.firefinger))); assert.ok(card); clean(card.content); assert.ok(card.whisper.length, "la tarjeta del lugar es solo del DJ"); assert.equal((await R.announcePlaces(map.firefinger.key)).length, 0);
 await G.dismissGuide(); setState({ placesSeen: [] }); await R.announcePlaces(map.firefinger.key); assert.ok(!last().content.includes(esc(L.en.Guides.azaka.Places.firefinger)));
 console.log("GUIDE_PLACES_OK");

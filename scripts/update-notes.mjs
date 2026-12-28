@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.82.0": [
+    "<strong>Los lugares de los guías son solo del DJ:</strong> ya no salen en la ficha que ven los jugadores ni se mandan al chat. La CD de orientarse solo dice el nombre del guía.",
+    "<strong>El trato de cada posada:</strong> cuanto más van, mejor los tratan. En el Lagarto: la primera copa gratis, un rumor más por noche y la suite más barata. En Kaya: el primer tratamiento a mitad de precio, uno más al día y comida para el camino. Está en Rooms, en la tarjeta de cada casa.",
+    "<strong>Encargos de la casa:</strong> cuatro en cada posada, con paga. En Rooms, Have the house ask for something. Lo que piden lo ven todos; lo que pasa de verdad, solo el DJ.",
+    "<strong>Quien no come</strong> (un forjado, o un no muerto de Transformaciones) ya no se acuesta «sin cenar»: descansa bien y no gasta la reserva.",
+    "<strong>Con Inspiración Heroica:</strong> las tiradas de las posadas y del clima ya no ofrecen repetirse desde el chat, porque ahí no cambiaban el resultado."
+  ],
   "1.81.0": [
     "<strong>Adónde los lleva cada guía:</strong> al elegir guía hay una pestaña nueva, Places, con los lugares a los que sabe llegar y de los que solo ha oído hablar, lo que dice de cada uno y a cuántos hexágonos están. Desde ahí se pone el destino.",
     "<strong>¿Adónde van?</strong> Arriba se elige un lugar y quedan encendidos solo los guías que lo conocen.",

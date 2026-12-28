@@ -11,7 +11,7 @@ import { dailyTrail, giantsOdds, giantsTrail, TRAIL_MAX } from "../giants.mjs";
 import { askPayment, choosePath, currentGuide, dismissGuide, guideDebt, guideImg, guideName, guidePrice, hasGuide, hireGuide, noGuideText, numbersOf, pathBlocked, proposePath, resetGuides, tarotName, cardsToday } from "../guides.mjs";
 import { cardOfGuide, openGuideCard, showGuideCard } from "../guide-cards.mjs";
 import { KNOWS, KNOWS_DC, PLACE_KEYS, knowsPlace } from "../data/guide-places.mjs";
-import { destinationPlace, placeName, placeSays, placesOnMap, tellPlaces } from "../guide-places.mjs";
+import { destinationPlace, placeName, placeSays, placesOnMap } from "../guide-places.mjs";
 import { setDestination } from "../route.mjs";
 import { cardFace, readingDue, tarotLevel } from "../tarot.mjs";
 import { cardOf } from "../data/tarot.mjs";
@@ -72,15 +72,14 @@ function placeList(key, how, { map = null, panel = false } = {}) {
   const go = (k) => { const at = map?.[k], data = { hex: at?.key, place: k }, tip = loc("Guides.Knows.Go", { place: at?.label ?? "" }); return !at || k === to ? "" : panel ? small("guideGo", "fa-solid fa-route", tip, data) : `<button type="button" class="exp-icon xp-icon-btn" data-xg-go="${k}" data-hex="${at.key}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="fa-solid fa-route" inert></i></button>`; };
   return `<section class="xg-places is-${how}"><h5><i class="fa-solid ${icon}" inert></i> ${esc(loc(`Guides.Knows.${title}`))}</h5><ul>${list.map(k => `<li${k === to ? ` class="is-dest"` : ""}><div><strong>${esc(placeName(k))}</strong>${map?.[k] ? `<small>${esc(hexesText(map[k].hexes))}</small>` : ""}<p>${esc(placeSays(key, k))}</p></div>${go(k)}</li>`).join("")}</ul></section>`;
 }
-/** Lo que cualquiera puede saber: adónde los lleva y de qué ha oído hablar. */
-export const placesHTML = (key, opts) => placeList(key, "sure", opts) + placeList(key, "heard", opts) + p(loc("Guides.Knows.Rule", { sure: -KNOWS_DC.sure, heard: -KNOWS_DC.heard }), "xp-sub");
-/** Lo que se calla (solo el DJ), y si ya lo contaría. */
+/** Adónde los lleva y de qué ha oído hablar (solo el DJ). */
+const placesHTML = (key, opts) => placeList(key, "sure", opts) + placeList(key, "heard", opts) + p(loc("Guides.Knows.Rule", { sure: -KNOWS_DC.sure, heard: -KNOWS_DC.heard }), "xp-sub");
+/** Lo que se calla, y si ya lo contaría. */
 const quietHTML = (key, loyal, opts) => (KNOWS[key].quiet.length ? placeList(key, "quiet", opts) + (bondsOn() ? p(loc(loyal ? "Guides.Knows.QuietAwake" : "Guides.Knows.QuietAsleep"), "xp-sub") : "") : "");
-/** Da vida a «poner como destino» y a «contarlo en el chat» de un cuadro. */
+/** Da vida a «poner como destino» de un cuadro. */
 function wirePlaces(root) {
   const safely = (fn) => async (ev) => { const b = ev.currentTarget; b.disabled = true; try { await fn(b); } catch (err) { ui.notifications?.error?.(err.message); } b.disabled = false; };
   for (const b of root?.querySelectorAll?.("[data-xg-go]") ?? []) b.addEventListener("click", safely(() => goToPlace(b.dataset.hex, b.dataset.xgGo)));
-  for (const b of root?.querySelectorAll?.("[data-xg-tell]") ?? []) b.addEventListener("click", safely(() => tellPlaces(b.dataset.xgTell)));
 }
 
 /* -------------------------------------------- */
@@ -159,7 +158,7 @@ function dossierHTML(key, shown, map) {
     + tabsHTML() + part("sheet", `<blockquote class="exp-read">${esc(G(key, "Say.hello"))}</blockquote>`
     + (on && b.known ? `<p class="xg-known"><i class="fa-solid fa-handshake-angle" inert></i> ${esc(loc("Guides.KnownFrom", { n: b.loyalty }))}</p>` : "")
       + traitsHTML(key, { loyal: isLoyal(b), gm: true }) + row("deal", "fa-handshake", label("Deal"), p(G(key, "Deal"))) + helpHTML())
-    + part("places", `<div class="xg-places-head"><h5>${esc(loc("Guides.Knows.Title"))}</h5><button type="button" class="exp-btn xp-btn" data-xg-tell="${key}" data-tooltip="${esc(loc("Guides.Knows.TellTip"))}"><i class="fa-solid fa-bullhorn" inert></i> <span>${esc(loc("Guides.Knows.Tell"))}</span></button></div>${placesHTML(key, { map })}`)
+    + part("places", `<div class="xg-places-head"><h5>${esc(loc("Guides.Knows.Title"))}</h5><span class="xp-sub"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</span></div>${placesHTML(key, { map })}`)
     + (on ? part("paths", pathsHTML(key, b) + helpHTML()) : "")
     + part("gm", row("secret", "fa-user-secret", label("Secret"), p(G(key, "Secret"))) + quietHTML(key, isLoyal(b), { map })
       + (on ? `<p><strong>${esc(label("Goal"))}: ${esc(G(key, "Goal"))}.</strong></p><ol>${[1, 2, 3].map(n => `<li>${esc(G(key, `Goal${n}`))}</li>`).join("")}</ol><p><strong>${esc(label("Legacy"))}: ${esc(G(key, "LegacyName"))}.</strong> ${esc(G(key, "Legacy"))}</p>` : "")) + `</article>`;
@@ -243,7 +242,7 @@ export const legaciesHTML = () => { const k = legacyKeys(); return k.length ? `<
 export function sheetHTML(g = currentGuide()) {
   if (!g) return "";
   const legacies = legaciesHTML();
-  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div>${cardBtn(g.key, "See")}</header>${tarotHTML()}${traitsHTML(g.key, { loyal: g.loyal })}<h5>${esc(loc("Guides.Knows.Title"))}</h5>${placesHTML(g.key)}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
+  return `<article class="xg-dossier"><header>${guideFace(g.key, { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p></div>${cardBtn(g.key, "See")}</header>${tarotHTML()}${traitsHTML(g.key, { loyal: g.loyal })}${pathsHTML(g.key, g, { ask: true })}${helpHTML()}`
     + (legacies ? `<h5>${esc(loc("Guides.LegaciesTitle"))}</h5>${legacies}` : "") + `</article>`;
 }
 export async function openGuideSheet() {
@@ -342,8 +341,8 @@ export function guideCardHTML({ compact = false } = {}) {
   const head = `<header class="xg-head">${guideFace(g.key, on ? { n: g.loyalty, max: loyaltyMax(), size: "big" } : { size: "big" })}<div><h4>${esc(guideName(g.key))}</h4><p>${esc(G(g.key, "Title"))}</p><p class="${debt ? "is-owed" : "xp-sub"}">${esc(pay)}</p></div>`
     + `<div class="exp-guide-btns">${g.noPay ? "" : act("guidePay", "fa-solid fa-coins", loc("Guides.Pay"), { primary: !!debt })}${small("guideChoose", "fa-solid fa-arrows-rotate", loc("Guides.Change"))}${small("guideLeave", "fa-solid fa-person-walking-arrow-right", loc("Guides.Leave"))}</div></header>`;
   if (compact) return `<div class="xg-card">${head}${favorHTML(g)}</div>`;
-  return `<div class="xg-card">${head}${favorHTML(g)}${tarotHTML({ gm: true })}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div><details class="xg-places-now"><summary>${esc(loc("Guides.Knows.Title"))}</summary>${placesHTML(g.key, { map, panel: true })}</details>${pathsHTML(g.key, g)}${helpHTML()}`
-    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${cardOfGuide(g.key) ? act("guideCard", "fa-solid fa-scroll", loc("Cards.Show"), { tip: loc("Cards.ShowTip") }) : ""}${act("guideTell", "fa-solid fa-bullhorn", loc("Guides.Knows.Tell"), { tip: loc("Guides.Knows.TellTip") })}${quietBtn(g)}${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
+  return `<div class="xg-card">${head}${favorHTML(g)}${tarotHTML({ gm: true })}<div class="xg-traits">${traitsHTML(g.key, { loyal: g.loyal, gm: true, favor: false })}</div>${pathsHTML(g.key, g)}${helpHTML()}`
+    + `<div class="xg-gm"><div class="xg-gm-head"><h5 class="xg-only"><i class="fa-solid fa-user-secret" inert></i> ${esc(loc("Guides.OnlyGM"))}</h5>${cardOfGuide(g.key) ? act("guideCard", "fa-solid fa-scroll", loc("Cards.Show"), { tip: loc("Cards.ShowTip") }) : ""}${quietBtn(g)}${canBring(g.key) ? act("guideBring", "fa-solid fa-address-card", loc("Cast.Bring")) : ""}${on ? act("guideReset", "fa-solid fa-rotate-left", loc("Guides.Reset.Title")) : ""}</div>`
     + (on ? `<div class="xg-cols">${loyaltyHTML(g)}${trustHTML(g)}${goalHTML(g)}${g.key === "artus" ? giantsHTML() : ""}</div>` : "")
-    + `<details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${quietHTML(g.key, g.loyal, { map, panel: true })}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
+    + `<details class="xg-places-now"><summary>${esc(loc("Guides.Knows.Title"))}</summary>${placesHTML(g.key, { map, panel: true })}${quietHTML(g.key, g.loyal, { map, panel: true })}</details><details><summary>${esc(label("Secret"))}</summary>${p(G(g.key, "Secret"))}${p(G(g.key, "Deal"))}${p(loc("Guides.SharesXP"), "xp-sub")}</details></div></div>${kept}`;
 }

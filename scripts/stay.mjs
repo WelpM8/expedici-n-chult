@@ -8,6 +8,7 @@
  */
 import { MODULE_ID, PHASE, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
+import { managedMessage } from "./compat.mjs";
 import { HOUR, INNS, INN_KEYS, MAX_NIGHTS, MAX_RUMORS, NIGHT_TALES, PORT_KEY, PORT_SCENE, PRICE_STEPS, SPA_MAX, STABLE_KEYS, STONES_EVERY, changesOf, drinkBase, fareByKey, proofOf, upOf } from "./data/inns.mjs";
 import { USE_ID, giveInnItem } from "./inn-items.mjs";
 import { BEFORE_DAY, innAfter, innBefore, restAtInn, turnDay } from "./day.mjs";
@@ -20,9 +21,11 @@ import { payGold, purseCp } from "./feats.mjs";
 import { cleanGrime } from "./gear-grime.mjs";
 import { currentGuide, guideDebt, guideName } from "./guides.mjs";
 import { innBook } from "./inn-journal.mjs";
+import { hasPerk, visited } from "./inn-regulars.mjs";
+import { ROUND_MAX } from "./data/inn-regulars.mjs";
 import { readJourney, updateJourney } from "./journey.mjs";
 import { feel, mealToday, treatToday } from "./meals.mjs";
-import { isAnimal } from "./needs.mjs";
+import { isAnimal, needsProfile } from "./needs.mjs";
 import { resolvePendingSaves } from "./saves.mjs";
 import { getSetting, isMeatgrinder, readRules, setSetting } from "./settings.mjs";
 import { asGM, emit, isAuthority, register } from "./socket.mjs";
@@ -64,11 +67,13 @@ export function innState(s = getState()) {
   try { return getStay() ? "in" : inCity() ? "near" : ""; } catch { return ""; }
 }
 const firstRoom = (inn) => Object.keys(INNS[inn].rooms)[0];
+/** A quien no come no se le apunta la comida de entrada. */
+const eatsAtAll = (actor) => needsProfile(actor).food !== false;
 /** Dónde duerme uno: lo elegido, o la cama del Lagarto (los animales, a la cuadra). `inn: ""` es que no se aloja. */
 export function guestOf(actor, stay = getStay()) {
   const g = stay?.guests?.[actor.id];
-  if (g && (g.inn === "" || g.inn === "stable" ? true : INNS[g.inn]?.rooms[g.room])) return { board: true, ...g };
-  return isAnimal(actor) ? { inn: "stable", room: STABLE_KEYS[0], board: true } : { inn: INN_KEYS[0], room: firstRoom(INN_KEYS[0]), board: true };
+  if (g && (g.inn === "" || g.inn === "stable" ? true : INNS[g.inn]?.rooms[g.room])) return { board: eatsAtAll(actor), ...g };
+  return isAnimal(actor) ? { inn: "stable", room: STABLE_KEYS[0], board: true } : { inn: INN_KEYS[0], room: firstRoom(INN_KEYS[0]), board: eatsAtAll(actor) };
 }
 export const guests = (stay = getStay()) => members().map(a => ({ actor: a, ...guestOf(a, stay) })).filter(g => g.inn);
 
@@ -76,7 +81,7 @@ export const guests = (stay = getStay()) => members().map(a => ({ actor: a, ...g
 export const priceOfInn = (inn) => { const n = Number(getSetting("innPrices")?.[inn]); return PRICE_STEPS.includes(n) ? n : INNS[inn].price; };
 export async function setInnPrice(inn, n) { needGM(); if (INNS[inn] && PRICE_STEPS.includes(Number(n))) await setSetting("innPrices", { ...(getSetting("innPrices") ?? {}), [inn]: Number(n) }); }
 export function roomCost(inn, room, board) {
-  const r = innBook(inn).rooms[room];
+  const all = innBook(inn).rooms, r = room === "suite" && hasPerk("suite") && all.room.bed < all.suite.bed ? all.room : all[room];
   return r.bed + (board ? Math.ceil(Math.max(0, r.full - r.bed) * priceOfInn(inn)) : 0);
 }
 /** Lo que cuesta una noche de uno, en cobre. */
@@ -95,6 +100,9 @@ const carries = (actor, key) => [...(actor?.items ?? [])].some(i => i.flags?.[MO
 export function lineCost(line, actor = null) {
   const full = Math.ceil(line.cp * priceOfInn(line.inn)), f = line.fare;
   if (!full || !actor) return full;
+  // El trato de la casa: en el Lagarto, la primera copa del día no se cobra; en Kaya, el primer tratamiento, a mitad.
+  if (line.inn === "lizard" && f?.slot === "drink" && !f.carry && line.cp <= ROUND_MAX && hasPerk("round") && !hadToday(actor, f)) return 0;
+  if (line.inn === "kaya" && f?.slot === "spa" && !f.quick && !f.pack && hasPerk("care") && !spaToday(actor)) return Math.ceil(full * (carries(actor, "patch") ? 0.45 : 0.5));
   if (line.inn === "lizard" && f?.slot === "drink" && carries(actor, "tankard")) return Math.ceil(full / 2);
   if (line.inn === "kaya" && carries(actor, "patch")) return Math.ceil(full * 0.9);
   return full;
@@ -145,9 +153,12 @@ export async function openStay() {
 export async function leaveInn() {
   const stay = getStay();
   if (!stay || !isAuthority()) return null;
+  // Kaya les prepara comida para el camino, a quienes dormían en su casa y comen.
+  const packed = stay.nights && hasPerk("packed") ? guests(stay).filter(g => g.inn === "kaya" && !isAnimal(g.actor)).reduce((n, g) => n + supperLb(g.actor), 0) : 0;
   await updateJourney({ stay: null });
+  if (packed) await changeReserve({ food: packed });
   await postCard(card({ icon: "fa-solid fa-door-closed", kind: "inn", title: T("Bye"), subtitle: T("Port"),
-    body: `<p>${esc(T(stay.nights === 1 ? "ByeOne" : "ByeBody", { n: stay.nights, total: coins(stay.spent) }))}</p>` }), { flags: { kind: "inn" } });
+    body: `<p>${esc(T(stay.nights === 1 ? "ByeOne" : "ByeBody", { n: stay.nights, total: coins(stay.spent) }))}</p>${packed ? `<p>${esc(T("Known.Packed", { n: packed }))}</p>` : ""}` }), { flags: { kind: "inn" } });
   return stay;
 }
 export async function setPayer(payer) { needGM(); if (getStay()) await updateJourney({ stay: { payer: payer === "each" ? "each" : "fund" } }); }
@@ -173,6 +184,8 @@ async function roomImpl({ actorId, inn, room, board }, from) {
 /*  Pasar noches                                */
 /* -------------------------------------------- */
 
+/** Libras que cena uno: nada si no come (forjados, no muertos), la mitad si le basta con la mitad. */
+const supperLb = (actor) => { const p = needsProfile(actor); return p.food === false ? 0 : isAnimal(actor) ? FEED_LB : (Number(readRules().food) || 1) * (p.halfNeeds ? 0.5 : 1); };
 const wounded = (actor) => [...(actor.effects ?? [])].some(e => e.flags?.["heridas-graves"]?.wound?.type === "grievous");
 
 /** Nivel de ebriedad con el que se amanece con resaca (el `heavy` de Armería). */
@@ -180,18 +193,19 @@ const HANGOVER_AT = 3;
 const FEED_LB = 10;
 /** Quienes no pagan la comida, no han comido algo que llene y no tienen qué cenar en la reserva. No toca nada: lo dice. */
 function hungryAt(list, day = getDay()) {
-  const r = getReserve(), lb = Number(readRules().food) || 1, out = [];
+  const r = getReserve(), out = [];
   for (const g of list) {
     if (g.board || mealToday(g.actor.id, getState(), day)?.fills) continue;
-    const key = isAnimal(g.actor) ? "feed" : "food", need = key === "feed" ? FEED_LB : lb;
+    const key = isAnimal(g.actor) ? "feed" : "food", need = supperLb(g.actor);
+    if (!need) continue;
     if (r[key] >= need) r[key] -= need; else out.push(g.actor);
   }
   return out;
 }
 /** Quien no paga la comida cena de la carta de hoy o de la reserva. Devuelve a quienes se acuestan sin cenar. */
 async function supper(list) {
-  const hungry = hungryAt(list), eats = list.filter(g => !g.board && !mealToday(g.actor.id)?.fills && !hungry.includes(g.actor)), lb = Number(readRules().food) || 1;
-  const feed = eats.filter(g => isAnimal(g.actor)).length * FEED_LB, food = eats.filter(g => !isAnimal(g.actor)).length * lb;
+  const hungry = hungryAt(list), eats = list.filter(g => !g.board && !mealToday(g.actor.id)?.fills && !hungry.includes(g.actor)), sum = (animal) => eats.filter(g => isAnimal(g.actor) === animal).reduce((n, g) => n + supperLb(g.actor), 0);
+  const feed = sum(true), food = sum(false);
   if (feed || food) await changeReserve({ feed: -feed, food: -food });
   return hungry;
 }
@@ -270,7 +284,9 @@ async function passImpl(n, { ignoreWounds }) {
       const ids = list.filter(g => g.inn === key).map(g => g.actor.id);
       if (!ids.length) continue;
       for (const m of await innMood(ids, { cap: INNS[key].mood, calm: !!INNS[key].quiet, day })) moods.set(m.id, { name: m.name, before: moods.get(m.id)?.before ?? m.before, value: m.value });
-      if (rumors.length < MAX_RUMORS) { const r = await hearRumor(key); if (r) rumors.push(r); }
+      // En la mesa del rincón se oye uno más.
+      for (let i = 0; i < (key === "lizard" && hasPerk("rumor") ? 2 : 1); i++) if (rumors.length < MAX_RUMORS) { const r = await hearRumor(key); if (r) rumors.push(r); }
+      await visited(key, day);
     }
     nights++;
     const bed = list.map(g => ({ day, inn: g.inn, who: g.actor.name, what: roomName(g), cp: nightCost(g) }));
@@ -337,6 +353,8 @@ export const forgetRumors = async () => { needGM(); await updateJourney({ rumors
 const lineOf = (id) => innBook(String(id).split(":")[0]).menu.find(r => r.id === id) ?? null;
 /** La clase en la que cuenta: los tratamientos, cada uno la suya. */
 const slotOf = (f) => (["spa", "contest"].includes(f?.slot) ? f.key : f?.slot);
+/** Tratamientos que caben en un día: uno más si Kaya ya los conoce bien. */
+export const spaMax = () => SPA_MAX + (hasPerk("spa") ? 1 : 0);
 /** Cuántos tratamientos lleva hoy, de los que ocupan un rato. */
 export const spaToday = (actor) => Object.keys(getState().camp?.treats?.[actor.id] ?? {}).filter(k => { const f = fareByKey(k); return f?.slot === "spa" && !f.quick && treatToday(actor.id, k); }).length;
 /** De cada clase, solo la primera del día hace efecto. Lo que ya tomó de esa clase, o null. */
@@ -352,7 +370,7 @@ export function orderBlocked(actor, line) {
   if (f?.contest?.drinks && drinkingOf(actor)?.immune) return T("Err.Immune", { name: actor.name });
   if (f?.stones && getDay() - Number(actor.getFlag?.(MODULE_ID, "hotStones") ?? -99) < STONES_EVERY) return T("Err.Stones", { name: actor.name });
   if (["spa", "show", "contest"].includes(f?.slot) && hadToday(actor, f)) return T("Err.Again", { name: actor.name });
-  if (f?.slot === "spa" && !f.quick && spaToday(actor) + (parts.length || 1) > SPA_MAX) return T(parts.length ? "Err.SpaPack" : "Err.SpaFull", { name: actor.name, n: SPA_MAX });
+  if (f?.slot === "spa" && !f.quick && spaToday(actor) + (parts.length || 1) > spaMax()) return T(parts.length ? "Err.SpaPack" : "Err.SpaFull", { name: actor.name, n: parts.length || spaMax() });
   return "";
 }
 /** Lo que se avisa antes de pedir algo que hoy ya no le hará efecto, o "". */
@@ -431,6 +449,7 @@ async function serveAll(list, line) {
   const short = await charge(bill, stay);
   if (short.length) throw new Error(T("Stop.money", { who: short.join(", ") }));
   await toBill(bill.map(([a, cp]) => ({ day: getDay(), inn: line.inn, who: a.name, what: line.name, cp })), total);
+  await visited(line.inn);
   if (f?.contest) return startContest(list[0], line, bill[0][1]);
   const notes = [];
   for (const actor of list) {
@@ -525,7 +544,7 @@ async function rollDrink(message) {
   for (const actor of list) {
     // Al inmune al veneno no le hace nada; quien lo resiste tira con ventaja, como con las bebidas de Armería.
     const st = drinkingOf(actor);
-    const rolls = st?.immune ? [{ total: 99 }] : await actor.rollSavingThrow({ ability: "con", target: d.dc, ...(st?.resist ? { advantage: true } : {}) }, { configure: false }), total = rolls?.[0]?.total;
+    const rolls = st?.immune ? [{ total: 99 }] : await actor.rollSavingThrow({ ability: "con", target: d.dc, ...(st?.resist ? { advantage: true } : {}) }, { configure: false }, managedMessage()), total = rolls?.[0]?.total;
     if (Number.isFinite(total)) await asGM("innDrank", { messageId: message.id, actorId: actor.id, total });
   }
 }
@@ -580,10 +599,10 @@ async function rollContest(message) {
   if (!c || d.end || !actor) return;
   if (!game.user.isGM && !actor.isOwner) return void ui.notifications?.info?.(T("NobodyLeft"));
   let rolls;
-  if (c.drinks) { const { dc } = roundsOf(fareByKey(d.key), d.inn)[d.round]; rolls = await actor.rollSavingThrow({ ability: "con", target: dc, ...(drinkingOf(actor)?.resist ? { advantage: true } : {}) }); }
+  if (c.drinks) { const { dc } = roundsOf(fareByKey(d.key), d.inn)[d.round]; rolls = await actor.rollSavingThrow({ ability: "con", target: dc, ...(drinkingOf(actor)?.resist ? { advantage: true } : {}) }, { configure: true }, managedMessage()); }
   else {
     const mod = (k) => Number(actor.system?.skills?.[k]?.total) || 0, skill = [...c.skills].sort((a, b) => mod(b) - mod(a))[0];
-    rolls = await actor.rollSkill({ skill, ...(c.dc ? { target: c.dc } : {}) });
+    rolls = await actor.rollSkill({ skill, ...(c.dc ? { target: c.dc } : {}) }, { configure: true }, managedMessage());
   }
   const total = rolls?.[0]?.total;
   if (Number.isFinite(total)) await asGM("innContest", { messageId: message.id, round: d.round, total });

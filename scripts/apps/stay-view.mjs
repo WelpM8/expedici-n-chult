@@ -4,10 +4,12 @@
  * DJ. Se abre desde el mapa de la ciudad, los controles de escena, el Panel o el diario de la posada. La lógica, en `stay.mjs`.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { SPA_MAX, GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
+import { GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
 import { innBook, forgetBooks } from "../inn-journal.mjs";
-import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor, spaToday } from "../stay.mjs";
+import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor, spaMax, spaToday } from "../stay.mjs";
 import { drinkingOf } from "../rest-report.mjs";
+import { JOBS, PERKS } from "../data/inn-regulars.mjs";
+import { askJob, endJob, jobText, jobsLeft, knownAt, moveKnown } from "../inn-regulars.mjs";
 import { readJourney } from "../journey.mjs";
 import { isAnimal } from "../needs.mjs";
 import { getSetting, setSetting } from "../settings.mjs";
@@ -40,10 +42,19 @@ function roomSelect(actor, g, can) {
 const inside = (k) => `<ul>${T(`${k}.Gives`).split("\n").map(t => `<li>${esc(t)}</li>`).join("")}</ul>`;
 /** Lo que el DJ decide de la carta de cada casa: por cuánto se multiplica. */
 const priceHTML = (inn) => `<label class="xi-set" data-tooltip="${esc(T("PriceTip"))}"><span>${esc(T("Price"))}</span><select data-inn-price="${inn}">${PRICE_STEPS.map(n => `<option value="${n}"${n === priceOfInn(inn) ? " selected" : ""}>${esc(T("PriceTimes", { n }))}</option>`).join("")}</select></label>`;
+/** Cómo los tratan en esa casa y lo que ya se han ganado. El número, los botones y la nota del encargo, solo para el DJ. */
+function knownHTML(inn) {
+  const k = knownAt(inn), gm = game.user.isGM, btn = (action, icon, tip, data = {}) => xpIconBtn({ action, icon, tip, data: { inn, ...data } });
+  // Un jugador ve lo ganado y, si falta algo, una sola línea que lo dice.
+  const perks = PERKS[inn].map((x, i) => (gm || i <= k.level ? `<li class="${i < k.level ? "is-on" : ""}"><i class="fa-solid ${i < k.level ? "fa-check" : "fa-lock"}" inert></i> ${esc(i < k.level || gm ? T(`Known.Perk.${x}`) : T("Known.Locked"))}</li>` : "")).join("");
+  const job = k.job ? `<div class="xi-job"><strong>${esc(jobText(inn, k.job, "Name"))}</strong><p>${esc(jobText(inn, k.job, "Ask"))}</p>${gm ? `<p class="xi-job-note"><i class="fa-solid fa-user-secret" inert></i> ${esc(jobText(inn, k.job, "Note"))}</p><div class="xp-row-btns">${xpBtn({ action: "innJobDone", icon: "fa-solid fa-check", label: T("Job.Done", { gp: coins(JOBS[inn][k.job]) }), data: { inn } })}${xpBtn({ action: "innJobDrop", icon: "fa-solid fa-xmark", label: T("Job.Drop"), tip: T("Job.DropTip"), data: { inn } })}</div>` : ""}</div>`
+    : gm ? `<div class="xp-row-btns">${xpBtn({ action: "innJob", icon: "fa-solid fa-handshake", label: T("Job.Ask"), tip: T(jobsLeft(inn).length ? "Job.AskTip" : "Job.None"), disabled: !jobsLeft(inn).length, data: { inn } })}</div>` : "";
+  return `<div class="xi-known"><div class="xi-known-head"><strong>${esc(T(`Known.Level.${k.level}`))}</strong>${gm ? `<span>${esc(T(k.next ? "Known.Points" : "Known.Full", { n: k.pts, next: k.next }))} ${btn("innKnown", "fa-solid fa-minus", T("Known.Bad"), { n: -1 })}${btn("innKnown", "fa-solid fa-plus", T("Known.Good"), { n: 1 })}</span>` : ""}</div><ul>${perks}</ul>${job}</div>`;
+}
 /** Las dos casas, con sus cuartos y lo que dan. */
 function housesHTML() {
   return `<div class="xi-inns">${INN_KEYS.map(k => `<article class="xi-inn is-${k}"><header><i class="${INNS[k].icon}" inert></i><h4>${esc(innName(k))}</h4></header><p>${esc(T(`${k}.Look`))}</p>`
-    + `<dl class="xi-beds">${Object.keys(INNS[k].rooms).map(r => `<div><dt>${esc(T(`${k}.Room.${r}.Name`))}<small>${esc(T(`RoomGives.${k === "kaya" ? "bath" : r}`))}</small></dt><dd>${esc(coins(roomCost(k, r, false)))}</dd></div>`).join("")}</dl>${inside(k)}${game.user.isGM ? priceHTML(k) : ""}`
+    + `<dl class="xi-beds">${Object.keys(INNS[k].rooms).map(r => `<div><dt>${esc(T(`${k}.Room.${r}.Name`))}<small>${esc(T(`RoomGives.${k === "kaya" ? "bath" : r}`))}</small></dt><dd>${esc(coins(roomCost(k, r, false)))}</dd></div>`).join("")}</dl>${inside(k)}${knownHTML(k)}${game.user.isGM ? priceHTML(k) : ""}`
     + (innBook(k).found || !game.user.isGM ? "" : `<p class="xp-sub">${esc(T("NoJournal", { inn: innName(k) }))}</p>`) + `</article>`).join("")}</div>${game.user.isGM ? `<label class="xp-check"><input type="checkbox" data-inn-extras${getSetting("innExtras") !== false ? " checked" : ""}> ${esc(T("Extras"))}</label>` : ""}`;
 }
 function roomsHTML(stay) {
@@ -94,7 +105,7 @@ function todayHTML(who) {
   return `<div class="xi-today"><span data-tooltip="${esc(T("MenuNote"))}">${esc(T("TodayLabel"))}</span>${SLOTS.map(([slot, icon]) => {
     const had = hadToday(who, { slot }), name = T(`Slot.${slot}`), tip = had ? T("SlotUsed", { slot: name, had: had.name }) : T("SlotFree", { slot: name });
     return `<span class="xi-slot${had ? " is-used" : ""}" data-tooltip="${esc(tip)}" aria-label="${esc(tip)}"><i class="${icon}" inert></i>${esc(had?.name ?? name)}</span>`;
-  }).join("")}<span class="xi-slot${spaToday(who) ? " is-used" : ""}" data-tooltip="${esc(T("SpaTip", { n: SPA_MAX }))}"><i class="fa-solid fa-spa" inert></i>${esc(T("SpaCount", { n: spaToday(who), of: SPA_MAX }))}</span></div>`;
+  }).join("")}<span class="xi-slot${spaToday(who) ? " is-used" : ""}" data-tooltip="${esc(T("SpaTip", { n: spaMax() }))}"><i class="fa-solid fa-spa" inert></i>${esc(T("SpaCount", { n: spaToday(who), of: spaMax() }))}</span></div>`;
 }
 function menuHTML(view, inn) {
   const all = mine().filter(a => !isAnimal(a)), who = all.find(a => a.id === view.who) ?? all.find(a => a.id === game.user.character?.id) ?? all[0];
@@ -178,6 +189,10 @@ export class StayApp extends ApplicationV2 {
       innRound: run((_ev, t) => orderRound(t.dataset.line)),
       innTell: run((_ev, t) => tellRumor(t.dataset.inn, t.dataset.i)),
       innForget: run(async () => { if (await expDialog("confirm", { title: T("Forget"), icon: "fa-solid fa-rotate-left", lead: T("ForgetTip") })) await forgetRumors(); }),
+      innKnown: run((_ev, t) => moveKnown(t.dataset.inn, t.dataset.n)),
+      innJob: run((_ev, t) => askJob(t.dataset.inn)),
+      innJobDone: run((_ev, t) => endJob(t.dataset.inn, true, coins)),
+      innJobDrop: run((_ev, t) => endJob(t.dataset.inn, false)),
       innPass: run(function () { return askNights(this.view.nights); }),
       innShort: run(() => shortRest()),
       innLeave: run(async () => { if (await expDialog("confirm", { title: T("Leave"), icon: "fa-solid fa-door-closed", lead: T("LeaveAsk") })) await leaveInn(); }),

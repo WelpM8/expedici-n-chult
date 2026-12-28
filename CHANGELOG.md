@@ -1,3 +1,10 @@
+## 1.82.0
+- **Lugares de los guías, solo para el DJ** (a petición del usuario): fuera `tellPlaces`, su botón y la sección de la ficha de los jugadores. En el Panel van dentro de «Solo para el DJ». La etiqueta de la CD es el nombre del guía, como la de su don.
+- **El trato de cada posada** (`inn-regulars.mjs`, `data/inn-regulars.mjs`): 1 punto por casa y día en que piden algo o duermen allí, 2 por encargo, y ±1 a mano del DJ. Con 2, 5 y 10 sube el trato, y cada uno da una cosa (`PERKS`, con `hasPerk`). Se guarda en `journey.inns`.
+- **Encargos** (`askJob`, `endJob`): cuatro por casa, a suertes, uno a la vez y sin repetir. `Ask` va a todos y `Note` solo al DJ. La paga va al fondo del grupo.
+- **Quien no come** (`needsProfile`): la cena de la posada no lo cuenta (`supperLb`), y de entrada no se le apunta la comida. A quien le basta la mitad, media libra. Antes un forjado o un no muerto amanecía con el cansancio puesto y gastaba la reserva.
+- **`managedMessage`** en las tiradas de las posadas y en las de `weather-day.mjs` y `weather-scenes.mjs`: Inspiración Heroica no ofrece repetirlas desde el chat, donde el módulo ya no las lee.
+
 ## 1.81.0
 - **Los lugares que conoce cada guía** (`data/guide-places.mjs`): 25 lugares del mapa, reconocidos por su nombre en inglés o en español, y para cada guía `sure` (sabe llegar), `heard` (ha oído) y `quiet` (se lo calla). Textos en `EXP.Places` y `EXP.Guides.<guía>.Places`.
 - **Orientarse** (`placeParts` en `guide-places.mjs`, por `DC_SOURCES`): −2 CD si el destino es de los que sabe, −1 si ha oído hablar. Lo que calla cuenta como sabido con lealtad 10. La etiqueta de la CD no dice el lugar.

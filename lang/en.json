@@ -5211,8 +5211,6 @@
         "Rule": "Heading to a place they've been, navigation DC goes down by {sure}. If they've only heard of it, by {heard}.",
         "QuietAsleep": "At loyalty 10, they'll tell you and know how to get there.",
         "QuietAwake": "They trust you now: they can tell you and take you there.",
-        "DCSure": "{name} knows the way",
-        "DCHeard": "{name} has heard how to get there",
         "Where": "Where are you going?",
         "Any": "Anywhere",
         "Hexes": "{n} hexes",
@@ -5220,8 +5218,6 @@
         "Here": "right here",
         "Go": "Set as destination: {place}",
         "Gone": "Destination: {place}.",
-        "Tell": "Share in chat",
-        "TellTip": "Sends everyone the places they know, with what they say about each. It leaves out what they keep quiet.",
         "Said": "{name}, on {place}:"
       }
     },
@@ -7646,6 +7642,91 @@
         "stage": {
           "win": "It goes quiet, and then they stand up. {name} walks off with flowers.",
           "lose": "They clap out of politeness. {name} can tell."
+        }
+      },
+      "Known": {
+        "Level": {
+          "0": "New faces",
+          "1": "Familiar faces",
+          "2": "Regulars",
+          "3": "Part of the house"
+        },
+        "lizard": {
+          "1": "The bartender doesn't ask what you're having anymore. He pours it, and the first one's free.",
+          "2": "They keep the corner table for you. From there you can hear the other two.",
+          "3": "Somebody cleaned the suite and put your names on the door. One of them is misspelled."
+        },
+        "kaya": {
+          "1": "Kaya comes down to say hello, and she remembers whose shoulder was hurting.",
+          "2": "Kaya invites you to tea in the garden. She doesn't ask about the jungle. When you're done, she tells the baths not to rush you.",
+          "3": "There's a package of food at the front desk with your names on it. Kaya says it was the kitchen's idea. The kitchen says it was Kaya's."
+        },
+        "Perk": {
+          "round": "Everyone's first drink of the day is free (drinks up to 1 gp).",
+          "rumor": "You hear one more rumor every night.",
+          "suite": "The suite, for the price of a room.",
+          "care": "Everyone's first treatment of the day is half price.",
+          "spa": "One more treatment a day.",
+          "packed": "When you leave, a day of food for everyone who slept there."
+        },
+        "Locked": "They don't know you that well yet.",
+        "Points": "Standing {n}, next at {next}",
+        "Full": "Standing {n}",
+        "Good": "They behaved well: +1",
+        "Bad": "They behaved badly: −1",
+        "Packed": "Kaya gave you food for the road: {n} more pounds in the reserve."
+      },
+      "Job": {
+        "Ask": "Have the house ask for something",
+        "AskTip": "Picks a job at random. Everyone sees what they ask for; only you see what's really going on.",
+        "None": "This house has no more jobs.",
+        "Done": "Done: {gp}",
+        "Drop": "Drop it",
+        "DropTip": "Nothing happens. It can come up again.",
+        "Paid": "The house keeps its word: {gp} for the party fund.",
+        "lizard": {
+          "cask": {
+            "Name": "The knocking cask",
+            "Ask": "There's a cask of tej in the cellar that knocks from the inside. Three knocks, a pause, three knocks. The bartender isn't going to be the one who opens it.",
+            "Note": "Inside is a young goblin from Yellyark who sneaked onto a cart to see the city. He's scared, and he bites. Talking him down is a DC 12 Persuasion or Animal Handling check. If they treat him well, he can tell them how to reach his village."
+          },
+          "tab": {
+            "Name": "The dead man's tab",
+            "Ask": "A customer owed a lot and died. That's what his sister says. But yesterday somebody saw him buying fish.",
+            "Note": "He's alive and living behind the market. He faked his death because he's afraid of a debt collector, not of the Lizard. Finding him is a DC 13 Investigation check. He'll pay half of what he owes if they promise not to say where he is."
+          },
+          "band": {
+            "Name": "No music tonight",
+            "Ask": "The drummer went off into the jungle after a guide, and there's nobody to play tonight. Without music, the Lizard's crowd throws things.",
+            "Note": "Someone in the party has to carry the night: DC 14 Performance, or DC 11 if two or more play. If they fail, tankards fly: everyone playing takes 1d4 bludgeoning damage, and the job still counts if they finish the set."
+          },
+          "knife": {
+            "Name": "A knife in the door",
+            "Ask": "This morning there was a knife stuck in the door, with a note: \"Tomorrow\". Nobody knows who left it, or what happens tomorrow. The house will pay not to have to find out.",
+            "Note": "They're collectors from a harbor gang (use thugs, one for every two characters). They come at midnight to demand a cut. They leave if someone truly scares them (DC 15 Intimidation) or if they lose one of their own. The house asks them not to break the bar."
+          }
+        },
+        "kaya": {
+          "guest": {
+            "Name": "The guest in seven",
+            "Ask": "He pays on time, never comes down to eat and asks for double sheets. Kaya doesn't want to bother him. She wants to know whether he's all right.",
+            "Note": "He died once, years ago, and was raised. Now the Death Curse is wasting him away: he loses weight every day and he's always cold. He hasn't told anyone. If the party says they're looking for the cause, he gives them what he'd saved for his funeral: a potion of greater healing."
+          },
+          "tea": {
+            "Name": "What the tea is missing",
+            "Ask": "They've run out of the leaves for the afternoon tea, and the ones at the bazaar taste of basket. The good ones grow outside the walls, half a day away.",
+            "Note": "Half a day on foot. Finding them is a DC 13 Survival or Nature check. They grow around a tree where a bad-tempered zorbo sleeps. A DC 12 Stealth check won't wake it. Kaya pays even if they don't bring much."
+          },
+          "bubbles": {
+            "Name": "The hot tub is on strike",
+            "Ask": "The elemental in the hot tub hasn't made a bubble since Tuesday. It's sitting at the bottom with its arms crossed, and it splashes anyone who comes near.",
+            "Note": "Its salt bowl is missing. A drunk customer took it, and now it's on the bar at the Lizard, as an ashtray. Anyone who speaks Aquan or Primordial can understand it, or a DC 13 Insight check. The Lizard will trade it for a song or 1 gp."
+          },
+          "towels": {
+            "Name": "Twelve towels",
+            "Ask": "Twelve towels are missing. It isn't about the towels, says Kaya. It's that they go one at a time, and always wet.",
+            "Note": "Two street kids are looking after a feverish baby triceratops in an empty pen, wrapping it in cold towels. DC 13 Medicine or Animal Handling to bring the fever down. If they tell Kaya, she sends more towels."
+          }
         }
       }
     },

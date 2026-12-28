@@ -25,7 +25,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **CD desde otro módulo:** `ExpedicionChult.registerDC(fn)`. *Transformaciones de Grim Hollow* la usa, y `detectNeeds` le pregunta el tipo de criatura con `api.creatureTypeOf`.
 - **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, todas las frases de `SAY`). En español hablan de «ustedes». Lo que cambia una cifra va en los campos sueltos (don), en `flaw` (deja de contar con lealtad 10) o en `legacy` (para siempre): se suma con `guideNumber`/`guideParts`, nunca a mano.
 - **Vínculo:** `journey.bonds[clave]` (`guide-bond.mjs`), no `journey.guide`: sobrevive al despido. Favores en `guide-favors.mjs`; ventanas en `apps/guide-view.mjs`.
-- **Lugares que conoce cada guía:** `data/guide-places.mjs` (`sure`, `heard`, `quiet`) y lo que dice en `EXP.Guides.<clave>.Places.<lugar>`, con su voz; lo de `quiet` va en tercera persona, porque solo lo lee el DJ. Tiene que cuadrar con su `Secret`, y lo que dice en público no nombra lo que calla (`guide-places.test.mjs`). La etiqueta de la CD no dice el lugar: la ven los jugadores.
+- **Lugares que conoce cada guía:** `data/guide-places.mjs` (`sure`, `heard`, `quiet`) y lo que dice en `EXP.Guides.<clave>.Places.<lugar>`, con su voz (lo de `quiet`, en tercera persona). Tiene que cuadrar con su `Secret`. **Es todo solo del DJ, a petición del usuario:** ni ficha de jugador, ni HUD, ni chat, y la etiqueta de la CD solo dice el nombre del guía (`guide-places.test.mjs`).
 - **Ramas y confianza:** `paths` en `data/guides.mjs`, textos en `EXP.Guides.<clave>.Paths.<rama>.<rango>`. Un campo nuevo se añade también a `numbersOf` (`guide-paths.test.mjs` lo exige). La rama elegida no se cambia: nada de botones para hacerlo.
 - **Sorpresa de Azaka:** `ambush.mjs`; solo quita el estado que puso él (marca `ambush`).
 - **Reacciones de una ficha** (`data/cast.mjs`): siempre con `useConditionText` (`ONLY`), o Midi-QOL las ofrece a cada golpe. Lo que tiene un final, con `rounds` y `until`.
@@ -54,6 +54,10 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Alcohol:** las consecuencias son de Armería (`ArmasAmpliadas.drink`, `drinkingStatus`, `wakeUp`); aquí solo la CD, los niveles y la casa. Sangre de Amn es CD 22 fija y la más dura de todas, a petición del usuario; el Lagarto lo sirve más fuerte que Kaya. La prueba de los dos juntos está en Armería (`tests/inn-drinking.test.mjs`).
 - **Tratamientos:** como mucho `SPA_MAX` al día (los `quick` no cuentan), para que nadie junte ocho bonos. `pack` junta varios; `together` anima en compañía.
 - **Retos** (`contest`): su rival en `Inn.Rival.<clave>.<n>` y cómo acaba en `Inn.End.<clave>`, en los dos idiomas. El duelo de copas saca sus CD de la carta: no las escribas aparte, y la última copa es la Sangre de Amn.
+- **El trato y los encargos** (`inn-regulars.mjs`): todo lo que haga ganar trato pasa por `visited` o `moveKnown`; lo que da cada uno se pregunta con `hasPerk`. Un encargo nuevo lleva `Name`, `Ask` (lo ven todos) y `Note` (solo el DJ), sin nombres del suplemento.
+- **Los sucesos de la noche** (`Inn.Night`) le gustan al usuario como están.
+- **Quien no come:** `needsProfile(actor)` antes de cobrarle o contarle una comida (`supperLb`).
+- **Una tirada que lee el módulo** lleva `managedMessage()` (`compat.mjs`), o Inspiración Heroica ofrece repetirla donde ya no cuenta.
 - **Un paso nuevo del amanecer** corre también en la ciudad. Si es solo de la selva, `paso.jungle = true`; si da algo cada mañana, mira `passing`.
 - **Los pedidos van en fila** con `queued`, nunca con `exclusive`: falla si hay otra acción en marcha, y el objeto ya se habría gastado.
 - Todo el dinero va en cobre y se cobra todo o nada (`charge`). La moral, solo con `innMood` y su tope.

@@ -769,8 +769,7 @@
 :not(.xp-off) .xg-places li.is-dest strong { color: var(--xp-jade); }
 :not(.xp-off) .xg-places li strong { font-size: 13.5px; } :not(.xp-off) .xg-places li small { margin-left: 8px; color: var(--xp-muted); font-size: 12px; }
 :not(.xp-off) .xg-places li p { margin: 1px 0 0; max-width: 70ch; font-size: 13px; line-height: 1.45; }
-:not(.xp-off) .xg-places-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } :not(.xp-off) .xg-places-head h5 { margin: 0; } :not(.xp-off) .xg-places-head .xp-btn { width: auto; }
-:not(.xp-off) .xg-places-now .xg-places { margin-top: 8px; }
+:not(.xp-off) .xg-places-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } :not(.xp-off) .xg-places-head h5 { margin: 0; } :not(.xp-off) .xg-places-now .xg-places { margin-top: 8px; }
 :not(.xp-off) .xg-where { display: flex; flex-basis: 100%; align-items: center; gap: 8px; margin: 2px 0 0; } :not(.xp-off) .xg-where span { color: var(--xp-muted); font-size: 13px; } :not(.xp-off) .xg-where select { width: auto; max-width: 260px; }
 :not(.xp-off) .xg-item small.xg-how { display: block; color: var(--xp-jade); font-weight: 600; } :not(.xp-off) .xg-item small.xg-how[hidden] { display: none; }
 :not(.xp-off) .xg-needs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
@@ -1036,3 +1035,12 @@
 :not(.xp-off) .exp-rest { margin: 6px 0 0; padding-left: 16px; font-size: 13px; line-height: 1.45; }
 :not(.xp-off) .xi-drank { margin: 6px 0 0; padding-top: 6px; border-top: 1px solid var(--xp-line); color: var(--xp-jade); font-size: 13px; }
 :not(.xp-off) .xi-drank.is-bad { color: var(--xp-coral); }
+
+/* ---------- 1.82.0: el trato de cada posada y sus encargos ---------- */
+:not(.xp-off) .xi-known { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--xp-line); }
+:not(.xp-off) .xi-known-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; } :not(.xp-off) .xi-known-head strong { color: var(--xi-tone); }
+:not(.xp-off) .xi-known-head span { display: inline-flex; align-items: center; gap: 6px; color: var(--xp-muted); font-size: 12.5px; }
+:not(.xp-off) .xi-inn .xi-known ul { list-style: none; margin: 6px 0 0; padding: 0; } :not(.xp-off) .xi-known li { margin: 0; padding: 2px 0; color: var(--xp-muted); } :not(.xp-off) .xi-known li i { width: 18px; text-align: center; }
+:not(.xp-off) .xi-known li.is-on { color: var(--xp-ink); } :not(.xp-off) .xi-known li.is-on i { color: var(--xp-jade); }
+:not(.xp-off) .xi-known > .xp-row-btns { margin-top: 10px; }
+:not(.xp-off) .xi-job { margin-top: 10px; padding: 10px 12px; border-radius: var(--xp-radius); background: var(--xp-sunk); } :not(.xp-off) .xi-inn .xi-job p { margin: 4px 0 0; color: var(--xp-ink); } :not(.xp-off) .xi-inn .xi-job .xi-job-note { color: var(--xp-amber); } :not(.xp-off) .xi-job .xp-row-btns { margin-top: 10px; }
