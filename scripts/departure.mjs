@@ -6,7 +6,7 @@
  * No impide salir a nadie. Lo ve todo el grupo, así que aquí no entra nada que sea solo del DJ.
  */
 import { loc } from "./constants.mjs";
-import { giveSupply, keepSkins } from "./inventory.mjs";
+import { alsoInSnapshot, giveSupply, keepSkins } from "./inventory.mjs";
 import { card, postCard } from "./chat.mjs";
 import { PER_CANOE, PER_CATCHER, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
 import { RATION_LB, STOCK_KEYS, itemOf, unitLb } from "./data/supplies.mjs";
@@ -24,7 +24,7 @@ import { readRules } from "./settings.mjs";
 import { asGM, register } from "./socket.mjs";
 import { getState } from "./state.mjs";
 import { charge, coins, getStay, mustBeInCity, owns, queued } from "./stay.mjs";
-import { changeReserve, getReserve, needsFor } from "./supplies.mjs";
+import { changeReserve, foodLb, getReserve, needsFor } from "./supplies.mjs";
 import { getDay, members, party } from "./toa.mjs";
 import { C, bargain, esc } from "./city.mjs";
 
@@ -114,7 +114,10 @@ async function buyImpl({ items, payer, to = "reserve" }, from) {
   if (taker) await handOver(taker, list);
   else {
     const food = list.find(([k]) => k === "food")?.[1] ?? 0, water = list.find(([k]) => k === "water")?.[1] ?? 0;
+    const had = getReserve(), lb0 = foodLb();
     await changeReserve(Object.fromEntries(list), null, { foodLb: food / eachOf("food") * RATION_LB });
+    // El dinero no vuelve con la copia de seguridad: lo comprado, tampoco se pierde.
+    await alsoInSnapshot(had, lb0);
     if (water) await keepSkins(water);
   }
   const lb = stockLb(items), where = taker ? C("Stock.ToWho", { name: taker.name }) : C("Stock.ToReserve");

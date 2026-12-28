@@ -233,7 +233,8 @@ const partyFlags = { "expedicion-chult": { reserve: { water: 0, raw: 0, food: 0,
 const barrelItem = {
   id: "b1", name: "Barril", system: { identifier: "barrel", quantity: 1 },
   getFlag: (m, k) => partyFlags[m]?.[k],
-  setFlag: async (m, k, v) => { (partyFlags[m] ??= {})[k] = v; }
+  setFlag: async (m, k, v) => { (partyFlags[m] ??= {})[k] = v; },
+  update: async (u) => { for (const [k, v] of Object.entries(u)) if (k.startsWith("flags.")) (partyFlags[k.split(".")[1]] ??= {})[k.split(".")[2]] = v; }
 };
 const barrelActor = { id: "ba1", name: "Paco", items: Object.assign([barrelItem], { get: (id) => (id === "b1" ? barrelItem : null) }) };
 const partyActor = {

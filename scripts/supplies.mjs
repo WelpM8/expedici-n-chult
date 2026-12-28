@@ -17,7 +17,7 @@ import { isAnimal, needsProfile } from "./needs.mjs";
 import { diseaseThirst } from "./diseases.mjs";
 import { hasFlaw } from "./temper.mjs";
 import { RATION_LB } from "./data/supplies.mjs";
-import { applyTransfer, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
+import { applyTransfer, boughtSkins, stowed, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
 export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
 const ICONS = { water: "fa-solid fa-droplet", raw: "fa-solid fa-bacteria", food: "fa-solid fa-drumstick-bite", feed: "fa-solid fa-wheat-awn", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat", tinderbox: "fa-solid fa-fire-burner" };
@@ -140,6 +140,13 @@ export async function loadFromInventories() {
 /** Tono de un recurso según los días que da: coral si no llega a un día, ámbar si es el último. */
 export const daysTone = (d) => (d == null ? "" : d < 1 ? "coral" : d < 2 ? "amber" : "");
 
+/** De quién es cada odre, barril, recolector o canoa que va con la reserva. */
+function storedHTML() {
+  const list = stowed().map(x => `${x.name}${x.qty > 1 ? ` ×${x.qty}` : ""} (${game.actors.get(x.actorId)?.name ?? loc("Transfer.Gone")})`);
+  const skins = Math.round(boughtSkins() * 2); if (skins) list.push(`${loc("Supply.waterskin.Name")}${skins > 1 ? ` ×${skins}` : ""}`);
+  return list.length ? `<p class="xp-sub">${esc(loc("Transfer.Stored", { list: list.join(", ") }))}</p>` : "";
+}
+
 function reserveSection(s) {
   if (!party()) return "";
   const r = getReserve();
@@ -157,6 +164,7 @@ function reserveSection(s) {
   return xpSection({
     icon: "fa-solid fa-sack-xmark", title: loc("Reserve.Title"), hint: loc("Reserve.ShiftHint"),
     body: `<div class="xp-stocks">${RESERVE_KEYS.map(stock).join("")}</div>`
+      + storedHTML()
       + `<div class="xp-row-btns">${xpBtn({ action: "panelAction", icon: "fa-solid fa-boxes-packing", label: loc("Reserve.Load"), tip: loc("Tip.load"), data: { key: "loadInventories" } })}`
       + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackIntro"), data: { key: "returnInventories" } })}`
       + `${game.user?.isGM ? xpBtn({ action: "panelAction", icon: "fa-solid fa-tags", label: loc("Prices.Open"), tip: loc("Prices.Sub"), data: { key: "prices" } }) : ""}</div>`

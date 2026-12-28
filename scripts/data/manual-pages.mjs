@@ -895,7 +895,7 @@ export const MANUAL_PAGES = Object.freeze([
       ["Recolector de lluvia / Canoa", "Uno por unidad", "Sale del inventario y se guarda con la reserva"],
       ["Machetes, botas, tiendas, lonas…", "Nada: funcionan desde la ficha", "Se quedan"]
     ])
-    + P(`Lo que sale de las fichas pasa a pesar en «Your Share of the Supplies» de cada uno. ${btn("Return to inventories")} lo devuelve: solo comida y agua, o todo. Los recipientes, recolectores y canoas vuelven a su dueño; si ya no está en el grupo, al primero de la lista. Un recipiente con otras cosas dentro se queda en su ficha, vacío.`)
+    + P(`Lo que sale de las fichas pasa a pesar en «Your Share of the Supplies» de cada uno. ${btn("Return to inventories")} lo devuelve: solo comida y agua, o todo. Los recipientes, recolectores y canoas vuelven a su dueño; si ya no está en el grupo, al primero de la lista. Si no hay agua para llenarlos, vuelven vacíos o a medias. Un recipiente con otras cosas dentro se queda en su ficha, vacío. Los recolectores y canoas que desmarques al cargar se quedan en la ficha y siguen contando.`)
   )],
 
   ["feats", "Dotes y rasgos del campamento", PAGE(

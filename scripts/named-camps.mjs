@@ -9,7 +9,8 @@ import { expDialog } from "./ui.mjs";
 import { isPublic, readRules } from "./settings.mjs";
 import { readJourney, updateJourney } from "./journey.mjs";
 import { getState, log } from "./state.mjs";
-import { changeReserve, getReserve } from "./supplies.mjs";
+import { RATION_LB } from "./data/supplies.mjs";
+import { changeReserve, foodLb, getReserve } from "./supplies.mjs";
 import { getDay, hexKey, partyOffset, regionScene } from "./toa.mjs";
 import { currentZone } from "./zones.mjs";
 import { scarAt } from "./scars.mjs";
@@ -79,7 +80,7 @@ export async function leaveCamp(id) {
   requireGM();
   const camp = readJourney().camps?.[id];
   if (!camp) return false;
-  if (campHere()?.id === id) await changeReserve({ food: camp.stash?.food ?? 0, water: camp.stash?.water ?? 0 });
+  if (campHere()?.id === id) await changeReserve({ food: camp.stash?.food ?? 0, water: camp.stash?.water ?? 0 }, null, { foodLb: stashLb(camp) });
   await patchCamp(id, null);
   await log("camp", loc("NamedCamp.Log.Left", { name: camp.name }));
   await drawCamps();
@@ -109,6 +110,8 @@ export async function addWork(n, camp = homeTonight()) {
   return done;
 }
 
+/** Lo que pesa la comida del escondite. Antes de la 1.89.1 no se apuntaba: se toma por raciones. */
+const stashLb = (camp) => { const n = Number(camp.stash?.food) || 0; return !n ? 0 : Number.isFinite(camp.stash.foodLb) ? camp.stash.foodLb : n / (Number(readRules().food) || 1) * RATION_LB; };
 /** Deja o recoge comida y agua del escondite (`food` y `water` positivos: dejar). */
 export async function moveStash(id, { food = 0, water = 0 } = {}) {
   requireGM();
@@ -120,8 +123,10 @@ export async function moveStash(id, { food = 0, water = 0 } = {}) {
     const n = Math.max(-have, Math.min(Number(res[k]) || 0, Number(v) || 0));
     next[k] = Math.round((have + n) * 100) / 100; delta[k] = -n;
   }
-  await patchCamp(id, { stash: next });
-  await changeReserve(delta);
+  // La comida se lleva su peso, en proporción: ni al dejarla ni al recogerla cambia.
+  const lb = stashLb(camp), moved = delta.food < 0 ? foodLb() * -delta.food / res.food : delta.food > 0 ? lb * delta.food / camp.stash.food : 0;
+  await patchCamp(id, { stash: { ...next, foodLb: Math.round(Math.max(0, lb + (delta.food < 0 ? moved : -moved)) * 100) / 100 } });
+  await changeReserve(delta, null, { foodLb: moved });
   return next;
 }
 
@@ -152,7 +157,7 @@ export async function returnToCamp({ roll = null } = {}) {
   else if (d20 <= 2) kind = "occupied";
   else if (d20 <= 5 && stash) {
     kind = "looted";
-    patch.stash = { food: Math.floor((camp.stash.food || 0) / 2), water: Math.floor((camp.stash.water || 0) / 2) };
+    const left = Math.floor((camp.stash.food || 0) / 2); patch.stash = { food: left, water: Math.floor((camp.stash.water || 0) / 2), foodLb: camp.stash.food ? stashLb(camp) * left / camp.stash.food : 0 };
   } else if (d20 <= 5 && breakOne("NamedCamp.Return.Broken")) kind = "worn";
   else if (d20 >= 19) { kind = "gift"; const n = (await new Roll("2d6").evaluate()).total; await changeReserve({ food: n }); lines.push(loc("NamedCamp.Return.GiftFood", { n })); }
   await patchCamp(camp.id, patch);

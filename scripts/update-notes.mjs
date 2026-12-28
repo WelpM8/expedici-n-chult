@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.89.1": [
+    "<strong>El agua ya no se multiplica:</strong> devolver 25 galones a un barril de 40 lo dejaba lleno. Ahora queda a medias, y pesa lo que lleva.",
+    "<strong>Desmarcar no quita nada:</strong> los recolectores y canoas que dejes en una ficha siguen contando para la lluvia y el viaje.",
+    "<strong>El reparto sigue a las fichas:</strong> si alguien recoge un cofre o suelta la armadura, el peso se vuelve a acomodar solo.",
+    "<strong>Se ve qué guarda la reserva:</strong> el Panel dice de quién es cada odre, barril, recolector y canoa. Los cuadros de cargar y devolver son más claros, y devolver también deja su tarjeta.",
+    "<strong>La comida del escondite</strong> de un campamento conserva su peso, y volver a la copia del día tampoco pierde lo comprado después."
+  ],
   "1.89.0": [
     "<strong>Lo que cargas sale de las fichas:</strong> con «Load from inventories» también se van los odres, jarras, barriles, recolectores y canoas, y todo pasa a pesar en «Your Share of the Supplies». El equipo que funciona desde la ficha (machetes, tiendas, lonas) se queda, y el cuadro te dice cuál.",
     "<strong>Y se puede devolver:</strong> «Return to inventories» pregunta si solo comida y agua o todo. A cada uno le vuelven sus recipientes.",

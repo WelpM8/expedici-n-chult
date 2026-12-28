@@ -1120,7 +1120,6 @@
       "catchers": "Recolectores",
       "canoes": "Canoas",
       "Load": "Cargar desde los inventarios",
-      "Loaded": "Cargado a la reserva: {food} lb de comida, {water} gal de agua, {repellent} aplicaciones de ungüento y {incense} bloques de incienso.",
       "Hint": {
         "water": "Galones de agua potable (de lluvia, hervida o purificada). Mayús + clic: de 5 en 5.",
         "raw": "Galones de agua de río o charca sin hervir: beberla expone a las sanguijuelas.",
@@ -2276,14 +2275,11 @@
         "expeditionGear": "equipo de expedición ({cost} po) · se queda en la hoja y actúa solo",
         "vessel": "vacío; va con la reserva"
       },
-      "Totals": "En total: {food} lb de comida, {water} gal de agua, {repellent} de repelente, {catchers} recolectores, {canoes} canoas.",
       "Load": "Cargar lo marcado",
       "Cancel": "Cancelar",
       "Nothing": "No hay nada que cargar en los inventarios del grupo.",
       "BackTitle": "Devolver a los inventarios",
       "BackIntro": "Vuelve a repartir la reserva: raciones a partes iguales y a cada uno sus odres, jarras y barriles, con el agua que quede.",
-      "BackFood": "{name}: {n} raciones",
-      "BackWater": "{name}: llena {item} ({n} gal)",
       "BackRest": "Se quedan en la reserva: {food} lb de comida y {water} gal de agua.",
       "NoBack": "No hay nada que devolver.",
       "Returned": "Devuelto a los inventarios: {food} lb de comida y {water} gal de agua.",
@@ -2291,14 +2287,18 @@
       "RationHint": "Comida seca para un día: carne curada, fruta seca, galletas y frutos secos.",
       "WaterClean": "Agua limpia",
       "WaterDirty": "Agua sucia",
-      "BackPartial": "parcial",
       "Stays": "Se queda en las fichas, porque funciona desde ahí: {list}.",
-      "BackVessel": "{name}: recupera {item} ({n} gal)",
-      "BackSkins": "{name}: odres llenos ×{n}",
-      "BackGoods": "{name}: {item}",
       "BackAlso": "Y si devuelves todo, también:",
       "BackBasic": "Solo comida y agua",
-      "BackAll": "Devolver todo"
+      "BackAll": "Devolver todo",
+      "Sum": "En total: {list}.",
+      "IntroLight": "Esto es lo que llevan los miembros del grupo y en qué se convierte en la reserva. Lo que cargues sale de sus fichas. Desmarca lo que se tenga que quedar.",
+      "Water": "{n} gal",
+      "Empty": "vacío",
+      "RationOne": "1 ración",
+      "RationMany": "{n} raciones",
+      "Stored": "Con la reserva van: {list}.",
+      "Gone": "ya no está"
     },
     "Days": {
       "Title": "Día corregido",
@@ -2885,7 +2885,6 @@
       "Used": "{n} lb (quedan {left})",
       "ShortRow": "Sin pienso bastante",
       "Short": "{names} come comida normal (×2)",
-      "Loaded": "Pienso: {n} lb.",
       "ShortMany": "{names} comen comida normal (×2)"
     },
     "ActCard": {

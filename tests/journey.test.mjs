@@ -211,6 +211,7 @@ const C = await imp("named-camps"), Camp = await imp("camp"), { UPGRADES, UPGRAD
   const { getReserve } = await imp("supplies"), food = getReserve().food;
   assert.deepEqual(await C.moveStash(camp.id, { food: 999, water: 2 }), { food, water: 2 }); assert.equal(getReserve().food, 0);
   await C.moveStash(camp.id, { food: -999 }); assert.equal(getReserve().food, food);
+  { const { foodLb, setReserve } = await imp("supplies"), was = getReserve(); await setReserve({ ...was, food: 0 }); await setReserve({ ...was, food: 10 }, { foodLb: 20 }); await C.moveStash(camp.id, { food: 4 }); assert.equal(foodLb(), 12); assert.equal(C.campHere().stash.foodLb, 8); await C.moveStash(camp.id, { food: -4 }); assert.equal(foodLb(), 20, "las raciones no adelgazan en el escondite"); await setReserve(was); }
   // Volver tras una ausencia: lluvia en el aljibe, y una sola vez.
   setDay(66); const water = getReserve().water;
   let back = await C.returnToCamp({ roll: 12 }); assert.equal(back.kind, "intact"); assert.equal(getReserve().water, water + 32, "4 días de lluvia × 8");

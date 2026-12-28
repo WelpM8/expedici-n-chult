@@ -85,11 +85,18 @@ export const stowed = (kind = null) => { const l = party()?.getFlag?.(MODULE_ID,
 const saveStowed = (list) => party().setFlag(MODULE_ID, "stowed", list);
 /** Libras de los recipientes que van con la reserva, sin el agua: los guardados y los odres del mostrador. */
 export const vesselsLb = () => r2(stowed("water").reduce((n, x) => n + x.lb, 0) + boughtSkins() * SKIN_LB);
-/** Desde la 1.89.0 los recolectores y las canoas pasan a la reserva. Antes se quedaban en la ficha y la reserva los contaba también. */
-const countsMoved = () => !!party()?.getFlag?.(MODULE_ID, "countsMoved");
 const inSheets = (kind) => scanInventories().rows.filter(r => r.kind === kind).reduce((n, r) => n + r.qty, 0);
+/**
+ * De los que cuenta la reserva, cuántos siguen en una ficha. Hasta la 1.88.0 los recolectores y las canoas se contaban sin moverlos, y quien los
+ * desmarca al cargar los deja allí: siguen valiendo para la lluvia y el viaje, pero ni pesan ni se suman dos veces.
+ */
+function heldCount(kind, reserve = getReserve()) {
+  const held = party()?.getFlag?.(MODULE_ID, "held")?.[kind] ?? (party()?.getFlag?.(MODULE_ID, "countsMoved") ? 0 : Infinity);
+  return held > 0 ? Math.min(held, inSheets(kind), reserve[kind]) : 0;
+}
+const COUNTED = ["catchers", "canoes"];
 /** Cuántos hay en la reserva que no estén también en una ficha. */
-export const looseCount = (kind, reserve = getReserve()) => Math.max(0, reserve[kind] - (countsMoved() ? 0 : inSheets(kind)));
+export const looseCount = (kind, reserve = getReserve()) => Math.max(0, reserve[kind] - heldCount(kind, reserve));
 
 /** Al comprar agua se rellenan primero los odres vacíos: solo se suman los que de verdad hagan falta. */
 export async function keepSkins(bought) {
@@ -100,7 +107,7 @@ export async function keepSkins(bought) {
 /** Da una provisión del módulo: lo que ya lleva igual y sin empezar se amontona. `spent`: usos gastados. */
 export async function giveSupply(actor, key, qty, { spent = 0 } = {}) {
   if (!(qty > 0)) return;
-  const same = spent ? null : [...(actor.items ?? [])].find(i => i.flags?.[MODULE_ID]?.supply === key && !i.getFlag?.(MODULE_ID, "emptied") && !Number(i.system?.uses?.spent));
+  const same = spent ? null : [...(actor.items ?? [])].find(i => i.flags?.[MODULE_ID]?.supply === key && !i.getFlag?.(MODULE_ID, "emptied") && !i.flags[MODULE_ID].holds && !Number(i.system?.uses?.spent));
   if (same) return void await same.update({ "system.quantity": qtyOf(same) + qty });
   const { _id, ...data } = supplyItemData(key, qty);
   if (spent) data.system.uses.spent = spent;
@@ -156,7 +163,7 @@ export function scanInventories() {
           if (canStow(actor, item)) rows.push({ ...base, kind: "vessel", amount: r2(q * box.gallons), unit: "gal", action: "stow", rule: loc("Transfer.Rule.vessel") });
           continue;
         }
-        rows.push({ ...base, kind: "water", amount: r2(q * box.gallons), unit: "gal", action: "empty", rule: loc("Transfer.Rule.boxed", { n: box.gallons }) });
+        rows.push({ ...base, kind: "water", amount: gallonsIn(item, box), unit: "gal", action: "empty", rule: loc("Transfer.Rule.boxed", { n: box.gallons }) });
         continue;
       }
       if (item.type === "consumable" && item.system?.type?.value === "food") {
@@ -178,15 +185,19 @@ function totalsOf(rows) {
   return t;
 }
 
+/** Galones que lleva ahora un recipiente (o un montón): lleno, salvo que esté vacío o a medias (`holds`). */
+const gallonsIn = (item, box) => { const all = r2(qtyOf(item) * box.gallons), holds = item.flags?.[MODULE_ID]?.holds; return item.getFlag?.(MODULE_ID, "emptied") ? 0 : Number.isFinite(holds) ? Math.min(holds, all) : all; };
 /**
- * Vacía o llena un recipiente. El agua que sale ya pesa en la reserva: el recipiente deja de pesarla (un odre de 5 libras se queda en 1) y al
- * llenarlo vuelve a lo de antes. Si en la ficha pesa menos que su agua, es que ya se contaba vacío y no se toca.
+ * Deja un recipiente con esa agua: `{ banderas, peso }`. Un odre de 5 libras, vacío, se queda en 1. Si en la ficha pesa menos que su agua, es que ya
+ * se contaba vacío y el peso no se toca (`weight: null`).
  */
-async function setEmptied(item, on) {
-  const now = Number(item.system?.weight?.value) || 0, full = item.getFlag?.(MODULE_ID, "fullWeight"), water = (containerOf(item)?.gallons ?? 0) * WATER_LB;
-  const next = !on ? full ?? null : (item.system?.weight?.units ?? "lb") === "lb" && now > water ? r2(now - water) : null;
-  if (next === null) return item.setFlag(MODULE_ID, "emptied", on);
-  return item.update({ [`flags.${MODULE_ID}.emptied`]: on, [`flags.${MODULE_ID}.fullWeight`]: on ? now : null, "system.weight.value": next });
+function waterState({ full, units = "lb", gallons, qty, each }) {
+  const all = r2(qty * each), water = each * WATER_LB, some = gallons > 0 && gallons < all - 1e-9, converts = units === "lb" && full > water;
+  return { flags: { emptied: gallons <= 0, holds: some ? gallons : null, fullWeight: converts && gallons < all - 1e-9 ? full : null }, weight: converts ? r2(full - water * (1 - Math.min(1, gallons / all))) : null };
+}
+async function setWater(item, gallons) {
+  const { flags, weight } = waterState({ full: Number(item.getFlag?.(MODULE_ID, "fullWeight")) || weightOf(item), units: item.system?.weight?.units, gallons, qty: qtyOf(item), each: containerOf(item)?.gallons ?? 0 });
+  return item.update({ ...Object.fromEntries(Object.entries(flags).map(([k, v]) => [`flags.${MODULE_ID}.${k}`, v])), ...(weight === null ? {} : { "system.weight.value": weight }) });
 }
 
 /** ¿Se puede llevar entero? No, si dentro hay otras cosas: se quedarían sueltas. */
@@ -194,16 +205,17 @@ const canStow = (actor, item) => typeof item.toObject === "function" && !!party(
 /** Un objeto listo para guardarlo: con su peso de lleno, y en `lb` lo que pesa sin el agua. */
 function pack(actor, item, kind) {
   const data = item.toObject(), box = kind === "water" ? containerOf(item) : null, own = data.flags?.[MODULE_ID] ?? {}, qty = qtyOf(item), now = weightOf(item);
-  const full = own.emptied ? own.fullWeight ?? now : now, water = (box?.gallons ?? 0) * WATER_LB, k = (item.system?.weight?.units ?? "lb") === "kg" ? 15 / 6.8 : 1;
-  if (own.emptied) { delete own.emptied; delete own.fullWeight; foundry.utils.setProperty(data, "system.weight.value", full); }
-  return { id: `${actor.id}.${item.id}`, actorId: actor.id, kind, name: item.name, qty, gallons: box?.gallons ?? 0, lb: r2(qty * (own.emptied ? now * k : full * k > water ? full * k - water : now * k)), data };
+  const full = Number(own.fullWeight) || now, water = (box?.gallons ?? 0) * WATER_LB, k = (item.system?.weight?.units ?? "lb") === "kg" ? 15 / 6.8 : 1;
+  for (const k of ["emptied", "holds", "fullWeight"]) delete own[k];
+  if (full !== now) foundry.utils.setProperty(data, "system.weight.value", full);
+  return { id: `${actor.id}.${item.id}`, actorId: actor.id, kind, name: item.name, qty, gallons: box?.gallons ?? 0, lb: r2(qty * k * (full * k > water ? full - water / k : full)), data };
 }
 
 /**
  * La copia de seguridad del día no devuelve objetos a las fichas. Lo que entra o sale de la reserva por ellos se apunta también en la copia: si no,
  * al volver a ella se perdería lo cargado (o se tendría dos veces lo devuelto). `before`: la reserva y el peso de la comida de antes.
  */
-async function alsoInSnapshot(before, lb) {
+export async function alsoInSnapshot(before, lb) {
   const snap = getSetting("snapshot"), now = getReserve(); if (!snap?.reserve) return;
   const reserve = { ...snap.reserve }; for (const k of Object.keys(now)) reserve[k] = r2(Math.max(0, (Number(reserve[k]) || 0) + now[k] - before[k]));
   await setSetting("snapshot", { ...snap, reserve, ...(Number.isFinite(snap.foodLb) ? { foodLb: r2(Math.max(0, snap.foodLb + foodLb() - lb)) } : {}) });
@@ -213,33 +225,38 @@ async function alsoInSnapshot(before, lb) {
  * Pasa a la reserva las filas elegidas: todo sale de la ficha. Lo que se gasta desaparece; los recipientes, recolectores y canoas se guardan con la
  * reserva para poder devolverlos. Se apuntan antes de borrarlos: si algo falla a medias, no se pierde nada.
  */
-export async function applyTransfer(rows) {
-  const done = [], r = getReserve(), lb0 = foodLb(), base = { catchers: looseCount("catchers", r), canoes: looseCount("canoes", r) }, keep = stowed(), foodWeight = [];
+export const applyTransfer = (rows) => inLine(() => transferImpl(rows));
+/** Cargar y devolver, de uno en uno: dos clics no pueden pisarse. */
+let line = Promise.resolve();
+const inLine = (fn) => { const run = line.then(fn); line = run.catch(() => {}); return run; };
+async function transferImpl(rows) {
+  const done = [], foodWeight = [], keep = stowed(), held = Object.fromEntries(COUNTED.map(k => [k, heldCount(k)]));
   // Los que ya se gastaron de la reserva no vuelven: no dejan sitio a los que entran ahora.
-  for (const kind of ["catchers", "canoes"]) { let n = base[kind]; for (const x of keep.filter(k => k.kind === kind)) { const q = Math.min(x.qty, n); n -= q; if (q <= 0) keep.splice(keep.indexOf(x), 1); else if (q < x.qty) keep.splice(keep.indexOf(x), 1, { ...x, qty: q, lb: r2(x.lb * q / x.qty) }); } }
+  for (const kind of COUNTED) { let n = looseCount(kind); for (const x of keep.filter(k => k.kind === kind)) { const q = Math.min(x.qty, n); n -= q; if (q <= 0) keep.splice(keep.indexOf(x), 1); else if (q < x.qty) keep.splice(keep.indexOf(x), 1, { ...x, qty: q, lb: r2(x.lb * q / x.qty) }); } }
   const move = async (row) => {
     const actor = game.actors.get(row.actorId), item = actor?.items?.get?.(row.itemId);
     if (!item || row.action === "count") return;
-    const kind = row.kind === "vessel" ? "water" : row.kind;
+    const kind = row.kind === "vessel" ? "water" : row.kind; let saved = null;
     if (row.action === "stow" || row.action === "empty") {
-      if (row.action === "empty" && !canStow(actor, item)) { await setEmptied(item, true); done.push(row); return; }
-      if (typeof item.toObject === "function") { const x = pack(actor, item, kind); keep.splice(0, keep.length, ...keep.filter(k => k.id !== x.id), x); await saveStowed([...keep]); }
+      if (row.action === "empty" && !canStow(actor, item)) { await setWater(item, 0); done.push(row); return; }
+      if (typeof item.toObject === "function") { saved = pack(actor, item, kind); keep.splice(0, keep.length, ...keep.filter(k => k.id !== saved.id), saved); await saveStowed([...keep]); }
     }
     const heavy = row.kind === "food" ? qtyOf(item) * weightOf(item) || row.amount : 0;
-    await actor.deleteEmbeddedDocuments("Item", [item.id]);
+    try { await actor.deleteEmbeddedDocuments("Item", [item.id]); }
+    // Si no se deja, sigue en la ficha: no puede quedar también guardado.
+    catch (err) { if (saved) { keep.splice(keep.indexOf(saved), 1); await saveStowed([...keep]); } throw err; }
     foodWeight.push(heavy); done.push(row);
   };
   // Un objeto que no se deje no puede dejar sin apuntar los que ya salieron.
   for (const row of rows) try { await move(row); } catch (err) { console.warn(`${MODULE_ID} | ${row.itemName} (${row.actorName}) no ha pasado a la reserva`, err); }
   const totals = totalsOf(done);
-  if (party() && !countsMoved()) await party().setFlag(MODULE_ID, "countsMoved", true);
-  await setReserve({ ...r, food: r.food + totals.food, water: r.water + totals.water, raw: r.raw + totals.raw, repellent: r.repellent + totals.repellent,
-    incense: r.incense + totals.incense, feed: r.feed + totals.feed, catchers: base.catchers + totals.catchers, canoes: base.canoes + totals.canoes, tinderbox: (r.tinderbox ?? 0) + totals.tinderbox },
-  { foodLb: foodWeight.reduce((n, x) => n + x, 0) });
+  // La reserva se lee ahora: mientras salían los objetos, alguien ha podido comprar o gastar.
+  const r = getReserve(), lb0 = foodLb(), next = { ...r };
+  for (const k of Object.keys(r)) next[k] = r[k] + (COUNTED.includes(k) ? Math.max(0, totals[k] - held[k]) : totals[k] ?? 0);
+  if (party()) await party().setFlag(MODULE_ID, "held", Object.fromEntries(COUNTED.map(k => [k, Math.max(0, held[k] - totals[k])])));
+  await setReserve(next, { foodLb: foodWeight.reduce((n, x) => n + x, 0) });
   await alsoInSnapshot(r, lb0);
-  await log("reserve", loc("Reserve.Loaded", { food: totals.food, water: totals.water, repellent: totals.repellent, incense: totals.incense })
-    + (totals.raw ? ` ${loc("Reserve.LoadedRaw", { n: totals.raw })}` : "")
-    + (totals.feed ? ` ${loc("Feed.Loaded", { n: totals.feed })}` : ""));
+  await log("reserve", loc("Transfer.Sum", { list: sumText(totals) }) + (totals.raw ? ` ${loc("Reserve.LoadedRaw", { n: totals.raw })}` : ""));
   return { rows: done, totals };
 }
 
@@ -300,17 +317,22 @@ function planGoods(r, home) {
   return out;
 }
 
-/** Vuelve a crear un objeto guardado. De un montón a medio llenar salen dos: los llenos y los vacíos. */
+/** Vuelve a crear un objeto guardado. De un montón con agua para la mitad salen los llenos, el que quede a medias y los vacíos. */
 async function unpack(actor, x, { qty = x.qty, gallons = 0 } = {}) {
-  const at = (n, empty) => {
+  const at = (n, water) => {
     const d = foundry.utils.deepClone(x.data); delete d._id;
     foundry.utils.setProperty(d, "system.quantity", n);
     if (d.system?.container && !actor.items?.get?.(d.system.container)) d.system.container = null;
-    if (empty) { const w = Number(d.system?.weight?.value) || 0, water = x.gallons * WATER_LB; foundry.utils.setProperty(d, `flags.${MODULE_ID}`, { ...(d.flags?.[MODULE_ID] ?? {}), emptied: true, fullWeight: w }); if (w > water) d.system.weight.value = r2(w - water); }
+    if (x.gallons && water < n * x.gallons - 1e-9) {
+      const { flags, weight } = waterState({ full: weightOf(d), units: d.system?.weight?.units, gallons: water, qty: n, each: x.gallons });
+      foundry.utils.setProperty(d, `flags.${MODULE_ID}`, { ...(d.flags?.[MODULE_ID] ?? {}), ...flags });
+      if (weight !== null) d.system.weight.value = weight;
+    }
     return d;
   };
-  const filled = x.gallons ? Math.min(qty, Math.ceil(gallons / x.gallons - 1e-9)) : qty;
-  await actor.createEmbeddedDocuments("Item", [...(filled > 0 ? [at(filled, false)] : []), ...(qty - filled > 0 ? [at(qty - filled, true)] : [])]);
+  if (!x.gallons) return void await actor.createEmbeddedDocuments("Item", [at(qty, 0)]);
+  const full = Math.min(qty, Math.floor(gallons / x.gallons + 1e-9)), rest = full < qty ? r2(gallons - full * x.gallons) : 0, half = rest > 0 ? 1 : 0, empty = qty - full - half;
+  await actor.createEmbeddedDocuments("Item", [...(full ? [at(full, full * x.gallons)] : []), ...(half ? [at(1, rest)] : []), ...(empty > 0 ? [at(empty, 0)] : [])]);
 }
 
 async function giveRations(actor, n, lb = RATION_LB) {
@@ -324,22 +346,26 @@ async function giveRations(actor, n, lb = RATION_LB) {
 }
 
 /** Reparte la reserva en los inventarios según `plan` y la descuenta. */
-export async function applyReturn(plan = planReturn(), { goods = false } = {}) {
+export const applyReturn = (plan = null, opts = {}) => inLine(() => returnImpl(plan ?? planReturn(), opts));
+async function returnImpl(plan, { goods = false } = {}) {
   const rules = getRules(), actorOf = (x) => game.actors.get(x.actorId), kept = new Map(stowed().map(x => [x.id, x]));
   const each = getReserve().food > 0 ? r2(foodLb() / getReserve().food * (rules.food || 1)) : RATION_LB;
   for (const x of plan.food) { const a = actorOf(x); if (a) await giveRations(a, x.rations, each); }
-  for (const x of plan.water) { const it = actorOf(x)?.items?.get?.(x.itemId); if (it) await setEmptied(it, false); }
+  for (const x of plan.water) { const it = actorOf(x)?.items?.get?.(x.itemId); if (it) await setWater(it, x.gallons); }
   for (const x of plan.vessels ?? []) { const a = actorOf(x), it = kept.get(x.id); if (!a || !it) continue; await unpack(a, it, { gallons: x.gallons }); kept.delete(x.id); }
   for (const x of plan.skins ?? []) { const a = actorOf(x); if (a) await giveSupply(a, "waterskin", x.n); }
   const r = getReserve(), lb0 = foodLb(), next = { ...r };
   if (goods) {
-    if (!countsMoved()) { next.catchers = looseCount("catchers", r); next.canoes = looseCount("canoes", r); await party().setFlag(MODULE_ID, "countsMoved", true); }
+    for (const k of COUNTED) next[k] = looseCount(k, r);
+    if (party()) await party().setFlag(MODULE_ID, "held", { catchers: 0, canoes: 0 });
     for (const x of plan.goods ?? []) {
       const a = actorOf(x), it = x.id ? kept.get(x.id) : null; if (!a || (x.id && !it)) continue;
       if (it) { await unpack(a, it, { qty: x.n }); kept.delete(x.id); } else await giveSupply(a, x.key, x.n, { spent: x.spent ?? 0 });
       next[x.key] -= x.n * (x.key === "repellent" ? SALVE_PER_VIAL : x.key === "feed" ? 10 : 1) - (x.spent ?? 0);
     }
   }
+  // Lo guardado que ya no está en la reserva (se perdió por el camino) no vuelve.
+  if (goods) for (const [id, x] of kept) if (COUNTED.includes(x.kind)) kept.delete(id);
   if (party() && kept.size !== stowed().length) await saveStowed([...kept.values()]);
   const skins = r2((plan.skins ?? []).reduce((n, x) => n + x.n, 0) * 0.5);
   if (skins) await party().setFlag(MODULE_ID, "skins", r2(Math.max(0, boughtSkins() - skins)));
@@ -356,6 +382,10 @@ export async function applyReturn(plan = planReturn(), { goods = false } = {}) {
 /* -------------------------------------------- */
 
 const unitText = (row) => (row.kind === "vessel" ? "—" : row.unit ? `${row.amount} ${row.unit}` : String(row.amount));
+
+const UNITS = { food: "lb", feed: "lb", water: "gal", raw: "gal" };
+/** Lo que se ha cargado, dicho: «Comida 6 lb, Agua 42 gal». Solo lo que haya. */
+const sumText = (t) => Object.entries(t).filter(([k, n]) => n > 0 && k in getReserve()).map(([k, n]) => `${loc(`Reserve.${k}`)} ${n}${UNITS[k] ? ` ${UNITS[k]}` : ""}`).join(", ");
 
 /** Tras cargar o devolver, pone al día lo que lleva cada uno en su ficha y lo cuenta. */
 async function sharedOut() {
@@ -380,10 +410,10 @@ export async function transferDialog() {
   const t = scan.totals;
   const content = `<table class="exp-transfer"><thead><tr><th></th><th>${esc(loc("Transfer.Who"))}</th><th>${esc(loc("Transfer.Item"))}</th>`
     + `<th>${esc(loc("Transfer.Gives"))}</th><th>${esc(loc("Transfer.Rule.Title"))}</th></tr></thead><tbody>${rows}</tbody></table>`
-    + `<p class="exp-hint">${esc(loc("Transfer.Totals", t))}</p>`
+    + `<p class="exp-hint">${esc(loc("Transfer.Sum", { list: sumText(t) }))}</p>`
     + (stays.length ? `<p class="exp-hint">${esc(loc("Transfer.Stays", { list: stays.map(r => `${r.itemName}${r.qty > 1 ? ` ×${r.qty}` : ""} (${r.actorName})`).join(", ") }))}</p>` : "");
   const picked = await expDialog("wait", {
-    title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing", width: 660, lead: loc("Transfer.Intro"), content, rejectClose: false,
+    title: loc("Transfer.Title"), icon: "fa-solid fa-boxes-packing", width: 660, lead: loc(burdenOn() ? "Transfer.Intro" : "Transfer.IntroLight"), content, rejectClose: false,
     buttons: [
       { action: "load", label: loc("Transfer.Load"), icon: "fa-solid fa-check", default: true,
         callback: (ev, button) => [...button.form.querySelectorAll("input[name=row]:checked")].map(x => {
@@ -397,7 +427,7 @@ export async function transferDialog() {
   if (!Array.isArray(picked) || !picked.length) return null;
   const done = await applyTransfer(picked.map(p => ({ ...scan.rows[p.idx], waterKind: p.waterKind })));
   const rawNote = done.totals.raw ? `<p>${esc(loc("Reserve.LoadedRaw", { n: done.totals.raw }))}</p>` : "";
-  await postCard(card({ icon: "fa-solid fa-boxes-packing", kind: "reserve", title: loc("Transfer.Title"), body: `<p>${esc(loc("Transfer.Totals", done.totals))}</p>${rawNote}${await sharedOut()}` }), { gmOnly: true, flags: { kind: "reserve" } });
+  await postCard(card({ icon: "fa-solid fa-boxes-packing", kind: "reserve", title: loc("Transfer.Title"), body: `<p>${esc(loc("Transfer.Sum", { list: sumText(done.totals) }))}</p>${rawNote}${await sharedOut()}` }), { gmOnly: true, flags: { kind: "reserve" } });
   return done;
 }
 
@@ -405,19 +435,22 @@ export async function transferDialog() {
 export async function returnDialog() {
   const plan = planReturn(), basic = plan.food.length || plan.water.length || plan.vessels.length || plan.skins.length;
   if (!basic && !plan.goods.length) { ui.notifications.info(loc("Transfer.NoBack")); return null; }
-  const li = (key, data, extra = "") => `<li>${esc(loc(`Transfer.${key}`, data))}${extra}</li>`, partial = ` <small class="exp-muted">(${esc(loc("Transfer.BackPartial"))})</small>`;
-  const lines = [...plan.food.map(x => li("BackFood", { name: x.actorName, n: x.rations })), ...plan.water.map(x => li("BackWater", { name: x.actorName, item: x.itemName, n: x.gallons }, x.partial ? partial : "")),
-    ...plan.vessels.map(x => li("BackVessel", { name: x.actorName, item: x.qty > 1 ? `${x.itemName} ×${x.qty}` : x.itemName, n: x.gallons })), ...plan.skins.map(x => li("BackSkins", { name: x.actorName, n: x.n }))].join("");
-  const goods = plan.goods.map(x => li("BackGoods", { name: x.actorName, item: x.n > 1 ? `${x.name} ×${x.n}` : x.name })).join("");
+  const times = (name, n) => (n > 1 ? `${name} ×${n}` : name), water = (n) => (n > 0 ? loc("Transfer.Water", { n }) : loc("Transfer.Empty"));
+  // Un renglón por persona, con todo lo suyo.
+  const byWho = (list) => { const who = new Map(); for (const [x, text] of list) who.set(x.actorName, [...(who.get(x.actorName) ?? []), text]); return who.size ? `<ul class="exp-back">${[...who].map(([name, l]) => `<li><strong>${esc(name)}</strong> ${esc(l.join(", "))}</li>`).join("")}</ul>` : ""; };
+  const mine = [...plan.food.map(x => [x, loc(x.rations === 1 ? "Transfer.RationOne" : "Transfer.RationMany", { n: x.rations })]), ...plan.water.map(x => [x, `${x.itemName} (${water(x.gallons)})`]),
+    ...plan.vessels.map(x => [x, `${times(x.itemName, x.qty)} (${water(x.gallons)})`]), ...plan.skins.map(x => [x, `${times(supplyName("waterskin"), x.n)} (${water(r2(x.n * 0.5))})`])];
+  const rest = plan.goods.map(x => [x, times(x.name, x.n)]), lines = byWho(mine), goods = byWho(rest);
   const how = await expDialog("wait", {
     title: loc("Transfer.BackTitle"), icon: "fa-solid fa-people-carry-box", lead: loc("Transfer.BackIntro"), rejectClose: false,
-    content: `${lines ? `<ul>${lines}</ul>` : ""}<p class="exp-hint">${esc(loc("Transfer.BackRest", { food: plan.leftFood, water: plan.leftWater }))}</p>${goods ? `<p>${esc(loc("Transfer.BackAlso"))}</p><ul>${goods}</ul>` : ""}`,
+    content: `${lines}<p class="exp-hint">${esc(loc("Transfer.BackRest", { food: plan.leftFood, water: plan.leftWater }))}</p>${goods ? `<p>${esc(loc("Transfer.BackAlso"))}</p>${goods}` : ""}`,
     buttons: [...(basic ? [{ action: "basic", label: loc("Transfer.BackBasic"), icon: "fa-solid fa-utensils", default: true }] : []), ...(goods ? [{ action: "all", label: loc("Transfer.BackAll"), icon: "fa-solid fa-boxes-packing", default: !basic }] : []),
       { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark" }]
   });
   if (how !== "basic" && how !== "all") return null;
-  const out = await applyReturn(plan, { goods: how === "all" });
-  await sharedOut();
+  // Se vuelve a calcular: con el cuadro abierto, alguien ha podido comer o beber.
+  const out = await applyReturn(null, { goods: how === "all" });
+  await postCard(card({ icon: "fa-solid fa-people-carry-box", kind: "reserve", title: loc("Transfer.BackTitle"), body: `${byWho(how === "all" ? [...mine, ...rest] : mine)}${await sharedOut()}` }), { gmOnly: true, flags: { kind: "reserve" } });
   return out;
 }
 

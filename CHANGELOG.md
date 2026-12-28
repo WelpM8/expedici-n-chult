@@ -1,3 +1,13 @@
+## 1.89.1
+- **Recipientes a medias** (`holds`, `waterState`, `setWater`): devolver menos agua de la que cabe ya no los llena. De un montón salen los llenos, uno a medias y los vacíos. Sustituye a `setEmptied`.
+- **`held` sustituye a `countsMoved`:** cuántos recolectores y canoas de los que cuenta la reserva siguen en una ficha. Desmarcarlos al cargar ya no los descuenta.
+- **Cargar y devolver van en fila** (`inLine`), y la reserva se lee al final: no pisan una compra hecha entre medias. Devolver se recalcula al aceptar.
+- Un recipiente que no se deja borrar ya no queda además en `stowed`. Los recolectores perdidos no vuelven.
+- **`syncBurden({ loose })`** al crear, borrar o cambiar un objeto de alguien del grupo, o su Fuerza o tamaño. Si a nadie le cambia una libra, no escribe.
+- **Escondite** (`stash.foodLb`) y **compras** (`alsoInSnapshot`): conservan peso y copia.
+- Cuadros por persona (`Transfer.Sum`, con pienso, incienso y yesqueros), tarjeta al devolver y lo guardado en la sección Reserva.
+- `transfer.test.mjs` juega mil pasos al azar y comprueba que no se crea ni se pierde nada.
+
 ## 1.89.0
 - **Cargar vacía las fichas** (`applyTransfer`): recipientes, recolectores y canoas (`action: "stow"`) se guardan enteros en la bandera `stowed` del grupo antes de borrarlos. Solo se queda, vacío, un recipiente con otras cosas dentro. Los que quedaron vacíos de versiones anteriores también se pueden cargar (`vessel`).
 - **Recolectores y canoas** se suman a la reserva. Hasta ahora se contaban sin moverlos: `countsMoved` y `looseCount` evitan contarlos dos veces la primera vez.

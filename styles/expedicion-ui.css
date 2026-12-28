@@ -1140,6 +1140,9 @@
 :not(.xp-off) .xq-price input { width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
 :not(.xp-off) .xq-price select { width: 58px; }
 /* Quién lleva las provisiones (1.88.0) */
+:not(.xp-off) .exp-back { list-style: none; margin: 0 0 8px; padding: 0; }
+:not(.xp-off) .exp-back li { margin: 0; padding: 5px 0; border-bottom: 1px solid var(--xp-line, currentColor); }
+:not(.xp-off) .exp-back strong { margin-right: 6px; }
 :not(.xp-off) .xc-burden { margin-top: 14px; }
 :not(.xp-off) .xc-burden .xc-row select { width: 150px; }
 :not(.xp-off) .xc-burden .xc-row b { color: var(--xp-amber); font-weight: 600; }

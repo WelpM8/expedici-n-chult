@@ -1,7 +1,7 @@
 /** 1.89.0: lo que se carga sale de las fichas, pesa lo mismo en la reserva y se puede devolver; y el peso se reparte a mano. */
 import assert from "node:assert/strict";
 import { members, setState, settings, user } from "./helpers/world.mjs";
-import { dialogs, liven, messages, partyActor, setDay } from "./helpers/live.mjs";
+import { dialogs, hooks, liven, messages, partyActor, setDay } from "./helpers/live.mjs";
 const imp = (f) => import(`../scripts/${f}.mjs`), ID = "expedicion-chult";
 const I = await imp("inventory"), B = await imp("burden"), P = await imp("prices"), BV = await imp("apps/burden-view"), S = await imp("stay"), T = await imp("tools"), { foodLb, getReserve, setReserve, changeReserve } = await imp("supplies"), { replaceJourney } = await imp("journey");
 const near = (a, b, m) => assert.ok(Math.abs(a - b) < 0.2, `${m ?? ""} ${a} ≠ ${b}`), clean = (h) => { assert.doesNotMatch(h, /undefined|NaN|\[object|EXP\.[A-Z]|(Burden|Transfer|Reserve)\.[A-Z]/); return h; };
@@ -59,4 +59,34 @@ for (const lang of ["en", "es"]) {
   dialogs.answer = (o) => { seen = JSON.stringify([o.content, o.buttons?.map(b => b.label)]); return [0, 1, 2].map(idx => ({ idx, waterKind: "water" })); }; await I.transferDialog(); clean(seen); assert.equal(ana.items.filter(i => !B.isShare(i)).length, 1, "la tienda se queda"); assert.ok(seen.includes(ana.items.find(i => !B.isShare(i)).name)); clean(messages.at(-1).content);
   dialogs.answer = (o) => { seen = JSON.stringify([o.content, o.buttons?.map(b => b.label)]); assert.deepEqual(o.buttons.map(b => b.action), ["basic", "all", "cancel"]); return "all"; }; await I.returnDialog(); clean(seen); assert.equal(qty(ana, "catchers"), 1); assert.equal(getReserve().catchers, 0);
 } game.i18n.lang = "en";
+
+// 10. Lo que se desmarca se queda en la ficha y sigue contando; al cargarlo después, no se cuenta dos veces.
+await fresh(); await give(bru, "catchers", 2); await give(ana, "food", 1); partyActor.flags[ID].reserve = { catchers: 3 }; await I.applyTransfer(I.scanInventories().rows.filter(r => r.kind === "food")); assert.equal(getReserve().catchers, 3, "siguen valiendo para la lluvia"); assert.equal(I.looseCount("catchers"), 1); near(B.reserveLb(), 2 + 5, "los de la ficha ya pesan allí");
+await give(ciri, "catchers", 1); await I.applyTransfer(I.scanInventories().rows.filter(r => r.actorId === ciri.id)); near(getReserve().catchers + I.looseCount("catchers"), 5); await I.applyTransfer(I.scanInventories().rows); assert.equal(getReserve().catchers, 4); assert.equal(I.looseCount("catchers"), 4);
+
+// 11. Un odre que no se deja borrar sigue en la ficha, y no queda además guardado. Y dos cargas a la vez no se pisan, ni lo que se compre entre medias.
+await fresh(); await give(ana, "waterskin", 2); { const del = ana.deleteEmbeddedDocuments, warn = console.warn; console.warn = () => {}; ana.deleteEmbeddedDocuments = async () => { throw new Error("no"); }; await I.applyTransfer(I.scanInventories().rows); assert.equal(I.stowed().length, 0); assert.equal(getReserve().water, 0); ana.deleteEmbeddedDocuments = del; console.warn = warn; }
+await fresh(); await give(ana, "food", 3); await give(bru, "food", 4); { const rows = I.scanInventories().rows, a = I.applyTransfer(rows), b = I.applyTransfer(rows); await changeReserve({ food: 5 }); await Promise.all([a, b]); assert.equal(getReserve().food, 12); assert.equal(foodLb(), 19); }
+
+// 12. Lo perdido no vuelve: 3 recolectores cargados, uno roto, y al devolver todo vuelven 2 y no queda nada guardado.
+await fresh(); await give(ana, "catchers", 3); await I.applyTransfer(I.scanInventories().rows); await changeReserve({ catchers: -1 }); await I.applyReturn(null, { goods: true }); assert.equal(qty(ana, "catchers"), 2); assert.equal(I.stowed().length, 0);
+await fresh(); await give(ana, "catchers", 1); await I.applyTransfer(I.scanInventories().rows); await setReserve({}); await I.applyReturn(null, { goods: true }); assert.equal(qty(ana, "catchers"), 0); assert.equal(I.stowed().length, 0);
+
+// 13. El reparto sigue a las fichas: si alguien recoge un cofre cambia, y por una flecha no se escribe nada.
+await fresh(); await setReserve({ water: 25 }); await B.syncBurden(); { const load = await ana.createEmbeddedDocuments("Item", [{ name: "Chest", type: "loot", flags: {}, system: { quantity: 1, weight: { value: 60 } } }]); assert.ok(await B.syncBurden({ loose: true }) > 0); load[0].system.weight.value = 60.5; assert.equal(await B.syncBurden({ loose: true }), 0); for (const h of ["createItem", "deleteItem", "updateItem"]) assert.ok(hooks[h]?.length, h); }
+
+// 14. En el Panel se ve qué va con la reserva, y sin regla de peso el cuadro no promete un objeto que no va a salir.
+await fresh(); await give(ana, "waterskin", 4); await I.applyTransfer(I.scanInventories().rows); { const { PANEL_SECTIONS } = await imp("apps/panel"), { registerSupplies } = await imp("supplies"); registerSupplies?.(); const html = PANEL_SECTIONS.map(f => { try { return f({}) ?? ""; } catch { return ""; } }).join(""); assert.match(html, new RegExp(`Travelling with the reserve: Waterskin ×4 \\(${ana.name}\\)`)); }
+settings.set(`${ID}.reserveWeight`, "off"); await give(ana, "food", 1); { let lead = ""; dialogs.answer = (o) => { lead = o.content; return null; }; await I.transferDialog(); assert.doesNotMatch(lead, /Your Share/); assert.match(lead, /In total: Food 1 lb\./); }
+
+// 15. Al azar: cargar, devolver y gastar mil veces no crea ni pierde agua, comida, objetos ni libras.
+{ let seed = 7; const ri = (n) => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return Math.floor(seed / 0x7fffffff * n) % n; }, KEYS = ["food", "waterskin", "catchers", "canoes", "barrel", "jug", "feed", "repellent", "incense", "tinderbox"];
+  const inSheet = (k) => I.scanInventories().rows.filter(r => r.kind === k).reduce((n, r) => n + r.amount, 0), canoes = () => { const own = I.stowed("canoes"); return own.reduce((n, x) => n + x.lb, 0) + Math.max(0, I.looseCount("canoes") - own.reduce((n, x) => n + x.qty, 0)) * 100; };
+  const tally = () => ({ lb: members.reduce((n, a) => n + a.items.filter(i => !B.isShare(i)).reduce((m, i) => m + i.system.weight.value * i.system.quantity, 0), 0) + B.reserveLb() + canoes(), ...Object.fromEntries(["water", "food", "feed", "repellent", "incense", "tinderbox"].map(k => [k, getReserve()[k] + inSheet(k)])), catchers: I.looseCount("catchers") + inSheet("catchers"), canoes: I.looseCount("canoes") + inSheet("canoes") });
+  for (let g = 0; g < 40; g++) { await fresh(); settings.set(`${ID}.reserveWeight`, "off"); for (let k = 0; k < 25; k++) {
+    const act = ri(6); if (act === 0) { await give(members[ri(5)], KEYS[ri(10)], 1 + ri(4)); continue; }
+    if (act === 1) { await changeReserve({ food: -ri(4), water: -ri(4) / 2, repellent: -ri(5), catchers: -ri(2) }); continue; }
+    const was = tally(); if (act <= 3) await I.applyTransfer(I.scanInventories().rows.filter(() => ri(10) < 7)); else await I.applyReturn(null, { goods: ri(2) === 1 });
+    const now = tally(); for (const key of Object.keys(was)) assert.ok(Math.abs(was[key] - now[key]) < (key === "lb" ? 1 : 0.05), `${key}: ${was[key]} → ${now[key]} (partida ${g}, paso ${k})`); assert.ok(Object.values(getReserve()).every(n => n >= 0));
+  } } }
 console.log("TRANSFER_OK");

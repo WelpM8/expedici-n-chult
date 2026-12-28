@@ -147,12 +147,16 @@ async function put(actor, lb) {
   return true;
 }
 let line = Promise.resolve();
-/** Pone al día lo que lleva cada uno. `everyone`: mira también a quien ya no va con el grupo. Devuelve a cuántos ha tocado. */
-export function syncBurden({ everyone = false } = {}) {
+/**
+ * Pone al día lo que lleva cada uno. `everyone`: mira también a quien ya no va con el grupo. `loose`: si a nadie le cambia una libra, no toca nada
+ * (gastar una flecha no puede escribir en cinco fichas). Devuelve a cuántos ha tocado.
+ */
+export function syncBurden({ everyone = false, loose = false } = {}) {
   if (!isAuthority() || !party()) return Promise.resolve(0);
   const run = async () => {
     const plan = burdenOn() ? sharePlan() : { people: [] }, lb = new Map(plan.people.map(x => [x.actor.id, x.lb])), list = new Map(carriers().map(a => [a.id, a]));
     if (everyone) for (const a of game.actors?.contents ?? []) if (itemsOf(a).some(isShare)) list.set(a.id, a);
+    if (loose && [...list.values()].every(a => { const own = itemsOf(a).filter(isShare); return own.length < 2 && Math.abs(own.reduce((n, i) => n + lbOf(i), 0) - (lb.get(a.id) ?? 0)) < 1; })) return 0;
     let n = 0;
     for (const a of list.values()) try { if (await put(a, lb.get(a.id) ?? 0)) n++; } catch (err) { console.warn(`${MODULE_ID} | peso de las provisiones (${a.name})`, err); }
     if (n) Hooks.callAll(`${MODULE_ID}.journeyChanged`);
@@ -188,5 +192,10 @@ export function initBurden() {
   Hooks.on(`${MODULE_ID}.state`, soon);
   Hooks.on(`${MODULE_ID}.burden`, () => syncBurden({ everyone: true }));
   Hooks.on(`${MODULE_ID}.newDay`, () => syncBurden({ everyone: true }));
+  // Si alguien suelta la armadura o recoge un cofre, el reparto cambia: lo que dice la ventana es lo que pesa en la ficha.
+  const gear = foundry.utils.debounce(() => syncBurden({ loose: true }), 1500), ours = (a) => !!a && !a.isToken && members().some(m => m.id === a.id);
+  for (const ev of ["createItem", "deleteItem"]) Hooks.on(ev, (item) => { if (ours(item?.parent)) gear(); });
+  Hooks.on("updateItem", (item, diff) => { if (["quantity", "weight", "container"].some(k => k in (diff?.system ?? {})) && ours(item?.parent)) gear(); });
+  Hooks.on("updateActor", (actor, diff) => { if ((diff?.system?.abilities?.str || diff?.system?.traits?.size) && ours(actor)) gear(); });
   void syncBurden({ everyone: true });
 }
