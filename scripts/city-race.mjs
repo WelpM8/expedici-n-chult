@@ -8,11 +8,12 @@
 import { MODULE_ID, loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
 import { BET_MAX, BET_MIN, FIELD, HOUSE, JOCKEY, LEGS, ODDS, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIDE_TIME, RUNNERS, STRIDE, strideOf } from "./data/city.mjs";
+import { jockeyOf, runnerOf, scaleNow } from "./city-scale.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
 import { coins, earn, mustBeInCity, owns, queued } from "./stay.mjs";
 import { innMood } from "./temper.mjs";
 import { getDay } from "./toa.mjs";
-import { C, cityOf, esc, evaluate, mayRoll, memberById, needGM, needTime, pay, payMode, rollFor, saveCity, spendTime } from "./city.mjs";
+import { C, cityOf, esc, evaluate, logCity, mayRoll, memberById, needGM, needTime, pay, payMode, rollFor, saveCity, spendTime } from "./city.mjs";
 
 /* -------------------------------------------- */
 /*  El cartel y lo que paga cada uno            */
@@ -37,7 +38,7 @@ function fieldOf(day) {
  * ventanilla, y cuenta con quién monta: si uno del grupo gobierna bien al animal, ese paga menos.
  */
 export function posterOf(day = getDay(), riders = raceToday(day).riders) {
-  const field = fieldOf(day), mods = field.map(k => { const by = riders.find(x => x.runner === k); return by ? aniOf(by.actor) : null; }), id = `${day}:${mods}`;
+  const field = fieldOf(day), mods = field.map(k => { const by = riders.find(x => x.runner === k); return by ? aniOf(by.actor) : null; }), sc = scaleNow(), house = jockeyOf(JOCKEY, sc), id = `${day}:${mods}:${sc.t}${sc.g}`;
   if (posters.has(id)) return posters.get(id);
   const rnd = seeded(day + 101), wins = field.map(() => 0);
   for (let i = 0; i < RUNS; i++) {
@@ -45,7 +46,7 @@ export function posterOf(day = getDay(), riders = raceToday(day).riders) {
     field.forEach((k, n) => {
       let at = rnd();
       // El jinete de la casa no fuerza; de uno del grupo se espera que lo haga siempre que pueda.
-      for (let l = 0; l < LEGS; l++) { const push = mods[n] !== null && l % 2 === 0, base = strideOf(RUNNERS[k], (push ? Math.max(D20(rnd), D20(rnd)) : D20(rnd)) + (mods[n] ?? JOCKEY), push); at += base ? base + D20(rnd) : 0; }
+      for (let l = 0; l < LEGS; l++) { const push = mods[n] !== null && l % 2 === 0, base = strideOf(runnerOf(RUNNERS[k], sc), (push ? Math.max(D20(rnd), D20(rnd)) : D20(rnd)) + (mods[n] ?? house), push); at += base ? base + D20(rnd) : 0; }
       if (at > far) { far = at; best = n; }
     });
     wins[best]++;
@@ -121,7 +122,7 @@ export function startRace() {
     const r = raceToday();
     if (!r.on) throw new Error(C("Err.NoRace", { day: nextRace() }));
     if (r.done) throw new Error(C("Err.RaceShut"));
-    const d = { day: getDay(), leg: 0, field: posterOf().map(x => { const by = r.riders.find(y => y.runner === x.key); return { key: x.key, odds: x.odds, at: 0, rider: by?.actor ?? "", name: by?.name ?? "", pushed: false, did: "" }; }), acts: [], log: [C("Race.Go")], end: false };
+    const d = { day: getDay(), sc: scaleNow(), leg: 0, field: posterOf().map(x => { const by = r.riders.find(y => y.runner === x.key); return { key: x.key, odds: x.odds, at: 0, rider: by?.actor ?? "", name: by?.name ?? "", pushed: false, did: "" }; }), acts: [], log: [C("Race.Go")], end: false };
     await saveRace({ running: true });
     await postCard(raceCard(d), { flags: { kind: "city", cityRace: d } });
     return true;
@@ -135,7 +136,7 @@ function raceCard(d) {
   const place = order(d), end = trackOf(d);
   const lanes = d.field.map(x => `<li class="is-${x.did || "wait"}${d.leg && place[0] === x ? " is-first" : ""}"><span><strong>${esc(runnerName(x.key))}</strong>${x.name ? ` <small>${esc(x.name)}</small>` : ""}</span><b>${d.leg ? esc(C("Feet", { n: Math.round(x.at) })) : ""}</b><i class="xc-at-${Math.round(20 * x.at / end)}" inert></i></li>`).join("");
   const waiting = d.end ? [] : d.field.filter(x => x.rider && !d.acts.some(a => a.runner === x.key));
-  const buttons = d.end ? [] : [...waiting.flatMap(x => [{ action: "exp-city-ride", label: C("Race.Steady", { name: x.name, dc: RUNNERS[x.key].dc }), icon: "fa-solid fa-hand", data: { runner: x.key } },
+  const buttons = d.end ? [] : [...waiting.flatMap(x => [{ action: "exp-city-ride", label: C("Race.Steady", { name: x.name, dc: runnerOf(RUNNERS[x.key], d.sc).dc }), icon: "fa-solid fa-hand", data: { runner: x.key } },
     ...(x.pushed ? [] : [{ action: "exp-city-ride", label: C("Race.Push", { name: x.name }), icon: "fa-solid fa-bolt", data: { runner: x.key, push: 1 } }])]),
     { action: "exp-city-leg", label: C(d.leg ? "Race.Next" : "Race.First", { n: d.leg + 1 }), icon: "fa-solid fa-forward-step", gmOnly: true }];
   return card({ icon: "fa-solid fa-flag-checkered", kind: "city", tone: d.end ? "good" : "", title: C("Race.Title"), subtitle: d.end ? C("Race.Over") : d.leg ? C("Race.Leg", { n: d.leg, of: LEGS }) : C("Race.Ready"), body: `<ol class="xc-track">${lanes}</ol>${d.log.map(t => `<p>${esc(t)}</p>`).join("")}`, buttons });
@@ -144,7 +145,7 @@ const raceMessage = (id) => { const message = game.messages.get(id), was = messa
 async function ride(message, runner, push) {
   const d = message?.flags?.[MODULE_ID]?.cityRace, x = d?.field.find(y => y.key === runner), actor = game.actors.get(x?.rider);
   if (!x || d.end || !actor || !mayRoll(actor)) return;
-  const total = await rollFor(actor, { skills: ["ani"] }, RUNNERS[runner].dc, push);
+  const total = await rollFor(actor, { skills: ["ani"] }, runnerOf(RUNNERS[runner], d.sc).dc, push);
   if (total !== null) await asGM("cityRide", { messageId: message.id, leg: d.leg, runner, push, total });
 }
 async function rideImpl({ messageId, leg, runner, push, total }, from) {
@@ -165,7 +166,7 @@ async function legImpl({ messageId, leg }, from) {
 async function runLeg(message, d) {
   const lead = d.leg ? order(d)[0].key : "", field = [], said = [];
   for (const x of d.field) {
-    const act = d.acts.find(a => a.runner === x.key), who = RUNNERS[x.key], mod = x.rider ? aniOf(x.rider) : JOCKEY;
+    const act = d.acts.find(a => a.runner === x.key), who = runnerOf(RUNNERS[x.key], d.sc), mod = x.rider ? aniOf(x.rider) : jockeyOf(JOCKEY, d.sc);
     const push = !!act?.push, total = act ? act.total : await evaluate(`1d20 + ${mod}`), base = strideOf(who, total, push);
     const did = total >= who.dc ? (push ? "push" : "run") : base ? "slow" : "bolt";
     field.push({ ...x, at: Math.round((x.at + (base ? base + await evaluate(STRIDE) : 0)) * 10) / 10, pushed: push, did });
@@ -191,6 +192,7 @@ async function finish(d) {
   const lost = r.bets.filter(b => !won.includes(b));
   if (lost.length) d.log.push(C("Race.BetLost", { who: lost.map(b => b.name).join(", ") }));
   await saveRace({ running: false, done: true });
+  await logCity(`${C("Race.Title")}. ${d.log.slice(0, 1 + r.riders.length).join(" ")}`);
 }
 /** Pasó el día y no se corrió: se devuelve todo. */
 async function refund(day) {

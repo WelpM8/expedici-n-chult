@@ -7,6 +7,7 @@ import { MODULE_ID, loc } from "../constants.mjs";
 import { GROUPS, INNS, INN_KEYS, MAX_NIGHTS, PRICE_STEPS, STABLE_KEYS, TAGS, catOf, tagsOf } from "../data/inns.mjs";
 import { innBook, forgetBooks } from "../inn-journal.mjs";
 import { chooseRoom, coins, fareText, forgetRumors, getStay, guestOf, guests, hadToday, innName, isPortScene, leaveInn, lineCost, loreOf, nightCost, openStay, order, orderBlocked, orderNote, orderRound, passNights, preview, priceOfInn, purseOf, roomCost, setInnPrice, setPayer, shortRest, tellRumor, spaMax, spaToday } from "../stay.mjs";
+import { cityConf, timeLeft, townsfolk } from "../city.mjs";
 import { drinkingOf } from "../rest-report.mjs";
 import { JOBS, PERKS } from "../data/inn-regulars.mjs";
 import { askJob, endJob, jobText, jobsLeft, knownAt, moveKnown } from "../inn-regulars.mjs";
@@ -263,11 +264,12 @@ export const matches = (text, q) => fold(q).split(/\s+/).filter(Boolean).every(w
 
 /** Enseña lo que pasará y, si el DJ quiere, pasa las noches. */
 export async function askNights(n) {
-  const p = preview(n), li = (icon, text) => `<li><i class="${icon}" inert></i> ${esc(text)}</li>`;
+  const idle = townsfolk().filter(a => timeLeft(a) === cityConf().errands).map(a => a.name), p = preview(n), li = (icon, text) => `<li><i class="${icon}" inert></i> ${esc(text)}</li>`;
   const lines = [li("fa-solid fa-calendar-days", T("Pre.Days", { from: p.from, to: p.to })), li("fa-solid fa-coins", T("Pre.Total", { total: coins(p.total), night: coins(p.perNight) })),
     ...(p.short.length ? [li("fa-solid fa-triangle-exclamation", T("Pre.Short", { who: p.short.join(", ") }))] : []),
     ...(p.cursed.length ? [li("fa-solid fa-skull", T(n === 1 ? "Pre.CurseOne" : "Pre.Curse", { n, who: p.cursed.join(", ") }))] : []),
     ...(p.guide ? [li("fa-solid fa-person-hiking", T("Pre.Guide", p.guide))] : []),
+    ...(idle.length ? [li("fa-solid fa-hourglass-half", T("Pre.Idle", { who: idle.join(", ") }))] : []),
     ...(p.drunk.length ? [li("fa-solid fa-face-dizzy", T("Pre.Drunk", { who: p.drunk.join(", ") }))] : []),
     ...(p.hungry.length ? [li("fa-solid fa-bowl-food", T("Pre.Hungry", { who: p.hungry.join(", ") }))] : []),
     ...(p.sick.length ? [li("fa-solid fa-virus", T("Pre.Sick", { who: p.sick.join(", ") }))] : []),

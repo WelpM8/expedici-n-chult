@@ -44,6 +44,16 @@ function idFor(inn, name, used) {
   return id;
 }
 
+/**
+ * Separa un rumor de lo que hay de cierto: `{ text, truth }`. Va al final, entre paréntesis y en negrita: solo la ve el DJ.
+ * Si alguien le quitó la negrita, se reconoce por cómo empieza: así no se cuenta sin querer.
+ */
+export function splitTruth(html) {
+  const h = String(html ?? ""), m = h.match(/<(?:strong|b)[^>]*>\s*\(([\s\S]*?)\)\s*<\/(?:strong|b)>(?:\s|&nbsp;|<\/?\w+[^>]*>)*$/i)
+    ?? h.match(/\(\s*((?:verdad|cierto|fals|parcial|desconocid|true|false|partial|unknown)[\s\S]*)\)\.?(?:\s|&nbsp;|<\/?\w+[^>]*>)*$/i);
+  return { text: plain(m ? h.slice(0, m.index) : h), truth: m ? plain(m[1]) : "" };
+}
+
 /** Lo que dice un diario: `{ menu, rooms, stables, rumors }`. */
 export function readInn(pages, key) {
   const menu = [], rooms = structuredClone(Object.fromEntries(Object.entries(INNS[key].rooms).map(([k, r]) => [k, { bed: r.bed, full: r.full }])));
@@ -51,12 +61,8 @@ export function readInn(pages, key) {
   for (const html of pages) for (const { section, cells } of rowsOf(html)) {
     const name = plain(cells[0]), cp = priceOf(cells[1]);
     if (/rumor/i.test(section) && /^\d+$/.test(name)) {
-      // La verdad va al final, entre paréntesis y en negrita: solo la ve el DJ.
-      // Si alguien le quitó la negrita, se reconoce por cómo empieza: así no se cuenta sin querer.
-      const m = cells[1].match(/<(?:strong|b)[^>]*>\s*\(([\s\S]*?)\)\s*<\/(?:strong|b)>(?:\s|&nbsp;|<\/?\w+[^>]*>)*$/i)
-        ?? cells[1].match(/\(\s*((?:verdad|cierto|fals|parcial|desconocid|true|false|partial|unknown)[\s\S]*)\)(?:\s|&nbsp;|<\/?\w+[^>]*>)*$/i);
-      const text = plain(m ? cells[1].slice(0, m.index) : cells[1]);
-      if (text) rumors.push({ text, truth: m ? plain(m[1]) : "" });
+      const r = splitTruth(cells[1]);
+      if (r.text) rumors.push(r);
       continue;
     }
     if (cp === null || !name) continue;

@@ -32,6 +32,7 @@ import { asGM, emit, isAuthority, register } from "./socket.mjs";
 import { exclusive, getState, updateState } from "./state.mjs";
 import { getDay, hexKey, members, party, partyOffset } from "./toa.mjs";
 import { innMood } from "./temper.mjs";
+import { dcOf, rivalOf } from "./city-scale.mjs";
 
 /** Uno detrás de otro: dos jugadores que piden a la vez no se estorban, y nadie pide a mitad de una noche. */
 let last = Promise.resolve();
@@ -116,6 +117,8 @@ function bills(list, stay) {
   for (const [actor, cp] of list) { const p = payerOf(actor, stay); if (p && cp) by.set(p, (by.get(p) ?? 0) + cp); }
   return by;
 }
+/** Lo que otras partes añaden a la página del diario de esos días: `(desde, hasta) => html`. */
+export const CITY_PAGE = [];
 /** Cobra todo o nada. Devuelve los nombres de quienes no llegan (vacío: cobrado). */
 export async function charge(list, stay) {
   const by = bills(list, stay), short = [...by].filter(([p, cp]) => purseCp(p) < cp).map(([p]) => p.name);
@@ -307,7 +310,7 @@ async function passImpl(n, { ignoreWounds }) {
   for (const k of houses) tales.push([k, (await new Roll(`1d${NIGHT_TALES}`).evaluate()).total]);
   const result = { nights, asked: n, from, to, spent, stop, who, moods: [...moods.values()], rumors, rested, tales, unfed: [...unfed] };
   await postCard(nightsCard(result), { flags: { kind: "inn" } });
-  await writeCityPage(from, to, `<p>${esc(T(nights === 1 ? "OneNight" : "Nights", { n: nights }))}. ${esc(T("Row.Paid"))}: ${esc(coins(spent))}.</p>${taleHTML(result)}${restHTML(rested)}`).catch(err => console.warn(`${MODULE_ID} | diario`, err));
+  await writeCityPage(from, to, `<p>${esc(T(nights === 1 ? "OneNight" : "Nights", { n: nights }))}. ${esc(T("Row.Paid"))}: ${esc(coins(spent))}.</p>${taleHTML(result)}${restHTML(rested)}${CITY_PAGE.map(f => f(from, to)).join("")}`).catch(err => console.warn(`${MODULE_ID} | diario`, err));
   if (rumors.length) await postRumors(rumors);
   Hooks.callAll(`${MODULE_ID}.innNights`, result);
   return result;
@@ -343,6 +346,8 @@ export async function tellRumor(inn, i) {
   needGM();
   const r = innBook(inn).rumors[Number(i)];
   if (r) await postCard(card({ icon: "fa-solid fa-ear-listen", kind: "inn", title: T("Rumor"), subtitle: innName(inn), body: `<blockquote class="exp-read">${esc(r.text)}</blockquote>` }), { flags: { kind: "inn" } });
+  // Va a la libreta del grupo.
+  if (r) Hooks.callAll(`${MODULE_ID}.rumorTold`, { text: r.text, where: innName(inn), src: `inn:${inn}:${Number(i)}` });
 }
 export const forgetRumors = async () => { needGM(); await updateJourney({ rumors: Object.fromEntries(INN_KEYS.map(k => [k, []])) }); };
 
@@ -575,7 +580,7 @@ function contestText(f, house) {
   const c = f.contest, pays = (c.rivals ?? []).map(r => r[1]), most = Math.max(...pays), least = Math.min(...pays), once = T("Does.once");
   if (c.drinks) return [T("Does.drinkOff", { dcs: roundsOf(f, house).map(r => r.dc).join(", ") }), T("Does.pot", { least, most }), once];
   if (c.rivals) return [T("Does.duel", { skill: skillsText(c.skills) }), T("Does.pot", { least, most }), once];
-  return [T("Does.crowd", { skill: skillsText(c.skills), dc: c.dc, pay: c.pay }), once];
+  return [T("Does.crowd", { skill: skillsText(c.skills), dc: dcOf(c.dc), pay: c.pay }), once];
 }
 /** Sale el rival y se deja la tarjeta con su botón. La apuesta ya está pagada. */
 async function startContest(actor, line, stake) {
@@ -588,7 +593,7 @@ async function startContest(actor, line, stake) {
 }
 function contestCard(d) {
   const f = fareByKey(d.key), c = f.contest, actor = game.actors.get(d.actor), next = c.drinks ? roundsOf(f, d.inn)[d.round] : null;
-  const label = d.end ? "" : next ? T("ContestDrink", { what: T(`Fare.${next.key}.Name`), dc: next.dc }) : c.dc ? T("ContestCrowd", { skill: skillsText(c.skills), dc: c.dc }) : T("ContestRoll", { skill: skillsText(c.skills) });
+  const label = d.end ? "" : next ? T("ContestDrink", { what: T(`Fare.${next.key}.Name`), dc: next.dc }) : c.dc ? T("ContestCrowd", { skill: skillsText(c.skills), dc: dcOf(c.dc) }) : T("ContestRoll", { skill: skillsText(c.skills) });
   return card({ img: f.img, kind: "inn", tone: d.end === "lose" ? "bad" : "good", title: d.name, subtitle: `${actor?.name ?? ""}${d.stake ? `, ${coins(d.stake)}` : ""}`,
     body: `<p class="xi-lore">${esc(loreOf(f))}</p>${d.rival ? `<p>${esc(T(`Rival.${d.key}.${d.rival}`))}</p>` : ""}${d.log.map(t => `<p>${esc(t)}</p>`).join("")}`,
     buttons: d.end ? [] : [{ action: "exp-inn-contest", label, icon: "fa-solid fa-dice-d20" }] });
@@ -602,7 +607,7 @@ async function rollContest(message) {
   if (c.drinks) { const { dc } = roundsOf(fareByKey(d.key), d.inn)[d.round]; rolls = await actor.rollSavingThrow({ ability: "con", target: dc, ...(drinkingOf(actor)?.resist ? { advantage: true } : {}) }, { configure: true }, managedMessage()); }
   else {
     const mod = (k) => Number(actor.system?.skills?.[k]?.total) || 0, skill = [...c.skills].sort((a, b) => mod(b) - mod(a))[0];
-    rolls = await actor.rollSkill({ skill, ...(c.dc ? { target: c.dc } : {}) }, { configure: true }, managedMessage());
+    rolls = await actor.rollSkill({ skill, ...(c.dc ? { target: dcOf(c.dc) } : {}) }, { configure: true }, managedMessage());
   }
   const total = rolls?.[0]?.total;
   if (Number.isFinite(total)) await asGM("innContest", { messageId: message.id, round: d.round, total });
@@ -613,13 +618,13 @@ async function contestImpl({ messageId, round, total }, from) {
   if (!actor || !f?.contest || was.end || was.round !== round || !Number.isFinite(Number(total))) return false;
   if (!owns(actor, from)) throw new Error(loc("Errors.notOwner"));
   const c = f.contest, d = { ...was, log: [...was.log], round: round + 1 }, [bonus, pays] = c.rivals?.[was.rival - 1] ?? [0, 0];
-  const his = c.rivals ? (await new Roll(`1d20 + ${bonus}`).evaluate()).total : 0;
+  const his = c.rivals ? (await new Roll(`1d20 + ${rivalOf(bonus)}`).evaluate()).total : 0;
   if (c.drinks) {
     const all = roundsOf(f, was.inn), { key, dc, level } = all[round], { ok, said } = await swallow(actor, dc, level, Number(total)), held = his >= dc;
     d.log.push(`${T(`Fare.${key}.Name`)} (${dc}): ${said} ${T(held ? "RivalHolds" : "RivalDrops", { n: his })}`);
     if (ok !== held) d.end = ok ? "win" : "lose"; else if (!ok || round + 1 >= all.length) d.end = "tie";
   } else if (c.rivals) { d.log.push(T("ContestTotals", { name: actor.name, mine: total, his })); d.end = total > his ? "win" : total < his ? "lose" : "tie"; }
-  else { d.log.push(T("ContestTotal", { name: actor.name, mine: total })); d.end = total >= c.dc ? "win" : "lose"; }
+  else { d.log.push(T("ContestTotal", { name: actor.name, mine: total })); d.end = total >= dcOf(c.dc) ? "win" : "lose"; }
   if (d.end) {
     const won = d.end === "tie" ? d.stake : d.end !== "win" ? 0 : c.pay ? (await new Roll(c.pay).evaluate()).total * 10 : d.stake * pays;
     if (won) await earn(actor, won, { payer: d.payer });

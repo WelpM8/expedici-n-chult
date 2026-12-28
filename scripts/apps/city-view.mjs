@@ -1,11 +1,14 @@
 /**
- * Ventana de Puerto Nyanzaru (1.84.0): lo que se puede hacer hoy, los templos, los bajos fondos, las carreras, las tiendas y la lista para salir. Los
+ * Ventana de Puerto Nyanzaru (1.84.0): lo que se puede hacer hoy, lo que han oído, los templos, los bajos fondos, las carreras, las tiendas y la lista para salir. Los
  * jugadores actúan por los suyos; el DJ, por todos, y decide abajo cuántas salidas caben en un día. La lógica, en `city.mjs`,
  * `city-race.mjs`, `city-shops.mjs` y `departure.mjs`. Se abre desde la tarjeta del mapa, el Panel o la ventana de las posadas.
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { ARENA_CP, ASK, ASK_DC, ASK_MAX, BLESSINGS, BLESS_CP, DIVES, FAVOR_MAX, ERRAND_STEPS, EVENTS, EVENT_KEYS, EVENT_STEPS, JOBS, PRIZES, RIDE_CP, RIDE_EVERY, RIVALS, RUNNERS, SERVICES, STOCK, TRIP_DAYS, WAGES, WATER_DAYS } from "../data/city.mjs";
-import { C, OUTINGS, bless, blessText, blessedBy, blessedToday, callEvent, cityConf, cityOf, esc, favors, goOut, outingBlocked, serve, serviceBlocked, setCityConf, skillsText, timeLeft, timeOf, townsfolk, whoActs } from "../city.mjs";
+import { ASK, ASK_DC, ASK_MAX, ASK_MORE, BLESSINGS, BLESS_CP, DIVES, FAVOR_MAX, ERRAND_STEPS, EVENTS, EVENT_KEYS, EVENT_STEPS, JOBS, PRIZES, RIDE_CP, RIDE_EVERY, RIVALS, RUNNERS, SERVICES, STOCK, TRIP_DAYS, WAGES, WATER_DAYS } from "../data/city.mjs";
+import { C, OUTINGS, bless, blessText, blessedBy, blessedToday, callEvent, cityConf, cityOf, bestMod, cityLog, esc, favors, giveVerdict, goAndRoll, rivalNow, outingBlocked, serve, serviceBlocked, setCityConf, skillsFor, timeLeft, timeOf, townsfolk, whoActs } from "../city.mjs";
+import { VERDICTS, addNote, askablePlaces, dropNote, noteById, notes, openNotes, placesIn, truthOf } from "../city-notes.mjs";
+import { placeName } from "../guide-places.mjs";
+import { dcOf, partyLevel, runnerOf, scaleNow } from "../city-scale.mjs";
 import { bet, callRace, enterRace, nextRace, posterOf, raceToday, rideWait, runnerName, startRace } from "../city-race.mjs";
 import { addShop, allShops, openShops, shopIcon, shopPresets, shopsState, toggleShop, visitShop } from "../city-shops.mjs";
 import { buyStock, departure, purseText, stockCost, totalCost, tripDays } from "../departure.mjs";
@@ -24,7 +27,7 @@ const run = (fn) => async function (event, target) {
   catch (err) { ui.notifications.error(err.message); }
   finally { if (this.rendered) this.render(); }
 };
-const TABS = [["today", "fa-solid fa-sun"], ["temples", "fa-solid fa-place-of-worship"], ["dives", "fa-solid fa-dice"], ["races", "fa-solid fa-flag-checkered"], ["shops", "fa-solid fa-store"], ["leave", "fa-solid fa-list-check"]];
+const TABS = [["today", "fa-solid fa-sun"], ["notes", "fa-solid fa-book-bookmark"], ["temples", "fa-solid fa-place-of-worship"], ["dives", "fa-solid fa-dice"], ["races", "fa-solid fa-flag-checkered"], ["shops", "fa-solid fa-store"], ["leave", "fa-solid fa-list-check"]];
 const options = (list, now, label) => list.map(k => `<option value="${esc(k)}"${String(k) === String(now) ? " selected" : ""}>${esc(label(k))}</option>`).join("");
 const mine = () => townsfolk().filter(a => game.user.isGM || a.isOwner);
 /** ¿Se puede hacer algo ahora? "" o el aviso. */
@@ -33,11 +36,11 @@ const shut = () => (getState().phase !== PHASE.IDLE ? C("View.Busy") : !inCity()
 const line = ({ icon, name, does = "", lore = "", price = "", buttons = "", spent = false, extra = "" }) => `<li class="xi-line${spent ? " is-spent" : ""}"><span class="xi-noimg"><i class="${icon}" inert></i></span><div class="xi-what"><strong>${esc(name)}</strong>${does ? `<p class="xi-does">${esc(does)}</p>` : ""}${lore ? `<p class="xi-lore">${esc(lore)}</p>` : ""}${extra}</div><div class="xi-buy">${price ? `<b class="xi-price">${esc(price)}</b>` : ""}${buttons ? `<span>${buttons}</span>` : ""}</div></li>`;
 const block = (title, lines, note = "") => `<section class="xi-list"><h4>${esc(title)}</h4>${note ? `<p class="xp-sub">${esc(note)}</p>` : ""}<ul>${lines.join("")}</ul></section>`;
 
-/** Para quién se elige, con su bolsa y lo que le queda de día. */
+/** Para quién se elige: una ficha por personaje, con las salidas que le quedan, y la bolsa del elegido. */
 function whoHTML(who, { time = true } = {}) {
-  const purse = purseOf(who), left = timeLeft(who), of = cityConf().errands, b = blessedBy(who);
-  return `<div class="xi-pick"><label class="xp-inline"><span>${esc(C("View.For"))}</span><select data-city-who>${options(mine().map(a => a.id), who.id, id => mine().find(a => a.id === id).name)}</select></label>`
-    + xpChip({ icon: "fa-solid fa-coins", label: purse.name ? loc("Inn.PurseFund", { name: purse.name, total: coins(purse.cp) }) : loc("Inn.Purse", { total: coins(purse.cp) }) })
+  const purse = purseOf(who), left = timeLeft(who), of = cityConf().errands, b = blessedBy(who), all = mine();
+  const people = all.length > 1 ? `<div class="xi-chips xc-who" role="group" aria-label="${esc(C("View.For"))}">${all.map(a => `<button type="button" data-action="cityWho" data-actor="${a.id}" aria-pressed="${a.id === who.id}" data-tooltip="${esc(C("Hud.Left", { name: a.name, n: timeLeft(a) }))}"><img src="${esc(a.img)}" alt="">${esc(a.name)}<b>${timeLeft(a)}</b></button>`).join("")}</div>` : "";
+  return `${people}<div class="xi-pick">${xpChip({ icon: "fa-solid fa-coins", label: purse.name ? loc("Inn.PurseFund", { name: purse.name, total: coins(purse.cp) }) : loc("Inn.Purse", { total: coins(purse.cp) }) })}`
     + (time ? xpChip({ icon: "fa-solid fa-hourglass-half", label: left ? C("View.Left", { n: left, of }) : C("View.LeftNone"), tip: C("View.LeftTip"), tone: left ? "jade" : "" }) : "")
     + (b ? xpChip({ icon: "fa-solid fa-hands-praying", label: C("View.Blessed", { what: b.name }), tone: "jade" }) : "") + `</div>`;
 }
@@ -45,19 +48,54 @@ function whoHTML(who, { time = true } = {}) {
 /* ---------- hoy ---------- */
 
 const OUT_ICON = { work: "fa-solid fa-hammer", ask: "fa-solid fa-comments", arena: "fa-solid fa-shield-halved", relax: "fa-solid fa-umbrella-beach" };
-const AT = { work: "Job", ask: "Ask", arena: "Rival" };
-function todayHTML(who) {
-  const no = shut(), tip = { work: { least: coins(WAGES[0][1]), most: coins(WAGES.at(-1)[1]) }, ask: { dc: ASK_DC, max: ASK_MAX }, arena: { cost: coins(ARENA_CP) }, relax: {} };
-  const kinds = Object.keys(OUTINGS).filter(k => k !== "dive").map(kind => {
-    const o = OUTINGS[kind], blocked = no || outingBlocked(who, kind), go = (key, name) => xpIconBtn({ action: "cityGo", icon: "fa-solid fa-person-walking", tip: blocked || `${who.name}: ${name}`, data: { kind, key, actor: who.id }, disabled: !!blocked });
-    const rows = kind === "relax" ? [line({ icon: OUT_ICON.relax, name: C("Relax.Name"), does: C("KindTip.relax"), lore: C("Relax.Lore"), buttons: go("any", C("Relax.Name")), spent: !!blocked })]
-      : Object.keys(o.of).map(k => { const name = C(`${AT[kind]}.${k}.Name`), cp = o.cost(k);
-        const does = kind === "work" ? skillsText(JOBS[k]) : kind === "ask" ? skillsText(ASK[k].skills) : loc("Inn.PotWon", { won: coins(RIVALS[k][1]) });
-        return line({ icon: OUT_ICON[kind], name, does, lore: C(`${AT[kind]}.${k}.Lore`), price: cp ? coins(cp) : "", buttons: go(k, name), spent: !!blocked }); });
-    return block(C(`Kind.${kind}`), rows, `${kind === "relax" ? "" : `${C(`KindTip.${kind}`, tip[kind])} `}${C("View.Takes", { n: timeOf(o.time), of: cityConf().errands })}.`);
-  });
-  const ev = cityOf().event, now = ev?.day === getDay() && ev.key ? xpGuide({ icon: EVENTS[ev.key]?.icon ?? "fa-solid fa-bolt", text: C("Hud.Event", { what: C(`Event.${ev.key}.Name`) }) }) : "";
-  return now + whoHTML(who) + `<div class="xi-lines is-compact">${kinds.join("")}</div>${game.user.isGM ? settingsHTML() : ""}`;
+/** Los oficios que se enseñan de entrada: los que mejor se le dan. El resto, plegados. */
+const BEST_JOBS = 3;
+const signed = (n) => `${n < 0 ? "−" : "+"}${Math.abs(n)}`;
+function goBtn(who, kind, key, name, no, about = "") {
+  const blocked = no || outingBlocked(who, kind, key, about);
+  return { blocked, html: xpIconBtn({ action: "cityGo", icon: "fa-solid fa-person-walking", tip: blocked || `${who.name}: ${name}`, data: { kind, key, actor: who.id, about }, disabled: !!blocked }) };
+}
+/** Preguntar: qué se saca en cada sitio y, si hace falta, por qué lugar se pregunta. */
+function askLine(who, k, no, view) {
+  const a = ASK[k], name = C(`Ask.${k}.Name`), does = `${C(`Gives.${a.gives}`)} ${skillsFor(who, a.skills)}.`, base = { icon: a.icon, name, does, lore: C(`Ask.${k}.Lore`), price: coins(a.cp) };
+  if (a.gives === "check") { const n = openNotes().length; return line({ ...base, spent: !n, buttons: xpIconBtn({ action: "cityTab", icon: "fa-solid fa-book-bookmark", tip: C(n ? "Notes.PickOne" : "Err.NoRumor"), data: { tab: "notes" }, disabled: !n }) }); }
+  const places = a.gives === "place" ? askablePlaces() : [], about = places.includes(view.place) ? view.place : places[0] ?? "", { blocked, html } = goBtn(who, "ask", k, name, no, about);
+  const pick = places.length ? `<label class="xp-inline xc-about"><span>${esc(C("AboutLabel"))}</span><select data-city-place>${options(places, about, placeName)}</select></label>` : "";
+  return line({ ...base, extra: pick, buttons: html, spent: !!blocked });
+}
+function todayHTML(who, view) {
+  const no = shut(), tip = { work: { least: coins(WAGES[0][1]), most: coins(WAGES.at(-1)[1]) }, ask: { dc: dcOf(ASK_DC), more: dcOf(ASK_DC) + ASK_MORE, max: ASK_MAX }, arena: { cost: coins(OUTINGS.arena.cost()) } };
+  const note = (kind) => `${C(`KindTip.${kind}`, tip[kind])} ${C("View.Takes", { n: timeOf(OUTINGS[kind].time), of: cityConf().errands })}.`;
+  const job = (k) => { const name = C(`Job.${k}.Name`), { blocked, html } = goBtn(who, "work", k, name, no); return line({ icon: OUT_ICON.work, name, does: skillsFor(who, JOBS[k]), lore: C(`Job.${k}.Lore`), buttons: html, spent: !!blocked }); };
+  const jobs = Object.keys(JOBS).sort((a, b) => bestMod(who, JOBS[b]) - bestMod(who, JOBS[a]));
+  const rest = goBtn(who, "relax", "any", C("Relax.Name"), no);
+  const arena = Object.keys(RIVALS).map(k => { const { bonus, prize, dmg } = rivalNow(k), name = C(`Rival.${k}.Name`), { blocked, html } = goBtn(who, "arena", k, name, no); return line({ icon: OUT_ICON.arena, name, does: C("ArenaOf", { bonus: signed(bonus), dmg, prize: coins(prize) }), lore: C(`Rival.${k}.Lore`), price: coins(OUTINGS.arena.cost()), buttons: html, spent: !!blocked }); });
+  const kinds = [block(C("Kind.ask"), Object.keys(ASK).map(k => askLine(who, k, no, view)), note("ask")),
+    block(C("Kind.work"), jobs.slice(0, BEST_JOBS).map(job), note("work")).replace("</section>", `<details class="xc-more"${view.jobs ? " open" : ""}><summary data-action="cityJobs">${esc(C("View.MoreJobs", { n: jobs.length - BEST_JOBS }))}</summary><ul>${jobs.slice(BEST_JOBS).map(job).join("")}</ul></details></section>`),
+    block(C("Kind.arena"), arena, note("arena")), block(C("Kind.relax"), [line({ icon: OUT_ICON.relax, name: C("Relax.Name"), does: C("KindTip.relax"), lore: C("Relax.Lore"), buttons: rest.html, spent: !!rest.blocked })], `${C("View.Takes", { n: timeOf(OUTINGS.relax.time), of: cityConf().errands })}.`)];
+  const ev = cityOf().event, now = ev?.day === getDay() && ev.key ? xpGuide({ icon: EVENTS[ev.key]?.icon ?? "fa-solid fa-bolt", text: C("Hud.Event", { what: C(`Event.${ev.key}.Name`) }) }) : "", log = cityLog();
+  return now + whoHTML(who) + `<div class="xi-lines is-compact">${kinds.join("")}</div>`
+    + (log.length ? xpSection({ icon: "fa-solid fa-feather", title: C("View.LogTitle"), hint: C("View.LogHint"), body: `<ul class="xc-log">${log.map(x => `<li>${esc(x.text)}</li>`).join("")}</ul>` }) : "") + (game.user.isGM ? settingsHTML() : "");
+}
+
+/* ---------- lo que han oído ---------- */
+
+const VERDICT_ICON = { true: "fa-solid fa-check", half: "fa-solid fa-circle-half-stroke", false: "fa-solid fa-xmark", unknown: "fa-solid fa-question" };
+/** La libreta: lo más nuevo arriba. El DJ ve además lo que hay de cierto y responde desde aquí. */
+function notesHTML(who) {
+  const gm = game.user.isGM, no = shut(), all = [...notes()].reverse(), price = coins(SERVICES.truth.cp);
+  const row = (n) => {
+    const truth = gm && !n.verdict ? truthOf(n) : "", old = goBtn(who, "ask", "oldCity", C("Ask.oldCity.Name"), no, n.id), places = placesIn(n.text);
+    const ask = n.verdict ? "" : xpBtn({ action: "cityServe", icon: "fa-solid fa-eye", label: C("Notes.Savras", { price }), tip: C("Notes.SavrasTip"), data: { key: "truth", actor: who.id, disease: n.id }, disabled: !!no })
+      + xpBtn({ action: "cityGo", icon: "fa-solid fa-mask", label: C("Notes.Old"), tip: old.blocked || C("Notes.OldTip", { skill: skillsFor(who, ASK.oldCity.skills), dc: dcOf(ASK_DC) }), data: { kind: "ask", key: "oldCity", actor: who.id, about: n.id }, disabled: !!old.blocked });
+    const judge = gm ? `<span class="xc-judge">${VERDICTS.map(v => xpIconBtn({ action: "cityVerdict", icon: VERDICT_ICON[v], tip: C("Notes.Judge", { what: C(`Verdict.${v}.Button`) }), data: { note: n.id, v }, cls: n.verdict === v ? "is-on" : "" })).join("")}${xpIconBtn({ action: "cityDropNote", icon: "fa-solid fa-trash", tip: C("Notes.Drop"), data: { note: n.id } })}</span>` : "";
+    return `<li class="xc-note${n.verdict ? ` is-${n.verdict}` : ""}"><p>${esc(n.text)}</p><small>${esc([loc("Hud.Day", { day: n.day }), n.where, n.who].filter(Boolean).join(", "))}</small>`
+      + (n.verdict ? `<p class="xc-verdict"><i class="${VERDICT_ICON[n.verdict]}" inert></i> <strong>${esc(C(`Verdict.${n.verdict}.Button`))}.</strong> ${esc(n.said)}</p>` : "")
+      + (gm && !n.verdict ? `<p class="xc-secret" data-tooltip="${esc(loc("Guides.OnlyGM"))}"><i class="fa-solid fa-user-secret" inert></i> <strong>${esc(loc("Guides.OnlyGM"))}:</strong> ${esc(truth || C("NoTruth"))}</p>` : "")
+      + (places.length ? `<div class="xc-places">${places.map(p => xpChip({ icon: "fa-solid fa-location-dot", label: placeName(p), tip: C("Notes.PlaceTip") })).join("")}</div>` : "") + `<div class="xp-row-btns">${ask}${judge}</div></li>`;
+  };
+  return whoHTML(who) + `<p class="xp-sub">${esc(C("Notes.Hint"))}</p>${gm ? `<div class="xp-row-btns">${xpBtn({ action: "cityAddNote", icon: "fa-solid fa-plus", label: C("Notes.Add"), tip: C("Notes.AddTip") })}</div>` : ""}`
+    + (all.length ? `<ul class="xc-notes">${all.map(row).join("")}</ul>` : xpEmpty({ icon: "fa-solid fa-book-bookmark", text: C("Notes.Empty") }));
 }
 /** Lo del DJ: sacar un suceso, cuántas salidas caben en un día y cada cuánto pasa algo. */
 function settingsHTML() {
@@ -73,8 +111,8 @@ function divesHTML(who) {
   const no = shut(), n = favors();
   const houses = Object.entries(DIVES).map(([k, d]) => {
     const rows = Object.entries(d.acts).map(([a, x]) => {
-      const key = `${k}.${a}`, blocked = no || outingBlocked(who, "dive", key), name = C(`Dive.${key}.Name`), test = x.save ? C("SaveCon") : x.skills ? skillsText(x.skills) : "";
-      return line({ icon: d.icon, name, does: test ? C("View.Test", { what: test, dc: x.dc }) : C("View.Favor", { n: x.needs }), lore: C(`Dive.${key}.Lore`), price: x.cp ? coins(x.cp) : "", spent: !!blocked,
+      const key = `${k}.${a}`, blocked = no || outingBlocked(who, "dive", key), name = C(`Dive.${key}.Name`), test = x.save ? C("SaveCon") : x.skills ? skillsFor(who, x.skills) : "";
+      return line({ icon: d.icon, name, does: test ? C("View.Test", { what: test, dc: dcOf(x.dc) }) : C("View.Favor", { n: x.needs }), lore: C(`Dive.${key}.Lore`), price: x.cp ? coins(OUTINGS.dive.cost(key)) : "", spent: !!blocked,
         buttons: xpIconBtn({ action: "cityGo", icon: "fa-solid fa-person-walking", tip: blocked || `${who.name}: ${name}`, data: { kind: "dive", key, actor: who.id }, disabled: !!blocked }) });
     });
     return block(C(`Dive.${k}.Name`), rows, C(`Dive.${k}.Look`));
@@ -87,6 +125,7 @@ function divesHTML(who) {
 function templesHTML(who) {
   const no = shut(), gm = game.user.isGM, sick = diseasesOf(who), done = blessedToday(who);
   const spells = Object.entries(SERVICES).map(([key, s]) => {
+    if (key === "truth") { const n = openNotes().length; return line({ icon: s.img, name: C(`Service.${key}.Name`), does: C(`Service.${key}.Does`), lore: C(`Service.${key}.Lore`), price: coins(s.cp), spent: !n, buttons: xpIconBtn({ action: "cityTab", icon: "fa-solid fa-book-bookmark", tip: C(n ? "Notes.PickOne" : "Err.NoRumor"), data: { tab: "notes" }, disabled: !n }) }); }
     const why = serviceBlocked(who, key), hand = gm && ["curse", "greater"].includes(key), off = no || (why && !hand);
     const btn = (disease, tip) => xpIconBtn({ action: "cityServe", icon: "fa-solid fa-hands-praying", tip: no || (why && !hand ? why : tip), data: { key, actor: who.id, disease }, disabled: !!off });
     return line({ icon: s.img, name: C(`Service.${key}.Name`), does: C(`Service.${key}.Does`), lore: C(`Service.${key}.Lore`), price: coins(s.cp), spent: !!why,
@@ -105,7 +144,7 @@ function racesHTML(who, view) {
   if (!r.on) return xpEmpty({ icon: "fa-solid fa-flag-checkered", text: C("Race.NextOn", { day: nextRace() }) }) + (gm ? `<div class="xp-row-btns">${xpBtn({ action: "cityCall", icon: "fa-solid fa-bullhorn", label: C("Race.Call"), disabled: !!no })}</div>` : "") + rules;
   const open = !r.done && !r.running && !no, myBet = r.bets.some(b => b.actor === who.id), riding = r.riders.find(x => x.actor === who.id), betOn = r.bets.find(b => b.actor === who.id), wait = rideWait(who);
   const rows = posterOf().map(({ key, odds }) => {
-    const by = r.riders.find(x => x.runner === key), bets = r.bets.filter(b => b.runner === key), dc = RUNNERS[key].dc, name = runnerName(key);
+    const by = r.riders.find(x => x.runner === key), bets = r.bets.filter(b => b.runner === key), dc = runnerOf(RUNNERS[key]).dc, name = runnerName(key);
     const noBet = !open || myBet || (riding && riding.runner !== key), noRide = !open || by || riding || wait || betOn || bets.length || outingBlocked(who, "relax");
     const why = bets.length && !by ? C("Err.BetsIn") : wait ? C("Err.RodeLately", { name: who.name, n: wait }) : outingBlocked(who, "relax") || C("Race.RideTip", { name: who.name, what: name, dc });
     return line({ icon: "fa-solid fa-dragon", name, does: C("Race.Pays", { n: odds }) + (by ? `. ${C("Race.Rider", { name: by.name })}` : ""), lore: C(`Runner.${key}.Look`),
@@ -157,7 +196,16 @@ export class CityApp extends ApplicationV2 {
     window: { title: "EXP.City.Title", icon: "fa-solid fa-city", resizable: true }, position: { width: 820, height: 740 },
     actions: {
       cityTab: function (_ev, t) { this.view.tab = t.dataset.tab; this.render(); },
-      cityGo: run((_ev, t) => goOut(t.dataset.actor, t.dataset.kind, t.dataset.key)),
+      cityGo: run((_ev, t) => goAndRoll(t.dataset.actor, t.dataset.kind, t.dataset.key, t.dataset.about ?? "")),
+      cityWho: function (_ev, t) { this.view.who = t.dataset.actor; this.render(); },
+      cityJobs: function (ev) { ev.preventDefault(); this.view.jobs = !this.view.jobs; this.render(); },
+      cityVerdict: run((_ev, t) => giveVerdict(t.dataset.note, t.dataset.v)),
+      cityDropNote: run(async (_ev, t) => { if (game.user.isGM && await expDialog("confirm", { title: C("Notes.Drop"), icon: "fa-solid fa-trash", lead: noteById(t.dataset.note)?.text ?? "" })) await dropNote(t.dataset.note); }),
+      cityAddNote: run(async () => {
+        const r = await expDialog("wait", { title: C("Notes.Add"), icon: "fa-solid fa-plus", lead: C("Notes.AddTip"), content: `<label class="xp-field"><span>${esc(C("Notes.Text"))}</span><textarea name="text" rows="3"></textarea></label><label class="xp-field"><span>${esc(C("Notes.Where"))}</span><input type="text" name="where"></label>`,
+          buttons: [{ action: "ok", label: C("Notes.Add"), icon: "fa-solid fa-plus", default: true, callback: (_e, b) => ({ text: b.form.elements.text.value, where: b.form.elements.where.value }) }, { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", callback: () => "cancel" }] });
+        if (r?.text && game.user.isGM) await addNote(r);
+      }),
       cityServe: run(async (_ev, t) => {
         const { actor, key, disease } = t.dataset, who = members().find(a => a.id === actor);
         // El DJ puede encargar uno que el módulo no sabe para qué sirve: se avisa antes de cobrarlo.
@@ -179,7 +227,7 @@ export class CityApp extends ApplicationV2 {
       cityInn: () => { openInn(); }
     }
   };
-  view = { tab: "today", who: null, stake: 5, days: null, payer: null };
+  view = { tab: "today", who: null, place: "", jobs: false, stake: 5, days: null, payer: null };
   #payer() { const list = payers(); return list.includes(this.view.payer) ? this.view.payer : list[0]; }
 
   get title() { return C("Title"); }
@@ -187,9 +235,9 @@ export class CityApp extends ApplicationV2 {
   async _renderHTML() {
     const tab = this.view.tab, gm = game.user.isGM, all = mine(), who = all.find(a => a.id === this.view.who) ?? whoActs(), r = raceToday(), no = shut();
     const nav = `<nav class="xi-tabs" role="tablist">${TABS.map(([k, ic]) => `<button type="button" role="tab" data-action="cityTab" data-tab="${k}" aria-selected="${k === tab}"><i class="${ic}" inert></i><span>${esc(C(`Tab.${k}`))}</span></button>`).join("")}</nav>`;
-    const body = tab === "shops" ? shopsHTML() : tab === "leave" ? leaveHTML(this.view) : !who ? xpEmpty({ icon: "fa-solid fa-user-slash", text: loc("Inn.NoOwn") }) : tab === "temples" ? templesHTML(who) : tab === "dives" ? divesHTML(who) : tab === "races" ? racesHTML(who, this.view) : todayHTML(who);
+    const body = tab === "shops" ? shopsHTML() : tab === "leave" ? leaveHTML(this.view) : !who ? xpEmpty({ icon: "fa-solid fa-user-slash", text: loc("Inn.NoOwn") }) : tab === "temples" ? templesHTML(who) : tab === "dives" ? divesHTML(who) : tab === "races" ? racesHTML(who, this.view) : tab === "notes" ? notesHTML(who) : todayHTML(who, this.view);
     const foot = tab === "races" && gm && r.on && !r.done ? xpFoot({ left: r.running ? `<span class="xp-sub">${esc(C("Race.AgainTip"))}</span>` : "", buttons: [xpBtn({ action: "cityStart", icon: "fa-solid fa-flag-checkered", label: C(r.running ? "Race.Again" : "Race.Start"), tip: C(r.running ? "Race.AgainTip" : "Race.StartTip"), primary: !r.running, disabled: !!no })] }) : "";
-    const chips = r.on && !r.done ? xpChip({ icon: "fa-solid fa-flag-checkered", label: C("Hud.Race"), tone: "amber" }) : "";
+    const sc = scaleNow(), chips = xpChip({ icon: sc.g ? "fa-solid fa-skull" : "fa-solid fa-signal", label: C(sc.g ? "Scale.Grinder" : "Scale.Level", { n: partyLevel() }), tip: C(sc.g ? "Scale.GrinderTip" : "Scale.Tip"), tone: sc.g ? "coral" : "" }) + (r.on && !r.done ? xpChip({ icon: "fa-solid fa-flag-checkered", label: C("Hud.Race"), tone: "amber" }) : "");
     return `<div class="xp-frame exp-stay exp-city is-${tab}">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: C("Title"), sub: [esc(C("Open"))], chips, tools: xpIconBtn({ action: "cityInn", icon: "fa-solid fa-bed", tip: C("View.Inns") }) })}${nav}${no ? xpGuide({ icon: "fa-solid fa-circle-info", text: no }) : ""}<div class="xp-body">${body}</div>${foot}</div>`;
   }
 
@@ -202,7 +250,7 @@ export class CityApp extends ApplicationV2 {
 
   _onRender() {
     const on = (sel, fn) => this.element?.querySelectorAll(sel).forEach(x => x.addEventListener("change", async () => { try { await fn(x); } catch (err) { ui.notifications.error(err.message); } this.render(); }));
-    on("[data-city-who]", (x) => { this.view.who = x.value; });
+    on("[data-city-place]", (x) => { this.view.place = x.value; });
     on("[data-city-stake]", (x) => { this.view.stake = Math.min(500, Math.max(0.1, Number(x.value) || 5)); });
     on("[data-city-days]", (x) => { this.view.days = Math.min(TRIP_DAYS.max, Math.max(TRIP_DAYS.min, Math.round(Number(x.value) || TRIP_DAYS.usual))); });
     on("[data-city-payer]", (x) => { this.view.payer = x.value; });
@@ -213,7 +261,7 @@ export class CityApp extends ApplicationV2 {
 }
 
 let app = null;
-/** Abre la ventana. `tab`: «today», «temples», «dives», «races», «shops» o «leave». */
+/** Abre la ventana. `tab`: «today», «notes», «temples», «dives», «races», «shops» o «leave». */
 export function openCity({ tab = null } = {}) {
   app ??= new CityApp();
   if (TABS.some(([k]) => k === tab)) app.view.tab = tab;

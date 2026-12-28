@@ -28,7 +28,7 @@ export const PLACES = Object.freeze({
   needles: /needle.?s bones|huesos de (?:aguja|needle)/i,
   omu: /\bomu\b/i,
   orolunga: /orolunga/i,
-  righteous: /camp righteous|campamento (?:justo|recto|de los justos)/i,
+  righteous: /camp righteous|campamento (?:justo|recto|de los justos|justicia)/i,
   starGoddess: /star goddess|diosa de las estrellas/i,
   tiryki: /tiryki/i,
   vengeance: /camp vengeance|campamento (?:de la )?venganza/i,

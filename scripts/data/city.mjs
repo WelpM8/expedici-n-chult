@@ -7,6 +7,13 @@
 export const ERRANDS = 2;
 export const ERRAND_STEPS = Object.freeze([1, 2, 3, 4, 6]);
 
+/* ---------- según el nivel y la Picadora ---------- */
+/** Desde qué nivel medio del grupo empieza cada tramo, y lo que cambia: CD, bono de los rivales, jinetes de la casa, dados de daño y oro. */
+export const TIER_AT = Object.freeze([1, 5, 11, 17]);
+export const TIERS = Object.freeze([{ dc: 0, rival: 0, jockey: 0, damage: 1, gold: 1 }, { dc: 1, rival: 2, jockey: 1, damage: 2, gold: 2 }, { dc: 2, rival: 4, jockey: 2, damage: 3, gold: 4 }, { dc: 3, rival: 6, jockey: 3, damage: 4, gold: 6 }]);
+/** Con la Picadora de carne, encima de eso: +2 a las CD y a los rivales, un dado más de daño y lo que se gana, la mitad más. */
+export const GRINDER = Object.freeze({ dc: 2, dice: 1, gain: 1.5 });
+
 /* ---------- trabajar ---------- */
 /** Oficio → habilidades con las que se hace (cuenta la mejor). */
 export const JOBS = Object.freeze({ docks: ["ath"], pens: ["ani"], scribe: ["his", "inv"], street: ["prf"], barker: ["per", "dec"], guard: ["prc", "itm"], infirmary: ["med"], garden: ["nat", "sur"] });
@@ -16,13 +23,26 @@ export const WORK_TIME = 2;
 export const wageOf = (total) => WAGES.filter(([from]) => total >= from).at(-1)?.[1] ?? 0;
 
 /* ---------- preguntar ---------- */
-/** Dónde → habilidades, lo que cuesta la charla y, si el barrio es malo, lo que te quitan si falla por 5 o más (`risk`, en oro). */
-export const ASK = Object.freeze({ docks: { skills: ["per", "itm"], cp: 50 }, souk: { skills: ["ins", "per"], cp: 100 }, archive: { skills: ["his", "inv"], cp: 100 }, oldCity: { skills: ["dec", "ste"], cp: 20, risk: "1d6" } });
+/**
+ * Dónde se pregunta y qué se saca (`gives`): `rumor`, de las fuentes de `from` por orden; `place`, notas de un lugar que baja la CD de
+ * orientarse yendo a él; `sky`, el tiempo de mañana; `check`, si algo de la libreta es cierto. `risk`: lo que roban si falla por 5 o más, en oro.
+ */
+export const ASK = Object.freeze({
+  docks: { icon: "fa-solid fa-anchor", skills: ["per", "itm"], cp: 50, gives: "rumor", from: ["toa", "inns", "leads"] },
+  souk: { icon: "fa-solid fa-mug-saucer", skills: ["ins", "per"], cp: 100, gives: "rumor", from: ["inns", "leads", "toa"] },
+  archive: { icon: "fa-solid fa-scroll", skills: ["his", "inv"], cp: 100, gives: "place" },
+  umbrellas: { icon: "fa-solid fa-umbrella", skills: ["nat", "ins"], cp: 20, gives: "sky" },
+  oldCity: { icon: "fa-solid fa-mask", skills: ["dec", "ste"], cp: 20, gives: "check", risk: "1d6" }
+});
+/** Con la CD más esto sale mejor: dos rumores en vez de uno, o el lugar entero. */
+export const ASK_MORE = 5;
 export const ASK_DC = 12, ASK_TIME = 1;
-/** Lo que se puede sacar en limpio en un día entre todos: a partir de ahí, la calle repite lo mismo. */
+/** Rumores que se pueden sacar en un día entre todos: a partir de ahí, la calle repite lo mismo. */
 export const ASK_MAX = 3;
 /** Pistas de la casa, para cuando los diarios de las posadas no dan más: `City.Lead.<n>` (`Text` se cuenta; `Truth`, solo el DJ). */
 export const LEADS = 12;
+/** Renglones de «Chult Rumors», por su id, de los que el módulo sabe qué hay de cierto (`City.Toa.<id>`, solo el DJ). El texto del rumor es de la aventura y no está aquí. */
+export const TOA_TRUTHS = Object.freeze(["Wxn7DjzRczcdbJRL", "vfMCpkolOgB83m2U", "ZuVixyWB9IZco4Zk", "ocV8pAEfF8jTnqCA", "ftY9dIvwTnOlXvQ7", "BbaIrnAZXGHHgMY1", "GghpwD3Tcv5xU4RV", "cMIUmUvtWdRr0w1U", "r9WdsZn3GAEDA6qw", "l3e9547eh0qqPtrD", "9kCbz7Y389DVBGWM", "FEUPW50kngxXl8sG", "WzCW1JiOFN8CBQwo", "jdbux46R6RNm51dK", "JyLCBh489Ypps5FN", "24BQz2YwUFJgMVNv", "f2qIvCirLziaiV8F", "6zzuMAWUSuGC7am9", "VONiTgKZkmv8Zt6W"]);
 
 /* ---------- templos ---------- */
 /** Conjuros por encargo, a los precios de las guías de juego organizado de 2014. */
@@ -77,12 +97,12 @@ export const ODDS = Object.freeze([1.1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 15,
 /**
  * Los tres locales de la mesa: `City.Dive.<local>` con `Name` y `Look`, y por cada cosa `Name`, `Lore`, `Good`, `Bad` y, si lleva `worse`, `Worse`.
  * Cada cosa, una vez al día por persona. `skills` o `save` y `dc`; sin ellos, sale siempre. `win`, `lose` y `worse` (falla por 5 o más), como en
- * `EVENTS`, y además: `calm` (se le pasa la falencia), `hd` (1 Dado de Golpe), `poison` (horas envenenado), `market` (hoy le venden en el mercado
+ * `EVENTS`, y además `stake` (lo que cuesta sube con el nivel, como el premio) y: `calm` (se le pasa la falencia), `hd` (1 Dado de Golpe), `poison` (horas envenenado), `market` (hoy le venden en el mercado
  * negro) y `favor` (de los príncipes mendigos; `needs` es lo que gasta).
  */
 export const DIVES = Object.freeze({
   grin: { icon: "fa-solid fa-dice", acts: {
-    dice: { cp: 500, skills: ["slt", "prc"], dc: 14, win: { gp: "1d6 + 8" }, lose: {}, worse: { hp: "1d6" } },
+    dice: { cp: 500, stake: true, skills: ["slt", "prc"], dc: 14, win: { gp: "1d6 + 8" }, lose: {}, worse: { hp: "1d6" } },
     knives: { cp: 0, skills: ["ath", "acr"], dc: 15, win: { gp: "4d6", mood: 1 }, lose: { hp: "2d6" }, worse: { hp: "4d6" } },
     market: { cp: 100, skills: ["dec"], dc: 15, win: { market: true }, lose: {}, worse: { gp: "-2d6" } } } },
   nest: { icon: "fa-solid fa-smog", acts: {

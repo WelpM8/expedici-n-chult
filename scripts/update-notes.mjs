@@ -5,6 +5,14 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.85.0": [
+    "<strong>La ciudad va con el nivel del grupo:</strong> CD, rivales, daño y oro suben en el 5, el 11 y el 17. Con la Picadora de carne, además, +2 a las CD y a los rivales, un dado más de daño y premios mayores. También en los retos de las posadas.",
+    "<strong>Preguntar en la ciudad, rehecho:</strong> cada sitio sabe de una cosa. Los muelles, rumores de la selva (de la tabla Chult Rumors de la aventura, con una nota solo para ti de cuánto hay de cierto); el Gran Zoco, los de las posadas; los archivos, notas para orientarse yendo a un lugar; los vendedores de paraguas, el tiempo de mañana; la Ciudad Vieja, si algo es mentira.",
+    "<strong>La libreta del grupo:</strong> una pestaña nueva, Heard, con todo lo que han oído, qué día y dónde. Tú ves además cuánto hay de cierto y puedes apuntar pistas tuyas.",
+    "<strong>¿Es verdad?</strong> Desde la libreta preguntan en el templo de Savras o en la Ciudad Vieja. A ti te llega una tarjeta y eliges la respuesta.",
+    "<strong>Menos clics:</strong> al elegir algo se abre la tirada. Cada opción enseña el bonificador del personaje, y los oficios salen con los que mejor se le dan arriba.",
+    "<strong>El día queda escrito:</strong> lo que hizo cada uno en la ciudad va al diario de la expedición, y al pasar la noche avisa de quién no ha hecho nada."
+  ],
   "1.84.0": [
     "<strong>De día en Puerto Nyanzaru:</strong> una ventana nueva, A day in the city, en la tarjeta del mapa y en el Panel. Cada personaje tiene dos salidas al día: trabajar, preguntar, pelear en el Coliseo o tomarse el día libre. Tú cambias cuántas.",
     "<strong>Templos:</strong> curan enfermedades y heridas, levantan maldiciones, dicen si un rumor es cierto y dan bendiciones que duran tres días.",

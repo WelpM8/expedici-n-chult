@@ -1,3 +1,14 @@
+## 1.85.0
+- **Nivel y Picadora** (`city-scale.mjs`, `TIERS` y `GRINDER` en `data/city.mjs`): CD, rivales, jinetes, daño y oro de la ciudad según el nivel medio. Cada tarjeta guarda su escala (`sc`). Los retos de las posadas usan la misma para CD y rivales.
+- **Notas de la tabla «Chult Rumors»** (`City.Toa.<id>`): la original no dice qué es cierto. El texto del rumor no está en el módulo, solo nuestra nota, y no se puede leer en la mesa tal cual (`readable`).
+- **Preguntar** (`ASK` en `data/city.mjs`): cinco sitios, cada uno con lo suyo (`gives`: `rumor`, `place`, `sky`, `check`). Con la CD +5, dos rumores o el lugar entero.
+- **Libreta** (`city-notes.mjs`, `journey.city.notes`): texto, día, sitio y quién. La verdad no se guarda ahí: se busca por `src` y solo la ve el DJ hasta que da un veredicto (`giveVerdict`).
+- **Tabla de la aventura:** `loadToaRumors` lee «Rumors of Chult» del compendio de la mesa, o una tabla del mundo con ese nombre. No se copia nada al módulo.
+- **Archivos:** `pathParts` en `DC_SOURCES` (−1 o −2 al orientarse hacia ese lugar). No se suma con un mapa de Volo al mismo sitio.
+- **Tiempo de mañana:** usa el pronóstico de siempre (`prepareForecast`), con la zona de salida.
+- `goAndRoll`: elegir y tirar en un paso. `skillsFor`: habilidades con el bonificador del personaje. `CITY_PAGE`: lo del día, en la página del diario.
+- «Campamento Justicia» también se reconoce como lugar.
+
 ## 1.84.0
 - **De día en Puerto Nyanzaru** (`data/city.mjs`, `city.mjs`, `apps/city-view.mjs`; textos en `EXP.City`). Ratos por personaje y día (`errands`, 2 de fábrica): trabajar, preguntar, Gran Coliseo, día libre y bajos fondos. Todo por `queued`, con el dinero de las posadas (`charge`, `earn`). Se guarda en `journey.city`.
 - **Templos:** conjuros por encargo a los precios de las guías de juego organizado de 2014, y bendiciones (`innUntil`, tres días). La maldición de muerte no se quita, a propósito.

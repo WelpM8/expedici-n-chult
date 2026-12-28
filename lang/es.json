@@ -6731,6 +6731,7 @@
       "OpenTip": "Trabajar, preguntar, los templos, los bajos fondos, las carreras, las tiendas y la lista para salir.",
       "Tab": {
         "today": "Hoy",
+        "notes": "Lo que han oído",
         "temples": "Templos",
         "dives": "Bajos fondos",
         "races": "Carreras",
@@ -6746,7 +6747,7 @@
       },
       "KindTip": {
         "work": "Un jornal. Según lo bien que salga, de {least} a {most}.",
-        "ask": "CD {dc}. Si sale bien, se enteran de algo. Entre todos, {max} al día.",
+        "ask": "Cada sitio sabe de una cosa. CD {dc}; con {more} o más, sale mejor. Rumores, {max} al día entre todos.",
         "arena": "Tres asaltos; gana quien se lleve dos. Inscribirse cuesta {cost} y cada asalto perdido duele. Una vez al día.",
         "relax": "Todo el día para uno. Sube 1 la moral si está por debajo de 1 y devuelve 1 Dado de Golpe."
       },
@@ -6761,7 +6762,10 @@
         "NoCurse": "Los sacerdotes no ven ninguna maldición en {name}.",
         "DeathCurse": "Lo de {name} no se quita así. Los sacerdotes ya lo han intentado con otros.",
         "NotTired": "{name} no tiene cansancio que este conjuro pueda quitar.",
-        "NoRumor": "Primero hay que haber oído algo por lo que preguntar.",
+        "NoRumor": "No hay ningún rumor por comprobar.",
+        "NoPlace": "Hace falta un lugar por el que preguntar: un destino marcado o algún nombre que hayan oído.",
+        "KnownPlace": "De ese lugar ya han leído todo lo que hay.",
+        "KnownSky": "Ya saben qué tiempo hará mañana.",
         "Blessed": "{name} ya ha pedido una bendición hoy.",
         "NoRace": "Hoy no hay carreras. Las próximas, el día {day}.",
         "RaceShut": "Las apuestas de hoy ya están cerradas.",
@@ -6801,7 +6805,6 @@
       "Uncursed": "{name} se suelta de esto: {what}. El objeto sigue maldito.",
       "ByHand": "El conjuro está pagado y lanzado. El DJ dice qué quita.",
       "TruthAsked": "Los sacerdotes se han retirado a preguntar.",
-      "TruthPick": "¿Qué rumor contestan? Al pulsarlo, todos leen lo que hay de cierto.",
       "Service": {
         "heal": {
           "Name": "Curar heridas",
@@ -6826,7 +6829,7 @@
         "truth": {
           "Name": "Preguntar a Savras",
           "Lore": "Uno pregunta en voz baja, el sacerdote cierra los ojos y durante un buen rato solo se oye la fuente del patio.",
-          "Does": "Dicen cuánto hay de cierto en un rumor de las posadas."
+          "Does": "Dicen cuánto hay de cierto en algo que hayan oído."
         }
       },
       "God": {
@@ -6916,22 +6919,32 @@
       "Ask": {
         "docks": {
           "Name": "En los muelles",
-          "Lore": "Marineros recién pagados. Hablan más si alguien pone la ronda.",
+          "Lore": "Marineros recién pagados y porteadores recién vueltos. Hablan más si alguien pone la ronda.",
+          "Good": "{name} invita, escucha y no interrumpe. Con eso basta.",
           "Bad": "A {name} le cuentan la historia de un calamar durante dos horas. No venía a cuento."
         },
         "souk": {
           "Name": "En el Gran Zoco",
           "Lore": "Se compra té, se pregunta por la familia y, a la tercera taza, por lo que uno quería saber.",
+          "Good": "A la tercera taza, la dueña del puesto baja la voz y acerca la silla a la de {name}.",
           "Bad": "{name} pregunta demasiado pronto. Solo hay té."
         },
         "archive": {
           "Name": "En los archivos",
-          "Lore": "Registros del puerto, con humedad. El archivero cobra por abrir y por callarse.",
+          "Lore": "Registros de la capitanía, con humedad: quién salió, hacia dónde y qué contaron los que volvieron.",
+          "Good": "{name} da con el cuaderno de alguien que ya hizo ese camino. Faltan las últimas páginas.",
           "Bad": "{name} encuentra la lista completa de gallinas embarcadas en doce años."
+        },
+        "umbrellas": {
+          "Name": "Con los vendedores de paraguas",
+          "Lore": "Viven de acertar. Si hoy han sacado los grandes, conviene preguntar por qué.",
+          "Good": "Un viejo le enseña a {name} cómo vuelan hoy los vencejos, y qué quiere decir.",
+          "Bad": "{name} sale de allí con un paraguas y sin el tiempo."
         },
         "oldCity": {
           "Name": "En la Ciudad Vieja",
-          "Lore": "Fuera de la muralla se sabe todo antes, y se cobra de otra manera.",
+          "Lore": "Fuera de la muralla se sabe todo antes. Si algo es mentira, seguramente se inventó aquí.",
+          "Good": "{name} encuentra a quien empezó el rumor, o a su cuñado.",
           "Bad": "En la Ciudad Vieja, a {name} le preguntan más de lo que contestan."
         }
       },
@@ -7029,6 +7042,86 @@
         "4": "{name} acaba jugando a la pelota con unos niños. Pierde por mucho."
       },
       "Feet": "{n} pies",
+      "Gives": {
+        "rumor": "Un rumor.",
+        "place": "Notas para orientarse yendo a un lugar.",
+        "sky": "El tiempo de mañana.",
+        "check": "Si algo que han oído es cierto."
+      },
+      "About": "Sobre {what}",
+      "AboutLabel": "Preguntar por",
+      "ArenaOf": "{bonus} en cada asalto. Perder uno cuesta {dmg} de daño. Premio: {prize}.",
+      "PathDC": "Lo que leyeron en los archivos",
+      "PathLearned": "Yendo a {place}, orientarse baja {n} la CD.",
+      "SkyLearned": "Mañana: {weather}.",
+      "CheckAsked": "Le contestan. Falta que el DJ diga qué.",
+      "CheckTitle": "Cuánto hay de cierto",
+      "CheckPick": "Han preguntado por esto ({where}). Lo que pulses lo leen todos y queda en la libreta.",
+      "NoTruth": "El diario no dice cuánto hay de cierto: decides tú.",
+      "Verdict": {
+        "written": {
+          "Button": "Lo que dice el diario"
+        },
+        "true": {
+          "Button": "Cierto",
+          "Said": "Es cierto."
+        },
+        "half": {
+          "Button": "A medias",
+          "Said": "Hay algo de verdad, pero no todo."
+        },
+        "false": {
+          "Button": "Falso",
+          "Said": "Es mentira."
+        },
+        "unknown": {
+          "Button": "No se sabe",
+          "Said": "Nadie lo sabe de verdad."
+        }
+      },
+      "Notes": {
+        "Hint": "Todo lo que ha oído el grupo. Se puede preguntar si es cierto: en el templo de Savras contestan siempre y cobran; en la Ciudad Vieja es más barato, pero hay que ganárselo.",
+        "Empty": "Todavía no han oído nada. Pregunten en los muelles o en el Gran Zoco, o pasen la noche en una posada.",
+        "Savras": "Preguntar a Savras ({price})",
+        "SavrasTip": "No gasta ninguna salida.",
+        "Old": "Preguntar en la Ciudad Vieja",
+        "OldTip": "{skill}, CD {dc}. Gasta una salida.",
+        "PickOne": "Elegir por qué rumor se pregunta",
+        "Judge": "Decir en la mesa: {what}",
+        "Drop": "Borrar de la libreta",
+        "Add": "Apuntar algo",
+        "AddTip": "Una pista tuya, para que la tengan a mano. La ven todos.",
+        "Text": "Qué han oído",
+        "Where": "Dónde",
+        "PlaceTip": "Se puede preguntar por este lugar en los archivos."
+      },
+      "Scale": {
+        "Level": "Nivel {n}",
+        "Tip": "Las CD, los rivales, el daño y el oro de la ciudad van con el nivel medio del grupo: suben en el 5, el 11 y el 17.",
+        "Grinder": "Nivel {n}, Picadora de carne",
+        "GrinderTip": "Todo va con el nivel medio del grupo (sube en el 5, el 11 y el 17). Con la Picadora, además: +2 a las CD y a los rivales, un dado más de daño, y lo que se gana es la mitad más."
+      },
+      "Toa": {
+        "Wxn7DjzRczcdbJRL": "A medias. Es Kir Sabal y los aarakocra existen, pero a los herederos los protegen, no los retienen. Son dos: Mwaxanaré y su hermano Na.",
+        "vfMCpkolOgB83m2U": "A medias. Por las señas parece Hisari, con sus yuan-ti. Lo de los minotauros y lo que grita debajo, compruébalo en tu diario antes de confirmarlo.",
+        "ZuVixyWB9IZco4Zk": "Cierto. Es el Dedo de Fuego y arriba anidan pterafolk. Si va Azaka con ustedes, esto le interesa mucho.",
+        "ocV8pAEfF8jTnqCA": "A medias. El Puño Ardiente vende ese permiso y castiga a quien atrapa sin él, pero fuera de su fuerte nadie más lo pide.",
+        "ftY9dIvwTnOlXvQ7": "Cierto, y falta lo peor: Zalkoré sigue en Nangalore. Ahora es una medusa.",
+        "BbaIrnAZXGHHgMY1": "Cierto en lo principal. Son los Huesos de Aguja, de una dragona verde, y el tesoro existe. Llegar a él ya es otra cosa.",
+        "GghpwD3Tcv5xU4RV": "A medias. Mezro no se destruyó: sus protectores se la llevaron a otro plano. Los dos de la historia son Artus Cimber y Dragonbait.",
+        "cMIUmUvtWdRr0w1U": "Cierto. La dragona roja se llama Tinder. Hew Hackinstone estuvo allí, y le falta un brazo.",
+        "r9WdsZn3GAEDA6qw": "Cierto. Son los chwingas. Si les caen bien, regalan encantos.",
+        "l3e9547eh0qqPtrD": "Cierto. El Star Goddess está entre los árboles, y queda gente a la que rescatar.",
+        "9kCbz7Y389DVBGWM": "Cierto. El Rey Toba existe, y no le gusta que le miren las gemas.",
+        "FEUPW50kngxXl8sG": "Cierto. El que perdieron es el Campamento Justicia; el que aguanta a duras penas, el Campamento Venganza.",
+        "WzCW1JiOFN8CBQwo": "Cierto. Es la niebla de la fiebre del mono loco.",
+        "jdbux46R6RNm51dK": "Cierto. Aremag cobra por dejar pasar, y no sabe perder.",
+        "JyLCBh489Ypps5FN": "Cierto. Es Orolunga, y la naga se llama Saja N'baza. Es quien mejor puede orientar al grupo.",
+        "24BQz2YwUFJgMVNv": "Cierto. Los dioses tramposos que vinieron después son los nueve de Omu.",
+        "f2qIvCirLziaiV8F": "Cierto, o al menos así lo cuentan ellos. Los aldani tienen pinzas y siguen en la cuenca, y no siempre son hostiles.",
+        "6zzuMAWUSuGC7am9": "Cierto. Es Mbala. Sí hay quien sabe qué pasó: Nanny Pu'pu, la saga que vive allí y que se los comió.",
+        "VONiTgKZkmv8Zt6W": "Cierto en lo de los laberintos: son el símbolo de Ubtao. Si da su favor a quien los recorre, lo decides tú."
+      },
       "Event": {
         "loose": {
           "Name": "Se ha soltado uno",
@@ -7514,6 +7607,9 @@
         "Old": "Hace falta Armería y Botica Ampliadas 2.17.0 o posterior."
       },
       "View": {
+        "MoreJobs": "Otros oficios ({n})",
+        "LogTitle": "Lo que ha pasado hoy",
+        "LogHint": "Al pasar la noche va al diario de la expedición.",
         "For": "Para",
         "Left": "Salidas que le quedan hoy: {n} de {of}",
         "LeftNone": "Hoy ya no da para más",
@@ -7645,6 +7741,7 @@
       },
       "NotTired": "No estaba cansado, o su cansancio es de una enfermedad.",
       "Pre": {
+        "Idle": "Hoy todavía no han hecho nada en la ciudad: {who}.",
         "Lead": "Si se quedan:",
         "Days": "Del día {from} al {to}.",
         "Total": "{total}, a {night} por noche.",

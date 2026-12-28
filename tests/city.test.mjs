@@ -5,12 +5,12 @@ import { members, setState, settings, user } from "./helpers/world.mjs";
 import { dialogs, here, hooks, liven, messages, partyActor, setDay } from "./helpers/live.mjs";
 
 const imp = (f) => import(`../scripts/${f}.mjs`);
-const D = await imp("data/city"), S = await imp("stay"), C = await imp("city"), R = await imp("city-race"), L = await imp("departure"), Shops = await imp("city-shops"), V = await imp("apps/city-view"), J = await imp("inn-journal"), Hud = await imp("hud");
-const { replaceJourney, readJourney, updateJourney } = await imp("journey"), { purseCp } = await imp("feats"), { setDiseaseStage, diseasesOf } = await imp("diseases"), { getDay } = await imp("toa"), { setReserve, getReserve } = await imp("supplies"), { STATS } = await imp("data/inns"), { SHELTER_GEAR_BY_KEY } = await imp("data/shelter-gear");
+const D = await imp("data/city"), S = await imp("stay"), C = await imp("city"), R = await imp("city-race"), L = await imp("departure"), Shops = await imp("city-shops"), V = await imp("apps/city-view"), N = await imp("city-notes"), X = await imp("city-scale"), J = await imp("inn-journal"), Hud = await imp("hud");
+const { replaceJourney, readJourney, updateJourney } = await imp("journey"), { purseCp } = await imp("feats"), { getState } = await imp("state"), { setDiseaseStage, diseasesOf } = await imp("diseases"), { getDay } = await imp("toa"), { setReserve, getReserve } = await imp("supplies"), { STATS } = await imp("data/inns"), { SHELTER_GEAR_BY_KEY } = await imp("data/shelter-gear");
 const [ana, bru, ciri] = members, ID = "expedicion-chult";
 for (const a of members) { liven(a); a.testUserPermission = () => true; a.statuses = new Set(); a.isOwner = true; a.rollSkill = async (c) => { asked.push(c); return [{ total: next.shift() ?? 10 }]; }; a.rollSavingThrow = async (c) => { asked.push(c); return [{ total: next.shift() ?? 10 }]; }; }
 const next = [], asked = [], shown = [];
-game.socket = { emit() {}, on() {} }; game.users.filter = () => [{ id: "gm" }]; ui.notifications.error = (m) => shown.push(m); ui.notifications.info = (m) => shown.push(m);
+game.socket = { emit() {}, on() {} }; game.users.filter = () => [{ id: "gm" }]; game.users[Symbol.iterator] = () => [user][Symbol.iterator](); ui.notifications.error = (m) => shown.push(m); ui.notifications.info = (m) => shown.push(m);
 game.actors[Symbol.iterator] = () => members[Symbol.iterator]();
 const store = new Map(); game.messages = { get: (id) => store.get(id), contents: [] };
 // Los mensajes de prueba guardan como Foundry: lo que llega se mezcla, y las listas se sustituyen.
@@ -61,16 +61,40 @@ globalThis.canvas = { scene: { id: "city", name: "Port Nyanzaru" } };
   await assert.rejects(() => C.goOut("nadie", "work", "docks")); await assert.rejects(() => C.goOut(bru.id, "work", "constructor")); await assert.rejects(() => C.goOut(bru.id, "toString", "x"));
   setState({ phase: "travel", plan: {} }); await assert.rejects(() => C.goOut(bru.id, "work", "docks"), "con el día en marcha, no");
 }
-// 3. Preguntar: sin diarios salen las pistas de la casa, sin repetir; la verdad solo la recibe el DJ; tres al día entre todos.
+// 3. Preguntar: cada sitio da lo suyo, va a la libreta y la verdad solo la recibe el DJ.
 {
+  const x = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url))).EXP.City, ask = async (who, key, total, about = "") => { await C.goOut(who.id, "ask", key, about); next.push(total); const m = last("cityOut"); await press(m, "exp-city-roll"); return m; };
   await wipe({ gold: 500 }); await C.setCityConf({ errands: 6 });
-  for (let i = 0; i < 3; i++) { await C.goOut(ana.id, "ask", "souk"); next.push(15); await press(last("cityOut"), "exp-city-roll"); }
-  const cards = all().filter(m => m.flags[ID].cityOut), truths = all().filter(m => m.flags[ID].kind === "cityTruth"); assert.equal(truths.length, 3); assert.equal(new Set(readJourney().city.leads).size, 3);
-  const x = JSON.parse(readFileSync(new URL("../lang/en.json", import.meta.url))).EXP.City.Lead;
-  for (const m of truths) assert.ok(m.whisper.length); for (const m of cards) { clean(m.content); assert.ok(!m.whisper.length); for (const l of Object.values(x)) assert.ok(!m.content.includes(l.Truth)); }
+  // Rumores: tres al día entre todos, sin repetir, y con 17 o más, dos de una vez.
+  let m = await ask(ana, "souk", 13); assert.equal(N.notes().length, 1); m = await ask(ana, "docks", 17); assert.equal(N.notes().length, 3); await ask(ana, "souk", 12); assert.equal(N.notes().length, 4);
+  assert.equal(new Set(N.notes().map(n => n.text)).size, 4); assert.ok(N.notes().every(n => n.who === ana.name && n.where && n.day === 51 && !n.verdict));
+  const truths = all().filter(q => q.flags[ID].kind === "cityTruth"), said = all().filter(q => !q.whisper.length); assert.equal(truths.length, 4); assert.ok(truths.every(q => q.whisper.length));
+  for (const q of said) { clean(q.content); for (const l of Object.values(x.Lead)) assert.ok(!q.content.includes(l.Truth)); }
   await assert.rejects(() => C.goOut(bru.id, "ask", "souk"), /same stories/);
+  // Comprobarlo: en la Ciudad Vieja, si sale; el DJ elige, y entonces lo leen todos y queda apuntado.
+  const id = N.notes()[1].id; m = await ask(bru, "oldCity", 15, id); const card = last(); assert.ok(card.whisper.length); assert.match(card.content, /exp-city-verdict/); assert.ok(m.content.includes(N.noteById(id).text)); assert.equal(N.noteById(id).verdict, "");
+  await press(card, "exp-city-verdict", { note: id, v: "written" }); assert.ok(["true", "false", "half"].includes(N.noteById(id).verdict)); assert.ok(N.noteById(id).said); assert.ok(!last().whisper.length); await assert.rejects(() => C.goOut(bru.id, "ask", "oldCity", id));
+  user.isGM = false; await assert.rejects(() => C.giveVerdict(N.notes()[0].id, "true")); user.isGM = true;
+  // Lo borrado no vuelve a salir.
+  const gone = N.notes()[0].src; await N.dropNote(N.notes()[0].id); setDay(52); for (let i = 0; i < 3; i++) await ask(ana, "souk", 12); assert.ok(!N.notes().some(n => n.src === gone));
+  // El tiempo de mañana: el que hará, y una sola vez.
+  m = await ask(ciri, "umbrellas", 12); assert.match(m.content, /Tomorrow: /); const f = getState().forecast; assert.ok(f.read.ok && f.day === 53); await assert.rejects(() => C.goOut(ana.id, "ask", "umbrellas"), /tomorrow's weather/);
+  // Los archivos: hace falta un lugar; baja la CD de orientarse solo yendo allí, y con 17 o más, el doble.
+  await wipe({ gold: 500 }); await C.setCityConf({ errands: 6 }); await assert.rejects(() => C.goOut(ana.id, "ask", "archive"), /need a place/);
+  await N.addNote({ text: "Something nests at Kir Sabal, near Mbala.", where: "Table" }); assert.deepEqual(N.askablePlaces().sort(), ["kirSabal", "mbala"]);
+  await ask(ana, "archive", 13, "kirSabal"); assert.equal(N.knownPath("kirSabal"), 1); assert.deepEqual(N.pathParts("nav"), []); setState({ plan: { destination: { key: "0001-0001", label: "Kir Sabal" } } }); assert.deepEqual(N.pathParts("nav").map(q => q.value), [-1]); assert.deepEqual(N.pathParts("hunt"), []);
+  await ask(ana, "archive", 18, "kirSabal"); assert.deepEqual(N.pathParts("nav").map(q => q.value), [-2]); assert.ok(!N.askablePlaces().includes("kirSabal")); await assert.rejects(() => C.goOut(ana.id, "ask", "archive", "kirSabal"), /already read/); setState({ plan: {} });
+  // Con la tabla de la aventura en la mesa, los muelles sacan de ahí primero; sin repetirse y con su verdad aparte.
+  await wipe({ gold: 500 }); game.tables = [{ name: "Rumors of Chult", results: [{ id: "r1", description: "<p>A tower burns by day. <strong>(False: it is a kiln.)</strong></p>" }, { id: "r2", text: "The river hums before a storm at night." }] }]; await N.loadToaRumors(); await C.setCityConf({ errands: 6 });
+  await ask(ana, "docks", 20); assert.deepEqual(N.notes().map(n => n.src).sort(), ["toa:r1", "toa:r2"]); assert.equal(N.truthOf(N.notes().find(n => n.src === "toa:r1")), "False: it is a kiln."); assert.ok(!N.notes().some(n => n.text.includes("kiln"))); assert.equal(N.verdictOf("False: x"), "false"); 
+  // La tabla original no dice qué es cierto: lo pone el módulo, por su id, y solo para el DJ.
+  await wipe({ gold: 500 }); game.tables = [{ name: "Chult Rumors", results: [{ id: D.TOA_TRUTHS[0], description: "Some birds hold somebody up a cliff." }] }]; await N.loadToaRumors(); await ask(ana, "docks", 12); assert.match(N.truthOf(N.notes()[0]), /^Partly true/); assert.ok(!N.readable(N.notes()[0])); assert.equal(await C.giveVerdict(N.notes()[0].id, "written"), false); assert.equal(await C.giveVerdict(N.notes()[0].id, "half"), "half"); assert.doesNotMatch(last().content, /Mwaxanar/); assert.ok(!all().some(q => !q.whisper.length && /Mwaxanar/.test(q.content))); for (const id of D.TOA_TRUTHS) assert.ok(["true", "half", "false"].includes(N.verdictOf(x.Toa[id])), id); assert.deepEqual(Object.keys(x.Toa).sort(), [...D.TOA_TRUTHS].sort()); game.tables = []; await N.loadToaRumors();
+  // Lo que cuenta el DJ de una posada también se apunta, una vez.
+  await wipe(); for (let i = 0; i < 2; i++) for (const h of hooks[`${ID}.rumorTold`]) h({ text: "A barrel is missing.", where: "Inn", src: "inn:lizard:0" }); for (let i = 0; i < 6; i++) await tick(); assert.equal(N.notes().length, 1);
   // En la Ciudad Vieja, si va muy mal, roban; y nunca más de lo que hay.
-  await wipe({ gold: 0 }); ana.system.currency.sp = 5; await C.goOut(ana.id, "ask", "oldCity"); next.push(3); await press(last("cityOut"), "exp-city-roll"); assert.equal(purseCp(ana), 0); clean(last("cityOut").content);
+  await wipe({ gold: 0 }); ana.system.currency.sp = 5; await N.addNote({ text: "Anything at all, really." }); m = await ask(ana, "oldCity", 3); assert.equal(purseCp(ana), 0); clean(m.content);
+  // Desde la ventana, a quien le toca tirar se le abre la tirada; si la cierra, la tarjeta espera.
+  await wipe(); next.push(16); assert.ok(await C.goAndRoll(ana.id, "work", "docks")); assert.equal(last("cityOut").flags[ID].cityOut.end, "win"); assert.match(C.cityLog()[0].text, /^Dockhand\. /); bru.rollSkill = async () => null; await C.goAndRoll(bru.id, "ask", "souk"); assert.equal(last("cityOut").flags[ID].cityOut.end, ""); bru.rollSkill = ana.rollSkill;
 }
 // 4. El Coliseo: dos asaltos ganados pagan; los perdidos duelen y nunca matan; una vez al día.
 {
@@ -88,7 +112,7 @@ globalThis.canvas = { scene: { id: "city", name: "Port Nyanzaru" } };
   await setDiseaseStage(ana, "malaria", 1); const had = diseasesOf(ana); assert.ok(had.length); await C.serve(ana.id, "disease", had[0]); assert.deepEqual(diseasesOf(ana), []); assert.equal(purseCp(ana), 95000); clean(last().content);
   ana.system.attributes.exhaustion = 3; await C.serve(ana.id, "greater"); assert.equal(ana.system.attributes.exhaustion, 2);
   ana.items.push({ id: "ring", _id: "ring", name: "Cursed ring", system: { attuned: true, equipped: true }, flags: {} }); await C.serve(ana.id, "curse"); assert.equal(ana.items[0].system.attuned, false);
-  await assert.rejects(() => C.serve(ana.id, "truth"), /heard something/);
+  await assert.rejects(() => C.serve(ana.id, "truth"), /no rumor left/); await N.addNote({ text: "They say the well is deep." }); await N.addNote({ text: "They say the well is dry." }); await C.serve(ana.id, "truth", N.notes()[0].id); const vc = all().filter(q => /exp-city-verdict/.test(q.content)); assert.equal(vc.length, 1); assert.ok(vc[0].whisper.length && vc[0].content.includes("deep") && !vc[0].content.includes('data-v="written"')); await press(vc[0], "exp-city-verdict", { note: N.notes()[0].id, v: "half" }); assert.equal(N.notes()[0].verdict, "half");
   await C.bless(ana.id, "savras"); assert.equal(ana.effects.length, 1); await assert.rejects(() => C.bless(ana.id, "gond"), /already asked/);
   assert.equal(ana.effects[0].flags[ID].innUntil, getDay() + D.BLESS_DAYS - 1); setDay(52); await C.bless(ana.id, "gond"); assert.equal(ana.effects.length, 1, "la nueva quita la vieja"); assert.equal(ana.effects[0].flags[ID].blessing, "gond");
   await S.clearTreats(54); assert.equal(ana.effects.length, 1); await S.clearTreats(55); assert.equal(ana.effects.length, 0);
@@ -110,6 +134,20 @@ globalThis.canvas = { scene: { id: "city", name: "Port Nyanzaru" } };
   await wipe({ chance: 100 }); await C.goOut(ana.id, "relax"); await C.goOut(bru.id, "relax"); assert.equal(all().filter(m => m.flags[ID].cityEvent).length, 1); await wipe(); await C.goOut(ana.id, "relax"); assert.equal(all().filter(m => m.flags[ID].cityEvent).length, 0);
   // Sin dinero para la opción de pago, no se resuelve y se dice.
   await wipe({ gold: 0 }); await C.callEvent("crate"); await press(last("cityEvent"), "exp-city-event", { opt: "buy" }); assert.equal(last("cityEvent").flags[ID].cityEvent.end, ""); assert.equal(shown.length, 1);
+}
+// 6b. Nivel y Picadora: CD, rivales, daño y oro cambian juntos, y lo dicen igual la ventana, la tarjeta y la tirada.
+{
+  const lvl = (n) => { for (const a of members) (a.system.details ??= {}).level = n; }, grind = (on) => settings.set(`${ID}.meatgrinder`, on);
+  await wipe({ gold: 500 }); lvl(4); assert.deepEqual(X.scaleNow(), { t: 0, g: false }); lvl(5); assert.equal(X.scaleNow().t, 1); lvl(11); assert.equal(X.scaleNow().t, 2); lvl(20); assert.equal(X.scaleNow().t, 3);
+  lvl(5); assert.equal(X.damageOf("1d6"), "2d6"); assert.equal(X.dcOf(12), 13); assert.equal(X.dcOf(undefined), undefined); grind(true); assert.equal(X.damageOf("1d6"), "3d6"); assert.equal(X.damageOf("2d6"), "5d6"); assert.equal(X.dcOf(12), 15); assert.equal(X.gainOf(100), 300); assert.equal(X.lossOf(-100), -200);
+  assert.deepEqual(C.rivalNow("novice"), { bonus: 3 + 2 + 2, prize: 4500, dmg: "3d6" });
+  const app = new V.CityApp(); app.view.who = ana.id; const h = clean(await app._renderHTML()); assert.match(h, /DC 15; with 20/); assert.match(h, /\+7 on each bout\. Losing one costs 3d6 damage\. Prize: 45 gp/); assert.match(h, /Meat Grinder/); app.view.tab = "dives"; assert.match(await app._renderHTML(), /DC 17/);
+  // La tarjeta se queda con lo suyo aunque suban de nivel antes de tirar.
+  await C.goOut(ana.id, "ask", "souk"); const m = last("cityOut"); assert.match(m.content, /DC 15/); lvl(17); grind(false); next.push(14); await press(m, "exp-city-roll"); assert.equal(m.flags[ID].cityOut.end, "lose");
+  lvl(5); await C.callEvent("alarm"); const e = last("cityEvent"); assert.match(e.content, /DC 15/); next.push(15); await press(e, "exp-city-event", { opt: "gate" }); assert.equal(e.flags[ID].cityEvent.end, "win");
+  // La casa sigue sin perder en ningún tramo.
+  for (const n of [1, 5, 11, 17]) for (const g of [false, true]) { lvl(n); grind(g); for (const d of [7, 49, 70]) assert.ok(R.posterOf(d).reduce((q, x) => q + 1 / x.odds, 0) > 1); }
+  grind(false); lvl(undefined);
 }
 // 7. Las carreras: semanales, los cuatro del día son fijos, la casa no pierde, se apuesta y se corre una vez.
 {
@@ -177,8 +215,8 @@ globalThis.canvas = { scene: { id: "city", name: "Port Nyanzaru" } };
 }
 // 10. La ventana y la tarjeta, para el DJ y para un jugador, con y sin sitio donde estar.
 {
-  await wipe({ day: 49 }); await Shops.toggleShop("a", true); await C.callEvent("volo"); await R.bet(ana.id, R.posterOf()[0].key, 100); const app = new V.CityApp();
-  for (const gm of [true, false]) for (const tab of ["today", "temples", "dives", "races", "shops", "leave"]) { user.isGM = gm; app.view.tab = tab; const h = clean(await app._renderHTML()); assert.match(h, /xp-frame/); if (!gm) assert.doesNotMatch(h, /data-city-(errands|chance|event|shop)\b|cityStart|cityCall|cityAddShop/, tab); }
+  await wipe({ day: 49 }); await Shops.toggleShop("a", true); await C.callEvent("volo"); await N.addNote({ text: "They say Kir Sabal has wings.", where: "Table", src: "lead:3" }); await R.bet(ana.id, R.posterOf()[0].key, 100); const app = new V.CityApp();
+  for (const gm of [true, false]) for (const tab of ["today", "notes", "temples", "dives", "races", "shops", "leave"]) { user.isGM = gm; app.view.tab = tab; const h = clean(await app._renderHTML()); assert.match(h, /xp-frame/); if (!gm) assert.doesNotMatch(h, /data-city-(errands|chance|event|shop)\b|cityVerdict|cityDropNote|cityAddNote|cityStart|cityCall|cityAddShop/, tab); }
   for (const gm of [true, false]) { user.isGM = gm; const h = clean(Hud.portCardHTML()); assert.match(h, /data-city-open="today"/); assert.match(h, /data-city-open="leave"/); assert.match(h, /data-city-visit="a"/); }
   // Un jugador fuera de la ciudad mira, pero no puede hacer nada.
   canvas.scene.name = "Cripta"; user.isGM = false; app.view.tab = "today"; assert.doesNotMatch(await app._renderHTML(), /data-action="cityGo"(?![^>]*disabled)/); await assert.rejects(() => L.buyStock({ water: 1 }, "fund")); user.isGM = true;

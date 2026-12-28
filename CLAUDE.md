@@ -71,8 +71,9 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Una tarjeta con tirada** lleva su `step`, `leg` o `end`: dos clics son dos tiradas y solo cuenta la primera.
 - **Un suceso nuevo** (`EVENTS`): `Name`, `Read`, `Note` (solo el DJ) y, por opción, `Do`, `Win` y, si se tira, `Lose`. Lo que da se escribe solo (`outcome`).
 - **La Mueca Torcida, el Nido de Devcka y el Cáliz Gris son del usuario** (`DIVES`). El repo es público: sus nombres sí, los textos de sus diarios no.
+- **Nivel y Picadora:** toda CD, daño, rival u oro de la ciudad pasa por `city-scale.mjs` (`dcOf`, `damageOf`, `rivalOf`, `gainOf`, `lossOf`), nunca la cifra de los datos a pelo. Una tarjeta usa la suya (`d.sc`).
 - **Carreras:** la casa nunca pierde (`city.test.mjs` suma las cuotas). Son semanales, como en su diario. El cartel no se guarda.
-- **La verdad** de un rumor o una pista, solo al DJ; a la mesa solo llega si él lo pulsa en «Preguntar a Savras».
+- **La libreta** (`city-notes.mjs`): todo rumor pasa por `pickRumor` y `addNote`. La verdad no se guarda en la nota, se busca con `truthOf`, y a la mesa solo llega por `giveVerdict`, que pulsa el DJ. La tabla de rumores de la aventura se lee de su mesa: nunca se copia aquí.
 - **Antes de salir** (`departure.mjs`) lo ve todo el grupo: nada que sea solo del DJ.
 - El agua de la ciudad es de lluvia: cisternas y fuentes, no pozos.
 

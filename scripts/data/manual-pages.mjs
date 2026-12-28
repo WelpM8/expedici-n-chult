@@ -6,7 +6,7 @@ import { MEALS } from "./meals.mjs";
 import { MAP_DC, VOLO_MAPS } from "./volo-maps.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
-import { ARENA_CP, ASK_DC, ASK_MAX, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, WAGES, WATER_DAYS } from "./city.mjs";
+import { ARENA_CP, ASK_DC, ASK_MAX, ASK_MORE, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, GRINDER, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, TIERS, TIER_AT, WAGES, WATER_DAYS } from "./city.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -268,20 +268,35 @@ export const MANUAL_PAGES = Object.freeze([
     HERO("fa-solid fa-city", "De día en la ciudad", "Trabajar, preguntar, pelear, rezar, meterse donde no toca, apostar a un dinosaurio y salir con todo lo que hace falta.")
     + P(`Se abre con ${btn("A day in the city")} en la tarjeta del mapa de Puerto Nyanzaru, en el Panel o desde la ventana de las posadas. Los jugadores actúan por los suyos.`)
     + H3("Las salidas del día")
-    + P(`Cada personaje tiene ${ERRANDS} salidas al día, y no dan para todo: esa es la gracia. El DJ cambia cuántas en la pestaña Today. Comer, comprar, los templos y el spa no gastan ninguna. Al pasar la noche vuelven todas.`)
+    + P(`Cada personaje tiene ${ERRANDS} salidas al día, y no dan para todo: esa es la gracia. El DJ cambia cuántas en la pestaña Today. Comer, comprar, los templos y el spa no gastan ninguna. Al pasar la noche vuelven todas, y lo que hizo cada uno va al diario de la expedición.`)
+    + P("Al elegir algo se abre la tirada. Si la pulsa el DJ por un personaje cuyo jugador está conectado, la tarjeta se queda en el chat para que tire él.")
     + T(["Qué", "Salidas", "Cómo va"], [
       ["Trabajar", "2", `Ocho oficios, cada uno con sus habilidades. Con 10 se cobra ${WAGES[1][1] / 100} po; con 15, ${WAGES[2][1] / 100}; con 20, ${WAGES[3][1] / 100}; con 25, ${WAGES[4][1] / 100}. Con menos de 10, ${WAGES[0][1] / 10} pp.`],
-      ["Preguntar", "1", `CD ${ASK_DC}. Sale un rumor de los diarios de las posadas que nadie haya oído y, cuando se acaban, una pista del módulo. Entre todos, ${ASK_MAX} al día. Lo que hay de cierto le llega solo al DJ. En la Ciudad Vieja, fallando por ${BOLT_BY} o más, además roban.`],
+      ["Preguntar", "1", `CD ${ASK_DC}; con ${ASK_DC + ASK_MORE} o más, sale mejor. Cada sitio sabe de una cosa: está abajo.`],
       ["Gran Coliseo", "1", `Cuesta ${ARENA_CP / 100} po. Tres asaltos (Atletismo; Acrobacias o Juego de Manos; salvación de Constitución) contra el d20 del rival, a quien gane dos. Premios: ${Object.values(RIVALS).map(r => r[1] / 100).join(", ")} po. Cada asalto perdido hace daño, pero nunca deja por debajo de 1. Una vez al día.`],
       ["Bajos fondos", "1", "La Mueca Torcida, el Nido de Devcka y el Cáliz Gris. Está abajo."],
       ["Montar en las carreras", "2", "Está abajo."],
       ["Día libre", "2", "Sube 1 la moral, hasta +1, se pasa la falencia y devuelve 1 Dado de Golpe."]
     ])
+    + H3("Según el nivel y la Picadora de carne")
+    + P("Todo lo de la ciudad que se tira o se paga va con el nivel medio del grupo. Arriba en la ventana se ve en qué nivel están.")
+    + T(["Nivel medio", "CD", "Rivales", "Daño", "Oro que se gana o se pierde"], TIERS.map((t, i) => [`${TIER_AT[i]}${TIER_AT[i + 1] ? `–${TIER_AT[i + 1] - 1}` : " o más"}`, t.dc ? `+${t.dc}` : "Las de esta página", t.rival ? `+${t.rival}` : "Los de esta página", `Dados × ${t.damage}`, `× ${t.gold}`]))
+    + P(`Con la Picadora de carne, además: +${GRINDER.dc} a las CD y a los rivales, ${GRINDER.dice} dado más de daño, y lo que se gana es la mitad más. Nada de esto deja a nadie por debajo de 1 punto de golpe. Los retos de las posadas suben igual en CD y rivales. Los jornales, los templos y las tiendas no cambian.`)
+    + H3("Preguntar, y lo que han oído")
+    + T(["Dónde", "Qué se saca", `Con ${ASK_DC + ASK_MORE} o más`], [
+      ["En los muelles", "Un rumor de la tabla de rumores de Chult de la aventura (o de una tabla del mundo que se llame así). Si no la hay, de las posadas", "Dos rumores"],
+      ["En el Gran Zoco", "Un rumor de los diarios de las posadas y, cuando se acaban, una pista del módulo", "Dos rumores"],
+      ["En los archivos", "Notas de un lugar: el destino o cualquiera que nombre un rumor. Yendo allí, orientarse baja 1 la CD", "Baja 2. No se suma con un mapa de Volo del mismo sitio"],
+      ["Con los vendedores de paraguas", "El tiempo de mañana, el que hará de verdad", "Lo mismo"],
+      ["En la Ciudad Vieja", `Si algo que han oído es cierto. Fallando por ${BOLT_BY} o más, además les roban`, "Lo mismo"]
+    ])
+    + P(`Rumores se sacan ${ASK_MAX} veces al día entre todos. Todo va a la pestaña ${btn("Heard")}, la libreta del grupo: qué han oído, qué día, dónde y quién. También lo que el DJ cuente de las posadas y lo que apunte él a mano.`)
+    + P("Al DJ le sale en cada nota cuánto hay de cierto. Los rumores de la aventura no lo dicen, así que esas notas las pone el módulo. Los jugadores no lo ven. Cuando preguntan (en el templo de Savras, pagando; en la Ciudad Vieja, tirando), al DJ le llega una tarjeta para elegir: lo que dice el diario, cierto, a medias, falso o no se sabe. La respuesta la leen todos y queda en la libreta.")
     + H3("Templos")
     + UL([
       `Conjuros por encargo: curar heridas (${SERVICES.heal.cp / 100} po), restablecimiento menor (${SERVICES.disease.cp / 100}), levantar maldición (${SERVICES.curse.cp / 100}) y restablecimiento mayor (${SERVICES.greater.cp / 100}, quita 1 nivel de cansancio). Si no hay nada que curar, no se puede pagar. El DJ sí puede encargar los dos últimos para algo que el módulo no vea, y decir qué quitan.`,
       "Levantar maldición rompe la sintonización con los objetos malditos. La maldición de muerte no se quita, y no se vende resucitar.",
-      `Preguntar a Savras (${SERVICES.truth.cp / 100} po): al DJ le salen los rumores que han oído y elige cuál contestan los sacerdotes. Todos leen la verdad.`,
+      `Preguntar a Savras (${SERVICES.truth.cp / 100} po): se elige una nota de la libreta y los sacerdotes dicen cuánto hay de cierto.`,
       `Bendiciones, ${BLESS_CP / 100} po: Savras, Sune, Gond o Tymora. Duran ${BLESS_DAYS} días contando ese, así que sirven para salir a la selva. Una a la vez y una al día. La de Tymora se juega a cara o cruz.`
     ])
     + H3("Los bajos fondos")

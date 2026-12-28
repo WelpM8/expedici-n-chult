@@ -4,6 +4,7 @@
  */
 import { loc } from "./constants.mjs";
 import { SCARS } from "./data/scars.mjs";
+import { pathParts } from "./city-notes.mjs";
 import { DC_SOURCES } from "./dcs.mjs";
 import { guideParts } from "./guides.mjs";
 import { initGuidePlaces, placeParts } from "./guide-places.mjs";
@@ -24,7 +25,7 @@ export function scarParts(kind) {
 }
 
 export function initTripMods() {
-  DC_SOURCES.push((kind) => scarParts(kind), (kind, ctx) => guideParts(kind, ctx), placeParts, (kind) => mapParts(kind));
+  DC_SOURCES.push((kind) => scarParts(kind), (kind, ctx) => guideParts(kind, ctx), placeParts, (kind) => mapParts(kind), (kind) => pathParts(kind));
   initGuidePlaces();
   initVoloMaps();
 }

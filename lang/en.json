@@ -6731,6 +6731,7 @@
       "OpenTip": "Work, ask around, the temples, the rough side, the races, the shops and the list for setting out.",
       "Tab": {
         "today": "Today",
+        "notes": "Heard",
         "temples": "Temples",
         "dives": "Rough side",
         "races": "Races",
@@ -6746,7 +6747,7 @@
       },
       "KindTip": {
         "work": "A day's wages. Depending on how it goes, from {least} to {most}.",
-        "ask": "DC {dc}. On a success, you find something out. {max} a day for the whole group.",
+        "ask": "Each place knows about one thing. DC {dc}; with {more} or more, it goes better. Rumors: {max} a day for the whole group.",
         "arena": "Three bouts; whoever takes two wins. Entry costs {cost}, and every bout you lose hurts. Once a day.",
         "relax": "The whole day to yourself. Morale goes up by 1 if it's below 1, and you regain 1 Hit Die."
       },
@@ -6761,7 +6762,10 @@
         "NoCurse": "The priests see no curse on {name}.",
         "DeathCurse": "What {name} has won't come off like that. The priests have tried it on others.",
         "NotTired": "{name} has no exhaustion this spell can lift.",
-        "NoRumor": "You need to have heard something to ask about first.",
+        "NoRumor": "There's no rumor left to check.",
+        "NoPlace": "You need a place to ask about: a destination, or some name you've heard.",
+        "KnownPlace": "You've already read all there is on that place.",
+        "KnownSky": "You already know tomorrow's weather.",
         "Blessed": "{name} has already asked for a blessing today.",
         "NoRace": "No races today. The next ones are on day {day}.",
         "RaceShut": "Today's betting is already closed.",
@@ -6801,7 +6805,6 @@
       "Uncursed": "{name} is free of this: {what}. The item is still cursed.",
       "ByHand": "The spell is paid for and cast. The DM says what it ends.",
       "TruthAsked": "The priests have withdrawn to ask.",
-      "TruthPick": "Which rumor do they answer? Clicking one tells everyone how much of it is true.",
       "Service": {
         "heal": {
           "Name": "Cure Wounds",
@@ -6826,7 +6829,7 @@
         "truth": {
           "Name": "Ask Savras",
           "Lore": "You ask in a low voice, the priest closes his eyes, and for a good while there's only the fountain in the courtyard.",
-          "Does": "They tell you how much truth there is in a rumor from the inns."
+          "Does": "They tell you how much truth there is in something you've heard."
         }
       },
       "God": {
@@ -6916,22 +6919,32 @@
       "Ask": {
         "docks": {
           "Name": "At the docks",
-          "Lore": "Sailors who've just been paid. They talk more if someone buys the round.",
+          "Lore": "Sailors who've just been paid and porters who've just come back. They talk more if someone buys the round.",
+          "Good": "{name} buys, listens and doesn't interrupt. That's all it takes.",
           "Bad": "{name} gets two hours about a squid. It had nothing to do with anything."
         },
         "souk": {
           "Name": "At the Grand Souk",
           "Lore": "You buy tea, ask after the family and, by the third cup, get to what you wanted to know.",
+          "Good": "By the third cup, the stallkeeper lowers her voice and pulls her chair closer to {name}.",
           "Bad": "{name} asks too soon. All there is is tea."
         },
         "archive": {
           "Name": "In the archives",
-          "Lore": "Harbor records, damp ones. The archivist charges to open up and to keep quiet.",
+          "Lore": "The harbormaster's records, damp ones: who set out, where to, and what the ones who came back had to say.",
+          "Good": "{name} finds the notebook of someone who's made that trip. The last pages are missing.",
           "Bad": "{name} finds a full record of twelve years of shipped hens."
+        },
+        "umbrellas": {
+          "Name": "With the umbrella sellers",
+          "Lore": "They make a living by being right. If they've put the big ones out today, it's worth asking why.",
+          "Good": "An old man shows {name} how the swifts are flying today, and what it means.",
+          "Bad": "{name} walks away with an umbrella and no forecast."
         },
         "oldCity": {
           "Name": "In the Old City",
-          "Lore": "Outside the wall they hear everything first, and they charge for it differently.",
+          "Lore": "Outside the wall they hear everything first. If something's a lie, it was probably made up here.",
+          "Good": "{name} finds the one who started the rumor, or his brother-in-law.",
           "Bad": "In the Old City, {name} gets asked more questions than answers."
         }
       },
@@ -7029,6 +7042,86 @@
         "4": "{name} ends up playing ball with some kids, and loses badly."
       },
       "Feet": "{n} ft.",
+      "Gives": {
+        "rumor": "A rumor.",
+        "place": "Notes for navigating to a place.",
+        "sky": "Tomorrow's weather.",
+        "check": "Whether something you've heard is true."
+      },
+      "About": "About {what}",
+      "AboutLabel": "Ask about",
+      "ArenaOf": "{bonus} on each bout. Losing one costs {dmg} damage. Prize: {prize}.",
+      "PathDC": "What you read in the archives",
+      "PathLearned": "Heading to {place}, the navigation DC drops by {n}.",
+      "SkyLearned": "Tomorrow: {weather}.",
+      "CheckAsked": "Someone answers. The DM will say what.",
+      "CheckTitle": "How much of it is true",
+      "CheckPick": "They've asked about this ({where}). Whatever you click, everyone reads, and it stays in the notebook.",
+      "NoTruth": "The journal doesn't say how much of it is true: it's up to you.",
+      "Verdict": {
+        "written": {
+          "Button": "What the journal says"
+        },
+        "true": {
+          "Button": "True",
+          "Said": "It's true."
+        },
+        "half": {
+          "Button": "Partly true",
+          "Said": "There's some truth in it, but not all of it."
+        },
+        "false": {
+          "Button": "False",
+          "Said": "It's a lie."
+        },
+        "unknown": {
+          "Button": "Nobody knows",
+          "Said": "Nobody really knows."
+        }
+      },
+      "Notes": {
+        "Hint": "Everything the party has heard. You can ask whether it's true: the temple of Savras always answers, for a price; the Old City is cheaper, but you have to earn it.",
+        "Empty": "You haven't heard anything yet. Ask at the docks or the Grand Souk, or spend a night at an inn.",
+        "Savras": "Ask Savras ({price})",
+        "SavrasTip": "Doesn't use an outing.",
+        "Old": "Ask in the Old City",
+        "OldTip": "{skill}, DC {dc}. Uses one outing.",
+        "PickOne": "Choose which rumor to ask about",
+        "Judge": "Tell the table: {what}",
+        "Drop": "Delete from the notebook",
+        "Add": "Write something down",
+        "AddTip": "A clue of your own, so they have it handy. Everyone sees it.",
+        "Text": "What you've heard",
+        "Where": "Where",
+        "PlaceTip": "You can ask about this place in the archives."
+      },
+      "Scale": {
+        "Level": "Level {n}",
+        "Tip": "The city's DCs, rivals, damage and gold follow the party's average level: they go up at 5, 11 and 17.",
+        "Grinder": "Level {n}, Meat Grinder",
+        "GrinderTip": "Everything follows the party's average level (up at 5, 11 and 17). With the Meat Grinder, on top of that: +2 to DCs and rivals, one more damage die, and winnings are half again as much."
+      },
+      "Toa": {
+        "Wxn7DjzRczcdbJRL": "Partly true. It's Kir Sabal, and the aarakocra are real, but they're protecting the heirs, not holding them. There are two: Mwaxanaré and her brother Na.",
+        "vfMCpkolOgB83m2U": "Partly true. It sounds like Hisari, with its yuan-ti. As for the minotaurs and whatever screams below, check your journal before confirming it.",
+        "ZuVixyWB9IZco4Zk": "True. It's Firefinger, and pterafolk nest at the top. If Azaka is with them, she'll care a great deal about this.",
+        "ocV8pAEfF8jTnqCA": "Partly true. The Flaming Fist sells that charter and punishes anyone it catches without one, but nobody else asks for it.",
+        "ftY9dIvwTnOlXvQ7": "True, and the worst part is missing: Zalkoré is still in Nangalore. She's a medusa now.",
+        "BbaIrnAZXGHHgMY1": "True where it counts. They're Needle's Bones, from a green dragon, and the hoard exists. Getting to it is another matter.",
+        "GghpwD3Tcv5xU4RV": "Partly true. Mezro wasn't destroyed: its protectors took it to another plane. The two in the story are Artus Cimber and Dragonbait.",
+        "cMIUmUvtWdRr0w1U": "True. The red dragon is called Tinder. Hew Hackinstone was there, and he's missing an arm.",
+        "r9WdsZn3GAEDA6qw": "True. They're chwingas. If they like someone, they hand out charms.",
+        "l3e9547eh0qqPtrD": "True. The Star Goddess is up in the trees, and there are people left to rescue.",
+        "9kCbz7Y389DVBGWM": "True. King Toba is real, and doesn't care to have his gems looked at.",
+        "FEUPW50kngxXl8sG": "True. The one they lost is Camp Righteous; the one barely holding on is Camp Vengeance.",
+        "WzCW1JiOFN8CBQwo": "True. It's the mist that carries mad monkey fever.",
+        "jdbux46R6RNm51dK": "True. Aremag charges for passage, and is a sore loser.",
+        "JyLCBh489Ypps5FN": "True. It's Orolunga, and the naga is called Saja N'baza. Nobody can point the party the right way better than she can.",
+        "24BQz2YwUFJgMVNv": "True. The trickster gods who came after him are the nine of Omu.",
+        "f2qIvCirLziaiV8F": "True, or at least that's how they tell it. The aldani have claws, still live in the basin, and aren't always hostile.",
+        "6zzuMAWUSuGC7am9": "True. It's Mbala. Someone does know what happened: Nanny Pu'pu, the hag who lives there and ate them.",
+        "VONiTgKZkmv8Zt6W": "True about the mazes: they're Ubtao's symbol. Whether tracing one earns a favor is up to you."
+      },
       "Event": {
         "loose": {
           "Name": "One of them got loose",
@@ -7514,6 +7607,9 @@
         "Old": "You need Expanded Armory & Apothecary 2.17.0 or later."
       },
       "View": {
+        "MoreJobs": "Other trades ({n})",
+        "LogTitle": "What's happened today",
+        "LogHint": "When the night passes, it goes into the expedition's journal.",
         "For": "For",
         "Left": "Outings left today: {n} of {of}",
         "LeftNone": "No outings left today",
@@ -7645,6 +7741,7 @@
       },
       "NotTired": "They weren't exhausted, or their exhaustion comes from a disease.",
       "Pre": {
+        "Idle": "Haven't done anything in the city today: {who}.",
         "Lead": "If you stay:",
         "Days": "From day {from} to day {to}.",
         "Total": "{total}, at {night} per night.",

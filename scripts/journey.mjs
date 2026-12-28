@@ -31,7 +31,7 @@ export const defaultJourney = () => ({
   stay: null,
   /** Cómo los tratan en cada posada (inn-regulars.mjs): casa → { pts, day, told, job, done }. */
   inns: {},
-  /** De día en la ciudad (city.mjs, city-race.mjs): `{ used, asked, leads, seen, event, sale, race, market, favor }`. */
+  /** De día en la ciudad (city.mjs, city-race.mjs): `{ used, asked, seen, event, sale, race, market, favor, notes, heard, paths, log }`. */
   city: {},
   rumors: {},
   /** Momentos para la crónica. */

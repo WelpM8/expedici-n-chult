@@ -1097,3 +1097,26 @@
 :not(.xp-off) .xc-track li.is-push > i { background: linear-gradient(to right, var(--xp-amber) var(--at), var(--xp-sunk) var(--at)); }
 :not(.xp-off) .xc-track li.is-first strong { text-decoration: underline; text-underline-offset: 3px; }
 @container (max-width: 640px) { :not(.xp-off) .exp-city .xi-line, :not(.xp-off) .exp-city .xi-list > .xi-line { grid-template-columns: 32px minmax(0, 1fr); } :not(.xp-off) .exp-city .xi-buy { grid-column: 2; flex-direction: row; align-items: center; } :not(.xp-off) .exp-city .xc-row { grid-template-columns: 22px minmax(0, 1fr); } :not(.xp-off) .exp-city .xc-row .xp-btn { grid-column: 2; justify-self: start; } }
+
+/* ---------- 1.85.0: la libreta y quién va ---------- */
+:not(.xp-off) .xc-who button { display: inline-flex; align-items: center; gap: 6px; }
+:not(.xp-off) .xc-who button img { width: 22px; height: 22px; border: 0; border-radius: 50%; object-fit: cover; }
+:not(.xp-off) .xc-about { align-self: flex-start; justify-content: flex-start; margin-top: 4px; }
+:not(.xp-off) .xc-about select { width: auto; min-width: 180px; }
+:not(.xp-off) .xc-note .xc-secret { margin: 6px 0; padding: 6px 10px; border-left: 3px solid var(--xp-amber); background: var(--xp-amber-soft); font-size: 13px; }
+:not(.xp-off) .xc-more > summary { padding: 8px 0; color: var(--xp-muted); font-size: 13px; cursor: pointer; }
+:not(.xp-off) .xc-more > summary:hover { color: var(--xp-ink); }
+:not(.xp-off) .xc-more > ul { list-style: none; margin: 0; padding: 0; }
+:not(.xp-off) .xc-log { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.5; }
+:not(.xp-off) .xc-notes { list-style: none; margin: 0; padding: 0; }
+:not(.xp-off) .xc-note { margin: 0; padding: 12px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .xc-note p { margin: 0 0 4px; font-size: 14px; line-height: 1.45; }
+:not(.xp-off) .xc-note > small { color: var(--xp-muted); font-size: 12.5px; }
+:not(.xp-off) .xc-note .xc-verdict { margin-top: 6px; color: var(--xp-jade); font-size: 13.5px; }
+:not(.xp-off) .xc-note.is-false .xc-verdict { color: var(--xp-coral); }
+:not(.xp-off) .xc-note.is-half .xc-verdict, :not(.xp-off) .xc-note.is-unknown .xc-verdict { color: var(--xp-amber); }
+:not(.xp-off) .xc-places { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+:not(.xp-off) .xc-note .xp-row-btns { align-items: center; margin-top: 8px; }
+:not(.xp-off) .xc-note .xp-row-btns .xp-btn { width: auto; }
+:not(.xp-off) .xc-judge { display: inline-flex; gap: 4px; margin-left: auto; }
+:not(.xp-off) .xc-judge .is-on { border-color: var(--xp-jade); color: var(--xp-jade); }
