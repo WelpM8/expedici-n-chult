@@ -20,8 +20,9 @@ import { CAST_KEYS } from "./data/cast.mjs";
 import { guideBargain, guideNumber } from "./guides.mjs";
 import { calendariaAdvanceTimeOnRest, calendarKind, calendarOn } from "./days.mjs";
 import { hgCare } from "./hg-bridge.mjs";
-import { MEALS } from "./data/meals.mjs";
-import { SHELTER_GEAR_ITEMS, partyGearSummary } from "./data/shelter-gear.mjs";
+import { VOLO_MAPS, mapName } from "./data/volo-maps.mjs";
+import { MEALS, mealName } from "./data/meals.mjs";
+import { SHELTER_GEAR_ITEMS, gearName, partyGearSummary } from "./data/shelter-gear.mjs";
 import { WEATHER_EVENTS } from "./data/weather-events.mjs";
 import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { REMEDIES } from "./data/remedies.mjs";
@@ -112,8 +113,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   const objPack = game.packs?.get?.(`${MODULE_ID}.${ITEMS_PACK}`);
   const objIdx = objPack ? await objPack.getIndex?.().catch(() => null) : null;
   const idxNames = objIdx ? new Set([...(objIdx.values?.() ?? objIdx)].map(e => e.name)) : new Set();
-  const travelGear = [...SHELTER_GEAR_ITEMS, ...MEALS];
-  const gearSynced = travelGear.filter(it => idxNames.has(it.name)).length;
+  const travelGear = [...SHELTER_GEAR_ITEMS.map(it => gearName(it)), ...MEALS.map(m => mealName(m)), ...VOLO_MAPS.map(m => mapName(m.place))];
+  const gearSynced = travelGear.filter(name => idxNames.has(name)).length;
   out.push(row("shelterGear", gearSynced === travelGear.length ? "ok" : "warn", { n: gearSynced, total: travelGear.length }, gearSynced < travelGear.length ? "objetos" : null));
 
   const remKeys = Object.keys(REMEDIES);

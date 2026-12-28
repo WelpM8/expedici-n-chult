@@ -3,10 +3,14 @@
  * Cada página: [clave, nombre, HTML]. Solo importa datos puros: se prueba con node.
  */
 import { MEALS } from "./meals.mjs";
+import { MAP_DC, VOLO_MAPS } from "./volo-maps.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
+
+/** Los sitios de los mapas de Volo, en español como el resto del manual. */
+const VOLO_PLACES = { tiryki: "Fondeadero Tiryki", righteous: "Camp Righteous", jahaka: "Fondeadero Jahaka", firefinger: "Dedo de Fuego", yellyark: "Yellyark", aldani: "Cuenca Aldani", dread: "Valle del Pavor", ash: "Tierra de Cenizas y Humo", vorn: "Vorn", starGoddess: "Pecio de la Diosa de las Estrellas" };
 
 const PAGE = (html) => `<div class="exp-manual">${html}</div>`;
 const H3 = (text) => `<h3>${text}</h3>`;
@@ -1001,6 +1005,15 @@ export const MANUAL_PAGES = Object.freeze([
     + H2("fa-solid fa-utensils", "Platos de viaje")
     + P("Se comen desde la hoja del personaje. Cada uno nota el efecto de un solo plato al día, y si al menos la mitad del grupo toma alguno en la misma jornada, cuenta para el ánimo. También se pueden cargar en la reserva: valen por su peso, las bebidas como agua.")
     + T(["Plato", "Precio", "Qué hace"], MEALS.map(m => [m.name, `${m.cost.toLocaleString("es")} po`, m.does]))
+    + H2("fa-solid fa-map", "Mapas de Volo")
+    + P(`${VOLO_MAPS.length} mapas a sitios pequeños de Chult, carísimos. Se compran en la Tienda Patentada de Volo (un mercader de Armería y Botica Ampliadas) o se dan desde el compendio ${B("Objetos y pociones")}, en ${B("Mapas de Volo")}.`)
+    + UL([
+      `${B("De camino:")} si alguien del grupo lleva el mapa del destino, orientarse baja ${-MAP_DC} la CD. Se suma a lo que sepa el guía; dos mapas iguales no se suman.`,
+      `${B("Al estudiarlo:")} el jugador lo usa desde su hoja y al DJ le llega una tarjeta con la dirección, los hexágonos y un botón para ponerlo de destino. El jugador solo sabe lo que el DJ le cuente.`,
+      `${B("Lo que Volo dibujó mal:")} cada mapa tiene un error. Solo lo ve el DJ, en esa tarjeta y al llegar al lugar.`,
+      `${B("Si el sitio no está en tu mapa:")} la tarjeta lo avisa. Sale por las notas de la escena de Chult, con su nombre en inglés o en español.`
+    ])
+    + T(["Lugar", "Precio"], VOLO_MAPS.map(m => [VOLO_PLACES[m.place], `${m.cost.toLocaleString("es")} po`]))
   )],
 
   ["days", "Días y Maldición de la Muerte", PAGE(

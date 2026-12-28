@@ -2,6 +2,12 @@
  * Constructor de tarjetas de descripción profesionales para los objetos de Expedición por Chult
  * (mismo lenguaje visual que Armas y Armaduras Ampliadas: barra de insignias, secciones, caja de regla y pie de fuente).
  */
+/** Idioma de las fichas: español si Foundry está en español; si no, inglés. */
+export const spanish = () => String(globalThis.game?.i18n?.lang ?? "es").startsWith("es");
+/** `{ es, en }` en el idioma de Foundry. */
+export const L = (t) => (spanish() ? t.es : t.en);
+
+const RARITY_EN = { common: "Common", uncommon: "Uncommon", rare: "Rare", veryRare: "Very rare", legendary: "Legendary", artifact: "Artifact" };
 const RARITY_LABEL = {
   common: "Común",
   uncommon: "Poco común",
@@ -44,9 +50,9 @@ export function expCard({ pills = [], lead = "", body = "", rule = "", warn = ""
   ].filter(Boolean).join("");
 }
 
-export function rarityPill(rarity) {
+export function rarityPill(rarity, es = spanish()) {
   if (!rarity) return null;
-  return { text: RARITY_LABEL[rarity] ?? rarity, kind: "rarity", rarity };
+  return { text: (es ? RARITY_LABEL : RARITY_EN)[rarity] ?? rarity, kind: "rarity", rarity };
 }
 
 export function expSubhead(title) {

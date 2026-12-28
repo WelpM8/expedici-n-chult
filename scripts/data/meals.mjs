@@ -12,8 +12,10 @@
  * `does` es lo que dice su ficha: si cambia un número, cambia en los dos sitios.
  */
 import { MODULE_ID } from "../constants.mjs";
+import { sameText } from "./shelter-gear.mjs";
 import { WHEN, rollWhen } from "../roll-modes.mjs";
-import { expCard, rarityPill } from "./item-card.mjs";
+import { MEAL_EN, SHARE_EN } from "./gear-texts.en.mjs";
+import { expCard, rarityPill, spanish } from "./item-card.mjs";
 
 const HOUR = 3600;
 const add = (key, value) => ({ key, type: "add", value: String(value), priority: null });
@@ -71,14 +73,19 @@ export const MEAL_BY_ID = Object.freeze(Object.fromEntries(MEALS.map(m => [m.id,
 /** El plato que es un objeto, o null. */
 export const mealOf = (item) => MEAL_BY_ID[item?.flags?.[MODULE_ID]?.adId] ?? null;
 
+/** Nombre y efecto de un plato en el idioma de Foundry (el inglés, en `gear-texts.en.mjs`). */
+export const mealName = (meal, es = spanish()) => (es ? meal.name : meal.en ?? meal.name);
+export const mealDoes = (meal, es = spanish()) => (es ? meal.does : MEAL_EN[meal.id]?.does ?? meal.does);
+
 /** Id fijo de la actividad «Comer» (16 caracteres). */
 export const EAT_ACTIVITY_ID = "expMealEat000001";
 const SHARE = "Quien toma un plato especial nota su efecto una vez al día. Si al menos la mitad del grupo toma alguno en la misma jornada, por la mañana todos se levantan con mejor ánimo.";
 
-export function mealItemData(meal, qty = 1) {
+export function mealItemData(meal, qty = 1, es = spanish()) {
   if (!meal) return null;
+  const { look, does } = es ? meal : MEAL_EN[meal.id], T = (a, b) => (es ? a : b);
   return {
-    _id: meal._id, name: meal.name, type: "consumable", img: meal.img, ownership: { default: 2 },
+    _id: meal._id, name: mealName(meal, es), type: "consumable", img: meal.img, ownership: { default: 2 },
     flags: { [MODULE_ID]: { amethystDragon: true, adId: meal.id } },
     system: {
       type: { value: "food" }, rarity: meal.rarity ?? "common", identified: true,
@@ -87,8 +94,8 @@ export function mealItemData(meal, qty = 1) {
       price: priceOf(meal.cost), source: { custom: BOOK },
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
       description: { value: expCard({
-        pills: [rarityPill(meal.rarity ?? "common"), { text: meal.drink ? "Bebida · Viaje" : "Comida · Viaje", kind: "type", icon: meal.drink ? "fa-solid fa-mug-hot" : "fa-solid fa-utensils" }],
-        body: `<p>${meal.look}</p><p><strong>${meal.drink ? "Al beberlo" : "Al comerlo"}.</strong> ${meal.does}</p><p><strong>Compartir.</strong> ${SHARE}</p>`,
+        pills: [rarityPill(meal.rarity ?? "common", es), { text: meal.drink ? T("Bebida · Viaje", "Drink · Travel") : T("Comida · Viaje", "Food · Travel"), kind: "type", icon: meal.drink ? "fa-solid fa-mug-hot" : "fa-solid fa-utensils" }],
+        body: `<p>${look}</p><p><strong>${meal.drink ? T("Al beberlo", "When You Drink It") : T("Al comerlo", "When You Eat It")}.</strong> ${does}</p><p><strong>${T("Compartir", "Sharing")}.</strong> ${T(SHARE, SHARE_EN)}</p>`,
         source: BOOK
       }) },
       activities: { [EAT_ACTIVITY_ID]: {
@@ -114,7 +121,12 @@ export const mealDocs = () => MEALS.map(m => mealItemData(m));
 /** Pone al día un plato repartido antes de la 1.57.0 (sin actividad ni efecto), o null. */
 export function mealUpgrade(it) {
   const meal = mealOf(it);
-  if (!meal || Object.keys(it.system?.activities?.contents ?? it.system?.activities ?? {}).length || it.system?.activities?.size) return null;
+  if (!meal) return null;
+  // Repartido en español con Foundry en inglés (hasta la 1.82.0), si nadie lo ha tocado.
+  if (!spanish() && sameText(it.system?.description?.value, mealItemData(meal, 1, true).system.description.value)) {
+    return { "system.description.value": mealItemData(meal).system.description.value, ...(it.name === meal.name ? { name: mealName(meal) } : {}) };
+  }
+  if (Object.keys(it.system?.activities?.contents ?? it.system?.activities ?? {}).length || it.system?.activities?.size) return null;
   const doc = mealItemData(meal);
   return { img: doc.img, "system.description.value": doc.system.description.value, "system.properties": doc.system.properties,
     "system.price": doc.system.price, "system.uses": doc.system.uses, "system.activities": doc.system.activities };

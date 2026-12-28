@@ -7,6 +7,7 @@ import { SCARS } from "./data/scars.mjs";
 import { DC_SOURCES } from "./dcs.mjs";
 import { guideParts } from "./guides.mjs";
 import { initGuidePlaces, placeParts } from "./guide-places.mjs";
+import { initVoloMaps, mapParts } from "./volo-maps.mjs";
 import { scarAt } from "./scars.mjs";
 import { getDay, hexKey, partyOffset } from "./toa.mjs";
 
@@ -23,6 +24,7 @@ export function scarParts(kind) {
 }
 
 export function initTripMods() {
-  DC_SOURCES.push((kind) => scarParts(kind), (kind, ctx) => guideParts(kind, ctx), placeParts);
+  DC_SOURCES.push((kind) => scarParts(kind), (kind, ctx) => guideParts(kind, ctx), placeParts, (kind) => mapParts(kind));
   initGuidePlaces();
+  initVoloMaps();
 }

@@ -99,7 +99,7 @@ empty();
   gear(beto, "dryCanister"); die = 7; await setReserve({ ...getReserve(), food: 20 });
   const r = await Sc.resolveScene("ford", { rand: () => 0 });
   assert.equal(r.actor.last.advantage, true); assert.equal(getReserve().food, 17, "7 a la mitad: 3");
-  assert.match(r.text, /Rope/); assert.match(r.text, /Bote estanco/);
+  assert.match(r.text, /Rope/); assert.match(r.text, /Watertight Supply Canister/);
 }
 empty();
 {
@@ -261,9 +261,9 @@ empty();
   const other = give(ana, { name: "Mosquito Net", type: "loot", flags: {}, system: { quantity: 1, description: { value: "mío" } } });
   const up = (it) => G.gearUpgrade(it) ?? M.mealUpgrade(it);
   assert.equal(await G.refreshGearDescriptions([ana], [], up), 4);
-  assert.equal(bead.name, "Sarta de cuentas de agua"); assert.equal(left(bead), 7, "siete cuentas siguen siendo siete"); assert.equal(G.hasGear(ana, "waterBeads"), true);
+  assert.equal(bead.name, "String of Water Beads"); assert.equal(left(bead), 7, "siete cuentas siguen siendo siete"); assert.equal(G.hasGear(ana, "waterBeads"), true);
   assert.equal(left(robe), 10); assert.equal(bork.system.quantity, 4); assert.ok(bork.system.activities[M.EAT_ACTIVITY_ID]);
-  assert.match(tarp.system.description.value, /Nota del DJ\..*En un aprieto.*exp-source/); assert.equal(tarp.system.uses.spent, 4);
+  assert.match(tarp.system.description.value, /Nota del DJ\..*In a Pinch.*exp-source/); assert.equal(tarp.system.uses.spent, 4);
   assert.equal(other.system.description.value, "mío");
   assert.equal(await G.refreshGearDescriptions([ana], [], up), 0, "la segunda vez no toca nada");
 }
@@ -290,8 +290,8 @@ empty();
   const es = flat(JSON.parse(readFileSync(new URL("../lang/es.json", import.meta.url), "utf8")));
   const talk = /m[oó]dulo|Foundry|\bHUD\b|cl[ií]nica|clinic\b|Picadora|\bmodule\b|undefined|\[object|EXP\.|\{\w+\}|aros\b del|\b(pod[eé]is|ten[eé]is|vuestr[oa]s?|venid|perderos|contagiaros)\b/i;
   const plain = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  for (const dict of [es, { ...EN }]) {
-    const old = game.i18n; game.i18n = { ...old, localize: (k) => dict[k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), dict[k] ?? k), has: (k) => k in dict };
+  for (const [lang, dict] of [["es", es], ["en", { ...EN }]]) {
+    const old = game.i18n; game.i18n = { ...old, lang, localize: (k) => dict[k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), dict[k] ?? k), has: (k) => k in dict };
     for (const d of itemDocs()) { const t = plain(d.system.description.value); assert.doesNotMatch(t, talk, d.name); assert.ok(t.length > 260, `${d.name}: ficha floja (${t.length})`); }
     game.i18n = old;
   }

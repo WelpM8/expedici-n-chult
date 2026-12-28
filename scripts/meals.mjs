@@ -4,7 +4,7 @@
  * calor, el ánimo) lo apunta el DM en `camp.meals[actorId] = { id, day }` y se borra con el día.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
-import { MEAL_BY_ID, mealOf } from "./data/meals.mjs";
+import { MEAL_BY_ID, mealDoes, mealName, mealOf } from "./data/meals.mjs";
 import { DISH_BY_ID } from "./data/inns.mjs";
 import { card, postCard } from "./chat.mjs";
 import { asGM, isAuthority, register } from "./socket.mjs";
@@ -14,7 +14,7 @@ import { getDay, members } from "./toa.mjs";
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 
 /** Un plato de viaje, o uno de la carta de las posadas (con su nombre). */
-const dishById = (id) => MEAL_BY_ID[id] ?? (DISH_BY_ID[id] ? { ...DISH_BY_ID[id], name: loc(`Inn.Fare.${DISH_BY_ID[id].key}.Name`) } : null);
+const dishById = (id) => (MEAL_BY_ID[id] ? { ...MEAL_BY_ID[id], name: mealName(MEAL_BY_ID[id]) } : null) ?? (DISH_BY_ID[id] ? { ...DISH_BY_ID[id], name: loc(`Inn.Fare.${DISH_BY_ID[id].key}.Name`) } : null);
 /** El plato que ha tomado hoy, o null. */
 export function mealToday(actorId, state = getState(), day = getDay()) {
   const m = state?.camp?.meals?.[actorId];
@@ -53,8 +53,8 @@ export async function feel(actor, item, meal) {
     let inSystem = false;
     try { inSystem = !CONFIG.ActiveEffect.documentClass.schema.fields.changes; } catch { inSystem = false; }
     await actor.createEmbeddedDocuments("ActiveEffect", [{
-      name: meal.name, img: item?.img ?? meal.img, origin: actor.uuid, disabled: false,
-      duration: { seconds: meal.fx.secs }, description: `<p>${meal.does}</p>`,
+      name: mealName(meal), img: item?.img ?? meal.img, origin: actor.uuid, disabled: false,
+      duration: { seconds: meal.fx.secs }, description: `<p>${mealDoes(meal)}</p>`,
       ...(inSystem ? { system: { changes } } : { changes }), flags: { [MODULE_ID]: { meal: meal.id } }
     }]);
   }
@@ -68,7 +68,7 @@ async function noteMeal({ actorId, id }, from) {
   if (from && !(user?.isGM || actor.testUserPermission?.(user, "OWNER"))) throw new Error(loc("Errors.notOwner"));
   if (!members().some(a => a.id === actorId)) return false;
   await updateState({ camp: { meals: { [actorId]: { id, day: getDay() } } } });
-  await log("meal", loc("Meal.Log", { name: actor.name, meal: MEAL_BY_ID[id].name }));
+  await log("meal", loc("Meal.Log", { name: actor.name, meal: mealName(MEAL_BY_ID[id]) }));
   return true;
 }
 
@@ -78,8 +78,8 @@ export async function eatMeal(actor, item) {
   if (!meal || !actor) return null;
   const temp = await feel(actor, item, meal);
   await asGM("noteMeal", { actorId: actor.id, id: meal.id });
-  await postCard(card({ icon: meal.drink ? "fa-solid fa-mug-hot" : "fa-solid fa-utensils", kind: "cook", tone: "good", title: meal.name, subtitle: actor.name,
-    body: `<p>${meal.does}</p>${temp ? `<p>${esc(loc("Meal.Temp", { n: temp }))}</p>` : ""}` }), { flags: { kind: "cook" } });
+  await postCard(card({ icon: meal.drink ? "fa-solid fa-mug-hot" : "fa-solid fa-utensils", kind: "cook", tone: "good", title: mealName(meal), subtitle: actor.name,
+    body: `<p>${mealDoes(meal)}</p>${temp ? `<p>${esc(loc("Meal.Temp", { n: temp }))}</p>` : ""}` }), { flags: { kind: "cook" } });
   return { meal, temp };
 }
 

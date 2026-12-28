@@ -6,7 +6,8 @@
  * El rasgo «En un aprieto» cuenta lo que hace en una escena del clima; la regla está en `weather-help.mjs`.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { expCard, rarityPill } from "./item-card.mjs";
+import { GEAR_EN, WEAR_EN } from "./gear-texts.en.mjs";
+import { expCard, rarityPill, spanish } from "./item-card.mjs";
 
 export const SHELTER_GEAR_ITEMS = Object.freeze([
   {
@@ -787,12 +788,13 @@ function perUnit(it) {
 }
 
 /** Construye un ítem Foundry dnd5e 6.1+ para cualquier objeto de equipo de expedición: `packs` paquetes, con lo que trae cada uno. */
-export function buildShelterGearItem(it, packs = 1) {
+export function buildShelterGearItem(it, packs = 1, es = spanish()) {
   if (!it) return null;
+  const { look, traits, origin } = gearText(it, es), T = (a, b) => (es ? a : b);
   const pack = Math.max(1, Number(it.quantity) || 1);
   return {
     _id: it._id,
-    name: it.name,
+    name: gearName(it, es),
     type: it.type,
     img: it.img,
     ownership: { default: 2 },
@@ -808,17 +810,21 @@ export function buildShelterGearItem(it, packs = 1) {
       description: {
         value: expCard({
           pills: [
-            rarityPill(it.rarity),
-            { text: it.type === "consumable" ? "Consumible · Supervivencia" : "Equipo · Supervivencia", kind: "type", icon: "fa-solid fa-compass" },
-            { text: `${it.cost} po · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} usos` : pack > 1 ? ` · ${pack} unidades` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
+            rarityPill(it.rarity, es),
+            { text: it.type === "consumable" ? T("Consumible · Supervivencia", "Consumable · Survival") : T("Equipo · Supervivencia", "Gear · Survival"), kind: "type", icon: "fa-solid fa-compass" },
+            { text: `${it.cost} ${T("po", "gp")} · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} ${T("usos", "uses")}` : pack > 1 ? ` · ${pack} ${T("unidades", "units")}` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
           ],
-          body: `<p>${it.look}</p>${it.traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${wearsOut(it) ? WEAR : ""}`,
-          source: it.origin
+          body: `<p>${look}</p>${traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${wearsOut(it) ? T(WEAR, WEAR_EN) : ""}`,
+          source: origin
         })
       }
     }
   };
 }
+
+/** Nombre y texto de un objeto en el idioma de Foundry (el inglés, en `gear-texts.en.mjs`). */
+export const gearName = (it, es = spanish()) => (es ? it.name : it.en);
+const gearText = (it, es = spanish()) => (es ? it : GEAR_EN[it.key] ?? it);
 
 /** Construye todos los documentos de ítem para el compendio `objetos`. */
 export const shelterGearDocs = () => SHELTER_GEAR_ITEMS.map(it => buildShelterGearItem(it));
@@ -912,7 +918,7 @@ export function partyGearSummary(actors = []) {
   for (const def of SHELTER_GEAR_ITEMS) {
     if (skip.has(def.key)) continue;
     const bearers = list.filter(a => hasGearFlag(a, def.flag, def.re));
-    if (bearers.length) found.push(`${def.name}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
+    if (bearers.length) found.push(`${gearName(def)}${bearers.length > 1 ? ` ×${bearers.length}` : ""}`);
   }
   return found;
 }
@@ -1109,6 +1115,10 @@ export const OLD_AD_GEAR = Object.freeze({
   "ad-desert-robes": "desertRobes", "ad-winter-furs": "winterFurs", "ad-warboar-wagon": "warWagon"
 });
 
+const plainText = (html) => String(html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+/** El mismo texto, aunque Foundry haya retocado el HTML al guardarlo. */
+export const sameText = (a, b) => plainText(a) === plainText(b);
+
 /** Lo que cambia en un objeto ya repartido para ponerlo al día, o null si ya lo está. No toca lo que haya escrito el DJ. */
 export function gearUpgrade(it) {
   const flags = it?.flags?.[MODULE_ID] ?? {};
@@ -1129,11 +1139,16 @@ export function gearUpgrade(it) {
   // El texto antiguo nombraba al módulo. En los demás solo se añade lo nuevo, antes del pie.
   if (/En Expedici[oó]n por Chult/.test(desc)) out["system.description.value"] = doc.system.description.value;
   else {
-    const help = def.traits.find(([name]) => name === "En un aprieto");
-    if (help && desc.includes("exp-item-desc") && !desc.includes("En un aprieto")) {
+    const help = gearText(def).traits.find(([name]) => /^(En un aprieto|In a Pinch)$/.test(name));
+    if (help && desc.includes("exp-item-desc") && !/En un aprieto|In a Pinch/.test(desc)) {
       const add = `<p><strong>${help[0]}.</strong> ${help[1]}</p>`;
       out["system.description.value"] = desc.includes('<p class="exp-source">') ? desc.replace('<p class="exp-source">', `${add}<p class="exp-source">`) : `${desc}${add}`;
     }
+  }
+  // Lo que se repartió en español con Foundry en inglés (hasta la 1.82.0), si nadie lo ha tocado.
+  if (!out["system.description.value"] && !spanish() && sameText(desc, buildShelterGearItem(def, 1, true).system.description.value)) {
+    out["system.description.value"] = doc.system.description.value;
+    if (it.name === def.name) out.name = doc.name;
   }
   // Tres fichas que trataban de «vosotros».
   if (!out["system.description.value"] && /no contagiaros|no perderos|«venid»/.test(desc)) out["system.description.value"] = doc.system.description.value;

@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.83.0": [
+    "<strong>Mapas de Volo:</strong> diez, a sitios pequeños de Chult, de 600 a 3.000 po. Se compran en la Tienda Patentada de Volo (Armería y Botica Ampliadas 2.16.0) o se sacan del compendio.",
+    "<strong>Para qué sirven:</strong> yendo a ese sitio con el mapa encima, orientarse baja 2 la CD. Cuando un jugador lo estudia, a ti te llega una tarjeta con la dirección, los hexágonos y un botón para ponerlo de destino.",
+    "<strong>Cada mapa tiene un error de Volo.</strong> Solo lo ves tú, en esa tarjeta y al llegar al sitio.",
+    "<strong>El compendio de objetos, por carpetas:</strong> pociones, remedios, campamento, ropa, agua y víveres, camino y canoa, botiquín, platos, herramientas y mapas. Antes eran dos carpetas con todo mezclado.",
+    "<strong>El equipo de viaje y los platos, también en inglés.</strong> Con Foundry en inglés salían en español. Los que ya llevan los personajes cambian solos al entrar, menos los que hayas retocado."
+  ],
   "1.82.0": [
     "<strong>Los lugares de los guías son solo del DJ:</strong> ya no salen en la ficha que ven los jugadores ni se mandan al chat. La CD de orientarse solo dice el nombre del guía.",
     "<strong>El trato de cada posada:</strong> cuanto más van, mejor los tratan. En el Lagarto: la primera copa gratis, un rumor más por noche y la suite más barata. En Kaya: el primer tratamiento a mitad de precio, uno más al día y comida para el camino. Está en Rooms, en la tarjeta de cada casa.",

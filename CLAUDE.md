@@ -26,6 +26,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Guías:** datos en `data/guides.mjs`, textos en `EXP.Guides.<clave>` (es/en, todas las frases de `SAY`). En español hablan de «ustedes». Lo que cambia una cifra va en los campos sueltos (don), en `flaw` (deja de contar con lealtad 10) o en `legacy` (para siempre): se suma con `guideNumber`/`guideParts`, nunca a mano.
 - **Vínculo:** `journey.bonds[clave]` (`guide-bond.mjs`), no `journey.guide`: sobrevive al despido. Favores en `guide-favors.mjs`; ventanas en `apps/guide-view.mjs`.
 - **Lugares que conoce cada guía:** `data/guide-places.mjs` (`sure`, `heard`, `quiet`) y lo que dice en `EXP.Guides.<clave>.Places.<lugar>`, con su voz (lo de `quiet`, en tercera persona). Tiene que cuadrar con su `Secret`. **Es todo solo del DJ, a petición del usuario:** ni ficha de jugador, ni HUD, ni chat, y la etiqueta de la CD solo dice el nombre del guía (`guide-places.test.mjs`).
+- **Mapas de Volo** (`data/volo-maps.mjs`): solo a sitios menores. `Errata` es solo del DJ y no puede ir en los datos del objeto (`volo-maps.test.mjs`).
 - **Ramas y confianza:** `paths` en `data/guides.mjs`, textos en `EXP.Guides.<clave>.Paths.<rama>.<rango>`. Un campo nuevo se añade también a `numbersOf` (`guide-paths.test.mjs` lo exige). La rama elegida no se cambia: nada de botones para hacerlo.
 - **Sorpresa de Azaka:** `ambush.mjs`; solo quita el estado que puso él (marca `ambush`).
 - **Reacciones de una ficha** (`data/cast.mjs`): siempre con `useConditionText` (`ONLY`), o Midi-QOL las ofrece a cada golpe. Lo que tiene un final, con `rounds` y `until`.
@@ -115,6 +116,7 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 
 ## 6. Estándar de descripciones de objetos
 - Objetos simples de equipo: descripción corta (1–2 líneas claras) con datos exactos de rareza, precio, peso y fuente.
+- **Un objeto de viaje o un plato nuevo** lleva su inglés en `data/gear-texts.en.mjs`, con las mismas cifras, y su carpeta en `GEAR_SHELF` (`items-pack.mjs`): `gear-english.test.mjs`.
 - Objetos con mecánicas propias, tablas o efectos especiales: explicar todas sus reglas, CDs, daños y tiradas con tarjetas estilizadas (`expCard`), sin omitir penalizadores ni excepciones.
 - `expCard({ pills, lead, body, rule, warn, source })` se llama **siempre con un objeto**; con argumentos sueltos deja la tarjeta vacía (pasó con los 23 objetos de *Amethyst Dragon* de `scripts/data/amethyst-dragon-expedition.mjs` hasta la 1.38.5; lo vigila `tests/ad-descriptions.test.mjs`).
 

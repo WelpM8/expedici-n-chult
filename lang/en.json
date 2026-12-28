@@ -2475,7 +2475,8 @@
         "exp-save-resolve": "Applies everything rolled on this card: exhaustion, diseases, stages. Rolls can no longer be changed.",
         "exp-act-add": "Add a die or a number to this roll before the camp is resolved (Guidance, Bardic Inspiration, a feat…). If it turns a failure into a success, what is gained is rolled then.",
         "exp-sf-add": "Add a die or a number to this check before it is resolved (Guidance, Bardic Inspiration…).",
-        "exp-sf-resolve": "Applies the shelter and the fire: exhaustion, chill save and the fire DC. It also resolves itself when the camp is resolved."
+        "exp-sf-resolve": "Applies the shelter and the fire: exhaustion, chill save and the fire DC. It also resolves itself when the camp is resolved.",
+        "exp-volo-map": "The panel plots the route there. Only you see it."
       },
       "undoStep": "The token goes back to the previous hex; rolls already made stay.",
       "diagnostics": "Checks everything is in place and fixes what it can.",
@@ -7766,6 +7767,96 @@
       "vorn": "Vorn",
       "wyrmheart": "Wyrmheart Mine",
       "yellyark": "Yellyark"
+    },
+    "VoloMap": {
+      "Name": "Volo's Map: {place}",
+      "Kind": "Map",
+      "Price": "{n} gp",
+      "Source": "Drawn and signed by Volothamp Geddarm",
+      "Study": "Study the map",
+      "Trait": {
+        "Study": "Where It Is",
+        "Course": "A Steady Course",
+        "Guarantee": "No Guarantee"
+      },
+      "Rule": {
+        "Study": "If you study it for 1 minute, you know which way the marked place lies and roughly how many days away it is.",
+        "Course": "While someone in the party carries it, the DC to keep from getting lost on the way there is reduced by <b>{n}</b>. Two identical maps don't add up.",
+        "Guarantee": "Every one of Volo's maps gets something wrong. You find out what when you arrive."
+      },
+      "DC": "Volo's map",
+      "StudiedBy": "Studied by {name}",
+      "Where": "It's {n} hexes away, bearing: {dir}.",
+      "WhereOne": "It's 1 hex away, bearing: {dir}.",
+      "Here": "They are in that very hex.",
+      "NoWay": "There's no way there by land. Bearing: {dir}.",
+      "NotOnMap": "There's no note for {place} on your map of Chult. You decide where it is.",
+      "Lost": "Careful: they are lost right now. The map tells them where to go, but not where from.",
+      "ErrataTitle": "What Volo got wrong:",
+      "Tell": "Only you see this. Tell them which way it lies and keep the rest to yourself.",
+      "Go": "Set as destination: {place}",
+      "tiryki": {
+        "Look": "A sheet of parchment that smells of fish, folded so many times that the coast has creases no other map shows. A smiling canoe marks the way in.",
+        "Says": "\"A quiet anchorage with splendid views. Do not leave your supper on the shore: I'll say no more.\"",
+        "Errata": "Volo marks a lighthouse on the point. There was never a lighthouse. The light he saw was somebody's campfire, and that somebody saw him too."
+      },
+      "righteous": {
+        "Look": "A tidy map in ruler and blue ink that Volo bought from a corporal and signed over the top. A small shield marks the camp.",
+        "Says": "\"Ask for the bed by the stove. It's mine. Tell them Volo sent you.\"",
+        "Errata": "The map says \"inn, clean beds, good stew\". The camp has been empty for some time, and whoever left it didn't even take the beds."
+      },
+      "jahaka": {
+        "Look": "The bay is drawn from the water, in the hand of someone rowing in a hurry. In the margin is a list of ship names, nearly all crossed out.",
+        "Says": "\"A harbor of the friendliest fishermen. They helped me with my luggage. All of it.\"",
+        "Errata": "What they catch isn't fish. It's ships, and the names crossed out in the margin are the ones that no longer leave port."
+      },
+      "firefinger": {
+        "Look": "The needle of stone takes up half the sheet, and everything else is drawn around it, very small. Beside it, a tiny Volo waves his hat.",
+        "Says": "\"The best view in the jungle. I climbed halfway and can picture it perfectly.\"",
+        "Errata": "Volo drew five seagulls circling the needle. They aren't seagulls, and from up there it's very easy to spot someone arriving with a map in hand."
+      },
+      "yellyark": {
+        "Look": "It is painted on the back of a dinosaur racing poster. The path goes three times around the same tree, and Volo insists they are three trees.",
+        "Says": "\"A charming village of short, very curious people. They all came out to look at me. All at once.\"",
+        "Errata": "The short people are goblins. Volo noted \"odd architecture, everything rather taut\" and hit the nail on the head: the whole village is tied to something that can fling it into the air."
+      },
+      "aldani": {
+        "Look": "The water is painted in real watercolor, and it has run in the damp: the lake is a little bigger every day. Seven shores are marked as good for eating.",
+        "Says": "\"I recommend the lobster. They never actually served it to me, but I saw it go by.\"",
+        "Errata": "The lobster talks, has a village and remembers Volo. The \"seven shores good for eating\" are its front doors."
+      },
+      "dread": {
+        "Look": "A wide map with the valley in the middle and the outlines of forty-two animals, each with a measurement beside it. All the measurements end in \"or more\".",
+        "Says": "\"Abundant wildlife. Approach without fear: they haven't any either.\"",
+        "Errata": "Volo drew it from a hill, with a spyglass and his back to the way out. Distances inside the valley are guesswork, and the spring he marks is a feeding ground."
+      },
+      "ash": {
+        "Look": "The parchment is scorched at one corner, which Volo swears is an artistic effect. The mountains smoke in lovely curls, drawn in local ash.",
+        "Says": "\"Dry climate, warm ground. My boots made it. The soles chose to stay.\"",
+        "Errata": "It says \"excellent for the lungs\". The opposite is true. The path he recommends goes over a crack that wasn't there yet when he passed."
+      },
+      "vorn": {
+        "Look": "The sheet is covered in dried moss that nobody has managed to remove. In the center is an idol, drawn with great care, and around it are arrows, gifts and question marks.",
+        "Says": "\"A very well-preserved piece of sculpture. I left it a flower. It seemed the right thing to do.\"",
+        "Errata": "It's well preserved because somebody looks after it, and that somebody doesn't like it being touched. The flower, for once, was a good idea."
+      },
+      "starGoddess": {
+        "Look": "It's the most expensive one, and the back explains why: Volo traded a horse for it, and he was fond of the horse. A ship rests among the trees, a long way from anything blue.",
+        "Says": "\"A first-rate shipwreck. Why it's so far from the sea is an excellent question, which I answer in the next volume.\"",
+        "Errata": "Volo drew an anchor and a wave on it. The ship didn't come by sea. And the little lights he marks as \"fireflies\" aren't."
+      }
+    },
+    "Pack": {
+      "potions": "Expedition Potions",
+      "remedies": "Jungle Remedies",
+      "camp": "Shelter, Fire & Camp",
+      "wear": "Clothing & Protection",
+      "water": "Water & Provisions",
+      "trail": "Trail, Canoe & Cargo",
+      "care": "Travel Medicine",
+      "meals": "Travel Dishes",
+      "tools": "Tools",
+      "voloMaps": "Volo's Maps"
     }
   }
 }

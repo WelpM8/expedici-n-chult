@@ -73,6 +73,7 @@ import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, 
 import { registerDice } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
 import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
+import { buildVoloItem, voloCatalog } from "./data/volo-maps.mjs";
 import { runTestDay } from "./test-day.mjs";
 import * as Weather from "./weather.mjs";
 import { registerDC } from "./dcs.mjs";
@@ -160,6 +161,8 @@ const api = {
   openHerbalism,
   chultCatalog: chultCatalogEntries,
   buildCatalogItem: buildChultCatalogItem,
+  voloCatalog,
+  buildVoloItem,
   /** Simula un día completo sin modificar el estado real (dry-run). */
   runTestDay,
   weather: Weather,

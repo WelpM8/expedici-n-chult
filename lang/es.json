@@ -2475,7 +2475,8 @@
         "exp-save-resolve": "Aplica todo lo tirado en esta tarjeta: cansancio, enfermedades, fases. Ya no se pueden cambiar las tiradas.",
         "exp-act-add": "Añade un dado o un número a esta tirada antes de resolver el campamento (Guía, inspiración bárdica, una dote…). Si convierte un fallo en éxito, se tira entonces lo conseguido.",
         "exp-sf-add": "Añade un dado o un número a esta prueba antes de resolverla (Guía, inspiración bárdica…).",
-        "exp-sf-resolve": "Aplica el refugio y el fuego: cansancio, salvación de escalofrío y CD del fuego. También se resuelve solo al resolver el campamento."
+        "exp-sf-resolve": "Aplica el refugio y el fuego: cansancio, salvación de escalofrío y CD del fuego. También se resuelve solo al resolver el campamento.",
+        "exp-volo-map": "El Panel calcula la ruta hasta allí. Solo lo ves tú."
       },
       "undoStep": "El token vuelve al hexágono anterior; las tiradas ya hechas se quedan.",
       "diagnostics": "Comprueba que todo está en su sitio y arregla lo que se pueda.",
@@ -7766,6 +7767,96 @@
       "vorn": "Vorn",
       "wyrmheart": "Wyrmheart Mine",
       "yellyark": "Yellyark"
+    },
+    "VoloMap": {
+      "Name": "Mapa de Volo: {place}",
+      "Kind": "Mapa",
+      "Price": "{n} po",
+      "Source": "Dibujado y firmado por Volothamp Geddarm",
+      "Study": "Estudiar el mapa",
+      "Trait": {
+        "Study": "Dónde está",
+        "Course": "Buen rumbo",
+        "Guarantee": "Sin garantía"
+      },
+      "Rule": {
+        "Study": "Si lo estudias durante 1 minuto, sabes hacia dónde queda el sitio que marca y a cuántos días de camino, más o menos.",
+        "Course": "Mientras alguien del grupo lo lleve, la CD para no perder el rumbo de camino allí se reduce en <b>{n}</b>. Dos mapas iguales no se suman.",
+        "Guarantee": "En cada mapa de Volo hay algo mal. Cuál es, lo descubren al llegar."
+      },
+      "DC": "Mapa de Volo",
+      "StudiedBy": "Lo estudia {name}",
+      "Where": "Queda a {n} hexágonos, hacia el {dir}.",
+      "WhereOne": "Queda a 1 hexágono, hacia el {dir}.",
+      "Here": "Están en ese mismo hexágono.",
+      "NoWay": "No hay camino por tierra. Dirección: {dir}.",
+      "NotOnMap": "En tu mapa de Chult no hay ninguna nota de {place}. Decide tú dónde está.",
+      "Lost": "Ojo: ahora mismo están perdidos. Con el mapa saben hacia dónde ir, pero no desde dónde.",
+      "ErrataTitle": "Lo que Volo dibujó mal:",
+      "Tell": "Solo lo ves tú. Cuéntales hacia dónde queda y guárdate lo demás.",
+      "Go": "Poner como destino: {place}",
+      "tiryki": {
+        "Look": "Una hoja de pergamino con olor a pescado, doblada tantas veces que la costa tiene pliegues que no salen en ningún otro mapa. Una canoa sonriente señala la entrada.",
+        "Says": "«Fondeadero tranquilo, vistas espléndidas. No dejen la cena en la orilla: no diré más».",
+        "Errata": "Volo marca un faro en la punta. Nunca hubo faro. La luz que vio era la hoguera de alguien, y ese alguien también lo vio a él."
+      },
+      "righteous": {
+        "Look": "Un mapa limpio, con regla y tinta azul, que Volo le compró a un cabo y firmó encima. Un escudo pequeño señala el campamento.",
+        "Says": "«Pregunten por la cama junto a la estufa. Es la mía. Díganles que voy de parte de Volo».",
+        "Errata": "El mapa dice «posada, camas limpias, buen estofado». El campamento lleva tiempo vacío, y quienes lo dejaron no se llevaron ni las camas."
+      },
+      "jahaka": {
+        "Look": "La bahía está dibujada desde el agua, con la mano de alguien que remaba deprisa. En el margen hay una lista de nombres de barcos, casi todos tachados.",
+        "Says": "«Un puerto de pescadores muy simpáticos. Me ayudaron con el equipaje. Con todo».",
+        "Errata": "No pescan peces. Pescan barcos, y los nombres tachados del margen son los que ya no salen del puerto."
+      },
+      "firefinger": {
+        "Look": "La aguja de piedra ocupa media hoja y todo lo demás está dibujado alrededor, muy pequeño. A su lado, un Volo diminuto saluda con el sombrero.",
+        "Says": "«La mejor vista de la selva. Subí hasta la mitad y me la imagino perfectamente».",
+        "Errata": "Volo dibujó cinco gaviotas dando vueltas a la aguja. No son gaviotas, y desde ahí arriba se ve muy bien a quien llega con un mapa en la mano."
+      },
+      "yellyark": {
+        "Look": "Está pintado en la parte de atrás de un cartel de carreras de dinosaurios. El camino da tres vueltas al mismo árbol, y Volo insiste en que son tres árboles.",
+        "Says": "«Aldea encantadora de gente bajita y muy curiosa. Se asomaron todos a verme. Todos a la vez».",
+        "Errata": "La gente bajita es goblin. Volo apuntó «extraña arquitectura, todo muy tenso» y dio en el clavo: el pueblo entero está atado a algo que lo puede lanzar por los aires."
+      },
+      "aldani": {
+        "Look": "El agua está pintada con acuarela de verdad, y con la humedad se ha corrido: el lago es cada día un poco más grande. Hay marcadas siete orillas buenas para comer.",
+        "Says": "«Recomiendo la langosta. No me la llegaron a servir, pero la vi pasar».",
+        "Errata": "La langosta habla, tiene pueblo y se acuerda de Volo. Las «siete orillas buenas para comer» son sus puertas."
+      },
+      "dread": {
+        "Look": "Un mapa ancho con el valle en el centro y las siluetas de cuarenta y dos animales, cada una con una medida al lado. Todas las medidas terminan en «o más».",
+        "Says": "«Fauna abundante. Acérquense sin miedo: ellos tampoco lo tienen».",
+        "Errata": "Volo lo dibujó desde una colina, con catalejo y de espaldas a la salida. Las distancias dentro del valle son una suposición, y la fuente que marca es un comedero."
+      },
+      "ash": {
+        "Look": "El pergamino está chamuscado por una esquina, y Volo asegura que es un efecto artístico. Los montes humean con unas volutas preciosas, dibujadas con ceniza del lugar.",
+        "Says": "«Clima seco, tierra caliente. Mis botas llegaron. Las suelas prefirieron quedarse».",
+        "Errata": "Pone «ideal para los pulmones». Es justo al revés. El sendero que recomienda cruza por encima de una grieta que, cuando pasó él, todavía no estaba."
+      },
+      "vorn": {
+        "Look": "La hoja está cubierta de musgo seco, y nadie ha conseguido quitárselo. En el centro hay un ídolo dibujado con mucho cuidado, y alrededor, flechas, regalos y signos de interrogación.",
+        "Says": "«Una pieza de escultura muy bien conservada. Le dejé una flor. Me pareció lo correcto».",
+        "Errata": "Está bien conservada porque alguien la cuida, y a ese alguien no le gusta que la toquen. Lo de la flor, por una vez, fue un acierto."
+      },
+      "starGoddess": {
+        "Look": "Es el más caro, y en el reverso explica por qué: Volo lo cambió por un caballo, y le tenía cariño al caballo. Un barco descansa entre los árboles, muy lejos de cualquier azul.",
+        "Says": "«Naufragio de primera. Por qué está tan lejos del mar es una pregunta excelente, y la contesto en el próximo volumen».",
+        "Errata": "Volo le dibujó un ancla y una ola. El barco no llegó por el mar. Y las lucecitas que marca como «luciérnagas» no lo son."
+      }
+    },
+    "Pack": {
+      "potions": "Pociones de expedición",
+      "remedies": "Remedios de la selva",
+      "camp": "Refugio, fuego y campamento",
+      "wear": "Ropa y protección",
+      "water": "Agua y víveres",
+      "trail": "Camino, canoa y carga",
+      "care": "Botiquín de viaje",
+      "meals": "Platos de viaje",
+      "tools": "Herramientas",
+      "voloMaps": "Mapas de Volo"
     }
   }
 }

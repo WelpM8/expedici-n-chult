@@ -2,7 +2,7 @@
  * Pociones de expedición (8 horas / jornada o turno completo) con 3 niveles de rareza.
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { expCard, rarityPill } from "./item-card.mjs";
+import { L, expCard, rarityPill } from "./item-card.mjs";
 
 export const EXPEDITION_POTIONS = Object.freeze({
   explorer_1: { key: "explorer_1", kind: "explorer", tier: 1, rarity: "common", die: "1d4", price: 25, img: "icons/svg/regen.svg" },
@@ -97,9 +97,9 @@ export function potionItemData(key, qty = 1) {
       description: {
         value: expCard({
           pills: [
-            { text: "Poción de expedición", kind: "type", icon: "fa-solid fa-flask" },
+            { text: L({ es: "Poción de expedición", en: "Expedition potion" }), kind: "type", icon: "fa-solid fa-flask" },
             rarityPill(spec.rarity),
-            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+            { text: L({ es: "1 uso", en: "1 use" }), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: potionText(key),
           rule: loc("Potion.DrinkRule")

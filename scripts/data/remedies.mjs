@@ -4,7 +4,7 @@
  * actividad «Preparar pociones» del campamento. También están en el compendio y en algún alijo.
  */
 import { MODULE_ID, loc } from "../constants.mjs";
-import { expCard, rarityPill } from "./item-card.mjs";
+import { L, expCard, rarityPill } from "./item-card.mjs";
 
 /** Id fijo de la actividad «Tomar» (16 caracteres, como pide Foundry). */
 export const REMEDY_ACTIVITY_ID = "expRemedyTake001";
@@ -84,12 +84,12 @@ export function remedyItemData(disease, qty = 1) {
       description: {
         value: expCard({
           pills: [
-            { text: "Remedio herbal", kind: "type", icon: "fa-solid fa-mortar-pestle" },
+            { text: L({ es: "Remedio herbal", en: "Herbal remedy" }), kind: "type", icon: "fa-solid fa-mortar-pestle" },
             rarityPill(remedyRarity(r)),
-            { text: "1 uso", kind: "uses", icon: "fa-solid fa-bolt" }
+            { text: L({ es: "1 uso", en: "1 use" }), kind: "uses", icon: "fa-solid fa-bolt" }
           ],
           body: `<p>${loc(`Remedy.${disease}.Desc`)}</p>`,
-          rule: `<strong>Aplicación:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`
+          rule: `<strong>${L({ es: "Aplicación", en: "How to Use It" })}:</strong> ${loc("Remedy.Rule", { disease: loc(`Save.${disease}`) })}`
         })
       },
       // «Usar» desde la hoja: el módulo lo intercepta y lo aplica a la próxima salvación.

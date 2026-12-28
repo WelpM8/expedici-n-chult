@@ -58,7 +58,7 @@ for (const f of ["hamund.mjs", "medica-plantarum.mjs", "apps/hamund-app.mjs", "d
     documentClass: { deleteDocuments: async (ids) => ids.forEach(i => store.delete(i)), createDocuments: async (d) => d.forEach(x => store.set(x._id, x)) } };
   const packs = game.packs, F = globalThis.Folder; game.packs = { get: () => pack };
   globalThis.Folder = { implementation: { createDocuments: async (d) => d.forEach(x => folders.set(x._id, { id: x._id, name: x.name })), updateDocuments: async () => {}, deleteDocuments: async (ids) => ids.forEach(i => folders.delete(i)) } };
-  assert.equal(await P.syncItemsPack(), "updated"); assert.equal(store.size, P.itemDocs().length); assert.equal(store.has("expHamHrb0000001"), false); assert.deepEqual([...folders.keys()].sort(), ["expFldExpedit001", "expFldExtras0001", "mia"]); assert.equal(await P.syncItemsPack(), "current");
+  assert.equal(await P.syncItemsPack(), "updated"); assert.equal(store.size, P.itemDocs().length); assert.equal(store.has("expHamHrb0000001"), false); assert.deepEqual([...folders.keys()].sort(), [...P.itemFolders().map(f => f._id), "mia"].sort()); assert.equal(await P.syncItemsPack(), "current");
   game.packs = packs; globalThis.Folder = F;
 }
 

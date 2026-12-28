@@ -1,3 +1,10 @@
+## 1.83.0
+- **Mapas de Volo** (`data/volo-maps.mjs`, `volo-maps.mjs`): diez lugares menores de `guide-places.mjs`. `mapParts` en `DC_SOURCES` (−2 al orientarse si el destino es ese lugar y alguien del grupo lo lleva; suma con el guía). «Estudiar» manda al DJ (`voloMapStudied`) una tarjeta con dirección, distancia, la errata y el botón `exp-volo-map`. La errata sale también en `PLACE_NOTES`. Nunca viaja en los datos del objeto.
+- **API:** `voloCatalog()` y `buildVoloItem(id)` para la tienda de Volo de Armería. Los mapas no están en `chultCatalog()` a propósito: así no salen en otras tiendas ni en el botín al azar.
+- **Compendio «Objetos y pociones»:** de 2 carpetas a 10, con nombre en el idioma de Foundry (`EXP.Pack`) y su sitio en `GEAR_SHELF`. Los ids de los objetos no cambian.
+- **Inglés del equipo de viaje (42), los platos (15) y las herramientas (2):** `data/gear-texts.en.mjs`. También las etiquetas de rareza, pociones y remedios. `gearUpgrade` y `mealUpgrade` pasan a inglés lo ya repartido si su texto es el de fábrica.
+- Pruebas nuevas: `volo-maps`, `gear-english`.
+
 ## 1.82.0
 - **Lugares de los guías, solo para el DJ** (a petición del usuario): fuera `tellPlaces`, su botón y la sección de la ficha de los jugadores. En el Panel van dentro de «Solo para el DJ». La etiqueta de la CD es el nombre del guía, como la de su don.
 - **El trato de cada posada** (`inn-regulars.mjs`, `data/inn-regulars.mjs`): 1 punto por casa y día en que piden algo o duermen allí, 2 por encargo, y ±1 a mano del DJ. Con 2, 5 y 10 sube el trato, y cada uno da una cosa (`PERKS`, con `hasPerk`). Se guarda en `journey.inns`.
