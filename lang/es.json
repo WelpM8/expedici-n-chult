@@ -1413,7 +1413,13 @@
       "MedHerbs": "{n} lb de hierbas medicinales",
       "GrimeCleaned": "equipo limpio y seco: {names}",
       "GrimeOne": "1 equipo sucio",
-      "GrimeMany": "{n} equipos sucios"
+      "GrimeMany": "{n} equipos sucios",
+      "WaterSpill": "{n} gal no tienen dónde ir: lo que no se beba esta noche se tira",
+      "WaterRuined": "Se mezclaron: ahora hay que hervir {n} gal de agua que estaba limpia.",
+      "PourTight": "El agua limpia y la que falta hervir no pueden ir en el mismo recipiente. Aparte caben {n} gal.",
+      "PourMix": "Mezclada caben {n} gal, pero {bad} gal de agua limpia se estropean hasta que la hiervan toda.",
+      "PourApart": "Solo {n} gal, aparte",
+      "PourTogether": "Echarla toda junta"
     },
     "Activity": {
       "hunt": "Cazar",
@@ -1578,7 +1584,10 @@
       "FreshSpoiled": "{n} lb (lo fresco no aguanta hasta mañana)",
       "WaterOverflowLabel": "Capacidad de agua",
       "WaterOverflow": "Sobran {over} gal respecto a la capacidad del grupo ({cap} gal)",
-      "GearRow": "De la mochila"
+      "GearRow": "De la mochila",
+      "WaterLost": "Se tiró por falta de recipientes: {list}",
+      "LostClean": "{n} gal limpia",
+      "LostRaw": "{n} gal sin hervir"
     },
     "Diary": {
       "Title": "Diario de la expedición",
@@ -2004,7 +2013,8 @@
         "diseaseTyrantBlood": "Enfermedad: sangre de tirano (dinosaurios)",
         "preserveFood": "Secar comida: con el equipo de secado, sal y fuego, lo fresco se conserva",
         "temper": "Moral de cada personaje: test, virtud, falencia y veladas (apagada, queda el ánimo del grupo)",
-        "temperSoft": "Falencias suaves: solo para interpretar, sin efectos en las reglas"
+        "temperSoft": "Falencias suaves: solo para interpretar, sin efectos en las reglas",
+        "waterRoom": "El agua sin recipiente se pierde en la cena, y la limpia y la que falta hervir van aparte"
       },
       "Mg": {
         "dc": "+ a las CD del viaje",

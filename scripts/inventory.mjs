@@ -130,6 +130,41 @@ export function waterCapacity() {
   // Sin ningún recipiente en las fichas no se lleva la cuenta, y los odres del mostrador no la empiezan.
   return carried > 0 ? r2(carried + boughtSkins()) : 0;
 }
+/** Lo que cabe en cada recipiente: los grandes, uno a uno; odres y jarras, juntos. `null` si no se lleva la cuenta. */
+function vessels() {
+  if (!waterCapacity()) return null;
+  const each = [...partyContainers().map(c => [c.gallons, c.qty]), ...members().flatMap(a => [...(a.items ?? [])]).map(i => [findShelterGearDef(i)?.capacity ?? 0, Math.max(0, Number(i.system?.quantity ?? 1))])];
+  return { big: each.filter(([g]) => g >= 5).map(([size, n]) => ({ size, n })), small: r2(each.filter(([g]) => g < 5).reduce((n, [g, q]) => n + g * q, 0) + boughtSkins()) };
+}
+/**
+ * El agua limpia y la que falta hervir no comparten recipiente. Reparte los que hay para guardar toda la limpia que quepa y, después, la otra:
+ * `{ water, raw, lost: { water, raw } }`.
+ */
+export function fitWater(water, raw, has = vessels()) {
+  if (!has) return { water, raw, lost: { water: 0, raw: 0 } };
+  let best = null;
+  const total = has.big.reduce((n, b) => n + b.size * b.n, 0);
+  const pick = (i, forClean) => {
+    if (i < has.big.length) { for (let n = 0; n <= has.big[i].n; n++) { pick(i + 1, forClean + n * has.big[i].size); if (forClean + n * has.big[i].size >= water) break; } return; }
+    const clean = Math.min(water, forClean + has.small), used = Math.min(has.small, Math.ceil(Math.max(0, clean - forClean) * 2 - 1e-9) / 2), dirty = Math.min(raw, total - forClean + has.small - used);
+    if (!best || clean > best.water + 1e-9 || (Math.abs(clean - best.water) < 1e-9 && dirty > best.raw)) best = { water: r2(clean), raw: r2(dirty) };
+  };
+  pick(0, 0);
+  return { ...best, lost: { water: r2(water - best.water), raw: r2(raw - best.raw) } };
+}
+const spills = (f) => f.lost.water + f.lost.raw > 1e-9;
+/** Los que se pueden añadir sin tirar ni mezclar nada, y lo que pasaría mezclando: `{ apart, mixed, spoiled }` (galones). */
+export function pourPlan(kind, gallons, r = getReserve(), has = vessels()) {
+  const at = (n, bad = 0) => fitWater(r.water + (kind === "raw" ? 0 : n) - bad, r.raw + (kind === "raw" ? n : 0) + bad, has);
+  let apart = gallons; while (apart > 0 && spills(at(apart))) apart = Math.max(0, r2(Math.ceil(apart * 2 - 1e-9) / 2 - 0.5));
+  if (apart >= gallons) return { apart: gallons, mixed: 0, spoiled: 0 };
+  // Mezclada: en el recipiente donde se echa, la limpia se estropea. Solo esa: la de los demás sigue limpia.
+  const room = r2(has.big.reduce((n, b) => n + b.size * b.n, 0) + has.small - r.water - r.raw), mixed = r2(Math.min(gallons, Math.max(0, room)));
+  if (mixed <= apart) return { apart, mixed: 0, spoiled: 0 };
+  const clean = r2(r.water + (kind === "raw" ? 0 : mixed)); let spoiled = 0;
+  while (spoiled < clean && spills(at(mixed, spoiled))) spoiled = r2(Math.min(clean, spoiled + 0.5));
+  return { apart, mixed, spoiled };
+}
 const isRation = (item) => item.system?.identifier === "rations" || RATION.test(item.name ?? "");
 
 /**

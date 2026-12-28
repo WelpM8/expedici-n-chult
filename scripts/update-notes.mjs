@@ -5,6 +5,11 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.90.0": [
+    "<strong>El agua necesita dónde ir:</strong> en la cena, después de beber, se tira la que no quepa en sus odres, jarras y barriles. El campamento avisa antes de cuánta se perdería.",
+    "<strong>Limpia y sin hervir, aparte:</strong> no comparten recipiente. Si llenas un barril con agua sucia y dentro hay limpia, el módulo pregunta: solo la que quepa aparte, o toda junta. Junta, la limpia de ese barril se estropea hasta que la hiervan.",
+    "<strong>Ojo la primera noche:</strong> si llevan más agua que recipientes, compren odres o carguen los que tengan en las fichas. Si nadie lleva recipientes, no se pierde nada. Se apaga en las reglas añadidas."
+  ],
   "1.89.2": [
     "<strong>Más ligero:</strong> cargar y devolver el equipo de todo el grupo se hace de un golpe, sin que la mesa se quede pensando.",
     "<strong>Ventanas más rápidas:</strong> la lista para salir de la ciudad, el reparto del peso y la tarjeta del mapa se dibujan en menos tiempo, y dejan de redibujarse cuando el cambio no es del grupo."

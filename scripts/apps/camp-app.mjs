@@ -10,7 +10,7 @@ import { herbsOn, openHerbalism } from "../herbs.mjs";
 import { getRules, isMeatgrinder, readRules } from "../settings.mjs";
 import { participates } from "../needs.mjs";
 import { changeReserve, fillWater, getReserve, isAnimal, needsFor } from "../supplies.mjs";
-import { partyContainers, waterCapacity } from "../inventory.mjs";
+import { fitWater, partyContainers, pourPlan, waterCapacity } from "../inventory.mjs";
 import { incenseCampHTML, incenseRule, salveCandidates, setIncense, wantsIncense } from "../repellent.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { activePotions, potionSpec } from "../data/potions.mjs";
@@ -783,10 +783,13 @@ export class CampApp extends ApplicationV2 {
     const capText = cap > 0
       ? ` · <span class="${totalStored > cap ? "exp-bad" : "exp-muted"}">${esc(loc("Camp.WaterCap", { used: totalStored, cap }))}</span>`
       : "";
+    // Lo que hiervan esta noche ya cuenta como limpia.
+    const spill = readRules().extras?.waterRoom === false ? null : (willPurify ? fitWater(totalStored, 0) : fitWater(r.water, r.raw)).lost, n = spill ? Math.round((spill.water + spill.raw) * 100) / 100 : 0;
+    const spillText = n > 0 ? ` <span class="exp-result exp-bad"><i class="fa-solid fa-droplet-slash"></i> ${esc(loc("Camp.WaterSpill", { n }))}</span>` : "";
     const btn = open
       ? `<button type="button" class="exp-btn exp-mini" data-action="fillWater" data-tooltip="${esc(loc("Camp.FillWaterHint"))}"><i class="fa-solid fa-fill-drip"></i> ${esc(loc("Camp.FillWaterBtn"))}</button>`
       : "";
-    return `<div class="exp-camp-water"><i class="fa-solid fa-droplet"></i><span>${esc(loc("Camp.WaterReserve", { water: r.water, raw: r.raw }))}${capText}${rawBadge}</span>${btn}</div>`;
+    return `<div class="exp-camp-water"><i class="fa-solid fa-droplet"></i><span>${esc(loc("Camp.WaterReserve", { water: r.water, raw: r.raw }))}${capText}${rawBadge}${spillText}</span>${btn}</div>`;
   }
 
   async #openFillWaterDialog() {
@@ -834,7 +837,17 @@ export class CampApp extends ApplicationV2 {
       ]
     });
     if (!answer || typeof answer !== "object" || !(answer.gallons > 0)) return null;
-    return fillWater(answer);
+    if (readRules().extras?.waterRoom === false) return fillWater(answer);
+    // Limpia y sin hervir, cada una en lo suyo. Si no cabe aparte, que lo decidan ellos.
+    const p = pourPlan(answer.kind, answer.gallons);
+    if (p.apart >= answer.gallons) return fillWater(answer);
+    const how = await expDialog("wait", {
+      title: loc("Camp.FillWaterTitle"), icon: "fa-solid fa-bacteria", width: 440, rejectClose: false,
+      lead: [loc("Camp.PourTight", { n: p.apart }), p.mixed ? loc("Camp.PourMix", { n: p.mixed, bad: p.spoiled }) : ""].filter(Boolean).join(" "),
+      buttons: [...(p.apart > 0 ? [{ action: "apart", label: loc("Camp.PourApart", { n: p.apart }), icon: "fa-solid fa-droplet", default: true }] : []), ...(p.mixed ? [{ action: "mix", label: loc("Camp.PourTogether"), icon: "fa-solid fa-bacteria" }] : []),
+        { action: "cancel", label: loc("Transfer.Cancel"), icon: "fa-solid fa-xmark", default: !p.apart }]
+    });
+    return how === "apart" || how === "mix" ? fillWater({ ...answer, how }) : null;
   }
 
   #resultChip(r) {

@@ -17,7 +17,7 @@ import { isAnimal, needsProfile } from "./needs.mjs";
 import { diseaseThirst } from "./diseases.mjs";
 import { hasFlaw } from "./temper.mjs";
 import { RATION_LB } from "./data/supplies.mjs";
-import { applyTransfer, boughtSkins, stowed, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
+import { applyTransfer, boughtSkins, pourPlan, stowed, returnDialog, scanInventories, transferDialog } from "./inventory.mjs";
 
 export const RESERVE_KEYS = Object.freeze(["water", "raw", "food", "feed", "repellent", "incense", "catchers", "canoes", "tinderbox"]);
 const ICONS = { water: "fa-solid fa-droplet", raw: "fa-solid fa-bacteria", food: "fa-solid fa-drumstick-bite", feed: "fa-solid fa-wheat-awn", repellent: "fa-solid fa-spray-can", incense: "fa-solid fa-fire-flame-curved", catchers: "fa-solid fa-umbrella", canoes: "fa-solid fa-sailboat", tinderbox: "fa-solid fa-fire-burner" };
@@ -185,20 +185,23 @@ export function registerSupplies() {
 }
 
 /** Pide al DM sumar agua (limpia o sucia) a la reserva al llenar un barril o recipiente. */
-export function fillWater({ gallons, kind = "water", containerName = null, actorId = null } = {}) {
-  return asGM("fillWater", { gallons, kind, containerName, actorId });
+export function fillWater({ gallons, kind = "water", containerName = null, actorId = null, how = null } = {}) {
+  return asGM("fillWater", { gallons, kind, containerName, actorId, how });
 }
 
-async function fillWaterImpl({ gallons, kind = "water", containerName = null, actorId = null } = {}) {
-  const g = round(Math.max(0, Number(gallons) || 0));
-  if (!g) return null;
+/** `how`: «apart» (solo lo que quepa sin mezclar) o «mix» (toda la que quepa, y la limpia de ese recipiente se estropea). */
+async function fillWaterImpl({ gallons, kind = "water", containerName = null, actorId = null, how = null } = {}) {
   const field = kind === "raw" ? "raw" : "water";
+  let g = round(Math.max(0, Number(gallons) || 0)), spoiled = 0;
+  if (g && how) { const p = pourPlan(field, g); g = how === "mix" && p.mixed ? p.mixed : p.apart; spoiled = how === "mix" ? p.spoiled : 0; }
+  if (!g) return null;
   const who = game.actors.get(actorId)?.name || loc("Camp.FillWaterParty");
   const item = containerName || loc("Camp.FillWaterGeneric");
   const kindLabel = loc(field === "raw" ? "Camp.WaterDirty" : "Camp.WaterClean");
   const msg = loc("Camp.FillWaterLog", { who, item, n: g, kind: kindLabel });
-  const out = await changeReserve({ [field]: g }, msg);
-  await postCard(card({ icon: "fa-solid fa-fill-drip", kind: "reserve", title: loc("Camp.FillWaterTitle"), body: `<p>${esc(msg)}</p>` }), { flags: { kind: "reserve" } });
+  const ruined = spoiled ? loc("Camp.WaterRuined", { n: spoiled }) : "";
+  const out = await changeReserve({ water: (field === "water" ? g : 0) - spoiled, raw: (field === "raw" ? g : 0) + spoiled }, [msg, ruined].filter(Boolean).join(" "));
+  await postCard(card({ icon: "fa-solid fa-fill-drip", kind: "reserve", title: loc("Camp.FillWaterTitle"), body: `<p>${esc(msg)}</p>${ruined ? `<p>${esc(ruined)}</p>` : ""}` }), { flags: { kind: "reserve" } });
   return out;
 }
 

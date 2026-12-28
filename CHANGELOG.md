@@ -1,3 +1,9 @@
+## 1.90.0
+- **Regla añadida `waterRoom`** (a petición del usuario): en la cena se pierde el agua que no cabe (`fitWater` en `inventory.mjs`). Cada recipiente lleva una sola clase; se guarda primero la limpia. Sin recipientes no se lleva la cuenta. El preajuste oficial la apaga.
+- **Llenar un recipiente** (`pourPlan`, `fillWater({ how })`): si no cabe aparte, pregunta. «mix» estropea solo la limpia de ese recipiente.
+- **Avisos:** en la línea del agua del campamento (`Camp.WaterSpill`) y en la tarjeta de la cena (`Consume.WaterLost`).
+- Prueba nueva `water-room`.
+
 ## 1.89.2
 - **Escrituras en bloque:** `transferImpl` y `returnImpl` juntan lo de cada ficha en un borrado, un cambio y una creación (40 objetos: de 62 escrituras a 8). Si el borrado de una ficha falla, se repite de uno en uno. Devolver descuenta de la reserva que haya al acabar.
 - **`memo.mjs`:** lo que se saca del nombre de un objeto (`findShelterGearDef`, `containerOf`, reglas de `needs.mjs`, `matchesName`) se calcula una vez por nombre.

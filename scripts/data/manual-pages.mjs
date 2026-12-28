@@ -895,6 +895,13 @@ export const MANUAL_PAGES = Object.freeze([
       ["Recolector de lluvia / Canoa", "Uno por unidad", "Sale del inventario y se guarda con la reserva"],
       ["Machetes, botas, tiendas, lonas…", "Nada: funcionan desde la ficha", "Se quedan"]
     ])
+    + H3("Dónde va el agua")
+    + UL([
+      "Cada recipiente lleva una sola clase de agua: limpia, o sin hervir. El módulo las reparte solo y guarda primero la limpia.",
+      "En la cena, después de beber, se tira lo que no quepa: antes la que falta hervir. La línea del agua del campamento avisa de cuánta se perdería.",
+      `Al pulsar ${btn("Fill barrel")} con agua que no cabe aparte, pregunta: solo la que quepa, o toda junta. Junta se estropea la limpia de ese recipiente, y hay que hervirla o purificarla.`,
+      "Si nadie lleva recipientes, no se lleva la cuenta y no se pierde nada. La regla se apaga en las reglas añadidas."
+    ])
     + P(`Lo que sale de las fichas pasa a pesar en «Your Share of the Supplies» de cada uno. ${btn("Return to inventories")} lo devuelve: solo comida y agua, o todo. Los recipientes, recolectores y canoas vuelven a su dueño; si ya no está en el grupo, al primero de la lista. Si no hay agua para llenarlos, vuelven vacíos o a medias. Un recipiente con otras cosas dentro se queda en su ficha, vacío. Los recolectores y canoas que desmarques al cargar se quedan en la ficha y siguen contando.`)
   )],
 

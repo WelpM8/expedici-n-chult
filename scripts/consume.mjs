@@ -18,7 +18,7 @@ import { heavyArmor, isHeavyArmorOnly, requestSaves } from "./saves.mjs";
 import { getRules, isPublic } from "./settings.mjs";
 import { exclusive, getState, log, updateState } from "./state.mjs";
 import { changeReserve, getReserve, isAnimal, needsFor, setReserve } from "./supplies.mjs";
-import { waterCapacity } from "./inventory.mjs";
+import { fitWater, waterCapacity } from "./inventory.mjs";
 import { getDay, members } from "./toa.mjs";
 import { rainGallons, weatherEffects } from "./weather.mjs";
 import { weatherMods } from "./data/weather-events.mjs";
@@ -205,8 +205,9 @@ async function resolveCampImpl() {
   // Lo que alguien puso a secar: solo lo que de verdad sobra, y solo entonces se gasta la sal.
   const dry = surplus > 0 ? await drySurplus(surplus, s) : { dried: 0, salt: 0, room: 0 };
   const freshSpoiled = r2(surplus - dry.dried);
-  const finalWater = Math.max(0, r2(reserve.water - Math.max(0, usedWater - extraWater)));
-  const finalRaw = Math.max(0, r2(raw));
+  // Lo que no se ha bebido se guarda, y lo que no tiene dónde se tira: la limpia y la que falta hervir no comparten recipiente.
+  const leftWater = Math.max(0, r2(reserve.water - Math.max(0, usedWater - extraWater))), leftRaw = Math.max(0, r2(raw));
+  const kept = rules.extras?.waterRoom === false ? { water: leftWater, raw: leftRaw, lost: null } : fitWater(leftWater, leftRaw), finalWater = kept.water, finalRaw = kept.raw;
   await setReserve({ ...reserve, water: finalWater, raw: finalRaw, food: Math.max(0, r2(reserve.food - (usedFood - fromMagicFood - fromFresh) + dry.dried)), feed: feedLeft });
   const waterCap = waterCapacity();
   const waterOverflow = waterCap > 0 && finalWater + finalRaw > waterCap ? r2(finalWater + finalRaw - waterCap) : 0;
@@ -240,7 +241,7 @@ async function resolveCampImpl() {
   // 7. Incienso para la noche.
   const incense = await burnIncense(s);
   // 8. Tarjeta de la cena y estado.
-  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, dried: dry.dried, driedSalt: dry.salt, gear: emergency.lines, waterCap, waterOverflow,
+  const consumption = { water: a.water, food: a.food, shortWater: a.shortWater, shortFood: a.shortFood, rawDrinkers, rain, incense, freshSpoiled, dried: dry.dried, driedSalt: dry.salt, gear: emergency.lines, waterCap, waterLost: kept.lost, waterOverflow,
     feed: { used: feed.used, left: feedLeft, short: feed.short, animals: list.some(x => isAnimal(x) && needsFor(x, weather, rules)?.food) },
     magic: { water: magic.water, food: r2(magic.perishableFood + magic.food), purify: magic.purify, decanter: magic.decanter, jugs: magic.jugs, spoiled } };
   await updateState({ phase: PHASE.NIGHT, camp: { resolved: true, consumption } });
@@ -275,6 +276,7 @@ export async function postSupperCard(list, needs, c, gains) {
   if (c.gear?.length) rows.push({ label: loc("Consume.GearRow"), value: c.gear.join(" · "), tone: "good" });
   if (c.dried) rows.push({ label: loc("Preserve.Dried"), value: loc(c.driedSalt ? c.driedSalt > 1 ? "Preserve.DriedSaltMany" : "Preserve.DriedSalt" : "Preserve.DriedSmoke", { n: c.dried, salt: c.driedSalt }), tone: "good" });
   if (c.freshSpoiled) rows.push({ label: loc("Consume.FreshSpoiledLabel"), value: loc("Consume.FreshSpoiled", { n: c.freshSpoiled }) });
+  if (c.waterLost?.water || c.waterLost?.raw) rows.push({ label: loc("Consume.WaterOverflowLabel"), value: loc("Consume.WaterLost", { list: [c.waterLost.water ? loc("Consume.LostClean", { n: c.waterLost.water }) : "", c.waterLost.raw ? loc("Consume.LostRaw", { n: c.waterLost.raw }) : ""].filter(Boolean).join(", ") }), tone: "bad" });
   if (c.waterOverflow) rows.push({ label: loc("Consume.WaterOverflowLabel"), value: loc("Consume.WaterOverflow", { over: c.waterOverflow, cap: c.waterCap }), tone: "bad" });
   if (c.shortWater.length) rows.push({ label: loc("Consume.Thirsty"), value: names(c.shortWater), tone: "bad" });
   if (c.shortFood.length) rows.push({ label: loc("Consume.Hungry"), value: names(c.shortFood), tone: "bad" });
