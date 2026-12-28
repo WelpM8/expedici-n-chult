@@ -21,7 +21,7 @@ import { departure, initDeparture } from "./departure.mjs";
 import { PricesApp, initPrices, openPrices } from "./apps/prices-app.mjs";
 import { initCityView, openCity, refreshCity } from "./apps/city-view.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
-import { party } from "./toa.mjs";
+import { getDay, party } from "./toa.mjs";
 import { initCamp } from "./camp.mjs";
 import { CampApp, openCamp, refreshCamp } from "./apps/camp-app.mjs";
 import { register } from "./socket.mjs";
@@ -171,6 +171,8 @@ const api = {
   chultCatalog: chultCatalogEntries,
   /** Agua, raciones, repelente, tiendas de campaña… para la tienda de expedición de Armería, y la ventana de precios (DJ). */
   supplyCatalog,
+  /** El día de la expedición (para que las tiendas de Armería repongan). */
+  today: getDay,
   openPrices,
   buildCatalogItem: buildChultCatalogItem,
   voloCatalog,

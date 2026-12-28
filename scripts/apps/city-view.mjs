@@ -182,12 +182,14 @@ const payers = () => [...(game.user.isGM || getStay()?.payer === "fund" ? ["fund
 const payerName = (p) => (p === "fund" ? C("Stock.Fund") : members().find(a => a.id === p)?.name ?? "");
 /** «5 sp per pound», con la rebaja de hoy si la hay. */
 const priceText = (key) => { const { cp, each } = stockPrice(key), today = stockCost(key, each); return cp ? `${loc("Prices.Per", { price: coins(today), measure: loc(`Prices.Measure.${key}`, { n: each }) })}.` : `${loc("Prices.Free")}.`; };
-const buyLabel = (key, n) => { const cp = stockCost(key, n); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
-/** Cuánto y comprar. Viene puesto lo que falta; si no falta nada, una medida. */
+const buyLabel = (key, units) => { const cp = stockCost(key, units * STOCK[key].each); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
+const unitName = (key, n) => loc(`Prices.Unit.${key}.${n === 1 ? "one" : "many"}`);
+const mostUnits = (key) => Math.min(BUY_MAX, Math.floor(BUY_MAX / STOCK[key].each));
+/** Cuánto y comprar, en lo que se vende: odres, frascos, sacos… Viene puesto lo que falta; si no falta nada, uno. */
 function buyHTML(r, view, off) {
-  const n = view.qty[r.key] ?? (r.short || STOCK[r.key].each);
-  return `<div class="xc-buy"><input type="number" min="1" max="${BUY_MAX}" step="1" value="${n}" data-city-qty="${r.key}" aria-label="${esc(C("Stock.HowMany", { what: loc(`Reserve.${r.key}`) }))}"${off ? " disabled" : ""}>`
-    + `${xpBtn({ action: "cityStock", icon: stockPrice(r.key).cp ? "fa-solid fa-basket-shopping" : "fa-solid fa-droplet", label: buyLabel(r.key, n), data: { key: r.key }, disabled: off })}</div>`;
+  const n = view.qty[r.key] ?? Math.max(1, Math.ceil(r.short / STOCK[r.key].each));
+  return `<div class="xc-buy"><label><input type="number" min="1" max="${mostUnits(r.key)}" step="1" value="${n}" data-city-qty="${r.key}" aria-label="${esc(C("Stock.HowMany", { what: loc(`Reserve.${r.key}`) }))}"${off ? " disabled" : ""}><span>${esc(unitName(r.key, n))}</span></label>`
+    + `${xpBtn({ action: "cityStock", icon: "fa-solid fa-basket-shopping", label: buyLabel(r.key, n), data: { key: r.key }, disabled: off })}</div>`;
 }
 function leaveHTML(view) {
   const d = departure(view.days ?? tripDays()), no = shut(), list = payers(), payer = list.includes(view.payer) ? view.payer : list[0], total = totalCost(d.short), route = currentRoute(), label = game.user.isGM && route && !route.blocked && view.days == null ? route.dest.label : "";
@@ -242,7 +244,7 @@ export class CityApp extends ApplicationV2 {
       cityShop: run((_ev, t) => visitShop(t.dataset.id, whoActs())),
       cityAddShop: run((_ev, t) => addShop(t.dataset.preset)),
       cityMerchants: run(() => globalThis.ArmasAmpliadas?.openMerchants?.()),
-      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: n }, this.#payer()); delete this.view.qty[key]; }),
+      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: Math.ceil(n) * STOCK[key].each }, this.#payer()); delete this.view.qty[key]; }),
       cityPrices: () => { openPrices("supplies"); },
       cityStockAll: run(async function () { await buyStock(departure(this.view.days ?? tripDays()).short, this.#payer()); this.view.qty = {}; }),
       cityFix: function (_ev, t) { const to = t.dataset.to; if (to === "clinic") openHGClinic(); else if (to === "inn") openInn({ tab: "rooms" }); else { this.view.tab = to; this.render(); } },
@@ -277,8 +279,8 @@ export class CityApp extends ApplicationV2 {
     on("[data-city-days]", (x) => { this.view.qty = {}; this.view.days = Math.min(TRIP_DAYS.max, Math.max(TRIP_DAYS.min, Math.round(Number(x.value) || TRIP_DAYS.usual))); });
     // La cantidad no repinta: solo cambia lo que dice su botón. Si repintara al salir de la casilla, se perdería el clic en «Comprar».
     this.element?.querySelectorAll("[data-city-qty]").forEach(x => x.addEventListener("input", () => {
-      const key = x.dataset.cityQty, n = Math.min(BUY_MAX, Math.max(1, Math.ceil(Number(x.value) || 1)));
-      this.view.qty[key] = n; const label = x.parentElement.querySelector("button span"); if (label) label.textContent = buyLabel(key, n);
+      const key = x.dataset.cityQty, n = Math.min(mostUnits(key), Math.max(1, Math.ceil(Number(x.value) || 1))), box = x.closest(".xc-buy"), label = box.querySelector("button span");
+      this.view.qty[key] = n; if (label) label.textContent = buyLabel(key, n); box.querySelector("label span").textContent = unitName(key, n);
     }));
     on("[data-city-payer]", (x) => { this.view.payer = x.value; });
     on("[data-city-errands]", (x) => setCityConf({ errands: Number(x.value) }));

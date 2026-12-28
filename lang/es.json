@@ -7538,7 +7538,7 @@
         "Fund": "El fondo del grupo",
         "Nothing": "No falta nada en la reserva.",
         "Buy": "Comprar por {total}",
-        "Fill": "Llenar gratis",
+        "Fill": "Llevar gratis",
         "HowMany": "Cuánto comprar: {what}",
         "Prices": "Cambiar los precios",
         "PricesTip": "Solo lo ves tú",
@@ -8807,7 +8807,7 @@
         "supplies": "Se guarda al momento. Vale para el mostrador de la ciudad y para la tienda de expedición. La rebaja del día, si la hay, se descuenta después.",
         "rest": "Se guarda al momento. Vale para todas las tiendas y para la ficha del objeto. Cada tienda le aplica después su ajuste y la rebaja del día."
       },
-      "HardStock": "Con la Picadora las provisiones salen más caras y el agua deja de ser gratis. Si pones tú un precio, es ese y no sube.",
+      "HardStock": "Con la Picadora las provisiones salen más caras. Si pones tú un precio, es ese y no sube.",
       "HardGear": "Con la Picadora las tiendas cobran un 25 % más. Si pones tú un precio, es ese y no sube.",
       "Factor": "Todo el grupo",
       "Search": "Buscar",
@@ -8823,18 +8823,52 @@
       "ResetAll": "Dejarlo como venía",
       "ResetAsk": "Se quitan todos los precios que hayas puesto en {what}.",
       "None": "No hay nada que cobrar aquí.",
-      "Empty": "Sin contar el agua que lleva dentro",
       "Free": "Gratis",
       "Per": "{price} {measure}",
       "Measure": {
-        "water": "el galón",
+        "water": "el odre de medio galón",
         "food": "la libra",
-        "feed": "cada {n} libras",
+        "feed": "el saco de {n} libras",
         "repellent": "el frasco de {n}",
         "incense": "el bloque",
         "tinderbox": "cada uno",
         "catchers": "cada uno",
         "canoes": "cada una"
+      },
+      "Full": "Lleno, {n} gal. Sigue al precio del agua",
+      "Unit": {
+        "water": {
+          "one": "odre",
+          "many": "odres"
+        },
+        "food": {
+          "one": "libra",
+          "many": "libras"
+        },
+        "feed": {
+          "one": "saco",
+          "many": "sacos"
+        },
+        "repellent": {
+          "one": "frasco",
+          "many": "frascos"
+        },
+        "incense": {
+          "one": "bloque",
+          "many": "bloques"
+        },
+        "tinderbox": {
+          "one": "yesquero",
+          "many": "yesqueros"
+        },
+        "catchers": {
+          "one": "recolector",
+          "many": "recolectores"
+        },
+        "canoes": {
+          "one": "canoa",
+          "many": "canoas"
+        }
       }
     },
     "Supply": {

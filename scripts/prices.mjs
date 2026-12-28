@@ -3,7 +3,7 @@
  * ventana está en `apps/prices-app.mjs`; la cuenta, en `data/price-book.mjs`.
  */
 import { MODULE_ID, loc } from "./constants.mjs";
-import { coinOf, cleanBook, groupOf, listCp, ownCp, priceCp, setBook } from "./data/price-book.mjs";
+import { coinOf, cleanBook, groupOf, listCp, ownCp, priceCp, setBook, tidy } from "./data/price-book.mjs";
 import { STOCK, SUPPLIES, SUPPLY_KEYS, supplyId } from "./data/supplies.mjs";
 import { expCard } from "./data/item-card.mjs";
 import { getSetting, isMeatgrinder, readRules, setSetting } from "./settings.mjs";
@@ -32,14 +32,18 @@ export const stockPrice = (key) => ({ cp: priceCp(supplyId(key), stockBase(key))
 
 /** Una ración da de comer un día: son las libras que pida la regla. */
 const measures = (s) => (s.of === "food" ? Math.max(1, Math.ceil(Number(readRules().food) || 1)) : 1);
-/** Lo que vale uno, en cobre. Un recipiente se vende lleno. */
-export function supplyCp(key) {
+/** Lo que vale uno si el DJ no le pone precio propio, en cobre. Un recipiente lleno sigue al precio del agua. */
+function supplyBase(key) {
   const s = SUPPLIES[key];
   if (s.of) return stockPrice(s.of).cp * measures(s);
-  return priceCp(supplyId(key), s.cp) + (s.gallons ? Math.ceil(s.gallons * stockPrice("water").cp) : 0);
+  if (!s.gallons) return listCp(supplyId(key), s.cp);
+  const { cp, each } = stockPrice("water");
+  return tidy(s.gallons / each * cp * s.share);
 }
+/** Lo que vale uno, en cobre. */
+export const supplyCp = (key) => (SUPPLIES[key].of ? null : ownCp(supplyId(key))) ?? supplyBase(key);
 /** ¿Está ya cerrado el precio? Entonces la tienda no le suma la Picadora: o la lleva dentro, o lo ha puesto el DJ. */
-const isFixed = (key) => !!SUPPLIES[key].of || ownCp(supplyId(key)) !== null;
+const isFixed = (key) => !!SUPPLIES[key].of || !!SUPPLIES[key].gallons || ownCp(supplyId(key)) !== null;
 const imgOf = (key) => SUPPLIES[key].img ?? STOCK[SUPPLIES[key].of].img;
 export const supplyName = (key) => loc(`Supply.${key}.Name`);
 
@@ -65,5 +69,5 @@ export function supplyItemData(key, qty = 1) {
 /** Todo lo que se puede cambiar de las provisiones: lo del mostrador y, aparte, lo que solo vende la tienda. */
 export const supplyRows = () => [
   ...Object.keys(STOCK).map(key => ({ id: supplyId(key), name: loc(`Reserve.${key}`), note: loc(`Prices.Measure.${key}`, { n: STOCK[key].each }), img: STOCK[key].img, base: listCp(supplyId(key), stockBase(key)) })),
-  ...SUPPLY_KEYS.filter(k => !SUPPLIES[k].of).map(key => ({ id: supplyId(key), name: supplyName(key), note: SUPPLIES[key].gallons ? loc("Prices.Empty") : "", img: imgOf(key), base: listCp(supplyId(key), SUPPLIES[key].cp) }))
+  ...SUPPLY_KEYS.filter(k => !SUPPLIES[k].of).map(key => ({ id: supplyId(key), name: supplyName(key), note: SUPPLIES[key].gallons ? loc("Prices.Full", { n: SUPPLIES[key].gallons }) : "", img: imgOf(key), base: supplyBase(key) }))
 ];

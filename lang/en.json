@@ -7538,7 +7538,7 @@
         "Fund": "The party's fund",
         "Nothing": "Nothing missing from supplies.",
         "Buy": "Buy for {total}",
-        "Fill": "Fill up for free",
+        "Fill": "Take it for free",
         "HowMany": "How much to buy: {what}",
         "Prices": "Change prices",
         "PricesTip": "Only you can see this",
@@ -8807,7 +8807,7 @@
         "supplies": "Saved as you go. Applies to the city counter and to the expedition shop. Any discount for the day comes off afterward.",
         "rest": "Saved as you go. Applies to every shop and to the item's sheet. Each shop then adds its own adjustment and the day's discount."
       },
-      "HardStock": "With the Meat Grinder, supplies cost more and water is no longer free. A price you set yourself stays as it is.",
+      "HardStock": "With the Meat Grinder, supplies cost more. A price you set yourself stays as it is.",
       "HardGear": "With the Meat Grinder, shops charge 25% more. A price you set yourself stays as it is.",
       "Factor": "The whole group",
       "Search": "Search",
@@ -8823,18 +8823,52 @@
       "ResetAll": "Put it back how it was",
       "ResetAsk": "This removes every price you've set under {what}.",
       "None": "Nothing to charge for here.",
-      "Empty": "Not counting the water inside",
       "Free": "Free",
       "Per": "{price} {measure}",
       "Measure": {
-        "water": "per gallon",
+        "water": "per half-gallon waterskin",
         "food": "per pound",
-        "feed": "per {n} pounds",
+        "feed": "per {n}-pound sack",
         "repellent": "per vial of {n}",
         "incense": "per block",
         "tinderbox": "each",
         "catchers": "each",
         "canoes": "each"
+      },
+      "Full": "Full, {n} gal. Follows the price of water",
+      "Unit": {
+        "water": {
+          "one": "waterskin",
+          "many": "waterskins"
+        },
+        "food": {
+          "one": "pound",
+          "many": "pounds"
+        },
+        "feed": {
+          "one": "sack",
+          "many": "sacks"
+        },
+        "repellent": {
+          "one": "vial",
+          "many": "vials"
+        },
+        "incense": {
+          "one": "block",
+          "many": "blocks"
+        },
+        "tinderbox": {
+          "one": "tinderbox",
+          "many": "tinderboxes"
+        },
+        "catchers": {
+          "one": "catcher",
+          "many": "catchers"
+        },
+        "canoes": {
+          "one": "canoe",
+          "many": "canoes"
+        }
       }
     },
     "Supply": {

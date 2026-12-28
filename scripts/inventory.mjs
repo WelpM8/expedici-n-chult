@@ -16,7 +16,8 @@ import { SOURCES } from "./provisions.mjs";
 import { getRules } from "./settings.mjs";
 import { log } from "./state.mjs";
 import { getReserve, setReserve } from "./supplies.mjs";
-import { carriers, members } from "./toa.mjs";
+import { carriers, members, party } from "./toa.mjs";
+import { skinWeight } from "./data/supplies.mjs";
 import { needsProfile } from "./needs.mjs";
 import { SALVE_PER_VIAL, salveApplications } from "./repellent.mjs";
 import { findShelterGearDef, gearCapacity, isCanopyHammock, isPitchTinder, isShelterTarp, isTentItem } from "./data/shelter-gear.mjs";
@@ -73,9 +74,14 @@ export function partyContainers() {
   return list;
 }
 
+/** Galones que caben en los odres comprados en el mostrador (van con la reserva, no en una ficha). */
+export const boughtSkins = () => Math.max(0, Number(party()?.getFlag?.(MODULE_ID, "skins")) || 0);
+
 /** Capacidad total de agua en galones según los recipientes del grupo. */
 export function waterCapacity() {
-  return r2(partyContainers().reduce((sum, c) => sum + c.totalGallons, 0) + gearCapacity(members()));
+  const carried = r2(partyContainers().reduce((sum, c) => sum + c.totalGallons, 0) + gearCapacity(members()));
+  // Sin ningún recipiente en las fichas no se lleva la cuenta, y los odres del mostrador no la empiezan.
+  return carried > 0 ? r2(carried + boughtSkins()) : 0;
 }
 const isRation = (item) => item.system?.identifier === "rations" || RATION.test(item.name ?? "");
 
@@ -135,6 +141,13 @@ function totalsOf(rows) {
   return t;
 }
 
+/** Vacía o llena un recipiente. Los nuestros, además, pesan lo que toca: un barril vacío no son 400 libras. */
+async function setEmptied(item, on) {
+  const weight = skinWeight(item.flags?.[MODULE_ID]?.supply, on);
+  if (weight === null) return item.setFlag(MODULE_ID, "emptied", on);
+  return item.update({ [`flags.${MODULE_ID}.emptied`]: on, "system.weight.value": weight });
+}
+
 /** Pasa a la reserva las filas elegidas: la comida y el repelente salen del inventario; los recipientes quedan vacíos. */
 export async function applyTransfer(rows) {
   const done = [];
@@ -142,7 +155,7 @@ export async function applyTransfer(rows) {
     const actor = game.actors.get(row.actorId), item = actor?.items?.get?.(row.itemId);
     if (!item) continue;
     if (row.action === "move") await actor.deleteEmbeddedDocuments("Item", [item.id]);
-    else if (row.action === "empty") await item.setFlag(MODULE_ID, "emptied", true);
+    else if (row.action === "empty") await setEmptied(item, true);
     done.push(row);
   }
   const totals = totalsOf(done);
@@ -202,7 +215,7 @@ async function giveRations(actor, n) {
 export async function applyReturn(plan = planReturn()) {
   const rules = getRules();
   for (const x of plan.food) { const a = game.actors.get(x.actorId); if (a) await giveRations(a, x.rations); }
-  for (const x of plan.water) { const it = game.actors.get(x.actorId)?.items?.get?.(x.itemId); if (it) await it.setFlag(MODULE_ID, "emptied", false); }
+  for (const x of plan.water) { const it = game.actors.get(x.actorId)?.items?.get?.(x.itemId); if (it) await setEmptied(it, false); }
   const r = getReserve();
   const food = plan.food.reduce((n, x) => n + x.rations, 0) * (rules.food || 1);
   const water = plan.water.reduce((n, x) => n + x.gallons, 0);

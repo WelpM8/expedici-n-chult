@@ -5,10 +5,16 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.87.0": [
+    "<strong>El agua se compra en odres llenos</strong> y siempre cuesta: 2 sp el odre de medio galón, 3 con la Picadora de carne. La jarra y el barril siguen a ese precio. Si ya le habías puesto precio al agua, revísalo: antes era por galón.",
+    "<strong>El mostrador cuenta en lo que se vende:</strong> 20 odres, 2 frascos, 1 saco. Y suma los odres al agua que puede guardar el grupo.",
+    "<strong>Recipientes vacíos:</strong> al pasar a la reserva el agua de un barril, una jarra o un odre de los nuestros, dejan de pesar como si estuvieran llenos.",
+    "<strong>The Dry Boot repone sola</strong> cada 3 días, con Armería y Botica Ampliadas 2.19.0."
+  ],
   "1.86.0": [
     "<strong>Cambia los precios:</strong> agua, comida, ungüento, incienso, recolectores, yesqueros, canoas, equipo de viaje, platos, pociones y remedios. Está en Before leaving, con Change prices, y también en la reserva del Panel. Cosa por cosa o un grupo entero.",
     "<strong>El mostrador vende de todo,</strong> no solo lo que falta. Pones cuánto quieres y el botón dice lo que cuesta. Buy what's missing sigue comprándolo todo de una vez.",
-    "<strong>Con la Picadora de carne</strong> las provisiones cuestan más y el agua ya no es gratis. Si has puesto tú un precio, se queda en ese.",
+    "<strong>Con la Picadora de carne</strong> las provisiones cuestan más. Si has puesto tú un precio, se queda en ese.",
     "<strong>Una tienda para el viaje:</strong> The Dry Boot, con Armería y Botica Ampliadas 2.18.0. Vende todo lo de este módulo. Ábrela en Shops.",
     "<strong>Provisiones en el compendio:</strong> raciones, ungüento, incienso, recolector, canoa, odre, tienda, cuerda y más, en su carpeta."
   ],

@@ -331,13 +331,14 @@ export const MANUAL_PAGES = Object.freeze([
     + H3("Precios")
     + P(`El DJ los cambia con ${btn("Change prices")}, ahí mismo, o con ${btn("Prices")} en la reserva del Panel y en los ajustes del módulo. Se guarda al momento.`)
     + UL([
+      "El agua se compra en odres llenos de medio galón. La jarra y el barril siguen a ese precio, con algo de descuento por cantidad.",
       "Hay cinco pestañas: provisiones (agua, comida, pienso, ungüento, incienso, yesqueros, recolectores, canoas, odres, cuerda…), equipo de viaje, platos, pociones y remedios.",
       "Lo que escribas es lo que se cobra en el mostrador y en las tiendas, y lo que pone la ficha del objeto. Después solo cuentan la rebaja del día y el ajuste de cada tienda.",
       `${btn("The whole group")} multiplica una pestaña entera. No toca lo que tenga precio propio.`,
-      `Con la Picadora de carne las provisiones suben solas y el agua cuesta ${STOCK.water.hard} pc el galón (sin ella es gratis, de las cisternas). A lo que tenga precio tuyo no le suma nada.`
+      `Con la Picadora de carne las provisiones suben solas: el odre pasa de ${STOCK.water.cp / 10} a ${STOCK.water.hard / 10} pp. A lo que tenga precio tuyo no le suma nada.`
     ])
     + H3("La Bota Seca (con Armería y Botica Ampliadas 2.18.0)")
-    + P("La plantilla The Dry Boot vende todo lo que hay en este módulo para el viaje: provisiones, equipo, platos, remedios y pociones, y algunas cosas de Armería. La abres en la pestaña Shops, como las demás. Las provisiones están siempre; el resto cambia. Lo que compren en objetos pasa a la reserva con «Cargar desde los inventarios».")
+    + P("La plantilla The Dry Boot vende todo lo que hay en este módulo para el viaje: provisiones, equipo, platos, remedios y pociones, y algunas cosas de Armería. La abres en la pestaña Shops, como las demás. Las provisiones están siempre; el resto cambia cada 3 días, o cuando digas en el Creador de mercaderes. Lo que compren en objetos pasa a la reserva con «Cargar desde los inventarios».")
   )],
 
   ["inns", "Posadas de Puerto Nyanzaru", PAGE(

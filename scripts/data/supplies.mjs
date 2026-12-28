@@ -2,9 +2,9 @@
  * Las provisiones que se compran en Puerto Nyanzaru (1.86.0): las del mostrador, que van a la reserva, y las mismas en objetos para la tienda
  * de *Armería y Botica Ampliadas*. Un solo precio para las dos. Nombres y textos, en `EXP.Supply.<clave>`.
  */
-/** `cp`: cobre por medida; `each`: cuánto de la reserva trae; `hard`: con la Picadora de carne, que escasea todo y el agua ya no es gratis. */
+/** `cp`: cobre por medida; `each`: cuánto de la reserva trae; `hard`: con la Picadora de carne, que escasea todo. El agua se compra en odres llenos. */
 export const STOCK = Object.freeze({
-  water: { cp: 0, hard: 5, each: 1, img: "icons/containers/kitchenware/jug-terracotta-orange.webp" },
+  water: { cp: 20, hard: 30, each: 0.5, img: "icons/sundries/survival/waterskin-leather-brown.webp" },
   food: { cp: 50, hard: 80, each: 1, img: "icons/consumables/grains/breadsticks-crackers-wrapped-ration-brown.webp" },
   feed: { cp: 5, hard: 10, each: 10, img: "icons/containers/bags/sack-open-grain-tan.webp" },
   repellent: { cp: 100, hard: 150, each: 20, img: "icons/consumables/potions/bottle-round-corked-green.webp" },
@@ -16,8 +16,8 @@ export const STOCK = Object.freeze({
 export const STOCK_KEYS = Object.freeze(Object.keys(STOCK));
 
 /**
- * Los objetos. `of`: es una medida de esa clave del mostrador y cuesta lo mismo. `gallons`: un recipiente que se vende lleno; a su precio se le
- * suma el agua. `stock`: cuántos tiene un tendero en un día normal. Los nombres los reconoce `inventory.mjs` al cargar la reserva.
+ * Los objetos. `of`: es una medida de esa clave del mostrador y cuesta lo mismo. `gallons`: un recipiente que se vende lleno; vale lo que esa agua
+ * en odres por `share`, así que comprar a lo grande sale algo mejor y nunca un chollo. `dry`: lo que pesa vacío. `stock`: cuántos tiene un tendero en un día normal. Los nombres los reconoce `inventory.mjs` al cargar la reserva.
  */
 export const SUPPLIES = Object.freeze({
   food: { of: "food", id: "expSupFood000001", type: "consumable", sub: "food", props: ["nutritious"], identifier: "rations", weight: 2, stock: [30, 60] },
@@ -27,9 +27,9 @@ export const SUPPLIES = Object.freeze({
   catchers: { of: "catchers", id: "expSupCatcher001", type: "loot", sub: "gear", weight: 5, stock: [3, 6] },
   feed: { of: "feed", id: "expSupFeed000001", type: "loot", sub: "gear", weight: 10, stock: [10, 20] },
   canoes: { of: "canoes", id: "expSupCanoe00001", type: "loot", sub: "gear", weight: 100, stock: [1, 3] },
-  jug: { gallons: 1, cp: 2, id: "expSupJug0000001", type: "loot", sub: "gear", weight: 12, stock: [8, 16], img: "icons/containers/kitchenware/jug-terracotta-orange.webp" },
-  waterskin: { gallons: 0.5, cp: 20, id: "expSupWaterskin1", type: "loot", sub: "gear", identifier: "waterskin", weight: 5, stock: [6, 12], img: "icons/sundries/survival/waterskin-leather-brown.webp" },
-  barrel: { gallons: 40, cp: 200, id: "expSupBarrel0001", type: "loot", sub: "gear", identifier: "barrel", weight: 400, stock: [1, 3], img: "icons/containers/barrels/barrel-oak-banded-tan.webp" },
+  jug: { gallons: 1, share: 0.9, id: "expSupJug0000001", type: "loot", sub: "gear", weight: 12, dry: 4, stock: [8, 16], img: "icons/containers/kitchenware/jug-terracotta-orange.webp" },
+  waterskin: { of: "water", id: "expSupWaterskin1", type: "loot", sub: "gear", identifier: "waterskin", weight: 5, dry: 1, stock: [20, 40] },
+  barrel: { gallons: 40, share: 0.85, id: "expSupBarrel0001", type: "loot", sub: "gear", identifier: "barrel", weight: 400, dry: 70, stock: [1, 3], img: "icons/containers/barrels/barrel-oak-banded-tan.webp" },
   tent: { cp: 200, id: "expSupTent000001", type: "loot", sub: "gear", identifier: "tent", weight: 20, stock: [2, 5], img: "icons/environment/settlement/tent.webp" },
   bedroll: { cp: 100, id: "expSupBedroll001", type: "loot", sub: "gear", identifier: "bedroll", weight: 7, stock: [4, 8], img: "icons/sundries/survival/bedroll-grey.webp" },
   rope: { cp: 100, id: "expSupRope000001", type: "loot", sub: "gear", weight: 10, stock: [4, 8], img: "icons/sundries/survival/rope-wrapped-brown.webp" },
@@ -39,3 +39,5 @@ export const SUPPLIES = Object.freeze({
 });
 export const SUPPLY_KEYS = Object.freeze(Object.keys(SUPPLIES));
 export const supplyId = (key) => `ec_sup_${key}`;
+/** Lo que pesa uno de los nuestros, lleno o vacío; null si no es un recipiente del módulo. */
+export const skinWeight = (key, empty) => { const s = SUPPLIES[key]; return s?.dry ? (empty ? s.dry : s.weight) : null; };

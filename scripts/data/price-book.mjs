@@ -25,9 +25,9 @@ export const groupOf = (id) => Object.keys(PRICE_GROUPS).find(g => String(id).st
 export const ownCp = (id) => book.own[id] ?? null;
 export const groupFactor = (group) => book.by[group] ?? 1;
 /** Redondeado hacia arriba a algo que se pueda decir: desde 10 po, oro entero; desde 1 po, plata; por debajo, cobre. */
-const round = (cp) => { const step = cp >= 1000 ? 100 : cp >= 100 ? 10 : 1; return Math.ceil(cp / step - 1e-6) * step; };
+export const tidy = (cp) => { const step = cp >= 1000 ? 100 : cp >= 100 ? 10 : 1; return Math.ceil(cp / step - 1e-6) * step; };
 /** Lo que valdría sin precio propio: lo de la ficha por lo de su grupo. */
-export const listCp = (id, cp) => { const f = groupFactor(groupOf(id)); return f === 1 ? cp : round(cp * f); };
+export const listCp = (id, cp) => { const f = groupFactor(groupOf(id)); return f === 1 ? cp : tidy(cp * f); };
 export const priceCp = (id, cp) => ownCp(id) ?? listCp(id, cp);
 /** Lo mismo en piezas de oro. Sin cambios del DJ devuelve justo lo que recibe. */
 export const priceGp = (id, gp) => (ownCp(id) === null && groupFactor(groupOf(id)) === 1 ? gp : priceCp(id, Math.round(gp * 100)) / 100);

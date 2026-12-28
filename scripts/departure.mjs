@@ -5,7 +5,8 @@
  * `state` es «ok», «warn» o «bad»; `short`, cuánto falta de la reserva (se compra en el mostrador); `tab`, adónde ir a arreglarlo.
  * No impide salir a nadie. Lo ve todo el grupo, así que aquí no entra nada que sea solo del DJ.
  */
-import { loc } from "./constants.mjs";
+import { MODULE_ID, loc } from "./constants.mjs";
+import { boughtSkins } from "./inventory.mjs";
 import { card, postCard } from "./chat.mjs";
 import { PER_CANOE, PER_CATCHER, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
 import { STOCK, STOCK_KEYS } from "./data/supplies.mjs";
@@ -82,7 +83,10 @@ export function stockCost(key, n) { const { cp, each } = stockPrice(key); return
 export const stockGives = (key, n) => Math.ceil(n / STOCK[key].each) * STOCK[key].each;
 /** Lo más que se compra de una vez de cada cosa. */
 export const BUY_MAX = 999;
-const listed = (items) => STOCK_KEYS.map(k => [k, Math.min(BUY_MAX, Math.ceil(Number(items?.[k]) || 0))]).filter(([, n]) => n > 0);
+/** Por medidas enteras: un frasco son 20 aplicaciones, un odre medio galón. */
+const listed = (items) => STOCK_KEYS.map(k => [k, stockGives(k, Math.min(BUY_MAX, Math.max(0, Number(items?.[k]) || 0)))]).filter(([, n]) => n > 0);
+/** Cuántas medidas son `n` de la reserva, dicho: «20 odres». */
+export const unitsText = (key, n) => { const u = Math.round(n / STOCK[key].each); return `${u} ${loc(`Prices.Unit.${key}.${u === 1 ? "one" : "many"}`)}`; };
 export const totalCost = (items) => listed(items).reduce((sum, [k, n]) => sum + stockCost(k, n), 0);
 /** Compra para la reserva. `payer`: «fund» o un personaje. Un jugador solo puede pagar de lo suyo. */
 export const buyStock = (items, payer = "fund") => asGM("cityStock", { items, payer });
@@ -94,8 +98,11 @@ async function buyImpl({ items, payer }, from) {
   mustBeInCity(from);
   const total = totalCost(items), short = await charge([[actor, total]], { payer: payer === "fund" ? "fund" : "each" });
   if (short.length) throw new Error(loc("Inn.Stop.money", { who: short.join(", ") }));
-  await changeReserve(Object.fromEntries(list.map(([k, n]) => [k, stockGives(k, n)])));
-  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: +${stockGives(k, n)}`)}</li>`).join("")}</ul>` }), { flags: { kind: "city" } });
+  await changeReserve(Object.fromEntries(list));
+  // Los odres se quedan con el grupo: cuentan para el agua que pueden guardar.
+  const water = list.find(([k]) => k === "water")?.[1] ?? 0;
+  if (water) await party().setFlag(MODULE_ID, "skins", boughtSkins() + water);
+  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: ${unitsText(k, n)}`)}</li>`).join("")}</ul>` }), { flags: { kind: "city" } });
   return total;
 }
 /** Lo que lleva encima quien paga, para enseñarlo. */

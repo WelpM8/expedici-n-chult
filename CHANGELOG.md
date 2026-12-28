@@ -1,3 +1,10 @@
+## 1.87.0
+- **Agua en odres:** `STOCK.water` se mide en odres de medio galón (`each: 0.5`) y siempre cuesta. La jarra y el barril (`share`) siguen al precio del agua, salvo que el DJ les ponga uno. `ec_sup_waterskin` es una medida de agua.
+- **Mostrador por medidas** (`Prices.Unit`, `unitsText`): la cantidad, la tarjeta y el botón hablan de odres, frascos o sacos. `buyStock` sigue recibiendo unidades de la reserva.
+- **Odres comprados:** cuentan en `waterCapacity` (`boughtSkins`), solo si el grupo ya lleva recipientes en las fichas.
+- **Peso de los recipientes** (`dry`, `setEmptied`): vacíos pesan menos; al devolver el agua, lo de antes.
+- API: `today()`, el día de la expedición, para que las tiendas de Armería repongan.
+
 ## 1.86.0
 - **Precios del DJ:** ajuste `prices` (`{ own, by }`), la cuenta en `data/price-book.mjs` (sin leer ajustes: los datos la usan al cargar), `prices.mjs` y la ventana `apps/prices-app.mjs`. Un precio propio manda en el mostrador, en las tiendas y en la ficha; `by` multiplica un grupo.
 - **Mostrador** (`departure.mjs`, `city-view.mjs`): las ocho provisiones a la venta, con cantidad. `STOCK` pasa de `data/city.mjs` a `data/supplies.mjs`, con precio de Picadora (`hard`).
