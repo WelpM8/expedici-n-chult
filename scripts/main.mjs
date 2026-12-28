@@ -14,6 +14,11 @@ import { ExpeditionPanel, openPanel, openPanelAt, refreshPanel } from "./apps/pa
 import { currentZone } from "./zones.mjs";
 import { getStay, initStay, innState, leaveInn, openStay, passNights } from "./stay.mjs";
 import { initInnButtons, initStayView, openInn, refreshInn, toggleInn } from "./apps/stay-view.mjs";
+import { bargain, callEvent, initCity } from "./city.mjs";
+import { callRace, initRaces } from "./city-race.mjs";
+import { initShops } from "./city-shops.mjs";
+import { departure, initDeparture } from "./departure.mjs";
+import { initCityView, openCity, refreshCity } from "./apps/city-view.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
 import { party } from "./toa.mjs";
 import { initCamp } from "./camp.mjs";
@@ -33,7 +38,7 @@ import { registerNeedsSection } from "./apps/needs-section.mjs";
 import { registerToolsSection } from "./apps/tools-section.mjs";
 import { registerJourneySection } from "./apps/journey-section.mjs";
 import { initTripMods } from "./trip-mods.mjs";
-import { guideBargain, initGuides } from "./guides.mjs";
+import { initGuides } from "./guides.mjs";
 import { initGuideCards, openGuideCard, showGuideCard } from "./guide-cards.mjs";
 import { drawCard, initTarot } from "./tarot.mjs";
 import { adoptHerbs, openHerbalism } from "./herbs.mjs";
@@ -92,6 +97,8 @@ const api = {
   openMarch,
   toggleMarch,
   /** Posadas de Puerto Nyanzaru: ventana, entrar, pasar noches y salir. */
+  /** Puerto Nyanzaru de día: la ventana, un suceso, carreras hoy y la lista para salir. */
+  openCity, cityEvent: callEvent, callRace, departure,
   openInn, toggleInn, openStay, passNights, leaveInn, getStay, innState,
   diseaseKeys: () => Object.keys(DISEASES),
   startDay: Day.startDay,
@@ -122,8 +129,8 @@ const api = {
   showGuideCard,
   /** La carta de hoy de Trece: la saca, si toca y no hay. */
   drawCard,
-  /** La rebaja del guía en una tienda: `{ pct, label }` (Armería y Botica). */
-  guideBargain,
+  /** La rebaja de hoy en una tienda, la del guía y la de la calle: `{ pct, label, text }` (Armería y Botica). */
+  guideBargain: bargain,
   /** Moral individual: lo guardado de un personaje, su ficha y su test. */
   temper: temperOf,
   openTemper: openTemperSheet,
@@ -226,6 +233,11 @@ Hooks.once("ready", () => {
   initMeals();
   initStay();
   initStayView();
+  initCity();
+  initRaces();
+  initShops();
+  initDeparture();
+  initCityView();
   initSupplies();
   initSaves();
   initTables();
@@ -249,7 +261,7 @@ Hooks.once("ready", () => {
 });
 
 /** Las ventanas abiertas, una sola vez aunque lleguen varios cambios seguidos (un amanecer guarda más de diez). */
-const refreshWindows = foundry.utils.debounce(() => { refreshPanel(); refreshCamp(); refreshMarch(); refreshInn(); }, 40);
+const refreshWindows = foundry.utils.debounce(() => { refreshPanel(); refreshCamp(); refreshMarch(); refreshInn(); refreshCity(); }, 40);
 /**
  * Pasar los efectos viejos a las claves de hoy se hace una vez por mundo. Recorre también las fichas sueltas de todas las
  * escenas, y pedir el actor de cada una obliga a Foundry a montarlo: repetirlo en cada entrada alargaba la carga del DJ.

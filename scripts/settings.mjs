@@ -53,6 +53,8 @@ export function registerSettings() {
   reg("innPrices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   /** Si la carta lleva también lo que añade el módulo, y cómo la ordena cada usuario. */
   reg("innExtras", { type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.innBooks`) });
+  /** De día en la ciudad (city.mjs): `{ errands, chance, shops }`; lo que falte, de fábrica. */
+  reg("city", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
   reg("innView", { scope: "client", type: Object, default: {} });
   reg("stats", { scope: "world", config: false, type: Object, default: { days: [] } });
   reg("hudCard", { scope: "client", type: Object, default: {} });

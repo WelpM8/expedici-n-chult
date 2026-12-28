@@ -28,6 +28,7 @@ import { JUNGLE_DISEASES } from "./data/diseases.mjs";
 import { REMEDIES } from "./data/remedies.mjs";
 import { INN_KEYS } from "./data/inns.mjs";
 import { innBook } from "./inn-journal.mjs";
+import { openShops, shopsState } from "./city-shops.mjs";
 import { innName } from "./stay.mjs";
 import { innSelfTest, lastInnTest } from "./inn-test.mjs";
 
@@ -91,6 +92,8 @@ export async function runDiagnostics({ staleMs = STALE_MS } = {}) {
   // Las posadas: qué diarios se han encontrado. Sin ellos hay una carta corta, así que no es un fallo.
   const books = INN_KEYS.map(k => [k, innBook(k)]), noBook = books.filter(([, b]) => !b.found);
   out.push(row("inns", noBook.length ? "info" : "ok", { list: books.map(([k, b]) => `${innName(k)}: ${b.found ? loc("Diag.innRead", { menu: b.menu.length, rumors: b.rumors.length }) : loc("Diag.innPlain")}`).join("; ") }));
+  // Las tiendas de la ciudad: hace falta una Armería que las deje abrir desde fuera.
+  out.push(row("city", shopsState() === "old" ? "warn" : "info", { shops: shopsState() === "ok" ? openShops().map(m => m.name).join(", ") || loc("Diag.cityNone") : loc(shopsState() ? "City.Shops.Old" : "City.Shops.Missing") }));
   const tried = lastInnTest();
   out.push(row("innFx", !tried ? "info" : tried.bad.length ? "warn" : "ok", { n: tried?.ok ?? 0, bad: tried?.bad.join("; ") ?? "" }, "innTest"));
   const age = lockAge(), stuck = isBusy() && age >= staleMs;

@@ -2508,6 +2508,7 @@
       "giantsAdd": "If they did something that can be felt from afar.",
       "giantsClear": "If they lost them.",
       "guideBring": "Puts the sheet in the Actors tab, in the “Expedition: characters” folder. It arrives on its own when you hire them.",
+      "city": "What there is to do by day in Port Nyanzaru: work, asking around, temples, races, shops and the list for setting out.",
       "inn": "Where everyone sleeps, the menu and passing nights in Port Nyanzaru."
     },
     "Help": {
@@ -2697,6 +2698,12 @@
         "ok": "{list}.",
         "info": "{list}."
       },
+      "city": {
+        "label": "City shops",
+        "info": "{shops}",
+        "warn": "{shops}"
+      },
+      "cityNone": "none open",
       "innRead": "{menu} menu items and {rumors} rumors, from the journal",
       "innPlain": "no journal, using the short menu",
       "innFx": {
@@ -6717,6 +6724,829 @@
       "See": "See their card",
       "SeeTip": "Opens it on your screen only. The card is in Spanish.",
       "Shown": "Everyone connected is now looking at {name}'s card."
+    },
+    "City": {
+      "Title": "Port Nyanzaru",
+      "Open": "A day in the city",
+      "OpenTip": "Work, ask around, the temples, the rough side, the races, the shops and the list for setting out.",
+      "Tab": {
+        "today": "Today",
+        "temples": "Temples",
+        "dives": "Rough side",
+        "races": "Races",
+        "shops": "Shops",
+        "leave": "Before leaving"
+      },
+      "Kind": {
+        "work": "Work",
+        "ask": "Ask around",
+        "arena": "Grand Coliseum",
+        "relax": "Day off",
+        "dive": "Rough side"
+      },
+      "KindTip": {
+        "work": "A day's wages. Depending on how it goes, from {least} to {most}.",
+        "ask": "DC {dc}. On a success, you find something out. {max} a day for the whole group.",
+        "arena": "Three bouts; whoever takes two wins. Entry costs {cost}, and every bout you lose hurts. Once a day.",
+        "relax": "The whole day to yourself. Morale goes up by 1 if it's below 1, and you regain 1 Hit Die."
+      },
+      "Err": {
+        "Time": "{name} has no day left for that.",
+        "Arena": "{name} has already fought today.",
+        "Hurt": "In the state {name} is in, the Coliseum won't open the gate.",
+        "Asked": "The whole street is telling the same stories by now. Try tomorrow.",
+        "What": "That can't be done here.",
+        "Healthy": "{name} doesn't have a scratch.",
+        "NotSick": "{name} has no disease to cure.",
+        "NoCurse": "The priests see no curse on {name}.",
+        "DeathCurse": "What {name} has won't come off like that. The priests have tried it on others.",
+        "NotTired": "{name} has no exhaustion this spell can lift.",
+        "NoRumor": "You need to have heard something to ask about first.",
+        "Blessed": "{name} has already asked for a blessing today.",
+        "NoRace": "No races today. The next ones are on day {day}.",
+        "RaceShut": "Today's betting is already closed.",
+        "Bet": "Bets run from {min} to {max}.",
+        "OneBet": "{name} has already bet on this race.",
+        "OwnRunner": "{name} can't bet on one mount and ride another. To race, enter first, then bet on your own mount.",
+        "Ridden": "That mount already has a rider, or you're already on another.",
+        "RodeLately": "{name} raced recently and has to wait {n} more days.",
+        "BetsIn": "There are already bets on that one: no change of rider.",
+        "Dive": "{name} has already been there today. Best leave it until tomorrow.",
+        "Favor": "The beggar princes don't owe you anything yet.",
+        "NoFund": "You need the party's sheet to keep supplies.",
+        "ShopShut": "That shop is closed today."
+      },
+      "Roll": "Roll {what}",
+      "RollDC": "Roll {what} (DC {dc})",
+      "SaveCon": "Constitution save",
+      "Paid": "{name} rolls {n} and earns {total}.",
+      "Heard": "{name} hears this:",
+      "NothingNew": "Nothing you didn't already know.",
+      "Bout": "Bout {n}: {name}, {mine}; the rival, {his}.",
+      "BoutWon": "Bout won.",
+      "BoutLost": "Bout lost, and {n} damage.",
+      "Got": "{name} comes away with {total}.",
+      "GotFund": "The party comes away with {total}.",
+      "Robbed": "{name} is out {total}.",
+      "Broke": "There was nothing on them to take.",
+      "Hurt": "{name} takes {n} damage.",
+      "GotItem": "{name} keeps this: {what}.",
+      "Dizzy": "The smoke gets to {name}: poisoned for {n} h.",
+      "Smoke": "Lotus smoke",
+      "Market": "The black market will sell to you today.",
+      "FavorUp": "The beggar princes owe you one. Favors: {n}.",
+      "FavorDown": "One favor fewer with the beggar princes. {n} left.",
+      "Healed": "{name} regains {n} hit points.",
+      "Cured": "{name} is cured: {what}.",
+      "Uncursed": "{name} is free of this: {what}. The item is still cursed.",
+      "ByHand": "The spell is paid for and cast. The DM says what it ends.",
+      "TruthAsked": "The priests have withdrawn to ask.",
+      "TruthPick": "Which rumor do they answer? Clicking one tells everyone how much of it is true.",
+      "Service": {
+        "heal": {
+          "Name": "Cure Wounds",
+          "Lore": "An acolyte lays a hand on you without breaking off her chat with the next person in line.",
+          "Does": "Regains 2d8 + 3 hit points."
+        },
+        "disease": {
+          "Name": "Lesser Restoration",
+          "Lore": "The priest checks your tongue, your eyes and your boots. The boots tell him where you've been.",
+          "Does": "Cures one disease."
+        },
+        "curse": {
+          "Name": "Remove Curse",
+          "Lore": "They set the thing on a cloth and carry it out of the room with long tongs.",
+          "Does": "Breaks attunement to cursed items."
+        },
+        "greater": {
+          "Name": "Greater Restoration",
+          "Lore": "They grind a diamond in front of you, so you can see where the money goes.",
+          "Does": "Removes one level of exhaustion, or whatever the DM says."
+        },
+        "truth": {
+          "Name": "Ask Savras",
+          "Lore": "You ask in a low voice, the priest closes his eyes, and for a good while there's only the fountain in the courtyard.",
+          "Does": "They tell you how much truth there is in a rumor from the inns."
+        }
+      },
+      "God": {
+        "savras": {
+          "Name": "Temple of Savras",
+          "Bless": "Eye of Savras",
+          "Lore": "They draw an eye on your forehead in ash. For the rest of the day, people think twice before lying to you."
+        },
+        "sune": {
+          "Name": "Temple of Sune",
+          "Bless": "Sune's Favor",
+          "Lore": "A bath with flowers, a comb and an hour of conversation. Some people walk out and propose that same afternoon."
+        },
+        "gond": {
+          "Name": "Temple of Gond",
+          "Bless": "Hand of Gond",
+          "Lore": "The priest lets you take the entrance fountain apart. If you put it back together and it runs, he calls the blessing good."
+        },
+        "tymora": {
+          "Name": "Temple of Tymora",
+          "Bless": "Tymora's Smile",
+          "Lore": "A coin tossed at the door. The priestess claps either way."
+        }
+      },
+      "BlessUp": "{what} for {n} days, counting today.",
+      "BlessLuck": "+1 to all saving throws for {n} days, counting today.",
+      "BlessCoin": "A coin is tossed. On heads: {what}",
+      "Tails": "Tails. Tymora is looking the other way today.",
+      "BlessNote": "One blessing at a time; a new one replaces the old. One a day per person.",
+      "Sale": {
+        "Label": "word on the street",
+        "Guide": "{name} knows the seller: {n}% off.",
+        "Text": "Today, {n}% off in the city's shops."
+      },
+      "OptRoll": "{what} ({skill}, DC {dc})",
+      "OptPay": "{what} ({total})",
+      "Job": {
+        "docks": {
+          "Name": "Dockhand",
+          "Lore": "Sacks of tea, crates of parrots and an anchor nobody claims. The foreman pays by the load.",
+          "Good": "{name} works the gangplank until the foreman loses count, in the right direction.",
+          "Bad": "{name} drops a sack in the water. It comes out of the pay."
+        },
+        "pens": {
+          "Name": "Dinosaur pen hand",
+          "Lore": "Wash them, feed them, and never stand behind the tail.",
+          "Good": "An ankylosaurus falls asleep while {name} scratches its plates. The keeper has never seen that.",
+          "Bad": "{name} stands behind the tail."
+        },
+        "scribe": {
+          "Name": "Clerk at Goldenthrone",
+          "Lore": "Copying the merchant princes' contracts at so much a page, no questions about what's being sold.",
+          "Good": "{name} spots an extra zero in a contract. The owner is grateful, in cash.",
+          "Bad": "{name} knocks the inkwell over a clause. The page has to be redone."
+        },
+        "street": {
+          "Name": "Street performer",
+          "Lore": "A corner of the Red Bazaar, a hat on the ground, and a crowd that leaves when it's bored.",
+          "Good": "By late afternoon people are standing on the fountains to see {name}.",
+          "Bad": "{name} gets two coins and a mango. The mango was good."
+        },
+        "barker": {
+          "Name": "Barker at the Grand Souk",
+          "Lore": "Shout for whatever needs selling: today, rugs. Tomorrow, the same rugs.",
+          "Good": "{name} even sells the rug underfoot.",
+          "Bad": "{name} is hoarse by noon."
+        },
+        "guard": {
+          "Name": "Warehouse guard",
+          "Lore": "A stool, a lantern and fourteen doors in the Harbor Ward.",
+          "Good": "Someone tries door nine, sees {name}, and decides this is the wrong street.",
+          "Bad": "The owner is the one who wakes {name}."
+        },
+        "infirmary": {
+          "Name": "Infirmary helper",
+          "Lore": "People back from the jungle, and not all of them in one piece. The house pays little and feeds you.",
+          "Good": "{name} pulls out a tick the size of a walnut. They keep it in a jar to show people.",
+          "Bad": "{name} faints at the first saw."
+        },
+        "garden": {
+          "Name": "Villa gardener",
+          "Lore": "The owner wants a garden with no jungle in it. Nobody told the jungle.",
+          "Good": "{name} saves an orchid they'd given up on. The lady of the house sends lemonade down.",
+          "Bad": "{name} very carefully pulls up the wrong plant."
+        }
+      },
+      "Ask": {
+        "docks": {
+          "Name": "At the docks",
+          "Lore": "Sailors who've just been paid. They talk more if someone buys the round.",
+          "Bad": "{name} gets two hours about a squid. It had nothing to do with anything."
+        },
+        "souk": {
+          "Name": "At the Grand Souk",
+          "Lore": "You buy tea, ask after the family and, by the third cup, get to what you wanted to know.",
+          "Bad": "{name} asks too soon. All there is is tea."
+        },
+        "archive": {
+          "Name": "In the archives",
+          "Lore": "Harbor records, damp ones. The archivist charges to open up and to keep quiet.",
+          "Bad": "{name} finds a full record of twelve years of shipped hens."
+        },
+        "oldCity": {
+          "Name": "In the Old City",
+          "Lore": "Outside the wall they hear everything first, and they charge for it differently.",
+          "Bad": "In the Old City, {name} gets asked more questions than answers."
+        }
+      },
+      "Rival": {
+        "novice": {
+          "Name": "Against the Baker",
+          "Lore": "He really is a baker. He fights on days when there's no flour, and waves to his customers from the sand.",
+          "Win": "{name} helps him up. The Baker promises a loaf.",
+          "Lose": "The Baker helps {name} up. His hands are very warm."
+        },
+        "veteran": {
+          "Name": "Against the Ixa Twins",
+          "Lore": "Only one of them fights. The other sits in the front row and calls things out. Nobody knows which is which.",
+          "Win": "The one in the front row claps louder for {name} than anyone.",
+          "Lose": "{name} could swear they both smile at once."
+        },
+        "champion": {
+          "Name": "Against Lady Tide",
+          "Lore": "Nineteen years on the sand with all her teeth, most of them her own. She walks in slowly and greets the princes by name.",
+          "Win": "The Coliseum goes quiet for a moment, and then they can hear it at the harbor. Lady Tide hands {name} her own scarf.",
+          "Lose": "Lady Tide murmurs to {name} what went wrong. She's right about all of it."
+        }
+      },
+      "Dive": {
+        "grin": {
+          "Name": "The Crooked Grin",
+          "Look": "Malar's Throat. A tavern hanging from ropes, with a broken mermaid over the bar. The floor slopes and the walls are bamboo.",
+          "dice": {
+            "Name": "Play dice",
+            "Lore": "The dice are loaded. Everyone knows it, so the game is working out which way.",
+            "Good": "{name} works out that the crooked one is the yellow bone, says nothing, and bets accordingly.",
+            "Bad": "{name} loses. Not to the dice, but to a lady of eighty.",
+            "Worse": "Someone shouts \"Cheat!\" and points at {name}. With a stool."
+          },
+          "knives": {
+            "Name": "Fight at the bar",
+            "Lore": "Knives, until the first torn shirt. The barkeep keeps the bets in the mermaid's mouth.",
+            "Good": "The torn shirt is the other one's. {name} gets a free drink, and then another.",
+            "Bad": "{name} needs a new shirt. And a bandage or two.",
+            "Worse": "The bamboo wall gives way and {name} goes through it. There's a roof one floor down, luckily."
+          },
+          "market": {
+            "Name": "Find the black market",
+            "Lore": "You ask the wrong person about something else and wait for the right one to come over.",
+            "Good": "A hand leaves a key next to {name}'s glass. \"Until nightfall,\" says the hand.",
+            "Bad": "Nobody knows anything about anything. You've never met so many people who knew nothing.",
+            "Worse": "{name} is sold an address. It's a henhouse."
+          }
+        },
+        "nest": {
+          "Name": "Devcka's Nest",
+          "Look": "Malar's Throat, a long way down. Cushions, curtains and a sweet smoke that hides the ceiling. Nobody asks your name here.",
+          "cushions": {
+            "Name": "Spend the afternoon",
+            "Lore": "Music, good company and nothing to do. What happens behind the curtain stays there. Your purse is best tied on.",
+            "Good": "{name} leaves at dusk, in no hurry, wearing flowers nobody remembers putting there.",
+            "Bad": "{name} wakes up with a head full of smoke, a silly smile and a lighter purse."
+          },
+          "secret": {
+            "Name": "Buy a secret from Devcka",
+            "Lore": "Her clients talk in their sleep, and she has a good memory. The gold only buys the seat; the rest depends on whether she likes you.",
+            "Good": "Devcka laughs at something {name} says, leans in and whispers.",
+            "Bad": "Devcka smiles a lot and gives nothing away. By the time {name} notices, only one of them has been talking."
+          }
+        },
+        "chalice": {
+          "Name": "The Gray Chalice",
+          "Look": "The Old City, at the foot of the western ziggurat. Hot stew, long tables and people just off work. Nobody fights in here, and you can tell there's a reason.",
+          "stew": {
+            "Name": "Eat and watch",
+            "Lore": "The beggar princes rule from the booths at the back. The trick is telling who's who without being caught looking.",
+            "Good": "{name} spots the mason with no dust on his boots and quietly pays for his stew. The man makes a note of it.",
+            "Bad": "The stew is very good. That's all {name} finds out."
+          },
+          "debt": {
+            "Name": "Collect a debt",
+            "Lore": "A beggar prince wants something paid back, and nobody hurt: hurt people pay worse.",
+            "Good": "The debtor pays, says thank you, and asks {name} to stay for dinner.",
+            "Bad": "He wasn't home. He wasn't at his other home either. {name} has now met the whole family.",
+            "Worse": "{name} collects from someone who owed nothing and turns out to be the prince's cousin."
+          },
+          "ask": {
+            "Name": "Call in a favor",
+            "Lore": "You say it quietly by the chalice fountain. When you get back to your table, someone's already sitting there.",
+            "Good": "A woman who looked like a weaver tells {name} what there is to know, and which door to use."
+          }
+        }
+      },
+      "Relax": {
+        "Name": "A day off",
+        "Lore": "The public baths, the beach or a hammock. Nobody asks about the jungle.",
+        "1": "{name} spends the morning at the public baths and the afternoon arguing with an old man about how tej is made.",
+        "2": "{name} sleeps in a hammock until a parrot decides that's enough.",
+        "3": "{name} buys fried fish, sits on the seawall and does absolutely nothing.",
+        "4": "{name} ends up playing ball with some kids, and loses badly."
+      },
+      "Feet": "{n} ft.",
+      "Event": {
+        "loose": {
+          "Name": "One of them got loose",
+          "Read": "First the dogs run past, then the people. Down the slope comes a young triceratops with a cloth stall caught on its horns. It doesn't look angry. It looks like it can't see a thing.",
+          "Note": "It got out of the pens because a hand left the gate open to go to lunch. If anyone asks around, he'll pay to keep it quiet.",
+          "Do": {
+            "calm": "Step in front and calm it",
+            "lure": "Lead it away with fruit and noise",
+            "clear": "Get people out of the way"
+          },
+          "Win": {
+            "calm": "{name} pulls the cloth off its eyes. The animal sneezes and lets itself be led back. The owner pays without haggling.",
+            "lure": "Half a bunch of bananas later, the triceratops is following {name} like a puppy.",
+            "clear": "Not one person is hurt. An old lady kisses {name} on the forehead and carries on."
+          },
+          "Lose": {
+            "calm": "The animal stops a hand's breadth from {name}. The stall doesn't.",
+            "lure": "It likes the fruit. It thinks the hand is fruit too.",
+            "clear": "People run the wrong way. In the end it stops by itself, against a fountain."
+          }
+        },
+        "thief": {
+          "Name": "Light fingers",
+          "Read": "A kid bumps into you, apologizes very politely and walks off. Too calmly. At the corner he breaks into a run.",
+          "Note": "He works for someone in the Old City who keeps half. Treat him well and he's the kind who knows everything; he may come in handy later.",
+          "Do": {
+            "chase": "Chase him",
+            "trip": "Catch his hand in time",
+            "let": "Let him go"
+          },
+          "Win": {
+            "chase": "{name} corners him in a dead end. The kid gives the purse back and, to make up for it, tells you something.",
+            "trip": "{name} already has him by the wrist. There's another purse in his hand, not yours, and he'd rather not say whose.",
+            "let": "The kid looks back twice, not getting it."
+          },
+          "Lose": {
+            "chase": "He knows the rooftops better than {name} does.",
+            "trip": "{name} grabs a sleeve. There's nobody in it."
+          }
+        },
+        "parade": {
+          "Name": "The parade goes by",
+          "Read": "Drums. The street parts on its own and out comes a hadrosaur painted blue and gold, with a girl standing on its back throwing sweets. Half the ward dances along behind. Nobody can tell you what's being celebrated.",
+          "Note": "It's the birthday of a rich family's daughter. A good moment for someone to spot them in the crowd.",
+          "Do": {
+            "join": "Join the dance",
+            "sell": "Sell something to the crowd",
+            "watch": "Watch it go by"
+          },
+          "Win": {
+            "join": "{name} is carried on shoulders for a whole street. There were coins in with the sweets.",
+            "sell": "{name} sells fountain water as if it were something else.",
+            "watch": "It lasts half an hour and feels like a minute. {name} ends up with a sweet stuck in their hair."
+          },
+          "Lose": {
+            "join": "{name} loses the step, and then a shoe. The shoe turns up.",
+            "sell": "Today everyone's selling the same thing as {name}."
+          }
+        },
+        "flood": {
+          "Name": "Water down the street",
+          "Read": "The rain comes all at once, like someone tipped a bucket. Within a minute the street is a brown river carrying baskets, hens and a table. A cart starts sliding downhill, and at a ground-floor window a boy shouts that his dog is gone.",
+          "Note": "It happens every time it rains hard: the ravine drains through here. The dog is fine, up on a roof.",
+          "Do": {
+            "cart": "Stop the cart",
+            "child": "Go after the dog",
+            "roof": "Climb onto something and wait"
+          },
+          "Win": {
+            "cart": "{name} holds it until more hands arrive. It was half the street's stock, and the street remembers.",
+            "child": "{name} comes back with a soaked dog under one arm. The boy says thank you with a secret.",
+            "roof": "You can see everything from up there. Half an hour later the sun is out and the street is steaming."
+          },
+          "Lose": {
+            "cart": "The cart weighs more than {name}. They go a good way down together.",
+            "child": "{name} finds the dog. It was already up on a roof, watching."
+          }
+        },
+        "alarm": {
+          "Name": "The horns",
+          "Read": "A horn sounds on the wall. Then another. People close their shutters without shouting, the way you'd take in washing before the rain. Someone points you to the slope at Malar's Throat: the wounded are coming down it, and the guards are going up.",
+          "Note": "A handful of undead have reached the gate. The guards can manage. If you'd like to play out the fight, this is the place; if not, the roll is enough.",
+          "Do": {
+            "gate": "Go up to the gate with the guards",
+            "tend": "Tend the wounded",
+            "shelter": "Take shelter in the temple of Tymora"
+          },
+          "Win": {
+            "gate": "{name} holds at the gate until it shuts. The sergeant hands out the bonus on the spot.",
+            "tend": "Three people eat dinner at home that night because of {name}.",
+            "shelter": "It holds more people than you'd think. In the dark, people talk."
+          },
+          "Lose": {
+            "gate": "The gate shuts. {name} was a little more outside than in.",
+            "tend": "{name} does what can be done. Today it isn't enough."
+          }
+        },
+        "parrot": {
+          "Name": "The parrot that knows",
+          "Read": "A green parrot lands on an awning, looks at you one by one and says, in an old man's voice, \"The third one's the liar.\" Then it asks for a peanut.",
+          "Note": "It belonged to a smuggler and repeats scraps of conversation. Use it to slip in any line that suits your game.",
+          "Do": {
+            "catch": "Catch it",
+            "chat": "Chat with it",
+            "ignore": "Keep walking"
+          },
+          "Win": {
+            "catch": "{name} gets it onto a shoulder. The parrot says what it knows and leaves when it feels like it.",
+            "chat": "The parrot and {name} hit it off. Onlookers take it for an act and throw coins.",
+            "ignore": "\"Cowards!\" the parrot screams, and asks for another peanut."
+          },
+          "Lose": {
+            "catch": "{name} is left holding one feather.",
+            "chat": "The parrot only wants to talk about peanuts."
+          }
+        },
+        "minstrel": {
+          "Name": "A song about you",
+          "Read": "In the square, a minstrel is singing about some brave souls who went into the jungle. It takes you a verse to realize it's you. One of the party comes off very badly. Another is far too tall.",
+          "Note": "Someone at the inn told him. What he gets wrong, he gets wrong because it rhymes.",
+          "Do": {
+            "correct": "Correct the lyrics",
+            "duet": "Get up and sing with him",
+            "pay": "Toss him some coins"
+          },
+          "Win": {
+            "correct": "{name}'s version has a better ending. The minstrel buys it.",
+            "duet": "The harmony just happens. The square asks for another, and another.",
+            "pay": "The minstrel adds a whole verse about how generous {name} is."
+          },
+          "Lose": {
+            "correct": "The song now includes someone who interrupts songs.",
+            "duet": "{name} comes in late and never finds the beat again."
+          }
+        },
+        "seer": {
+          "Name": "The beggar with white eyes",
+          "Read": "A woman sitting on the ground catches the hem of a cloak without looking. \"You come back,\" she says. \"What I can't see is how many.\" Her eyes are completely white, and she holds out a hand, just in case.",
+          "Note": "It's up to you whether she truly sees anything. She's a good voice for hinting at something you already have planned.",
+          "Do": {
+            "coin": "Give her a coin and listen",
+            "read": "Take a good look at her",
+            "laugh": "Thank her and move on"
+          },
+          "Win": {
+            "coin": "She bites the coin, puts it away and tells {name} something nobody asked about.",
+            "read": "{name} realizes she listens to the people walking by, and hears everything. {name} says so. She laughs and shares some of it.",
+            "laugh": "\"You're welcome,\" she says. And to {name}, by name, though nobody had said it, \"Mind your feet.\""
+          },
+          "Lose": {
+            "read": "{name} stares at her. She stares at {name}. She wins."
+          }
+        },
+        "crate": {
+          "Name": "A crate with no owner",
+          "Read": "A seller in a great hurry offers you a sealed crate. \"Gear from an expedition that isn't leaving any more. Twenty gold, no questions.\" The crate is heavy. Something rattles inside.",
+          "Note": "The expedition is real and still thinks the crate is in the warehouse. Someone may come asking in a few days.",
+          "Do": {
+            "buy": "Buy it unopened",
+            "shake": "Look it over and haggle",
+            "pass": "Say no"
+          },
+          "Win": {
+            "buy": "Inside there's straw, more straw, and something useful.",
+            "shake": "{name} reads the seal on the lid out loud. Suddenly the crate is a gift, and the stalls nearby turn very friendly.",
+            "pass": "The seller is already telling someone else the same story."
+          },
+          "Lose": {
+            "shake": "{name} swears there's nothing but bricks in there. The seller takes offense and takes the crate."
+          }
+        },
+        "lost": {
+          "Name": "A lost child",
+          "Read": "A couple are stopping people, stall by stall. Their son was holding a hand and now he isn't. Yellow shirt, six years old, likes boats.",
+          "Note": "He's in the dry dock, inside a boat, asleep. There's nothing sinister about it, unless you'd like there to be.",
+          "Do": {
+            "track": "Search for him",
+            "ask": "Ask from stall to stall",
+            "guard": "Tell the guards"
+          },
+          "Win": {
+            "track": "{name} finds him asleep in a boat with half a biscuit in one hand. The parents give everything they have on them.",
+            "ask": "A fishwife saw him heading for the dock. {name} brings him back piggyback.",
+            "guard": "They find him after a while. The parents come by to say thank you."
+          },
+          "Lose": {
+            "track": "{name} finds a different child, who wasn't lost. The one in the yellow shirt turns up on his own a while later.",
+            "ask": "Every stall points down a different street. The boy comes back by himself, hungry."
+          }
+        },
+        "mistaken": {
+          "Name": "Mistaken for someone else",
+          "Read": "Three people block your way, very politely. \"We're so glad you came to pay,\" says the one in the middle. You've never seen them before.",
+          "Note": "They're after another expedition that owes them money and looks like yours from a distance. Finding out who it is gives the party something to bargain with.",
+          "Do": {
+            "talk": "Convince them you're not them",
+            "stare": "Stand your ground",
+            "pay": "Pay a little to make them leave"
+          },
+          "Win": {
+            "talk": "{name} holds up a hand: the one they want is missing two fingers. They apologize and even recommend a place for dinner.",
+            "stare": "The one in the middle looks at {name} and changes her tone. To smooth things over, she shares something she's heard.",
+            "pay": "They count it twice and give you a receipt in someone else's name."
+          },
+          "Lose": {
+            "talk": "The more {name} explains, the more they sound like him.",
+            "stare": "There were four of them. {name} hadn't seen the fourth."
+          }
+        },
+        "volo": {
+          "Name": "Volo sketches you",
+          "Read": "\"Don't move! The light is perfect.\" A man with a great deal of hat has set up an easel in the middle of the street and is drawing the party for the cover of his next book. In the drawing, everyone has more clothes and better hair.",
+          "Note": "He'll publish the book with or without them. Whatever they tell him today may come back, much changed, in a month.",
+          "Do": {
+            "pose": "Pose",
+            "correct": "Correct his facts",
+            "flee": "Leave before he's done"
+          },
+          "Win": {
+            "pose": "{name} holds a raised chin for an hour. Volo writes a note asking the shops to treat you well.",
+            "correct": "{name} explains how many legs a giant spider really has. Volo takes notes, delighted, and cites the source.",
+            "flee": "He draws you from behind. It turns out rather well."
+          },
+          "Lose": {
+            "pose": "{name} gets the giggles, and will be on the cover with eyes closed.",
+            "correct": "Volo listens to {name} very closely and writes down the opposite."
+          }
+        },
+        "heat": {
+          "Name": "Heatstroke",
+          "Read": "At noon not even the air moves. In the line at the fountain, a porter sits down slowly, as if he'd made up his mind to, and then tips over.",
+          "Note": "He works for the biggest warehouse in the harbor. If he pulls through, you have a friend who opens doors.",
+          "Do": {
+            "tend": "Treat him",
+            "carry": "Carry him to the shade",
+            "water": "Buy water for the whole line"
+          },
+          "Win": {
+            "tend": "{name} wets his neck and wrists. The man opens his eyes and asks if he's lost his place in line.",
+            "carry": "{name} carries him all the way to the warehouse. His boss is glad not to need another porter.",
+            "water": "The whole line drinks to {name}'s health."
+          },
+          "Lose": {
+            "tend": "In the end a neighbor brings him round, with an onion.",
+            "carry": "He was heavier than he looked. It takes four people."
+          }
+        },
+        "fruit": {
+          "Name": "The fruit war",
+          "Read": "Two stalls in the Red Bazaar haven't spoken in years. They don't plan to speak today either: a papaya crosses the street at head height. Mangoes come back.",
+          "Note": "They're sisters. It all began over a set of scales. If someone gets them to sit down and talk, the stall that's left will give you credit.",
+          "Do": {
+            "dodge": "Dodge your way across",
+            "throw": "Pick a side",
+            "sell": "Sell aprons"
+          },
+          "Win": {
+            "dodge": "{name} reaches the other side spotless. Both sides applaud.",
+            "throw": "{name}'s mango hits the sign, which falls with great dignity. The pay is coins and papayas.",
+            "sell": "{name} sells three aprons, an umbrella and a barrel lid."
+          },
+          "Lose": {
+            "dodge": "Pineapple. That wasn't a papaya. It was a pineapple.",
+            "throw": "{name} hits a guard. The guard wasn't on either side.",
+            "sell": "By the time {name} has the aprons, they're already cleaning up."
+          }
+        }
+      },
+      "Lead": {
+        "1": {
+          "Text": "They say you can drink from any puddle in the jungle, as long as the water's moving.",
+          "Truth": "False. Boil it or collect rain: raw water carries parasites even when it's moving."
+        },
+        "2": {
+          "Text": "A porter swears the repellent works better if you rub it on your boots too.",
+          "Truth": "False, though it smells so bad that he's convinced."
+        },
+        "3": {
+          "Text": "Harbor folk never travel two days running without a fire. For the bugs, they say, and to keep from going mad.",
+          "Truth": "True where it counts: without shelter and fire, people sleep worse and fall ill sooner."
+        },
+        "4": {
+          "Text": "Some people pay a guide up front and never see them again.",
+          "Truth": "It's happened, but not with the ones registered at the harbormaster's office."
+        },
+        "5": {
+          "Text": "A woman in the Red Bazaar buys old maps without checking if they're any good.",
+          "Truth": "True. She wants the parchment: she scrapes it and sells it as new."
+        },
+        "6": {
+          "Text": "You go twice as fast by river, and the things that live in it know that too.",
+          "Truth": "True on both counts."
+        },
+        "7": {
+          "Text": "A hunter says the dead in the jungle won't walk on ash.",
+          "Truth": "False. He's been saying it for years and has never had to test it."
+        },
+        "8": {
+          "Text": "In the Old City you can buy a place in the next caravan even when it's full.",
+          "Truth": "True. What they sell you is somebody else's place."
+        },
+        "9": {
+          "Text": "There's a fisherman who goes out every night and comes back every morning without a fish.",
+          "Truth": "True. He carries people who'd rather not go through the harbormaster's office."
+        },
+        "10": {
+          "Text": "If a racing dinosaur loses three times, they send it back to the jungle. That's why some of the ones out there obey, they say.",
+          "Truth": "Half false. They're sold as pack animals. But a few have escaped, and they still know a command."
+        },
+        "11": {
+          "Text": "The umbrella sellers know tomorrow's weather before anyone.",
+          "Truth": "True. They've read the sky since they were kids. It isn't magic, and anyone with Survival can learn."
+        },
+        "12": {
+          "Text": "One of the harbor lamplighters keeps count of the expeditions that leave and the ones that come back. He won't show it to anyone.",
+          "Truth": "True. If he likes them, he'll show it. Fewer than half come back."
+        }
+      },
+      "Runner": {
+        "bella": {
+          "Name": "Placid Bella",
+          "Look": "Hadrosaur. Waves to the crowd with her tail."
+        },
+        "duke": {
+          "Name": "Duke Paunch",
+          "Look": "Ankylosaur. Starts late and never notices it's over."
+        },
+        "porridge": {
+          "Name": "Porridge",
+          "Look": "Hadrosaur. Runs toward food, so they put food at the finish."
+        },
+        "senator": {
+          "Name": "The Senator",
+          "Look": "Triceratops. Doesn't care to be overtaken."
+        },
+        "dawn": {
+          "Name": "Rude Awakening",
+          "Look": "Dimetrodon. Only any good in full sun."
+        },
+        "whisper": {
+          "Name": "Whisper",
+          "Look": "Deinonychus. Nobody hears him coming, his rider included."
+        },
+        "debt": {
+          "Name": "Gambling Debt",
+          "Look": "Deinonychus. Has changed hands eleven times."
+        },
+        "widow": {
+          "Name": "The Merry Widow",
+          "Look": "Young allosaurus. Has eaten two pennants and a saddle."
+        },
+        "scandal": {
+          "Name": "Scandal",
+          "Look": "Young allosaurus. Bites whoever's in front and whoever's behind."
+        },
+        "thunder": {
+          "Name": "Thunder at Home",
+          "Look": "Young tyrannosaurus. If it obeys, it wins. The first part is the trouble."
+        }
+      },
+      "Race": {
+        "Title": "The dinosaur races",
+        "Ready": "At the start",
+        "Leg": "Leg {n} of {of}",
+        "Over": "Finish",
+        "Off": "Called off",
+        "Go": "Four animals on the line, more or less. People are up on the rooftops.",
+        "First": "Start the race",
+        "Next": "Leg {n}",
+        "Steady": "{name}: ride steady (DC {dc})",
+        "Push": "{name}: push it",
+        "Surge": {
+          "1": "{rider} pushes {name}, and {name} flies.",
+          "2": "{name} noses in on the rail. {rider} isn't breathing."
+        },
+        "Bolt": {
+          "1": "{name} bolts and plows into a melon stall.",
+          "2": "{name} turns right around to look at the crowd."
+        },
+        "Slow": "Losing ground: {who}.",
+        "Leads": "{name} takes the early lead.",
+        "Holds": "{name} is still in front.",
+        "Takes": "{name} takes the lead!",
+        "Won": "{name} wins. {second} comes in next.",
+        "Photo": "By a head: {name}, just in front of {second}. They're still arguing at the finish.",
+        "Prize": "{name} finishes in place {n} and collects {total}.",
+        "NoPrize": "{name} finishes in place {n}. No prize, but a story.",
+        "BetWon": "{name} collects on the bet: {total}.",
+        "BetLost": "Lost bets: {who}.",
+        "Refund": "The race wasn't run, and the money goes back: {who}.",
+        "Today": "Racing today",
+        "NextOn": "No races today. The next ones are on day {day}.",
+        "Call": "Hold races today",
+        "Start": "Go to the start",
+        "StartTip": "Closes the betting and posts the race card.",
+        "Again": "Restart the race",
+        "AgainTip": "If the card was lost halfway, this starts over. Bets stay.",
+        "Done": "Today's race has been run.",
+        "Running": "The race is on, in the chat.",
+        "Pays": "Pays ×{n}",
+        "Bet": "Bet",
+        "BetTip": "{name} bets on {what}",
+        "Stake": "Stake (gp)",
+        "Ride": "Ride ({total})",
+        "RideTip": "Enters {name} on {what}. Animal Handling, DC {dc}, on each leg.",
+        "Rider": "Ridden by {name}",
+        "BetBy": "{name}: {total}",
+        "Rules": "There are four legs. Riders roll Animal Handling on each: beat the DC and the animal covers its ground; fail and it covers half. Pushing gives advantage and half again the distance, but on a failure by 5 or more it bolts and loses the leg. You can't push two legs in a row. Prizes: {first} and {second}. The odds depend on who's riding, so enter first and bet afterwards. Each rider may race once every {every} days."
+      },
+      "Stock": {
+        "Title": "The counter at the Red Bazaar",
+        "BuyAll": "Buy what's missing ({total})",
+        "BuyTip": "Buy {n}: {total}",
+        "Free": "Fill at the cistern: {n}",
+        "Payer": "Paid by",
+        "Fund": "The party's fund",
+        "Nothing": "Nothing missing from supplies."
+      },
+      "Leave": {
+        "Days": "Days of travel",
+        "Route": "That's what the route to {place} comes to.",
+        "Has": "You have {have}. The trip takes {want}.",
+        "Short": "You have {have} of {want}: {n} short.",
+        "Group": {
+          "stock": "Supplies",
+          "crew": "Who's leading",
+          "body": "How you're doing"
+        },
+        "Row": {
+          "guide": "Guide",
+          "navigator": "Navigation",
+          "sick": "Sick",
+          "hurt": "Grievous wounds",
+          "tired": "Exhaustion",
+          "low": "Hit points",
+          "drunk": "Too much to drink"
+        },
+        "guide": {
+          "ok": "{name} is coming, and you're paid up.",
+          "warn": "You have no guide. They're for hire at the harbormaster's office.",
+          "bad": "You owe {name} for {n} days."
+        },
+        "navigator": {
+          "ok": "{name} is navigating.",
+          "warn": "Nobody is set to navigate."
+        },
+        "sick": {
+          "ok": "Nobody's sick.",
+          "bad": "{who}. The temples can cure it."
+        },
+        "hurt": {
+          "bad": "{who}. Better treated here than in the jungle."
+        },
+        "tired": {
+          "ok": "Everyone's rested.",
+          "warn": "{who}. A night at an inn takes off one level."
+        },
+        "low": {
+          "warn": "{who}: below half."
+        },
+        "drunk": {
+          "warn": "{who}. Better to leave tomorrow."
+        },
+        "Ready": "All set to leave.",
+        "Count": "Still to sort out: {n}",
+        "CatchNote": "With rain catchers for everyone, {n} days of water is enough: the rain does the rest. If it doesn't rain, it won't be.",
+        "Go": {
+          "temples": "See the temples",
+          "clinic": "Open the clinic",
+          "inn": "See the inns"
+        }
+      },
+      "Shops": {
+        "None": "No shops are open.",
+        "NoneGM": "Check which merchants are in the city below, or open a new shop.",
+        "Visit": "Go in",
+        "Manage": "Who keeps shop here",
+        "ManageHint": "Players see the ones you check, in this window and on the map card.",
+        "New": "Open a new shop",
+        "NewHint": "Creates the merchant in Expanded Armory & Apothecary with today's stock.",
+        "Edit": "Edit merchants",
+        "Missing": "Shops come from Expanded Armory & Apothecary, which isn't active.",
+        "Old": "You need Expanded Armory & Apothecary 2.17.0 or later."
+      },
+      "View": {
+        "For": "For",
+        "Left": "Outings left today: {n} of {of}",
+        "LeftNone": "No outings left today",
+        "LeftTip": "Working, a day off or riding in the races takes two. Asking around, the Coliseum or the rough side takes one. Eating, shopping and the temples don't count.",
+        "Takes": "Takes {n} of the day's {of} outings",
+        "Go": "Go",
+        "Event": "Something happens in the street",
+        "EventTip": "Posts an event now. Players answer from the card.",
+        "EventAny": "Any that fits",
+        "Errands": "Outings a day",
+        "Chance": "Chance of an event each day",
+        "Settings": "Up to you",
+        "Busy": "The expedition is under way. The city can wait until you're back.",
+        "Away": "You're not in Port Nyanzaru. You can look, but not do anything.",
+        "Inns": "The inns",
+        "Test": "{what}, DC {dc}",
+        "Favor": "Spends {n} favor",
+        "Favors": "Favors from the beggar princes: {n} of {max}. You earn them at the Gray Chalice and spend them there.",
+        "DiveNote": "Each one takes one outing and can be done once a day. If it goes very badly, it can end worse than badly.",
+        "Pray": "Ask for it",
+        "Blessed": "Blessing: {what}",
+        "Bless": "Blessings",
+        "Spells": "Spells for hire",
+        "DeathNote": "Raising the dead isn't on offer. Anyone who asks the price gets a cup of tea and a chair.",
+        "Which": "Cure: {what}",
+        "Confirm": "The module sees nothing to lift from {name}. Pay anyway, and you'll say what it does?"
+      },
+      "Hud": {
+        "Left": "Outings {name} has left today: {n}",
+        "Race": "Races today",
+        "Event": "Today: {what}",
+        "Leave": "Before leaving"
+      }
     },
     "Inn": {
       "Title": "Inns of Port Nyanzaru",

@@ -1,3 +1,14 @@
+## 1.84.0
+- **De día en Puerto Nyanzaru** (`data/city.mjs`, `city.mjs`, `apps/city-view.mjs`; textos en `EXP.City`). Ratos por personaje y día (`errands`, 2 de fábrica): trabajar, preguntar, Gran Coliseo, día libre y bajos fondos. Todo por `queued`, con el dinero de las posadas (`charge`, `earn`). Se guarda en `journey.city`.
+- **Templos:** conjuros por encargo a los precios de las guías de juego organizado de 2014, y bendiciones (`innUntil`, tres días). La maldición de muerte no se quita, a propósito.
+- **Bajos fondos** (`DIVES`): tres locales de la mesa. Solo se usan sus nombres; los textos son nuestros. Favores y mercado negro del día (`journey.city.favor`, `.market`).
+- **Carreras** (`city-race.mjs`): semanales. El cartel sale del número del día y las cuotas, de simular la carrera con quien monte. Montar va antes que apostar por ese animal. Si no se corren, se devuelve el dinero en `newDay`.
+- **Catorce sucesos de día** (`EVENTS`), uno al día como mucho. No tocan los de la noche.
+- **Tiendas** (`city-shops.mjs`): usa `merchants`, `openMerchant`, `merchantPresets` y `addMerchant` de Armería 2.17.0. Sin ella, o con una anterior, se dice y no falla.
+- **Antes de salir** (`departure.mjs`): se calcula de la reserva, las fichas y el guía; no guarda nada.
+- `api.guideBargain` suma ahora la rebaja de la calle y trae `text`. API nueva: `openCity`, `cityEvent`, `callRace`, `departure`.
+- Prueba nueva: `city`.
+
 ## 1.83.0
 - **Mapas de Volo** (`data/volo-maps.mjs`, `volo-maps.mjs`): diez lugares menores de `guide-places.mjs`. `mapParts` en `DC_SOURCES` (−2 al orientarse si el destino es ese lugar y alguien del grupo lo lleva; suma con el guía). «Estudiar» manda al DJ (`voloMapStudied`) una tarjeta con dirección, distancia, la errata y el botón `exp-volo-map`. La errata sale también en `PLACE_NOTES`. Nunca viaja en los datos del objeto.
 - **API:** `voloCatalog()` y `buildVoloItem(id)` para la tienda de Volo de Armería. Los mapas no están en `chultCatalog()` a propósito: así no salen en otras tiendas ni en el botín al azar.

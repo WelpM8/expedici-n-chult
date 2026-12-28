@@ -35,7 +35,7 @@ import { innMood } from "./temper.mjs";
 
 /** Uno detrás de otro: dos jugadores que piden a la vez no se estorban, y nadie pide a mitad de una noche. */
 let last = Promise.resolve();
-const queued = (fn) => { const run = last.then(fn, fn); last = run.catch(() => null); return run; };
+export const queued = (fn) => { const run = last.then(fn, fn); last = run.catch(() => null); return run; };
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const T = (key, data) => loc(`Inn.${key}`, data);
@@ -109,7 +109,7 @@ export function lineCost(line, actor = null) {
 }
 export const nightTotal = (stay = getStay()) => guests(stay).reduce((n, g) => n + nightCost(g), 0);
 /** Quién paga: el fondo del grupo o cada uno lo suyo (los animales y quien no lleva bolsa, siempre el fondo). Sin alojarse, cada uno. */
-const payerOf = (actor, stay) => ((stay?.payer ?? "each") === "each" && actor.type === "character" ? actor : party());
+export const payerOf = (actor, stay) => ((stay?.payer ?? "each") === "each" && actor.type === "character" ? actor : party());
 /** Reparte una lista de `[actor, cobre]` entre quienes pagan. */
 function bills(list, stay) {
   const by = new Map();
@@ -117,14 +117,14 @@ function bills(list, stay) {
   return by;
 }
 /** Cobra todo o nada. Devuelve los nombres de quienes no llegan (vacío: cobrado). */
-async function charge(list, stay) {
+export async function charge(list, stay) {
   const by = bills(list, stay), short = [...by].filter(([p, cp]) => purseCp(p) < cp).map(([p]) => p.name);
   if (short.length) return short;
   for (const [p, cp] of by) await payGold(p, cp / 100);
   return [];
 }
 /** Lo que cobra alguien (una apuesta ganada): va a quien pagó. */
-async function earn(actor, cp, stay) {
+export async function earn(actor, cp, stay) {
   const p = payerOf(actor, stay);
   if (!p || !cp) return;
   const c = p.system?.currency ?? {}, more = { gp: Math.floor(cp / 100), sp: Math.floor((cp % 100) / 10), cp: cp % 10 };
@@ -163,7 +163,7 @@ export async function leaveInn() {
 }
 export async function setPayer(payer) { needGM(); if (getStay()) await updateJourney({ stay: { payer: payer === "each" ? "each" : "fund" } }); }
 
-const owns = (actor, from) => { const u = game.users?.get?.(from); return !from || u?.isGM || !!actor?.testUserPermission?.(u, "OWNER"); };
+export const owns = (actor, from) => { const u = game.users?.get?.(from); return !from || u?.isGM || !!actor?.testUserPermission?.(u, "OWNER"); };
 /** Cambia el cuarto o la comida de uno (el DJ, o su jugador). */
 export const chooseRoom = (actorId, patch) => asGM("innRoom", { actorId, ...patch });
 async function roomImpl({ actorId, inn, room, board }, from) {
@@ -235,14 +235,14 @@ async function restoreHitDice(actor) {
   return ups.length > 0;
 }
 /** Un Dado de Golpe gastado, de vuelta: el más grande que tenga. */
-async function healHitDie(actor) {
+export async function healHitDie(actor) {
   const size = (i) => Number(String(i.system?.hd?.denomination ?? "").replace("d", "")) || 0;
   const [cls] = [...(actor.items ?? [])].filter(i => i.type === "class" && Number(i.system?.hd?.spent) > 0).sort((a, b) => size(b) - size(a));
   if (cls) await actor.updateEmbeddedDocuments("Item", [{ _id: cls.id, "system.hd.spent": Number(cls.system.hd.spent) - 1 }]);
   return !!cls;
 }
 /** Quita los efectos de la carta que ya no tocan (sin calendario, el reloj del mundo no los caduca). */
-async function clearTreats(day = getDay()) {
+export async function clearTreats(day = getDay()) {
   for (const a of members()) {
     const ids = [...(a.effects ?? [])].filter(e => { const d = e.flags?.[MODULE_ID]?.innUntil; return d != null && d < day; }).map(e => e.id);
     if (ids.length) await a.deleteEmbeddedDocuments("ActiveEffect", ids);
@@ -326,7 +326,7 @@ function nightsCard(r) {
 /* -------------------------------------------- */
 
 /** Un rumor de esa posada que no hayan oído, o null. */
-async function hearRumor(key) {
+export async function hearRumor(key) {
   const all = innBook(key).rumors, heard = readJourney().rumors?.[key] ?? [], left = all.map((_, i) => i).filter(i => !heard.includes(i));
   if (!left.length) return null;
   const roll = await new Roll(`1d${left.length}`).evaluate(), i = left[Math.min(left.length, Math.max(1, roll.total)) - 1];
@@ -420,7 +420,7 @@ export const loreOf = (f) => (f ? T(`Fare.${f.pour ?? f.key}.Lore`) : "");
 
 /** Pide algo para uno. Lo paga quien pague la cuenta (sin alojarse, cada uno lo suyo). */
 export const order = (actorId, lineId) => asGM("innOrder", { actorId, lineId });
-const mustBeInCity = (from) => { if (!inCity() && !(game.users?.get?.(from)?.isGM ?? game.user.isGM)) throw new Error(T("Err.City")); if (getState().phase !== PHASE.IDLE) throw new Error(T("Err.Day")); };
+export const mustBeInCity = (from) => { if (!inCity() && !(game.users?.get?.(from)?.isGM ?? game.user.isGM)) throw new Error(T("Err.City")); if (getState().phase !== PHASE.IDLE) throw new Error(T("Err.Day")); };
 async function orderImpl({ actorId, lineId }, from) {
   const actor = members().find(a => a.id === actorId), line = lineOf(lineId);
   if (!actor || !line) throw new Error(T("Err.Line"));

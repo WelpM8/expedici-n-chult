@@ -52,6 +52,7 @@ import { coins, getStay, innName, innState, isPortScene } from "./stay.mjs";
 import { jobText, knownAt } from "./inn-regulars.mjs";
 import { INNS, INN_KEYS } from "./data/inns.mjs";
 import { askNights, openInn } from "./apps/stay-view.mjs";
+import { cityHudHTML, wireCityHud } from "./apps/city-view.mjs";
 
 const esc = (s) => foundry.utils.escapeHTML(String(s ?? ""));
 const num = (n) => (Math.round(n * 10) / 10).toLocaleString(game.i18n.lang || "es");
@@ -303,7 +304,7 @@ function companyHTML(s, { gm }) {
     + (others.length ? `<div class="xh-others"><span>${esc(loc(others.every(isAnimal) ? "Company.Animals" : "Company.Others"))}</span>${chips(others)}</div>` : "") + `</div>`;
 }
 
-/** En el mapa de Puerto Nyanzaru, la misma tarjeta enseña las dos posadas (las cifras de la selva no pintan nada allí). */
+/** En el mapa de Puerto Nyanzaru, la misma tarjeta enseña lo que hay en la ciudad y las dos posadas (las cifras de la selva no pintan nada allí). */
 export function portCardHTML() {
   const stay = getStay(), folded = !!hudCardState().collapsed, gm = !!game.user?.isGM;
   const btn = (tab, icon, label, tip = "") => `<button type="button" class="exp-btn xp-btn" data-inn-open="${tab}"${tip ? ` data-tooltip="${esc(tip)}"` : ""}><i class="${icon}" inert></i><span>${esc(label)}</span></button>`;
@@ -311,7 +312,7 @@ export function portCardHTML() {
     + (gm ? xpIconBtn({ action: "openPanel", icon: "fa-solid fa-route", tip: loc("Hud.OpenPanel") }) : "")
     + `<button type="button" class="exp-icon xp-icon-btn" data-action="toggleHud" aria-expanded="${!folded}" aria-controls="${HUD_ID}-body" data-tooltip="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}" aria-label="${esc(loc(folded ? "Hud.Expand" : "Hud.Collapse"))}"><i class="fa-solid ${folded ? "fa-chevron-down" : "fa-chevron-up"}" inert></i></button></div></header>`;
   const body = folded ? "" : `<div class="xh-body" id="${HUD_ID}-body">${stay ? `<p class="xi-hud-now">${esc(loc(stay.nights === 1 ? "Inn.HudOne" : "Inn.HudIn", { n: stay.nights, total: coins(stay.spent) }))}</p>` : ""}${INN_KEYS.map(k => [k, knownAt(k).job]).filter(([, j]) => j).map(([k, j]) => `<p class="xi-hud-now" data-tooltip="${esc(jobText(k, j, "Ask"))}"><i class="fa-solid fa-handshake" inert></i> ${esc(jobText(k, j, "Name"))}</p>`).join("")}`
-    + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}${gm && stay ? `<button type="button" class="exp-btn xp-btn xp-primary" data-inn-rest data-tooltip="${esc(loc("Inn.RestLongTip"))}"><i class="fa-solid fa-moon" inert></i><span>${esc(loc("Inn.RestLong"))}</span></button>` : ""}</div></div>`;
+    + cityHudHTML() + `<div class="xh-actions xi-hud">${INN_KEYS.map(k => btn(k, INNS[k].icon, innName(k), loc(`Inn.${k}.Look`))).join("")}${btn("rooms", "fa-solid fa-bed", loc("Inn.Tab.rooms"))}${gm && stay ? `<button type="button" class="exp-btn xp-btn xp-primary" data-inn-rest data-tooltip="${esc(loc("Inn.RestLongTip"))}"><i class="fa-solid fa-moon" inert></i><span>${esc(loc("Inn.RestLong"))}</span></button>` : ""}</div></div>`;
   return `<section id="${HUD_ID}" class="expedicion-hud is-port${folded ? " is-collapsed" : ""}" aria-label="${esc(loc("Inn.Title"))}">${head}${body}</section>`;
 }
 
@@ -516,6 +517,7 @@ function wireCard(el) {
     } catch (err) { ui.notifications?.warn?.(err.message); }
   }));
   el.querySelector("[data-inn-rest]")?.addEventListener("click", async () => { try { await askNights(1); } catch (err) { ui.notifications?.error?.(err.message); } });
+  wireCityHud(el);
   el.querySelectorAll("[data-inn-open]").forEach(b => b.addEventListener("click", () => openInn({ tab: b.dataset.innOpen || null })));
   // El guía: usar o pedir su favor, o ver quién es.
   el.querySelectorAll("[data-guide-do]").forEach(b => b.addEventListener("click", async () => {

@@ -196,7 +196,8 @@ export class StayApp extends ApplicationV2 {
       innPass: run(function () { return askNights(this.view.nights); }),
       innShort: run(() => shortRest()),
       innLeave: run(async () => { if (await expDialog("confirm", { title: T("Leave"), icon: "fa-solid fa-door-closed", lead: T("LeaveAsk") })) await leaveInn(); }),
-      innReread: run(() => forgetBooks())
+      innReread: run(() => forgetBooks()),
+      innCity: async () => { (await import("./city-view.mjs")).openCity(); }
     }
   };
   view = { tab: "rooms", nights: 1, who: null, ...CLEAR };
@@ -215,7 +216,7 @@ export class StayApp extends ApplicationV2 {
         buttons: [xpBtn({ action: "innLeave", icon: "fa-solid fa-door-closed", label: T("Leave") }), xpBtn({ action: "innShort", icon: "fa-solid fa-mug-saucer", label: T("RestShort"), tip: T("RestShortTip") }), xpBtn({ action: "innPass", icon: "fa-solid fa-bed", label: this.view.nights === 1 ? T("RestLong") : T("RestMany", { n: this.view.nights }), tip: T("RestLongTip"), primary: true, disabled: !guests(stay).length })] });
     const guide = tab === "rooms" && (stay || !gm) ? xpGuide({ icon: "fa-solid fa-circle-info", text: T(!stay ? "ClosedPlayer" : gm ? "GuideGM" : "GuidePlayer") }) : "";
     return `<div class="xp-frame exp-stay is-${tab}">${xpPlaque({ badge: { label: loc("Panel.Day"), value: getDay() }, title: INNS[tab] ? innName(tab) : T("Title"), sub: [esc(stay ? T("Since", { day: stay.since }) : T("Port"))], chips,
-      tools: gm ? xpIconBtn({ action: "innReread", icon: "fa-solid fa-book-open", tip: T("Reread") }) : "" })}${nav}${guide}<div class="xp-body">${body}</div>${foot}</div>`;
+      tools: xpIconBtn({ action: "innCity", icon: "fa-solid fa-city", tip: loc("City.Open") }) + (gm ? xpIconBtn({ action: "innReread", icon: "fa-solid fa-book-open", tip: T("Reread") }) : "") })}${nav}${guide}<div class="xp-body">${body}</div>${foot}</div>`;
   }
 
   _replaceHTML(result, content) {

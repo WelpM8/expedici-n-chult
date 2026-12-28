@@ -5,6 +5,15 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.84.0": [
+    "<strong>De día en Puerto Nyanzaru:</strong> una ventana nueva, A day in the city, en la tarjeta del mapa y en el Panel. Cada personaje tiene dos salidas al día: trabajar, preguntar, pelear en el Coliseo o tomarse el día libre. Tú cambias cuántas.",
+    "<strong>Templos:</strong> curan enfermedades y heridas, levantan maldiciones, dicen si un rumor es cierto y dan bendiciones que duran tres días.",
+    "<strong>Los bajos fondos:</strong> la Mueca Torcida, el Nido de Devcka y el Cáliz Gris. Dados, peleas, humo, secretos, favores de los príncipes mendigos y el mercado negro.",
+    "<strong>Carreras de dinosaurios, cada semana:</strong> se apuesta o se monta, y se corren en el chat, tramo a tramo.",
+    "<strong>Sucesos en la calle:</strong> catorce, con su texto para leer, tres maneras de responder y una nota solo para ti. Los de la noche en las posadas siguen igual.",
+    "<strong>Las tiendas, a un clic:</strong> eliges qué mercaderes están en la ciudad y los jugadores entran desde la tarjeta del mapa. Necesita Armería y Botica Ampliadas 2.17.0.",
+    "<strong>Antes de salir:</strong> una lista con lo que les falta para los días de viaje. Se compra ahí mismo y va a la reserva."
+  ],
   "1.83.0": [
     "<strong>Mapas de Volo:</strong> diez, a sitios pequeños de Chult, de 600 a 3.000 po. Se compran en la Tienda Patentada de Volo (Armería y Botica Ampliadas 2.16.0) o se sacan del compendio.",
     "<strong>Para qué sirven:</strong> yendo a ese sitio con el mapa encima, orientarse baja 2 la CD. Cuando un jugador lo estudia, a ti te llega una tarjeta con la dirección, los hexágonos y un botón para ponerlo de destino.",

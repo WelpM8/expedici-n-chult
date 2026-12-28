@@ -66,6 +66,16 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - Una noche pasa la fecha con `turnDay`, igual que el amanecer. Lo que escuche `newDay` y saque una tarjeta mira `passing`.
 - La verdad de un rumor es solo del DJ.
 
+## 1f. Puerto Nyanzaru de día (`scripts/city.mjs`, desde la 1.84.0)
+- Cifras en `data/city.mjs`, textos en `EXP.City` (es/en, mismas claves). Lo que cambia algo pasa por `asGM` y `queued`, y cobra con `charge`/`earn` de `stay.mjs`. Se guarda en `journey.city`, cada cosa con su día.
+- **Una tarjeta con tirada** lleva su `step`, `leg` o `end`: dos clics son dos tiradas y solo cuenta la primera.
+- **Un suceso nuevo** (`EVENTS`): `Name`, `Read`, `Note` (solo el DJ) y, por opción, `Do`, `Win` y, si se tira, `Lose`. Lo que da se escribe solo (`outcome`).
+- **La Mueca Torcida, el Nido de Devcka y el Cáliz Gris son del usuario** (`DIVES`). El repo es público: sus nombres sí, los textos de sus diarios no.
+- **Carreras:** la casa nunca pierde (`city.test.mjs` suma las cuotas). Son semanales, como en su diario. El cartel no se guarda.
+- **La verdad** de un rumor o una pista, solo al DJ; a la mesa solo llega si él lo pulsa en «Preguntar a Savras».
+- **Antes de salir** (`departure.mjs`) lo ve todo el grupo: nada que sea solo del DJ.
+- El agua de la ciudad es de lluvia: cisternas y fuentes, no pozos.
+
 ## 1d. Moral individual (`scripts/temper.mjs`, desde la 1.61.0)
 - Claves y topes en `data/temper.mjs`; textos en `EXP.Temper`. Diseño y simulaciones: `docs/superpowers/specs/2026-12-24-moral-individual-design.md`. Antes de cambiar un tope, repite la simulación o mira los quiebres de `full-days.test.mjs`.
 - **Solo escribe `temper.mjs`, con `inLine`** (una escritura detrás de otra). No llames a una función que use `inLine` desde dentro de otra: se queda esperando. Lo que pulsa el DJ va por `temperGM`. En las pruebas, tras una pifia, `await temperIdle()`.

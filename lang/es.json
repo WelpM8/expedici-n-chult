@@ -2508,6 +2508,7 @@
       "giantsAdd": "Si hicieron algo que se nota desde lejos.",
       "giantsClear": "Si los perdieron de vista.",
       "guideBring": "Pone su ficha en la pestaña Actores, en la carpeta «Expedición: personajes». Al contratarlo entra sola.",
+      "city": "Lo que se puede hacer de día en Puerto Nyanzaru: trabajar, preguntar, templos, carreras, tiendas y la lista para salir.",
       "inn": "Dónde duerme cada uno, la carta y pasar noches en Puerto Nyanzaru."
     },
     "Help": {
@@ -2697,6 +2698,12 @@
         "ok": "{list}.",
         "info": "{list}."
       },
+      "city": {
+        "label": "Tiendas de la ciudad",
+        "info": "{shops}",
+        "warn": "{shops}"
+      },
+      "cityNone": "ninguna abierta",
       "innRead": "{menu} cosas en la carta y {rumors} rumores, del diario",
       "innPlain": "sin diario, con la carta corta",
       "innFx": {
@@ -6717,6 +6724,829 @@
       "See": "Ver su tarjeta",
       "SeeTip": "La abre solo en tu pantalla.",
       "Shown": "Todos los conectados tienen delante la tarjeta de {name}."
+    },
+    "City": {
+      "Title": "Puerto Nyanzaru",
+      "Open": "De día en la ciudad",
+      "OpenTip": "Trabajar, preguntar, los templos, los bajos fondos, las carreras, las tiendas y la lista para salir.",
+      "Tab": {
+        "today": "Hoy",
+        "temples": "Templos",
+        "dives": "Bajos fondos",
+        "races": "Carreras",
+        "shops": "Tiendas",
+        "leave": "Antes de salir"
+      },
+      "Kind": {
+        "work": "Trabajar",
+        "ask": "Preguntar",
+        "arena": "Gran Coliseo",
+        "relax": "Día libre",
+        "dive": "Bajos fondos"
+      },
+      "KindTip": {
+        "work": "Un jornal. Según lo bien que salga, de {least} a {most}.",
+        "ask": "CD {dc}. Si sale bien, se enteran de algo. Entre todos, {max} al día.",
+        "arena": "Tres asaltos; gana quien se lleve dos. Inscribirse cuesta {cost} y cada asalto perdido duele. Una vez al día.",
+        "relax": "Todo el día para uno. Sube 1 la moral si está por debajo de 1 y devuelve 1 Dado de Golpe."
+      },
+      "Err": {
+        "Time": "A {name} no le queda día para eso.",
+        "Arena": "{name} ya ha peleado hoy.",
+        "Hurt": "Así como está {name}, en el Coliseo no lo dejan ni entrar.",
+        "Asked": "Por hoy, en la calle ya cuentan todos lo mismo. Mañana, más.",
+        "What": "Eso no se puede hacer aquí.",
+        "Healthy": "{name} no tiene ni un rasguño.",
+        "NotSick": "{name} no tiene ninguna enfermedad que curar.",
+        "NoCurse": "Los sacerdotes no ven ninguna maldición en {name}.",
+        "DeathCurse": "Lo de {name} no se quita así. Los sacerdotes ya lo han intentado con otros.",
+        "NotTired": "{name} no tiene cansancio que este conjuro pueda quitar.",
+        "NoRumor": "Primero hay que haber oído algo por lo que preguntar.",
+        "Blessed": "{name} ya ha pedido una bendición hoy.",
+        "NoRace": "Hoy no hay carreras. Las próximas, el día {day}.",
+        "RaceShut": "Las apuestas de hoy ya están cerradas.",
+        "Bet": "Se apuesta entre {min} y {max}.",
+        "OneBet": "{name} ya ha apostado en esta carrera.",
+        "OwnRunner": "{name} no puede apostar por un animal y montar otro. Si va a correr, primero se inscribe y luego apuesta por el suyo.",
+        "Ridden": "Ese animal ya tiene jinete, o ya montas otro.",
+        "RodeLately": "{name} corrió hace poco. Le faltan {n} días para poder repetir.",
+        "BetsIn": "Ya hay apuestas por ese animal: no se cambia de jinete.",
+        "Dive": "{name} ya ha pasado por ahí hoy. Mejor dejarlo hasta mañana.",
+        "Favor": "Los príncipes mendigos todavía no les deben nada.",
+        "NoFund": "Hace falta la ficha del grupo para llevar la reserva.",
+        "ShopShut": "Esa tienda está cerrada hoy."
+      },
+      "Roll": "Tirar {what}",
+      "RollDC": "Tirar {what} (CD {dc})",
+      "SaveCon": "salvación de Constitución",
+      "Paid": "{name} saca un {n} y cobra {total}.",
+      "Heard": "{name} se entera de esto:",
+      "NothingNew": "Todo lo que cuentan ya lo sabían.",
+      "Bout": "Asalto {n}: {name}, {mine}; su rival, {his}.",
+      "BoutWon": "Asalto ganado.",
+      "BoutLost": "Asalto perdido, y {n} de daño.",
+      "Got": "{name} se lleva {total}.",
+      "GotFund": "El grupo se lleva {total}.",
+      "Robbed": "{name} se queda sin {total}.",
+      "Broke": "No llevaba nada que quitarle.",
+      "Hurt": "{name} recibe {n} de daño.",
+      "GotItem": "{name} se queda con esto: {what}.",
+      "Dizzy": "El humo puede con {name}: envenenado durante {n} h.",
+      "Smoke": "Humo de loto",
+      "Market": "Hoy les venden en el mercado negro.",
+      "FavorUp": "Los príncipes mendigos les deben algo. Favores: {n}.",
+      "FavorDown": "Un favor menos con los príncipes mendigos. Quedan {n}.",
+      "Healed": "{name} recupera {n} puntos de golpe.",
+      "Cured": "{name} se cura: {what}.",
+      "Uncursed": "{name} se suelta de esto: {what}. El objeto sigue maldito.",
+      "ByHand": "El conjuro está pagado y lanzado. El DJ dice qué quita.",
+      "TruthAsked": "Los sacerdotes se han retirado a preguntar.",
+      "TruthPick": "¿Qué rumor contestan? Al pulsarlo, todos leen lo que hay de cierto.",
+      "Service": {
+        "heal": {
+          "Name": "Curar heridas",
+          "Lore": "Una acólita les pone la mano encima sin dejar de hablar con la siguiente de la cola.",
+          "Does": "Recupera 2d8 + 3 puntos de golpe."
+        },
+        "disease": {
+          "Name": "Restablecimiento menor",
+          "Lore": "El sacerdote les mira la lengua, los ojos y las botas. Con las botas le basta para saber por dónde han andado.",
+          "Does": "Cura una enfermedad."
+        },
+        "curse": {
+          "Name": "Levantar maldición",
+          "Lore": "Dejan el objeto sobre un paño y lo sacan de la sala con unas tenazas largas.",
+          "Does": "Rompe la sintonización con los objetos malditos."
+        },
+        "greater": {
+          "Name": "Restablecimiento mayor",
+          "Lore": "Muelen un diamante delante de ustedes, para que vean en qué se va el dinero.",
+          "Does": "Quita un nivel de cansancio, o lo que diga el DJ."
+        },
+        "truth": {
+          "Name": "Preguntar a Savras",
+          "Lore": "Uno pregunta en voz baja, el sacerdote cierra los ojos y durante un buen rato solo se oye la fuente del patio.",
+          "Does": "Dicen cuánto hay de cierto en un rumor de las posadas."
+        }
+      },
+      "God": {
+        "savras": {
+          "Name": "Templo de Savras",
+          "Bless": "Ojo de Savras",
+          "Lore": "Les dibujan un ojo en la frente con ceniza. Durante el resto del día, la gente se lo piensa antes de mentirles."
+        },
+        "sune": {
+          "Name": "Templo de Sune",
+          "Bless": "Favor de Sune",
+          "Lore": "Baño de flores, peine y una hora de charla. Hay quien sale de ahí y se declara a alguien esa misma tarde."
+        },
+        "gond": {
+          "Name": "Templo de Gond",
+          "Bless": "Mano de Gond",
+          "Lore": "El sacerdote les deja desmontar la fuente de la entrada. Si la vuelven a montar y echa agua, da por buena la bendición."
+        },
+        "tymora": {
+          "Name": "Templo de Tymora",
+          "Bless": "Sonrisa de Tymora",
+          "Lore": "Una moneda al aire en la puerta. La sacerdotisa aplaude igual, salga lo que salga."
+        }
+      },
+      "BlessUp": "{what} durante {n} días, contando hoy.",
+      "BlessLuck": "+1 a todas las salvaciones durante {n} días, contando hoy.",
+      "BlessCoin": "Se lanza una moneda. Con cara: {what}",
+      "Tails": "Cruz. Tymora hoy mira para otro lado.",
+      "BlessNote": "Una bendición a la vez; la nueva quita la anterior. Una al día por persona.",
+      "Sale": {
+        "Label": "la calle",
+        "Guide": "{name} conoce a quien vende: {n} % menos.",
+        "Text": "Hoy, un {n} % menos en las tiendas de la ciudad."
+      },
+      "OptRoll": "{what} ({skill}, CD {dc})",
+      "OptPay": "{what} ({total})",
+      "Job": {
+        "docks": {
+          "Name": "Estibador en los muelles",
+          "Lore": "Sacos de té, jaulas de loros y un ancla que nadie reclama. El capataz paga por viaje.",
+          "Good": "{name} sube y baja la pasarela hasta que el capataz pierde la cuenta, y la pierde a favor.",
+          "Bad": "A {name} se le va un saco al agua. Se lo descuentan."
+        },
+        "pens": {
+          "Name": "Mozo en los corrales",
+          "Lore": "Lavar, dar de comer y no ponerse nunca detrás de la cola.",
+          "Good": "Un anquilosaurio se queda dormido mientras {name} le rasca la placa. El encargado nunca lo había visto.",
+          "Bad": "{name} se pone detrás de la cola."
+        },
+        "scribe": {
+          "Name": "Escribiente en el Trono Dorado",
+          "Lore": "Copiar contratos de los príncipes mercaderes, a tanto la hoja, sin preguntar qué se vende.",
+          "Good": "{name} encuentra un cero de más en un contrato. El dueño lo agradece en metálico.",
+          "Bad": "{name} derrama el tintero sobre una cláusula. Toca repetir la hoja."
+        },
+        "street": {
+          "Name": "Actuar en la calle",
+          "Lore": "Una esquina del Bazar Rojo, el sombrero en el suelo y un público que se va si se aburre.",
+          "Good": "Al final de la tarde hay gente subida a las fuentes para ver a {name}.",
+          "Bad": "A {name} le echan dos monedas y un mango. El mango estaba bueno."
+        },
+        "barker": {
+          "Name": "Pregonero en el Gran Zoco",
+          "Lore": "Vender a gritos lo que haga falta: hoy, alfombras. Y mañana, las mismas alfombras.",
+          "Good": "{name} vende hasta la alfombra que tenía debajo.",
+          "Bad": "{name} se queda sin voz a mediodía."
+        },
+        "guard": {
+          "Name": "Vigilante de almacén",
+          "Lore": "Un taburete, una linterna y catorce puertas en el barrio del puerto.",
+          "Good": "Alguien prueba la puerta nueve, ve a {name} y decide que se ha equivocado de calle.",
+          "Bad": "A {name} lo despierta el dueño."
+        },
+        "infirmary": {
+          "Name": "Ayudar en la enfermería",
+          "Lore": "Gente que vuelve de la selva, y no entera. La casa paga poco y da de comer.",
+          "Good": "{name} saca una garrapata del tamaño de una nuez. La guardan en un frasco, para enseñarla.",
+          "Bad": "{name} se marea con la primera sierra."
+        },
+        "garden": {
+          "Name": "Jardinero en una villa",
+          "Lore": "El dueño quiere un jardín sin selva. La selva no está enterada.",
+          "Good": "{name} salva una orquídea que daban por muerta. La señora de la casa manda bajar limonada.",
+          "Bad": "{name} arranca con mucho cuidado lo que no era."
+        }
+      },
+      "Ask": {
+        "docks": {
+          "Name": "En los muelles",
+          "Lore": "Marineros recién pagados. Hablan más si alguien pone la ronda.",
+          "Bad": "A {name} le cuentan la historia de un calamar durante dos horas. No venía a cuento."
+        },
+        "souk": {
+          "Name": "En el Gran Zoco",
+          "Lore": "Se compra té, se pregunta por la familia y, a la tercera taza, por lo que uno quería saber.",
+          "Bad": "{name} pregunta demasiado pronto. Solo hay té."
+        },
+        "archive": {
+          "Name": "En los archivos",
+          "Lore": "Registros del puerto, con humedad. El archivero cobra por abrir y por callarse.",
+          "Bad": "{name} encuentra la lista completa de gallinas embarcadas en doce años."
+        },
+        "oldCity": {
+          "Name": "En la Ciudad Vieja",
+          "Lore": "Fuera de la muralla se sabe todo antes, y se cobra de otra manera.",
+          "Bad": "En la Ciudad Vieja, a {name} le preguntan más de lo que contestan."
+        }
+      },
+      "Rival": {
+        "novice": {
+          "Name": "Contra el Panadero",
+          "Lore": "Es panadero de verdad. Pelea los días que no hay harina, y saluda a los clientes desde la arena.",
+          "Win": "{name} lo ayuda a levantarse. El Panadero le promete una hogaza.",
+          "Lose": "El Panadero ayuda a {name} a levantarse. Tiene las manos muy calientes."
+        },
+        "veteran": {
+          "Name": "Contra las Gemelas Ixa",
+          "Lore": "Solo pelea una. La otra se sienta en primera fila y le va diciendo cosas. Nadie sabe cuál es cuál.",
+          "Win": "La de la primera fila aplaude a {name} más fuerte que nadie.",
+          "Lose": "A {name} le parece que las dos sonríen a la vez."
+        },
+        "champion": {
+          "Name": "Contra Doña Marea",
+          "Lore": "Diecinueve años en la arena y todos los dientes, casi todos suyos. Entra sin prisa y saluda a los príncipes por su nombre.",
+          "Win": "El Coliseo se queda un momento callado, y luego se oye desde el puerto. Doña Marea le da a {name} su propio pañuelo.",
+          "Lose": "Doña Marea le dice a {name} al oído qué ha hecho mal. Tiene razón en todo."
+        }
+      },
+      "Dive": {
+        "grin": {
+          "Name": "La Mueca Torcida",
+          "Look": "Garganta de Malar. Taberna colgada de unas sogas, con una sirena rota encima de la barra. El suelo tiene cuesta y las paredes son de bambú.",
+          "dice": {
+            "Name": "Jugar a los dados",
+            "Lore": "Los dados están cargados. Lo sabe todo el mundo, así que el juego consiste en averiguar hacia dónde.",
+            "Good": "{name} descubre que el malo es el del hueso amarillo, no dice nada y apuesta en consecuencia.",
+            "Bad": "{name} pierde. Y no contra los dados: contra una señora de ochenta años.",
+            "Worse": "Alguien grita «¡trampa!» y señala a {name}. Lo señala con un taburete."
+          },
+          "knives": {
+            "Name": "Pelear en la barra",
+            "Lore": "A cuchillo y hasta la primera camisa rota. El tabernero guarda las apuestas en la boca de la sirena.",
+            "Good": "La camisa rota es la del otro. A {name} lo invitan, y luego lo vuelven a invitar.",
+            "Bad": "{name} necesita camisa nueva. Y alguna venda.",
+            "Worse": "La pared de bambú no aguanta y {name} sale por ella. Hay un tejado un piso más abajo, por suerte."
+          },
+          "market": {
+            "Name": "Buscar el mercado negro",
+            "Lore": "Hay que preguntar por otra cosa a quien no es, y esperar a que se acerque quien sí.",
+            "Good": "Una mano deja una llave junto al vaso de {name}. «Hasta que anochezca», dice la mano.",
+            "Bad": "Nadie sabe nada de nada. Nunca han visto a tanta gente que no supiera nada.",
+            "Worse": "A {name} le venden una dirección. Es la de un gallinero."
+          }
+        },
+        "nest": {
+          "Name": "El Nido de Devcka",
+          "Look": "Garganta de Malar, muy abajo. Cojines, cortinas y un humo dulce que no deja ver el techo. Aquí nadie pregunta el nombre.",
+          "cushions": {
+            "Name": "Pasar la tarde",
+            "Lore": "Música, buena compañía y nada que hacer. Lo que pase detrás de la cortina se queda detrás de la cortina. La bolsa, conviene atarla.",
+            "Good": "{name} sale al anochecer, sin prisa, con flores en el pelo que no recuerda haberse puesto.",
+            "Bad": "{name} se despierta con la cabeza llena de humo, una sonrisa tonta y la bolsa más ligera."
+          },
+          "secret": {
+            "Name": "Comprarle un secreto a Devcka",
+            "Lore": "Sus clientes hablan dormidos, y ella tiene buena memoria. El oro es solo para sentarse: lo demás depende de si uno le cae bien.",
+            "Good": "Devcka se ríe con algo que dice {name}, se inclina y le habla al oído.",
+            "Bad": "Devcka sonríe mucho y no suelta nada. Cuando {name} se da cuenta, ha estado hablando solo."
+          }
+        },
+        "chalice": {
+          "Name": "El Cáliz Gris",
+          "Look": "Ciudad Vieja, al pie del zigurat del oeste. Guiso caliente, mesas largas y gente que viene de trabajar. Aquí no pelea nadie, y se nota que es por algo.",
+          "stew": {
+            "Name": "Comer y mirar",
+            "Lore": "Los príncipes mendigos mandan desde los reservados del fondo. El truco es saber quién es quién sin que se note que uno mira.",
+            "Good": "{name} repara en el albañil que no tiene polvo en las botas y le paga el guiso sin decir nada. El hombre toma nota.",
+            "Bad": "El guiso está muy bueno. Es lo único que averigua {name}."
+          },
+          "debt": {
+            "Name": "Cobrar una deuda",
+            "Lore": "Un príncipe mendigo quiere que le devuelvan algo, y que nadie salga herido: los heridos pagan peor.",
+            "Good": "El que debía paga, da las gracias y pregunta a {name} si quiere quedarse a cenar.",
+            "Bad": "No estaba en casa. Tampoco en la segunda casa. {name} conoce ahora a toda la familia.",
+            "Worse": "{name} cobra a quien no debía nada, que resulta ser primo del príncipe."
+          },
+          "ask": {
+            "Name": "Pedir un favor",
+            "Lore": "Se dice en voz baja junto a la fuente del cáliz. Cuando uno vuelve a la mesa, ya hay alguien sentado.",
+            "Good": "Una mujer que parecía tejedora le cuenta a {name} lo que necesita saber, y por dónde se entra."
+          }
+        }
+      },
+      "Relax": {
+        "Name": "Un día libre",
+        "Lore": "Los baños públicos, la playa o una hamaca. Nadie pregunta por la selva.",
+        "1": "{name} pasa la mañana en los baños públicos y la tarde discutiendo con un señor sobre cómo se hace el tej.",
+        "2": "{name} duerme en una hamaca hasta que un loro decide que ya está bien.",
+        "3": "{name} compra pescado frito, se sienta en el malecón y no hace absolutamente nada.",
+        "4": "{name} acaba jugando a la pelota con unos niños. Pierde por mucho."
+      },
+      "Feet": "{n} pies",
+      "Event": {
+        "loose": {
+          "Name": "Se ha soltado uno",
+          "Read": "Primero corren los perros y luego la gente. Por la cuesta baja un tricerátops joven con un puesto de telas enganchado en los cuernos. No parece enfadado. Parece que no ve nada.",
+          "Note": "Se ha escapado de los corrales porque un mozo dejó la puerta abierta para ir a comer. Si alguien pregunta, el mozo paga por que no se sepa.",
+          "Do": {
+            "calm": "Ponerse delante y calmarlo",
+            "lure": "Llevárselo con fruta y ruido",
+            "clear": "Apartar a la gente"
+          },
+          "Win": {
+            "calm": "{name} le quita la tela de los ojos. El animal estornuda y se deja llevar de vuelta. El dueño paga sin regatear.",
+            "lure": "Medio racimo de plátanos después, el tricerátops sigue a {name} como un cachorro.",
+            "clear": "No hay un solo herido. Una señora besa a {name} en la frente y sigue su camino."
+          },
+          "Lose": {
+            "calm": "El animal se para a un palmo de {name}. La tela, no.",
+            "lure": "Le gusta la fruta. La mano también le parece fruta.",
+            "clear": "La gente corre hacia donde no es. Al final para solo, contra una fuente."
+          }
+        },
+        "thief": {
+          "Name": "Manos ligeras",
+          "Read": "Un niño choca con ustedes, pide perdón muy educado y se va andando. Demasiado tranquilo. Al doblar la esquina echa a correr.",
+          "Note": "Trabaja para alguien de la Ciudad Vieja que le guarda la mitad. Si lo tratan bien, es de los que lo saben todo y les puede servir más adelante.",
+          "Do": {
+            "chase": "Correr detrás",
+            "trip": "Agarrarle la mano a tiempo",
+            "let": "Dejarlo ir"
+          },
+          "Win": {
+            "chase": "{name} lo alcanza en un callejón sin salida. El niño devuelve la bolsa y, para compensar, cuenta algo.",
+            "trip": "{name} ya tenía agarrada la muñeca. En la mano del niño hay además una bolsa que no es de ustedes, y no quiere explicar de quién es.",
+            "let": "El niño mira atrás dos veces, sin entenderlo."
+          },
+          "Lose": {
+            "chase": "Conoce los tejados mejor que {name}.",
+            "trip": "{name} agarra una manga. Dentro no hay nadie."
+          }
+        },
+        "parade": {
+          "Name": "Pasa el desfile",
+          "Read": "Tambores. La calle se abre sola y aparece un hadrosaurio pintado de azul y oro, con una niña de pie en el lomo que tira caramelos. Detrás viene medio barrio bailando. Nadie sabe decirles qué se celebra.",
+          "Note": "Es el cumpleaños de la hija de una familia rica. Buen momento para que alguien los vea y los reconozca.",
+          "Do": {
+            "join": "Meterse a bailar",
+            "sell": "Vender algo a la multitud",
+            "watch": "Verlo pasar"
+          },
+          "Win": {
+            "join": "A {name} lo suben a hombros durante una calle entera. Los caramelos venían con monedas.",
+            "sell": "{name} vende agua de la fuente como si fuera de otra cosa.",
+            "watch": "Dura media hora y se les pasa volando. {name} acaba con un caramelo en el pelo."
+          },
+          "Lose": {
+            "join": "{name} pierde el paso, y luego un zapato. El zapato aparece.",
+            "sell": "Hoy todo el mundo vende lo mismo que {name}."
+          }
+        },
+        "flood": {
+          "Name": "El agua baja por la calle",
+          "Read": "Llueve de golpe, como si volcaran un cubo. En un minuto la calle es un río marrón que baja con cestos, gallinas y una mesa. Un carro empieza a irse cuesta abajo, y en la ventana de un bajo un niño grita que se le ha ido el perro.",
+          "Note": "Pasa cada vez que llueve fuerte: el barranco desagua por aquí. El perro está bien, subido a un tejado.",
+          "Do": {
+            "cart": "Parar el carro",
+            "child": "Ir por el perro",
+            "roof": "Subirse a algo y esperar"
+          },
+          "Win": {
+            "cart": "{name} lo sujeta hasta que llegan más manos. Era la mercancía de media calle, y la calle lo recuerda.",
+            "child": "{name} vuelve con un perro empapado debajo del brazo. El niño le cuenta un secreto para darle las gracias.",
+            "roof": "Desde arriba se ve todo. En media hora sale el sol y la calle humea."
+          },
+          "Lose": {
+            "cart": "El carro pesa más que {name}. Bajan juntos un buen trecho.",
+            "child": "{name} encuentra al perro. El perro ya estaba en un tejado, mirando."
+          }
+        },
+        "alarm": {
+          "Name": "Los cuernos",
+          "Read": "Suena un cuerno en la muralla. Luego otro. La gente cierra los postigos sin gritar, como quien recoge la ropa antes de la lluvia. Alguien les señala la cuesta de la Garganta de Malar: por ahí bajan los heridos y por ahí suben los guardias.",
+          "Note": "Un puñado de muertos vivientes ha llegado hasta la puerta. La guardia puede sola. Si quieren jugar el combate, este es el sitio; si no, basta la tirada.",
+          "Do": {
+            "gate": "Subir a la puerta con los guardias",
+            "tend": "Atender a los heridos",
+            "shelter": "Meterse en el templo de Tymora"
+          },
+          "Win": {
+            "gate": "{name} aguanta en la puerta hasta que se cierra. El sargento reparte la prima allí mismo.",
+            "tend": "Esa noche hay tres personas que cenan en su casa gracias a {name}.",
+            "shelter": "Dentro caben más de los que parece. A oscuras, la gente habla."
+          },
+          "Lose": {
+            "gate": "La puerta se cierra. {name} estaba un poco más fuera que dentro.",
+            "tend": "{name} hace lo que puede. Hoy no alcanza."
+          }
+        },
+        "parrot": {
+          "Name": "El loro que sabe",
+          "Read": "Un loro verde se posa en un toldo, los mira de uno en uno y dice, con voz de hombre mayor: «El tercero es el que miente». Después pide un cacahuete.",
+          "Note": "Era de un contrabandista y repite trozos de conversaciones. Puedes colar por su boca cualquier frase que te convenga para la partida.",
+          "Do": {
+            "catch": "Atraparlo",
+            "chat": "Darle conversación",
+            "ignore": "Seguir andando"
+          },
+          "Win": {
+            "catch": "{name} se lo pone en el hombro. El loro suelta lo que sabe y se va cuando quiere.",
+            "chat": "El loro y {name} se entienden. A la gente que mira le parece un número y echa monedas.",
+            "ignore": "«¡Cobardes!», grita el loro, y pide otro cacahuete."
+          },
+          "Lose": {
+            "catch": "Queda una pluma en la mano de {name}.",
+            "chat": "El loro solo quiere hablar de cacahuetes."
+          }
+        },
+        "minstrel": {
+          "Name": "La canción de ustedes",
+          "Read": "En la plaza, un trovador canta la historia de unos valientes que se metieron en la selva. Tardan una estrofa en darse cuenta de que son ustedes. Uno de los del grupo sale muy mal parado. Otro, demasiado alto.",
+          "Note": "Se lo ha contado alguien de la posada. Lo que canta mal, lo canta mal porque así rima.",
+          "Do": {
+            "correct": "Corregirle la letra",
+            "duet": "Subirse a cantar con él",
+            "pay": "Echarle unas monedas"
+          },
+          "Win": {
+            "correct": "La versión de {name} tiene un final mejor. El trovador la compra.",
+            "duet": "Hacen la segunda voz sin haberla ensayado. La plaza pide otra, y otra.",
+            "pay": "El trovador añade una estrofa entera sobre lo generoso que es {name}."
+          },
+          "Lose": {
+            "correct": "Ahora la canción incluye a alguien que interrumpe canciones.",
+            "duet": "{name} entra tarde y no se vuelve a encontrar."
+          }
+        },
+        "seer": {
+          "Name": "La mendiga de los ojos blancos",
+          "Read": "Una mujer sentada en el suelo agarra el borde de una capa sin mirar. «Ustedes vuelven», dice. «Lo que no veo es cuántos.» Tiene los ojos blancos del todo y tiende la mano, por si acaso.",
+          "Note": "Tú decides si ve algo de verdad. Si te interesa, es buena voz para anunciar algo que ya tengas preparado.",
+          "Do": {
+            "coin": "Darle una moneda y escuchar",
+            "read": "Fijarse en ella",
+            "laugh": "Darle las gracias y seguir"
+          },
+          "Win": {
+            "coin": "Muerde la moneda, la guarda y le cuenta a {name} algo que no le ha preguntado.",
+            "read": "{name} se da cuenta de que ella oye a la gente pasar, y de que lo oye todo. Se lo dice. Ella se ríe y comparte algo.",
+            "laugh": "«De nada», contesta. Y a {name}, por su nombre, que nadie había dicho: «Cuídate los pies»."
+          },
+          "Lose": {
+            "read": "{name} la mira. Ella mira a {name}. Gana ella."
+          }
+        },
+        "crate": {
+          "Name": "La caja sin dueño",
+          "Read": "Un vendedor con mucha prisa les ofrece una caja cerrada. «Equipo de una expedición que ya no sale. Veinte de oro y no preguntan.» La caja pesa. Algo suena dentro.",
+          "Note": "La expedición existe y sigue pensando que la caja está en el almacén. Puede que alguien la reclame dentro de unos días.",
+          "Do": {
+            "buy": "Comprarla sin abrir",
+            "shake": "Examinarla y negociar",
+            "pass": "Decir que no"
+          },
+          "Win": {
+            "buy": "Dentro hay paja, más paja y algo que sirve.",
+            "shake": "{name} dice en voz alta lo que pone el sello de la tapa. De pronto la caja es un regalo, y los puestos de al lado se vuelven muy amables.",
+            "pass": "El vendedor ya le está contando lo mismo a otro."
+          },
+          "Lose": {
+            "shake": "{name} jura que ahí dentro hay ladrillos. El vendedor se ofende y se la lleva."
+          }
+        },
+        "lost": {
+          "Name": "Se ha perdido un niño",
+          "Read": "Una pareja va parando a la gente, puesto por puesto. Su hijo iba de la mano y ya no va. Camisa amarilla, seis años, le gustan los barcos.",
+          "Note": "Está en el dique seco, dentro de una barca, durmiendo. No hay nada turbio, salvo que quieras que lo haya.",
+          "Do": {
+            "track": "Buscarlo",
+            "ask": "Preguntar de puesto en puesto",
+            "guard": "Avisar a la guardia"
+          },
+          "Win": {
+            "track": "{name} lo encuentra dormido en una barca, con media galleta en la mano. Los padres dan lo que llevan encima.",
+            "ask": "Una pescadera lo ha visto pasar hacia el muelle. {name} lo trae a caballito.",
+            "guard": "Lo encuentran al cabo de un rato. Los padres pasan a dar las gracias."
+          },
+          "Lose": {
+            "track": "{name} encuentra a otro niño, que no estaba perdido. El de la camisa amarilla aparece al rato él solo.",
+            "ask": "Cada puesto señala una calle distinta. El niño vuelve solo, con hambre."
+          }
+        },
+        "mistaken": {
+          "Name": "Los confunden con otros",
+          "Read": "Tres personas les cortan el paso con mucha educación. «Nos alegra que hayan venido a pagar», dice la de en medio. No los han visto en su vida.",
+          "Note": "Buscan a otra expedición que les debe dinero y que se parece a ustedes de lejos. Si averiguan quién es, tienen algo con lo que negociar.",
+          "Do": {
+            "talk": "Convencerlos de que no son ustedes",
+            "stare": "Plantarles cara",
+            "pay": "Pagar algo y que se vayan"
+          },
+          "Win": {
+            "talk": "{name} les enseña una mano: al que buscan le faltan dos dedos. Se disculpan y hasta recomiendan un sitio para cenar.",
+            "stare": "La de en medio mira a {name} y cambia de tono. Para arreglarlo, cuenta algo que ha oído.",
+            "pay": "Lo cuentan dos veces y les dan un recibo a nombre de otro."
+          },
+          "Lose": {
+            "talk": "Cuanto más explica {name}, más se parece al otro.",
+            "stare": "Eran cuatro. {name} no había visto al cuarto."
+          }
+        },
+        "volo": {
+          "Name": "Volo los retrata",
+          "Read": "«¡No se muevan! La luz es perfecta.» Un hombre con mucho sombrero ha plantado un caballete en mitad de la calle y está dibujando al grupo para la portada de su próximo libro. En el dibujo, todos llevan más ropa y mejor pelo.",
+          "Note": "Va a publicar el libro igual, con ellos o sin ellos. Lo que le digan hoy puede volver, muy cambiado, dentro de un mes.",
+          "Do": {
+            "pose": "Posar",
+            "correct": "Corregirle los datos",
+            "flee": "Irse antes de que acabe"
+          },
+          "Win": {
+            "pose": "{name} aguanta una hora con el mentón en alto. Volo escribe una nota para que los traten bien en las tiendas.",
+            "correct": "{name} le explica cuántas patas tiene de verdad una araña gigante. Volo toma nota, encantado, y lo cita como fuente.",
+            "flee": "Los dibuja de espaldas. Queda bastante bien."
+          },
+          "Lose": {
+            "pose": "A {name} le da la risa. En la portada saldrá con los ojos cerrados.",
+            "correct": "Volo escucha a {name} con mucha atención y escribe lo contrario."
+          }
+        },
+        "heat": {
+          "Name": "Un golpe de calor",
+          "Read": "Al mediodía no se mueve ni el aire. En la cola de la fuente, un porteador se sienta despacio, como si lo hubiera decidido, y luego se cae de lado.",
+          "Note": "Trabaja para el almacén más grande del puerto. Si se recupera, tienen un amigo que abre puertas.",
+          "Do": {
+            "tend": "Atenderlo",
+            "carry": "Llevarlo a la sombra",
+            "water": "Pagar agua para toda la cola"
+          },
+          "Win": {
+            "tend": "{name} le moja la nuca y las muñecas. El hombre abre los ojos y pregunta si ha perdido el sitio.",
+            "carry": "{name} lo lleva en brazos hasta el almacén. Su jefe agradece no tener que buscar otro porteador.",
+            "water": "La cola entera bebe a la salud de {name}."
+          },
+          "Lose": {
+            "tend": "Al final lo espabila una vecina, con una cebolla.",
+            "carry": "Pesaba más de lo que parecía. Lo llevan entre cuatro."
+          }
+        },
+        "fruit": {
+          "Name": "La guerra de la fruta",
+          "Read": "Dos puestos del Bazar Rojo llevan años sin hablarse. Hoy, por lo visto, tampoco piensan hablar: una papaya cruza la calle a la altura de la cabeza. Le contestan con mangos.",
+          "Note": "Son hermanas. Todo empezó por una balanza. Si alguien las sienta a hablar, el puesto que quede les fía.",
+          "Do": {
+            "dodge": "Cruzar esquivando",
+            "throw": "Elegir bando",
+            "sell": "Vender delantales"
+          },
+          "Win": {
+            "dodge": "{name} llega al otro lado sin una mancha. Hay aplausos de los dos bandos.",
+            "throw": "El mango de {name} acierta en el letrero, que cae con mucha dignidad. Le pagan en monedas y en papayas.",
+            "sell": "{name} vende tres delantales, un paraguas y la tapa de un barril."
+          },
+          "Lose": {
+            "dodge": "Piña. No era una papaya: era una piña.",
+            "throw": "{name} acierta a un guardia. El guardia no estaba en ningún bando.",
+            "sell": "Para cuando {name} consigue los delantales, ya están recogiendo."
+          }
+        }
+      },
+      "Lead": {
+        "1": {
+          "Text": "Dicen que en la selva se beben los charcos y no pasa nada, si el agua corre.",
+          "Truth": "Falso. Hay que hervirla o recogerla de la lluvia: el agua cruda trae parásitos aunque corra."
+        },
+        "2": {
+          "Text": "Un porteador jura que el repelente sirve de más si se unta también en las botas.",
+          "Truth": "Falso, pero huele tan mal que él está convencido."
+        },
+        "3": {
+          "Text": "Los del puerto no viajan nunca dos días seguidos sin hacer fuego. Por los bichos, dicen, y por no volverse locos.",
+          "Truth": "Cierto en lo que importa: sin refugio ni fuego, se duerme peor y se enferma antes."
+        },
+        "4": {
+          "Text": "Hay quien paga a un guía por adelantado y no lo vuelve a ver.",
+          "Truth": "Ha pasado, pero no con los que están apuntados en la capitanía del puerto."
+        },
+        "5": {
+          "Text": "Una mujer del Bazar Rojo compra mapas viejos sin mirar si son buenos.",
+          "Truth": "Cierto. Los quiere por el pergamino: lo raspa y lo vende como nuevo."
+        },
+        "6": {
+          "Text": "Por el río se va el doble de rápido, y lo que vive en el río también lo sabe.",
+          "Truth": "Cierto, las dos cosas."
+        },
+        "7": {
+          "Text": "Un cazador cuenta que los muertos de la selva no pisan la ceniza.",
+          "Truth": "Falso. Lleva años contándolo, y nunca ha tenido que probarlo."
+        },
+        "8": {
+          "Text": "En la Ciudad Vieja se puede comprar un sitio en la próxima caravana aunque esté llena.",
+          "Truth": "Cierto. Lo que venden es el sitio de otro."
+        },
+        "9": {
+          "Text": "Hay un pescador que sale todas las noches y vuelve todas las mañanas sin pescado.",
+          "Truth": "Cierto. Lleva gente que no quiere pasar por la capitanía del puerto."
+        },
+        "10": {
+          "Text": "Si un dinosaurio de carreras pierde tres veces, lo mandan a la selva. Dicen que por eso ahí fuera hay algunos que obedecen.",
+          "Truth": "Falso a medias. Los venden para carga. Pero alguno se ha escapado, y todavía reconoce una orden."
+        },
+        "11": {
+          "Text": "Los vendedores de paraguas saben el tiempo de mañana antes que nadie.",
+          "Truth": "Cierto. Leen el cielo desde niños. No es magia, y cualquiera con Supervivencia puede aprender."
+        },
+        "12": {
+          "Text": "Uno de los faroleros del puerto lleva la cuenta de las expediciones que salen y de las que vuelven. No se la enseña a nadie.",
+          "Truth": "Cierto. Si le caen bien, se la enseña. Vuelve menos de la mitad."
+        }
+      },
+      "Runner": {
+        "bella": {
+          "Name": "Bella la Tranquila",
+          "Look": "Hadrosaurio. Saluda al público con la cola."
+        },
+        "duke": {
+          "Name": "Don Barriga",
+          "Look": "Anquilosaurio. Arranca tarde y no se entera de que ha terminado."
+        },
+        "porridge": {
+          "Name": "Gachas",
+          "Look": "Hadrosaurio. Corre hacia la comida, así que ponen comida en la meta."
+        },
+        "senator": {
+          "Name": "El Senador",
+          "Look": "Tricerátops. No le gusta que lo adelanten."
+        },
+        "dawn": {
+          "Name": "Mal Despertar",
+          "Look": "Dimetrodón. Solo rinde a pleno sol."
+        },
+        "whisper": {
+          "Name": "Susurro",
+          "Look": "Deinonico. Nadie lo oye llegar, ni siquiera su jinete."
+        },
+        "debt": {
+          "Name": "Deuda de Juego",
+          "Look": "Deinonico. Ha cambiado de dueño once veces."
+        },
+        "widow": {
+          "Name": "La Viuda Alegre",
+          "Look": "Alosaurio joven. Se ha comido dos banderines y una silla."
+        },
+        "scandal": {
+          "Name": "Escándalo",
+          "Look": "Alosaurio joven. Muerde a los que van delante y a los que van detrás."
+        },
+        "thunder": {
+          "Name": "Trueno en Casa",
+          "Look": "Tiranosaurio joven. Si obedece, gana. Es la primera parte la que falla."
+        }
+      },
+      "Race": {
+        "Title": "Las carreras de dinosaurios",
+        "Ready": "En la salida",
+        "Leg": "Tramo {n} de {of}",
+        "Over": "Llegada",
+        "Off": "Suspendida",
+        "Go": "Cuatro animales en la línea, más o menos. La gente está subida a los tejados.",
+        "First": "Dar la salida",
+        "Next": "Tramo {n}",
+        "Steady": "{name}: llevarlo con calma (CD {dc})",
+        "Push": "{name}: forzarlo",
+        "Surge": {
+          "1": "{rider} fuerza a {name}, y {name} vuela.",
+          "2": "{name} mete la cabeza por dentro. {rider} ni respira."
+        },
+        "Bolt": {
+          "1": "{name} se desboca y se mete en un puesto de melones.",
+          "2": "{name} da media vuelta para mirar al público."
+        },
+        "Slow": "Pierden paso: {who}.",
+        "Leads": "{name} sale por delante.",
+        "Holds": "{name} sigue en cabeza.",
+        "Takes": "¡{name} se pone por delante!",
+        "Won": "Gana {name}. {second} entra después.",
+        "Photo": "Por una cabeza: {name}, delante de {second}. En la meta todavía discuten.",
+        "Prize": "{name} llega en el puesto {n} y cobra {total}.",
+        "NoPrize": "{name} llega en el puesto {n}. Sin premio, pero con historia.",
+        "BetWon": "{name} cobra la apuesta: {total}.",
+        "BetLost": "Apuestas perdidas: {who}.",
+        "Refund": "La carrera no se corrió y se devuelve el dinero: {who}.",
+        "Today": "Hoy se corre",
+        "NextOn": "Hoy no hay carreras. Las próximas, el día {day}.",
+        "Call": "Que haya carreras hoy",
+        "Start": "Ir a la salida",
+        "StartTip": "Cierra las apuestas y saca la tarjeta de la carrera.",
+        "Again": "Repetir la salida",
+        "AgainTip": "Si se perdió la tarjeta a medias, empieza otra vez. Las apuestas se quedan.",
+        "Done": "La carrera de hoy ya se ha corrido.",
+        "Running": "La carrera está en marcha, en el chat.",
+        "Pays": "Paga ×{n}",
+        "Bet": "Apostar",
+        "BetTip": "{name} apuesta por {what}",
+        "Stake": "Apuesta (po)",
+        "Ride": "Montar ({total})",
+        "RideTip": "Inscribe a {name} con {what}. Trato con animales, CD {dc}, en cada tramo.",
+        "Rider": "Monta {name}",
+        "BetBy": "{name}: {total}",
+        "Rules": "Son cuatro tramos. Quien monta tira Trato con animales en cada uno: si pasa la CD, el animal avanza lo suyo; si no, la mitad. Forzar da ventaja y avanza la mitad más, pero fallando por 5 o más se desboca y pierde el tramo. No se puede forzar dos tramos seguidos. Premios: {first} y {second}. Se paga según quién monte, así que primero se inscribe uno y luego se apuesta. Cada uno puede correr una vez cada {every} días."
+      },
+      "Stock": {
+        "Title": "El mostrador del Bazar Rojo",
+        "BuyAll": "Comprar lo que falta ({total})",
+        "BuyTip": "Comprar {n}: {total}",
+        "Free": "Llenar en la cisterna: {n}",
+        "Payer": "Paga",
+        "Fund": "El fondo del grupo",
+        "Nothing": "No falta nada en la reserva."
+      },
+      "Leave": {
+        "Days": "Días de viaje",
+        "Route": "Es lo que calcula la ruta hasta {place}.",
+        "Has": "Llevan {have}. Para el viaje hacen falta {want}.",
+        "Short": "Llevan {have} de {want}: faltan {n}.",
+        "Group": {
+          "stock": "La reserva",
+          "crew": "Quién los lleva",
+          "body": "Cómo están"
+        },
+        "Row": {
+          "guide": "Guía",
+          "navigator": "Orientación",
+          "sick": "Enfermos",
+          "hurt": "Heridas graves",
+          "tired": "Cansancio",
+          "low": "Puntos de golpe",
+          "drunk": "Copas de más"
+        },
+        "guide": {
+          "ok": "{name} va con ustedes y está al día.",
+          "warn": "No llevan guía. Los contratan en la capitanía del puerto.",
+          "bad": "A {name} se le deben {n} días."
+        },
+        "navigator": {
+          "ok": "Orienta {name}.",
+          "warn": "Nadie está puesto para orientar."
+        },
+        "sick": {
+          "ok": "Nadie enfermo.",
+          "bad": "{who}. En los templos lo curan."
+        },
+        "hurt": {
+          "bad": "{who}. Mejor tratarlo aquí que en la selva."
+        },
+        "tired": {
+          "ok": "Todos descansados.",
+          "warn": "{who}. Una noche de posada quita un nivel."
+        },
+        "low": {
+          "warn": "{who}: por debajo de la mitad."
+        },
+        "drunk": {
+          "warn": "{who}. Mejor salir mañana."
+        },
+        "Ready": "Todo listo para salir.",
+        "Count": "Falta por mirar: {n}",
+        "CatchNote": "Con recolectores para todos basta con agua para {n} días: el resto lo pone la lluvia. Sin lluvia, no.",
+        "Go": {
+          "temples": "Ir a los templos",
+          "clinic": "Abrir la clínica",
+          "inn": "Ir a las posadas"
+        }
+      },
+      "Shops": {
+        "None": "No hay ninguna tienda abierta.",
+        "NoneGM": "Marca abajo qué mercaderes están en la ciudad, o abre una tienda nueva.",
+        "Visit": "Entrar",
+        "Manage": "Quién tiene tienda aquí",
+        "ManageHint": "Los jugadores ven las que marques, en esta ventana y en la tarjeta del mapa.",
+        "New": "Abrir una tienda nueva",
+        "NewHint": "Crea el mercader en Armería y Botica Ampliadas con su género de hoy.",
+        "Edit": "Editar los mercaderes",
+        "Missing": "Las tiendas son de Armería y Botica Ampliadas, y no está activo.",
+        "Old": "Hace falta Armería y Botica Ampliadas 2.17.0 o posterior."
+      },
+      "View": {
+        "For": "Para",
+        "Left": "Salidas que le quedan hoy: {n} de {of}",
+        "LeftNone": "Hoy ya no da para más",
+        "LeftTip": "Trabajar, un día libre o montar en las carreras ocupan dos. Preguntar, el Coliseo y los bajos fondos, una. Comer, comprar y los templos no cuentan.",
+        "Takes": "Ocupa {n} de las {of} salidas del día",
+        "Go": "Ir",
+        "Event": "Algo pasa en la calle",
+        "EventTip": "Saca un suceso ahora. Los jugadores responden desde la tarjeta.",
+        "EventAny": "El que toque",
+        "Errands": "Salidas al día",
+        "Chance": "Que pase algo cada día",
+        "Settings": "Lo que decides tú",
+        "Busy": "La expedición está en marcha. La ciudad, cuando vuelvan.",
+        "Away": "No están en Puerto Nyanzaru. Se puede mirar, pero no hacer nada.",
+        "Inns": "Las posadas",
+        "Test": "{what}, CD {dc}",
+        "Favor": "Gasta {n} favor",
+        "Favors": "Favores de los príncipes mendigos: {n} de {max}. Se ganan en el Cáliz Gris y se gastan allí.",
+        "DiveNote": "Cada cosa ocupa una salida y se hace una vez al día. Si sale muy mal, puede acabar peor que mal.",
+        "Pray": "Pedirla",
+        "Blessed": "Bendición: {what}",
+        "Bless": "Bendiciones",
+        "Spells": "Conjuros por encargo",
+        "DeathNote": "Resucitar no se ofrece. Quien pregunta por el precio recibe una taza de té y una silla.",
+        "Which": "Curar: {what}",
+        "Confirm": "El módulo no ve nada que quitarle a {name}. ¿Se paga igual y tú dices qué hace?"
+      },
+      "Hud": {
+        "Left": "Salidas que le quedan hoy a {name}: {n}",
+        "Race": "Hoy hay carreras",
+        "Event": "Hoy: {what}",
+        "Leave": "Antes de salir"
+      }
     },
     "Inn": {
       "Title": "Posadas de Puerto Nyanzaru",

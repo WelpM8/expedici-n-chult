@@ -6,6 +6,7 @@ import { MEALS } from "./meals.mjs";
 import { MAP_DC, VOLO_MAPS } from "./volo-maps.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
+import { ARENA_CP, ASK_DC, ASK_MAX, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, WAGES, WATER_DAYS } from "./city.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -263,11 +264,61 @@ export const MANUAL_PAGES = Object.freeze([
     + CALLOUT("warn", "fa-solid fa-bolt", "72 sucesos y tarjetas interactivas", P(`El clima vivo incluye ${B("72 sucesos")} con efectos reales sobre agua, navegación, caza, forrajeo, vigías, desgaste de equipo y enfermedades al cenar. Peligros como la ${B("plaga de langostas")} (${tag("CD 13")}), el ${B("pozo seco")} (${tag("CD 14")}) y ${B("asegurar campamento")} (${tag("CD 13")}) se resuelven mediante tarjetas interactivas pendientes con selector de personaje, tirada visible, opción para sumar ayuda o dados adicionales y botón de resolución exclusivo del DJ.`))
   )],
 
+  ["city", "Puerto Nyanzaru de día", PAGE(
+    HERO("fa-solid fa-city", "De día en la ciudad", "Trabajar, preguntar, pelear, rezar, meterse donde no toca, apostar a un dinosaurio y salir con todo lo que hace falta.")
+    + P(`Se abre con ${btn("A day in the city")} en la tarjeta del mapa de Puerto Nyanzaru, en el Panel o desde la ventana de las posadas. Los jugadores actúan por los suyos.`)
+    + H3("Las salidas del día")
+    + P(`Cada personaje tiene ${ERRANDS} salidas al día, y no dan para todo: esa es la gracia. El DJ cambia cuántas en la pestaña Today. Comer, comprar, los templos y el spa no gastan ninguna. Al pasar la noche vuelven todas.`)
+    + T(["Qué", "Salidas", "Cómo va"], [
+      ["Trabajar", "2", `Ocho oficios, cada uno con sus habilidades. Con 10 se cobra ${WAGES[1][1] / 100} po; con 15, ${WAGES[2][1] / 100}; con 20, ${WAGES[3][1] / 100}; con 25, ${WAGES[4][1] / 100}. Con menos de 10, ${WAGES[0][1] / 10} pp.`],
+      ["Preguntar", "1", `CD ${ASK_DC}. Sale un rumor de los diarios de las posadas que nadie haya oído y, cuando se acaban, una pista del módulo. Entre todos, ${ASK_MAX} al día. Lo que hay de cierto le llega solo al DJ. En la Ciudad Vieja, fallando por ${BOLT_BY} o más, además roban.`],
+      ["Gran Coliseo", "1", `Cuesta ${ARENA_CP / 100} po. Tres asaltos (Atletismo; Acrobacias o Juego de Manos; salvación de Constitución) contra el d20 del rival, a quien gane dos. Premios: ${Object.values(RIVALS).map(r => r[1] / 100).join(", ")} po. Cada asalto perdido hace daño, pero nunca deja por debajo de 1. Una vez al día.`],
+      ["Bajos fondos", "1", "La Mueca Torcida, el Nido de Devcka y el Cáliz Gris. Está abajo."],
+      ["Montar en las carreras", "2", "Está abajo."],
+      ["Día libre", "2", "Sube 1 la moral, hasta +1, se pasa la falencia y devuelve 1 Dado de Golpe."]
+    ])
+    + H3("Templos")
+    + UL([
+      `Conjuros por encargo: curar heridas (${SERVICES.heal.cp / 100} po), restablecimiento menor (${SERVICES.disease.cp / 100}), levantar maldición (${SERVICES.curse.cp / 100}) y restablecimiento mayor (${SERVICES.greater.cp / 100}, quita 1 nivel de cansancio). Si no hay nada que curar, no se puede pagar. El DJ sí puede encargar los dos últimos para algo que el módulo no vea, y decir qué quitan.`,
+      "Levantar maldición rompe la sintonización con los objetos malditos. La maldición de muerte no se quita, y no se vende resucitar.",
+      `Preguntar a Savras (${SERVICES.truth.cp / 100} po): al DJ le salen los rumores que han oído y elige cuál contestan los sacerdotes. Todos leen la verdad.`,
+      `Bendiciones, ${BLESS_CP / 100} po: Savras, Sune, Gond o Tymora. Duran ${BLESS_DAYS} días contando ese, así que sirven para salir a la selva. Una a la vez y una al día. La de Tymora se juega a cara o cruz.`
+    ])
+    + H3("Los bajos fondos")
+    + P("Cada cosa, una vez al día por persona. Fallar por mucho puede salir peor que fallar.")
+    + T(["Local", "Qué se hace", "Qué se saca"], [
+      ["La Mueca Torcida", `Dados (CD ${DIVES.grin.acts.dice.dc}), pelear en la barra (CD ${DIVES.grin.acts.knives.dc}) o buscar el mercado negro (Engaño CD ${DIVES.grin.acts.market.dc})`, "Oro o golpes. Con el mercado negro, la tienda de esa especialidad se abre para ellos ese día; si no hay ninguna, se crea"],
+      ["El Nido de Devcka", `Pasar la tarde (Constitución CD ${DIVES.nest.acts.cushions.dc}) o comprarle un secreto (CD ${DIVES.nest.acts.secret.dc})`, "La tarde sube la moral. Si el humo puede con ellos, quedan envenenados 1d4 horas y con la bolsa más ligera. El secreto es un rumor"],
+      ["El Cáliz Gris", `Comer y mirar (CD ${DIVES.chalice.acts.stew.dc}), cobrar una deuda (CD ${DIVES.chalice.acts.debt.dc}) o pedir un favor`, `Favores de los príncipes mendigos, hasta ${FAVOR_MAX}. No caducan. Gastar uno da un rumor y el mercado negro ese día`]
+    ])
+    + H3("Carreras de dinosaurios")
+    + UL([
+      `Cada ${RACE_EVERY} días, o cuando el DJ pulse ${btn("Hold races today")}. Corren cuatro, los mismos para todos, y se paga más por el que menos gana. La casa siempre se queda algo.`,
+      `Se apuesta hasta ${BET_MAX / 100} po, una vez por persona.`,
+      `Montar cuesta ${RIDE_CP / 100} po, una vez cada ${RIDE_EVERY} días. Son ${LEGS} tramos: en cada uno, Trato con Animales contra la CD del animal. Si pasa, avanza lo suyo; si no, la mitad. Forzar da ventaja y avanza la mitad más, pero fallando por ${BOLT_BY} o más se desboca y pierde el tramo. No se puede forzar dos seguidos. Premios: ${PRIZES[0] / 100} y ${PRIZES[1] / 100} po.`,
+      "Lo que se paga cuenta con quién monta, así que primero se inscriben y luego se apuesta.",
+      `El DJ pulsa ${btn("Go to the start")} y todo pasa en una tarjeta del chat, con la pista. Quien monta tira desde ahí; los demás tramos los da el DJ. Si no se corre ese día, se devuelve el dinero.`,
+      "Son más cortas que las del libro a propósito. Si prefieren las de la aventura, con su propia ventana, usen esas."
+    ])
+    + H3("Lo que pasa en la calle")
+    + P(`La primera vez que alguien sale en el día hay un ${EVENT_CHANCE} % de que pase algo. Son ${EVENT_KEYS.length} sucesos, y no se repiten hasta que han salido casi todos. La tarjeta se lee en voz alta y trae tres salidas; responde el primero que pulse, con su personaje. Al DJ le llega aparte lo que pasa de verdad. En la pestaña Today cambias el porcentaje (0 los quita) o sacas el que quieras.`)
+    + P("Algunos dejan una rebaja para ese día en las tiendas de la ciudad y en el mostrador.")
+    + H3("Tiendas (con Armería y Botica Ampliadas 2.17.0)")
+    + P("En la pestaña Shops marcas qué mercaderes tuyos están en la ciudad o abres uno nuevo de una plantilla, como la Tienda Patentada de Volo. Los jugadores ven solo esos, ahí y en la tarjeta del mapa, y cada uno entra cuando quiere.")
+    + H3("Antes de salir")
+    + UL([
+      "Pones los días de viaje (si hay un destino marcado, salen de la ruta) y dice qué falta: agua, comida, forraje, repelente, incienso, yesqueros, recolectores y canoas si van por el río.",
+      `Con un recolector por cada ${PER_CATCHER} personas basta con agua para ${WATER_DAYS} días. Una canoa lleva a ${PER_CANOE}.`,
+      `Lo que falta se compra ahí mismo, cosa por cosa o todo junto, y va a la reserva. El agua de las cisternas es gratis. Paga el fondo o un personaje.`,
+      "También avisa del guía (si no hay o si se le debe), de quién orienta, de enfermos, heridas graves, cansancio, puntos de golpe bajos y resacas. No impide salir."
+    ])
+  )],
+
   ["inns", "Posadas de Puerto Nyanzaru", PAGE(
     HERO("fa-solid fa-bed", "El Lagarto Atronador y la Casa de Reposo de Kaya", "Los días de ciudad: cuartos, carta, rumores y noches que pasan, sin gastar la reserva ni tirar encuentros.")
     + H3("Dónde se abre")
     + UL([
-      "En el mapa de la ciudad: si la escena lleva «Nyanzaru» en el nombre, la tarjeta de la expedición cambia y enseña las dos posadas.",
+      "En el mapa de la ciudad: si la escena lleva «Nyanzaru» en el nombre, la tarjeta de la expedición cambia y enseña lo que hay en la ciudad y las dos posadas.",
       `En los controles de escena, con las fichas: el botón de la cama. El DJ lo tiene en cualquier mapa; los jugadores, en el de la ciudad o mientras se alojan.`,
       `En el menú de la cabecera del diario de cada posada, ${btn("Open the inn")}. Vale con el diario puesto como nota en el mapa.`,
       `En el Panel, ${btn("Inn")}, con el grupo en Puerto Nyanzaru y sin un día en marcha.`

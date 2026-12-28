@@ -1044,3 +1044,56 @@
 :not(.xp-off) .xi-known li.is-on { color: var(--xp-ink); } :not(.xp-off) .xi-known li.is-on i { color: var(--xp-jade); }
 :not(.xp-off) .xi-known > .xp-row-btns { margin-top: 10px; }
 :not(.xp-off) .xi-job { margin-top: 10px; padding: 10px 12px; border-radius: var(--xp-radius); background: var(--xp-sunk); } :not(.xp-off) .xi-inn .xi-job p { margin: 4px 0 0; color: var(--xp-ink); } :not(.xp-off) .xi-inn .xi-job .xi-job-note { color: var(--xp-amber); } :not(.xp-off) .xi-job .xp-row-btns { margin-top: 10px; }
+
+/* ---------- 1.84.0: de día en Puerto Nyanzaru ---------- */
+:not(.xp-off) .exp-city { --xi-tone: var(--xp-jade); --xi-soft: var(--xp-jade-soft); }
+:not(.xp-off) .exp-city .xp-body > .xi-pick { margin-bottom: 4px; }
+:not(.xp-off) .exp-city .xi-list > ul, :not(.xp-off) .xi-list.xc-runners, :not(.xp-off) .exp-city ul.xi-list { list-style: none; margin: 0 0 8px; padding: 0; }
+:not(.xp-off) .exp-city .xi-list > .xi-line { grid-template-columns: 40px minmax(0, 1fr) auto; }
+:not(.xp-off) .exp-city .xi-lines { gap: 18px; }
+:not(.xp-off) .exp-city .xi-buy .xp-btn { width: auto; white-space: nowrap; }
+:not(.xp-off) .xc-event { align-items: end; }
+:not(.xp-off) .xc-event .xp-btn { width: auto; }
+:not(.xp-off) .xc-stake input { width: 88px; text-align: center; }
+:not(.xp-off) .xc-counter { padding: 10px 12px; border-radius: var(--xp-radius); background: var(--xp-sunk); }
+:not(.xp-off) .xc-counter .xp-btn { width: auto; margin-left: auto; }
+:not(.xp-off) .exp-city .xc-row { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; margin: 0; padding: 8px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .xc-row > i { text-align: center; color: var(--xp-jade); }
+:not(.xp-off) .xc-row.is-warn > i { color: var(--xp-amber); }
+:not(.xp-off) .xc-row.is-bad > i { color: var(--xp-coral); }
+:not(.xp-off) .xc-row > div { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.4; }
+:not(.xp-off) .xc-row > div > span { color: var(--xp-muted); font-size: 13px; }
+:not(.xp-off) .xc-row .xp-btn { width: auto; white-space: nowrap; }
+:not(.xp-off) .xc-shops { display: flex; flex-wrap: wrap; gap: 6px; }
+:not(.xp-off) .xc-shops .xp-btn { flex: 1 1 calc(50% - 6px); width: auto; min-width: 0; justify-content: flex-start; }
+:not(.xp-off) .xc-shops .xp-btn > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:not(.xp-off) .xc-hud .xp-btn.is-bad > i { color: var(--xp-coral); }
+:not(.xp-off) .xc-track { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+:not(.xp-off) .xc-track li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; margin: 0; font-size: 13px; }
+:not(.xp-off) .xc-track li b { font-variant-numeric: tabular-nums; font-weight: 600; }
+:not(.xp-off) .xc-track li > i { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--xp-jade) var(--at), var(--xp-sunk) var(--at)); }
+:not(.xp-off) .xc-at-0 { --at: 0%; }
+:not(.xp-off) .xc-at-1 { --at: 5%; }
+:not(.xp-off) .xc-at-2 { --at: 10%; }
+:not(.xp-off) .xc-at-3 { --at: 15%; }
+:not(.xp-off) .xc-at-4 { --at: 20%; }
+:not(.xp-off) .xc-at-5 { --at: 25%; }
+:not(.xp-off) .xc-at-6 { --at: 30%; }
+:not(.xp-off) .xc-at-7 { --at: 35%; }
+:not(.xp-off) .xc-at-8 { --at: 40%; }
+:not(.xp-off) .xc-at-9 { --at: 45%; }
+:not(.xp-off) .xc-at-10 { --at: 50%; }
+:not(.xp-off) .xc-at-11 { --at: 55%; }
+:not(.xp-off) .xc-at-12 { --at: 60%; }
+:not(.xp-off) .xc-at-13 { --at: 65%; }
+:not(.xp-off) .xc-at-14 { --at: 70%; }
+:not(.xp-off) .xc-at-15 { --at: 75%; }
+:not(.xp-off) .xc-at-16 { --at: 80%; }
+:not(.xp-off) .xc-at-17 { --at: 85%; }
+:not(.xp-off) .xc-at-18 { --at: 90%; }
+:not(.xp-off) .xc-at-19 { --at: 95%; }
+:not(.xp-off) .xc-at-20 { --at: 100%; }
+:not(.xp-off) .xc-track li.is-bolt > i { background: linear-gradient(to right, var(--xp-coral) var(--at), var(--xp-sunk) var(--at)); }
+:not(.xp-off) .xc-track li.is-push > i { background: linear-gradient(to right, var(--xp-amber) var(--at), var(--xp-sunk) var(--at)); }
+:not(.xp-off) .xc-track li.is-first strong { text-decoration: underline; text-underline-offset: 3px; }
+@container (max-width: 640px) { :not(.xp-off) .exp-city .xi-line, :not(.xp-off) .exp-city .xi-list > .xi-line { grid-template-columns: 32px minmax(0, 1fr); } :not(.xp-off) .exp-city .xi-buy { grid-column: 2; flex-direction: row; align-items: center; } :not(.xp-off) .exp-city .xc-row { grid-template-columns: 22px minmax(0, 1fr); } :not(.xp-off) .exp-city .xc-row .xp-btn { grid-column: 2; justify-self: start; } }

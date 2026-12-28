@@ -45,6 +45,7 @@ export function phaseActions(s, { mode = "auto", route = null, inn = "" } = {}) 
     // Clima vivo: de noche se puede leer el cielo (una vez) para saber el tiempo de mañana.
     if (s.phase === PHASE.NIGHT && !s.forecast?.read) out.push(a("panelAction", loc("Forecast.Button"), "fa-solid fa-binoculars", { key: "readSky" }));
     // En Puerto Nyanzaru, la posada; mientras se alojan, es lo principal y empezar el día pasa a segundo plano.
+    if (inn) out.push(a("panelAction", loc("City.Open"), "fa-solid fa-city", { key: "city" }));
     if (inn) out.push(a("panelAction", loc("Inn.Button"), "fa-solid fa-bed", { key: "inn", ...(inn === "in" ? { primary: true } : {}) }));
     out.push(a(b.action, b.label, b.icon, { key: b.key ?? undefined, primary: inn !== "in" }));
   }

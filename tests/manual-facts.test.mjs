@@ -27,6 +27,7 @@ const all = Object.values(page).map(p => p.text).join("\n");
 const has = (key, ...parts) => { for (const t of parts) assert.ok(page[key].text.includes(t), `manual «${key}»: falta «${t}»`); };
 
 // Las hierbas son de otro módulo. Cifras del equipo, los remedios, el clima, las pociones y los guías.
+has("city", ...Object.keys(es.City.Dive).map(k => es.City.Dive[k].Name), "Savras, Sune, Gond o Tymora", "2.17.0");
 has("hamund", "Armería y Botica Ampliadas", es.Camp.HerbItem);
 has("tools", `(${SHELTER_GEAR_ITEMS.length} objetos)`, `(${Object.keys(REMEDIES).length} remedios)`, `(${JUNGLE_KEYS.length} enfermedades)`, `(${WEATHER_EVENTS.length} sucesos)`);
 assert.ok(page.gear.name.includes(`(${SHELTER_GEAR_ITEMS.length})`) && page.diseases.name.includes(`(${JUNGLE_KEYS.length})`));
