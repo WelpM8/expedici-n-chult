@@ -5,6 +5,13 @@ import { MODULE_ID, VERSION } from "./constants.mjs";
 import { getSetting, setSetting } from "./settings.mjs";
 
 export const UPDATE_NOTES = {
+  "1.86.0": [
+    "<strong>Cambia los precios:</strong> agua, comida, ungüento, incienso, recolectores, yesqueros, canoas, equipo de viaje, platos, pociones y remedios. Está en Before leaving, con Change prices, y también en la reserva del Panel. Cosa por cosa o un grupo entero.",
+    "<strong>El mostrador vende de todo,</strong> no solo lo que falta. Pones cuánto quieres y el botón dice lo que cuesta. Buy what's missing sigue comprándolo todo de una vez.",
+    "<strong>Con la Picadora de carne</strong> las provisiones cuestan más y el agua ya no es gratis. Si has puesto tú un precio, se queda en ese.",
+    "<strong>Una tienda para el viaje:</strong> The Dry Boot, con Armería y Botica Ampliadas 2.18.0. Vende todo lo de este módulo. Ábrela en Shops.",
+    "<strong>Provisiones en el compendio:</strong> raciones, ungüento, incienso, recolector, canoa, odre, tienda, cuerda y más, en su carpeta."
+  ],
   "1.85.0": [
     "<strong>La ciudad va con el nivel del grupo:</strong> CD, rivales, daño y oro suben en el 5, el 11 y el 17. Con la Picadora de carne, además, +2 a las CD y a los rivales, un dado más de daño y premios mayores. También en los retos de las posadas.",
     "<strong>Preguntar en la ciudad, rehecho:</strong> cada sitio sabe de una cosa. Los muelles, rumores de la selva (de la tabla Chult Rumors de la aventura, con una nota solo para ti de cuánto hay de cierto); el Gran Zoco, los de las posadas; los archivos, notas para orientarse yendo a un lugar; los vendedores de paraguas, el tiempo de mañana; la Ciudad Vieja, si algo es mentira.",

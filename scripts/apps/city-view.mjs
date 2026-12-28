@@ -4,14 +4,18 @@
  * `city-race.mjs`, `city-shops.mjs` y `departure.mjs`. Se abre desde la tarjeta del mapa, el Panel o la ventana de las posadas.
  */
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
-import { ASK, ASK_DC, ASK_MAX, ASK_MORE, BLESSINGS, BLESS_CP, DIVES, FAVOR_MAX, ERRAND_STEPS, EVENTS, EVENT_KEYS, EVENT_STEPS, JOBS, PRIZES, RIDE_CP, RIDE_EVERY, RIVALS, RUNNERS, SERVICES, STOCK, TRIP_DAYS, WAGES, WATER_DAYS } from "../data/city.mjs";
+import { ASK, ASK_DC, ASK_MAX, ASK_MORE, BLESSINGS, BLESS_CP, DIVES, FAVOR_MAX, ERRAND_STEPS, EVENTS, EVENT_KEYS, EVENT_STEPS, JOBS, PRIZES, RIDE_CP, RIDE_EVERY, RIVALS, RUNNERS, SERVICES, TRIP_DAYS, WAGES, WATER_DAYS } from "../data/city.mjs";
 import { C, OUTINGS, bless, blessText, blessedBy, blessedToday, callEvent, cityConf, cityOf, bestMod, cityLog, esc, favors, giveVerdict, goAndRoll, rivalNow, outingBlocked, serve, serviceBlocked, setCityConf, skillsFor, timeLeft, timeOf, townsfolk, whoActs } from "../city.mjs";
 import { VERDICTS, addNote, askablePlaces, dropNote, noteById, notes, openNotes, placesIn, truthOf } from "../city-notes.mjs";
 import { placeName } from "../guide-places.mjs";
 import { dcOf, partyLevel, runnerOf, scaleNow } from "../city-scale.mjs";
 import { bet, callRace, enterRace, nextRace, posterOf, raceToday, rideWait, runnerName, startRace } from "../city-race.mjs";
 import { addShop, allShops, openShops, shopIcon, shopPresets, shopsState, toggleShop, visitShop } from "../city-shops.mjs";
-import { buyStock, departure, purseText, stockCost, totalCost, tripDays } from "../departure.mjs";
+import { BUY_MAX, buyStock, departure, purseText, stockCost, totalCost, tripDays } from "../departure.mjs";
+import { STOCK, STOCK_KEYS } from "../data/supplies.mjs";
+import { stockPrice } from "../prices.mjs";
+import { getReserve } from "../supplies.mjs";
+import { openPrices } from "./prices-app.mjs";
 import { diseasesOf } from "../diseases.mjs";
 import { openHGClinic } from "../hg-bridge.mjs";
 import { currentRoute } from "../route.mjs";
@@ -172,16 +176,33 @@ function shopsHTML() {
 
 /* ---------- antes de salir ---------- */
 
-const MARK = { ok: "fa-solid fa-circle-check", warn: "fa-solid fa-circle-exclamation", bad: "fa-solid fa-triangle-exclamation" };
+const MARK = { none: "fa-solid fa-minus", ok: "fa-solid fa-circle-check", warn: "fa-solid fa-circle-exclamation", bad: "fa-solid fa-triangle-exclamation" };
 /** Quién puede pagar en el mostrador: el DJ y quien tenga la cuenta del fondo, del fondo; un jugador, de los suyos. */
 const payers = () => [...(game.user.isGM || getStay()?.payer === "fund" ? ["fund"] : []), ...mine().map(a => a.id)];
 const payerName = (p) => (p === "fund" ? C("Stock.Fund") : members().find(a => a.id === p)?.name ?? "");
+/** «5 sp per pound», con la rebaja de hoy si la hay. */
+const priceText = (key) => { const { cp, each } = stockPrice(key), today = stockCost(key, each); return cp ? `${loc("Prices.Per", { price: coins(today), measure: loc(`Prices.Measure.${key}`, { n: each }) })}.` : `${loc("Prices.Free")}.`; };
+const buyLabel = (key, n) => { const cp = stockCost(key, n); return cp ? C("Stock.Buy", { total: coins(cp) }) : C("Stock.Fill"); };
+/** Cuánto y comprar. Viene puesto lo que falta; si no falta nada, una medida. */
+function buyHTML(r, view, off) {
+  const n = view.qty[r.key] ?? (r.short || STOCK[r.key].each);
+  return `<div class="xc-buy"><input type="number" min="1" max="${BUY_MAX}" step="1" value="${n}" data-city-qty="${r.key}" aria-label="${esc(C("Stock.HowMany", { what: loc(`Reserve.${r.key}`) }))}"${off ? " disabled" : ""}>`
+    + `${xpBtn({ action: "cityStock", icon: stockPrice(r.key).cp ? "fa-solid fa-basket-shopping" : "fa-solid fa-droplet", label: buyLabel(r.key, n), data: { key: r.key }, disabled: off })}</div>`;
+}
 function leaveHTML(view) {
   const d = departure(view.days ?? tripDays()), no = shut(), list = payers(), payer = list.includes(view.payer) ? view.payer : list[0], total = totalCost(d.short), route = currentRoute(), label = game.user.isGM && route && !route.blocked && view.days == null ? route.dest.label : "";
-  const fix = (r) => (r.short ? xpBtn({ action: "cityStock", icon: r.key === "water" ? "fa-solid fa-droplet" : "fa-solid fa-basket-shopping", label: STOCK[r.key][0] ? C("Stock.BuyTip", { n: r.short, total: coins(stockCost(r.key, r.short)) }) : C("Stock.Free", { n: r.short }), data: { key: r.key, n: r.short }, disabled: !!no || !payer })
-    : r.tab ? xpBtn({ action: "cityFix", icon: "fa-solid fa-arrow-right", label: C(`Leave.Go.${r.tab}`), data: { to: r.tab } }) : "");
-  const row = (r) => `<li class="xc-row is-${r.state}"><i class="${MARK[r.state]}" inert></i><div><strong>${esc(r.group === "stock" ? loc(`Reserve.${r.key}`) : C(`Leave.Row.${r.key}`))}</strong><span>${esc(r.text)}</span></div>${fix(r)}</li>`;
-  const groups = ["stock", "crew", "body"].map(g => { const rows = d.rows.filter(r => r.group === g); return rows.length ? `<section class="xi-list"><h4>${esc(C(`Leave.Group.${g}`))}</h4>${g === "stock" && d.rows.some(r => r.key === "catchers" && r.state === "ok") && d.days > WATER_DAYS ? `<p class="xp-sub">${esc(C("Leave.CatchNote", { n: WATER_DAYS }))}</p>` : ""}<ul>${rows.map(row).join("")}</ul></section>` : ""; }).join("");
+  const buyable = d.rows.filter(r => r.group === "stock"), have = getReserve(), gm = game.user.isGM;
+  // Lo que no hace falta para este viaje también se vende: va debajo, sin contar como pendiente.
+  const spare = STOCK_KEYS.filter(k => !buyable.some(r => r.key === k)).map(key => ({ group: "stock", key, state: "none", text: C("Leave.Carry", { have: Math.round(have[key] * 10) / 10 }), short: 0 }));
+  const fix = (r) => (r.group === "stock" ? buyHTML(r, view, !!no || !payer) : r.tab ? xpBtn({ action: "cityFix", icon: "fa-solid fa-arrow-right", label: C(`Leave.Go.${r.tab}`), data: { to: r.tab } }) : "");
+  const row = (r) => `<li class="xc-row is-${r.state}"><i class="${MARK[r.state]}" inert></i><div><strong>${esc(r.group === "stock" ? loc(`Reserve.${r.key}`) : C(`Leave.Row.${r.key}`))}</strong><span>${esc(r.text)}${r.group === "stock" ? ` ${esc(priceText(r.key))}` : ""}</span></div>${fix(r)}</li>`;
+  const groups = ["stock", "crew", "body"].map(g => {
+    const rows = g === "stock" ? [...buyable, ...spare] : d.rows.filter(r => r.group === g), stock = g === "stock";
+    if (!rows.length) return "";
+    const edit = stock && gm ? xpBtn({ action: "cityPrices", icon: "fa-solid fa-tags", label: C("Stock.Prices"), tip: C("Stock.PricesTip") }) : "", shop = stock ? openShops().find(m => m.specialty === "expedition") : null;
+    const visit = shop ? xpBtn({ action: "cityShop", icon: shopIcon("expedition"), label: shop.name, tip: C("Stock.ShopTip"), data: { id: shop.id } }) : "";
+    return `<section class="xi-list"><h4>${esc(C(`Leave.Group.${g}`))}</h4>${edit || visit ? `<div class="xp-row-btns">${visit}${edit}</div>` : ""}${stock && d.rows.some(r => r.key === "catchers" && r.state === "ok") && d.days > WATER_DAYS ? `<p class="xp-sub">${esc(C("Leave.CatchNote", { n: WATER_DAYS }))}</p>` : ""}<ul>${rows.map(row).join("")}</ul></section>`;
+  }).join("");
   const left = d.bad + d.warn;
   return `<div class="xi-pick"><label class="xp-inline"><span>${esc(C("Leave.Days"))}</span><input type="number" min="${TRIP_DAYS.min}" max="${TRIP_DAYS.max}" value="${d.days}" data-city-days></label>${xpChip({ icon: left ? "fa-solid fa-list-check" : "fa-solid fa-circle-check", label: left ? C("Leave.Count", { n: left }) : C("Leave.Ready"), tone: d.bad ? "coral" : left ? "amber" : "jade" })}${label ? `<span class="xp-sub">${esc(C("Leave.Route", { place: label }))}</span>` : ""}</div>`
     + (payer ? `<div class="xi-pick xc-counter"><label class="xp-inline"><span>${esc(C("Stock.Payer"))}</span><select data-city-payer>${options(list, payer, payerName)}</select></label>${xpChip({ icon: "fa-solid fa-coins", label: purseText(payer) })}${Object.keys(d.short).length ? xpBtn({ action: "cityStockAll", icon: "fa-solid fa-basket-shopping", label: C("Stock.BuyAll", { total: coins(total) }), primary: true, disabled: !!no }) : `<span class="xp-sub">${esc(C("Stock.Nothing"))}</span>`}</div>` : "")
@@ -221,13 +242,14 @@ export class CityApp extends ApplicationV2 {
       cityShop: run((_ev, t) => visitShop(t.dataset.id, whoActs())),
       cityAddShop: run((_ev, t) => addShop(t.dataset.preset)),
       cityMerchants: run(() => globalThis.ArmasAmpliadas?.openMerchants?.()),
-      cityStock: run(function (_ev, t) { return buyStock({ [t.dataset.key]: Number(t.dataset.n) }, this.#payer()); }),
-      cityStockAll: run(function () { return buyStock(departure(this.view.days ?? tripDays()).short, this.#payer()); }),
+      cityStock: run(async function (_ev, t) { const key = t.dataset.key, n = Number(this.element.querySelector(`[data-city-qty="${key}"]`)?.value); await buyStock({ [key]: n }, this.#payer()); delete this.view.qty[key]; }),
+      cityPrices: () => { openPrices("supplies"); },
+      cityStockAll: run(async function () { await buyStock(departure(this.view.days ?? tripDays()).short, this.#payer()); this.view.qty = {}; }),
       cityFix: function (_ev, t) { const to = t.dataset.to; if (to === "clinic") openHGClinic(); else if (to === "inn") openInn({ tab: "rooms" }); else { this.view.tab = to; this.render(); } },
       cityInn: () => { openInn(); }
     }
   };
-  view = { tab: "today", who: null, place: "", jobs: false, stake: 5, days: null, payer: null };
+  view = { tab: "today", who: null, place: "", jobs: false, stake: 5, days: null, payer: null, qty: {} };
   #payer() { const list = payers(); return list.includes(this.view.payer) ? this.view.payer : list[0]; }
 
   get title() { return C("Title"); }
@@ -252,7 +274,12 @@ export class CityApp extends ApplicationV2 {
     const on = (sel, fn) => this.element?.querySelectorAll(sel).forEach(x => x.addEventListener("change", async () => { try { await fn(x); } catch (err) { ui.notifications.error(err.message); } this.render(); }));
     on("[data-city-place]", (x) => { this.view.place = x.value; });
     on("[data-city-stake]", (x) => { this.view.stake = Math.min(500, Math.max(0.1, Number(x.value) || 5)); });
-    on("[data-city-days]", (x) => { this.view.days = Math.min(TRIP_DAYS.max, Math.max(TRIP_DAYS.min, Math.round(Number(x.value) || TRIP_DAYS.usual))); });
+    on("[data-city-days]", (x) => { this.view.qty = {}; this.view.days = Math.min(TRIP_DAYS.max, Math.max(TRIP_DAYS.min, Math.round(Number(x.value) || TRIP_DAYS.usual))); });
+    // La cantidad no repinta: solo cambia lo que dice su botón. Si repintara al salir de la casilla, se perdería el clic en «Comprar».
+    this.element?.querySelectorAll("[data-city-qty]").forEach(x => x.addEventListener("input", () => {
+      const key = x.dataset.cityQty, n = Math.min(BUY_MAX, Math.max(1, Math.ceil(Number(x.value) || 1)));
+      this.view.qty[key] = n; const label = x.parentElement.querySelector("button span"); if (label) label.textContent = buyLabel(key, n);
+    }));
     on("[data-city-payer]", (x) => { this.view.payer = x.value; });
     on("[data-city-errands]", (x) => setCityConf({ errands: Number(x.value) }));
     on("[data-city-chance]", (x) => setCityConf({ chance: Number(x.value) }));

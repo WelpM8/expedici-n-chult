@@ -1120,3 +1120,21 @@
 :not(.xp-off) .xc-note .xp-row-btns .xp-btn { width: auto; }
 :not(.xp-off) .xc-judge { display: inline-flex; gap: 4px; margin-left: auto; }
 :not(.xp-off) .xc-judge .is-on { border-color: var(--xp-jade); color: var(--xp-jade); }
+
+/* Precios (1.86.0) y el mostrador con cantidades */
+:not(.xp-off) .xc-row > .xc-buy { flex-direction: row; align-items: center; gap: 6px; }
+:not(.xp-off) .exp-city .xi-list > h4 + .xp-row-btns { margin: 8px 0 4px; }
+:not(.xp-off) .xc-buy input { width: 68px; text-align: center; font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xc-buy .xp-btn { min-width: 148px; justify-content: flex-start; }
+:not(.xp-off) .xc-row.is-none > i { color: var(--xp-muted); }
+:not(.xp-off) .xq-all { margin-bottom: 8px; }
+:not(.xp-off) .xq-all input[type="search"] { width: 190px; height: 32px; padding: 4px 10px; border: 1px solid var(--xp-line); border-radius: 8px; background: var(--xp-sunk); color: var(--xp-ink); }
+:not(.xp-off) .xq-list { list-style: none; margin: 0; padding: 0; }
+:not(.xp-off) .xq-row { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; align-items: center; gap: 10px; margin: 0; padding: 7px 0; border-bottom: 1px solid var(--xp-line); }
+:not(.xp-off) .xq-row > img { width: 34px; height: 34px; border: 0; border-radius: 6px; object-fit: cover; }
+:not(.xp-off) .xq-row > div { display: flex; flex-direction: column; min-width: 0; font-size: 14px; line-height: 1.4; }
+:not(.xp-off) .xq-row > div > span { color: var(--xp-muted); font-size: 13px; }
+:not(.xp-off) .xq-row.is-own strong { color: var(--xp-amber); }
+:not(.xp-off) .xq-price { display: flex; align-items: center; gap: 4px; margin: 0; }
+:not(.xp-off) .xq-price input { width: 88px; text-align: right; font-variant-numeric: tabular-nums; }
+:not(.xp-off) .xq-price select { width: 58px; }

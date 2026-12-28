@@ -1,6 +1,6 @@
 /**
  * Compendio «Expedición por Chult · Objetos y pociones»:
- *  - Pociones, remedios, comida y equipo de viaje, cada cosa en su carpeta
+ *  - Provisiones, pociones, remedios, comida y equipo de viaje, cada cosa en su carpeta
  *  - Herramientas y los mapas de Volo
  * Las hierbas, Medicina Herbal y Medica Plantarum están en el compendio de Armería y Botica Ampliadas.
  */
@@ -9,7 +9,9 @@ import { L, expCard, expList, expSubhead, expTable } from "./data/item-card.mjs"
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData } from "./data/remedies.mjs";
 import { mealDocs } from "./data/meals.mjs";
-import { SHELTER_GEAR_ITEMS, buildShelterGearItem } from "./data/shelter-gear.mjs";
+import { GEAR_SHELF, SHELTER_GEAR_ITEMS, buildShelterGearItem, shelfOf } from "./data/shelter-gear.mjs";
+import { SUPPLY_KEYS } from "./data/supplies.mjs";
+import { supplyItemData } from "./prices.mjs";
 import { voloMapDocs } from "./data/volo-maps.mjs";
 import { isAuthority } from "./socket.mjs";
 import { withUnlocked } from "./pack-lock.mjs";
@@ -74,6 +76,7 @@ const REMEDY_IDS = Object.freeze({
 });
 
 const FOLDER_DEFS = Object.freeze([
+  { key: "supplies", id: "expFldSupplies01", color: "#7a5a2a" },
   { key: "potions", id: "expFldExpedit001", color: "#8a5a1e" },
   { key: "remedies", id: "expFldRemedies01", color: "#7a3b2e" },
   { key: "camp", id: "expFldExtras0001", color: "#5a4a78" },
@@ -86,15 +89,7 @@ const FOLDER_DEFS = Object.freeze([
   { key: "voloMaps", id: "expFldVoloMaps01", color: "#5a2f7a" }
 ]);
 
-/** Dónde va cada objeto del equipo de viaje. Uno nuevo tiene que estar aquí: `tests/gear-english.test.mjs`. */
-export const GEAR_SHELF = Object.freeze({
-  camp: ["chultTarp", "canopyHammock", "pitchTinder", "mosquitoNet", "citronellaLamp", "spicedCider", "fireBlanket", "antAsh"],
-  wear: ["waxCloak", "jungleBoots", "sporeMask", "jungleGoggles", "sunVeilHat", "desertRobes", "winterFurs", "savrasAmulet"],
-  water: ["waterSalts", "waterSaltsCoral", "waterSaltsNacre", "waterSaltsEldath", "waterSaltsFirstRain", "waterBeads", "hungerBraid", "dryingKit", "curingSalt"],
-  trail: ["obsidianCompass", "probePole", "stormHarness", "jungleMachete", "boneGrapnel", "dryCanister", "pitchOil", "warWagon", "shellShield", "canoeFloats", "boneWhistle", "samRum"],
-  care: ["charcoalTabs", "sulfurBalm", "camphorSalve", "palmSalts", "pureStomach"]
-});
-const shelfOf = (key) => Object.keys(GEAR_SHELF).find(k => GEAR_SHELF[k].includes(key)) ?? "camp";
+export { GEAR_SHELF };
 
 const FOLDER_ID_BY_KEY = Object.freeze(Object.fromEntries(FOLDER_DEFS.map(f => [f.key, f.id])));
 
@@ -289,6 +284,7 @@ export function herbalToolsDocs() {
 export const itemDocs = () => [
   ...potionDocs(),
   ...remedyDocs(),
+  ...SUPPLY_KEYS.map(k => ({ ...supplyItemData(k), folder: FOLDER_ID_BY_KEY.supplies })),
   ...mealDocs().map(d => ({ ...d, folder: FOLDER_ID_BY_KEY.meals })),
   ...SHELTER_GEAR_ITEMS.map(it => ({ ...buildShelterGearItem(it), folder: FOLDER_ID_BY_KEY[shelfOf(it.key)] })),
   ...herbalToolsDocs(),

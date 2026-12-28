@@ -1,6 +1,7 @@
 /**
  * Pociones de expedición (8 horas / jornada o turno completo) con 3 niveles de rareza.
  */
+import { coinOf, priceGp } from "./price-book.mjs";
 import { MODULE_ID, PHASE, loc } from "../constants.mjs";
 import { L, expCard, rarityPill } from "./item-card.mjs";
 
@@ -92,7 +93,7 @@ export function potionItemData(key, qty = 1) {
       rarity: spec.rarity,
       quantity: qty,
       weight: { value: 0.5, units: "lb" },
-      price: { value: spec.price, denomination: "gp" },
+      price: coinOf(Math.round(priceGp(`ec_pot_${key}`, spec.price) * 100)),
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
       description: {
         value: expCard({

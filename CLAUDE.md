@@ -74,8 +74,9 @@ Guía interna para mantener el módulo en Foundry VTT v14 + `dnd5e` 6.x sin romp
 - **Nivel y Picadora:** toda CD, daño, rival u oro de la ciudad pasa por `city-scale.mjs` (`dcOf`, `damageOf`, `rivalOf`, `gainOf`, `lossOf`), nunca la cifra de los datos a pelo. Una tarjeta usa la suya (`d.sc`).
 - **Carreras:** la casa nunca pierde (`city.test.mjs` suma las cuotas). Son semanales, como en su diario. El cartel no se guarda.
 - **La libreta** (`city-notes.mjs`): todo rumor pasa por `pickRumor` y `addNote`. La verdad no se guarda en la nota, se busca con `truthOf`, y a la mesa solo llega por `giveVerdict`, que pulsa el DJ. La tabla de rumores de la aventura se lee de su mesa: nunca se copia aquí.
+- **Precios:** ningún precio de provisiones, equipo, platos, pociones o remedios se lee a pelo: `stockPrice`/`supplyCp` (`prices.mjs`), `gearCost` o `priceGp` (`data/price-book.mjs`). Lo que escribe el DJ es lo que se cobra (`fixed`): nada le suma la Picadora. Una provisión nueva va en `SUPPLIES` con sus textos en `EXP.Supply` y un nombre que reconozca `inventory.mjs`; `prices.test.mjs` lo exige. Sale sola en La Bota Seca, la tienda de Armería.
 - **Antes de salir** (`departure.mjs`) lo ve todo el grupo: nada que sea solo del DJ.
-- El agua de la ciudad es de lluvia: cisternas y fuentes, no pozos.
+- El agua de la ciudad es de lluvia: cisternas y fuentes, no pozos. Gratis, salvo con la Picadora.
 
 ## 1d. Moral individual (`scripts/temper.mjs`, desde la 1.61.0)
 - Claves y topes en `data/temper.mjs`; textos en `EXP.Temper`. Diseño y simulaciones: `docs/superpowers/specs/2026-12-24-moral-individual-design.md`. Antes de cambiar un tope, repite la simulación o mira los quiebres de `full-days.test.mjs`.

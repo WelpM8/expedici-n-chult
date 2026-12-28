@@ -143,7 +143,8 @@ function reserveSection(s) {
     icon: "fa-solid fa-sack-xmark", title: loc("Reserve.Title"), hint: loc("Reserve.ShiftHint"),
     body: `<div class="xp-stocks">${RESERVE_KEYS.map(stock).join("")}</div>`
       + `<div class="xp-row-btns">${xpBtn({ action: "panelAction", icon: "fa-solid fa-boxes-packing", label: loc("Reserve.Load"), tip: loc("Tip.load"), data: { key: "loadInventories" } })}`
-      + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackHint"), data: { key: "returnInventories" } })}</div>`
+      + `${xpBtn({ action: "panelAction", icon: "fa-solid fa-people-carry-box", label: loc("Transfer.BackTitle"), tip: loc("Transfer.BackHint"), data: { key: "returnInventories" } })}`
+      + `${game.user?.isGM ? xpBtn({ action: "panelAction", icon: "fa-solid fa-tags", label: loc("Prices.Open"), tip: loc("Prices.Sub"), data: { key: "prices" } }) : ""}</div>`
   });
 }
 reserveSection.panelTab = "supplies";

@@ -10,7 +10,7 @@ import { getDay } from "./toa.mjs";
 const AA = () => globalThis.ArmasAmpliadas;
 /** "" sin Armería, "old" con una versión que aún no sabe abrir tiendas desde fuera, "ok". */
 export const shopsState = () => (!AA() ? "" : typeof AA().merchants === "function" ? "ok" : "old");
-const ICONS = { smith: "fa-solid fa-hammer", arcanist: "fa-solid fa-hat-wizard", alchemist: "fa-solid fa-flask", jeweler: "fa-solid fa-gem", tavern: "fa-solid fa-beer-mug-empty", gunsmith: "fa-solid fa-gun", weaponsDealer: "fa-solid fa-khanda", monsterHunter: "fa-solid fa-paw", blackMarket: "fa-solid fa-mask", herbalist: "fa-solid fa-leaf", chultTrader: "fa-solid fa-umbrella", volo: "fa-solid fa-feather-pointed" };
+const ICONS = { expedition: "fa-solid fa-campground", smith: "fa-solid fa-hammer", arcanist: "fa-solid fa-hat-wizard", alchemist: "fa-solid fa-flask", jeweler: "fa-solid fa-gem", tavern: "fa-solid fa-beer-mug-empty", gunsmith: "fa-solid fa-gun", weaponsDealer: "fa-solid fa-khanda", monsterHunter: "fa-solid fa-paw", blackMarket: "fa-solid fa-mask", herbalist: "fa-solid fa-leaf", chultTrader: "fa-solid fa-umbrella", volo: "fa-solid fa-feather-pointed" };
 export const shopIcon = (specialty) => ICONS[specialty] ?? "fa-solid fa-store";
 /** ¿Les venden hoy en el mercado negro? Hay que habérselo ganado en los bajos fondos. */
 export const marketToday = () => cityOf().market?.day === getDay();

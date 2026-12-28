@@ -11,6 +11,7 @@
  *  · `cheer`: raciones que cuenta para el ánimo del grupo (1 por defecto).
  * `does` es lo que dice su ficha: si cambia un número, cambia en los dos sitios.
  */
+import { coinOf, priceGp } from "./price-book.mjs";
 import { MODULE_ID } from "../constants.mjs";
 import { sameText } from "./shelter-gear.mjs";
 import { WHEN, rollWhen } from "../roll-modes.mjs";
@@ -91,7 +92,7 @@ export function mealItemData(meal, qty = 1, es = spanish()) {
       type: { value: "food" }, rarity: meal.rarity ?? "common", identified: true,
       properties: [meal.drink ? "hydrating" : "nutritious"],
       quantity: Math.max(1, Number(qty) || 1), weight: { value: meal.weight, units: "lb" },
-      price: priceOf(meal.cost), source: { custom: BOOK },
+      price: priceOf(priceGp(`ec_meal_${meal.id}`, meal.cost)), source: { custom: BOOK },
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
       description: { value: expCard({
         pills: [rarityPill(meal.rarity ?? "common", es), { text: meal.drink ? T("Bebida · Viaje", "Drink · Travel") : T("Comida · Viaje", "Food · Travel"), kind: "type", icon: meal.drink ? "fa-solid fa-mug-hot" : "fa-solid fa-utensils" }],
@@ -113,7 +114,7 @@ export function mealItemData(meal, qty = 1, es = spanish()) {
 
 /** Precio en la moneda que toque: 0,5 po son 5 pp. */
 function priceOf(gp) {
-  return gp >= 1 && Number.isInteger(gp) ? { value: gp, denomination: "gp" } : { value: Math.round(gp * 10), denomination: "sp" };
+  return coinOf(Math.round(gp * 100));
 }
 
 export const mealDocs = () => MEALS.map(m => mealItemData(m));

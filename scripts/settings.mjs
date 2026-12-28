@@ -51,6 +51,8 @@ export function registerSettings() {
     choices: opts("hudPlayers", ["full", "basic", "none"]), default: "full" });
   /** Por cuánto se multiplica la carta de cada posada (data/inns.mjs tiene lo de fábrica). */
   reg("innPrices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.journeyChanged`) });
+  /** Los precios que ha cambiado el DJ (`data/price-book.mjs`): `{ own, by }`. */
+  reg("prices", { type: Object, default: {}, onChange: () => Hooks.callAll(`${MODULE_ID}.prices`) });
   /** Si la carta lleva también lo que añade el módulo, y cómo la ordena cada usuario. */
   reg("innExtras", { type: Boolean, default: true, onChange: () => Hooks.callAll(`${MODULE_ID}.innBooks`) });
   /** De día en la ciudad (city.mjs): `{ errands, chance, shops }`; lo que falte, de fábrica. */

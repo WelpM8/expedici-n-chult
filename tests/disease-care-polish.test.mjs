@@ -125,7 +125,7 @@ await assert.rejects(() => provider.giveRemedy(beto, "malaria", { healer: caro }
 
 // 5. Compendio: las 9 pociones y los 9 remedios (desde la 1.16.0), con _id fijo de 16 caracteres.
 const docs = P.itemDocs();
-assert.equal(docs.length, 119); // sin hierbas desde la 1.56.0; 42 de equipo y 15 platos desde la 1.57.0; 10 mapas de Volo desde la 1.83.0
+assert.equal(docs.length, 135); // 16 provisiones desde la 1.86.0; sin hierbas desde la 1.56.0; 42 de equipo y 15 platos desde la 1.57.0; 10 mapas de Volo desde la 1.83.0
 const remedyDocs = docs.filter(d => d.flags[MOD].remedy);
 assert.equal(remedyDocs.length, 32);
 for (const d of docs) assert.equal(d._id.length, 16, d._id);

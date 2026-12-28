@@ -1,3 +1,11 @@
+## 1.86.0
+- **Precios del DJ:** ajuste `prices` (`{ own, by }`), la cuenta en `data/price-book.mjs` (sin leer ajustes: los datos la usan al cargar), `prices.mjs` y la ventana `apps/prices-app.mjs`. Un precio propio manda en el mostrador, en las tiendas y en la ficha; `by` multiplica un grupo.
+- **Mostrador** (`departure.mjs`, `city-view.mjs`): las ocho provisiones a la venta, con cantidad. `STOCK` pasa de `data/city.mjs` a `data/supplies.mjs`, con precio de Picadora (`hard`).
+- **Provisiones como objetos** (`SUPPLIES`): dieciséis, en el compendio y para la tienda. `inventory.mjs` las reconoce al cargar la reserva. Los recipientes se venden llenos y su precio incluye el agua.
+- **API:** `supplyCatalog()` y `openPrices(grupo?)`. `chultCatalog()` trae los precios de hoy, `fixed` (precio cerrado: la tienda no le suma la Picadora) y `shelf` (la estantería). `buildCatalogItem` monta también `ec_sup_*`.
+- `GEAR_SHELF` pasa a `data/shelter-gear.mjs`.
+- Prueba nueva `prices`.
+
 ## 1.85.0
 - **Nivel y Picadora** (`city-scale.mjs`, `TIERS` y `GRINDER` en `data/city.mjs`): CD, rivales, jinetes, daño y oro de la ciudad según el nivel medio. Cada tarjeta guarda su escala (`sc`). Los retos de las posadas usan la misma para CD y rivales.
 - **Notas de la tabla «Chult Rumors»** (`City.Toa.<id>`): la original no dice qué es cierto. El texto del rumor no está en el módulo, solo nuestra nota, y no se puede leer en la mesa tal cual (`readable`).

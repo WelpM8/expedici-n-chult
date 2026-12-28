@@ -292,7 +292,7 @@ empty();
   const plain = (h) => h.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
   for (const [lang, dict] of [["es", es], ["en", { ...EN }]]) {
     const old = game.i18n; game.i18n = { ...old, lang, localize: (k) => dict[k] ?? k, format: (k, d) => Object.entries(d ?? {}).reduce((s, [a, b]) => s.replaceAll(`{${a}}`, String(b)), dict[k] ?? k), has: (k) => k in dict };
-    for (const d of itemDocs()) { const t = plain(d.system.description.value); assert.doesNotMatch(t, talk, d.name); assert.ok(t.length > 260, `${d.name}: ficha floja (${t.length})`); }
+    for (const d of itemDocs()) { const t = plain(d.system.description.value); assert.doesNotMatch(t, talk, d.name); assert.ok(t.length > (d.flags["expedicion-chult"]?.supply ? 100 : 260), `${d.name}: ficha floja (${t.length})`); } // Una provisión es algo sencillo: una o dos líneas (CLAUDE.md §6).
     game.i18n = old;
   }
   for (const e of chultCatalogEntries()) assert.match(e.es, /[ A-ZÁÉÍÓÚÑ]/, `${e.id}: sale con su clave (${e.es})`), assert.notEqual(e.es, e.rawId);

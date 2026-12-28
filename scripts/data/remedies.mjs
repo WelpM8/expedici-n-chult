@@ -3,6 +3,7 @@
  * siguiente salvación de esa enfermedad. Con Heridas Graves 3.9+ se fabrican en su clínica (Suministros); sin él, con la
  * actividad «Preparar pociones» del campamento. También están en el compendio y en algún alijo.
  */
+import { coinOf, priceGp } from "./price-book.mjs";
 import { MODULE_ID, loc } from "../constants.mjs";
 import { L, expCard, rarityPill } from "./item-card.mjs";
 
@@ -79,7 +80,7 @@ export function remedyItemData(disease, qty = 1) {
       rarity: remedyRarity(r),
       quantity: qty,
       weight: { value: 0.25, units: "lb" },
-      price: { value: r.price, denomination: "gp" },
+      price: coinOf(Math.round(priceGp(`ec_rem_${disease}`, r.price) * 100)),
       uses: { max: "1", spent: 0, autoDestroy: true, recovery: [] },
       description: {
         value: expCard({

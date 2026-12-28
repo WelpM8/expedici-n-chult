@@ -8,6 +8,7 @@
 import { MODULE_ID, loc } from "../constants.mjs";
 import { GEAR_EN, WEAR_EN } from "./gear-texts.en.mjs";
 import { expCard, rarityPill, spanish } from "./item-card.mjs";
+import { coinOf, priceGp } from "./price-book.mjs";
 
 export const SHELTER_GEAR_ITEMS = Object.freeze([
   {
@@ -782,10 +783,12 @@ export const wearsOut = (def) => !!def?.maxUses && def.type === "equipment" && d
  * los multiplican por la cantidad.
  */
 function perUnit(it) {
-  const pack = Math.max(1, Number(it.quantity) || 1), gp = it.cost / pack;
+  const pack = Math.max(1, Number(it.quantity) || 1), gp = gearCost(it) / pack;
   return { weight: { value: Math.round(it.weight / pack * 100) / 100, units: "lb" },
-    price: Number.isInteger(gp) ? { value: gp, denomination: "gp" } : { value: Math.floor(gp * 10 + 1e-6), denomination: "sp" } };
+    price: Number.isInteger(gp) ? { value: gp, denomination: "gp" } : gp >= 1 ? { value: Math.floor(gp * 10 + 1e-6), denomination: "sp" } : coinOf(Math.floor(gp * 100 + 1e-6)) };
 }
+/** Lo que vale el paquete, en po: lo de la ficha o lo que haya puesto el DJ. */
+export const gearCost = (it) => priceGp(`ec_shlt_${it.key}`, it.cost);
 
 /** Construye un ítem Foundry dnd5e 6.1+ para cualquier objeto de equipo de expedición: `packs` paquetes, con lo que trae cada uno. */
 export function buildShelterGearItem(it, packs = 1, es = spanish()) {
@@ -812,7 +815,7 @@ export function buildShelterGearItem(it, packs = 1, es = spanish()) {
           pills: [
             rarityPill(it.rarity, es),
             { text: it.type === "consumable" ? T("Consumible · Supervivencia", "Consumable · Survival") : T("Equipo · Supervivencia", "Gear · Survival"), kind: "type", icon: "fa-solid fa-compass" },
-            { text: `${it.cost} ${T("po", "gp")} · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} ${T("usos", "uses")}` : pack > 1 ? ` · ${pack} ${T("unidades", "units")}` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
+            { text: `${gearCost(it)} ${T("po", "gp")} · ${it.weight} lb${it.maxUses ? ` · ${it.maxUses} ${T("usos", "uses")}` : pack > 1 ? ` · ${pack} ${T("unidades", "units")}` : ""}`, kind: "craft", icon: "fa-solid fa-coins" }
           ],
           body: `<p>${look}</p>${traits.map(([name, text]) => `<p><strong>${name}.</strong> ${text}</p>`).join("")}${wearsOut(it) ? T(WEAR, WEAR_EN) : ""}`,
           source: origin
@@ -821,6 +824,16 @@ export function buildShelterGearItem(it, packs = 1, es = spanish()) {
     }
   };
 }
+
+/** Dónde va cada objeto del equipo de viaje. Uno nuevo tiene que estar aquí: `tests/gear-english.test.mjs`. */
+export const GEAR_SHELF = Object.freeze({
+  camp: ["chultTarp", "canopyHammock", "pitchTinder", "mosquitoNet", "citronellaLamp", "spicedCider", "fireBlanket", "antAsh"],
+  wear: ["waxCloak", "jungleBoots", "sporeMask", "jungleGoggles", "sunVeilHat", "desertRobes", "winterFurs", "savrasAmulet"],
+  water: ["waterSalts", "waterSaltsCoral", "waterSaltsNacre", "waterSaltsEldath", "waterSaltsFirstRain", "waterBeads", "hungerBraid", "dryingKit", "curingSalt"],
+  trail: ["obsidianCompass", "probePole", "stormHarness", "jungleMachete", "boneGrapnel", "dryCanister", "pitchOil", "warWagon", "shellShield", "canoeFloats", "boneWhistle", "samRum"],
+  care: ["charcoalTabs", "sulfurBalm", "camphorSalve", "palmSalts", "pureStomach"]
+});
+export const shelfOf = (key) => Object.keys(GEAR_SHELF).find(k => GEAR_SHELF[k].includes(key)) ?? "camp";
 
 /** Nombre y texto de un objeto en el idioma de Foundry (el inglés, en `gear-texts.en.mjs`). */
 export const gearName = (it, es = spanish()) => (es ? it.name : it.en);
@@ -1154,7 +1167,7 @@ export function gearUpgrade(it) {
   if (!out["system.description.value"] && /no contagiaros|no perderos|«venid»/.test(desc)) out["system.description.value"] = doc.system.description.value;
   if (OLD_ICONS.has(it.img)) out.img = def.img;
   // Hasta la 1.56.0, cada unidad llevaba el precio y el peso del paquete.
-  if (def.quantity > 1 && Number(it.system?.price?.value) === def.cost && (it.system?.price?.denomination ?? "gp") === "gp") Object.assign(out, { "system.price": doc.system.price, "system.weight": doc.system.weight });
+  if (def.quantity > 1 && doc.system.price.value !== def.cost && Number(it.system?.price?.value) === def.cost && (it.system?.price?.denomination ?? "gp") === "gp") Object.assign(out, { "system.price": doc.system.price, "system.weight": doc.system.weight });
   return Object.keys(out).length ? out : null;
 }
 

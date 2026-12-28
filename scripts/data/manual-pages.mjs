@@ -7,6 +7,7 @@ import { MAP_DC, VOLO_MAPS } from "./volo-maps.mjs";
 import { KNOWS_DC } from "./guide-places.mjs";
 import { JOB_POINTS, KNOWN_AT } from "./inn-regulars.mjs";
 import { ARENA_CP, ASK_DC, ASK_MAX, ASK_MORE, BET_MAX, BLESS_CP, BLESS_DAYS, BOLT_BY, DIVES, ERRANDS, EVENT_CHANCE, EVENT_KEYS, FAVOR_MAX, GRINDER, LEGS, PER_CANOE, PER_CATCHER, PRIZES, RACE_EVERY, RIDE_CP, RIDE_EVERY, RIVALS, SERVICES, TIERS, TIER_AT, WAGES, WATER_DAYS } from "./city.mjs";
+import { STOCK } from "./supplies.mjs";
 import { INNS, MAX_NIGHTS, MAX_RUMORS, SPA_MAX, STONES_EVERY } from "./inns.mjs";
 import { SHELTER_GEAR_ITEMS } from "./shelter-gear.mjs";
 
@@ -324,9 +325,19 @@ export const MANUAL_PAGES = Object.freeze([
     + UL([
       "Pones los días de viaje (si hay un destino marcado, salen de la ruta) y dice qué falta: agua, comida, forraje, repelente, incienso, yesqueros, recolectores y canoas si van por el río.",
       `Con un recolector por cada ${PER_CATCHER} personas basta con agua para ${WATER_DAYS} días. Una canoa lleva a ${PER_CANOE}.`,
-      `Lo que falta se compra ahí mismo, cosa por cosa o todo junto, y va a la reserva. El agua de las cisternas es gratis. Paga el fondo o un personaje.`,
+      `Lo que falta se compra ahí mismo, cosa por cosa o todo junto, y va a la reserva. Lo que no hace falta también se vende: escriben cuánto quieren y el botón dice lo que cuesta. Paga el fondo o un personaje.`,
       "También avisa del guía (si no hay o si se le debe), de quién orienta, de enfermos, heridas graves, cansancio, puntos de golpe bajos y resacas. No impide salir."
     ])
+    + H3("Precios")
+    + P(`El DJ los cambia con ${btn("Change prices")}, ahí mismo, o con ${btn("Prices")} en la reserva del Panel y en los ajustes del módulo. Se guarda al momento.`)
+    + UL([
+      "Hay cinco pestañas: provisiones (agua, comida, pienso, ungüento, incienso, yesqueros, recolectores, canoas, odres, cuerda…), equipo de viaje, platos, pociones y remedios.",
+      "Lo que escribas es lo que se cobra en el mostrador y en las tiendas, y lo que pone la ficha del objeto. Después solo cuentan la rebaja del día y el ajuste de cada tienda.",
+      `${btn("The whole group")} multiplica una pestaña entera. No toca lo que tenga precio propio.`,
+      `Con la Picadora de carne las provisiones suben solas y el agua cuesta ${STOCK.water.hard} pc el galón (sin ella es gratis, de las cisternas). A lo que tenga precio tuyo no le suma nada.`
+    ])
+    + H3("La Bota Seca (con Armería y Botica Ampliadas 2.18.0)")
+    + P("La plantilla The Dry Boot vende todo lo que hay en este módulo para el viaje: provisiones, equipo, platos, remedios y pociones, y algunas cosas de Armería. La abres en la pestaña Shops, como las demás. Las provisiones están siempre; el resto cambia. Lo que compren en objetos pasa a la reserva con «Cargar desde los inventarios».")
   )],
 
   ["inns", "Posadas de Puerto Nyanzaru", PAGE(

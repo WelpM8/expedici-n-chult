@@ -7534,11 +7534,15 @@
       "Stock": {
         "Title": "El mostrador del Bazar Rojo",
         "BuyAll": "Comprar lo que falta ({total})",
-        "BuyTip": "Comprar {n}: {total}",
-        "Free": "Llenar en la cisterna: {n}",
         "Payer": "Paga",
         "Fund": "El fondo del grupo",
-        "Nothing": "No falta nada en la reserva."
+        "Nothing": "No falta nada en la reserva.",
+        "Buy": "Comprar por {total}",
+        "Fill": "Llenar gratis",
+        "HowMany": "Cuánto comprar: {what}",
+        "Prices": "Cambiar los precios",
+        "PricesTip": "Solo lo ves tú",
+        "ShopTip": "Entrar a ver el equipo de viaje"
       },
       "Leave": {
         "Days": "Días de viaje",
@@ -7592,7 +7596,8 @@
           "temples": "Ir a los templos",
           "clinic": "Abrir la clínica",
           "inn": "Ir a las posadas"
-        }
+        },
+        "Carry": "Llevan {have}."
       },
       "Shops": {
         "None": "No hay ninguna tienda abierta.",
@@ -8774,6 +8779,7 @@
       }
     },
     "Pack": {
+      "supplies": "Provisiones",
       "potions": "Pociones de expedición",
       "remedies": "Remedios de la selva",
       "camp": "Refugio, fuego y campamento",
@@ -8784,6 +8790,135 @@
       "meals": "Platos de viaje",
       "tools": "Herramientas",
       "voloMaps": "Mapas de Volo"
+    },
+    "Prices": {
+      "Title": "Precios de la expedición",
+      "Open": "Precios",
+      "Sub": "Lo que cobran el mostrador de la ciudad y las tiendas",
+      "MenuHint": "Cambia lo que cuestan el agua, la comida, el repelente, los recolectores, el equipo de viaje, los platos, las pociones y los remedios.",
+      "Group": {
+        "supplies": "Provisiones",
+        "gear": "Equipo de viaje",
+        "meals": "Platos",
+        "potions": "Pociones",
+        "remedies": "Remedios"
+      },
+      "Hint": {
+        "supplies": "Se guarda al momento. Vale para el mostrador de la ciudad y para la tienda de expedición. La rebaja del día, si la hay, se descuenta después.",
+        "rest": "Se guarda al momento. Vale para todas las tiendas y para la ficha del objeto. Cada tienda le aplica después su ajuste y la rebaja del día."
+      },
+      "HardStock": "Con la Picadora las provisiones salen más caras y el agua deja de ser gratis. Si pones tú un precio, es ese y no sube.",
+      "HardGear": "Con la Picadora las tiendas cobran un 25 % más. Si pones tú un precio, es ese y no sube.",
+      "Factor": "Todo el grupo",
+      "Search": "Buscar",
+      "Was": "De fábrica, {price}",
+      "Of": "Precio de {what}",
+      "Coin": "Moneda",
+      "Coins": {
+        "gp": "po",
+        "sp": "pp",
+        "cp": "pc"
+      },
+      "Reset": "Volver al precio de fábrica",
+      "ResetAll": "Dejarlo como venía",
+      "ResetAsk": "Se quitan todos los precios que hayas puesto en {what}.",
+      "None": "No hay nada que cobrar aquí.",
+      "Empty": "Sin contar el agua que lleva dentro",
+      "Free": "Gratis",
+      "Per": "{price} {measure}",
+      "Measure": {
+        "water": "el galón",
+        "food": "la libra",
+        "feed": "cada {n} libras",
+        "repellent": "el frasco de {n}",
+        "incense": "el bloque",
+        "tinderbox": "cada uno",
+        "catchers": "cada uno",
+        "canoes": "cada una"
+      }
+    },
+    "Supply": {
+      "Kind": "Provisiones",
+      "food": {
+        "Name": "Raciones de viaje",
+        "Text": "Carne seca, galleta dura y fruta pasada, envuelto en hoja de plátano. El tercer día sabe a hoja de plátano.",
+        "Does": "Una ración es la comida de una persona para un día."
+      },
+      "repellent": {
+        "Name": "Ungüento repelente de insectos",
+        "Text": "Una pasta verde que huele a limón y a cabra. Los mosquitos la odian. Los compañeros de tienda, también.",
+        "Does": "El frasco trae 20 aplicaciones. Una protege a una persona durante 24 horas."
+      },
+      "incense": {
+        "Name": "Incienso repelente de insectos",
+        "Text": "Un bloque gris del tamaño de un puño. Se le prende una esquina al montar el campamento y echa humo hasta el alba.",
+        "Does": "Arde 8 horas y mantiene a los insectos a 20 pies. Se gasta un bloque por noche."
+      },
+      "tinderbox": {
+        "Name": "Yesquero",
+        "Text": "Pedernal, eslabón y yesca en una caja que cierra bien. En la selva lo que importa es que cierre bien.",
+        "Does": "Enciende una antorcha con una acción, y cualquier otro fuego en 1 minuto. Bajo la lluvia, sin uno de estos la hoguera cuesta más."
+      },
+      "catchers": {
+        "Name": "Recolector de lluvia",
+        "Text": "Un armazón de cañas que se abre como una flor y lleva una piel engrasada en medio. Montado parece un paraguas al revés, y en realidad lo es.",
+        "Does": "Junta 2 galones de agua potable por cada pulgada de lluvia, hasta 8."
+      },
+      "feed": {
+        "Name": "Saco de pienso",
+        "Text": "Grano partido y paja, diez libras. Los burros lo aceptan. Los triceratops lo miran, y luego miran a quien lo trae.",
+        "Does": "Comida para animales: 10 libras."
+      },
+      "canoes": {
+        "Name": "Canoa",
+        "Text": "Vaciada a fuego de un solo tronco, con remos incluidos. En la proa llevan tallado un ojo, para que vea ella lo que ustedes no.",
+        "Does": "Lleva a seis personas con su equipo, o a cuatro si van con mucha carga."
+      },
+      "jug": {
+        "Name": "Jarra de agua",
+        "Text": "Barro cocido con tapa de corcho, llena hasta arriba. Pesa lo que pesa el agua, que es más de lo que uno recuerda.",
+        "Does": "Un galón de agua potable. Vacía, sirve para el siguiente."
+      },
+      "waterskin": {
+        "Name": "Odre",
+        "Text": "Cuero cosido y encerado, con correa para el hombro. El agua coge gusto a cuero el primer día y a costumbre el segundo.",
+        "Does": "Medio galón de agua potable. Se vuelve a llenar."
+      },
+      "barrel": {
+        "Name": "Barril de agua",
+        "Text": "Cuarenta galones en roble con aros de hierro. Lleno no lo levanta nadie: va en carreta, en canoa o se queda.",
+        "Does": "40 galones de agua potable. Se vuelve a llenar."
+      },
+      "tent": {
+        "Name": "Tienda de campaña",
+        "Text": "Lona, dos palos y seis estacas de las que siempre faltan dos. Duermen dos personas que se lleven bien.",
+        "Does": "Refugio para dos."
+      },
+      "bedroll": {
+        "Name": "Saco de dormir",
+        "Text": "Una manta doble y una esterilla debajo. Por la mañana se sacude antes de enrollarlo, y nadie tiene que explicar dos veces por qué.",
+        "Does": "Para dormir una persona."
+      },
+      "rope": {
+        "Name": "Cuerda de cáñamo (50 pies)",
+        "Text": "Cincuenta pies de cáñamo trenzado. Nunca se sabe para qué va a hacer falta. Siempre hace falta.",
+        "Does": "Tiene 2 puntos de golpe y se rompe con una prueba de Fuerza CD 17."
+      },
+      "torch": {
+        "Name": "Antorcha",
+        "Text": "Un palo, trapo y brea. Alumbra, espanta a algunas cosas y avisa a todas las demás.",
+        "Does": "Arde 1 hora: luz brillante en 20 pies y tenue 20 pies más. De arma improvisada hace 1 de daño de fuego."
+      },
+      "climber": {
+        "Name": "Útiles de escalada",
+        "Text": "Pitones, puntas para las botas, guantes y un arnés con más hebillas de las necesarias.",
+        "Does": "Con una acción te anclas. Desde ahí no puedes caer más de 25 pies, ni alejarte más de 25 pies sin soltarte."
+      },
+      "healer": {
+        "Name": "Útiles de sanador",
+        "Text": "Vendas, ungüentos y tablillas en una bolsa de cuero. Las manchas de la bolsa ya venían.",
+        "Does": "Tienen 10 usos. Con una acción, gastas uno y estabilizas a una criatura con 0 puntos de golpe, sin tirar Medicina."
+      }
     }
   }
 }

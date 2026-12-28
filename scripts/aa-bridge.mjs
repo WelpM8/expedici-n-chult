@@ -7,13 +7,23 @@ import { loc } from "./constants.mjs";
 import { EXPEDITION_POTIONS, potionItemData } from "./data/potions.mjs";
 import { REMEDIES, remedyItemData, remedyRarity } from "./data/remedies.mjs";
 import { MEALS, MEAL_BY_ID, mealItemData } from "./data/meals.mjs";
-import { SHELTER_GEAR_ITEMS, SHELTER_GEAR_BY_KEY, buildShelterGearItem } from "./data/shelter-gear.mjs";
+import { SHELTER_GEAR_ITEMS, SHELTER_GEAR_BY_KEY, buildShelterGearItem, shelfOf } from "./data/shelter-gear.mjs";
+import { ownCp, priceGp } from "./data/price-book.mjs";
+import { SUPPLIES } from "./data/supplies.mjs";
+import { supplyItemData } from "./prices.mjs";
 
 let _cacheLang = null;
 let _cacheList = null;
 
-/** Devuelve el catálogo de Expedición por Chult. */
+/**
+ * El catálogo de Expedición por Chult con los precios de hoy. `fixed`: el precio lo ha puesto el DJ y la tienda no le suma la Picadora.
+ * `shelf`: su estantería en la tienda de expedición.
+ */
 export function chultCatalogEntries() {
+  return baseCatalog().map(e => ({ ...e, cost: priceGp(e.id, e.cost), fixed: ownCp(e.id) !== null }));
+}
+/** El mismo con los precios de fábrica. */
+export function baseCatalog() {
   const lang = globalThis.game?.i18n?.lang ?? "es";
   if (_cacheList && _cacheLang === lang) return _cacheList;
 
@@ -67,6 +77,7 @@ export function chultCatalogEntries() {
       en: sg.en,
       rarity: sg.rarity ?? "common",
       cost: sg.cost,
+      shelf: shelfOf(sg.key),
       tags: ["expedition", "shelter"],
       img: sg.img
     });
@@ -97,6 +108,7 @@ export function buildChultCatalogItem(id, qty = 1) {
     const raw = id.slice(7);
     return REMEDIES[raw] ? remedyItemData(raw, q) : null;
   }
+  if (id.startsWith("ec_sup_")) return SUPPLIES[id.slice(7)] ? supplyItemData(id.slice(7), q) : null;
   if (id.startsWith("ec_meal_")) return mealItemData(MEAL_BY_ID[id.slice(8)], q);
   if (id.startsWith("ec_shlt_")) {
     const raw = id.slice(8);

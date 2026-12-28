@@ -7,7 +7,8 @@
  */
 import { loc } from "./constants.mjs";
 import { card, postCard } from "./chat.mjs";
-import { PER_CANOE, PER_CATCHER, STOCK, STOCK_KEYS, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
+import { PER_CANOE, PER_CATCHER, TRIP_DAYS, WATER_DAYS } from "./data/city.mjs";
+import { STOCK, STOCK_KEYS } from "./data/supplies.mjs";
 import { diseasesOf } from "./diseases.mjs";
 import { purseCp } from "./feats.mjs";
 import { currentGuide, guideDebt, guideName } from "./guides.mjs";
@@ -15,6 +16,7 @@ import { grievousOf } from "./hg-bridge.mjs";
 import { isAnimal, needsProfile, participates } from "./needs.mjs";
 import { incenseRule } from "./repellent.mjs";
 import { drinkingOf } from "./rest-report.mjs";
+import { stockPrice } from "./prices.mjs";
 import { currentRoute, daysFor } from "./route.mjs";
 import { readRules } from "./settings.mjs";
 import { asGM, register } from "./socket.mjs";
@@ -75,8 +77,12 @@ export function departure(days = tripDays()) {
 /* ---------- el mostrador ---------- */
 
 /** Lo que cuesta esa cantidad: se vende por medidas enteras, con la rebaja que haya hoy. */
-export function stockCost(key, n) { const [cp, each] = STOCK[key]; return Math.ceil(Math.ceil(n / each) * cp * (1 - bargain("chultTrader").pct / 100)); }
-const listed = (items) => STOCK_KEYS.map(k => [k, Math.min(999, Math.ceil(Number(items?.[k]) || 0))]).filter(([, n]) => n > 0);
+export function stockCost(key, n) { const { cp, each } = stockPrice(key); return Math.ceil(Math.ceil(n / each) * cp * (1 - bargain("expedition").pct / 100)); }
+/** Lo que entra en la reserva al comprar `n`: medidas enteras. */
+export const stockGives = (key, n) => Math.ceil(n / STOCK[key].each) * STOCK[key].each;
+/** Lo más que se compra de una vez de cada cosa. */
+export const BUY_MAX = 999;
+const listed = (items) => STOCK_KEYS.map(k => [k, Math.min(BUY_MAX, Math.ceil(Number(items?.[k]) || 0))]).filter(([, n]) => n > 0);
 export const totalCost = (items) => listed(items).reduce((sum, [k, n]) => sum + stockCost(k, n), 0);
 /** Compra para la reserva. `payer`: «fund» o un personaje. Un jugador solo puede pagar de lo suyo. */
 export const buyStock = (items, payer = "fund") => asGM("cityStock", { items, payer });
@@ -88,8 +94,8 @@ async function buyImpl({ items, payer }, from) {
   mustBeInCity(from);
   const total = totalCost(items), short = await charge([[actor, total]], { payer: payer === "fund" ? "fund" : "each" });
   if (short.length) throw new Error(loc("Inn.Stop.money", { who: short.join(", ") }));
-  await changeReserve(Object.fromEntries(list.map(([k, n]) => [k, Math.ceil(n / STOCK[k][1]) * STOCK[k][1]])));
-  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: +${Math.ceil(n / STOCK[k][1]) * STOCK[k][1]}`)}</li>`).join("")}</ul>` }), { flags: { kind: "city" } });
+  await changeReserve(Object.fromEntries(list.map(([k, n]) => [k, stockGives(k, n)])));
+  await postCard(card({ icon: "fa-solid fa-basket-shopping", kind: "city", tone: "good", title: C("Stock.Title"), subtitle: `${actor.name}, ${coins(total)}`, body: `<ul>${list.map(([k, n]) => `<li>${esc(`${loc(`Reserve.${k}`)}: +${stockGives(k, n)}`)}</li>`).join("")}</ul>` }), { flags: { kind: "city" } });
   return total;
 }
 /** Lo que lleva encima quien paga, para enseñarlo. */

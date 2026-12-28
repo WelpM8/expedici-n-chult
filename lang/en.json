@@ -7534,11 +7534,15 @@
       "Stock": {
         "Title": "The counter at the Red Bazaar",
         "BuyAll": "Buy what's missing ({total})",
-        "BuyTip": "Buy {n}: {total}",
-        "Free": "Fill at the cistern: {n}",
         "Payer": "Paid by",
         "Fund": "The party's fund",
-        "Nothing": "Nothing missing from supplies."
+        "Nothing": "Nothing missing from supplies.",
+        "Buy": "Buy for {total}",
+        "Fill": "Fill up for free",
+        "HowMany": "How much to buy: {what}",
+        "Prices": "Change prices",
+        "PricesTip": "Only you can see this",
+        "ShopTip": "Go in and see the travel gear"
       },
       "Leave": {
         "Days": "Days of travel",
@@ -7592,7 +7596,8 @@
           "temples": "See the temples",
           "clinic": "Open the clinic",
           "inn": "See the inns"
-        }
+        },
+        "Carry": "You have {have}."
       },
       "Shops": {
         "None": "No shops are open.",
@@ -8774,6 +8779,7 @@
       }
     },
     "Pack": {
+      "supplies": "Supplies",
       "potions": "Expedition Potions",
       "remedies": "Jungle Remedies",
       "camp": "Shelter, Fire & Camp",
@@ -8784,6 +8790,135 @@
       "meals": "Travel Dishes",
       "tools": "Tools",
       "voloMaps": "Volo's Maps"
+    },
+    "Prices": {
+      "Title": "Expedition Prices",
+      "Open": "Prices",
+      "Sub": "What the city counter and the shops charge",
+      "MenuHint": "Change what water, food, repellent, rain catchers, travel gear, dishes, potions and remedies cost.",
+      "Group": {
+        "supplies": "Supplies",
+        "gear": "Travel gear",
+        "meals": "Dishes",
+        "potions": "Potions",
+        "remedies": "Remedies"
+      },
+      "Hint": {
+        "supplies": "Saved as you go. Applies to the city counter and to the expedition shop. Any discount for the day comes off afterward.",
+        "rest": "Saved as you go. Applies to every shop and to the item's sheet. Each shop then adds its own adjustment and the day's discount."
+      },
+      "HardStock": "With the Meat Grinder, supplies cost more and water is no longer free. A price you set yourself stays as it is.",
+      "HardGear": "With the Meat Grinder, shops charge 25% more. A price you set yourself stays as it is.",
+      "Factor": "The whole group",
+      "Search": "Search",
+      "Was": "Normally {price}",
+      "Of": "Price of {what}",
+      "Coin": "Coin",
+      "Coins": {
+        "gp": "gp",
+        "sp": "sp",
+        "cp": "cp"
+      },
+      "Reset": "Back to the usual price",
+      "ResetAll": "Put it back how it was",
+      "ResetAsk": "This removes every price you've set under {what}.",
+      "None": "Nothing to charge for here.",
+      "Empty": "Not counting the water inside",
+      "Free": "Free",
+      "Per": "{price} {measure}",
+      "Measure": {
+        "water": "per gallon",
+        "food": "per pound",
+        "feed": "per {n} pounds",
+        "repellent": "per vial of {n}",
+        "incense": "per block",
+        "tinderbox": "each",
+        "catchers": "each",
+        "canoes": "each"
+      }
+    },
+    "Supply": {
+      "Kind": "Supplies",
+      "food": {
+        "Name": "Travel Rations",
+        "Text": "Dried meat, hard biscuit and dried fruit, wrapped in banana leaf. By the third day it all tastes of banana leaf.",
+        "Does": "One ration feeds one person for a day."
+      },
+      "repellent": {
+        "Name": "Insect Repellent Salve",
+        "Text": "A green paste that smells of lemon and goat. Mosquitoes hate it. So does whoever shares your tent.",
+        "Does": "The vial holds 20 applications. Each one protects one person for 24 hours."
+      },
+      "incense": {
+        "Name": "Insect Repellent Incense",
+        "Text": "A gray block the size of a fist. Light one corner when you make camp and it smokes until dawn.",
+        "Does": "Burns for 8 hours and keeps insects 20 feet away. You go through one block a night."
+      },
+      "tinderbox": {
+        "Name": "Tinderbox",
+        "Text": "Flint, steel and tinder in a box that shuts tight. In the jungle, the part that matters is that it shuts tight.",
+        "Does": "Lights a torch as an action, or any other fire in 1 minute. In the rain, a campfire is harder without one."
+      },
+      "catchers": {
+        "Name": "Rain Catcher",
+        "Text": "A cane frame that opens like a flower, with a greased hide in the middle. Set up, it looks like an upside-down umbrella, because it is one.",
+        "Does": "Collects 2 gallons of drinking water per inch of rain, up to 8."
+      },
+      "feed": {
+        "Name": "Sack of Animal Feed",
+        "Text": "Cracked grain and straw, ten pounds of it. Donkeys put up with it. A triceratops looks at it, then looks at whoever brought it.",
+        "Does": "Food for animals: 10 pounds."
+      },
+      "canoes": {
+        "Name": "Canoe",
+        "Text": "Burned hollow out of a single trunk, paddles included. There's an eye carved on the bow, so she can see what you don't.",
+        "Does": "Carries six people and their gear, or four with a heavy load."
+      },
+      "jug": {
+        "Name": "Jug of Water",
+        "Text": "Fired clay with a cork stopper, filled to the brim. It weighs what water weighs, which is more than you remember.",
+        "Does": "One gallon of drinking water. Once empty, it holds the next one."
+      },
+      "waterskin": {
+        "Name": "Waterskin",
+        "Text": "Stitched, waxed leather with a shoulder strap. The water tastes of leather the first day and of habit the second.",
+        "Does": "Half a gallon of drinking water. Refillable."
+      },
+      "barrel": {
+        "Name": "Barrel of Water",
+        "Text": "Forty gallons in iron-hooped oak. Nobody lifts it full: it goes by wagon, by canoe, or not at all.",
+        "Does": "40 gallons of drinking water. Refillable."
+      },
+      "tent": {
+        "Name": "Tent",
+        "Text": "Canvas, two poles and six pegs, two of which are always missing. Sleeps two people who get along.",
+        "Does": "Shelter for two."
+      },
+      "bedroll": {
+        "Name": "Bedroll",
+        "Text": "A doubled blanket with a mat underneath. Shake it out in the morning before you roll it up. Nobody needs to be told why twice.",
+        "Does": "Sleeps one person."
+      },
+      "rope": {
+        "Name": "Hempen Rope (50 feet)",
+        "Text": "Fifty feet of braided hemp. You never know what you'll need it for. You always need it.",
+        "Does": "It has 2 hit points and can be burst with a DC 17 Strength check."
+      },
+      "torch": {
+        "Name": "Torch",
+        "Text": "A stick, a rag and pitch. It gives you light, scares off a few things and tells all the others where you are.",
+        "Does": "Burns for 1 hour: bright light for 20 feet and dim light for 20 more. As an improvised weapon it deals 1 fire damage."
+      },
+      "climber": {
+        "Name": "Climber's Kit",
+        "Text": "Pitons, boot tips, gloves and a harness with more buckles than it needs.",
+        "Does": "As an action, you anchor yourself. From there you can't fall more than 25 feet, or climb more than 25 feet away without undoing the anchor."
+      },
+      "healer": {
+        "Name": "Healer's Kit",
+        "Text": "Bandages, salves and splints in a leather pouch. The stains on the pouch were there already.",
+        "Does": "It has 10 uses. As an action, you spend one to stabilize a creature with 0 hit points, no Medicine check needed."
+      }
     }
   }
 }

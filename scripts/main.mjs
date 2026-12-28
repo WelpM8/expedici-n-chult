@@ -18,6 +18,7 @@ import { bargain, callEvent, initCity } from "./city.mjs";
 import { callRace, initRaces } from "./city-race.mjs";
 import { initShops } from "./city-shops.mjs";
 import { departure, initDeparture } from "./departure.mjs";
+import { PricesApp, initPrices, openPrices } from "./apps/prices-app.mjs";
 import { initCityView, openCity, refreshCity } from "./apps/city-view.mjs";
 import { changeReserve, getReserve, initSupplies, loadFromInventories, registerSupplies } from "./supplies.mjs";
 import { party } from "./toa.mjs";
@@ -78,6 +79,7 @@ import { castProvision, initProvisions, pauseRestRecovery, restoreRestRecovery, 
 import { registerDice } from "./dice.mjs";
 import { notifyUpdate } from "./update-notes.mjs";
 import { buildChultCatalogItem, chultCatalogEntries } from "./aa-bridge.mjs";
+import { supplyCatalog } from "./prices.mjs";
 import { buildVoloItem, voloCatalog } from "./data/volo-maps.mjs";
 import { runTestDay } from "./test-day.mjs";
 import * as Weather from "./weather.mjs";
@@ -167,6 +169,9 @@ const api = {
   openRules,
   openHerbalism,
   chultCatalog: chultCatalogEntries,
+  /** Agua, raciones, repelente, tiendas de campaña… para la tienda de expedición de Armería, y la ventana de precios (DJ). */
+  supplyCatalog,
+  openPrices,
   buildCatalogItem: buildChultCatalogItem,
   voloCatalog,
   buildVoloItem,
@@ -212,6 +217,9 @@ Hooks.once("init", () => {
   game.settings.registerMenu(MODULE_ID, "rulesMenu", {
     name: "EXP.Rules.Title", label: "EXP.Rules.Open", hint: "EXP.Rules.MenuHint", icon: "fa-solid fa-scale-balanced", type: RulesApp, restricted: true
   });
+  game.settings.registerMenu(MODULE_ID, "pricesMenu", {
+    name: "EXP.Prices.Title", label: "EXP.Prices.Open", hint: "EXP.Prices.MenuHint", icon: "fa-solid fa-tags", type: PricesApp, restricted: true
+  });
   initInnButtons();
   game.keybindings?.register?.(MODULE_ID, "openPanel", {
     name: "EXP.Keybindings.Open", editable: [], restricted: true, onDown: () => { openPanel(); return true; }
@@ -226,6 +234,8 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  // Lo primero: las fichas del compendio llevan ya los precios del DJ.
+  initPrices();
   initSocket();
   initCamp();
   initShelterFire();

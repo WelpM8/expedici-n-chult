@@ -151,9 +151,6 @@ export const EVENTS = Object.freeze({
 export const EVENT_KEYS = Object.freeze(Object.keys(EVENTS));
 
 /* ---------- antes de salir ---------- */
-/** El mostrador del Bazar Rojo: `[cobre, cuánto de la reserva trae]`. El agua de las cisternas es gratis. */
-export const STOCK = Object.freeze({ water: [0, 1], food: [50, 1], feed: [5, 10], repellent: [100, 20], incense: [10, 1], tinderbox: [50, 1], catchers: [100, 1], canoes: [5000, 1] });
-export const STOCK_KEYS = Object.freeze(Object.keys(STOCK));
 /** Días de agua que conviene llevar encima (el resto, de la lluvia) y gente por recolector y por canoa. */
 export const WATER_DAYS = 3, PER_CATCHER = 4, PER_CANOE = 6;
 export const TRIP_DAYS = Object.freeze({ min: 1, max: 30, usual: 7 });
